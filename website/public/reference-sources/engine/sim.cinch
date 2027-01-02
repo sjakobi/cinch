@@ -23,28 +23,28 @@
 --   and fault decision folds into `sim-world-trace-hash` for instant replay
 --   verification.
 
-import data/mutable/hash-table as hash-table
-import data/mutable/var as var
-import data/mutable/heap as heap
-import data/mutable/deque as deque
-import data/mutable/vec as vec
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
 import data/hash
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
 import data/machine
+import data/mutable/deque (Deque, front, pop-front, push-back)
+import data/mutable/deque as deque
+import data/mutable/hash-table (HashTable, member)
+import data/mutable/hash-table as hash-table
+import data/mutable/heap (Heap, peek, pop-by, push-by)
+import data/mutable/heap as heap
+import data/mutable/var (Var, read, write)
+import data/mutable/var as var
+import data/mutable/vec (Vec)
+import data/mutable/vec as vec
 import data/nat hiding (rem)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/mutable/deque (Deque, push-back, pop-front, front)
-import data/mutable/hash-table (HashTable, member)
-import data/mutable/heap (Heap, push-by, pop-by, peek)
-import data/mutable/var (Var, read, write)
-import data/mutable/vec (Vec)
-import engine/types
 import engine/sim/faults
+import engine/types
 
 -- World construction, virtual clock, fault control, stepping, trace digest
 export World (..), world-new, world-now, world-now-ns
@@ -245,7 +245,6 @@ data UdpAddr = {
   udp-node: U8,
   -- | UDP port number on the simulated node.
   udp-port: U16,
-
 }
 -- | Construct a `SimUdpAddr` from a simulated node ID and UDP port.
 udp-addr-make: U8 -> U16 -> UdpAddr
@@ -281,7 +280,6 @@ data UdpDatagram = {
   dgram-dst: UdpAddr,
   -- | Datagram payload bytes.
   dgram-payload: Bytes,
-
 }
 -- =========================================================================
 -- 4. Internal endpoint, disk, and discrete-event types
@@ -309,7 +307,6 @@ data SimTcpEnd (r: Region) = {
   tcp-closed: Var r Bool,
   -- | Monotonic delivery watermark preserving per-stream FIFO ordering.
   tcp-last-deliver-ns: Var r U64,
-
 }
 -- | Simulated UDP socket endpoint supporting NAT port rebinding.
 data SimUdpEnd (r: Region) = {
@@ -321,7 +318,6 @@ data SimUdpEnd (r: Region) = {
   udp-rx-queue: Deque r UdpDatagram,
   -- | Whether this endpoint descriptor has been closed.
   udp-closed: Var r Bool,
-
 }
 -- | Simulated `O_DIRECT` virtual disk separating durable `fsync`ed sectors
 -- from uncommitted volatile sectors.
@@ -342,7 +338,6 @@ data SimDisk (r: Region) = {
   disk-epoch: Var r U64,
   -- | Whether this virtual disk descriptor has been closed.
   disk-closed: Var r Bool,
-
 }
 -- | Payload variants for discrete-event delivery in `SimWorld`.
 data SimEventKind
@@ -371,7 +366,6 @@ data SimEvent = {
   ev-seq: U64,
   -- | Discrete event payload variant.
   ev-kind: SimEventKind,
-
 }
 -- | Strict total ordering on scheduled events: earliest timestamp first,
 -- breaking ties by strictly increasing sequence number.
@@ -437,7 +431,6 @@ data World (r: Region) = {
   sim-disks: HashTable r Nat (SimDisk r),
   -- | Parked async `OpRecv`/`OpRecvMsg` SQEs indexed by `Fd`.
   sim-pending-recvs: HashTable r Nat (Deque r BoxedSqe),
-
 }
 -- =========================================================================
 -- 5. World construction, virtual clock, RNG, trace & fault controls
@@ -1754,7 +1747,7 @@ reactor-ops w = ReactorOps {
           wrapping-u32-to-i32 (u64-to-u32 (deque/length w.sim-cqes))),
   reactor-cqe-count = (u64-to-u32 (deque/length w.sim-cqes)),
   reactor-pop-cqe = (sim-pop-cqe-impl w),
-  reactor-close = ( do
+  reactor-close = (do
     write w.sim-closed True
     record-trace w 502 0 0
     IoOk)

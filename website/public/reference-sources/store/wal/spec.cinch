@@ -86,7 +86,6 @@ data ModelState = {
   gap-detected: Bool,
   -- | Ghost monitor: True if a torn tail sector ever corrupted an earlier acked LSN.
   torn-corrupted-acked: Bool,
-
 }
 -- | Initial empty WAL state: running on segment `0`, all LSNs `0`, no torn tail.
 model-init: ModelState
@@ -295,7 +294,6 @@ data AbsWalState = {
   abs-staged: InRange 0 3 Nat,
   -- | Whether the log service is currently online (`True`) or recovering (`False`).
   abs-online: Bool,
-
 }
 -- | Initial empty online `AbstractDurableLog`.
 abs-wal-init: AbsWalState

@@ -37,25 +37,31 @@
 -- loops, sorting, and O(1) slicing. Prefer `Data.Vector` when persistent
 -- snapshots, O(1) front/back deque updates, or O(log32 n) concat/split are needed.
 
-import data/mutable/vec as mutable-vec
-import data/bool as bool
-import data/machine
-import data/option hiding (to-list, map, from-list)
-import data/nat hiding (cmp)
-import data/int hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
-import data/ordering
-import data/list (List, Nil, Cons)
+import algebra/arithmetic
+import algebra/monoid
+import algebra/semigroup
+import category/applicative (Applicative, (<*>), lift-a2, pure)
+import category/filterable (Filterable)
+import category/foldable hiding (fold-left1, fold-map, fold-right1)
+import category/functor
 import data/array as array
+import data/bool as bool
 import data/from-list
+import data/int hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/list (Cons, List, Nil)
+import data/machine
 import data/mutable/internal/vec
 import data/mutable/vec (Vec)
+import data/mutable/vec as mutable-vec
+import data/nat hiding (cmp)
+import data/option hiding (from-list, map, to-list)
+import data/ordering
 import relation/eq
 import relation/ord
-import algebra/arithmetic
-import algebra/semigroup
-import algebra/monoid
-import category/functor
-import category/foldable hiding (fold-map, fold-right1, fold-left1)
 
 export ArrayList
 export arraylist-empty, arraylist-with-capacity, arraylist-singleton
@@ -65,7 +71,8 @@ export arraylist-length, arraylist-capacity, arraylist-is-empty
 export arraylist-get, arraylist-first, arraylist-last
 export arraylist-set, arraylist-update-at, arraylist-swap
 export arraylist-push, arraylist-pop, arraylist-reserve
-export arraylist-slice, arraylist-take, arraylist-drop, arraylist-tail, arraylist-init, arraylist-split-at
+export arraylist-slice, arraylist-take, arraylist-drop, arraylist-tail, arraylist-init,
+  arraylist-split-at
 export arraylist-insert, arraylist-remove, arraylist-swap-remove
 export arraylist-append, arraylist-concat
 export arraylist-reverse, arraylist-map, arraylist-map-in-place, arraylist-filter
@@ -86,12 +93,13 @@ foreign import ccall "cinch.runtime.slotsMove" slots-move: forall a. Array a -> 
 foreign import ccall "cinch.runtime.slotsCopy" slots-copy: forall a. Array a -> U64 -> Array a -> U64 -> U64 -> Unit
 foreign import ccall "cinch.runtime.slotsClear" slots-clear: forall a. Array a -> U64 -> U64 -> Unit
 foreign import ccall "cinch.runtime.slotsEnsureUnique" slots-ensure-unique: forall a. Array a -> U64 -> U64 -> U64 -> Array a
-foreign import ccall "cinch.runtime.runMut" prim-run-mut: forall (r: Region) a. ( [Mut r] a) -> a
+foreign import ccall "cinch.runtime.runMut" prim-run-mut: forall (r: Region) a. ([Mut r] a) -> a
 
 -- ------------------------------------------------------------------
 -- Representation
 -- ------------------------------------------------------------------
 
+#[role(representational)]
 data ArrayList a
   | MkArrayList: Array a -> U64 -> U64 -> U64 -> ArrayList a
 
@@ -667,3 +675,52 @@ instance Foldable_ArrayList: Foldable ArrayList
   length xs = to-int (to-nat (arraylist-length xs))
   fold-until f acc xs = case xs of
     MkArrayList store off len _ -> until-loop f acc store off 0 len
+
+filter-map-slots-ef: forall a b ef. (a -> [..ef] Option b) -> Array a -> U64 -> Array b -> U64 -> U64 -> U64 -> [..ef] U64
+filter-map-slots-ef f src off dst read-i write-i n =
+  if lt-u64 read-i n then
+    case f (slots-read src (wrapping-add-u64 off read-i)) of
+      None -> filter-map-slots-ef f src off dst (inc read-i) write-i n
+      Some y ->
+        let u = slots-write dst write-i y in
+        filter-map-slots-ef f src off dst (inc read-i) (inc write-i) n
+  else write-i
+
+filter-compact-ef: forall a ef. (a -> [..ef] Bool) -> Array a -> U64 -> U64 -> U64 -> [..ef] U64
+filter-compact-ef pred s read-i write-i n =
+  if lt-u64 read-i n then
+    let x = slots-take s read-i in
+    if pred x then
+      let u = slots-write s write-i x in
+      filter-compact-ef pred s (inc read-i) (inc write-i) n
+    else
+      filter-compact-ef pred s (inc read-i) write-i n
+  else write-i
+
+traverse-filter-slots: forall f a b. (app: Applicative f) => (a -> f (Option b)) -> Array a -> U64 -> U64 -> U64 -> f (List b)
+traverse-filter-slots f src off i n =
+  if lt-u64 i n then
+    lift-a2
+      (\mb bs -> case mb of
+        None -> bs
+        Some y -> Cons y bs)
+      (f (slots-read src (wrapping-add-u64 off i)))
+      (traverse-filter-slots f src off (inc i) n)
+  else pure Nil
+
+instance Filterable_ArrayList: Filterable ArrayList
+  filter-map f xs = case xs of
+    MkArrayList store off len _ ->
+      let out = slots-new len in
+      case filter-map-slots-ef f store off out 0 0 len of
+        kept -> MkArrayList out 0 kept len
+  filter p xs = case xs of
+    MkArrayList store off len cap ->
+      let
+        need = if eq-u64 cap 0 then len else cap
+        s = slots-ensure-unique store off len need
+      in case filter-compact-ef p s 0 0 len of
+        kept -> MkArrayList s 0 kept (slots-len s)
+  traverse-filter f xs = case xs of
+    MkArrayList store off len _ ->
+      (<*>) (pure arraylist-from-list) (traverse-filter-slots f store off 0 len)

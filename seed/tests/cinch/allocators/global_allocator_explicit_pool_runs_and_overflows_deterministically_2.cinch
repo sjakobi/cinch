@@ -1,5 +1,12 @@
-#![global-allocator("pool(4K)")]
+-- expect: run 73
 import data/list as list
+import mem/heap (Heap, global-heap)
+import mem/heap as heap
+
+#[global-heap]
+root-heap: Heap
+root-heap = heap/pool (4096: Usize)
+
 build: Int -> list/List Int
 build n =
   if n <= 0 then list/Nil

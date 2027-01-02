@@ -1,0 +1,86 @@
+-- expect: run 0
+module tags
+  import data/table (Closed, Table)
+  import meta/attr (Attached, OnFunction, attr)
+  export tag
+
+  tag: Table Closed (Attached Int)
+  tag = attr [OnFunction]
+
+module app
+  import data/query as query
+  import data/table (Closed, Open, Table, open)
+  import meta/attr (Attached, OnFunction, attr)
+  import tags as t
+  export main
+
+  data Method
+    | Get: Method
+    | Post: Method
+    deriving (Eq)
+
+  data Boxed
+    | Wrapped: Int -> Boxed
+    deriving (Eq)
+
+  data Opts = {
+    name: String,
+    retries: Int,
+  } deriving (Eq)
+
+  route: Table Closed (Attached (Method, String))
+  route = attr [OnFunction]
+
+  boxed: Table Closed (Attached Boxed)
+  boxed = attr [OnFunction]
+
+  opts: Table Closed (Attached Opts)
+  opts = attr [OnFunction]
+
+  #[route Get "/users"]
+  #[boxed (Wrapped 7)]
+  #[opts Opts { name = "prod", retries = 3 }]
+  #[t/tag 42]
+  list-users: Int -> Int
+  list-users x = x + 1
+
+  #[route Post "/users/create"]
+  create-user: Int -> Int
+  create-user x = x + 2
+
+  ct-paths: Table Open String
+  ct-paths = open
+
+  meta insert ct-paths $ do
+    r <- route
+    case r.value of
+      (Get, p) -> pure p
+      (Post, _) -> query/empty
+
+  main: Int
+  main =
+    let has-get = query/any? $ do
+          r <- route
+          query/guard (r.value == (Get, "/users"))
+          pure r.value
+        has-post = query/any? $ do
+          r <- route
+          query/guard (r.value == (Post, "/users/create"))
+          pure r.value
+        has-boxed = query/any? $ do
+          r <- boxed
+          query/guard (r.value == Wrapped 7)
+          pure r.value
+        has-cfg = query/any? $ do
+          r <- opts
+          query/guard (r.value.name == "prod" && r.value.retries == 3)
+          pure r.value
+        has-qtag = query/any? $ do
+          r <- t/tag
+          query/guard (r.value == 42)
+          pure r.value
+        ct-n = query/count (query/into-query ct-paths)
+    in if has-get && has-post && has-boxed && has-cfg && has-qtag && ct-n == 1
+          && list-users 10 + create-user 20 == 33
+       then 0
+       else 1

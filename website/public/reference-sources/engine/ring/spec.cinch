@@ -57,7 +57,6 @@ slot-idx seq =
 data AbsQueueState = {
   abs-prod: Nat,
   abs-cons: Nat,
-
 }
 abs-enqueue: AbsQueueState -> Option AbsQueueState
 abs-enqueue s =
@@ -82,18 +81,17 @@ machine AbstractFifoQueue
 -- =========================================================================
 
 data State = {
-  prod-claim: Nat,     -- 0..7: next sequence to claim
-  prod-pub: Nat,       -- 0..7: next sequence to publish
-  barrier: Nat,        -- 0..7: SequenceBarrier observed upstream cursor
-  cons: Nat,           -- 0..7: next sequence to consume
-  inflight: Bool,      -- True iff a linear %1 ClaimToken is in flight
-  cons-parked: Nat,    -- 0 = Active, 1 = DekkerChecking, 2 = Parked
-  wake-flag: Bool,     -- True iff producer observed parked >= 1 & signaled
-  s0: Nat,             -- Slot 0 sequence tag (0..7 = published seq, 8 = empty)
-  s1: Nat,             -- Slot 1 sequence tag
-  s2: Nat,             -- Slot 2 sequence tag
-  s3: Nat,             -- Slot 3 sequence tag
-
+  prod-claim: Nat, -- 0..7: next sequence to claim
+  prod-pub: Nat, -- 0..7: next sequence to publish
+  barrier: Nat, -- 0..7: SequenceBarrier observed upstream cursor
+  cons: Nat, -- 0..7: next sequence to consume
+  inflight: Bool, -- True iff a linear %1 ClaimToken is in flight
+  cons-parked: Nat, -- 0 = Active, 1 = DekkerChecking, 2 = Parked
+  wake-flag: Bool, -- True iff producer observed parked >= 1 & signaled
+  s0: Nat, -- Slot 0 sequence tag (0..7 = published seq, 8 = empty)
+  s1: Nat, -- Slot 1 sequence tag
+  s2: Nat, -- Slot 2 sequence tag
+  s3: Nat, -- Slot 3 sequence tag
 }
 init: State
 init = State {

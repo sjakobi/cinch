@@ -1,18 +1,18 @@
 import data/list
 import data/int
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 walk: List Int -> List Int
 walk xs = case xs of
   Nil -> Nil
   Cons x rest -> Cons (x + 1) (walk rest)
 
-#[alloc("in-place")]
+#[in-place]
 #[noinline]
 via: Int -> List Int -> List Int
 via flag xs = walk (case flag of 1 -> xs; _ -> Nil)
 
-#[alloc("bounded(2)")]
 #[noinline]
 test: Int -> List Int
 test flag = via flag (Cons 1 (Cons 2 Nil))

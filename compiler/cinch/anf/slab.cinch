@@ -14,6 +14,8 @@
 --   * Every node `nid` spans a contiguous post-order slice
 --     `[anf-sub-start[nid] .. nid]` (`child < parent`).
 
+import algebra/bits ((&), (|), (<<), (>>))
+import algebra/bits as bits
 import algebra/semigroup
 import cinch/soa/index (
   ExtraPool, NodeHeader, extra-empty, node-header-arity, node-header-aux, node-header-flags,
@@ -21,14 +23,15 @@ import cinch/soa/index (
 )
 import cinch/soa/storable (
   ArenaIndex, CompactSpan, FrozenCol, Proxy, Storable, fcol-empty, fcol-get, fcol-get-or,
-  fcol-length, storable-align, storable-peek, storable-poke, storable-size
+  fcol-length, fcol-raw-bytes, safe-load-u32-le, safe-load-u64-le, storable-align, storable-peek,
+  storable-poke, storable-size
 )
 import cinch/soa/type-id (TypeId, type-id-error)
 import data/hash (Hash, hash)
 import data/machine (
-  bit-and-u16, bit-or-u64, eq-u32, ge-u32, gt-u32, le-u32, lt-u32, ne-u16, ne-u32, u16-to-u64,
-  u32-to-u64, wrapping-add-i64, wrapping-add-u32, wrapping-shl-u64, wrapping-shr-u64,
-  wrapping-u64-to-u16, wrapping-u64-to-u32
+  lt-u64, max-bound-u64, u16-to-u64, u32-to-u64, u8-to-u64, wrapping-add-i64, wrapping-add-u32,
+  wrapping-mul-u64, wrapping-shl-u64, wrapping-shr-u64, wrapping-sub-u64, wrapping-u64-to-i64,
+  wrapping-u64-to-u16, wrapping-u64-to-u32, wrapping-u64-to-u8
 )
 import data/option (None, Option, Some)
 import data/string (from-u64)
@@ -39,12 +42,17 @@ import text/show (Show)
 export DefId (..), def-id-raw, def-id-next
 export ClauseId (..), clause-id-raw, clause-id-next
 export AnfNodeId (..), anf-node-id-raw, anf-node-id-next
+export LocalId (..), local-id-raw, no-local, local-id-is-valid
+export ParamIdx (..), param-idx-raw, param-idx-next
+export ParamMask (..), param-mask-raw, param-mask-empty, param-mask-is-empty, param-mask-full
+export param-mask-test, param-mask-set, param-mask-clear-bits, param-mask-union, param-mask-intersect
+export ParamBinding (..)
 export no-local-u32
 export anf-tag-local, anf-tag-global, anf-tag-lit, anf-tag-let, anf-tag-join, anf-tag-jump
 export anf-tag-app, anf-tag-prim, anf-tag-ctor, anf-tag-proj, anf-tag-if, anf-tag-switch
 export anf-tag-lambda, anf-tag-region, anf-tag-alt
 export anf-hflag-none, anf-hflag-is-spawn, anf-hflag-is-ev, anf-hflag-allocates
-export anf-hflag-plain-local
+export anf-hflag-plain-local, anf-cflag-directed
 export anf-gflag-foreign, anf-gflag-plain-use, anf-gflag-qualified, anf-gflag-method
 export anf-alt-is-pvar, anf-alt-is-pas, anf-alt-is-ctor
 export adef-flag-borrow-elig, adef-flag-pure-openings
@@ -52,7 +60,9 @@ export AnfClauseRow (..)
 export AnfDefRow (..), pack-u16-pair, unpack-low-u16, unpack-high-u16
 export unpack-def-arity, unpack-def-max-local, unpack-def-clause-len, unpack-def-flags
 export AnfSlab (..), anf-slab-empty, anf-slab-node-count, anf-slab-def-count, anf-slab-clause-count
-export anf-slab-header, anf-slab-tag, anf-slab-flags, anf-slab-arity, anf-slab-aux
+export anf-slab-header, anf-slab-header-word, anf-header-tag, anf-header-flags, anf-header-arity,
+  anf-header-aux
+export anf-slab-tag, anf-slab-flags, anf-slab-arity, anf-slab-aux
 export anf-slab-type, anf-slab-a, anf-slab-b, anf-slab-extra, anf-slab-sub-start
 export anf-slab-span, anf-slab-def, anf-slab-clause
 export LocalDefFacts (..), empty-local-def-facts
@@ -81,14 +91,14 @@ def-id-next: DefId -> DefId
 def-id-next did = DefId (wrapping-add-u32 (def-id-raw did) 1)
 
 instance Eq_DefId: Eq DefId
-  (==) a b = eq-u32 (def-id-raw a) (def-id-raw b)
-  (/=) a b = ne-u32 (def-id-raw a) (def-id-raw b)
+  (==) a b = def-id-raw a == def-id-raw b
+  (/=) a b = def-id-raw a /= def-id-raw b
 
 instance Ord_DefId: Ord DefId
-  (<) a b = lt-u32 (def-id-raw a) (def-id-raw b)
-  (<=) a b = le-u32 (def-id-raw a) (def-id-raw b)
-  (>) a b = gt-u32 (def-id-raw a) (def-id-raw b)
-  (>=) a b = ge-u32 (def-id-raw a) (def-id-raw b)
+  (<) a b = def-id-raw a < def-id-raw b
+  (<=) a b = def-id-raw a <= def-id-raw b
+  (>) a b = def-id-raw a > def-id-raw b
+  (>=) a b = def-id-raw a >= def-id-raw b
 
 instance Hash_DefId: Hash DefId
   hash a = hash (u64-to-nat-clamped (u32-to-u64 (def-id-raw a)))
@@ -117,14 +127,14 @@ clause-id-next: ClauseId -> ClauseId
 clause-id-next cid = ClauseId (wrapping-add-u32 (clause-id-raw cid) 1)
 
 instance Eq_ClauseId: Eq ClauseId
-  (==) a b = eq-u32 (clause-id-raw a) (clause-id-raw b)
-  (/=) a b = ne-u32 (clause-id-raw a) (clause-id-raw b)
+  (==) a b = clause-id-raw a == clause-id-raw b
+  (/=) a b = clause-id-raw a /= clause-id-raw b
 
 instance Ord_ClauseId: Ord ClauseId
-  (<) a b = lt-u32 (clause-id-raw a) (clause-id-raw b)
-  (<=) a b = le-u32 (clause-id-raw a) (clause-id-raw b)
-  (>) a b = gt-u32 (clause-id-raw a) (clause-id-raw b)
-  (>=) a b = ge-u32 (clause-id-raw a) (clause-id-raw b)
+  (<) a b = clause-id-raw a < clause-id-raw b
+  (<=) a b = clause-id-raw a <= clause-id-raw b
+  (>) a b = clause-id-raw a > clause-id-raw b
+  (>=) a b = clause-id-raw a >= clause-id-raw b
 
 instance ArenaIndex_ClauseId: ArenaIndex ClauseId
   idx-to-u64 a = u32-to-u64 (clause-id-raw a)
@@ -147,14 +157,14 @@ anf-node-id-next: AnfNodeId -> AnfNodeId
 anf-node-id-next nid = AnfNodeId (wrapping-add-u32 (anf-node-id-raw nid) 1)
 
 instance Eq_AnfNodeId: Eq AnfNodeId
-  (==) a b = eq-u32 (anf-node-id-raw a) (anf-node-id-raw b)
-  (/=) a b = ne-u32 (anf-node-id-raw a) (anf-node-id-raw b)
+  (==) a b = anf-node-id-raw a == anf-node-id-raw b
+  (/=) a b = anf-node-id-raw a /= anf-node-id-raw b
 
 instance Ord_AnfNodeId: Ord AnfNodeId
-  (<) a b = lt-u32 (anf-node-id-raw a) (anf-node-id-raw b)
-  (<=) a b = le-u32 (anf-node-id-raw a) (anf-node-id-raw b)
-  (>) a b = gt-u32 (anf-node-id-raw a) (anf-node-id-raw b)
-  (>=) a b = ge-u32 (anf-node-id-raw a) (anf-node-id-raw b)
+  (<) a b = anf-node-id-raw a < anf-node-id-raw b
+  (<=) a b = anf-node-id-raw a <= anf-node-id-raw b
+  (>) a b = anf-node-id-raw a > anf-node-id-raw b
+  (>=) a b = anf-node-id-raw a >= anf-node-id-raw b
 
 instance Hash_AnfNodeId: Hash AnfNodeId
   hash a = hash (u64-to-nat-clamped (u32-to-u64 (anf-node-id-raw a)))
@@ -171,6 +181,124 @@ instance Storable_AnfNodeId: Storable AnfNodeId
   storable-align _ = 4
   storable-peek buf off = AnfNodeId (storable-peek buf off)
   storable-poke buf off nid = storable-poke buf off (anf-node-id-raw nid)
+
+-- ------------------------------------------------------------------
+-- Unboxed ownership handles: LocalId, ParamIdx, ParamMask, ParamBinding
+-- ------------------------------------------------------------------
+
+#[repr(unboxed)]
+data LocalId
+  | LocalId: U32 -> LocalId
+
+local-id-raw: LocalId -> U32
+local-id-raw lid = case lid of LocalId w -> w
+
+no-local: LocalId
+no-local = LocalId no-local-u32
+
+local-id-is-valid: LocalId -> Bool
+local-id-is-valid lid = lid /= no-local
+
+instance Eq_LocalId: Eq LocalId
+  (==) a b = local-id-raw a == local-id-raw b
+  (/=) a b = local-id-raw a /= local-id-raw b
+
+instance Ord_LocalId: Ord LocalId
+  (<) a b = local-id-raw a < local-id-raw b
+  (<=) a b = local-id-raw a <= local-id-raw b
+  (>) a b = local-id-raw a > local-id-raw b
+  (>=) a b = local-id-raw a >= local-id-raw b
+
+instance Storable_LocalId: Storable LocalId
+  storable-size _ = 4
+  storable-align _ = 4
+  storable-peek buf off = LocalId (storable-peek buf off)
+  storable-poke buf off lid = storable-poke buf off (local-id-raw lid)
+
+#[repr(unboxed)]
+data ParamIdx
+  | ParamIdx: U32 -> ParamIdx
+
+param-idx-raw: ParamIdx -> U32
+param-idx-raw pid = case pid of ParamIdx w -> w
+
+param-idx-next: ParamIdx -> ParamIdx
+param-idx-next pid = ParamIdx (wrapping-add-u32 (param-idx-raw pid) 1)
+
+instance Eq_ParamIdx: Eq ParamIdx
+  (==) a b = param-idx-raw a == param-idx-raw b
+  (/=) a b = param-idx-raw a /= param-idx-raw b
+
+instance Ord_ParamIdx: Ord ParamIdx
+  (<) a b = param-idx-raw a < param-idx-raw b
+  (<=) a b = param-idx-raw a <= param-idx-raw b
+  (>) a b = param-idx-raw a > param-idx-raw b
+  (>=) a b = param-idx-raw a >= param-idx-raw b
+
+instance Storable_ParamIdx: Storable ParamIdx
+  storable-size _ = 4
+  storable-align _ = 4
+  storable-peek buf off = ParamIdx (storable-peek buf off)
+  storable-poke buf off pid = storable-poke buf off (param-idx-raw pid)
+
+#[repr(unboxed)]
+data ParamMask
+  | ParamMask: U64 -> ParamMask
+
+param-mask-raw: ParamMask -> U64
+param-mask-raw m = case m of ParamMask w -> w
+
+param-mask-empty: ParamMask
+param-mask-empty = ParamMask 0
+
+param-mask-is-empty: ParamMask -> Bool
+param-mask-is-empty m = param-mask-raw m == 0
+
+param-mask-full: U16 -> ParamMask
+param-mask-full arity =
+  if arity == 0 || arity > 64 then param-mask-empty
+  else if arity == 64 then ParamMask max-bound-u64
+  else ParamMask (wrapping-sub-u64 (((1: U64) << (wrapping-u64-to-u32 (u16-to-u64 arity)))) 1)
+
+param-mask-test: ParamMask -> ParamIdx -> Bool
+param-mask-test m idx =
+  let i = param-idx-raw idx
+  in i < 64 && ((param-mask-raw m) & (((1: U64) << i))) /= 0
+
+param-mask-set: ParamMask -> ParamIdx -> ParamMask
+param-mask-set m idx =
+  let i = param-idx-raw idx
+  in if i < 64 then ParamMask (((param-mask-raw m) | (((1: U64) << i)))) else m
+
+param-mask-clear-bits: ParamMask -> ParamMask -> ParamMask
+param-mask-clear-bits m to-clear = ParamMask (((param-mask-raw m) & (bits/not (param-mask-raw to-clear))))
+
+param-mask-union: ParamMask -> ParamMask -> ParamMask
+param-mask-union a b = ParamMask (((param-mask-raw a) | (param-mask-raw b)))
+
+param-mask-intersect: ParamMask -> ParamMask -> ParamMask
+param-mask-intersect a b = ParamMask (((param-mask-raw a) & (param-mask-raw b)))
+
+instance Eq_ParamMask: Eq ParamMask
+  (==) a b = param-mask-raw a == param-mask-raw b
+  (/=) a b = param-mask-raw a /= param-mask-raw b
+
+instance Ord_ParamMask: Ord ParamMask
+  (<) a b = param-mask-raw a < param-mask-raw b
+  (<=) a b = param-mask-raw a <= param-mask-raw b
+  (>) a b = param-mask-raw a > param-mask-raw b
+  (>=) a b = param-mask-raw a >= param-mask-raw b
+
+instance Storable_ParamMask: Storable ParamMask
+  storable-size _ = 8
+  storable-align _ = 8
+  storable-peek buf off = ParamMask (storable-peek buf off)
+  storable-poke buf off m = storable-poke buf off (param-mask-raw m)
+
+data ParamBinding = {
+  local: LocalId,
+  param: ParamIdx,
+}
 
 -- ------------------------------------------------------------------
 -- Erased runtime ANF opcodes & header flags
@@ -236,6 +364,11 @@ anf-hflag-allocates = 4
 -- Set on `anf-tag-local` when `CLocal` has `actuals == []`.
 anf-hflag-plain-local: U8
 anf-hflag-plain-local = 8
+
+-- Set on `anf-tag-ctor` when `ext` carries the `AnfNodeId` of an explicit
+-- target heap `Handle` (`heap-ctor-in`), preventing CSE/LICM hoisting across heaps.
+anf-cflag-directed: U8
+anf-cflag-directed = 8
 
 -- Sub-flags on `anf-tag-global`:
 anf-gflag-foreign: U8
@@ -306,13 +439,13 @@ data AnfDefRow = {
 
 pack-u16-pair: U16 -> U16 -> U32
 pack-u16-pair lo hi =
-  wrapping-u64-to-u32 (bit-or-u64 (u16-to-u64 lo) (wrapping-shl-u64 (u16-to-u64 hi) 16))
+  wrapping-u64-to-u32 (((u16-to-u64 lo) | (((u16-to-u64 hi) << 16))))
 
 unpack-low-u16: U32 -> U16
 unpack-low-u16 w = wrapping-u64-to-u16 (u32-to-u64 w)
 
 unpack-high-u16: U32 -> U16
-unpack-high-u16 w = wrapping-u64-to-u16 (wrapping-shr-u64 (u32-to-u64 w) 16)
+unpack-high-u16 w = wrapping-u64-to-u16 (((u32-to-u64 w) >> 16))
 
 unpack-def-arity: AnfDefRow -> U16
 unpack-def-arity r = unpack-low-u16 r.adef-arity-max-local
@@ -398,40 +531,72 @@ anf-slab-clause-count slab = wrapping-u64-to-u32 (fcol-length slab.anf-clauses)
 anf-slab-header: AnfSlab -> AnfNodeId -> Option NodeHeader
 anf-slab-header slab nid = fcol-get slab.anf-headers nid
 
+anf-slab-header-word: AnfSlab -> AnfNodeId -> U64
+anf-slab-header-word slab nid =
+  let i = u32-to-u64 (anf-node-id-raw nid)
+  in if lt-u64 i (fcol-length slab.anf-headers) then
+    safe-load-u64-le (fcol-raw-bytes slab.anf-headers) (wrapping-u64-to-i64 (wrapping-mul-u64 i 8))
+  else wrapping-shl-u64 (u8-to-u64 anf-tag-lit) 56
+
+anf-header-tag: U64 -> U8
+anf-header-tag w = wrapping-u64-to-u8 (wrapping-shr-u64 w 56)
+
+anf-header-flags: U64 -> U8
+anf-header-flags w = wrapping-u64-to-u8 (wrapping-shr-u64 w 48)
+
+anf-header-arity: U64 -> U16
+anf-header-arity w = wrapping-u64-to-u16 (wrapping-shr-u64 w 32)
+
+anf-header-aux: U64 -> U32
+anf-header-aux w = wrapping-u64-to-u32 w
+
 anf-slab-tag: AnfSlab -> AnfNodeId -> U8
-anf-slab-tag slab nid = case fcol-get slab.anf-headers nid of
-  Some h -> node-header-tag h
-  None -> anf-tag-lit
+anf-slab-tag slab nid = anf-header-tag (anf-slab-header-word slab nid)
 
 anf-slab-flags: AnfSlab -> AnfNodeId -> U8
-anf-slab-flags slab nid = case fcol-get slab.anf-headers nid of
-  Some h -> node-header-flags h
-  None -> 0
+anf-slab-flags slab nid = anf-header-flags (anf-slab-header-word slab nid)
 
 anf-slab-arity: AnfSlab -> AnfNodeId -> U16
-anf-slab-arity slab nid = case fcol-get slab.anf-headers nid of
-  Some h -> node-header-arity h
-  None -> 0
+anf-slab-arity slab nid = anf-header-arity (anf-slab-header-word slab nid)
 
 anf-slab-aux: AnfSlab -> AnfNodeId -> U32
-anf-slab-aux slab nid = case fcol-get slab.anf-headers nid of
-  Some h -> node-header-aux h
-  None -> 0
+anf-slab-aux slab nid = anf-header-aux (anf-slab-header-word slab nid)
 
 anf-slab-type: AnfSlab -> AnfNodeId -> TypeId
-anf-slab-type slab nid = fcol-get-or type-id-error slab.anf-types nid
+anf-slab-type slab nid =
+  let i = u32-to-u64 (anf-node-id-raw nid)
+  in if lt-u64 i (fcol-length slab.anf-types) then
+    TypeId (safe-load-u32-le (fcol-raw-bytes slab.anf-types) (wrapping-u64-to-i64 (wrapping-mul-u64 i 4)))
+  else type-id-error
 
 anf-slab-a: AnfSlab -> AnfNodeId -> U32
-anf-slab-a slab nid = fcol-get-or 0 slab.anf-a nid
+anf-slab-a slab nid =
+  let i = u32-to-u64 (anf-node-id-raw nid)
+  in if lt-u64 i (fcol-length slab.anf-a) then
+    safe-load-u32-le (fcol-raw-bytes slab.anf-a) (wrapping-u64-to-i64 (wrapping-mul-u64 i 4))
+  else 0
 
 anf-slab-b: AnfSlab -> AnfNodeId -> U32
-anf-slab-b slab nid = fcol-get-or 0 slab.anf-b nid
+anf-slab-b slab nid =
+  let i = u32-to-u64 (anf-node-id-raw nid)
+  in if lt-u64 i (fcol-length slab.anf-b) then
+    safe-load-u32-le (fcol-raw-bytes slab.anf-b) (wrapping-u64-to-i64 (wrapping-mul-u64 i 4))
+  else 0
 
 anf-slab-extra: AnfSlab -> AnfNodeId -> U32
-anf-slab-extra slab nid = fcol-get-or 0 slab.anf-extra nid
+anf-slab-extra slab nid =
+  let i = u32-to-u64 (anf-node-id-raw nid)
+  in if lt-u64 i (fcol-length slab.anf-extra) then
+    safe-load-u32-le (fcol-raw-bytes slab.anf-extra) (wrapping-u64-to-i64 (wrapping-mul-u64 i 4))
+  else 0
 
 anf-slab-sub-start: AnfSlab -> AnfNodeId -> U32
-anf-slab-sub-start slab nid = fcol-get-or (anf-node-id-raw nid) slab.anf-sub-start nid
+anf-slab-sub-start slab nid =
+  let raw = anf-node-id-raw nid
+      i = u32-to-u64 raw
+  in if lt-u64 i (fcol-length slab.anf-sub-start) then
+    safe-load-u32-le (fcol-raw-bytes slab.anf-sub-start) (wrapping-u64-to-i64 (wrapping-mul-u64 i 4))
+  else raw
 
 anf-slab-span: AnfSlab -> AnfNodeId -> CompactSpan
 anf-slab-span slab nid = fcol-get-or default-compact-span slab.anf-spans nid
@@ -517,15 +682,15 @@ data AnfSummary = {
 
 anf-summary-uses-concurrency: AnfSummary -> Bool
 anf-summary-uses-concurrency s =
-  ne-u16 (bit-and-u16 s.asum-program-flags lfact-uses-concurrency) 0
+  (s.asum-program-flags & lfact-uses-concurrency) /= 0
 
 anf-summary-uses-view-proxies: AnfSummary -> Bool
 anf-summary-uses-view-proxies s =
-  ne-u16 (bit-and-u16 s.asum-program-flags lfact-uses-view-proxies) 0
+  (s.asum-program-flags & lfact-uses-view-proxies) /= 0
 
 anf-summary-uses-par: AnfSummary -> Bool
 anf-summary-uses-par s =
-  ne-u16 (bit-and-u16 s.asum-program-flags lfact-uses-par) 0
+  (s.asum-program-flags & lfact-uses-par) /= 0
 
 anf-summary-def-facts: AnfSummary -> DefId -> LocalDefFacts
 anf-summary-def-facts s did = fcol-get-or empty-local-def-facts s.asum-facts did

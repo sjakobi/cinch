@@ -1,0 +1,49 @@
+-- | meta/lint/perf: standard runtime-hazard (`perf/*`, `sql/*`, `test/*`)
+-- diagnostic builders for `lint-rules/*.cinch` (`design/lint-and-deslop.md` §5).
+
+import algebra/semigroup ((<>))
+import data/reflect (Span, Symbol)
+import meta/compiler (diag)
+
+export n-plus-one, quadratic-concat, hoist-guard, sql-null-trap, real-clock-in-test
+
+n-plus-one: Span -> Symbol -> String -> String -> CompilerDiagnostic
+n-plus-one sp caller key call-tree =
+  diag/warning "perf/n-plus-one" sp "potential N+1 query/RPC inside traversal loop"
+    |> diag/for-symbol caller
+    |> diag/key key
+    |> diag/picture call-tree
+    |> diag/guidance "batch IDs up front (e.g. `WHERE id = ANY($1)` or bulk RPC) outside the traversal"
+    |> diag/policy 'Architectural
+
+quadratic-concat: Span -> Symbol -> String -> CompilerDiagnostic
+quadratic-concat sp caller key =
+  diag/warning "perf/quadratic-concat" sp "O(n^2) left-associated accumulator append inside recursive loop"
+    |> diag/for-symbol caller
+    |> diag/key key
+    |> diag/guidance "accumulate in reverse (`x : acc`) with `list/reverse`, or stream into `text/string-builder`"
+    |> diag/policy 'Suggested
+
+hoist-guard: Span -> Symbol -> String -> String -> CompilerDiagnostic
+hoist-guard sp caller key scope-fn =
+  diag/warning "perf/hoist-guard-out-of-resource-scope" sp ("`" <> scope-fn <> "` acquires a resource before evaluating an outer short-circuit guard")
+    |> diag/for-symbol caller
+    |> diag/key key
+    |> diag/guidance ("hoist the pure guard outside `" <> scope-fn <> "`")
+    |> diag/policy 'Suggested
+
+sql-null-trap: Span -> String -> CompilerDiagnostic
+sql-null-trap sp key =
+  diag/error "sql/null-equality-trap" sp "SQL `= NULL` / `!= NULL` / `<> NULL` always evaluates to UNKNOWN"
+    |> diag/key key
+    |> diag/guidance "use `IS NULL` or `IS NOT NULL` (or `IS NOT DISTINCT FROM`)"
+    |> diag/policy 'Suggested
+
+real-clock-in-test: Span -> Symbol -> String -> String -> CompilerDiagnostic
+real-clock-in-test sp test-sym key call-tree =
+  diag/warning "test/real-clock-or-sleep" sp "test depends on real wall-clock time or thread sleep"
+    |> diag/for-symbol test-sym
+    |> diag/key key
+    |> diag/picture call-tree
+    |> diag/guidance "supply deterministic simulated time (`SimClock` / `effect/det`)"
+    |> diag/policy 'Architectural

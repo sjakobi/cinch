@@ -1,0 +1,19 @@
+-- expect: run 0
+import data/query as q
+import data/table (Open, Table, open)
+
+#[decreases(n)]
+reject: Nat -> Bool
+reject n = if n == 0 then False else reject (n - 1)
+
+query select: Nat -> q/Query Int
+select depth = do
+  q/guard (reject depth)
+  pure 2
+
+entries: Table Open Int
+entries = open
+meta insert entries (select 40)
+
+main: Int
+main = if q/count entries == 0 then 0 else 1

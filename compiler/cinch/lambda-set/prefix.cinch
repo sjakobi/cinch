@@ -96,7 +96,6 @@ subst-formal env term = case term of
 -- Raise at the call site only. Follow saturated pure local forwarders
 -- (including pre-supplied constant/global prefixes and reordered/dropped pure
 -- formals) until reaching an unsaturated eligible external or local target.
-#[diverges]
 resolve-prefix: LssCtx -> Nat -> CoreTerm -> list/List CoreTerm -> Option (CoreTerm, list/List CoreTerm, Nat)
 resolve-prefix ctx fuel head args = case head of
   CUse _ ty (GlobalSymbol name) role [] | not (pe-has-usage-arrow ty) ->

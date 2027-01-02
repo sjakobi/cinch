@@ -1,0 +1,14 @@
+-- expect: run 0
+import data/query as query
+import data/table (Open, Table, open)
+
+count: Table Open Int -> query/Query Int
+count input = query/into-query input
+
+entries: Table Open Int
+entries = open
+meta insert entries [5]
+meta insert entries (count entries)
+
+main: Int
+main = if query/one entries == Some 5 then 0 else 1

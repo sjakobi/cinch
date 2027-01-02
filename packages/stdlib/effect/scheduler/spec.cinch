@@ -1,0 +1,227 @@
+-- | Explicit-state TLA+-style model (`WakerPollMachine`) exercising the live
+-- `effect/scheduler/kernel` transitions across:
+--   * waiter `try-park` / `park` / `cancel` interleavings,
+--   * kernel readiness edge arrival (both current and stale previous generation),
+--   * descriptor `close` bumping the 24-bit generation tag,
+--   * Dekker `Waker` arm / wake transitions.
+--
+-- Verifies zero lost wakeups, zero stale-generation wakeups, deadlock freedom,
+-- and fair completion under `CINCH_MODEL_FAIL_ON_CAPPED=1`.
+
+import data/bool
+import data/machine
+import data/option
+import effect/scheduler/kernel
+
+export PollModelState (..), poll-init, poll-invariants
+export act-try-park, act-edge-current, act-edge-stale, act-cancel, act-close
+export act-task-finish, act-clear-ready
+
+data PollModelState = {
+  slot: U64,
+  waker: U8,
+  prev-gen: U64,
+  has-prev-gen: Bool,
+  stale-wakes: U8,
+  lost-wakeups: U8,
+  double-wakes: U8,
+  woken-count: U8,
+}
+
+poll-init: PollModelState
+poll-init = PollModelState {
+  slot = slot-pack 1 tag-empty 0,
+  waker = state-empty,
+  prev-gen = 0,
+  has-prev-gen = False,
+  stale-wakes = 0,
+  lost-wakeups = 0,
+  double-wakes = 0,
+  woken-count = 0,
+}
+
+-- | Waiter attempts to park waker `1` against the current generation.
+-- Uses `slot-try-park` and `waker-arm` directly from `effect/scheduler/kernel`.
+act-try-park: PollModelState -> Option PollModelState
+act-try-park s =
+  if eq-u8 s.waker state-empty then
+    let
+      cur-gen = slot-gen s.slot
+      next-slot = slot-try-park s.slot cur-gen 1
+    in
+      if eq-u64 (slot-tag next-slot) tag-waiting then
+        let
+          next-waker = waker-arm s.waker
+          should-park = waker-should-park s.waker
+          lost = if should-park && eq-u8 next-waker state-woken then 1 else s.lost-wakeups
+        in Some (PollModelState {
+          slot = next-slot,
+          waker = next-waker,
+          prev-gen = s.prev-gen,
+          has-prev-gen = s.has-prev-gen,
+          stale-wakes = s.stale-wakes,
+          lost-wakeups = lost,
+          double-wakes = s.double-wakes,
+          woken-count = s.woken-count,
+        })
+      else None
+  else None
+
+-- | Clear a cached READY edge before retrying a non-blocking syscall.
+act-clear-ready: PollModelState -> Option PollModelState
+act-clear-ready s =
+  if eq-u64 (slot-tag s.slot) tag-ready then
+    Some (PollModelState {
+      slot = slot-clear-ready s.slot,
+      waker = s.waker,
+      prev-gen = s.prev-gen,
+      has-prev-gen = s.has-prev-gen,
+      stale-wakes = s.stale-wakes,
+      lost-wakeups = s.lost-wakeups,
+      double-wakes = s.double-wakes,
+      woken-count = s.woken-count,
+    })
+  else None
+
+-- | Kernel edge arrives for the CURRENT generation.
+act-edge-current: PollModelState -> Option PollModelState
+act-edge-current s =
+  let
+    cur-gen = slot-gen s.slot
+    do-wake = slot-edge-should-wake s.slot cur-gen
+    next-slot = slot-on-edge s.slot cur-gen
+  in
+    if do-wake then
+      let
+        notify = waker-wake-should-notify s.waker
+        next-waker = waker-wake-next s.waker
+        next-count = if notify then wrapping-add-u8 s.woken-count 1 else s.woken-count
+        dbl = if notify && ge-u8 s.woken-count 1 then 1 else s.double-wakes
+      in Some (PollModelState {
+        slot = next-slot,
+        waker = next-waker,
+        prev-gen = s.prev-gen,
+        has-prev-gen = s.has-prev-gen,
+        stale-wakes = s.stale-wakes,
+        lost-wakeups = s.lost-wakeups,
+        double-wakes = dbl,
+        woken-count = next-count,
+      })
+    else if eq-u64 (slot-tag s.slot) tag-empty then
+      Some (PollModelState {
+        slot = next-slot,
+        waker = s.waker,
+        prev-gen = s.prev-gen,
+        has-prev-gen = s.has-prev-gen,
+        stale-wakes = s.stale-wakes,
+        lost-wakeups = s.lost-wakeups,
+        double-wakes = s.double-wakes,
+        woken-count = s.woken-count,
+      })
+    else None
+
+-- | Delayed kernel edge arrives carrying the PREVIOUS closed descriptor generation.
+act-edge-stale: PollModelState -> Option PollModelState
+act-edge-stale s =
+  if s.has-prev-gen then
+    let
+      do-wake = slot-edge-should-wake s.slot s.prev-gen
+      next-slot = slot-on-edge s.slot s.prev-gen
+      bad = if do-wake then 1 else s.stale-wakes
+    in Some (PollModelState {
+      slot = next-slot,
+      waker = s.waker,
+      prev-gen = s.prev-gen,
+      has-prev-gen = False,
+      stale-wakes = bad,
+      lost-wakeups = s.lost-wakeups,
+      double-wakes = s.double-wakes,
+      woken-count = s.woken-count,
+    })
+  else None
+
+-- | Task cancellation wakes the armed waiter and clears the matching slot wait.
+act-cancel: PollModelState -> Option PollModelState
+act-cancel s =
+  if eq-u8 s.waker state-armed then
+    let
+      cur-gen = slot-gen s.slot
+      next-slot = slot-cancel-wait s.slot cur-gen 1
+      notify = waker-wake-should-notify s.waker
+      next-waker = waker-wake-next s.waker
+      next-count = if notify then wrapping-add-u8 s.woken-count 1 else s.woken-count
+      dbl = if notify && ge-u8 s.woken-count 1 then 1 else s.double-wakes
+    in Some (PollModelState {
+      slot = next-slot,
+      waker = next-waker,
+      prev-gen = s.prev-gen,
+      has-prev-gen = s.has-prev-gen,
+      stale-wakes = s.stale-wakes,
+      lost-wakeups = s.lost-wakeups,
+      double-wakes = dbl,
+      woken-count = next-count,
+    })
+  else None
+
+-- | A woken task completes handling the event and resets its one-shot Waker.
+act-task-finish: PollModelState -> Option PollModelState
+act-task-finish s =
+  if eq-u8 s.waker state-woken then
+    Some (PollModelState {
+      slot = s.slot,
+      waker = state-empty,
+      prev-gen = s.prev-gen,
+      has-prev-gen = s.has-prev-gen,
+      stale-wakes = s.stale-wakes,
+      lost-wakeups = s.lost-wakeups,
+      double-wakes = s.double-wakes,
+      woken-count = 0,
+    })
+  else None
+
+-- | Close descriptor and reopen on the same integer fd (bumping generation, bounded mod 4).
+act-close: PollModelState -> Option PollModelState
+act-close s =
+  let cur-gen = slot-gen s.slot in
+  if eq-u64 (slot-tag s.slot) tag-empty && eq-u8 s.waker state-empty && lt-u64 cur-gen 3 then
+    Some (PollModelState {
+      slot = slot-close-bump-gen s.slot,
+      waker = state-empty,
+      prev-gen = cur-gen,
+      has-prev-gen = True,
+      stale-wakes = s.stale-wakes,
+      lost-wakeups = s.lost-wakeups,
+      double-wakes = s.double-wakes,
+      woken-count = 0,
+    })
+  else None
+
+poll-invariants: PollModelState -> Bool
+poll-invariants s =
+  eq-u8 s.stale-wakes 0
+  && eq-u8 s.lost-wakeups 0
+  && eq-u8 s.double-wakes 0
+  && le-u8 s.woken-count 1
+  && le-u8 s.waker state-woken
+  && le-u64 (slot-tag s.slot) tag-waiting
+
+machine WakerPollMachine
+  state = PollModelState
+  init = poll-init
+  actions = [act-try-park, act-clear-ready, act-edge-current, act-edge-stale, act-cancel, act-close, act-task-finish]
+  fair = [act-edge-current, act-task-finish]
+  max_states = 8192
+
+  fair_each = [act-edge-current, act-task-finish]
+
+#[invariant(WakerPollMachine)]
+wakerPollSafe: PollModelState -> Bool
+wakerPollSafe = (\s -> poll-invariants s)
+
+#[deadlock-free(WakerPollMachine)]
+wakerPollDeadlockFree: PollModelState -> Bool
+wakerPollDeadlockFree = (\s -> True)
+
+#[liveness(WakerPollMachine, to = (\s -> eq-u8 s.waker state-empty), fair_each = [act-edge-current, act-task-finish])]
+parkedWaiterEventuallyResumes: PollModelState -> Bool
+parkedWaiterEventuallyResumes = (\s -> eq-u8 s.waker state-armed)

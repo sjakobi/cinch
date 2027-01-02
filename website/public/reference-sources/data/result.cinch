@@ -6,6 +6,9 @@
 -- short-circuits on the first `Err`; the class lives in
 -- Effect.Sequencing).
 
+import category/applicative
+import category/functor hiding (map)
+import category/monad
 -- The shared types (`List`/`Option`/`Result` and their constructors)
 -- come from `Data.Core`, their one declaration site, so the sibling
 -- homes are not imported: a name imported from two homes is an
@@ -14,14 +17,11 @@ import data/core
 import effect/sequencing (ResultSequencing)
 import relation/eq
 import relation/ord
-import category/functor hiding (map)
-import category/applicative
-import category/monad
 
 export Result (..)
-export either, is-ok, is-err, map, map-err, from, partition-results, results, errors, to-option, from-option
+export either, is-ok, is-err, map, map-err, from, partition-results, results, errors, to-option,
+  from-option
 export either-err, either-ok, from-err, from-ok, is-ok-ok
-
 
 -- `Result`, `Err` and `Ok` are declared in `Data.Core` and re-exported
 -- here (that module's header says why: this home consumes a `List` in

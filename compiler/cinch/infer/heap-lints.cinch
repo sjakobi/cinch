@@ -1,0 +1,353 @@
+-- | Wave 3 heap verification & lints:
+--   * `#[global-heap]` top-level `Heap` type + 0-alloc static init check
+--   * `#[warn(heap-promote)]` / `#[deny(heap-promote)]` (module & decl level)
+--   * Automatic `W-BUMP-DIVERGES` warning for `with-heap heap/bump` wrapping a `#[diverges]` loop
+import algebra/semigroup
+import cinch/ast (DInlineHint, Decl)
+import cinch/core/ops (CoreClause, CoreDefinition)
+import cinch/core/syntax (
+  CAlternative, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CDischarge, CErasedApply,
+  CForget, CGuard, CIf, CLambda, CLet, CLocal, CMethod, CPolyElim, CPrimitive, CProved, CQualElim,
+  CQualifiedUse, CRecursiveFunctions, CRefine, CRefineProof, CRequire, CUse, CoreData, CoreTerm,
+  term-children
+)
+import cinch/export-type (defining-name)
+import cinch/infer/allocation-hints (AllocationIndex)
+import cinch/infer/driver (core-args-list, unwrap-core-app)
+import cinch/infer/fip (
+  check-global-heap-clauses, is-bump-heap-spec, is-heap-scope-callee, is-scalar-or-value-type
+)
+import cinch/infer/termination (
+  def-owner-mod, has-decl-lint, has-inline-hint, has-mod-lint, has-profile-tag
+)
+import cinch/nominal (GlobalSymbol)
+import cinch/type (Scheme, scheme-body, scheme-params)
+import cinch/type/syntax (
+  Store, UApp, UArg, UCon, UEnd, UForall, UFun, UFunEff, UPi, UProofFun, UQual, UTuple, UType,
+  UUsageArrow, add-error
+)
+import data/bool as bool
+import data/hash-map (HashMap, empty)
+import data/hash-map as hash-map
+import data/list (any, elem, find, foldl)
+import data/list as list
+import text/lex/token (Span)
+
+export check-global-heap-rules, check-heap-lints
+
+-- ------------------------------------------------------------------
+-- `#[global-heap]` declaration validation
+-- ------------------------------------------------------------------
+
+is-heap-utype: UType -> Bool
+is-heap-utype ty = case ty of
+  UCon nm _ ->
+    defining-name nm == "mem/heap.Heap"
+  other -> False
+
+is-fn-utype: UType -> Bool
+is-fn-utype ty = case ty of
+  UForall _ _ -> True
+  UQual _ _ -> True
+  UUsageArrow _ _ -> True
+  UFun _ _ -> True
+  UFunEff _ _ _ -> True
+  UPi _ _ _ _ _ -> True
+  UProofFun _ _ _ -> True
+  other -> False
+
+matches-decl-def: String -> String -> Bool
+matches-decl-def wanted def-name =
+  def-name == wanted || defining-name def-name == defining-name wanted
+
+collect-global-heap-hints: list/List Decl -> list/List (Span, String) -> list/List (Span, String)
+collect-global-heap-hints ds acc = case ds of
+  [] -> acc
+  (DInlineHint sp name (Ok "global-heap")) : rest ->
+    if any (\(_, prev) -> prev == name) acc then collect-global-heap-hints rest acc
+    else collect-global-heap-hints rest ((sp, name) : acc)
+  _ : rest -> collect-global-heap-hints rest acc
+
+clauses-take-no-args: list/List CoreClause -> Bool
+clauses-take-no-args clauses = case clauses of
+  [] -> True
+  (CoreClause _ [] _) : rest -> clauses-take-no-args rest
+  _ -> False
+
+check-one-global-heap: Span -> String -> AllocationIndex -> list/List CoreData -> HashMap String Bool -> HashMap String Bool -> list/List CoreDefinition -> Store -> Store
+check-one-global-heap sp name indexed datas zero-defs all-locals defs st =
+  case find (\d -> matches-decl-def name ((d: CoreDefinition).name)) defs of
+    None ->
+      add-error sp ("`#[global-heap]` on `" <> name <> "` requires a top-level value binding of type `Heap`") st
+    Some (CoreDefinition dsp dname sc _ givens _ clauses) ->
+      let body-ty = scheme-body sc
+          has-params = case scheme-params sc of [] -> False; _ -> True
+          has-givens = case givens of [] -> False; _ -> True
+      in if has-params || has-givens || is-fn-utype body-ty || bool/not (clauses-take-no-args clauses) || bool/not (is-heap-utype body-ty) then
+           add-error dsp ("`#[global-heap]` on `" <> dname <> "` requires a zero-argument top-level binding of type `Heap`") st
+         else
+           check-global-heap-clauses dname indexed datas zero-defs all-locals clauses st
+
+check-global-heap-rules: AllocationIndex -> list/List Decl -> list/List CoreData -> HashMap String Bool -> HashMap String Bool -> list/List CoreDefinition -> Store -> Store
+check-global-heap-rules indexed ds datas zero-defs all-locals defs st =
+  case collect-global-heap-hints ds [] of
+    [] -> st
+    [(sp, name)] ->
+      check-one-global-heap sp name indexed datas zero-defs all-locals defs st
+    (sp, _) : _ : _ ->
+      add-error sp "conflicting `#[global-heap]` bindings: only one `#[global-heap]` is permitted per program" st
+
+-- ------------------------------------------------------------------
+-- Lint policy helpers (`heap-promote` & `W-BUMP-DIVERGES`)
+-- ------------------------------------------------------------------
+
+has-mod-lint-any: String -> String -> String -> list/List String -> list/List Decl -> Bool
+has-mod-lint-any owner-mod home pfx codes ds =
+  any (\code ->
+    has-mod-lint owner-mod pfx code ds
+      || ((owner-mod == "Main" || owner-mod == "" || owner-mod == home) && has-mod-lint "" pfx code ds)) codes
+
+has-decl-lint-any: String -> String -> list/List String -> list/List Decl -> Bool
+has-decl-lint-any decl-name pfx codes ds =
+  decl-name /= "" && any (\code -> has-decl-lint decl-name pfx code ds) codes
+
+deny-warnings-active: Bool -> String -> String -> String -> list/List Decl -> Bool
+deny-warnings-active is-jpl owner-mod home decl-name ds =
+  let bare-owner = owner-mod == "Main" || owner-mod == "" || owner-mod == home in
+  is-jpl
+    || has-profile-tag ("mod-deny-warnings:" <> owner-mod) ds
+    || (bare-owner && has-profile-tag "mod-deny-warnings:" ds)
+    || has-profile-tag ("mod-jpl:" <> owner-mod) ds
+    || (bare-owner && has-profile-tag "mod-jpl:" ds)
+    || (decl-name /= "" && has-inline-hint decl-name "deny-warnings" ds)
+
+-- Returns 0 = off, 1 = warn, 2 = deny (error).
+heap-promote-policy: Bool -> String -> String -> String -> list/List Decl -> Nat
+heap-promote-policy is-jpl owner-mod home decl-name ds =
+  let codes = ["heap-promote", "heap_promote", "W-HEAP-PROMOTE"]
+      strict = deny-warnings-active is-jpl owner-mod home decl-name ds
+  in if has-decl-lint-any decl-name "allow:" codes ds then 0
+     else if has-decl-lint-any decl-name "deny:" codes ds then 2
+     else if has-decl-lint-any decl-name "warn:" codes ds then (if strict then 2 else 1)
+     else if has-mod-lint-any owner-mod home "mod-allow:" codes ds then 0
+     else if has-mod-lint-any owner-mod home "mod-deny:" codes ds then 2
+     else if has-mod-lint-any owner-mod home "mod-warn:" codes ds then (if strict then 2 else 1)
+     else 0
+
+-- Returns 0 = off, 1 = warn (default ON), 2 = deny (error).
+bump-diverges-policy: Bool -> String -> String -> String -> list/List Decl -> Nat
+bump-diverges-policy is-jpl owner-mod home decl-name ds =
+  let codes = ["bump-diverges", "bump_diverges", "W-BUMP-DIVERGES"]
+      strict = deny-warnings-active is-jpl owner-mod home decl-name ds
+  in if has-decl-lint-any decl-name "allow:" codes ds then 0
+     else if has-decl-lint-any decl-name "deny:" codes ds then 2
+     else if has-decl-lint-any decl-name "warn:" codes ds then (if strict then 2 else 1)
+     else if has-mod-lint-any owner-mod home "mod-allow:" codes ds then 0
+     else if has-mod-lint-any owner-mod home "mod-deny:" codes ds then 2
+     else if strict then 2
+     else 1
+
+emit-lint: Nat -> String -> Span -> String -> String -> (list/List (String, String), Store) -> (list/List (String, String), Store)
+emit-lint policy owner-mod sp msg deny-tag (warns, st) =
+  if policy == 0 then (warns, st)
+  else if policy == 2 then (warns, add-error sp (msg <> " (denied by " <> deny-tag <> ")") st)
+  else ((owner-mod, msg) : warns, st)
+
+-- ------------------------------------------------------------------
+-- `W-BUMP-DIVERGES` & `heap-promote` Core walkers
+-- ------------------------------------------------------------------
+
+strip-lint-wrappers: CoreTerm -> CoreTerm
+strip-lint-wrappers term = case term of
+  CForget _ _ inner -> strip-lint-wrappers inner
+  CCast _ _ inner -> strip-lint-wrappers inner
+  CProved _ _ _ inner -> strip-lint-wrappers inner
+  CRefine _ _ _ inner -> strip-lint-wrappers inner
+  CRefineProof _ _ _ inner -> strip-lint-wrappers inner
+  CRequire _ _ inner -> strip-lint-wrappers inner
+  CDischarge _ _ _ _ inner -> strip-lint-wrappers inner
+  CPolyElim _ _ inner _ -> strip-lint-wrappers inner
+  CQualElim _ _ inner _ -> strip-lint-wrappers inner
+  CErasedApply _ _ _ inner _ -> strip-lint-wrappers inner
+  other -> other
+
+is-heap-loop-callee: String -> Bool
+is-heap-loop-callee nm =
+  defining-name nm == "mem/heap.loop" || nm == "cinch.runtime.heapLoop"
+
+is-heap-in-callee: String -> Bool
+is-heap-in-callee nm =
+  defining-name nm == "mem/heap.in-heap" || nm == "cinch.runtime.heapIn"
+
+is-promoting-scope-callee: String -> Bool
+is-promoting-scope-callee nm =
+  is-heap-scope-callee nm || is-heap-in-callee nm || is-heap-loop-callee nm
+
+unwrap-promote-ret: String -> UType -> UType
+unwrap-promote-ret callee ty =
+  let defined = defining-name callee in
+  if defined == "mem/heap.try-with-heap" || callee == "cinch.runtime.heapTryWith" then
+    case ty of
+      UApp (UApp (UCon rnm _) _) ok-ty | defining-name rnm == "data/core.Result" -> ok-ty
+      other -> ty
+  else if defined == "mem/heap.measure" || callee == "cinch.runtime.heapMeasure" then
+    case ty of
+      UTuple (UArg a (UArg _ UEnd)) -> a
+      other -> ty
+  else if is-heap-in-callee callee then
+    case ty of
+      UApp (UApp (UCon "In" _) _) inner -> inner
+      other -> ty
+  else ty
+
+is-diverging-callee: String -> list/List String -> list/List Decl -> Bool
+is-diverging-callee callee div-names ds =
+  let defined = defining-name callee in
+  any (\dn -> dn == callee || defining-name dn == defined) div-names
+    || has-inline-hint callee "diverges" ds
+    || has-inline-hint defined "diverges" ds
+
+#[diverges]
+find-diverging-in-list: list/List String -> list/List Decl -> list/List CoreTerm -> Option String
+find-diverging-in-list div-names ds terms = case terms of
+  [] -> None
+  first : rest -> case find-diverging-call div-names ds first of
+    Some hit -> Some hit
+    None -> find-diverging-in-list div-names ds rest
+
+#[diverges]
+find-diverging-alts: list/List String -> list/List Decl -> CoreTerm -> Option String
+find-diverging-alts div-names ds alts = case alts of
+  CAlternative _ _ body rest -> case find-diverging-call div-names ds body of
+    Some hit -> Some hit
+    None -> find-diverging-alts div-names ds rest
+  other -> None
+
+-- Stop at nested `heap/loop` boundaries because `heap/loop` resets its arena
+-- on every iteration and does not leak monotonically.
+#[diverges]
+find-diverging-call: list/List String -> list/List Decl -> CoreTerm -> Option String
+find-diverging-call div-names ds term = case term of
+  CRecursiveFunctions _ _ _ _ -> Some "local recursive loop"
+  CCase _ _ scrut alts -> case find-diverging-call div-names ds scrut of
+    Some hit -> Some hit
+    None -> find-diverging-alts div-names ds alts
+  CApply _ _ _ _ -> find-diverging-app div-names ds term
+  CApplyEff _ _ _ _ _ -> find-diverging-app div-names ds term
+  CUse _ _ (GlobalSymbol callee) role _ ->
+    if role /= "constructor" && is-diverging-callee callee div-names ds then Some (defining-name callee)
+    else None
+  CQualifiedUse _ _ (GlobalSymbol callee) role _ _ ->
+    if role /= "constructor" && is-diverging-callee callee div-names ds then Some (defining-name callee)
+    else None
+  other -> find-diverging-in-list div-names ds (term-children other)
+
+#[diverges]
+find-diverging-app: list/List String -> list/List Decl -> CoreTerm -> Option String
+find-diverging-app div-names ds term =
+  let (head, args) = unwrap-core-app term [] in
+  case strip-lint-wrappers head of
+    CUse _ _ (GlobalSymbol callee) role _ ->
+      if is-heap-loop-callee callee then None
+      else if role /= "constructor" && is-diverging-callee callee div-names ds then Some (defining-name callee)
+      else find-diverging-in-list div-names ds args
+    CQualifiedUse _ _ (GlobalSymbol callee) role _ _ ->
+      if is-heap-loop-callee callee then None
+      else if role /= "constructor" && is-diverging-callee callee div-names ds then Some (defining-name callee)
+      else find-diverging-in-list div-names ds args
+    CMethod _ _ mname _ _ _ _ ->
+      if is-diverging-callee mname div-names ds then Some (defining-name mname)
+      else find-diverging-in-list div-names ds args
+    other -> case find-diverging-call div-names ds head of
+      Some hit -> Some hit
+      None -> find-diverging-in-list div-names ds args
+
+#[diverges]
+scan-heap-lints-list: Nat -> Nat -> String -> String -> list/List Decl -> list/List CoreData -> list/List String -> HashMap Nat CoreTerm -> list/List CoreTerm -> (list/List (String, String), Store) -> (list/List (String, String), Store)
+scan-heap-lints-list p-pol b-pol owner-mod def-name ds datas div-names specs terms acc = case terms of
+  [] -> acc
+  first : rest ->
+    scan-heap-lints-list p-pol b-pol owner-mod def-name ds datas div-names specs rest
+      (scan-heap-lints-term p-pol b-pol owner-mod def-name ds datas div-names specs first acc)
+
+#[diverges]
+scan-heap-lints-alts: Nat -> Nat -> String -> String -> list/List Decl -> list/List CoreData -> list/List String -> HashMap Nat CoreTerm -> CoreTerm -> (list/List (String, String), Store) -> (list/List (String, String), Store)
+scan-heap-lints-alts p-pol b-pol owner-mod def-name ds datas div-names specs alts acc = case alts of
+  CAlternative _ _ body rest ->
+    scan-heap-lints-alts p-pol b-pol owner-mod def-name ds datas div-names specs rest
+      (scan-heap-lints-term p-pol b-pol owner-mod def-name ds datas div-names specs body acc)
+  other -> acc
+
+#[diverges]
+scan-heap-lints-term: Nat -> Nat -> String -> String -> list/List Decl -> list/List CoreData -> list/List String -> HashMap Nat CoreTerm -> CoreTerm -> (list/List (String, String), Store) -> (list/List (String, String), Store)
+scan-heap-lints-term p-pol b-pol owner-mod def-name ds datas div-names specs term acc = case term of
+  CPrimitive sp ty "heap-promote-in" (CArgument _ h (CArgument _ val (CArgumentsEnd _))) ->
+    let acc1 =
+          if p-pol /= 0 && bool/not (is-scalar-or-value-type datas ty) then
+            let msg = "W-HEAP-PROMOTE: value in `" <> def-name <> "` triggers a runtime heap promotion copy into the target heap" in
+            emit-lint p-pol owner-mod sp msg "`#[heap-promote Deny]`" acc
+          else acc
+        acc2 = scan-heap-lints-term p-pol b-pol owner-mod def-name ds datas div-names specs h acc1
+    in scan-heap-lints-term p-pol b-pol owner-mod def-name ds datas div-names specs val acc2
+  CLet _ _ id _ _ rhs body ->
+    let acc1 = scan-heap-lints-term p-pol b-pol owner-mod def-name ds datas div-names specs rhs acc in
+    scan-heap-lints-term p-pol b-pol owner-mod def-name ds datas div-names (hash-map/insert id rhs specs) body acc1
+  CCase _ _ scrut alts ->
+    let acc1 = scan-heap-lints-term p-pol b-pol owner-mod def-name ds datas div-names specs scrut acc in
+    scan-heap-lints-alts p-pol b-pol owner-mod def-name ds datas div-names specs alts acc1
+  CApply sp ty _ _ ->
+    scan-heap-lints-app sp ty p-pol b-pol owner-mod def-name ds datas div-names specs term acc
+  CApplyEff sp ty _ _ _ ->
+    scan-heap-lints-app sp ty p-pol b-pol owner-mod def-name ds datas div-names specs term acc
+  other ->
+    scan-heap-lints-list p-pol b-pol owner-mod def-name ds datas div-names specs (term-children other) acc
+
+#[diverges]
+scan-heap-lints-app: Span -> UType -> Nat -> Nat -> String -> String -> list/List Decl -> list/List CoreData -> list/List String -> HashMap Nat CoreTerm -> CoreTerm -> (list/List (String, String), Store) -> (list/List (String, String), Store)
+scan-heap-lints-app sp ret-ty p-pol b-pol owner-mod def-name ds datas div-names specs term acc =
+  let (head, args) = unwrap-core-app term []
+      callee-opt = case strip-lint-wrappers head of
+        CUse _ _ (GlobalSymbol nm) _ _ -> Some nm
+        CQualifiedUse _ _ (GlobalSymbol nm) _ _ _ -> Some nm
+        _ -> None
+      acc1 = case callee-opt of
+        Some callee ->
+          let acc-p =
+                if p-pol /= 0 && is-promoting-scope-callee callee then
+                  let inner-ret = unwrap-promote-ret callee ret-ty in
+                  if is-scalar-or-value-type datas inner-ret then acc
+                  else
+                    let msg = "W-HEAP-PROMOTE: `" <> defining-name callee <> "` in `" <> def-name <> "` returns a heap-allocated value that triggers a runtime promotion copy on scope exit" in
+                    emit-lint p-pol owner-mod sp msg "`#[heap-promote Deny]`" acc
+                else acc
+          in if b-pol /= 0 && is-heap-scope-callee callee then
+               case args of
+                 hspec : body-args | is-bump-heap-spec specs hspec ->
+                   case find-diverging-in-list div-names ds body-args of
+                     Some target ->
+                       let msg = "W-BUMP-DIVERGES: monotonic `heap/bump` scope in `" <> def-name <> "` directly wraps diverging loop `" <> target <> "` — bump memory will grow without bound; use `heap/loop` or a recycling heap instead" in
+                       emit-lint b-pol owner-mod sp msg "`deny(bump-diverges)`" acc-p
+                     None -> acc-p
+                 _ -> acc-p
+             else acc-p
+        None -> acc
+      acc2 = scan-heap-lints-list p-pol b-pol owner-mod def-name ds datas div-names specs args acc1
+  in case callee-opt of
+    Some _ -> acc2
+    None -> scan-heap-lints-term p-pol b-pol owner-mod def-name ds datas div-names specs head acc2
+
+check-heap-lints-defs: Bool -> String -> list/List Decl -> list/List CoreData -> list/List String -> list/List CoreDefinition -> (list/List (String, String), Store) -> (list/List (String, String), Store)
+check-heap-lints-defs is-jpl home ds datas div-names defs acc = case defs of
+  [] -> acc
+  (CoreDefinition _ name _ _ _ _ clauses) : rest ->
+    let owner-mod = def-owner-mod home name
+        p-pol = heap-promote-policy is-jpl owner-mod home name ds
+        b-pol = bump-diverges-policy is-jpl owner-mod home name ds
+        acc1 = if p-pol == 0 && b-pol == 0 then acc
+               else foldl (\st-acc (CoreClause _ _ body) ->
+                 scan-heap-lints-term p-pol b-pol owner-mod name ds datas div-names empty body st-acc) acc clauses
+    in check-heap-lints-defs is-jpl home ds datas div-names rest acc1
+
+check-heap-lints: Bool -> String -> list/List Decl -> list/List CoreData -> list/List String -> list/List CoreDefinition -> Store -> (list/List (String, String), Store)
+check-heap-lints is-jpl home ds datas div-names defs st =
+  check-heap-lints-defs is-jpl home ds datas div-names defs ([], st)

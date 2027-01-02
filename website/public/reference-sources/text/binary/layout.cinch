@@ -5,11 +5,9 @@
 -- caller-buffer output only after a complete private encoding succeeds.
 -- Decoding returns fresh byte fields and a consumed count, leaving trailing input.
 
-import data/string as string
-import data/bytes as bytes
-import text/binary as Wire
 import data/bool
 import data/bytes hiding (get)
+import data/bytes as bytes
 import data/bytes/word
 import data/char
 import data/complex as Complex
@@ -18,8 +16,16 @@ import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import data/wide (wrapping-u128-to-u64, wrapping-u128-to-u32, wrapping-shr-u128, bit-and-u128, bit-or-u128, simd-u32x4-pack, simd-u32x4-splat, simd-u32x4-shl, simd-u32x4-shr, simd-u64x2-pack)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import data/wide (
+  bit-and-u128, bit-or-u128, simd-u32x4-pack, simd-u32x4-shl, simd-u32x4-shr, simd-u32x4-splat,
+  simd-u64x2-pack, wrapping-shr-u128, wrapping-u128-to-u32, wrapping-u128-to-u64
+)
+import text/binary as Wire
 
 export Order, LittleEndian, BigEndian, NativeEndian, order-name
 export Layout, LayoutError, ShortInput, ShortDestination, InvalidOffset, LengthMismatch

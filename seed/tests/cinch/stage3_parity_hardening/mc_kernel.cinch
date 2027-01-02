@@ -1,0 +1,40 @@
+import data/bool
+import data/machine
+
+export phase-idle, phase-active, phase-done
+export pack-slot, slot-phase, slot-gen, try-advance, try-reset
+
+phase-idle: U64
+phase-idle = 0
+
+phase-active: U64
+phase-active = 1
+
+phase-done: U64
+phase-done = 2
+
+pack-slot: U64 -> U64 -> U64
+pack-slot phase gen =
+  bit-or-u64 (wrapping-shl-u64 (bit-and-u64 gen 3) 4) (bit-and-u64 phase 3)
+
+slot-phase: U64 -> U64
+slot-phase w = bit-and-u64 w 3
+
+slot-gen: U64 -> U64
+slot-gen w = bit-and-u64 (wrapping-shr-u64 w 4) 3
+
+try-advance: U64 -> U64
+try-advance w =
+  let
+    p = slot-phase w
+    g = slot-gen w
+  in
+    if eq-u64 p phase-idle then pack-slot phase-active g
+    else if eq-u64 p phase-active then pack-slot phase-done g
+    else w
+
+try-reset: U64 -> U64
+try-reset w =
+  if eq-u64 (slot-phase w) phase-done then
+    pack-slot phase-idle (bit-and-u64 (wrapping-add-u64 (slot-gen w) 1) 3)
+  else w

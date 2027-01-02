@@ -1,6 +1,8 @@
-
+-- expect: refuse "no-alloc"
 import data/list as list
-#[alloc("once")]
+import mem/heap (no-alloc)
+
+#[no-alloc]
 two: list/List Nat -> list/List Nat
 two xs = list/Cons 1 (list/Cons 2 xs)
 

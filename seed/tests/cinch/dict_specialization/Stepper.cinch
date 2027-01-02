@@ -1,0 +1,10 @@
+export Step, step, run-steps
+
+signature Step a
+  step: a -> Int -> Int
+
+#[noinline]
+#[decreases(n)]
+run-steps: forall a. Step a => a -> Nat -> Int -> Int
+run-steps k n acc =
+  if n == 0 then acc else run-steps k (n - 1) (step k acc)

@@ -8,19 +8,22 @@
 -- validation only on malformed input so all `Base64Error` diagnostics match
 -- RFC 4648 and Ruby's strict/urlsafe/lenient semantics identically.
 
-import data/bytes as bytes
-import data/string as string
-import data/nat as nat
-import data/char as char
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/char hiding (code)
+import data/char as char
 import data/list
 import data/machine
 import data/nat hiding (rem)
+import data/nat as nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import data/wide
 
 export Error, InvalidBase64Character, InvalidBase64Length, InvalidBase64Padding

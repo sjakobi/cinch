@@ -6,16 +6,19 @@
 -- completely before matching, including patterns whose first term fails.
 -- Complete scans use portable 16-byte SIMD lanes with bounded loads and exact tails.
 
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/char
 import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import data/wide
 
 export clean, base, dir, ext, is-absolute, join, split

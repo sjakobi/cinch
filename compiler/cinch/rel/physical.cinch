@@ -1,0 +1,264 @@
+-- | Select static probes from logical operations. The exact same candidate
+-- requests a slab, justifies a rewrite and supplies the plan explanation.
+import algebra/semigroup ((<>))
+import cinch/ast (
+  EApp, ELam, ELitStr, ETuple, EOptic, EOpticEnd, EProject, EVar, Expr, OpticField, PVar
+)
+import cinch/rel/finite (synth-dense-tag-expr)
+import cinch/rel/ir as ir
+import cinch/rel/residual (residualize)
+import cinch/rel/types (
+  CsrIndexEntry, CsrKeyEnum, CsrPairCols, CsrSingleCol, CsrWholeRow, DenseEnum, DenseUnit, Direct, RelCsrProbeSite,
+  CsrIndex, StaticLookup, Fallback, Access, AllMatches, CsrKeyBool, CsrKeyBytes, CsrKeyChar, CsrKeyI64, CsrKeyInt, CsrKeyNat,
+  CsrKeyScalar, CsrKeyString, CsrKeySymbol, CsrKeyU64, Demand, FirstMatch, IndexProbe,
+  Indexed, IndexedTableSpec, Membership, Scan
+)
+import cinch/soa/index (NodeId)
+import data/list (Cons, List, Nil, concat-map, find, foldl, lookup, map)
+import data/machine (eq-u64)
+import data/option (None, Option, Some)
+import text/lex/token (Span)
+import text/scan (string-split-on)
+
+export requested-columns, lower, explain, sites
+
+t-helper: Span -> String -> Expr
+t-helper sp name = EVar sp ("__cinch_rel_prim/" <> name)
+
+csr-hash-helper-name: CsrKeyScalar -> String
+csr-hash-helper-name sc = case sc of
+  CsrKeyString -> "csr-hash-string"
+  CsrKeyInt -> "csr-hash-int"
+  CsrKeyNat -> "csr-hash-nat"
+  CsrKeyBool -> "csr-hash-bool"
+  CsrKeyChar -> "csr-hash-char"
+  CsrKeySymbol -> "csr-hash-symbol"
+  CsrKeyBytes -> "csr-hash-bytes"
+  CsrKeyI64 -> "csr-hash-i64"
+  CsrKeyU64 -> "csr-hash-u64"
+  CsrKeyEnum _ -> "csr-hash-u64"
+
+synth-csr-hash-fn: Span -> CsrKeyScalar -> Expr
+synth-csr-hash-fn sp sc = case sc of
+  CsrKeyEnum ctors ->
+    ELam sp [PVar sp "__ek"]
+      (EApp sp (t-helper sp "csr-hash-u64") (synth-dense-tag-expr sp 0 (DenseEnum ctors) (EVar sp "__ek")))
+  _ ->
+    t-helper sp (csr-hash-helper-name sc)
+
+-- A projection may be skipped on later rows only when it cannot call
+-- user code. The returned lambda has no free variables.
+identity: Span -> Expr
+identity sp = ELam sp [PVar sp "row"] (EVar sp "row")
+
+innermost: ir/Program -> NodeId -> Bool
+innermost p i = case ir/operation p i of
+  ir/Read (ir/Bound (ir/BinderId n)) -> eq-u64 n 0
+  _ -> False
+
+bound-field: ir/Program -> NodeId -> Option String
+bound-field p i = case (ir/operation p i, ir/children p i) of
+  (ir/Project col, [obj]) | innermost p obj -> Some col
+  (ir/Apply, [fn, obj]) | innermost p obj -> case ir/source p fn of
+    EOptic _ (OpticField col) (EOpticEnd _) -> Some col
+    _ -> None
+  _ -> None
+
+projected-key: ir/Program -> NodeId -> ir/RowSchema -> Option ir/Key
+projected-key p i schema = case ir/source p i of
+  EOptic _ (OpticField col) (EOpticEnd _) -> ir/field-key schema col
+  ELam _ [PVar _ _] _ -> case ir/children p i of
+    [body] -> case (ir/source p body, ir/children p body) of
+      (ETuple _ _, [x, y]) -> case (bound-field p x, bound-field p y) of
+        (Some a, Some b) -> case (ir/field-key schema a, ir/field-key schema b) of
+          (Some (ir/FieldKey owner _ tx), Some (ir/FieldKey _ _ ty)) -> Some (ir/PairKey owner a tx b ty)
+          _ -> None
+        _ -> None
+      _ -> case bound-field p body of
+        Some col -> ir/field-key schema col
+        None -> None
+    _ -> None
+  _ -> None
+
+yield-value: ir/Program -> NodeId -> Option NodeId
+yield-value p i = case (ir/operation p i, ir/children p i) of
+  (ir/Invoke ir/Singleton, [value]) -> Some value
+  (ir/Apply, [fn, value]) -> case ir/operation p fn of
+    ir/Read ir/ProviderPure -> Some value
+    _ -> None
+  _ -> None
+
+first-input: ir/Program -> NodeId -> Option (NodeId, Expr)
+first-input p i =
+  let sp = ir/site p i
+  in case (ir/operation p i, ir/children p i) of
+    (ir/Invoke ir/Restrict, _) -> Some (i, identity sp)
+    (ir/Comprehension, [gen, tail]) -> case (ir/operation p gen, ir/children p gen, yield-value p tail) of
+      (ir/Generate name, [rhs], Some value) | name /= "_" ->
+        if innermost p value then Some (rhs, identity sp)
+        else case (ir/operation p value, ir/children p value) of
+          (ir/Project col, [obj]) | innermost p obj ->
+            Some (rhs, ELam sp [PVar sp "row"] (EProject sp (EVar sp "row") col))
+          _ -> None
+      _ -> None
+    _ -> None
+
+probe: ir/Program -> NodeId -> Demand -> Option IndexProbe
+probe p i demand = case (ir/operation p i, ir/children p i) of
+  (ir/Invoke ir/Restrict, [proj, want, src]) -> case (ir/operation p src, ir/source p src) of
+    (ir/Read (ir/Table (ir/TableId key) schema), EVar _ _) ->
+      case projected-key p proj schema of
+        Some typed -> case demand of
+          FirstMatch (ELam _ _ (EProject _ _ result)) -> case ir/field-key schema result of
+            None -> None
+            Some _ -> Some (IndexProbe (ir/site p i) key typed demand (ir/source p proj) (ir/source p want) (ir/source p src))
+          _ -> Some (IndexProbe (ir/site p i) key typed demand (ir/source p proj) (ir/source p want) (ir/source p src))
+        None -> None
+    _ -> None
+  _ -> None
+
+candidate: ir/Program -> NodeId -> Option IndexProbe
+candidate p i = case (ir/operation p i, ir/children p i) of
+  (ir/Invoke ir/First, [child]) -> case first-input p child of
+    Some (src, project) -> probe p src (FirstMatch project)
+    None -> None
+  (ir/Invoke ir/Member, [want, src]) -> case (ir/operation p src, ir/source p src) of
+    (ir/Read (ir/Table (ir/TableId key) (ir/DeclaredRow ty)), EVar _ _) ->
+      Some (IndexProbe (ir/site p i) key (ir/WholeRow ty) Membership (identity (ir/site p i)) (ir/source p want) (ir/source p src))
+    _ -> None
+  (ir/Invoke ir/Restrict, _) -> probe p i AllMatches
+  _ -> None
+
+matches-key: ir/Key -> CsrIndexEntry -> Bool
+matches-key key entry = case (key, entry) of
+  (ir/PairKey _ a _ b _, CsrPairCols x y _ _) -> a == x && b == y
+  (ir/WholeRow _, CsrWholeRow _) -> True
+  (ir/FieldKey _ a _, CsrSingleCol x _) -> a == x
+  _ -> False
+
+-- Dense and equivalence tables carry their own access evidence. They
+-- never acquire a whole-row membership index from an observed value.
+table-access: List IndexedTableSpec -> ir/Program -> NodeId -> NodeId -> Access
+table-access specs p i src =
+  let sp = ir/site p i
+      table = ir/source p src
+      miss = Scan "no compatible static table layout"
+  in case (ir/operation p src, table) of
+    (ir/Read (ir/Table (ir/TableId key) _), EVar _ _) -> case find (\s -> s.its-tbl-key == key) specs of
+      None -> miss
+      Some layout ->
+        let emit = \label name args -> Direct sp key label (foldl (EApp sp) (t-helper sp name) (args <> [table]))
+        in case (ir/operation p i, ir/children p i, layout.its-dense-key, layout.its-equiv-scalar) of
+          -- A constant unit tag would drop the key expression entirely.
+          (ir/Invoke ir/LookupTotal, _, Some DenseUnit, _) -> Scan "keep evaluation of the unit key"
+          (ir/Invoke ir/LookupTotal, [k, _], Some shape, _) ->
+            emit "total key" "lookup-total-dense" [synth-dense-tag-expr sp 0 shape (ir/source p k)]
+          (ir/Invoke ir/EquivRep, [x, _], _, Some sc) ->
+            emit "element" "equiv-rep-index" [synth-csr-hash-fn sp sc, ir/source p x]
+          (ir/Invoke ir/SameEquiv, [x, y, _], _, Some sc) ->
+            emit "element" "same-equiv-index?" [synth-csr-hash-fn sp sc, ir/source p x, ir/source p y]
+          _ -> miss
+    _ -> miss
+
+choose: List IndexedTableSpec -> ir/Program -> NodeId -> Access
+choose specs p i = case candidate p i of
+  Some item ->
+    let miss = Scan "no compatible declared key and encoded index"
+    in case find (\s -> s.its-tbl-key == item.ip-table-key) specs of
+      Some layout -> case find (matches-key item.ip-column) layout.its-cols of
+        Some entry ->
+          let src = if layout.its-is-total then EApp item.ip-span (t-helper item.ip-span "total-to-table") item.ip-source
+                    else item.ip-source
+          in Indexed item entry src
+        None -> miss
+      None -> miss
+  None -> case (ir/operation p i, ir/children p i) of
+    (ir/Invoke ir/First, _) -> Scan "first requires a direct probe and identity or field projection"
+    (ir/Invoke ir/Member, _) -> Scan "membership requires a static scalar table"
+    (ir/Invoke ir/Restrict, _) -> Scan "by requires a direct static table and field"
+    (ir/Invoke ir/LookupTotal, [_, src]) -> table-access specs p i src
+    (ir/Invoke ir/EquivRep, [_, src]) -> table-access specs p i src
+    (ir/Invoke ir/SameEquiv, [_, _, src]) -> table-access specs p i src
+    _ -> Scan ""
+
+#[diverges]
+requested-columns: ir/Program -> NodeId -> List (String, ir/Key)
+requested-columns p i = case candidate p i of
+  Some item -> [(item.ip-table-key, item.ip-column)]
+  None -> concat-map (requested-columns p) (ir/children p i)
+
+emit-indexed: IndexProbe -> CsrIndexEntry -> Expr -> Expr
+emit-indexed item entry src =
+  let sp = item.ip-span
+      col = ELitStr sp (ir/key-name item.ip-column)
+      apply = \name args -> foldl (EApp sp) (EVar sp name) args
+  in case entry of
+    CsrWholeRow sc -> apply "__cinch_rel_prim/member-index" [synth-csr-hash-fn sp sc, item.ip-want, src]
+    CsrSingleCol _ sc ->
+      let hash-key = synth-csr-hash-fn sp sc
+          common = [col, hash-key, item.ip-project, item.ip-want]
+      in case item.ip-demand of
+        FirstMatch project -> apply "__cinch_rel_prim/one-by-index" (common <> [project, src])
+        _ -> apply "__cinch_rel_prim/by-index" (common <> [src])
+    CsrPairCols a b sc1 sc2 ->
+      let getter = \name -> EOptic sp (OpticField name) (EOpticEnd sp)
+          common = [col, synth-csr-hash-fn sp sc1, synth-csr-hash-fn sp sc2, getter a, getter b, item.ip-want]
+      in case item.ip-demand of
+        FirstMatch project -> apply "__cinch_rel_prim/one-by-index2-pair" (common <> [project, src])
+        _ -> apply "__cinch_rel_prim/by-index2-pair" (common <> [src])
+
+lower: List IndexedTableSpec -> ir/Program -> NodeId -> Expr
+lower specs p = residualize p (\i -> case choose specs p i of
+  Indexed item entry src -> Some (emit-indexed item entry src)
+  Direct _ _ _ expr -> Some expr
+  Scan _ -> None)
+
+short-name: String -> String
+short-name key = foldl (\_ name -> name) key (string-split-on "/" key)
+
+-- Keep one explanation for the CLI and the language server. An outer
+-- fallback may still contain an indexed generator.
+reason: Access -> String
+reason access = case access of
+  Scan why -> if why == "" then "" else "generic call (" <> why <> ")"
+  Direct _ key label _ -> key <> " via " <> label
+  Indexed item _ _ ->
+    let detail = case item.ip-demand of
+          FirstMatch _ -> "one(by) -> first matching row"
+          AllMatches -> "by -> all matching rows"
+          Membership -> "member -> whole-row equality"
+        target = case item.ip-column of
+          ir/WholeRow _ -> item.ip-table-key
+          ir/FieldKey owner label _ -> item.ip-table-key <> "." <> label <> " declared by " <> owner
+          ir/PairKey owner a _ b _ -> item.ip-table-key <> "." <> a <> "+" <> b <> " declared by " <> owner
+    in detail <> " via index on " <> target
+
+#[diverges]
+sites: String -> List IndexedTableSpec -> ir/Program -> NodeId -> List RelCsrProbeSite
+sites home specs p i =
+  let access = choose specs p i
+      why = reason access
+  in case access of
+    Indexed item _ _ ->
+      let key = item.ip-table-key
+          label = case item.ip-column of
+            ir/WholeRow _ -> "whole row"
+            ir/FieldKey _ name _ -> "." <> name
+            ir/PairKey _ a _ b _ -> "(." <> a <> ", ." <> b <> ")"
+          fused = case item.ip-demand of FirstMatch _ -> True; _ -> False
+      in [RelCsrProbeSite home item.ip-span key (short-name key) label fused why CsrIndex]
+    Direct sp key label _ -> [RelCsrProbeSite home sp key (short-name key) label False why StaticLookup]
+    Scan _ ->
+      let inner = concat-map (sites home specs p) (ir/children p i)
+      in if why == "" then inner else inner <> [RelCsrProbeSite home (ir/site p i) "" "" "" False why Fallback]
+
+#[diverges]
+explain: List IndexedTableSpec -> ir/Program -> NodeId -> List String
+explain specs p i =
+  let access = choose specs p i
+      why = reason access
+  in case access of
+    Scan _ ->
+      let rest = concat-map (explain specs p) (ir/children p i)
+      in if why == "" then rest else why : rest
+    _ -> [why]

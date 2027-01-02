@@ -1,0 +1,389 @@
+-- Data.Table: phantom-moded relational tables (`Table Open a`, `Table Closed a`,
+-- `Table Equiv (a, a)`) and exhaustive finite lookup tables (`TotalTable k a`).
+--
+-- Putting `mode` first gives `Table mode : Type -> Type`, so `Foldable (Table mode)`
+-- covers compile-time extensible collector tables (`Table Open a`), equivalence
+-- relations (`Table Equiv (a, a)`), and sealed read-only tables (`Table Closed a`).
+
+import algebra/arithmetic
+import category/foldable (FoldStep, Foldable, Halt, More)
+import category/foldable as foldable
+import data/array as array
+import data/bool (not)
+import data/core (Cons, List, Nil, None, Option, Some)
+import data/finite (Finite, enumerate)
+import data/list as list
+import data/machine (eq-u64, lt-u64, wrapping-add-u64, wrapping-i64-to-u64)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64,
+  from-int, mul, mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left,
+  mul-zero-right, rem, sub, to-i64
+)
+import data/nat as nat
+import data/set as set
+import prim/rel (
+  Closed, Equiv, MkTable, MkTotalTable, Open, Table, TotalTable, WritableTable,
+  rows-list, scan-fallback-one, total-rows-list
+)
+import relation/eq (Eq, (/=), (==))
+import relation/ord (Ord, (<))
+
+export Open, Closed, Equiv, Table, TotalTable
+export WritableTable
+export Foldable_Table, Foldable_TotalTable, Eq_Table, Eq_TotalTable
+export open, open-keyed, open-equiv, close, close-total, from-list, from-json, equiv-from-pairs
+export lookup-total, total-to-table, total-size
+export equiv-rep, same-equiv?, equiv-classes
+export to-array, to-list, to-set, size, is-empty, member
+
+foreign import ccall "cinch.runtime.slotsNew" slots-new: forall a. U64 -> Array a
+foreign import ccall "cinch.runtime.slotsRead" slots-read: forall a. Array a -> U64 -> a
+foreign import ccall "cinch.runtime.slotsWrite" slots-write: forall a. Array a -> U64 -> a -> Unit
+
+-- Declare an open compile-time collector table populated via `meta insert`.
+open: forall a. Table Open a
+open = MkTable array/empty Nil
+
+-- Declare an open compile-time collector table enforcing functional uniqueness on `key-fn`.
+-- Duplicate keys with unequal rows fail compilation with `E-META-CONFLICT`.
+open-keyed: forall a k. (ek: Eq k) => (a -> k) -> Table Open a
+open-keyed _ = MkTable array/empty Nil
+
+-- Declare a compile-time extensible equivalence relation populated via `meta insert`.
+-- Equivalence classes are maintained in `O(N * alpha(N))` without materializing
+-- quadratic transitive-closure pairs.
+open-equiv: forall a. (ea: Eq a) => Table Equiv (a, a)
+open-equiv = MkTable array/empty Nil
+
+-- Seal any `Foldable` source (`Table Open a`, `Query a`, `List a`, `Option a`)
+-- into a read-only `Table Closed a` view.
+close: forall f a. (ff: Foldable f) => f a -> Table Closed a
+close src = MkTable (array/from-list (foldable/to-list src)) Nil
+
+-- Load a compile-time JSON snapshot into a sealed `Table Closed a`.
+from-json: forall a. String -> Table Closed a
+from-json _ = MkTable array/empty Nil
+
+-- Deduplicate `xs` in first-seen order into a sealed `Table Closed a`.
+from-list: forall a. (ea: Eq a) => List a -> Table Closed a
+from-list xs = MkTable (array/from-list (dedup-preserve xs Nil)) Nil
+
+dedup-preserve: forall a. (ea: Eq a) => List a -> List a -> List a
+dedup-preserve xs seen = case xs of
+  Nil -> list/reverse seen
+  Cons x rest ->
+    if list-contains x seen then dedup-preserve rest seen
+    else dedup-preserve rest (Cons x seen)
+
+list-contains: forall a. (ea: Eq a) => a -> List a -> Bool
+list-contains want xs = case xs of
+  Nil -> False
+  Cons y rest -> if want == y then True else list-contains want rest
+
+-- View the rows of `tbl` as a contiguous `Array a` in `O(1)`.
+to-array: forall mode a. Table mode a -> Array a
+to-array tbl = case tbl of
+  MkTable rs _ -> rs
+
+-- Materialize a sealed `Table Closed a` as a `List a` in canonical row order.
+to-list: forall a. Table Closed a -> List a
+to-list tbl = rows-list tbl
+
+-- Materialize a sealed `Table Closed a` as an ordered `Set a`.
+to-set: forall a. (oa: Ord a) => Table Closed a -> set/Set a
+to-set tbl = set/from-list (rows-list tbl)
+
+-- Number of rows in `tbl` in `O(1)`.
+size: forall mode a. Table mode a -> Nat
+size tbl = case tbl of
+  MkTable rs _ -> array/length rs
+
+-- Return `True` when `tbl` contains zero rows.
+is-empty: forall mode a. Table mode a -> Bool
+is-empty tbl = case tbl of
+  MkTable rs _ -> array/is-empty rs
+
+-- Test whether `want` is a row of `tbl`.
+-- Compile-time converged scalar tables automatically use a precomputed `O(1)` index.
+member: forall mode a. (ea: Eq a) => a -> Table mode a -> Bool
+member want tbl = case tbl of
+  MkTable rs _ -> member-at want rs 0 (array/length rs)
+
+#[decreases(n - i)]
+member-at: forall a. (ea: Eq a) => a -> Array a -> Nat -> Nat -> Bool
+member-at want rs i n =
+  if i < n then case array/get rs i of
+    Some row -> if want == row then True else member-at want rs (i + 1) n
+    None -> False
+  else False
+
+-- ---------------------------------------------------------------------------
+-- Typeclass instances (`Foldable` & `Eq` for `Table` and `TotalTable`)
+-- ---------------------------------------------------------------------------
+
+#[decreases(idx)]
+table-foldr-loop: forall a b. (a -> b -> b) -> b -> Array a -> Nat -> b
+table-foldr-loop f acc rs idx =
+  if idx == 0 then acc
+  else
+    let pos = idx - 1 in
+    let next = case array/get rs pos of
+          Some x -> f x acc
+          None -> acc in
+    table-foldr-loop f next rs pos
+
+#[decreases(n - idx)]
+table-foldl-loop: forall a b. (b -> a -> b) -> b -> Array a -> Nat -> Nat -> b
+table-foldl-loop f acc rs idx n =
+  if idx < n then
+    let next = case array/get rs idx of
+          Some x -> f acc x
+          None -> acc in
+    table-foldl-loop f next rs (idx + 1) n
+  else acc
+
+#[decreases(n - idx)]
+table-fold-until-loop: forall a b ef. (b -> a -> [..ef] FoldStep b) -> b -> Array a -> Nat -> Nat -> [..ef] b
+table-fold-until-loop step acc rs idx n =
+  if idx < n then
+    case array/get rs idx of
+      None -> acc
+      Some x ->
+        case step acc x of
+          Halt done -> done
+          More next -> table-fold-until-loop step next rs (idx + 1) n
+  else acc
+
+instance Foldable_Table mode: Foldable (Table mode)
+  foldr f z tbl = case tbl of
+    MkTable rs _ -> table-foldr-loop f z rs (array/length rs)
+  foldl f z tbl = case tbl of
+    MkTable rs _ -> table-foldl-loop f z rs 0 (array/length rs)
+  to-list tbl = rows-list tbl
+  null tbl = is-empty tbl
+  length tbl = nat/to-int (size tbl)
+  fold-until step z tbl = case tbl of
+    MkTable rs _ -> table-fold-until-loop step z rs 0 (array/length rs)
+
+list-eq-rows: forall a. (ea: Eq a) => List a -> List a -> Bool
+list-eq-rows xs ys = case (xs, ys) of
+  (Nil, Nil) -> True
+  (Cons x xr, Cons y yr) -> if x == y then list-eq-rows xr yr else False
+  _ -> False
+
+instance Eq_Table mode a: (ea: Eq a) => Eq (Table mode a)
+  (==) x y = list-eq-rows (rows-list x) (rows-list y)
+  (/=) x y = not (list-eq-rows (rows-list x) (rows-list y))
+
+-- ---------------------------------------------------------------------------
+-- Exhaustive `TotalTable k a` over `Finite k` (`O(1)` total lookup without `Option`)
+-- ---------------------------------------------------------------------------
+
+find-row-by-key: forall k a. (ek: Eq k) => (a -> k) -> k -> List a -> Option a
+find-row-by-key proj want rows = case rows of
+  Nil -> None
+  Cons r rest -> if proj r == want then Some r else find-row-by-key proj want rest
+
+order-rows-by-finite: forall k a. (ek: Eq k) => (a -> k) -> List k -> List a -> List a -> List a
+order-rows-by-finite proj keys rows acc = case keys of
+  Nil -> list/reverse acc
+  Cons k rest -> case find-row-by-key proj k rows of
+    Some r -> order-rows-by-finite proj rest rows (Cons r acc)
+    None -> order-rows-by-finite proj rest rows acc
+
+-- Seal an open collector table into a `TotalTable k a` ordered densely over
+-- `Finite k`. Top-level bindings verify compile-time exhaustiveness
+-- (`E-TABLE-INCOMPLETE`) and key uniqueness (`E-TABLE-KEY-CONFLICT`).
+close-total: forall k a. (fk: Finite k, ek: Eq k) => (a -> k) -> Table Open a -> TotalTable k a
+close-total proj src =
+  let ordered = order-rows-by-finite proj (enumerate ()) (rows-list src) Nil in
+  MkTotalTable (array/from-list ordered) Nil
+
+find-finite-index: forall k. (ek: Eq k) => k -> List k -> U64 -> U64
+find-finite-index want xs idx = case xs of
+  Nil -> 0
+  Cons x rest ->
+    if want == x then idx
+    else find-finite-index want rest (wrapping-add-u64 idx 1)
+
+-- Total lookup over `TotalTable k a`: returns the row `a` directly without `Option`.
+-- Compile-time converged tables use direct `O(1)` key indexing.
+lookup-total: forall k a. (fk: Finite k, ek: Eq k) => k -> TotalTable k a -> a
+lookup-total want tbl = case tbl of
+  MkTotalTable rs _ ->
+    let idx = find-finite-index want (enumerate ()) 0 in
+    slots-read rs idx
+
+-- View a `TotalTable k a` as a sealed `Table Closed a` without copying rows.
+total-to-table: forall k a. TotalTable k a -> Table Closed a
+total-to-table tbl = case tbl of
+  MkTotalTable rs idxs -> MkTable rs idxs
+
+-- Number of rows in `tbl` in `O(1)` (equal to the cardinality of `Finite k`).
+total-size: forall k a. TotalTable k a -> Nat
+total-size tbl = case tbl of
+  MkTotalTable rs _ -> array/length rs
+
+instance Foldable_TotalTable k: Foldable (TotalTable k)
+  foldr f z tbl = case tbl of
+    MkTotalTable rs _ -> table-foldr-loop f z rs (array/length rs)
+  foldl f z tbl = case tbl of
+    MkTotalTable rs _ -> table-foldl-loop f z rs 0 (array/length rs)
+  to-list tbl = total-rows-list tbl
+  null tbl = case tbl of
+    MkTotalTable rs _ -> array/is-empty rs
+  length tbl = nat/to-int (total-size tbl)
+  fold-until step z tbl = case tbl of
+    MkTotalTable rs _ -> table-fold-until-loop step z rs 0 (array/length rs)
+
+instance Eq_TotalTable k a: (ea: Eq a) => Eq (TotalTable k a)
+  (==) x y = list-eq-rows (total-rows-list x) (total-rows-list y)
+  (/=) x y = not (list-eq-rows (total-rows-list x) (total-rows-list y))
+
+-- ---------------------------------------------------------------------------
+-- Equivalence Relations (`Table Equiv (a, a)`)
+-- ---------------------------------------------------------------------------
+
+nat-to-u64-safe: Nat -> U64
+nat-to-u64-safe n = case nat/checked-to-i64 n of
+  Some v -> wrapping-i64-to-u64 v
+  None -> 0
+
+lookup-interned: forall a. (ea: Eq a) => a -> List (U64, a) -> Option U64
+lookup-interned want xs = case xs of
+  Nil -> None
+  Cons (id, y) rest -> if want == y then Some id else lookup-interned want rest
+
+intern-one-elem: forall a. (ea: Eq a) => a -> List (U64, a) -> Nat -> (U64, List (U64, a), Nat)
+intern-one-elem x rev-elems count = case lookup-interned x rev-elems of
+  Some id -> (id, rev-elems, count)
+  None ->
+    let id = nat-to-u64-safe count in
+    (id, Cons (id, x) rev-elems, count + 1)
+
+intern-equiv-pairs: forall a. (ea: Eq a) =>
+  List (a, a) -> List (U64, a) -> Nat -> List (U64, U64) -> (List a, Nat, List (U64, U64))
+intern-equiv-pairs pairs rev-elems count rev-edges = case pairs of
+  Nil ->
+    let elems = list/reverse (list/map (\(_, v) -> v) rev-elems) in
+    (elems, count, list/reverse rev-edges)
+  Cons (u, v) rest ->
+    case intern-one-elem u rev-elems count of
+      (uid, rev1, c1) ->
+        case intern-one-elem v rev1 c1 of
+          (vid, rev2, c2) ->
+            intern-equiv-pairs rest rev2 c2 (Cons (uid, vid) rev-edges)
+
+#[decreases(n - idx)]
+uf-init-slots: Array U64 -> Array U64 -> Array U64 -> U64 -> Nat -> Nat -> Unit
+uf-init-slots parents ranks canon sentinel idx n =
+  if idx < n then
+    let i-u64 = nat-to-u64-safe idx in
+    let _ = slots-write parents i-u64 i-u64 in
+    let _ = slots-write ranks i-u64 0 in
+    let _ = slots-write canon i-u64 sentinel in
+    uf-init-slots parents ranks canon sentinel (idx + 1) n
+  else ()
+
+#[decreases(fuel)]
+uf-find-loop: Array U64 -> U64 -> Nat -> U64
+uf-find-loop parents x fuel =
+  if fuel == 0 then x
+  else
+    let p = slots-read parents x in
+    if eq-u64 p x then x
+    else
+      let gp = slots-read parents p in
+      let _ = slots-write parents x gp in
+      uf-find-loop parents gp (fuel - 1)
+
+uf-union-one: Array U64 -> Array U64 -> Nat -> U64 -> U64 -> Unit
+uf-union-one parents ranks fuel u v =
+  let ru = uf-find-loop parents u fuel in
+  let rv = uf-find-loop parents v fuel in
+  if eq-u64 ru rv then ()
+  else
+    let rku = slots-read ranks ru in
+    let rkv = slots-read ranks rv in
+    if lt-u64 rku rkv then slots-write parents ru rv
+    else if lt-u64 rkv rku then slots-write parents rv ru
+    else
+      let _ = slots-write parents rv ru in
+      slots-write ranks ru (wrapping-add-u64 rku 1)
+
+uf-union-edges: Array U64 -> Array U64 -> Nat -> List (U64, U64) -> Unit
+uf-union-edges parents ranks fuel edges = case edges of
+  Nil -> ()
+  Cons (u, v) rest ->
+    let _ = uf-union-one parents ranks fuel u v in
+    uf-union-edges parents ranks fuel rest
+
+#[decreases(n - idx)]
+uf-canon-pairs: forall a. Array a -> Array U64 -> Array U64 -> U64 -> Nat -> Nat -> List (a, a) -> List (a, a)
+uf-canon-pairs elem-arr parents canon sentinel idx n acc =
+  if idx < n then
+    let i-u64 = nat-to-u64-safe idx in
+    let root = uf-find-loop parents i-u64 n in
+    let cur-rep = slots-read canon root in
+    let rep-id =
+          if eq-u64 cur-rep sentinel then
+            let _ = slots-write canon root i-u64 in i-u64
+          else cur-rep in
+    let el = slots-read elem-arr i-u64 in
+    let rep = slots-read elem-arr rep-id in
+    uf-canon-pairs elem-arr parents canon sentinel (idx + 1) n (Cons (el, rep) acc)
+  else list/reverse acc
+
+-- Build a `Table Equiv (a, a)` from equivalence pairs `(u, v)` in `O(N * alpha(N))`,
+-- storing one `(element, canonical_representative)` entry per distinct element.
+equiv-from-pairs: forall a. (ea: Eq a) => List (a, a) -> Table Equiv (a, a)
+equiv-from-pairs pairs = case pairs of
+  Nil -> MkTable array/empty Nil
+  _ ->
+    case intern-equiv-pairs pairs Nil 0 Nil of
+      (elems, m, edges) ->
+        if m == 0 then MkTable array/empty Nil
+        else
+          let elem-arr = array/from-list elems in
+          let m-u64 = nat-to-u64-safe m in
+          let parents = slots-new m-u64 in
+          let ranks = slots-new m-u64 in
+          let canon = slots-new m-u64 in
+          let _ = uf-init-slots parents ranks canon m-u64 0 m in
+          let _ = uf-union-edges parents ranks m edges in
+          let canon-rows = uf-canon-pairs elem-arr parents canon m-u64 0 m Nil in
+          MkTable (array/from-list canon-rows) Nil
+
+-- Return the canonical class representative of `x` in `tbl` (or `x` itself by
+-- reflexivity when `x` has no recorded equivalences). Compile-time converged
+-- equivalence tables automatically use a precomputed `O(1)` index.
+equiv-rep: forall a. (ea: Eq a) => a -> Table Equiv (a, a) -> a
+equiv-rep x tbl = case tbl of
+  MkTable rs _ ->
+    case scan-fallback-one rs 0 (array/length rs) (\(el, _) -> el) x of
+      Some (_, rep) -> rep
+      None -> x
+
+-- Test whether `x` and `y` belong to the same equivalence class in `tbl`.
+same-equiv?: forall a. (ea: Eq a) => a -> a -> Table Equiv (a, a) -> Bool
+same-equiv? x y tbl =
+  if x == y then True
+  else equiv-rep x tbl == equiv-rep y tbl
+
+equiv-class-insert: forall a. (ea: Eq a) => a -> a -> List (a, List a) -> List (a, List a)
+equiv-class-insert el rep groups = case groups of
+  Nil -> Cons (rep, Cons el Nil) Nil
+  Cons (grep, members) rest ->
+    if rep == grep then
+      let next-members = if list-contains el members then members else Cons el members in
+      Cons (grep, next-members) rest
+    else Cons (grep, members) (equiv-class-insert el rep rest)
+
+equiv-classes-loop: forall a. (ea: Eq a) => List (a, a) -> List (a, List a) -> List (a, List a)
+equiv-classes-loop pairs groups = case pairs of
+  Nil -> list/map (\(rep, rev-members) -> (rep, list/reverse rev-members)) groups
+  Cons (el, rep) rest -> equiv-classes-loop rest (equiv-class-insert el rep groups)
+
+-- Partition all elements recorded in `tbl` into `(canonical_rep, class_members)` pairs.
+equiv-classes: forall a. (ea: Eq a) => Table Equiv (a, a) -> List (a, List a)
+equiv-classes tbl = equiv-classes-loop (rows-list tbl) Nil

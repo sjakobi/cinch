@@ -17,12 +17,12 @@
 --     100% detection of 512B/4 KiB torn writes, reordered blocks, stale
 --     recycled-segment tails, and silent single-bit flips.
 
-import engine/simd/crc32c as crc32c
 import data/bool
 import data/core
 import data/machine
 import data/wide
-import engine/simd/crc32c (finish, update-dma, copy-update-dma)
+import engine/simd/crc32c (copy-update-dma, finish, update-dma)
+import engine/simd/crc32c as crc32c
 import prim/atomic
 import prim/simd-ext
 
@@ -233,7 +233,6 @@ data SegmentHeader = {
   header-crc: U32,
   -- | Reserved zero field for 8-byte alignment.
   reserved: U32,
-
 }
 -- | Exact 32-byte `#[repr(C, value)]` WAL record frame header.
 --
@@ -264,7 +263,6 @@ data RecordHeader = {
   wal-record-crc32c: U32,
   -- | Writer epoch stamping this record.
   wal-epoch: U32,
-
 }
 -- | Zero-allocation result of validating an entire 4 KiB WAL data block.
 #[repr(C, value)]
@@ -279,7 +277,6 @@ data BlockScan = {
   scan-last-crc: U32,
   -- | Total validated record byte span inside this block (`<= block-len`).
   scan-valid-bytes: U32,
-
 }
 -- =========================================================================
 -- 3. 4 KiB / 8-Byte Alignment & Zero-Alloc Raw DMA Helpers

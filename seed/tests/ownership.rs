@@ -284,6 +284,22 @@ fn copy_out_coheres_with_multiplicity() {
 // ------------------------------------------------------------ regions and borrows
 
 #[test]
+fn returning_polymorphic_calls_keep_loan_paths_live() {
+    for name in [
+        "loan_return_ask_plain_if",
+        "loan_return_ask_resume",
+        "loan_return_ask_nested",
+        "loan_return_higher_rank",
+        "loan_return_higher_rank_guard",
+    ] {
+        let source = common::cinch_corpus::source("ownership", name);
+        expect_err(name, source, &["consumed"]);
+    }
+    let safe = common::cinch_corpus::source("ownership", "loan_return_ask_safe");
+    check_sources(safe, "<test>").unwrap_or_else(|error| panic!("loan_return_ask_safe: {error}"));
+}
+
+#[test]
 fn scoped_borrow_is_accepted() {
     // A borrow introduced by `borrow` and consumed by `copyOut` in the
     // region's scope.
@@ -366,6 +382,48 @@ fn nested_borrowed_patterns_preserve_the_field_region_and_require_copy() {
     expect_ok("nested-shared-field", source, 42);
     let owned = source.replace("-> Ref region a\n", "-> a\n");
     expect_err("borrowed-field-is-not-an-owned-value", &owned, &["mismatch", "Ref"]);
+}
+
+#[test]
+fn failed_guards_keep_moves_and_live_borrows() {
+    let source = |name| common::cinch_corpus::source("ownership", name);
+    for name in [
+        "case_guard_move_borrow",
+        "case_guard_chain_borrow",
+        "case_guard_alias_wild",
+        "case_guard_affine_move_borrow",
+        "case_guard_nested_case_move",
+        "case_guard_nested_payload_borrow",
+        "case_guard_exclusive_borrow",
+        "case_guard_split_borrow",
+        "case_guard_abort_in_borrowing_call_bypass",
+        "equation_guard_move_borrow",
+        "equation_guard_other_arg_borrow",
+        "equation_guard_where_move_borrow",
+        "equation_guard_retained_ref",
+        "equation_guard_child_move_borrow",
+        "equation_guard_sibling_borrow",
+    ] {
+        expect_err(name, source(name), &["consumed"]);
+    }
+    let live = "case_guard_live_ref";
+    expect_err(live, source(live), &["active `Ref` borrow"]);
+    let opened = "case_guard_open_definite";
+    expect_err(opened, source(opened), &["use of consumed value"]);
+}
+
+#[test]
+fn failed_guards_preserve_disjoint_and_diverging_paths() {
+    for name in [
+        "case_guard_split_valid",
+        "case_guard_disjoint_ref",
+        "case_guard_abort_in_borrowing_call",
+        "equation_guard_sibling_covered",
+        "equation_guard_expired_ref",
+    ] {
+        check_sources(common::cinch_corpus::source("ownership", name), "<test>")
+            .unwrap_or_else(|error| panic!("{name}: {error}"));
+    }
 }
 
 #[test]

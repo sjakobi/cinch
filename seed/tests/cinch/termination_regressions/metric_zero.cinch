@@ -1,0 +1,7 @@
+-- expect: refuse "terminat"
+import data/int as int
+reduce: Int -> Int
+reduce x = reduce (int/div x 10)
+
+main: Int
+main = 0

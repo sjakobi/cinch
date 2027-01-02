@@ -28,7 +28,7 @@ within the current reseed period, plus any bytes a partial read left unread.
 # Types
 
 <article class="doc-entry" id="t-Cha8Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Cha8Error</strong></code><span class="doc-sig-links"><a href="#t-Cha8Error" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L27" title="View source at line 27">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Cha8Error</strong></code><span class="doc-sig-links"><a href="#t-Cha8Error" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L30" title="View source at line 30">Source</a></span></div>
 <div class="doc-body">
 
 Why a seed or an encoding was refused.
@@ -38,7 +38,7 @@ Why a seed or an encoding was refused.
 </article>
 
 <article class="doc-entry" id="t-ChaCha8">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ChaCha8</strong></code><span class="doc-sig-links"><a href="#t-ChaCha8" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L45" title="View source at line 45">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ChaCha8</strong></code><span class="doc-sig-links"><a href="#t-ChaCha8" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L48" title="View source at line 48">Source</a></span></div>
 <div class="doc-body">
 
 A generator state: the current block's thirty-two outputs, the seed (as two U128 halves), the next output
@@ -53,7 +53,7 @@ index, how many outputs the block offers (28 in the last block of a period), the
 # Values
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-Cha8Error" title="data/chacha8.Cha8Error">Cha8Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L36" title="View source at line 36">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-Cha8Error" title="data/chacha8.Cha8Error">Cha8Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L39" title="View source at line 39">Source</a></span></div>
 <div class="doc-body">
 
 A readable description of an error.
@@ -62,7 +62,7 @@ A readable description of an error.
 </article>
 
 <article class="doc-entry" id="v-marshal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">marshal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-marshal" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L318" title="View source at line 318">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">marshal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-marshal" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L321" title="View source at line 321">Source</a></span></div>
 <div class="doc-body">
 
 The state's encoding: "readbuf:", a length byte and the unread bytes when there are any, then "chacha8:",
@@ -72,7 +72,7 @@ the outputs used in this reseed period (big-endian 64-bit) and the seed (four li
 </article>
 
 <article class="doc-entry" id="v-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-Cha8Error" title="data/chacha8.Cha8Error">Cha8Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L231" title="View source at line 231">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-Cha8Error" title="data/chacha8.Cha8Error">Cha8Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L234" title="View source at line 234">Source</a></span></div>
 <div class="doc-body">
 
 A generator from a 32-byte seed (four little-endian 64-bit words).
@@ -81,7 +81,7 @@ A generator from a 32-byte seed (four little-endian 64-bit words).
 </article>
 
 <article class="doc-entry" id="v-read">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a>)</code><span class="doc-sig-links"><a href="#v-read" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L262" title="View source at line 262">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a>)</code><span class="doc-sig-links"><a href="#v-read" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L265" title="View source at line 265">Source</a></span></div>
 <div class="doc-body">
 
 Read n pseudorandom bytes: unread bytes first, then whole values little-endian; a final partial value keeps
@@ -91,7 +91,7 @@ its remaining bytes for the next read.
 </article>
 
 <article class="doc-entry" id="v-reseed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reseed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-Cha8Error" title="data/chacha8.Cha8Error">Cha8Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a></code><span class="doc-sig-links"><a href="#v-reseed" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L237" title="View source at line 237">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reseed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-Cha8Error" title="data/chacha8.Cha8Error">Cha8Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a></code><span class="doc-sig-links"><a href="#v-reseed" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L240" title="View source at line 240">Source</a></span></div>
 <div class="doc-body">
 
 Start over from a new 32-byte seed, dropping unread bytes.
@@ -100,7 +100,7 @@ Start over from a new 32-byte seed, dropping unread bytes.
 </article>
 
 <article class="doc-entry" id="v-uint64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">uint64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a>)</code><span class="doc-sig-links"><a href="#v-uint64" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L242" title="View source at line 242">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">uint64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a>)</code><span class="doc-sig-links"><a href="#v-uint64" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L245" title="View source at line 245">Source</a></span></div>
 <div class="doc-body">
 
 The next 64-bit value and the following state.
@@ -109,7 +109,7 @@ The next 64-bit value and the following state.
 </article>
 
 <article class="doc-entry" id="v-unmarshal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unmarshal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-Cha8Error" title="data/chacha8.Cha8Error">Cha8Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a></code><span class="doc-sig-links"><a href="#v-unmarshal" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L387" title="View source at line 387">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unmarshal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-Cha8Error" title="data/chacha8.Cha8Error">Cha8Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/chacha8/#t-ChaCha8" title="data/chacha8.ChaCha8">ChaCha8</a></code><span class="doc-sig-links"><a href="#v-unmarshal" title="Permalink">#</a><a href="/packages/stdlib/data/chacha8/source/#L390" title="View source at line 390">Source</a></span></div>
 <div class="doc-body">
 
 Restore a state from its encoding.

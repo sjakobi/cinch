@@ -248,7 +248,6 @@ bbr-cruise-wait-ns = 500000000
 --   +416 bw-win-valid[10]      :: [U8; 10]  (416..425)
 data State = {
   bbr-base: U64,
-
 }
 #[inline(always)] #[no-alloc] b-off-cwnd: U64
 b-off-cwnd = 0
@@ -954,7 +953,6 @@ cubic-icbrt-u64 n =
 --   +117 owns-slab             :: U8
 data CubicState = {
   cubic-base: U64,
-
 }
 #[inline(always)] #[no-alloc] c-off-cwnd: U64
 c-off-cwnd = 0

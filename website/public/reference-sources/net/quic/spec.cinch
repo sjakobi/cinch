@@ -132,21 +132,20 @@ fin2-val f = case f of
 -- | Concrete QUIC connection state tracked by M8 `QuicMachine`.
 data ModelState = {
   phase: Phase,
-  validated: Bool,         -- True once Retry token or Handshake proves peer address
-  recv-units: Nat,         -- 0..2 unvalidated peer datagram units (reset to 0 when validated)
-  sent-units: Nat,         -- 0..6 unvalidated server datagram units (<= 3 * recv-units)
-  mig-phase: MigPhase,     -- Connection migration PATH_CHALLENGE / PATH_RESPONSE state
-  active-path: Nat,        -- 0 = initial path, 1 = migrated path (only 1 when MigValidated)
-  stream-sent: Nat,        -- 0..2 chunks queued by sender
-  in-flight-mask: Nat,     -- 0..3 bitmask of chunks currently on wire
-  recv-mask: Nat,          -- 0..3 bitmask of chunks received (supports out-of-order!)
-  delivered: Nat,          -- 0..2 contiguous prefix delivered to app
-  prev-delivered: Nat,     -- 0..2 ghost monotonicity monitor
-  losses-left: Nat,        -- 0..1 bounded wire packet loss budget
+  validated: Bool, -- True once Retry token or Handshake proves peer address
+  recv-units: Nat, -- 0..2 unvalidated peer datagram units (reset to 0 when validated)
+  sent-units: Nat, -- 0..6 unvalidated server datagram units (<= 3 * recv-units)
+  mig-phase: MigPhase, -- Connection migration PATH_CHALLENGE / PATH_RESPONSE state
+  active-path: Nat, -- 0 = initial path, 1 = migrated path (only 1 when MigValidated)
+  stream-sent: Nat, -- 0..2 chunks queued by sender
+  in-flight-mask: Nat, -- 0..3 bitmask of chunks currently on wire
+  recv-mask: Nat, -- 0..3 bitmask of chunks received (supports out-of-order!)
+  delivered: Nat, -- 0..2 contiguous prefix delivered to app
+  prev-delivered: Nat, -- 0..2 ghost monotonicity monitor
+  losses-left: Nat, -- 0..1 bounded wire packet loss budget
   app-data-before-hs: Bool,
   draining-entered: Bool,
   closed-entered: Bool,
-
 }
 model-init: ModelState
 model-init = ModelState {
@@ -598,7 +597,6 @@ data AbsStreamState = {
   abs-phase: AbsStreamPhase,
   abs-sent: Nat,
   abs-delivered: Nat,
-
 }
 abs-stream-init: AbsStreamState
 abs-stream-init = AbsStreamState {

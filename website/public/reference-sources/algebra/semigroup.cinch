@@ -21,9 +21,9 @@
 -- Algebra.Monoid with both of their instances, because an instance
 -- lives with its type and a newtype's home is its class module.
 
+import algebra/arithmetic
 import data/core
 import relation/eq
-import algebra/arithmetic
 
 infixr 6 <>
 

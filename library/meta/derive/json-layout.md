@@ -21,7 +21,7 @@ type's constructors out under its `#[json(...)]` options
 # Types
 
 <article class="doc-entry" id="t-Layout">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Layout</strong></code><span class="doc-sig-links"><a href="#t-Layout" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/json-layout/source/#L24" title="View source at line 24">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Layout</strong></code><span class="doc-sig-links"><a href="#t-Layout" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/json-layout/source/#L23" title="View source at line 23">Source</a></span></div>
 <div class="doc-body">
 
 How a derived instance encodes each constructor of a type: as its one
@@ -38,7 +38,7 @@ its fields alone.
 # Values
 
 <article class="doc-entry" id="v-is-optional">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-optional</strong>: <span class="tok-constructor">MetaFields</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-optional" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/json-layout/source/#L55" title="View source at line 55">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-optional</strong>: <span class="tok-constructor">MetaFields</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-optional" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/json-layout/source/#L54" title="View source at line 54">Source</a></span></div>
 <div class="doc-body">
 
 Whether a field's type is an `Option`, which `omit_nothing` and
@@ -48,5 +48,5 @@ Whether a field's type is an `Option`, which `omit_nothing` and
 </article>
 
 <article class="doc-entry" id="v-layout">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">layout</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/meta/attr/json/#t-Options" title="meta/attr/json.Options">Options</a> <span class="tok-operator">-&gt;</span> <span class="tok-constructor">MetaTypes</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <span class="tok-constructor">MetaCtors</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/meta/derive/json-layout/#t-Layout" title="meta/derive/json-layout.Layout">Layout</a></code><span class="doc-sig-links"><a href="#v-layout" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/json-layout/source/#L30" title="View source at line 30">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">layout</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/meta/attr/json/#t-Options" title="meta/attr/json.Options">Options</a> <span class="tok-operator">-&gt;</span> <span class="tok-constructor">MetaTypes</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <span class="tok-constructor">MetaCtors</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/meta/derive/json-layout/#t-Layout" title="meta/derive/json-layout.Layout">Layout</a></code><span class="doc-sig-links"><a href="#v-layout" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/json-layout/source/#L29" title="View source at line 29">Source</a></span></div>
 </article>

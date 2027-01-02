@@ -99,27 +99,31 @@
 --     the printer writes one preallocated `Bytes` instead.
 --   - a no-copy view of the format or the input: see Text.Time.Scan.
 
-import text/time/scan as scan
+import algebra/arithmetic
+import data/bytes hiding (from-list, len)
 import data/machine
 import data/option
 import data/result hiding (from, map)
-import data/bytes hiding (from-list, len)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare, sb-finish)
-import algebra/arithmetic
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-finish,
+  sb-len, sb-new
+)
+import data/time/date (Date)
+import data/time/date as D
+import data/time/date-time (DateTime)
+import data/time/date-time as DT
+import data/time/time-of-day (TimeOfDay)
+import data/time/time-of-day as T
+import data/time/timestamp (Timestamp, from-unix-seconds-and-nanos, to-unix-seconds-and-nanos)
+import data/time/weekday (Weekday)
+import data/time/weekday as W
 import relation/eq
 import relation/ord
 import text/time/scan (
-  bytes-of-string, string-of-bytes, byte-at, count-digits, lower-at, is-space, put-byte, put-digits,
-  quot, rem, fraction-digits, fraction-head)
-import data/time/weekday (Weekday)
-import data/time/weekday as W
-import data/time/date (Date)
-import data/time/date as D
-import data/time/time-of-day (TimeOfDay)
-import data/time/time-of-day as T
-import data/time/date-time (DateTime)
-import data/time/date-time as DT
-import data/time/timestamp (Timestamp, from-unix-seconds-and-nanos, to-unix-seconds-and-nanos)
+  byte-at, bytes-of-string, count-digits, fraction-digits, fraction-head, is-space, lower-at,
+  put-byte, put-digits, quot, rem, string-of-bytes
+)
+import text/time/scan as scan
 
 export Error
 export UnknownConversion, DanglingPercent, WidthTooLarge, ModifierNotAllowed
@@ -142,7 +146,8 @@ export broken-down-iso-week-year, broken-down-iso-week
 export broken-down-week-sunday, broken-down-week-monday, broken-down-unix-seconds
 export broken-down-zone-abbreviation, broken-down-zone-name
 export broken-down-with-year, broken-down-with-month, broken-down-with-day
-export broken-down-with-hour, broken-down-with-hour12, broken-down-with-minute, broken-down-with-second
+export broken-down-with-hour, broken-down-with-hour12, broken-down-with-minute,
+  broken-down-with-second
 export broken-down-with-subsec-nanosecond, broken-down-with-weekday, broken-down-with-day-of-year
 export broken-down-with-offset, broken-down-with-meridiem
 export broken-down-with-iso-week-year, broken-down-with-iso-week
@@ -155,7 +160,6 @@ export Format, format-compile, strftime-format, strptime-format
 export strftime, strptime
 export date-strftime, time-strftime, datetime-strftime
 export date-strptime, time-strptime, datetime-strptime
-
 
 -- One constructor per refusal. A position is a byte index: into the
 -- FORMAT for the first four, into the INPUT for the parse refusals.

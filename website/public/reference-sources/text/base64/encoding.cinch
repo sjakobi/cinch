@@ -10,13 +10,18 @@ import data/machine
 import data/nat
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, join)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, join, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
 import data/wide
 
 export Encoding, standard-encoding, url-encoding, raw-standard-encoding, raw-url-encoding
 export encoding, with-padding, strict, alphabet, padding
-export ConfigError, AlphabetLength, AlphabetNewline, AlphabetDuplicate, PaddingValue, PaddingCollision, config-error-message
-export InputError, InvalidBase64Byte, TruncatedBase64Quantum, InvalidBase64TrailingBits, ShortDestination, input-error-offset, input-error-message
+export ConfigError, AlphabetLength, AlphabetNewline, AlphabetDuplicate, PaddingValue,
+  PaddingCollision, config-error-message
+export InputError, InvalidBase64Byte, TruncatedBase64Quantum, InvalidBase64TrailingBits,
+  ShortDestination, input-error-offset, input-error-message
 export encoded-length, decoded-length, encode-bytes, encode-text, encode-append, encode-into
 export decode-prefix, decode-bytes, decode-text, decode-append, decode-into
 export Encoder, encoder, encoder-feed, encoder-finish

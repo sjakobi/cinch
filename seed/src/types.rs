@@ -1347,19 +1347,69 @@ impl ITerm {
     /// beta-reduce lambda applications. Bounded by fuel, so reduction
     /// terminates by construction: a redex past the bound stays
     /// unreduced and compares syntactically.
+    /// Count AST nodes up to `limit` (stopping early as soon as `limit` is reached).
+    pub fn node_count_bounded(&self, limit: usize) -> usize {
+        fn go(t: &ITerm, acc: &mut usize, limit: usize) {
+            if *acc >= limit {
+                return;
+            }
+            *acc += 1;
+            match t {
+                ITerm::Bin(_, a, b) => {
+                    go(a, acc, limit);
+                    go(b, acc, limit);
+                }
+                ITerm::App(f, args) => {
+                    go(f, acc, limit);
+                    for a in args {
+                        if *acc >= limit {
+                            break;
+                        }
+                        go(a, acc, limit);
+                    }
+                }
+                ITerm::Lam(_, b) | ITerm::Proj(b, _) | ITerm::Force(b) | ITerm::Delay(b) => {
+                    go(b, acc, limit);
+                }
+                ITerm::Codata(_, fields) => {
+                    for (_, v) in fields {
+                        if *acc >= limit {
+                            break;
+                        }
+                        go(v, acc, limit);
+                    }
+                }
+                ITerm::Inst(call) => {
+                    for term in call.terms() {
+                        if *acc >= limit {
+                            break;
+                        }
+                        go(term, acc, limit);
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut acc = 0;
+        go(self, &mut acc, limit);
+        acc
+    }
+
     pub fn normalize(&self) -> ITerm {
-        self.normalize_fuel(64)
+        let mut steps = 8192u32;
+        self.normalize_fuel(64, &mut steps)
     }
 
     #[crate::grows_stack]
-    fn normalize_fuel(&self, fuel: u32) -> ITerm {
-        if fuel == 0 {
+    fn normalize_fuel(&self, fuel: u32, steps: &mut u32) -> ITerm {
+        if fuel == 0 || *steps == 0 {
             return self.clone();
         }
+        *steps -= 1;
         match self {
             ITerm::Bin(op, a, b) => {
-                let a = a.normalize_fuel(fuel - 1);
-                let b = b.normalize_fuel(fuel - 1);
+                let a = a.normalize_fuel(fuel - 1, steps);
+                let b = b.normalize_fuel(fuel - 1, steps);
                 let (x, y) = match (&a, &b) {
                     (ITerm::Num(x), ITerm::Num(y)) => {
                         let (Ok(x), Ok(y)) = (x.parse::<i128>(), y.parse::<i128>()) else {
@@ -1380,45 +1430,45 @@ impl ITerm {
                 ITerm::Bin(*op, Box::new(x), Box::new(y))
             }
             ITerm::App(f, args) => {
-                let f = f.normalize_fuel(fuel - 1);
-                let args: Vec<ITerm> = args.iter().map(|a| a.normalize_fuel(fuel - 1)).collect();
+                let f = f.normalize_fuel(fuel - 1, steps);
+                let args: Vec<ITerm> = args.iter().map(|a| a.normalize_fuel(fuel - 1, steps)).collect();
                 match f {
-                    ITerm::Lam(x, body) if !args.is_empty() => {
+                    ITerm::Lam(x, body) if !args.is_empty() && *steps > 0 => {
                         let (first, rest) = args.split_first().expect("nonempty");
                         let reduced = body.subst(&x, first);
                         if rest.is_empty() {
-                            reduced.normalize_fuel(fuel - 1)
+                            reduced.normalize_fuel(fuel - 1, steps)
                         } else {
-                            ITerm::App(Box::new(reduced), rest.to_vec()).normalize_fuel(fuel - 1)
+                            ITerm::App(Box::new(reduced), rest.to_vec()).normalize_fuel(fuel - 1, steps)
                         }
                     }
                     f => ITerm::App(Box::new(f), args),
                 }
             }
-            ITerm::Lam(x, body) => ITerm::Lam(x.clone(), Box::new(body.normalize_fuel(fuel - 1))),
+            ITerm::Lam(x, body) => ITerm::Lam(x.clone(), Box::new(body.normalize_fuel(fuel - 1, steps))),
             ITerm::Proj(base, field) => {
-                let base = base.normalize_fuel(fuel - 1);
+                let base = base.normalize_fuel(fuel - 1, steps);
                 if let ITerm::Codata(_, ref fields) = base {
                     if let Some((_, val)) = fields.iter().find(|(k, _)| k == field) {
-                        return val.normalize_fuel(fuel - 1);
+                        return val.normalize_fuel(fuel - 1, steps);
                     }
                 }
                 ITerm::Proj(Box::new(base), field.clone())
             }
             ITerm::Force(inner) => {
-                let inner = inner.normalize_fuel(fuel - 1);
+                let inner = inner.normalize_fuel(fuel - 1, steps);
                 if let ITerm::Delay(body) = inner {
-                    return body.normalize_fuel(fuel - 1);
+                    return body.normalize_fuel(fuel - 1, steps);
                 }
                 ITerm::Force(Box::new(inner))
             }
-            ITerm::Delay(body) => ITerm::Delay(Box::new(body.normalize_fuel(fuel - 1))),
+            ITerm::Delay(body) => ITerm::Delay(Box::new(body.normalize_fuel(fuel - 1, steps))),
             ITerm::Codata(name, fields) => ITerm::Codata(
                 name.clone(),
-                fields.iter().map(|(k, v)| (k.clone(), v.normalize_fuel(fuel - 1))).collect(),
+                fields.iter().map(|(k, v)| (k.clone(), v.normalize_fuel(fuel - 1, steps))).collect(),
             ),
             ITerm::Inst(call) => ITerm::Inst(Box::new(call.map(
-                &mut |ty| ty.clone(), &mut |term| term.normalize_fuel(fuel - 1),
+                &mut |ty| ty.clone(), &mut |term| term.normalize_fuel(fuel - 1, steps),
             ))),
             other => other.clone(),
         }
@@ -1430,7 +1480,15 @@ impl ITerm {
     /// never unfolds user definitions (decision D28).
     #[crate::grows_stack]
     pub fn eq(&self, other: &ITerm) -> bool {
-        match (self.normalize(), other.normalize()) {
+        if std::ptr::eq(self, other) {
+            return true;
+        }
+        Self::eq_normalized(&self.normalize(), &other.normalize())
+    }
+
+    #[crate::grows_stack]
+    fn eq_normalized(lhs: &ITerm, rhs: &ITerm) -> bool {
+        match (lhs, rhs) {
             (ITerm::Var(x), ITerm::Var(y)) => x == y,
             (ITerm::LocalValue(x), ITerm::LocalValue(y)) => x == y,
             (ITerm::Evidence(x), ITerm::Evidence(y)) => x == y,
@@ -1441,31 +1499,31 @@ impl ITerm {
                     && x.embedded_types().zip(y.embedded_types()).all(|(a, b)| ty_eq(&a, &b))
                     && x.dictionaries.len() == y.dictionaries.len()
                     && x.arguments.len() == y.arguments.len() && x.arguments.iter().zip(&y.arguments).all(|(a, b)| a.kind() == b.kind())
-                    && x.terms().zip(y.terms()).all(|(a, b)| a.eq(b))
+                    && x.terms().zip(y.terms()).all(|(a, b)| Self::eq_normalized(a, b))
             }
             (ITerm::MVar(x), ITerm::MVar(y)) => x == y,
             (ITerm::Lam(x, b), ITerm::Lam(y, c)) => {
                 let mut name = "$alpha".to_string();
-                while b.mentions(&name) || c.mentions(&name) || name == x || name == y { name.push('$'); }
+                while b.mentions(&name) || c.mentions(&name) || name == *x || name == *y { name.push('$'); }
                 let fresh = ITerm::Var(name.into());
-                b.subst(&x, &fresh).eq(&c.subst(&y, &fresh))
+                Self::eq_normalized(&b.subst(&x, &fresh), &c.subst(&y, &fresh))
             }
             (ITerm::App(f, xs), ITerm::App(g, ys)) => {
-                f.eq(&g) && xs.len() == ys.len() && xs.iter().zip(ys.iter()).all(|(x, y)| x.eq(y))
+                Self::eq_normalized(f, g) && xs.len() == ys.len() && xs.iter().zip(ys.iter()).all(|(x, y)| Self::eq_normalized(x, y))
             }
             (ITerm::Bin(op, a, b), ITerm::Bin(op2, c, d)) => {
-                op == op2 && a.eq(&c) && b.eq(&d)
+                op == op2 && Self::eq_normalized(a, c) && Self::eq_normalized(b, d)
             }
             (ITerm::TyFamily(f1, a1), ITerm::TyFamily(f2, a2)) => {
                 f1 == f2 && a1.len() == a2.len() && a1.iter().zip(a2.iter()).all(|(x, y)| ty_eq(x, y))
             }
-            (ITerm::Proj(a, f1), ITerm::Proj(b, f2)) => f1 == f2 && a.eq(&b),
-            (ITerm::Force(a), ITerm::Force(b)) => a.eq(&b),
-            (ITerm::Delay(a), ITerm::Delay(b)) => a.eq(&b),
+            (ITerm::Proj(a, f1), ITerm::Proj(b, f2)) => f1 == f2 && Self::eq_normalized(a, b),
+            (ITerm::Force(a), ITerm::Force(b)) => Self::eq_normalized(a, b),
+            (ITerm::Delay(a), ITerm::Delay(b)) => Self::eq_normalized(a, b),
             (ITerm::Codata(n1, fs1), ITerm::Codata(n2, fs2)) => {
                 n1 == n2
                     && fs1.len() == fs2.len()
-                    && fs1.iter().zip(fs2.iter()).all(|((k1, v1), (k2, v2))| k1 == k2 && v1.eq(v2))
+                    && fs1.iter().zip(fs2.iter()).all(|((k1, v1), (k2, v2))| k1 == k2 && Self::eq_normalized(v1, v2))
             }
             _ => false,
         }
@@ -5060,9 +5118,53 @@ impl Ty {
         }
     }
 
+    /// Construct `In r a` (destination-typed allocation in region `r`).
+    pub fn in_region(region: impl Into<Interned>, inner: Ty) -> Ty {
+        Ty::Adt("In".into(), vec![Ty::Region(region.into()), inner])
+    }
+
+    /// Destructure `In r a` into `(r, a)`.
+    pub fn in_region_parts(&self) -> Option<(&Interned, &Ty)> {
+        match self {
+            Ty::Adt(name, args) if name.as_str() == "In" && args.len() == 2 => {
+                if let Ty::Region(r) = &args[0] {
+                    Some((r, &args[1]))
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        }
+    }
+
+    /// Strip any outer `In r` wrappers to obtain the carrier type.
+    pub fn strip_in(&self) -> &Ty {
+        match self.in_region_parts() {
+            Some((_, inner)) => inner.strip_in(),
+            None => self,
+        }
+    }
+
+    /// If `self` is canonical `mem/heap.Handle r`, return `Some(r)`.
+    pub fn handle_region(&self) -> Option<&Interned> {
+        match self {
+            Ty::Adt(name, args) if name.as_str() == "mem/heap.Handle" && args.len() == 1 => {
+                if let Ty::Region(r) = &args[0] {
+                    Some(r)
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        }
+    }
+
     #[crate::grows_stack]
     pub(crate) fn collect_regions(&self, out: &mut Vec<Interned>) {
         fn push_region(out: &mut Vec<Interned>, r: Interned) {
+            if r.as_str() == "Global" {
+                return;
+            }
             if !out.contains(&r) {
                 out.push(r);
             }
@@ -6205,7 +6307,7 @@ pub fn collect_row_names(t: &Ty, rows: &mut Vec<String>, regions: &mut Vec<Strin
             }
         }
         Ty::Region(r) => {
-            if !regions.iter().any(|present| present.as_str() == r.as_str()) {
+            if r.as_str() != "Global" && !regions.iter().any(|present| present.as_str() == r.as_str()) {
                 regions.push(r.to_string());
             }
         }
@@ -6382,9 +6484,134 @@ pub struct TypeFamilyRuleSet {
 
 const TYPE_FAMILY_FUEL: u32 = 64;
 
-/// Check whether two open-family LHS argument patterns can overlap (i.e. are not
-/// definitely disjoint at some position).
-pub fn type_family_patterns_overlap(
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+enum ApartVarKey {
+    Pat1(String),
+    Pat2(String),
+    Meta(MetaId),
+    Rigid(Interned),
+}
+
+fn unwrap_apart_ty(ty: &Ty) -> &Ty {
+    let mut cur = ty;
+    loop {
+        match cur {
+            Ty::Via(inner, _) => cur = inner,
+            Ty::Adt(name, args) if name == "refined" && args.len() == 2 => cur = &args[1],
+            Ty::Sigma { dom, cod, .. } if matches!(**cod, Ty::Prp(_)) => cur = dom,
+            _ => return cur,
+        }
+    }
+}
+
+fn apart_var_key(ty: &Ty, side: u8, pv1: &[String], pv2: &[String]) -> Option<ApartVarKey> {
+    match ty {
+        Ty::Param(v) => {
+            if side == 1 && pv1.iter().any(|p| p == v.as_str()) {
+                Some(ApartVarKey::Pat1(v.to_string()))
+            } else if side == 2 && pv2.iter().any(|p| p == v.as_str()) {
+                Some(ApartVarKey::Pat2(v.to_string()))
+            } else {
+                Some(ApartVarKey::Rigid(v.clone()))
+            }
+        }
+        Ty::Meta(m) => Some(ApartVarKey::Meta(*m)),
+        Ty::Idx(it) => match it.as_ref() {
+            ITerm::Var(v) => {
+                if side == 1 && pv1.iter().any(|p| p == v.as_str()) {
+                    Some(ApartVarKey::Pat1(v.to_string()))
+                } else if side == 2 && pv2.iter().any(|p| p == v.as_str()) {
+                    Some(ApartVarKey::Pat2(v.to_string()))
+                } else {
+                    Some(ApartVarKey::Rigid(Interned::from(v.as_str())))
+                }
+            }
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn is_opaque_apart_ty(ty: &Ty, families: &HashMap<String, TypeFamilyRuleSet>) -> bool {
+    match ty {
+        Ty::Adt(n, _) => families.contains_key(n.as_str()) || n.as_str().starts_with("fn:"),
+        Ty::Forall(_) | Ty::Qual(..) | Ty::Pi { .. } | Ty::Sigma { .. } | Ty::Row(_) | Ty::Prp(_) => true,
+        Ty::Idx(it) => !matches!(it.normalize(), ITerm::Num(_) | ITerm::Var(_)),
+        _ => false,
+    }
+}
+
+fn chase_apart_ty<'a>(
+    raw: &'a Ty,
+    mut side: u8,
+    pv1: &[String],
+    pv2: &[String],
+    subst: &'a HashMap<ApartVarKey, (u8, Ty)>,
+) -> (u8, &'a Ty, Option<ApartVarKey>) {
+    let mut cur = unwrap_apart_ty(raw);
+    for _ in 0..64 {
+        let Some(k) = apart_var_key(cur, side, pv1, pv2) else {
+            return (side, cur, None);
+        };
+        if let Some((next_side, next_ty)) = subst.get(&k) {
+            side = *next_side;
+            cur = unwrap_apart_ty(next_ty);
+        } else {
+            return (side, cur, Some(k));
+        }
+    }
+    let k = apart_var_key(cur, side, pv1, pv2);
+    (side, cur, k)
+}
+
+#[crate::grows_stack]
+fn apart_var_occurs(
+    target: &ApartVarKey,
+    raw: &Ty,
+    side: u8,
+    pv1: &[String],
+    pv2: &[String],
+    families: &HashMap<String, TypeFamilyRuleSet>,
+    subst: &HashMap<ApartVarKey, (u8, Ty)>,
+    depth: u32,
+) -> bool {
+    if depth == 0 {
+        return false;
+    }
+    let (s, ty, v_opt) = chase_apart_ty(raw, side, pv1, pv2, subst);
+    if let Some(v) = v_opt {
+        return &v == target;
+    }
+    if is_opaque_apart_ty(ty, families) {
+        return false;
+    }
+    match ty {
+        Ty::Adt(_, args) | Ty::Tuple(args) => args
+            .iter()
+            .any(|a| apart_var_occurs(target, a, s, pv1, pv2, families, subst, depth - 1)),
+        Ty::App(h, args) => {
+            apart_var_occurs(target, h, s, pv1, pv2, families, subst, depth - 1)
+                || args
+                    .iter()
+                    .any(|a| apart_var_occurs(target, a, s, pv1, pv2, families, subst, depth - 1))
+        }
+        Ty::Fun(a, _, _, b) => {
+            apart_var_occurs(target, a, s, pv1, pv2, families, subst, depth - 1)
+                || apart_var_occurs(target, b, s, pv1, pv2, families, subst, depth - 1)
+        }
+        Ty::Ref(_, inner) | Ty::Mut(_, inner) | Ty::Thunk { inner, .. }
+        | Ty::Later { inner, .. } | Ty::Lazy { inner, .. } | Ty::Ptr { pointee: inner, .. } => {
+            apart_var_occurs(target, inner, s, pv1, pv2, families, subst, depth - 1)
+        }
+        _ => false,
+    }
+}
+
+/// Non-linear first-order Robinson disunification with finite-tree occurs check:
+/// returns `true` iff NO ground substitution of free type variables and pattern
+/// variables can unify `lhs1` and `lhs2` (conservatively treating unreduced type
+/// family applications as unconstrained unknowns).
+pub fn tys_robinson_apart_spines(
     lhs1: &[Ty],
     pv1: &[String],
     lhs2: &[Ty],
@@ -6392,63 +6619,168 @@ pub fn type_family_patterns_overlap(
     families: &HashMap<String, TypeFamilyRuleSet>,
 ) -> bool {
     if lhs1.len() != lhs2.len() {
-        return false;
+        return true;
     }
-    for (a, b) in lhs1.iter().zip(lhs2.iter()) {
-        if tys_disjoint_patterns(a, pv1, b, pv2, families) {
-            return false;
+    !tys_robinson_unifiable(lhs1, pv1, lhs2, pv2, families)
+}
+
+fn tys_robinson_unifiable(
+    lhs1: &[Ty],
+    pv1: &[String],
+    lhs2: &[Ty],
+    pv2: &[String],
+    families: &HashMap<String, TypeFamilyRuleSet>,
+) -> bool {
+    let mut work: Vec<(u8, Ty, u8, Ty)> = lhs1
+        .iter()
+        .zip(lhs2.iter())
+        .rev()
+        .map(|(a, b)| (1u8, a.clone(), 2u8, b.clone()))
+        .collect();
+    let mut subst: HashMap<ApartVarKey, (u8, Ty)> = HashMap::new();
+    let mut budget: u32 = 4096;
+    while let Some((rs1, ra, rs2, rb)) = work.pop() {
+        if budget == 0 {
+            return true;
+        }
+        budget -= 1;
+        let (s1, t1_ref, v1) = chase_apart_ty(&ra, rs1, pv1, pv2, &subst);
+        let (s2, t2_ref, v2) = chase_apart_ty(&rb, rs2, pv1, pv2, &subst);
+        let t1 = t1_ref.clone();
+        let t2 = t2_ref.clone();
+        if is_opaque_apart_ty(&t1, families) || is_opaque_apart_ty(&t2, families) {
+            continue;
+        }
+        match (v1, v2) {
+            (Some(k1), Some(k2)) => {
+                if k1 != k2 {
+                    subst.insert(k1, (s2, t2));
+                }
+            }
+            (Some(k1), None) => {
+                if apart_var_occurs(&k1, &t2, s2, pv1, pv2, families, &subst, 64) {
+                    return false;
+                }
+                subst.insert(k1, (s2, t2));
+            }
+            (None, Some(k2)) => {
+                if apart_var_occurs(&k2, &t1, s1, pv1, pv2, families, &subst, 64) {
+                    return false;
+                }
+                subst.insert(k2, (s1, t1));
+            }
+            (None, None) => match (&t1, &t2) {
+                (Ty::Int, Ty::Int)
+                | (Ty::Nat, Ty::Nat)
+                | (Ty::Bool, Ty::Bool)
+                | (Ty::Unit, Ty::Unit)
+                | (Ty::Bytes, Ty::Bytes)
+                | (Ty::Sym, Ty::Sym) => {}
+                (Ty::Prim(p1), Ty::Prim(p2)) => {
+                    if p1 != p2 {
+                        return false;
+                    }
+                }
+                (Ty::Former(f1), Ty::Former(f2)) => {
+                    if f1 != f2 {
+                        return false;
+                    }
+                }
+                (Ty::Idx(i1), Ty::Idx(i2)) => match (i1.normalize(), i2.normalize()) {
+                    (ITerm::Num(n1), ITerm::Num(n2)) if n1 != n2 => return false,
+                    _ => {}
+                },
+                (Ty::Adt(n1, a1), Ty::Adt(n2, a2)) => {
+                    if n1 != n2 || a1.len() != a2.len() {
+                        return false;
+                    }
+                    for (x, y) in a1.iter().zip(a2.iter()).rev() {
+                        work.push((s1, x.clone(), s2, y.clone()));
+                    }
+                }
+                (Ty::Tuple(a1), Ty::Tuple(a2)) => {
+                    if a1.len() != a2.len() {
+                        return false;
+                    }
+                    for (x, y) in a1.iter().zip(a2.iter()).rev() {
+                        work.push((s1, x.clone(), s2, y.clone()));
+                    }
+                }
+                (Ty::Fun(a1, _, _, r1), Ty::Fun(a2, _, _, r2)) => {
+                    work.push((s1, (**r1).clone(), s2, (**r2).clone()));
+                    work.push((s1, (**a1).clone(), s2, (**a2).clone()));
+                }
+                (Ty::Ref(_, i1), Ty::Ref(_, i2))
+                | (Ty::Mut(_, i1), Ty::Mut(_, i2))
+                | (Ty::Thunk { inner: i1, .. }, Ty::Thunk { inner: i2, .. })
+                | (Ty::Later { inner: i1, .. }, Ty::Later { inner: i2, .. })
+                | (Ty::Lazy { inner: i1, .. }, Ty::Lazy { inner: i2, .. }) => {
+                    work.push((s1, (**i1).clone(), s2, (**i2).clone()));
+                }
+                (Ty::Ptr { role: r1, pointee: p1 }, Ty::Ptr { role: r2, pointee: p2 }) => {
+                    if r1 != r2 {
+                        return false;
+                    }
+                    work.push((s1, (**p1).clone(), s2, (**p2).clone()));
+                }
+                (Ty::App(h1, a1), Ty::App(h2, a2)) if !a1.is_empty() && !a2.is_empty() => {
+                    let last1 = a1.last().unwrap().clone();
+                    let pre1 = if a1.len() == 1 {
+                        (**h1).clone()
+                    } else {
+                        Ty::App(h1.clone(), a1[..a1.len() - 1].to_vec())
+                    };
+                    let last2 = a2.last().unwrap().clone();
+                    let pre2 = if a2.len() == 1 {
+                        (**h2).clone()
+                    } else {
+                        Ty::App(h2.clone(), a2[..a2.len() - 1].to_vec())
+                    };
+                    work.push((s1, last1, s2, last2));
+                    work.push((s1, pre1, s2, pre2));
+                }
+                (Ty::App(h1, a1), Ty::Adt(n2, a2)) if !a1.is_empty() && !a2.is_empty() => {
+                    let last1 = a1.last().unwrap().clone();
+                    let pre1 = if a1.len() == 1 {
+                        (**h1).clone()
+                    } else {
+                        Ty::App(h1.clone(), a1[..a1.len() - 1].to_vec())
+                    };
+                    let last2 = a2.last().unwrap().clone();
+                    let pre2 = Ty::Adt(n2.clone(), a2[..a2.len() - 1].to_vec());
+                    work.push((s1, last1, s2, last2));
+                    work.push((s1, pre1, s2, pre2));
+                }
+                (Ty::Adt(n1, a1), Ty::App(h2, a2)) if !a1.is_empty() && !a2.is_empty() => {
+                    let last1 = a1.last().unwrap().clone();
+                    let pre1 = Ty::Adt(n1.clone(), a1[..a1.len() - 1].to_vec());
+                    let last2 = a2.last().unwrap().clone();
+                    let pre2 = if a2.len() == 1 {
+                        (**h2).clone()
+                    } else {
+                        Ty::App(h2.clone(), a2[..a2.len() - 1].to_vec())
+                    };
+                    work.push((s1, last1, s2, last2));
+                    work.push((s1, pre1, s2, pre2));
+                }
+                (Ty::Region(_), Ty::Region(_)) => {}
+                _ => return false,
+            },
         }
     }
     true
 }
 
-#[crate::grows_stack]
-fn tys_disjoint_patterns(
-    a: &Ty,
+/// Check whether two open-family LHS argument patterns can overlap (i.e. are not
+/// definitely apart under Robinson disunification).
+pub fn type_family_patterns_overlap(
+    lhs1: &[Ty],
     pv1: &[String],
-    b: &Ty,
+    lhs2: &[Ty],
     pv2: &[String],
     families: &HashMap<String, TypeFamilyRuleSet>,
 ) -> bool {
-    match (a, b) {
-        (Ty::Param(v), _) if pv1.iter().any(|p| p == v.as_str()) => false,
-        (_, Ty::Param(v)) if pv2.iter().any(|p| p == v.as_str()) => false,
-        (Ty::Adt(n1, _), _) if families.contains_key(n1.as_str()) => false,
-        (_, Ty::Adt(n2, _)) if families.contains_key(n2.as_str()) => false,
-        (Ty::Adt(n1, a1), Ty::Adt(n2, a2)) => {
-            if n1 != n2 || a1.len() != a2.len() {
-                true
-            } else {
-                a1.iter().zip(a2.iter()).any(|(x, y)| tys_disjoint_patterns(x, pv1, y, pv2, families))
-            }
-        }
-        (Ty::Idx(i1), Ty::Idx(i2)) => idxs_disjoint_patterns(&i1.normalize(), pv1, &i2.normalize(), pv2),
-        (Ty::Tuple(a1), Ty::Tuple(a2)) => {
-            if a1.len() != a2.len() {
-                true
-            } else {
-                a1.iter().zip(a2.iter()).any(|(x, y)| tys_disjoint_patterns(x, pv1, y, pv2, families))
-            }
-        }
-        (Ty::Prim(s1), Ty::Prim(s2)) => s1 != s2,
-        (Ty::Int, Ty::Int) | (Ty::Nat, Ty::Nat) | (Ty::Bool, Ty::Bool)
-        | (Ty::Unit, Ty::Unit) | (Ty::Bytes, Ty::Bytes) | (Ty::Sym, Ty::Sym) => false,
-        (Ty::Fun(a1, _, _, r1), Ty::Fun(a2, _, _, r2)) => {
-            tys_disjoint_patterns(a1, pv1, a2, pv2, families)
-                || tys_disjoint_patterns(r1, pv1, r2, pv2, families)
-        }
-        (Ty::Meta(_), _) | (_, Ty::Meta(_)) => false,
-        _ => true,
-    }
-}
-
-fn idxs_disjoint_patterns(a: &ITerm, pv1: &[String], b: &ITerm, pv2: &[String]) -> bool {
-    match (a, b) {
-        (ITerm::Var(v), _) if pv1.iter().any(|p| p == v.as_str()) => false,
-        (_, ITerm::Var(v)) if pv2.iter().any(|p| p == v.as_str()) => false,
-        (ITerm::Num(n1), ITerm::Num(n2)) => n1 != n2,
-        _ => false,
-    }
+    !tys_robinson_apart_spines(lhs1, pv1, lhs2, pv2, families)
 }
 
 fn join_compatible_rows(a: &EffRow, b: &EffRow) -> Option<EffRow> {
@@ -6563,54 +6895,6 @@ fn match_idx_pat(
             .zip(a2.iter())
             .all(|(x, y)| match_ty_pat(x, y, pat_vars, ty_env, idx_env, row_env)),
         _ => p.eq(&a),
-    }
-}
-
-/// Apartness check for closed type families: returns `true` iff `actual` can
-/// NEVER match `pat` under any instantiation of free parameters or metavariables.
-#[crate::grows_stack]
-fn ty_apart(
-    pat: &Ty,
-    actual: &Ty,
-    pat_vars: &[String],
-    families: &HashMap<String, TypeFamilyRuleSet>,
-) -> bool {
-    match (pat, actual) {
-        (Ty::Param(v), _) if pat_vars.iter().any(|p| p == v.as_str()) => false,
-        (_, Ty::Meta(_)) | (_, Ty::Param(_)) => false,
-        (_, Ty::Adt(n2, _)) if families.contains_key(n2.as_str()) => false,
-        (Ty::Adt(n1, _), _) if families.contains_key(n1.as_str()) => false,
-        (Ty::Adt(n1, a1), Ty::Adt(n2, a2)) => {
-            if n1 != n2 || a1.len() != a2.len() {
-                true
-            } else {
-                a1.iter().zip(a2.iter()).any(|(x, y)| ty_apart(x, y, pat_vars, families))
-            }
-        }
-        (Ty::Idx(p), Ty::Idx(a)) => idx_apart(&p.normalize(), &a.normalize(), pat_vars),
-        (Ty::Tuple(a1), Ty::Tuple(a2)) => {
-            if a1.len() != a2.len() {
-                true
-            } else {
-                a1.iter().zip(a2.iter()).any(|(x, y)| ty_apart(x, y, pat_vars, families))
-            }
-        }
-        (Ty::Prim(s1), Ty::Prim(s2)) => s1 != s2,
-        (Ty::Int, Ty::Int) | (Ty::Nat, Ty::Nat) | (Ty::Bool, Ty::Bool)
-        | (Ty::Unit, Ty::Unit) | (Ty::Bytes, Ty::Bytes) | (Ty::Sym, Ty::Sym) => false,
-        (Ty::Fun(a1, _, _, r1), Ty::Fun(a2, _, _, r2)) => {
-            ty_apart(a1, a2, pat_vars, families) || ty_apart(r1, r2, pat_vars, families)
-        }
-        (Ty::App(..), _) | (_, Ty::App(..)) => false,
-        _ => true,
-    }
-}
-
-fn idx_apart(pat: &ITerm, actual: &ITerm, pat_vars: &[String]) -> bool {
-    match (pat, actual) {
-        (ITerm::Var(v), _) if pat_vars.iter().any(|p| p == v.as_str()) => false,
-        (ITerm::Num(n1), ITerm::Num(n2)) => n1 != n2,
-        _ => false,
     }
 }
 
@@ -7264,9 +7548,14 @@ impl Unifier {
     /// Like a closed family equation, an earlier dictionary head only
     /// stops blocking a later one when no future substitution can match.
     pub(crate) fn class_apart(&self, head: &ClassApp, params: &[String], wanted: &ClassApp) -> bool {
-        head.class != wanted.class || head.args.len() != wanted.args.len()
-            || head.args.iter().zip(&wanted.args)
-                .any(|(pat, actual)| ty_apart(pat, actual, params, &self.type_families))
+        head.class != wanted.class
+            || tys_robinson_apart_spines(&head.args, params, &wanted.args, &[], &self.type_families)
+    }
+
+    pub(crate) fn tys_apart(&self, a: &Ty, b: &Ty) -> bool {
+        let az = self.zonk(a);
+        let bz = self.zonk(b);
+        tys_robinson_apart_spines(std::slice::from_ref(&az), &[], std::slice::from_ref(&bz), &[], &self.type_families)
     }
 
     pub fn is_type_family(&self, identity: &str) -> bool {
@@ -7360,11 +7649,13 @@ impl Unifier {
             if set.closed {
                 // In a closed type family, we may only fall through to later
                 // equations if the current equation is definitely apart from `args`.
-                let apart = rule
-                    .lhs_args
-                    .iter()
-                    .zip(args.iter())
-                    .any(|(p, a)| ty_apart(p, a, &rule.pat_vars, &self.type_families));
+                let apart = tys_robinson_apart_spines(
+                    &rule.lhs_args,
+                    &rule.pat_vars,
+                    args,
+                    &[],
+                    &self.type_families,
+                );
                 if !apart {
                     return None;
                 }

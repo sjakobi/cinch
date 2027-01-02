@@ -1,0 +1,17 @@
+-- expect: refuse "undeclared-diverges"
+import data/list as list
+import category/foldable (Foldable, fold-until, FoldStep, More, Halt)
+#[diverges]
+spin: Nat -> Nat
+spin a = spin a
+
+#[deny(undeclared-diverges)]
+visit: Nat -> Nat
+visit z = list/foldl (\a b -> if b then a else spin a) z (Cons True (Cons True Nil))
+
+#[deny(undeclared-diverges)]
+stop: Nat -> Nat
+stop z = fold-until (\a b -> if b then More a else More (spin a)) z (Cons True (Cons False Nil))
+
+main: Int
+main = 0

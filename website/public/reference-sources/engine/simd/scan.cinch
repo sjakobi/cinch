@@ -6,9 +6,9 @@
 -- LRAT-certified `Prim.SimdExt` (`simd-u8x16-shuffle`, `simd-u8x16-or`,
 -- `simd-u8x16-not`).
 
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list)

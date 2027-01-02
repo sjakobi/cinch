@@ -187,7 +187,6 @@ data RecordState = {
   rs-pad-two: U32,
   rs-tx-seq: U64,
   rs-rx-seq: U64,
-
 }
 -- | Native compile-time ABI verification of `TlsRecordState`.
 proof tls-record-state-abi:

@@ -30,11 +30,13 @@
 -- Module scheme (design/base-library.md): the type's home carries its
 -- `FromMap` instance (`{k => v}` at `HashMap k v`).
 
-import data/list as list
+import category/applicative (Applicative, (<*>), lift-a2, pure)
+import category/filterable (Filterable)
 import data/hash
-import data/nat (from-i64, to-i64, rem, cmp)
+import data/list as list
+import data/nat (cmp, from-i64, rem, to-i64)
 import data/string (compare)
-import prim/machine (eq-i64, lt-i64, le-i64, gt-i64, ge-i64, wrapping-add-i64)
+import prim/machine (eq-i64, ge-i64, gt-i64, le-i64, lt-i64, wrapping-add-i64)
 
 export HashMap (..), empty, insert, lookup, from-pairs
 export lookup-str, insert-str, delete-str
@@ -56,11 +58,13 @@ digest-key d =
 -- `I64` digest keys with unboxed `I64` heights. `SBin1` inlines the
 -- common single-entry bucket directly in the tree node; `SBinMany`
 -- holds >= 2 colliding entries under one digest key.
+#[role(_, representational)]
 data Spine k v
   | STip: Spine k v
   | SBin1: I64 -> I64 -> k -> v -> Spine k v -> Spine k v -> Spine k v
   | SBinMany: I64 -> I64 -> list/List (k, v) -> Spine k v -> Spine k v -> Spine k v
 
+#[role(_, representational)]
 data HashMap k v
   | HashMap: Spine k v -> HashMap k v
 
@@ -613,6 +617,114 @@ bucket-fold f z b = case b of
 -- section 10).
 instance FromMap_HashMap k v: (h: Hash k, eq: Eq k) => FromMap (HashMap k v) k v
   from-map kvs = from-pairs kvs
+
+-- Structural digest-ordered insertion into an already strictly smaller
+-- accumulator spine (`d` exceeds every digest in `s`). Preserves AVL height
+-- balance and collision buckets without needing `Hash k` or `Eq k`.
+spine-push1: forall k v. I64 -> k -> v -> Spine k v -> Spine k v
+spine-push1 d k v s = case s of
+  STip -> SBin1 1 d k v STip STip
+  SBin1 _ d2 k2 v2 l r ->
+    if lt-i64 d d2 then spine-balance1 d2 k2 v2 (spine-push1 d k v l) r
+    else spine-balance1 d2 k2 v2 l (spine-push1 d k v r)
+  SBinMany _ d2 b2 l r ->
+    if lt-i64 d d2 then spine-balance-many d2 b2 (spine-push1 d k v l) r
+    else spine-balance-many d2 b2 l (spine-push1 d k v r)
+
+spine-push-many: forall k v. I64 -> list/List (k, v) -> Spine k v -> Spine k v
+spine-push-many d b s = case s of
+  STip -> SBinMany 1 d b STip STip
+  SBin1 _ d2 k2 v2 l r ->
+    if lt-i64 d d2 then spine-balance1 d2 k2 v2 (spine-push-many d b l) r
+    else spine-balance1 d2 k2 v2 l (spine-push-many d b r)
+  SBinMany _ d2 b2 l r ->
+    if lt-i64 d d2 then spine-balance-many d2 b2 (spine-push-many d b l) r
+    else spine-balance-many d2 b2 l (spine-push-many d b r)
+
+spine-push-bucket: forall k v. I64 -> list/List (k, v) -> Spine k v -> Spine k v
+spine-push-bucket d b s = case b of
+  list/Nil -> s
+  list/Cons (k1, v1) list/Nil -> spine-push1 d k1 v1 s
+  list/Cons _ (list/Cons _ _) -> spine-push-many d b s
+
+bucket-filter-map-ef: forall k a b ef. (a -> [..ef] Option b) -> list/List (k, a) -> list/List (k, b) -> [..ef] list/List (k, b)
+bucket-filter-map-ef f es acc = case es of
+  list/Nil -> list/reverse acc
+  list/Cons (k, v) rest -> case f v of
+    None -> bucket-filter-map-ef f rest acc
+    Some v1 -> bucket-filter-map-ef f rest (list/Cons (k, v1) acc)
+
+spine-filter-map-ef: forall k a b ef. (a -> [..ef] Option b) -> Spine k a -> Spine k b -> [..ef] Spine k b
+spine-filter-map-ef f s acc = case s of
+  STip -> acc
+  SBin1 _ d k v l r ->
+    case spine-filter-map-ef f l acc of
+      a1 -> case f v of
+        None -> spine-filter-map-ef f r a1
+        Some v1 -> spine-filter-map-ef f r (spine-push1 d k v1 a1)
+  SBinMany _ d b l r ->
+    case spine-filter-map-ef f l acc of
+      a1 -> case bucket-filter-map-ef f b list/Nil of
+        b1 -> spine-filter-map-ef f r (spine-push-bucket d b1 a1)
+
+bucket-filter-ef: forall k a ef. (a -> [..ef] Bool) -> list/List (k, a) -> list/List (k, a) -> [..ef] list/List (k, a)
+bucket-filter-ef p es acc = case es of
+  list/Nil -> list/reverse acc
+  list/Cons (k, v) rest ->
+    if p v then bucket-filter-ef p rest (list/Cons (k, v) acc)
+    else bucket-filter-ef p rest acc
+
+spine-filter-val-ef: forall k a ef. (a -> [..ef] Bool) -> Spine k a -> Spine k a -> [..ef] Spine k a
+spine-filter-val-ef p s acc = case s of
+  STip -> acc
+  SBin1 _ d k v l r ->
+    case spine-filter-val-ef p l acc of
+      a1 ->
+        if p v then spine-filter-val-ef p r (spine-push1 d k v a1)
+        else spine-filter-val-ef p r a1
+  SBinMany _ d b l r ->
+    case spine-filter-val-ef p l acc of
+      a1 -> case bucket-filter-ef p b list/Nil of
+        b1 -> spine-filter-val-ef p r (spine-push-bucket d b1 a1)
+
+bucket-traverse-filter: forall f k a b. (app: Applicative f) => (a -> f (Option b)) -> list/List (k, a) -> f (list/List (k, b))
+bucket-traverse-filter f es = case es of
+  list/Nil -> pure list/Nil
+  list/Cons (k, v) rest ->
+    lift-a2
+      (\mv bs -> case mv of
+        None -> bs
+        Some v1 -> list/Cons (k, v1) bs)
+      (f v)
+      (bucket-traverse-filter f rest)
+
+spine-traverse-filter: forall f k a b. (app: Applicative f) => (a -> f (Option b)) -> Spine k a -> f (Spine k b) -> f (Spine k b)
+spine-traverse-filter f s acc = case s of
+  STip -> acc
+  SBin1 _ d k v l r ->
+    let
+      a1 = spine-traverse-filter f l acc
+      a2 =
+        lift-a2
+          (\sp mv -> case mv of
+            None -> sp
+            Some v1 -> spine-push1 d k v1 sp)
+          a1
+          (f v)
+    in spine-traverse-filter f r a2
+  SBinMany _ d b l r ->
+    let
+      a1 = spine-traverse-filter f l acc
+      a2 = lift-a2 (\sp b1 -> spine-push-bucket d b1 sp) a1 (bucket-traverse-filter f b)
+    in spine-traverse-filter f r a2
+
+instance Filterable_HashMap k: Filterable (HashMap k)
+  filter-map f m = case m of
+    HashMap s -> HashMap (spine-filter-map-ef f s STip)
+  filter p m = case m of
+    HashMap s -> HashMap (spine-filter-val-ef p s STip)
+  traverse-filter f m = case m of
+    HashMap s -> (<*>) (pure (\sp -> HashMap sp)) (spine-traverse-filter f s (pure STip))
 
 -- -----------------------------------------------------------------
 -- Monomorphic zero-dictionary specializations for `String` and `Nat` keys.

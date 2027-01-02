@@ -1,0 +1,25 @@
+-- expect: refuse "ReprInto"
+module email
+  import data/convert (Convert)
+  
+  export Email, raw
+
+  #[repr(unboxed)]
+  data Email = { raw: String } deriving (Convert)
+
+  raw: Email -> String
+  raw e = e.raw
+
+module app
+  import data/convert (retype)
+  import email (Email)
+
+  export main
+
+  -- `Email`'s constructor is private to `module email`; forging an `Email`
+  -- from an unvalidated `String` via `retype` must be statically rejected.
+  forge: String -> Email
+  forge s = retype s
+
+  main: Int
+  main = 0

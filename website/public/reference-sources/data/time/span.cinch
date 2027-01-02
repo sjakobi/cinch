@@ -165,28 +165,29 @@
 --     mode would not have chosen it.
 --   - text: no printer or parser lives here (Text.Time.Duration).
 
-import data/time/duration as duration
-import data/time/unit as unit
+import algebra/arithmetic
 import data/bool as bool
 import data/machine
-import data/wide
 import data/option
-import data/result hiding (from, map)
 import data/ordering
-import algebra/arithmetic
-import relation/eq
-import relation/ord
-import data/time/unit (
-  TimeUnit, Year, Month, Week, Day, Hour, Minute, Second, Millisecond, Microsecond, Nanosecond, rank,
-  larger-of, is-calendar, next-larger, RoundMode, HalfExpand, round-i128, span-increment-ok,
-  LargestOption, RoundingOptions)
-import data/time/duration (Duration, from-i128-nanos, total-nanos)
+import data/result hiding (from, map)
 import data/time/date (Date)
 import data/time/date as D
-import data/time/time-of-day (TimeOfDay)
-import data/time/time-of-day as T
 import data/time/date-time (DateTime)
 import data/time/date-time as DT
+import data/time/duration (Duration, from-i128-nanos, total-nanos)
+import data/time/duration as duration
+import data/time/time-of-day (TimeOfDay)
+import data/time/time-of-day as T
+import data/time/unit (
+  Day, HalfExpand, Hour, LargestOption, Microsecond, Millisecond, Minute, Month, Nanosecond,
+  RoundMode, RoundingOptions, Second, TimeUnit, Week, Year, is-calendar, larger-of, next-larger,
+  rank, round-i128, span-increment-ok
+)
+import data/time/unit as unit
+import data/wide
+import relation/eq
+import relation/ord
 
 export Span, Class, Clock, Calendar
 export Error, SignConflict, UnitLimit, NeedsAnchor
@@ -221,7 +222,6 @@ export checked-add, checked-sub
 export checked-add-relative, checked-sub-relative
 export add-to-date, add-to-datetime
 export difference-civil, difference-nanos
-
 
 -- Whether a span may hold calendar units (day and larger).
 data Class

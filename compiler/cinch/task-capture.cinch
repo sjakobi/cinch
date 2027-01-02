@@ -41,7 +41,7 @@ import text/lex/token (Span)
 import text/scan (string-starts-with)
 import text/show (nat-to-string)
 
-export has-concurrent-requirement, task-capture-module-check, task-capture-module-error
+export forwarded-tasks, has-concurrent-requirement, task-capture-module-check, task-capture-module-error
 
 data ParamUse
   | UseForce: ParamUse
@@ -103,7 +103,6 @@ row-is-concurrent rows row = case row of
   URowJoin _ tail -> (case row-tail-id tail of Some id -> task-id-present id rows; None -> False)
   other -> case row-tail-id row of Some id -> task-id-present id rows; None -> False
 
-#[diverges]
 mentions-concurrent-row: list/List Nat -> UType -> Bool
 mentions-concurrent-row rows ty = case ty of
   UUsageArrow _ inner -> mentions-concurrent-row rows inner
@@ -140,7 +139,6 @@ is-function-or-thunk-type ty = case ty of
   UVia inner _ -> is-function-or-thunk-type inner
   other -> False
 
-#[diverges]
 type-mentions-closure: UType -> Bool
 type-mentions-closure ty = case ty of
   UFun _ _ -> True
@@ -156,13 +154,11 @@ type-mentions-closure ty = case ty of
   USigma _ _ dom cod -> type-mentions-closure dom || type-mentions-closure cod
   other -> False
 
-#[diverges]
 type-contains-mut-quals: UQuals -> Bool
 type-contains-mut-quals qs = case qs of
   UQCons _ ty rest -> type-contains-mut ty || type-contains-mut-quals rest
   UQEnd -> False
 
-#[diverges]
 type-contains-mut: UType -> Bool
 type-contains-mut ty = case ty of
   UApp (UApp (UCon "Mut" _) _) _ -> True
@@ -574,13 +570,11 @@ region-escapes-scope scopes dest-scope region = case region-id-of region of
     matches-dest || task-id-present r scopes
   None -> False
 
-#[diverges]
 type-borrows-local-region-quals: list/List Nat -> Option Nat -> UQuals -> Bool
 type-borrows-local-region-quals scopes dest-scope qs = case qs of
   UQCons _ ty rest -> type-borrows-local-region scopes dest-scope ty || type-borrows-local-region-quals scopes dest-scope rest
   UQEnd -> False
 
-#[diverges]
 type-borrows-local-region: list/List Nat -> Option Nat -> UType -> Bool
 type-borrows-local-region scopes dest-scope ty = case ty of
   UApp (UApp (UCon name _) region) inner | (name == "Ref" || name == "Mut") ->
@@ -806,6 +800,20 @@ check-app-crossings context defs ok whole-body params aliases scopes sp term =
         CQualifiedUse _ _ (GlobalSymbol name) _ _ _ -> check-call-concurrent context defs ok whole-body params aliases scopes sp name args
         other -> check-term-crossings context defs ok whole-body params aliases scopes head in
   first-error callee-err (check-children-crossings context defs ok whole-body params aliases scopes args)
+
+-- A Concurrent formal may be launched in another module. Check the
+-- actual at the same application stage where capture evidence is due.
+forwarded-tasks: TypingContext -> HashMap String CoreDefinition -> CoreTerm -> list/List CoreTerm
+forwarded-tasks context defs term =
+  let (head, args) = unwrap-callee-and-args term []
+      supplied = \name -> case lookup-global-scheme-arity context defs name of
+        Some (sc, arity) | length-nat args == arity ->
+          list/filter-map (\pair -> case pair of (pos, _) -> nth pos args) (concurrent-positions sc)
+        _ -> []
+  in case head of
+    CUse _ _ (GlobalSymbol name) _ _ -> supplied name
+    CQualifiedUse _ _ (GlobalSymbol name) _ _ _ -> supplied name
+    _ -> []
 
 check-unapplied-concurrent: TypingContext -> HashMap String CoreDefinition -> Span -> String -> Option (Span, String)
 check-unapplied-concurrent context defs sp name = case lookup-global-scheme-arity context defs name of

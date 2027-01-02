@@ -148,7 +148,7 @@ match-proof-fact sc goal = if bool/not (valid-type goal) then None else case pro
 -- and are not admitted by this checker.
 total-core-sources-with-declarations: Option TargetProfile -> list/List CoreDefinition -> list/List CoreData -> list/List (String, Scheme, PrimitiveImplementation) -> TotalCoreSources
 total-core-sources-with-declarations profile definitions declarations primitives = case total-core-sources definitions of
-  TotalCoreSources resolved exported index prior old previous -> TotalCoreSources resolved exported index (core-index-primitives primitives empty) declarations profile
+  TotalCoreSources resolved exported index prior old previous holes -> TotalCoreSources resolved exported index (core-index-primitives primitives empty) declarations profile holes
 structural-core-definitions-authorized: BodyBindings -> list/List CoreDefinition -> Bool
 structural-core-definitions-authorized context definitions = all (structural-core-definition-authorized context) definitions
 
@@ -491,7 +491,14 @@ core-definition-typed-contracts-closed: list/List TypeFamilyRuleSet -> list/List
 core-definition-typed-contracts-closed fams proms checked guards effects sources definition =
   let base = with-proof-effects effects (with-guarded-bindings guards (with-checked-body-bindings checked (make-proof-scope (opening-value-types (definition.openings)) []))) in
   let gamma = case sources of Some actual -> with-proof-core-sources actual base; None -> base in
-  let assumed = core-definition-has-proof-todo definition || (case core-source-proof-status gamma definition of Some True -> True; other -> False) in
+  -- Only Some True selects the assumed-contract path. Without a hole
+  -- anywhere in the source index, walking every dependency cannot select
+  -- it. The root may be outside the index and still needs its own check.
+  let assumed = core-definition-has-proof-todo definition || (case sources of
+        None -> False
+        Some actual -> actual.may-have-proof-todo && (case core-source-proof-status gamma definition of
+          Some True -> True
+          other -> False)) in
   if bool/not assumed then (case sources of
     Some actual -> core-definition-checked-contracts-closed-with-sources fams proms checked guards effects actual definition
     None -> core-definition-checked-contracts-closed-with-effects fams proms checked guards effects definition)

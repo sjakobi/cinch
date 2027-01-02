@@ -1,0 +1,13 @@
+-- expect: refuse "E-QUERY-STRATIFY"
+import data/bool (not)
+import data/query as q
+import data/query (any? as exists)
+
+present: q/Query Int -> Bool
+present rows = exists rows
+
+query cycle: Int -> q/Query Int
+cycle n = if not (present (cycle n)) then pure n else q/empty
+
+main: Int
+main = 0

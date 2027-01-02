@@ -33,84 +33,102 @@
 --       - `http-server-sim-tick` runs the identical protocol/routing engine
 --         deterministically inside `Engine.Sim`.
 
-import crypto/tls as tls
-import net/http/v3/conn as v3-conn
-import net/tls/fast as fast
-import engine/reactor/darwin as darwin
-import net/quic/endpoint as endpoint
-import net/http/web-socket/hub as hub
-import net/http/v2/conn as v2-conn
-import net/http/v1/conn as v1-conn
-import net/http/web-socket/frame as web-socket-frame
-import net/quic/conn as quic-conn
-import data/bytes as bytes
-import data/list as list
 import crypto/tls (Tls12, Tls13)
+import crypto/tls as tls
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import engine/mem/dma-pool as dma-pool
 import engine/reactor/darwin (
-  Reactor, ipv4-loopback, arm-read, disarm, poll, sockaddr-write-dma, sockaddr-read-port-dma,
-  sockaddr-read-ip-dma, tcp-listen-reuseport, tcp-accept-nonblock, udp-bind-reuseport, close-fd,
-  recv-dma, send-dma, udp-sendto-dma, udp-recvfrom-dma, clock-monotonic-ns, clock-wall-ns)
+  Reactor, arm-read, clock-monotonic-ns, clock-wall-ns, close-fd, disarm, ipv4-loopback, poll,
+  recv-dma, send-dma, sockaddr-read-ip-dma, sockaddr-read-port-dma, sockaddr-write-dma,
+  tcp-accept-nonblock, tcp-listen-reuseport, udp-bind-reuseport, udp-recvfrom-dma, udp-sendto-dma
+)
+import engine/reactor/darwin as darwin
 import engine/security/dos (
-  code-reject429, code-close-after-resp, Verdict, allow, reject503, verdict-is-allow,
-  verdict-http-status, IpKey, ip-v4, Policy, policy-default, conn-dos-init-dma, conn-enter-idle,
-  Telemetry, Guard, guard-new, guard-destroy, guard-policy, guard-set-policy, dos-telemetry-snapshot,
-  on-accept, on-close, on-header-bytes, check-tick, on-body-bytes, on-write-progress, on-request-start,
-  on-quic-initial, should-require-quic-retry, on-ws-fragment, write-rejection-http1-dma)
-import engine/sim (World, world-wall-now, tcp-send, tcp-recv)
+  Guard, IpKey, Policy, Telemetry, Verdict, allow, check-tick, code-close-after-resp,
+  code-reject429, conn-dos-init-dma, conn-enter-idle, dos-telemetry-snapshot, guard-destroy,
+  guard-new, guard-policy, guard-set-policy, ip-v4, on-accept, on-body-bytes, on-close,
+  on-header-bytes, on-quic-initial, on-request-start, on-write-progress, on-ws-fragment,
+  policy-default, reject503, should-require-quic-retry, verdict-http-status, verdict-is-allow,
+  write-rejection-http1-dma
+)
+import engine/sim (World, tcp-recv, tcp-send, world-wall-now)
 import engine/timer
 import engine/types
 import net/http/grpc (
-  code-ok, code-unimplemented, default-max-message-size, decode-ok, frame-decode-raw, ct-invalid,
-  validate-content-type-dma, validate-request-headers, send-response-headers, send-message,
-  send-trailers, send-trailers-only)
+  code-ok, code-unimplemented, ct-invalid, decode-ok, default-max-message-size, frame-decode-raw,
+  send-message, send-response-headers, send-trailers, send-trailers-only, validate-content-type-dma,
+  validate-request-headers
+)
 import net/http/hpack/codec (header-read-at)
 import net/http/priority (Scheduler)
 import net/http/qpack/codec (pair-load)
 import net/http/router (
-  route-method-post, route-method-patch, route-method-options, route-method-connect,
-  route-method-trace, route-matched, route-method-not-allowed, ParamSpan, RouteMatch, Frozen,
-  match-dma, param-get)
+  Frozen, ParamSpan, RouteMatch, match-dma, param-get, route-matched, route-method-connect,
+  route-method-not-allowed, route-method-options, route-method-patch, route-method-post,
+  route-method-trace
+)
 import net/http/static
 import net/http/types (
-  method-code-get, method-code-head, method-code-post, method-code-put, method-code-delete,
-  method-code-connect, method-code-options, method-code-trace, method-code-patch, method-code-custom,
-  status-of, hdr-method, hdr-path, hdr-accept-encoding, hdr-content-type, hdr-if-none-match, hdr-range,
-  hdr-sec-websocket-key, hdr-upgrade, HeaderPair, header-pair-empty, req-flag-upgrade)
+  HeaderPair, hdr-accept-encoding, hdr-content-type, hdr-if-none-match, hdr-method, hdr-path,
+  hdr-range, hdr-sec-websocket-key, hdr-upgrade, header-pair-empty, method-code-connect,
+  method-code-custom, method-code-delete, method-code-get, method-code-head, method-code-options,
+  method-code-patch, method-code-post, method-code-put, method-code-trace, req-flag-upgrade,
+  status-of
+)
 import net/http/v1/conn (
-  state-reading-head, ev-need-more, ev-request-head, ev-closed, ev-flag-keep-alive, accept-upgrade,
-  on-response-sent, h1-store-dma, h1-load-dma, h1-slot-init, load-request-view-dma, h1-step-dma,
-  write-status-line-dma, write-date-header-dma, write-content-length-dma, write-connection-header-dma,
-  write-content-type-dma, write-crlf-dma, write-bytes-dma)
-import net/http/v1/parser (RequestView, request-view-has-header, request-view-has-flag, request-view-header-at)
-import net/http/v2/conn (last-data-off, write-initial-settings, feed, send-response)
-import net/http/v2/frame (preface-need-more, preface-ok, preface-match-dma)
+  accept-upgrade, ev-closed, ev-flag-keep-alive, ev-need-more, ev-request-head, h1-load-dma,
+  h1-slot-init, h1-step-dma, h1-store-dma, load-request-view-dma, on-response-sent,
+  state-reading-head, write-bytes-dma, write-connection-header-dma, write-content-length-dma,
+  write-content-type-dma, write-crlf-dma, write-date-header-dma, write-status-line-dma
+)
+import net/http/v1/conn as v1-conn
+import net/http/v1/parser (
+  RequestView, request-view-has-flag, request-view-has-header, request-view-header-at
+)
+import net/http/v2/conn (feed, last-data-off, send-response, write-initial-settings)
+import net/http/v2/conn as v2-conn
+import net/http/v2/frame (preface-match-dma, preface-need-more, preface-ok)
 import net/http/v3/conn (
-  feed-request, queue-response, flush-priority-dma, init-quic-streams, poll-quic, send-response-quic)
+  feed-request, flush-priority-dma, init-quic-streams, poll-quic, queue-response, send-response-quic
+)
+import net/http/v3/conn as v3-conn
 import net/http/v3/frame (format-alt-svc-raw)
 import net/http/web-socket/frame (
-  opcode-is-control, parse-ok, parse-need-more, handshake-validate-h1-key-dma,
-  handshake-write-upgrade-dma, rfc8441-is-protocol-websocket-dma, utf8-accept, ParserState,
-  parser-apply, parse-frame-dma)
+  ParserState, handshake-validate-h1-key-dma, handshake-write-upgrade-dma, opcode-is-control,
+  parse-frame-dma, parse-need-more, parse-ok, parser-apply, rfc8441-is-protocol-websocket-dma,
+  utf8-accept
+)
+import net/http/web-socket/frame as web-socket-frame
 import net/http/web-socket/hub (
-  ctrl-send-close, Hub, new-standalone, disconnect, subscribe, publish, handle-control-dma)
+  Hub, ctrl-send-close, disconnect, handle-control-dma, new-standalone, publish, subscribe
+)
+import net/http/web-socket/hub as hub
 import net/quic/conn (is-established)
+import net/quic/conn as quic-conn
 import net/quic/endpoint (
-  ep-rx-new-conn, ep-rx-retry-sent, Endpoint, gso-burst-ok, set-require-retry, conn-at,
-  step-crypto-all, step)
+  Endpoint, conn-at, ep-rx-new-conn, ep-rx-retry-sent, gso-burst-ok, set-require-retry, step,
+  step-crypto-all
+)
+import net/quic/endpoint as endpoint
 import net/quic/types as quic-types
 import net/tls/fast (
-  conn-tls-version, fast-conn-seal-in-place, fast-conn-open-in-place, fast-conn-seal-in-place-tls12,
-  fast-conn-open-in-place-tls12)
+  conn-tls-version, fast-conn-open-in-place, fast-conn-open-in-place-tls12, fast-conn-seal-in-place,
+  fast-conn-seal-in-place-tls12
+)
+import net/tls/fast as fast
 import net/tls/ktls
 import prim/atomic
 
@@ -132,7 +150,8 @@ export route-kind-none, route-kind-inline, route-kind-param-template
 export route-kind-static, route-kind-ws, route-kind-grpc, route-kind-compat
 export ct-kind-plain, ct-kind-json, ct-kind-octet, ct-kind-html, ct-kind-custom
 export t1w-flag-none, t1w-flag-static, t1w-flag-grpc, t1w-flag-ws
-export Tier1Request (..), Tier1Response (..), tier1-request-empty, tier1-response-make, tier1-response-empty
+export Tier1Request (..), Tier1Response (..), tier1-request-empty, tier1-response-make,
+  tier1-response-empty
 
 -- Configuration, Server handle, and Stats POD
 export ServerConfig (..), config-default
@@ -567,7 +586,6 @@ data Tier1Request = {
   t1r-body-addr: I64,
   t1r-params-addr: I64,
   t1r-stream-id: U64,
-
 }
 #[inline(always)] #[no-alloc] tier1-request-empty: Unit -> Tier1Request
 tier1-request-empty _ = Tier1Request proto-mode-h1 method-code-get 0 1 0 0 0 0 0 0 0
@@ -585,7 +603,6 @@ data Tier1Response = {
   t1w-grpc-status: U8,
   t1w-pad0: U8,
   t1w-pad1: U16,
-
 }
 #[inline(always)] #[no-alloc]
 tier1-response-make: U16 -> U8 -> I64 -> U32 -> Tier1Response
@@ -611,7 +628,6 @@ data ServerConfig = {
   srv-cfg-static-prefix-len: U32,
   srv-cfg-dos-policy: Policy,
   tls-versions: list/List tls/Version,
-
 }
 config-default: Unit -> ServerConfig
 config-default _ =
@@ -697,7 +713,6 @@ data Stats = {
   stats-static-hits: U64,
   stats-tls-detected: U64,
   stats-errors: U64,
-
 }
 #[inline(always)] #[no-alloc] stats-zero: Unit -> Stats
 stats-zero _ = Stats 0 0 0 0 0 0 0 0 0 0 0 0
@@ -719,7 +734,6 @@ data Server = {
   srv-h3-b: v3-conn/Conn,
   srv-h3-c: v3-conn/Conn,
   srv-h3-d: v3-conn/Conn,
-
 }
 -- Server DMA slab layout (total = 327,680 bytes = 320 KiB, 4 KiB-aligned):
 --   0..511          : Header, config, bound port, fds, static-cache base, stats, Alt-Svc cache
@@ -816,29 +830,29 @@ s-max-h3-slots = 4
 
 -- Scratch offsets (inside 16384..49151)
 #[inline(always)] #[no-alloc] s-off-params-scratch: U64
-s-off-params-scratch = 16384  -- 64B
+s-off-params-scratch = 16384 -- 64B
 #[inline(always)] #[no-alloc] s-off-body-scratch: U64
-s-off-body-scratch = 16512    -- 4096B
+s-off-body-scratch = 16512 -- 4096B
 #[inline(always)] #[no-alloc] s-off-udp-rx: U64
-s-off-udp-rx = 20608          -- 2048B
+s-off-udp-rx = 20608 -- 2048B
 #[inline(always)] #[no-alloc] s-off-udp-tx: U64
-s-off-udp-tx = 22656          -- 2048B
+s-off-udp-tx = 22656 -- 2048B
 #[inline(always)] #[no-alloc] s-off-udp-retry: U64
-s-off-udp-retry = 24704       -- 1024B
+s-off-udp-retry = 24704 -- 1024B
 #[inline(always)] #[no-alloc] s-off-udp-src-sa: U64
-s-off-udp-src-sa = 25728      -- 32B
+s-off-udp-src-sa = 25728 -- 32B
 #[inline(always)] #[no-alloc] s-off-udp-src-len: U64
-s-off-udp-src-len = 25760     -- 8B
+s-off-udp-src-len = 25760 -- 8B
 #[inline(always)] #[no-alloc] s-off-udp-dst-sa: U64
-s-off-udp-dst-sa = 25792      -- 32B
+s-off-udp-dst-sa = 25792 -- 32B
 #[inline(always)] #[no-alloc] s-off-cqe-scratch: U64
-s-off-cqe-scratch = 26624     -- 1024B (64 x 16B)
+s-off-cqe-scratch = 26624 -- 1024B (64 x 16B)
 #[inline(always)] #[no-alloc] s-off-h3-dg-scratch: U64
-s-off-h3-dg-scratch = 27648   -- 2048B
+s-off-h3-dg-scratch = 27648 -- 2048B
 #[inline(always)] #[no-alloc] s-off-sim-tmp-hdrs: U64
-s-off-sim-tmp-hdrs = 29696    -- 2048B
+s-off-sim-tmp-hdrs = 29696 -- 2048B
 #[inline(always)] #[no-alloc] s-off-sim-tmp-rv: U64
-s-off-sim-tmp-rv = 31744      -- 128B
+s-off-sim-tmp-rv = 31744 -- 128B
 #[inline(always)] #[no-alloc] s-off-static-path-tmp: U64
 s-off-static-path-tmp = 32768 -- 1024B
 
@@ -1438,7 +1452,7 @@ write-alt-svc-dma srv tx-base pos cap =
         if gt-u32 need (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
         else do
           p1 <- put8 tx-base pos 65 108 116 45 83 118 99 58 -- "Alt-Svc:"
-          p2 <- put1 tx-base p1 32                         -- " "
+          p2 <- put1 tx-base p1 32 -- " "
           dma-copy-raw (wrapping-add-i64 tx-base (u32-to-i64 p2)) (addr-at b s-off-alt-svc-buf) alen
           put2 tx-base (wrapping-add-u32 p2 alen) 13 10
 
@@ -1451,23 +1465,23 @@ write-ct-by-kind tx-base pos cap ct-kind ct-addr ct-len =
     if gt-u32 26 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
     else do
       p1 <- put8 tx-base pos 67 111 110 116 101 110 116 45 -- "Content-"
-      p2 <- put8 tx-base p1 84 121 112 101 58 32 116 101   -- "Type: te"
-      p3 <- put8 tx-base p2 120 116 47 112 108 97 105 110  -- "xt/plain"
+      p2 <- put8 tx-base p1 84 121 112 101 58 32 116 101 -- "Type: te"
+      p3 <- put8 tx-base p2 120 116 47 112 108 97 105 110 -- "xt/plain"
       put2 tx-base p3 13 10
   else if eq-u8 ct-kind ct-kind-json then
     if gt-u32 32 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
     else do
       p1 <- put8 tx-base pos 67 111 110 116 101 110 116 45 -- "Content-"
-      p2 <- put8 tx-base p1 84 121 112 101 58 32 97 112    -- "Type: ap"
-      p3 <- put8 tx-base p2 112 108 105 99 97 116 105 111  -- "plicatio"
-      p4 <- put8 tx-base p3 110 47 106 115 111 110 13 10   -- "n/json\r\n"
+      p2 <- put8 tx-base p1 84 121 112 101 58 32 97 112 -- "Type: ap"
+      p3 <- put8 tx-base p2 112 108 105 99 97 116 105 111 -- "plicatio"
+      p4 <- put8 tx-base p3 110 47 106 115 111 110 13 10 -- "n/json\r\n"
       p4
   else if eq-u8 ct-kind ct-kind-html then
     if gt-u32 25 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
     else do
       p1 <- put8 tx-base pos 67 111 110 116 101 110 116 45 -- "Content-"
-      p2 <- put8 tx-base p1 84 121 112 101 58 32 116 101   -- "Type: te"
-      p3 <- put8 tx-base p2 120 116 47 104 116 109 108 13  -- "xt/html\r"
+      p2 <- put8 tx-base p1 84 121 112 101 58 32 116 101 -- "Type: te"
+      p3 <- put8 tx-base p2 120 116 47 104 116 109 108 13 -- "xt/html\r"
       put1 tx-base p3 10
   else pos
 
@@ -1590,7 +1604,6 @@ data ExtractedPseudo = {
   ep-pad1: U16,
   ep-path-off: U32,
   ep-path-len: U32,
-
 }
 #[no-alloc]
 extract-h2-pseudo-loop: I64 -> I64 -> U32 -> U32 -> U8 -> U32 -> U32 -> [MVar] ExtractedPseudo

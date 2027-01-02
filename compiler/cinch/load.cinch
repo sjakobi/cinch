@@ -13,6 +13,7 @@ import algebra/semigroup
 import cinch/ast (TypeExpr)
 import cinch/ast/codec (portable-law-syntax)
 import cinch/document
+import cinch/effect-contract (valid-effects)
 import cinch/interface (
   contract-document, fnv-source-hash, iface-hash, iface-parse, iface-schema-supported,
   iface-schema-version
@@ -49,8 +50,8 @@ export loaded-identities, loaded-names
 export load-interface, load-interface-set, validate-interface-set, validate-interfaces
 export ValidatedInterfaces (..), load-validated-interfaces, validated-interface-sources-match,
   validated-interface-references-match, known-contract-end, canonical-interface-validation
-export BaseInterfaceContext (..), prepare-base-interface-context, extend-validated-interfaces,
-  load-packed-contract
+export BaseInterfaceContext (..), prepare-base-interface-context, extend-base-interface-context,
+  extend-validated-interfaces, load-packed-contract
 export load-referenced-object-interfaces
 export load-interface-from-contract, load-interface-set-from-contracts
 export load-validated-package-contracts
@@ -480,11 +481,11 @@ nominal-local identity =
 
 instance-exports: Json -> list/List (String, String, String)
 instance-exports rows = case rows of
-  JArr row rest -> case field "implicit" row of
-    JBool False ->
-      let identity = text (field "id" row) in
-      (nominal-local identity, "instance", identity) : (instance-exports rest)
-    other -> instance-exports rest
+  JArr row rest ->
+    let identity = text (field "id" row) in
+    case (field "exports" row, field "implicit" row) of
+      (JNull, JBool False) -> (nominal-local identity, "instance", identity) : instance-exports rest
+      (names, _) -> named-exports names "instance" identity <> instance-exports rest
   other -> []
 
 -- Every exported name, its namespace category and its defining identity.
@@ -851,6 +852,7 @@ instance-row-valid bodies row =
   length (text (field "class" row)) > 0 && length (text (field "target" row)) > 0
   && strings-p (field "ctx" row) && strings-p (field "methods" row)
   && (case field "implicit" row of JBool value -> True; other -> False)
+  && (not (has-field "exports" row) || strings-p (field "exports" row))
   && optional-method-bodies-valid bodies row
   && resolved-entry-valid row && measure-bodies-valid bodies (resolved-measures row) && instance-methods-valid bodies (field "method_contracts" row) (field "methods" row) [] []
   && (case field "method_contracts" row of JArrEnd -> True; other -> (case field "resolved" row of JNull -> True; other -> False))
@@ -883,8 +885,7 @@ value-row-valid bodies v =
   && nat-p (field "arity" v)
 
 ref-row-valid: Json -> Bool
-ref-row-valid r =
-  length (text (field "iface_hash" r)) > 0
+ref-row-valid r = length (text (field "iface_hash" r)) > 0
 
 fixity-row-valid: Json -> Bool
 fixity-row-valid f =
@@ -937,7 +938,7 @@ envelope-valid bodies doc =
   && objects-p (field "assertions" doc) && objects-p (field "contracts" doc)
   && objects-p (field "laws" doc)
   && (not (has-field "upgrades" doc) || objects-p (field "upgrades" doc))
-  && native-module-valid doc
+  && native-module-valid doc && valid-effects (field "exports" doc)
   && core-value-foreign-valid (text (field "module" doc)) (field "foreign" (field "exports" doc))
   && (not (has-field "must_use" doc) || strings-p (field "must_use" doc))
   && (let assumptions = field "assumptions" doc in object-p assumptions
@@ -1952,8 +1953,10 @@ prepare-base-interface-context admitted = case canonical-interface-validation ad
   Err message -> Err message
   Ok canonical -> let ms = canonical.interfaces-members in Ok (BaseInterfaceContext canonical (native-public-exporters ms empty) (law-exporters ms))
 extend-validated-interfaces: BaseInterfaceContext -> list/List LoadedInterface -> Result String ValidatedInterfaces
-extend-validated-interfaces base added = case added of
-  [] -> Ok (base.base-validated)
+extend-validated-interfaces base added = case extend-base-interface-context base added of Err m -> Err m; Ok next -> Ok (next.base-validated)
+extend-base-interface-context: BaseInterfaceContext -> list/List LoadedInterface -> Result String BaseInterfaceContext
+extend-base-interface-context base added = case added of
+  [] -> Ok base
   _ -> let bv = base.base-validated in case unique-interface-table added (bv.indexed) of
     None -> Err "duplicate interface module in resolved context"
     Some indexed1 ->
@@ -1963,30 +1966,27 @@ extend-validated-interfaces base added = case added of
       in case verify-set added ix1 of
         Err m -> Err m
         Ok _ -> case index-closures added (bv.closures) of
-          -- A batch can arrive out of dependency order. Use the same
-          -- topological validation (including cycle checks) as a fresh load.
-          None -> validate-indexed-interfaces members1 ix1
+          -- Out-of-order batch: reuse full topological validation (including cycles).
+          None -> case validate-indexed-interfaces members1 ix1 of Err m -> Err m; Ok v -> prepare-base-interface-context v
           Some closures1 -> case verify-nominal-set added ix1 closures1 empty of
             Err m -> Err m
-            Ok _ -> case verify-native-set-with (native-public-exporters added (base.base-exporters)) added closures1 of
+            Ok _ -> let exporters1 = native-public-exporters added (base.base-exporters) in case verify-native-set-with exporters1 added closures1 of
               Err m -> Err m
               Ok _ -> case verify-body-set added ix1 closures1 (BodyAdmissions empty empty) of
                 Err m -> Err m
-                Ok _ -> Ok (ValidatedInterfaces members1 indexed1 closures1 True)
+                Ok _ -> Ok (BaseInterfaceContext (ValidatedInterfaces members1 indexed1 closures1 True) exporters1 laws1)
 
 unique-interface-table: list/List LoadedInterface -> HashMap String LoadedInterface -> Option (HashMap String LoadedInterface)
 unique-interface-table loaded seen = case loaded of
   [] -> Some seen
-  i : rest -> let name = i.name in case hash-map/lookup name seen of
-    Some previous -> None
-    None -> unique-interface-table rest (hash-map/insert name i seen)
+  i : rest -> case hash-map/lookup (i.name) seen of
+    Some _ -> None
+    None -> unique-interface-table rest (hash-map/insert (i.name) i seen)
 
 missing-ref: list/List (String, String) -> InterfaceIndex -> Bool
 missing-ref refs ix = case refs of
   [] -> False
-  (name, hash) : rest -> case interface-by-name ix name of
-    None -> True
-    Some i -> missing-ref rest ix
+  (name, _) : rest -> case interface-by-name ix name of None -> True; Some _ -> missing-ref rest ix
 
 missing-dependency: list/List LoadedInterface -> InterfaceIndex -> Bool
 missing-dependency remaining ix = any (\i -> missing-ref (i.imports) ix) remaining

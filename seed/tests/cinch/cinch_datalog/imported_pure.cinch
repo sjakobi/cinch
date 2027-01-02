@@ -1,0 +1,25 @@
+-- expect: run 0
+module custom
+  import data/query as q
+  export inject
+
+  inject: a -> q/Query a
+  inject n = q/empty
+
+module app
+  import custom (inject as pure)
+  import data/query as q
+  import data/table (Closed, Table, from-list)
+  export main
+
+  data Entry = { code: Int } deriving (Eq)
+  entries: Table Closed Entry
+  entries = from-list [Entry { code = 7 }]
+
+  project: Int -> Option Entry
+  project key = q/one $ do
+    row <- q/by (.code) key entries
+    pure row
+
+  main: Int
+  main = if project 7 == None then 0 else 1

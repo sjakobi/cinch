@@ -1,0 +1,21 @@
+-- expect: run 0
+import data/query as q
+import data/table (Open, Table, open)
+
+data Entry = { code: Int } deriving (Eq)
+entries: Table Open Entry
+entries = open
+meta insert entries [Entry { code = 7 }]
+
+by: (Entry -> Int) -> Int -> Table Open Entry -> q/Query Entry
+by proj k rows = q/empty
+
+one: q/Query Entry -> Option Entry
+one rows = None
+
+main: Int
+main =
+  if q/count (by (.code) 7 entries) /= 0 then 1
+  else if one (q/by (.code) 7 entries) /= None then 2
+  else if q/count (q/by (.code) 7 entries) /= 1 then 3
+  else 0

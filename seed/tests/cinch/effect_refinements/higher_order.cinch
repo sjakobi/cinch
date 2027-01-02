@@ -1,0 +1,31 @@
+#[diverges]
+spin: Bool -> Bool
+spin b = spin b
+
+guarded: Bool -> Bool
+guarded x = if x then x else spin x
+
+pass: Bool -> Bool -> Bool
+pass b x = if b then x else spin x
+
+apply: (Bool -> Bool) -> Bool -> Bool
+apply f x = f x
+
+twice: (Bool -> Bool) -> Bool -> Bool
+twice f x = f (f x)
+
+pick: (Bool -> Bool) -> (Bool -> Bool) -> Bool -> Bool
+pick p k x = if p x then k x else False
+
+relay: Bool -> (Bool -> Bool) -> (Bool -> Bool) -> Bool
+relay b k p = pick p k b
+
+both: (Bool -> Bool) -> Bool -> Bool
+both f b = if b then apply f True else apply f False
+
+#[deny(undeclared-diverges)]
+check: Bool -> Bool
+check x = {{body}}
+
+main: Int
+main = 0

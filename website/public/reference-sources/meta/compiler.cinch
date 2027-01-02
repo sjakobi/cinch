@@ -21,15 +21,16 @@
 -- and wrap builders) reads the `RuleSite` capability (`data/reflect`): the
 -- calling rule's module and the span of the rule code that called it.
 
-import data/reflect as reflect
-import data/list as list
+import algebra/semigroup ((<>))
 import data/bool
 import data/char hiding (code)
 import data/core
-import data/list hiding (Nil, Cons, List)
-import data/string hiding (sb-is-empty, length, concat)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
+import data/reflect hiding (List, module-path, module-path-name, type-expr-text)
+import data/reflect as reflect
+import data/string hiding (concat, length, sb-is-empty)
 import data/symbol
-import data/reflect hiding (List, type-expr-text, module-path, module-path-name)
 import relation/eq ((==))
 
 export Scope, Local, Package, World, local, package, world
@@ -38,7 +39,6 @@ export FlowStep, flow-step
 export LintTarget, Everywhere, InModule, OnSymbol
 export kebab-case, pascal-case
 export has-attr
-
 
 -- The scope a query reads: the rule's own module, its package, or the
 -- whole program.
@@ -55,7 +55,6 @@ package = Package
 
 world: Scope
 world = World
-
 
 -- The three declaration sinks share their columns, `{ module, decl,
 -- origin }`, and differ in the kind of declaration each takes: a
@@ -75,7 +74,6 @@ instance DeclRow_InstanceDecl: DeclRow CompilerInstanceDecl InstanceDeclAst
 instance DeclRow_ValueDecl: DeclRow CompilerValueDecl ValueDeclAst
   decl-row target origin d = CompilerValueDecl { module = target, decl = d, origin = origin }
 
-
 -- One step of a diagnostic's code flow: a span and what happens there.
 -- `diag/path` takes the steps as written, or the provenance path
 -- `shortest-witness` returns.
@@ -87,7 +85,6 @@ instance FlowStep_Pair: FlowStep (Span, String)
 
 instance FlowStep_Witness: FlowStep WitnessStep
   flow-step step = (step.span, step.message)
-
 
 -- The declarations a `compiler/AllowLint` or `compiler/DenyLint` row
 -- applies to: every declaration, the declarations of one module, or one
@@ -103,11 +100,9 @@ lint-target-column target = case target of
   InModule m -> DynString (reflect/module-path-name m)
   OnSymbol s -> Symbol s
 
-
 -- Whether the declaration `symbol` carries the attribute `name`.
 meta has-attr: Symbol -> String -> Bool
 meta has-attr symbol name = any? (package/meta/attrs { target = symbol, name = name })
-
 
 -- `kebab-case "HttpServer_v2"` is `"http-server-v2"`: words split at
 -- every character that is not an ASCII letter or digit and before an
@@ -152,12 +147,11 @@ pascal-chars cs capital out = case cs of
       pascal-chars rest False (list/Cons (if capital then to-upper-ascii c else to-lower-ascii c) out)
     else pascal-chars rest True out
 
-
 -- `compiler/Diagnostic` rows. A diagnostic starts with a severity builder
 -- (code, span, message) and gains notes, a code flow, a target symbol and
 -- a suggested edit from the modifiers.
 module diag
-  export error, warning, warn, hint, info, note, notes, path, fix, for-symbol
+  export error, warning, warn, hint, info, note, notes, path, fix, for-symbol, key, picture, guidance, policy
 
   make: Symbol -> String -> Span -> String -> CompilerDiagnostic
   make severity code span message = CompilerDiagnostic {
@@ -210,6 +204,22 @@ module diag
   for-symbol: Symbol -> CompilerDiagnostic -> CompilerDiagnostic
   for-symbol symbol d = CompilerDiagnostic { ..d, target = Some symbol }
 
+  -- Stable semantic identity key for `.cinch-lint.baseline` ratcheting
+  -- (never a line number; e.g. `billing/invoice::Invoice.balance` or `{a,b}`).
+  key: String -> CompilerDiagnostic -> CompilerDiagnostic
+  key k d = CompilerDiagnostic { ..d, notes = append d.notes [(d.span, "@cinch:key=" <> k)] }
+
+  -- Pre-rendered box-drawing `DiagPicture` topology block attached to the finding.
+  picture: String -> CompilerDiagnostic -> CompilerDiagnostic
+  picture rendered d = CompilerDiagnostic { ..d, notes = append d.notes [(d.span, "@cinch:picture=" <> rendered)] }
+
+  -- Actionable remediation guidance shown below the diagnostic topology.
+  guidance: String -> CompilerDiagnostic -> CompilerDiagnostic
+  guidance text d = CompilerDiagnostic { ..d, notes = append d.notes [(d.span, "@cinch:guidance=" <> text)] }
+
+  -- Remediation policy tier (`'SafeAuto`, `'Suggested`, or `'Architectural`).
+  policy: Symbol -> CompilerDiagnostic -> CompilerDiagnostic
+  policy pol d = CompilerDiagnostic { ..d, notes = append d.notes [(d.span, "@cinch:policy=" <> sym-name pol)] }
 
 -- `compiler/TypeDecl`, `compiler/InstanceDecl` and `compiler/ValueDecl`
 -- rows.
@@ -227,7 +237,6 @@ module decl
   here: (site: RuleSite) => DeclRow r item => item -> r
   here d = decl-row site.module site.span d
 
-
 -- `compiler/HideSymbol` rows.
 module hide
   export symbol
@@ -240,7 +249,6 @@ module hide
     reason = reason,
     span = site.span,
   }
-
 
 -- `compiler/AllowLint` and `compiler/DenyLint` rows.
 module lint
@@ -262,7 +270,6 @@ module lint
     code = code,
     span = site.span,
   }
-
 
 -- `compiler/Test` rows: a test named `name` that runs the function
 -- `fn-symbol`, declared at `span`, with no tags and no timeout until
@@ -300,7 +307,6 @@ module test
   timeout-ms: Nat -> CompilerTest -> CompilerTest
   timeout-ms limit t = CompilerTest { ..t, timeout_ms = Some limit }
 
-
 -- `compiler/Artifact` rows: a file written under `build/artifacts/`.
 module artifact
   export json, text, binary
@@ -322,7 +328,6 @@ module artifact
 
   binary: (site: RuleSite) => String -> Bytes -> CompilerArtifact
   binary rel-path content = make "binary" rel-path content
-
 
 -- `compiler/WrapFn` and `compiler/WrapOrder` rows
 -- (design/relational-aop-and-instrumentation-proposal.md section 2): wrap

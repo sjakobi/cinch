@@ -7,13 +7,13 @@
 -- direct flat O(N) code and `Syntax.reifyType` provides compile-time reflection
 -- for arbitrary user-written staged derivers.
 
-import data/list as list
 import data/bool
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/machine (wrapping-add-u64)
 import data/option hiding (map)
-import data/string hiding (sb-is-empty, length, concat)
+import data/string hiding (concat, length, sb-is-empty)
 
 export Proxy (..)
 export FieldInfo (..), CtorInfo (..), DatatypeInfo (..)
@@ -29,7 +29,6 @@ data FieldInfo = {
   field-name: Option String,
   field-type: String,
   field-index: U64,
-
 }
 -- | Metadata for a single data/record constructor.
 data CtorInfo = {
@@ -37,7 +36,6 @@ data CtorInfo = {
   ctor-index: U64,
   ctor-is-record: Bool,
   ctor-fields: list/List FieldInfo,
-
 }
 -- | Flat metadata for an algebraic data type or record.
 data DatatypeInfo = {
@@ -47,7 +45,6 @@ data DatatypeInfo = {
   dt-is-newtype: Bool,
   dt-params: list/List String,
   dt-ctors: list/List CtorInfo,
-
 }
 -- | Flat O(1)-type-complexity reflection class.
 -- Derived automatically via `deriving Generic` or `#[derive(Generic)]`.

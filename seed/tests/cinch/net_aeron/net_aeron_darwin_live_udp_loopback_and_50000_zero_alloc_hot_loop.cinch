@@ -8,6 +8,7 @@ import engine/types
 import net/aeron/protocol
 import net/aeron/transport
 import prim/atomic
+import mem/heap (no-alloc)
 
 #[no-alloc]
 fill-live: I64 -> U32 -> U32 -> U32 -> [MVar] Unit

@@ -6,14 +6,16 @@
 -- Calling `grow-map-freeze` marks the map frozen and returns its entries;
 -- subsequent writes fail with `Err (DetFreezeConflict ...)`.
 
-import effect/concurrent/atomic as atomic
-import data/concurrent/hash-map (HashMap, cmap-new, cmap-get, cmap-get-or-insert, cmap-size, cmap-to-list)
+import data/concurrent/hash-map (
+  HashMap, cmap-get, cmap-get-or-insert, cmap-new, cmap-size, cmap-to-list
+)
 import data/hash (Hash)
 import data/list (List)
-import data/option (Option, Some, None)
-import data/result (Result, Ok, Err)
-import effect/concurrent/atomic (Atomic, MemoryOrder, Acquire, Release, SeqCst, load, store)
-import effect/det (Error, Conflict, FreezeConflict)
+import data/option (None, Option, Some)
+import data/result (Err, Ok, Result)
+import effect/concurrent/atomic (Acquire, Atomic, MemoryOrder, Release, SeqCst, load, store)
+import effect/concurrent/atomic as atomic
+import effect/det (Conflict, Error, FreezeConflict)
 import relation/eq (Eq)
 
 export GrowMap

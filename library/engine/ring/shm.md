@@ -32,7 +32,7 @@ load and checks version, power-of-two capacity, slot stride, and region size.
 # Types
 
 <article class="doc-entry" id="t-Ring">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Ring</strong></code><span class="doc-sig-links"><a href="#t-Ring" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/shm/source/#L96" title="View source at line 96">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Ring</strong></code><span class="doc-sig-links"><a href="#t-Ring" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/shm/source/#L97" title="View source at line 97">Source</a></span></div>
 <div class="doc-body">
 
 Handle to a mapped shared-memory IPC ring.
@@ -74,7 +74,7 @@ Unmap the shared-memory region mapped for `ring`.
 </article>
 
 <article class="doc-entry" id="v-header-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-header-bytes" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/shm/source/#L58" title="View source at line 58">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-header-bytes" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/shm/source/#L59" title="View source at line 59">Source</a></span></div>
 <div class="doc-body">
 
 384-byte (3 x 128B cache lines) header preceding the slot array.
@@ -103,7 +103,7 @@ Current unread envelope count in the shared-memory ring.
 </article>
 
 <article class="doc-entry" id="v-magic">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">magic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-magic" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/shm/source/#L43" title="View source at line 43">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">magic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-magic" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/shm/source/#L44" title="View source at line 44">Source</a></span></div>
 <div class="doc-body">
 
 ASCII `"CINCHRIN"` (`0x43494E434852494E`).
@@ -134,7 +134,7 @@ rounded up to a 4 KiB page boundary for `ftruncate` / `mmap`.
 </article>
 
 <article class="doc-entry" id="v-slot-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">slot-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-slot-bytes" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/shm/source/#L53" title="View source at line 53">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">slot-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-slot-bytes" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/shm/source/#L54" title="View source at line 54">Source</a></span></div>
 <div class="doc-body">
 
 Fixed 64-byte `MsgEnvelope` slot size.
@@ -170,7 +170,7 @@ Push one 64-byte `MsgEnvelope` into the shared-memory ring (zero alloc).
 </article>
 
 <article class="doc-entry" id="v-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-version" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/shm/source/#L48" title="View source at line 48">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-version" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/shm/source/#L49" title="View source at line 49">Source</a></span></div>
 <div class="doc-body">
 
 Current SHM ring wire format version (`1`).

@@ -154,7 +154,7 @@ Cinch chooses different code-generation and linking paths depending on whether y
 | **Modular incremental (`local` / `module`)** | Multi-module projects and compiler development | Per-module `.o` compilation cached by `iface_hash` + `.cpk` interfaces + prebuilt `base.o` | Unchanged modules skip recompilation and linking, at the cost of restricting cross-module inlining and unboxing across module boundaries. |
 | **Release optimizing (`--opt-level 2\|3`)** | Production binaries, benchmarks, static C/C++ linking, Wasm/cross targets | Full Core simplifier (inlining, contification, CPR, stack alloc, Perceus reuse) → sharded LLVM IR → `clang -O2/-O3` + optional PGO + system `ld64`/`lld` | Peak runtime performance (SIMD/vectorization, LTO, PGO), full static C/C++ archive support, and all 38 target triples including `wasm32`, at the cost of significantly higher compile and link latency. |
 
-Soundness checks (types, ownership/multiplicities, exhaustiveness, effects, coherence, and `#[fip]`/`#[alloc]`) are never silently dropped in fast modes; expensive SMT/`bv_decide` and uncapped `machine` proofs are cached via sealed receipts or recorded explicitly in the build manifest's trust boundary. For full architectural details, see [`design/compilation-modes.md`](../design/compilation-modes.md).
+Soundness checks (types, ownership/multiplicities, exhaustiveness, effects, coherence, and `#[no-alloc]`/`#[in-place]`) are never silently dropped in fast modes; expensive SMT/`bv_decide` and uncapped `machine` proofs are cached via sealed receipts or recorded explicitly in the build manifest's trust boundary. For full architectural details, see [`design/compilation-modes.md`](../design/compilation-modes.md).
 
 ## Querying compile-time tables (`cinch meta`)
 

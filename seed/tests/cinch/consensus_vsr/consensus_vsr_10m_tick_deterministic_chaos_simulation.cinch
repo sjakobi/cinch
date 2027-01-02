@@ -13,6 +13,7 @@ import engine/types
 import prim/atomic
 import consensus/vsr/protocol
 import consensus/vsr/replica (
+import mem/heap (no-alloc)
   step-ok, Replica, destroy, reset, set-timeouts, id, view, op-num, commit-num, vc-count,
   log-entry-hash, on-client-op, on-msg, on-tick, poll-outbox)
 

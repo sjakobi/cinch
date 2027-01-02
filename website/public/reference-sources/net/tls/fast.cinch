@@ -18,28 +18,32 @@
 --     `tls-server-feed`) and hands off established traffic keys into a zero-copy
 --     `TlsFastConn`.
 
-import crypto/tls as tls
-import data/bytes as bytes
 import crypto/tls (
-  Version, Tls12, Tls13, CipherSuite, Aes128GcmSha256, Aes256GcmSha384, Chacha20Poly1305Sha256,
-  EcdheEcdsaWithAes128GcmSha256, EcdheRsaWithAes128GcmSha256, EcdheEcdsaWithAes256GcmSha384,
-  EcdheRsaWithAes256GcmSha384, EcdheEcdsaWithChacha20Poly1305Sha256,
-  EcdheRsaWithChacha20Poly1305Sha256, cipher-suite-key-bits, AlertInternalError, Error, ProtocolError,
-  max-record-seq, ConnectionState, state-cipher-suite, TrafficKeyMaterial, tkm-version, tkm-suite,
-  tkm-tx-key, tkm-tx-iv, tkm-tx-seq, tkm-rx-key, tkm-rx-iv, tkm-rx-seq, out-state, out-wire, out-data,
-  out-eof, Client, client-traffic-keys, Server, server-new, server-feed, server-state,
-  server-handshake-complete, server-export-keying-material, server-traffic-keys)
+  Aes128GcmSha256, Aes256GcmSha384, AlertInternalError, Chacha20Poly1305Sha256, CipherSuite, Client,
+  ConnectionState, EcdheEcdsaWithAes128GcmSha256, EcdheEcdsaWithAes256GcmSha384,
+  EcdheEcdsaWithChacha20Poly1305Sha256, EcdheRsaWithAes128GcmSha256, EcdheRsaWithAes256GcmSha384,
+  EcdheRsaWithChacha20Poly1305Sha256, Error, ProtocolError, Server, Tls12, Tls13,
+  TrafficKeyMaterial, Version, cipher-suite-key-bits, client-traffic-keys, max-record-seq, out-data,
+  out-eof, out-state, out-wire, server-export-keying-material, server-feed,
+  server-handshake-complete, server-new, server-state, server-traffic-keys, state-cipher-suite,
+  tkm-rx-iv, tkm-rx-key, tkm-rx-seq, tkm-suite, tkm-tx-iv, tkm-tx-key, tkm-tx-seq, tkm-version
+)
+import crypto/tls as tls
 import crypto/tls/kernel
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/bytes/word
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
 import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import data/wide
 import engine/types
 import prim/atomic
@@ -47,7 +51,8 @@ import prim/wide
 
 -- Key & connection types
 export AeadKey (..), aead-key-empty, aead-key-is-valid, aead-key-suite
-export aead-key-new, aead-key-new-at, aead-key-bytes, aead-key-destroy, aead-key-seq, aead-key-set-seq
+export aead-key-new, aead-key-new-at, aead-key-bytes, aead-key-destroy, aead-key-seq,
+  aead-key-set-seq
 export aead-key-phase, aead-key-epoch
 export aead-key-iv-addr, aead-key-scratch-addr
 export suite-code-aes128-gcm, suite-code-aes256-gcm, suite-code-chacha20
@@ -74,7 +79,8 @@ export fast-conn-seal-in-place-tls12, fast-conn-open-in-place-tls12
 export conn-update-tx-key, conn-update-rx-key
 export Handshake, fast-server-new, fast-server-feed
 export fast-server-handshake-complete, fast-server-state
-export fast-server-handoff, fast-server-handoff-at, fast-server-handoff-keys, fast-server-handoff-exported
+export fast-server-handoff, fast-server-handoff-at, fast-server-handoff-keys,
+  fast-server-handoff-exported
 export ClientHandshake, client-start, client-feed
 export client-handshake-complete, client-state, client-handoff
 
@@ -380,7 +386,6 @@ data AeadKey = {
   aead-hw-clmul: U8,
   aead-pad: U8,
   aead-slab-size: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -459,7 +464,6 @@ data Record = {
   inner-type: U8,
   ok: U8,
   pad: U16,
-
 }
 -- | Native compile-time ABI verification of the zero-alloc 16-byte TLS 1.3 POD handles.
 proof tls-fast-pod-abi:
@@ -509,7 +513,6 @@ data Conn = {
   conn-hw-clmul: U8,
   conn-pad: U8,
   conn-slab-size: U32,
-
 }
 #[inline(always)]
 #[no-alloc]

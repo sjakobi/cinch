@@ -1,7 +1,7 @@
 import algebra/semigroup
 import cinch/core/grind/simplex (core-alternative-covers)
 import cinch/core/late-case (cancel-construction)
-import cinch/core/ops (CoreDefinition, unique)
+import cinch/core/ops (CoreDefinition, in-type-parts, unique)
 import cinch/core/scheme (scheme-equivalent)
 import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CArgument, CArgumentsEnd, CCase, CCast, CDischarge,
@@ -22,11 +22,12 @@ import cinch/object (
 import cinch/ownership (alts-have-reuse-alloc, arm-has-reuse-alloc, term-uses-id)
 import cinch/report
 import cinch/runtime-ir/alloc (
-  named-allocation, ExprHooks, allocate, allocate-typed, allocate-typed-fields, borrowed-projected-field-word,
-  bundled-let, concrete-ctor-descriptor, demand-worker, emit-memcmp-eq, eval-borrow-args,
-  match-fields-for, match-parameters-for, match-pattern-with-tag, request-demand,
-  runtime-source-inline, specialize-local
+  named-allocation, ExprHooks, allocate, allocate-typed, allocate-typed-fields, allocate-typed-in,
+  borrowed-projected-field-word, bundled-let, concrete-ctor-descriptor, demand-worker,
+  emit-memcmp-eq, eval-borrow-args, match-fields-for, match-parameters-for, match-pattern-with-tag,
+  request-demand, runtime-source-inline, specialize-local
 )
+import cinch/runtime-ir/bytes-escape (emit-binding)
 import cinch/runtime-ir/array (
   all-clause-patterns-irrefutable, allocate-knots, args-have-frame-borrowed, clear-knots,
   cpr-agg-type, cpr-borrow-mask, cpr-plan, csr-borrow-mask, function-is-multiversion,
@@ -55,8 +56,9 @@ import cinch/runtime-ir/llvm (
   emit-phi-join, fields-are-dead, flat-field-ids, fvals-as-borrowed, gep-i64-slot,
   group-strings-by-byte, group-strings-by-len, has-top-guard, load-reset-fields, load-word,
   local-function-value, nat-switch-entries, pattern-is-dead, prepare-match, request-data,
-  runtime-source-bindings, same-classes, single-ctor-fields, static-word, store-fields,
-  string-bytes, trivial-pure-arm, unboxed-single-field-pat, unsupported, val-code, value-live-in-body, wide-code
+  runtime-source-bindings, runtime-type-equal, same-classes, single-ctor-fields, static-word,
+  store-fields, string-bytes, trivial-pure-arm, unboxed-single-field-pat, unsupported, val-code,
+  value-live-in-body, wide-code
 )
 import cinch/runtime-ir/ownership (
   SwitchJoin, alternatives-llvm, borrowed-local-word, call-spine, clause-pattern-irrefutable,
@@ -177,7 +179,7 @@ guarded-expression hooks definitions locals w failed term = case term of
 guarded-let: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> String -> Span -> Nat -> Scheme -> CoreTerm -> CoreTerm -> (Writer, String)
 guarded-let hooks definitions locals w failed sp id sc rhs body = case scheme-params sc of
   [] -> if scheme-supported (w.context) sc && word-type (w.context) (scheme-body sc) then
-    (case hooks.hook-expr definitions locals w rhs of
+    (case (emit-binding hooks) definitions locals w id rhs body of
       (bound, value) ->
         let bound-locals = (Local id (scheme-body sc) value) : locals
             release = count-op False (scheme-body sc) value
@@ -918,38 +920,40 @@ store-rebuilt-fields w pointer index words moves = case (words, moves) of
             insn-parts pointed ["  store ", ty, " ", value, ", ptr ", slot, ", align 8, !tbaa !12"] in
     store-rebuilt-fields next-w pointer (index + (if ty == "i128" then 2 else 1)) more-words more-moves
   other -> w
+same-in-region: UType -> UType -> Bool
+same-in-region scrut-ty body-ty = case (in-type-parts (base scrut-ty), in-type-parts (base body-ty)) of
+  (Some (r1, _), Some (r2, _)) -> runtime-type-equal r1 r2
+  other -> False
+
 emit-rebuilt-cell: String -> Writer -> UType -> String -> String -> Bool -> BlockShape -> list/List String -> list/List FieldMove -> (Writer, String)
 emit-rebuilt-cell name w ty value pointer is-uniq descriptor types moves =
-  if is-uniq then
-    (case evaluate-fields moves w of
-      (ready, values) ->
-        let words = typed-values types values in
-        (store-rebuilt-fields ready pointer 0 words moves, value))
-  else
-    let (one, unique) = fresh w "%unique" in
-    let (two, shared) = fresh one "shared" in
-    let (three, evaluate) = fresh two "fields" in
-    let tested = insn5 three "  " unique " = call i1 @cinch.typed.rc.unique(ptr " pointer ")"
-        checked = insn6 tested "  br i1 " unique ", label %" evaluate ", label %" shared
-        retained = retain-fields moves (line-label checked shared)
-        released = insn2 (count-op False ty value retained) "  br label %" evaluate
-    in case evaluate-fields moves (line-label released evaluate) of
-      (ready, values) -> let words = typed-values types values in
-        let (four, reuse) = fresh ready "reuse" in
-        let (five, create) = fresh four "allocate" in
-        let (six, join) = fresh five "rebuilt" in
-        let branched = insn6 six "  br i1 " unique ", label %" reuse ", label %" create
-            filled = store-rebuilt-fields (line-label branched reuse) pointer 0 words moves
-            left = insn2 filled "  br label %" join
-        in (case named-allocation name (allocate-typed (line-label left create) descriptor words) of
-          (allocated, result) -> let both = line-label (insn2 allocated "  br label %" join) join in
-            let (done, selected) = fresh both "%v" in
-            (insn-parts done ["  ", selected, " = phi i64 [ ", value, ", %", reuse, " ], [ ", result, ", %", create, " ]"], selected))
+  let (one, unique) = fresh w "%unique"
+      (two, shared) = fresh one "shared"
+      (three, evaluate) = fresh two "fields"
+      check-line =
+        if is-uniq then cat ["  ", unique, " = call i1 @cinch.typed.rc.unique.static(i64 ", value, ")"]
+        else cat ["  ", unique, " = call i1 @cinch.typed.rc.unique(ptr ", pointer, ")"]
+      tested = line three check-line
+      checked = insn6 tested "  br i1 " unique ", label %" evaluate ", label %" shared
+      retained = retain-fields moves (line-label checked shared)
+      released = insn2 (count-op False ty value retained) "  br label %" evaluate
+  in case evaluate-fields moves (line-label released evaluate) of
+    (ready, values) -> let words = typed-values types values in
+      let (four, reuse) = fresh ready "reuse" in
+      let (five, create) = fresh four "allocate" in
+      let (six, join) = fresh five "rebuilt" in
+      let branched = insn6 six "  br i1 " unique ", label %" reuse ", label %" create
+          filled = store-rebuilt-fields (line-label branched reuse) pointer 0 words moves
+          left = insn2 filled "  br label %" join
+      in (case named-allocation name (allocate-typed (line-label left create) descriptor words) of
+        (allocated, result) -> let both = line-label (insn2 allocated "  br label %" join) join in
+          let (done, selected) = fresh both "%v" in
+          (insn-parts done ["  ", selected, " = phi i64 [ ", value, ", %", reuse, " ], [ ", result, ", %", create, " ]"], selected))
 
 -- | Idea 2: Full Perceus reset/reuse across `let`, `if`, proof wrappers, and
 -- cross-constructor same-size cells (non-escaped uniform `i64` layouts).
-reuse-case-rows: ExprHooks -> Option String -> list/List CoreDefinition -> list/List Local -> Writer -> UType -> String -> Bool -> String -> Bool -> Nat -> BlockShape -> list/List (Option Nat, UType, String) -> String -> CoreTerm -> list/List (String, String) -> (Writer, list/List (String, String))
-reuse-case-rows hooks hoisted definitions locals w ty value owned joined is-uniq arity old-desc old-fvals tok alternatives incoming = case alternatives of
+reuse-case-rows: ExprHooks -> Option String -> list/List CoreDefinition -> list/List Local -> Writer -> UType -> String -> Bool -> String -> UType -> Bool -> Nat -> BlockShape -> list/List (Option Nat, UType, String) -> String -> CoreTerm -> list/List (String, String) -> (Writer, list/List (String, String))
+reuse-case-rows hooks hoisted definitions locals w ty value owned joined reuse-ty is-uniq arity old-desc old-fvals tok alternatives incoming = case alternatives of
   CAlternativesEnd end -> (line w "  unreachable", incoming)
   CAlternative sp pattern body rest ->
     let (one, failed) = fresh w "nextalt" in
@@ -957,7 +961,7 @@ reuse-case-rows hooks hoisted definitions locals w ty value owned joined is-uniq
       (matched, bindings, rebuilt) ->
         let arm-locals = if owned then bindings <> ((Discard ty value) : locals) else bindings <> locals in
         case (if arm-has-heap-reuse-alloc matched arity rebuilt then
-                (expression-with-reuse hooks) definitions arm-locals matched is-uniq arity old-desc old-fvals tok rebuilt
+                (expression-with-reuse hooks) definitions arm-locals matched reuse-ty is-uniq arity old-desc old-fvals tok rebuilt
               else
                 hooks.hook-expr definitions arm-locals (free-reuse-token tok matched) rebuilt) of
           (done, result) ->
@@ -967,10 +971,10 @@ reuse-case-rows hooks hoisted definitions locals w ty value owned joined is-uniq
             let next-in = (result, pred-blk) : incoming in
             let last-irref = (case rest of CAlternativesEnd _ -> clause-pattern-irrefutable cleaned pattern; other -> False) in
             if last-irref then (jumped, next-in)
-            else (reuse-case-rows hooks) hoisted definitions locals (line-label jumped failed) ty value owned joined is-uniq arity old-desc old-fvals tok rest next-in
+            else (reuse-case-rows hooks) hoisted definitions locals (line-label jumped failed) ty value owned joined reuse-ty is-uniq arity old-desc old-fvals tok rest next-in
   other -> (line (refuse w (Span 0 0 1 1) "malformed case alternative spine") "  unreachable", incoming)
-reuse-case: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> Bool -> Nat -> BlockShape -> list/List (Option Nat, UType, String) -> String -> CoreTerm -> CoreTerm -> (Writer, String)
-reuse-case hooks definitions locals w is-uniq arity old-desc old-fvals tok scrut alts =
+reuse-case: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> UType -> Bool -> Nat -> BlockShape -> list/List (Option Nat, UType, String) -> String -> CoreTerm -> CoreTerm -> (Writer, String)
+reuse-case hooks definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok scrut alts =
   let scrut-ty = core-type scrut in
   case (case borrowed-local-word locals scrut of
           Some bword -> (w, bword, False)
@@ -984,17 +988,29 @@ reuse-case hooks definitions locals w is-uniq arity old-desc old-fvals tok scrut
               (case constructor-tag-for w1 scrut-ty sval of (loaded, tag) -> (loaded, Some tag))
             else (w1, None)) of
         (ready-w, hoisted) ->
-          case (reuse-case-rows hooks) hoisted definitions locals ready-w scrut-ty sval sowned joined is-uniq arity old-desc old-fvals tok alts [] of
+          case (reuse-case-rows hooks) hoisted definitions locals ready-w scrut-ty sval sowned joined reuse-ty is-uniq arity old-desc old-fvals tok alts [] of
             (finished, incoming) -> emit-phi-join finished joined result-ty incoming
 -- A single inline i128 occupies two words. Only the direct, same-constructor
 -- rebuild admitted by reset-reuse-arm can supply this kind of token.
-match-reset-cell: Writer -> Nat -> BlockShape -> list/List (Option Nat, UType, String) -> CoreTerm -> Option (Writer, BlockShape, list/List CoreTerm)
-match-reset-cell w arity old-desc fields term = case fields of
+match-reset-cell-plain: Writer -> Nat -> BlockShape -> list/List (Option Nat, UType, String) -> CoreTerm -> Option (Writer, BlockShape, list/List CoreTerm)
+match-reset-cell-plain w arity old-desc fields term = case fields of
   [(_, ty, _)] | wide-type (w.context) ty ->
     (case arguments term [] of
       [arg] | wide-type (w.context) (core-type arg) -> Some (w, old-desc, [arg])
       other -> None)
   other -> matching-reuse-ctor w arity old-desc term
+
+match-reset-cell: Writer -> UType -> Nat -> BlockShape -> list/List (Option Nat, UType, String) -> CoreTerm -> Option (Writer, BlockShape, list/List CoreTerm, Option CoreTerm, CoreTerm)
+match-reset-cell w reuse-ty arity old-desc fields term = case term of
+  CPrimitive _ bty "heap-ctor-in" (CArgument _ hd (CArgument _ inner (CArgumentsEnd _))) ->
+    if same-in-region reuse-ty bty then
+      (case match-reset-cell-plain w arity old-desc fields inner of
+        Some (planned, desc, args) -> Some (planned, desc, args, Some hd, inner)
+        None -> None)
+    else None
+  other -> case match-reset-cell-plain w arity old-desc fields term of
+    Some (planned, desc, args) -> Some (planned, desc, args, None, term)
+    None -> None
 
 local-has-word: String -> list/List Local -> Bool
 local-has-word target locals = case locals of
@@ -1008,21 +1024,22 @@ discards-all-unshadowed locals discards = case discards of
   (Discard _ v) : rest -> local-has-word v locals && discards-all-unshadowed locals rest
   _ : rest -> False
 
-expression-with-reuse: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> Bool -> Nat -> BlockShape -> list/List (Option Nat, UType, String) -> String -> CoreTerm -> (Writer, String)
-expression-with-reuse hooks definitions locals w is-uniq arity old-desc old-fvals tok term =
-  case expression-with-reuse-rem hooks definitions locals w is-uniq arity old-desc old-fvals tok [] term of
+expression-with-reuse: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> UType -> Bool -> Nat -> BlockShape -> list/List (Option Nat, UType, String) -> String -> CoreTerm -> (Writer, String)
+expression-with-reuse hooks definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok term =
+  case expression-with-reuse-rem hooks definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok [] term of
     (done, res, rem) -> (drop-locals rem done, res)
 
 #[diverges]
-expression-with-reuse-rem: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> Bool -> Nat -> BlockShape -> list/List (Option Nat, UType, String) -> String -> list/List Local -> CoreTerm -> (Writer, String, list/List Local)
-expression-with-reuse-rem hooks definitions locals w is-uniq arity old-desc old-fvals tok rem term = case term of
-  CProved sp ty ev body -> (expression-with-reuse-rem hooks) definitions locals w is-uniq arity old-desc old-fvals tok rem body
-  CRefine sp ty ev body -> (expression-with-reuse-rem hooks) definitions locals w is-uniq arity old-desc old-fvals tok rem body
-  CRefineProof sp ty witness body -> (expression-with-reuse-rem hooks) definitions locals w is-uniq arity old-desc old-fvals tok rem body
-  CForget sp ty body -> (expression-with-reuse-rem hooks) definitions locals w is-uniq arity old-desc old-fvals tok rem body
-  CCast sp ty body -> (expression-with-reuse-rem hooks) definitions locals w is-uniq arity old-desc old-fvals tok rem body
-  CRequire sp ty body -> (expression-with-reuse-rem hooks) definitions locals w is-uniq arity old-desc old-fvals tok rem body
-  CDischarge sp ty ev _ body -> (expression-with-reuse-rem hooks) definitions locals w is-uniq arity old-desc old-fvals tok rem body
+expression-with-reuse-rem: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> UType -> Bool -> Nat -> BlockShape -> list/List (Option Nat, UType, String) -> String -> list/List Local -> CoreTerm -> (Writer, String, list/List Local)
+expression-with-reuse-rem hooks definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok rem term = case term of
+  CProved sp ty ev body -> (expression-with-reuse-rem hooks) definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok rem body
+  CRefine sp ty ev body -> (expression-with-reuse-rem hooks) definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok rem body
+  CRefineProof sp ty witness body -> (expression-with-reuse-rem hooks) definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok rem body
+  CForget sp ty body -> (expression-with-reuse-rem hooks) definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok rem body
+  CCast sp ty body -> (expression-with-reuse-rem hooks) definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok rem body
+  CRequire sp ty body -> (expression-with-reuse-rem hooks) definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok rem body
+  CDischarge sp ty ev _ body -> (expression-with-reuse-rem hooks) definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok rem body
+  CPrimitive _ _ "allow-alloc" (CArgument _ body (CArgumentsEnd _)) -> (expression-with-reuse-rem hooks) definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok rem body
   CIf sp ty test yes no ->
     let
       result-ty = value-llvm (w.context) ty
@@ -1037,13 +1054,13 @@ expression-with-reuse-rem hooks definitions locals w is-uniq arity old-desc old-
         let (w6, no-out) = fresh w5 "rnoout" in
         let branched = (line-label (insn6 (insn5 w6 "  " zero " = icmp ne i64 " cond ", 0") "  br i1 " zero ", label %" yes-l ", label %" no-l) yes-l) in
         let (yes-locals, yes-seed) = if push-rem then move-result-inputs locals rem branched yes else (locals, []) in
-        case (expression-with-reuse-rem hooks) definitions yes-locals branched is-uniq arity old-desc old-fvals tok yes-seed yes of
+        case (expression-with-reuse-rem hooks) definitions yes-locals branched reuse-ty is-uniq arity old-desc old-fvals tok yes-seed yes of
           (left0, yval, yes-unconsumed) ->
             let
               left = drop-locals yes-unconsumed left0
               after-yes = (line-label (insn2 (line-label (insn2 left "  br label %" yes-out) yes-out) "  br label %" end-l) no-l)
               (no-locals, no-seed) = if push-rem then move-result-inputs locals rem after-yes no else (locals, [])
-            in case (expression-with-reuse-rem hooks) definitions no-locals after-yes is-uniq arity old-desc old-fvals tok no-seed no of
+            in case (expression-with-reuse-rem hooks) definitions no-locals after-yes reuse-ty is-uniq arity old-desc old-fvals tok no-seed no of
               (right0, nval, no-unconsumed) ->
                 let
                   right = drop-locals no-unconsumed right0
@@ -1058,27 +1075,27 @@ expression-with-reuse-rem hooks definitions locals w is-uniq arity old-desc old-
       && not (program-has-view-proxies (writer-program w) && count-boxed-ctor-arms w alts > 0)
       && not (any-arm-guarded alts)
       && alts-have-heap-reuse-alloc w arity alts ->
-    case (reuse-case hooks) definitions locals w is-uniq arity old-desc old-fvals tok scrut alts of
+    case (reuse-case hooks) definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok scrut alts of
       (done, res) -> (done, res, rem)
   other -> case hooks.hook-simple-word-let definitions w term of
     Some (sp, id, lty, rhs, body) ->
       if arm-has-heap-reuse-alloc w arity rhs then
-        (case (expression-with-reuse hooks) definitions locals w is-uniq arity old-desc old-fvals tok rhs of
+        (case (expression-with-reuse hooks) definitions locals w reuse-ty is-uniq arity old-desc old-fvals tok rhs of
           (bound, val) -> case hooks.hook-eval-let-body definitions locals bound id lty val body of
             (done, res) -> (done, res, rem))
       else if arm-has-heap-reuse-alloc w arity body then
         (case hooks.hook-expr definitions locals w rhs of
           (bound, val) ->
             if not (term-uses-id id body) then
-              (expression-with-reuse-rem hooks) definitions locals (count-op False lty val bound) is-uniq arity old-desc old-fvals tok rem body
+              (expression-with-reuse-rem hooks) definitions locals (count-op False lty val bound) reuse-ty is-uniq arity old-desc old-fvals tok rem body
             else
               let (body-locals, id-rem) = move-result-inputs ((Local id lty val) : locals) [Discard lty val] bound body
-              in case (expression-with-reuse-rem hooks) definitions body-locals bound is-uniq arity old-desc old-fvals tok rem body of
+              in case (expression-with-reuse-rem hooks) definitions body-locals bound reuse-ty is-uniq arity old-desc old-fvals tok rem body of
                 (done, res, out-rem) -> (drop-locals id-rem done, res, out-rem))
       else case hooks.hook-expr definitions locals (free-reuse-token tok w) term of
         (done, res) -> (done, res, rem)
-    None -> case match-reset-cell w arity old-desc old-fvals term of
-      Some (planned, new-desc, args) ->
+    None -> case match-reset-cell w reuse-ty arity old-desc old-fvals term of
+      Some (planned, new-desc, args, handle-opt, ctor-term) ->
         case hooks.hook-exprs definitions locals planned args of
           (ready, vals) ->
             let w-words = typed-values (value-llvms (w.context) (term-types args)) vals in
@@ -1097,15 +1114,19 @@ expression-with-reuse-rem hooks definitions locals w is-uniq arity old-desc old-
                   split = stamp-reuse-header hit-entry rptr old-desc new-desc
                   filled = insn2 (store-reuse-words split rptr 0 old-fvals w-words) "  br label %" done-l
                   miss-start = line-label filled miss-l
-                  fresh-cell = allocate-typed miss-start new-desc w-words
-                  marked = case head term of
+                  fresh-cell = case handle-opt of
+                    Some hterm -> case hooks.hook-expr definitions locals miss-start hterm of
+                      (wh, hword) -> allocate-typed-in wh hword new-desc w-words
+                    None -> allocate-typed miss-start new-desc w-words
+                  marked = case head ctor-term of
                     CUse _ _ (GlobalSymbol name) "constructor" _ -> named-allocation name fresh-cell
                     other -> fresh-cell
               in case marked of
                 (allocated, fresh-val) ->
-                  let merged = (line-label (insn2 allocated "  br label %" done-l) done-l) in
-                  let (done, out-v) = fresh merged "%v" in
-                  (insn-parts done ["  ", out-v, " = phi i64 [ ", tok, ", %", hit-l, " ], [ ", fresh-val, ", %", miss-l, " ]"], out-v, rem)
+                  let miss-pred = allocated.block
+                      merged = (line-label (insn2 allocated "  br label %" done-l) done-l)
+                      (done, out-v) = fresh merged "%v"
+                  in (insn-parts done ["  ", out-v, " = phi i64 [ ", tok, ", %", hit-l, " ], [ ", fresh-val, ", %", miss-pred, " ]"], out-v, rem)
       None -> case hooks.hook-expr definitions locals (free-reuse-token tok w) term of
         (done, res) -> (done, res, rem)
 emit-reset-reuse-with-kept: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> UType -> String -> String -> Bool -> BlockShape -> list/List (Option Nat, UType, String) -> list/List (UType, String) -> Nat -> CoreTerm -> (Writer, String)
@@ -1115,9 +1136,10 @@ emit-reset-reuse-with-kept hooks definitions locals w ty value pointer is-uniq o
       let unused-fields = filter (\(_, fv) -> not (kept-contains fv extra-kept)) raw-unused
           (inputs, base-remaining) = move-result-inputs (used-locals <> locals) (reset-discards used-locals) w body
           extra-drops = extra-kept-discards extra-kept
-      in if is-uniq then
+          same-heap = same-in-region ty (core-type body)
+      in if is-uniq && same-heap then
         let dropped = drop-unused-reset-fields unused-fields w in
-        (case (expression-with-reuse-rem hooks) definitions inputs dropped True arity old-desc fvals value base-remaining body of
+        (case (expression-with-reuse-rem hooks) definitions inputs dropped ty True arity old-desc fvals value base-remaining body of
           (done, result, unconsumed) -> (drop-locals (unconsumed <> extra-drops) done, result))
       else
         let (w1, uniq) = fresh w "%runiq" in
@@ -1125,12 +1147,16 @@ emit-reset-reuse-with-kept hooks definitions locals w ty value pointer is-uniq o
         let (w3, shared-l) = fresh w2 "resetshared" in
         let (w4, join-l) = fresh w3 "resetjoin" in
         let (w5, tok) = fresh w4 "%rtok" in
-        let checked = (line-label (insn6 (insn5 w5 "  " uniq " = call i1 @cinch.typed.rc.unique(ptr " pointer ")") "  br i1 " uniq ", label %" uniq-l ", label %" shared-l) uniq-l)
+        let check-line =
+              if same-heap then cat ["  ", uniq, " = call i1 @cinch.typed.rc.unique.sameheap(ptr ", pointer, ")"]
+              else if is-uniq then cat ["  ", uniq, " = call i1 @cinch.typed.rc.unique.static(i64 ", value, ")"]
+              else cat ["  ", uniq, " = call i1 @cinch.typed.rc.unique(ptr ", pointer, ")"]
+            checked = line-label (insn6 (line w5 check-line) "  br i1 " uniq ", label %" uniq-l ", label %" shared-l) uniq-l
             after-uniq = insn2 (drop-unused-reset-fields unused-fields checked) "  br label %" join-l
             shared-start = line-label after-uniq shared-l
             after-shared = insn2 (count-op False ty value (dup-used-reset-fields used-locals (dup-extra-kept extra-kept shared-start))) "  br label %" join-l
             joined = (insn-parts (line-label after-shared join-l) ["  ", tok, " = phi i64 [ ", value, ", %", uniq-l, " ], [ 0, %", shared-l, " ]"])
-        in case (expression-with-reuse-rem hooks) definitions inputs joined False arity old-desc fvals tok base-remaining body of
+        in case (expression-with-reuse-rem hooks) definitions inputs joined ty False arity old-desc fvals tok base-remaining body of
           (done, result, unconsumed) -> (drop-locals (unconsumed <> extra-drops) done, result)
 emit-reset-reuse: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> UType -> String -> String -> Bool -> BlockShape -> list/List (Option Nat, UType, String) -> Nat -> CoreTerm -> (Writer, String)
 emit-reset-reuse hooks definitions locals w ty value pointer is-uniq old-desc fvals arity body =

@@ -30,6 +30,7 @@ import data/result hiding (from, map)
 import engine/reactor/darwin (close-fd, open-direct)
 import engine/sim (World, disk-open)
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 import prim/sys/io/darwin hiding (is-err)
 import store/lsm/bloom (may-contain-raw)

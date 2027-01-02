@@ -25,7 +25,7 @@ authenticate data, including their serialized checkpoints.
 # Types
 
 <article class="doc-entry" id="t-State">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">State</strong></code><span class="doc-sig-links"><a href="#t-State" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L26" title="View source at line 26">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">State</strong></code><span class="doc-sig-links"><a href="#t-State" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L29" title="View source at line 29">Source</a></span></div>
 <div class="doc-body">
 
 An immutable hash accumulator with a fixed width and multiplication/xor order.
@@ -34,7 +34,7 @@ An immutable hash accumulator with a fixed width and multiplication/xor order.
 </article>
 
 <article class="doc-entry" id="t-StateError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StateError</strong></code><span class="doc-sig-links"><a href="#t-StateError" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L148" title="View source at line 148">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StateError</strong></code><span class="doc-sig-links"><a href="#t-StateError" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L151" title="View source at line 151">Source</a></span></div>
 <div class="doc-body">
 
 A checkpoint's variant identity or complete byte length is invalid.
@@ -46,7 +46,7 @@ A checkpoint's variant identity or complete byte length is invalid.
 # Values
 
 <article class="doc-entry" id="v-append">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L127" title="View source at line 127">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L130" title="View source at line 130">Source</a></span></div>
 <div class="doc-body">
 
 Append digest bytes to a copied prefix, leaving both the prefix and state unchanged.
@@ -55,7 +55,7 @@ Append digest bytes to a copied prefix, leaving both the prefix and state unchan
 </article>
 
 <article class="doc-entry" id="v-append-save">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append-save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append-save" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L144" title="View source at line 144">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append-save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append-save" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L147" title="View source at line 147">Source</a></span></div>
 <div class="doc-body">
 
 Append a binary checkpoint to a copied prefix without changing either argument.
@@ -64,7 +64,7 @@ Append a binary checkpoint to a copied prefix without changing either argument.
 </article>
 
 <article class="doc-entry" id="v-block-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-block-size" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L82" title="View source at line 82">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-block-size" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L85" title="View source at line 85">Source</a></span></div>
 <div class="doc-body">
 
 Preferred input granularity in bytes. FNV accepts every individual byte.
@@ -73,7 +73,7 @@ Preferred input granularity in bytes. FNV accepts every individual byte.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-StateError" title="text/fnv/state.StateError">StateError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L155" title="View source at line 155">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-StateError" title="text/fnv/state.StateError">StateError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L158" title="View source at line 158">Source</a></span></div>
 <div class="doc-body">
 
 Render a state-loading diagnostic without exposing implementation-specific type names.
@@ -82,7 +82,7 @@ Render a state-loading diagnostic without exposing implementation-specific type 
 </article>
 
 <article class="doc-entry" id="v-fnv128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv128" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L51" title="View source at line 51">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv128" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L54" title="View source at line 54">Source</a></span></div>
 <div class="doc-body">
 
 Initial 128-bit FNV-1 state, retaining both words without truncation.
@@ -91,7 +91,7 @@ Initial 128-bit FNV-1 state, retaining both words without truncation.
 </article>
 
 <article class="doc-entry" id="v-fnv128a">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv128a</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv128a" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L55" title="View source at line 55">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv128a</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv128a" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L58" title="View source at line 58">Source</a></span></div>
 <div class="doc-body">
 
 Initial 128-bit FNV-1a state, retaining both words without truncation.
@@ -100,7 +100,7 @@ Initial 128-bit FNV-1a state, retaining both words without truncation.
 </article>
 
 <article class="doc-entry" id="v-fnv32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv32" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L35" title="View source at line 35">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv32" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L38" title="View source at line 38">Source</a></span></div>
 <div class="doc-body">
 
 Initial 32-bit FNV-1 state, multiplying before xor.
@@ -109,7 +109,7 @@ Initial 32-bit FNV-1 state, multiplying before xor.
 </article>
 
 <article class="doc-entry" id="v-fnv32a">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv32a</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv32a" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L39" title="View source at line 39">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv32a</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv32a" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L42" title="View source at line 42">Source</a></span></div>
 <div class="doc-body">
 
 Initial 32-bit FNV-1a state, applying xor before multiplication.
@@ -118,7 +118,7 @@ Initial 32-bit FNV-1a state, applying xor before multiplication.
 </article>
 
 <article class="doc-entry" id="v-fnv64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv64" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L43" title="View source at line 43">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv64" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L46" title="View source at line 46">Source</a></span></div>
 <div class="doc-body">
 
 Initial 64-bit FNV-1 state, multiplying before xor.
@@ -127,7 +127,7 @@ Initial 64-bit FNV-1 state, multiplying before xor.
 </article>
 
 <article class="doc-entry" id="v-fnv64a">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv64a</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv64a" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L47" title="View source at line 47">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fnv64a</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-fnv64a" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L50" title="View source at line 50">Source</a></span></div>
 <div class="doc-body">
 
 Initial 64-bit FNV-1a state, applying xor before multiplication.
@@ -136,7 +136,7 @@ Initial 64-bit FNV-1a state, applying xor before multiplication.
 </article>
 
 <article class="doc-entry" id="v-load">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">load</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-StateError" title="text/fnv/state.StateError">StateError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-load" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L163" title="View source at line 163">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">load</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-StateError" title="text/fnv/state.StateError">StateError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-load" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L166" title="View source at line 166">Source</a></span></div>
 <div class="doc-body">
 
 Restore a checkpoint of the template's variant. The template and input remain unchanged.
@@ -147,7 +147,7 @@ loading one variant into another is an identifier error even when their widths a
 </article>
 
 <article class="doc-entry" id="v-reset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-reset" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L68" title="View source at line 68">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-reset" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L71" title="View source at line 71">Source</a></span></div>
 <div class="doc-body">
 
 Return the initial offset basis of the same variant, preserving the original state.
@@ -156,7 +156,7 @@ Return the initial offset basis of the same variant, preserving the original sta
 </article>
 
 <article class="doc-entry" id="v-save">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-save" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L140" title="View source at line 140">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-save" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L143" title="View source at line 143">Source</a></span></div>
 <div class="doc-body">
 
 Serialize the variant identifier and all hash bits in fresh network-order bytes.
@@ -167,7 +167,7 @@ and then by FNV-1 versus FNV-1a. Checkpoints have lengths 8, 12 or 20.
 </article>
 
 <article class="doc-entry" id="v-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-size" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L75" title="View source at line 75">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-size" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L78" title="View source at line 78">Source</a></span></div>
 <div class="doc-body">
 
 Number of digest bytes: four, eight or sixteen according to the fixed width.
@@ -176,7 +176,7 @@ Number of digest bytes: four, eight or sixteen according to the fixed width.
 </article>
 
 <article class="doc-entry" id="v-sum">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-sum" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L120" title="View source at line 120">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-sum" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L123" title="View source at line 123">Source</a></span></div>
 <div class="doc-body">
 
 Return fresh digest bytes in network order without advancing or resetting the state.
@@ -185,7 +185,7 @@ Return fresh digest bytes in network order without advancing or resetting the st
 </article>
 
 <article class="doc-entry" id="v-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-update" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L60" title="View source at line 60">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a></code><span class="doc-sig-links"><a href="#v-update" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L63" title="View source at line 63">Source</a></span></div>
 <div class="doc-body">
 
 Continue a state with all input bytes using the ordered native-word kernels.
@@ -195,7 +195,7 @@ Input is consumed during this call; no mutable input buffer is retained.
 </article>
 
 <article class="doc-entry" id="v-word32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">word32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-word32" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L86" title="View source at line 86">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">word32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-word32" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L89" title="View source at line 89">Source</a></span></div>
 <div class="doc-body">
 
 Observe a 32-bit state as a machine word; other widths return None.
@@ -204,7 +204,7 @@ Observe a 32-bit state as a machine word; other widths return None.
 </article>
 
 <article class="doc-entry" id="v-word64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">word64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-word64" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L92" title="View source at line 92">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">word64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-word64" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L95" title="View source at line 95">Source</a></span></div>
 <div class="doc-body">
 
 Observe a 64-bit state as a machine word; other widths return None.
@@ -213,7 +213,7 @@ Observe a 64-bit state as a machine word; other widths return None.
 </article>
 
 <article class="doc-entry" id="v-words128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">words128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>)</code><span class="doc-sig-links"><a href="#v-words128" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L98" title="View source at line 98">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">words128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/fnv/state/#t-State" title="text/fnv/state.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>)</code><span class="doc-sig-links"><a href="#v-words128" title="Permalink">#</a><a href="/packages/stdlib/text/fnv/state/source/#L101" title="View source at line 101">Source</a></span></div>
 <div class="doc-body">
 
 Observe a 128-bit state's high and low words; other widths return None.

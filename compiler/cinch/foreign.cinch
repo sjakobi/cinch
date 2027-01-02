@@ -795,7 +795,6 @@ contained-assembly fragment = let words = string-words (pack (ir-token-chars (un
 has-variant-mask: Nat -> list/List RuntimePrimVariant -> Bool
 has-variant-mask mask vs = any (\variant -> (variant: RuntimePrimVariant).variant-mask == mask) vs
 
-#[diverges]
 isa-popcount: Nat -> Nat
 isa-popcount n =
   if n == 0 then 0

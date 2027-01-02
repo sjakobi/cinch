@@ -4,7 +4,7 @@ import algebra/semigroup
 import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar,
   CDischarge, CForget, CGuard, CIf, CInt, CLambda, CLet, CLocal, CMethod, CPrimitive, CProved,
-  CRefine, CRequire, CString, CSymbol, CTuple, CUnit, CUse, CoreTerm
+  CRefine, CRequire, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CoreTerm
 )
 import cinch/lambda-set/analysis (lss-is-trivial-arg)
 import cinch/nominal (GlobalSymbol)
@@ -34,7 +34,6 @@ argument-slot id pos args = case args of
 
 -- Accept every term form whose binders and subterms `pe-freshen-term` renames,
 -- rejecting recursive bindings, scopes, polymorphic lets, and unfreshened nodes.
-#[diverges]
 freshenable-term: CoreTerm -> Bool
 freshenable-term term = case term of
   CLocal _ _ _ _ [] -> True
@@ -42,6 +41,7 @@ freshenable-term term = case term of
   CMethod _ _ _ _ _ _ _ -> True
   CInt _ _ _ -> True
   CString _ _ _ -> True
+  CBytes _ _ _ -> True
   CChar _ _ _ -> True
   CSymbol _ _ _ -> True
   CUnit _ _ -> True
@@ -68,7 +68,6 @@ freshenable-term term = case term of
   CDischarge _ _ _ _ b -> freshenable-term b
   _ -> False
 
-#[diverges]
 destination: Nat -> CoreTerm -> Destination
 destination id term = case term of
   CLocal _ _ key _ [] | key == id -> ReturnedLocal

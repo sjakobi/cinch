@@ -1,5 +1,6 @@
 import prim/wide
 import prim/machine
+import mem/heap (no-alloc)
 #[multiversion]
 #[no-alloc]
 exercise: I64 -> U64 -> U32 -> [MVar] U64

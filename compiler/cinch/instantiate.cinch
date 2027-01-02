@@ -14,7 +14,7 @@
 -- specializations are emitted as `internal` workers local to the consumer's `.o`
 -- while leaving the module's exported `.cpk` interface contract untouched.
 
-import cinch/ast (DSource, Decl, Module, Program, decl-spine, module-decls)
+import cinch/ast (DSource, Decl, Module, Program, module-decls)
 import cinch/document (JArr, JArrEnd, JObj, JObjEnd, JStr, Json)
 import cinch/report (Diagnostic)
 import cinch/soa/index (nat-to-u64-clamped)
@@ -101,7 +101,7 @@ attach-roots key syms prog = case prog of
         sp = Span 0 0 1 1
         marker = DSource sp "#native-proof-roots" (JObj key (foldr (\s acc -> JArr (JStr s) acc) JArrEnd syms) JObjEnd)
         ds = module-decls m
-        m1 = Module m.span m.name (decl-spine m.span (marker : ds))
+        m1 = Module m.span m.name (marker : ds)
       in Program pspan (m1 : rest)
 
 -- | Bounded on-demand instantiation retry loop (generic over `CheckedProgram`

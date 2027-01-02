@@ -1,23 +1,27 @@
--- | PEM envelopes with immutable owned byte labels, headers and payloads.
--- Decoding preserves arbitrary byte metadata, recovers the next well-formed
--- envelope, and returns an independently owned remainder. Encoding validates
--- header keys before output, orders headers deterministically, and wraps the
--- standard padded Base64 alphabet at 64 columns. Writers retain continuations.
-import text/base64/encoding as encoding
-import data/bytes
-import data/bytes/utf8 (step-char, step-width, last-before, decode-between)
-import data/unicode/kernel (is-space)
 import data/bool
+import data/bytes
+import data/bytes/utf8 (decode-between, last-before, step-char, step-width)
 import data/char
 import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (utf8-encode-into, utf8-last, utf8-first, sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, clone)
-import data/wide (bit-or-u128, simd-u8x16-splat, simd-u8x16-cmpeq, simd-u8x16-movemask)
-import text/base64/encoding (standard-encoding, encoded-length, decode-bytes)
+import data/string hiding (
+  clone, compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at,
+  length, load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, utf8-encode-into, utf8-first,
+  utf8-last
+)
+import data/unicode/kernel (is-space)
+import data/wide (bit-or-u128, simd-u8x16-cmpeq, simd-u8x16-movemask, simd-u8x16-splat)
 import effect/stream (ByteWriter, StreamError, write-all)
+import text/base64/encoding (decode-bytes, encoded-length, standard-encoding)
+-- | PEM envelopes with immutable owned byte labels, headers and payloads.
+-- Decoding preserves arbitrary byte metadata, recovers the next well-formed
+-- envelope, and returns an independently owned remainder. Encoding validates
+-- header keys before output, orders headers deterministically, and wraps the
+-- standard padded Base64 alphabet at 64 columns. Writers retain continuations.
+import text/base64/encoding as encoding
 
 export Block, Header, block, header
 export pem-block-type, block-bytes, block-headers, header-key, header-value

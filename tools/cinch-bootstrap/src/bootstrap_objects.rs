@@ -522,6 +522,16 @@ pub fn admitted_interface_identities(
     Ok(rows)
 }
 
+/// Return `"library.a"` when a provider directory/receipt uses a modular static
+/// archive, otherwise `"library.o"` for legacy monolithic pinned providers.
+pub fn provider_object_file(directory: &Path, artifacts: Option<&BTreeMap<String, Json>>) -> &'static str {
+    if artifacts.is_some_and(|a| a.contains_key("library.a")) || directory.join("library.a").is_file() {
+        "library.a"
+    } else {
+        "library.o"
+    }
+}
+
 fn provider_cached(directory: &Path, inputs: &Json) -> bool {
     let record = crate::bootstrap::read_json(&directory.join("provider.json"));
     if record.get_str("status") != Some("built") || record.get("inputs") != Some(inputs) {
@@ -533,7 +543,8 @@ fn provider_cached(directory: &Path, inputs: &Json) -> bool {
     let Some(artifacts) = record.get("artifacts").and_then(|v| v.as_object()) else {
         return false;
     };
-    for req in ["cinch", "library.o", "library.ll", "library.cpk", "libcinchruntime.a"] {
+    let obj_name = provider_object_file(directory, Some(artifacts));
+    for req in ["cinch", obj_name, "library.ll", "library.cpk", "libcinchruntime.a"] {
         if !artifacts.contains_key(req) {
             return false;
         }
@@ -666,9 +677,10 @@ fn admit_artifact(
     let Some(artifacts) = receipt.get("artifacts").and_then(|v| v.as_object()) else {
         return refuse("required artifact bytes are missing from the receipt");
     };
+    let obj_name = provider_object_file(&directory, Some(artifacts));
     let required = [
         "cinch",
-        "library.o",
+        obj_name,
         "library.ll",
         "library.cpk",
         "libcinchruntime.a",
@@ -711,7 +723,7 @@ fn admit_artifact(
     {
         return refuse("incompatible object ABI or ownership descriptors");
     }
-    let obj_bytes = fs::read(directory.join("library.o"))
+    let obj_bytes = fs::read(directory.join(obj_name))
         .map_err(|e| format!("explicit library artifact: invalid receipt or checked metadata: {e}"))?;
     if metadata.get_str("object_content_hash") != Some(&content_hash(&obj_bytes)) {
         return refuse("object differs from its ABI metadata");
@@ -921,18 +933,18 @@ fn admit_artifact(
         ("target", Json::Str(target)),
         (
             "object",
-            Json::Str(directory.join("library.o").to_string_lossy().into_owned()),
+            Json::Str(directory.join(obj_name).to_string_lossy().into_owned()),
         ),
         (
             "metadata",
             Json::Str(packed.to_string_lossy().into_owned()),
         ),
-        ("object_sha256", artifacts["library.o"].clone()),
+        ("object_sha256", artifacts[obj_name].clone()),
         ("metadata_sha256", artifacts["library.cpk"].clone()),
     ]);
     Ok(ProviderInfo {
         runtime: directory.join("libcinchruntime.a"),
-        object: directory.join("library.o"),
+        object: directory.join(obj_name),
         configuration,
         identity,
         interface_package: packed,
@@ -1153,7 +1165,8 @@ fn provider_artifacts(directory: &Path, inputs: &Json) -> Result<ProviderInfo, S
     let target = metadata
         .get_str("target")
         .ok_or("packed provider metadata missing target")?;
-    let obj_resolved = sys::resolve_path(&directory.join("library.o"));
+    let obj_name = provider_object_file(directory, artifacts.as_object());
+    let obj_resolved = sys::resolve_path(&directory.join(obj_name));
     let pkg_resolved = sys::resolve_path(&package);
     let configuration = json::obj([
         ("schema", Json::Int(1)),
@@ -1162,7 +1175,7 @@ fn provider_artifacts(directory: &Path, inputs: &Json) -> Result<ProviderInfo, S
         ("metadata", Json::Str(pkg_resolved.to_string_lossy().into_owned())),
         (
             "object_sha256",
-            artifacts.get("library.o").cloned().unwrap_or(Json::Null),
+            artifacts.get(obj_name).cloned().unwrap_or(Json::Null),
         ),
         (
             "metadata_sha256",
@@ -1173,7 +1186,7 @@ fn provider_artifacts(directory: &Path, inputs: &Json) -> Result<ProviderInfo, S
     id_map.insert("artifacts".into(), artifacts);
     Ok(ProviderInfo {
         runtime: directory.join("libcinchruntime.a"),
-        object: directory.join("library.o"),
+        object: directory.join(obj_name),
         configuration,
         identity: Json::Object(id_map),
         interface_package: package,

@@ -9,8 +9,8 @@
 -- family.
 
 import data/string
-export Json, JNull, JBool, JNum, JFloat, JStr, JArr, JObj, JArrEnd, JObjEnd
 
+export Json, JNull, JBool, JNum, JFloat, JStr, JArr, JObj, JArrEnd, JObjEnd
 
 -- The `Json`-shaped value a file converter binds for a JSON file with
 -- no declared type (surface grammar local amendments section 11); with

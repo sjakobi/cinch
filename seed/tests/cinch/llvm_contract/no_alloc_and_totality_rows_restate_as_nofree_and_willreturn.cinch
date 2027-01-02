@@ -1,4 +1,5 @@
 
+import mem/heap (no-alloc)
 #[no-alloc]
 twice: U8 -> U8
 twice x = wrapping-mul-u8 x x

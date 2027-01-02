@@ -2,6 +2,7 @@
 import data/machine
 import net/aeron/protocol
 import net/aeron/transport
+import mem/heap (no-alloc)
 
 #[no-alloc]
 probe-protocol-no-alloc: I64 -> I64 -> [MVar] U32

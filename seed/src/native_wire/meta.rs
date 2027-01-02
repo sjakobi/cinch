@@ -82,6 +82,9 @@ impl Encoder<'_> {
                 let table = table.as_ref().map_or(J::Null, |t| self.segments(&t.segments));
                 node("Snapshot", [name, J::Arr(options), table])
             }
+            M::Insert { table, rows, .. } => {
+                node("Insert", [self.carried_term(table, &[])?, self.carried_term(rows, &[])?])
+            }
         };
         Ok(row)
     }
@@ -169,6 +172,10 @@ pub(super) fn declaration_syntax(row: &J, mut define: impl FnMut(&'static str, &
             for arg in array(args)? { term_syntax(arg)?; }
             if !matches!(alias, J::Null) { local(text(alias)?)?; }
         }
+        ("Insert", [table, rows]) => {
+            term_syntax(table)?;
+            term_syntax(rows)?;
+        }
         _ => return Err(err("malformed meta declaration")),
     }
     Ok(())
@@ -236,6 +243,11 @@ impl Decoder<'_> {
             ("Use", [path, args, alias]) => M::UseMeta {
                 path: ast::ModPath { segments: self.segments(path)? }, args: self.terms(args)?,
                 alias: match alias { J::Null => None, n => Some(self.name(n)?) }, span,
+            },
+            ("Insert", [table, rows]) => M::Insert {
+                table: self.term(table)?,
+                rows: self.term(rows)?,
+                span,
             },
             _ => return Err(err("malformed meta declaration")),
         })

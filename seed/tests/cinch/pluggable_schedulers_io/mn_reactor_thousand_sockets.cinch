@@ -1,0 +1,48 @@
+-- expect: run 0
+import data/bool
+import data/bytes as bytes
+import data/nat
+import data/result
+import data/string hiding (from-int, from-i64)
+import effect/net (Socket, close, connect, read, write)
+import effect/scheduler (with-scheduler, work-stealing)
+
+echo-client: Nat -> [IO] Result LoadError Nat
+echo-client _ = do
+  conn <- connect "127.0.0.1" __PORT__
+  case conn of
+    Err _ -> Err (LoadError 1)
+    Ok s -> do
+      wrote <- write s (to-bytes "hi")
+      case wrote of
+        Err _ -> do
+          c <- close s
+          case c of _ -> Err (LoadError 2)
+        Ok _ -> do
+          got <- read s 2
+          c <- close s
+          case (c, got) of
+            (_, Ok bs) ->
+              case from-bytes bs of
+                Some "hi" -> Ok 1
+                _ -> Err (LoadError 3)
+            (_, Err _) -> Err (LoadError 4)
+
+spawn-batch: forall r s. Scope r s -> Nat -> [Async r, IO r, Cancel r] Result LoadError Nat
+spawn-batch scope n =
+  if n == 0 then Ok 0
+  else do
+    h1 <- spawn scope (\() -> echo-client n)
+    h2 <- spawn scope (\() -> spawn-batch scope (n - 1))
+    joined <- joinAllOrCancel scope h1 h2
+    case joined of
+      Err e -> Err e
+      Ok (a, b) -> Ok (a + b)
+
+#[diverges]
+main: [Async r, IO r, Cancel r] Int
+main = with-scheduler work-stealing (do
+  res <- withScope (\scope -> spawn-batch scope __COUNT__)
+  case res of
+    Ok total -> if total == __COUNT__ then 0 else 1
+    Err _ -> 2)

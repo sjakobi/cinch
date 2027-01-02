@@ -1,0 +1,64 @@
+-- Checked term readers shared by arithmetic and conditional postconditions.
+import cinch/core/syntax (
+  CApply, CApplyEff, CCast, CDecision, CDischarge, CErasedApply, CForget, CGuard,
+  CPolyElim, CProved, CQualElim, CRefine, CRefineProof, CRequire, CoreTerm
+)
+import cinch/proof (exact-add, exact-scale)
+import cinch/type/syntax (UType)
+import data/char (code)
+import data/list as list
+import data/nat (to-int)
+import data/option (None, Option, Some)
+import data/string (unpack)
+import text/scan (string-strip)
+
+export unwrap-app, find-helper, parse-int-literal
+
+unwrap-app-acc: CoreTerm -> list/List CoreTerm -> (CoreTerm, list/List CoreTerm)
+unwrap-app-acc term args = case term of
+  CForget _ _ inner -> unwrap-app-acc inner args
+  CCast _ _ inner -> unwrap-app-acc inner args
+  CProved _ _ _ inner -> unwrap-app-acc inner args
+  CRefine _ _ _ inner -> unwrap-app-acc inner args
+  CRefineProof _ _ _ inner -> unwrap-app-acc inner args
+  CRequire _ _ inner -> unwrap-app-acc inner args
+  CDischarge _ _ _ _ inner -> unwrap-app-acc inner args
+  CGuard _ _ _ inner -> unwrap-app-acc inner args
+  CDecision _ _ _ inner -> unwrap-app-acc inner args
+  CPolyElim _ _ inner _ -> unwrap-app-acc inner args
+  CQualElim _ _ inner _ -> unwrap-app-acc inner args
+  CApply _ _ f arg -> unwrap-app-acc f (arg : args)
+  CApplyEff _ _ _ f arg -> unwrap-app-acc f (arg : args)
+  CErasedApply _ _ _ f _ -> unwrap-app-acc f args
+  other -> (other, args)
+
+unwrap-app: CoreTerm -> (CoreTerm, list/List CoreTerm)
+unwrap-app term = unwrap-app-acc term []
+
+find-helper: String -> list/List (String, list/List (Nat, UType), CoreTerm) -> Option (list/List (Nat, UType), CoreTerm)
+find-helper name helpers = case helpers of
+  [] -> None
+  (other, params, body) : rest -> if other == name then Some (params, body) else find-helper name rest
+
+-- Accumulate with the final sign so the most negative word stays exact.
+parse-dec-digits: Bool -> list/List Char -> Int -> Option Int
+parse-dec-digits negative cs acc = case cs of
+  [] -> Some acc
+  ch : rest ->
+    let code = code ch in
+    if code < 48 || code > 57 then None else
+      let digit = to-int (code - 48) in
+      case exact-scale 10 acc of
+        None -> None
+        Some tens -> case exact-add tens (if negative then 0 - digit else digit) of
+          None -> None
+          Some next -> parse-dec-digits negative rest next
+
+parse-int-literal: String -> Option Int
+parse-int-literal raw =
+  let s = string-strip raw in
+  case unpack s of
+    [] -> None
+    ch : rest ->
+      if code ch == 45 then (case rest of [] -> None; _ -> parse-dec-digits True rest 0)
+      else parse-dec-digits False (ch : rest) 0

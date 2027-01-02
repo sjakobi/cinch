@@ -1,0 +1,20 @@
+-- expect: refuse "E-META-STRATIFY"
+import data/query (guard, none? as vacant)
+import data/table (Open, Table, open)
+
+left-tbl: Table Open Int
+left-tbl = open
+
+right-tbl: Table Open Int
+right-tbl = open
+
+meta insert left-tbl $ do
+  x <- right-tbl
+  pure x
+
+meta insert right-tbl $ do
+  guard (vacant left-tbl)
+  pure 1
+
+main: Int
+main = 0

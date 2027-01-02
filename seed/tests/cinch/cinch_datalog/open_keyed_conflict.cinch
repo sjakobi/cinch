@@ -1,0 +1,16 @@
+-- expect: refuse "E-META-CONFLICT"
+import data/table (Open, Table, open-keyed)
+
+data Mime = {
+  ext: String,
+  media: String,
+} deriving (Eq)
+
+mimes: Table Open Mime
+mimes = open-keyed (.ext)
+
+meta insert mimes [Mime { ext = "json", media = "application/json" }]
+meta insert mimes [Mime { ext = "json", media = "text/json" }]
+
+main: Int
+main = 0

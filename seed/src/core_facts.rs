@@ -89,7 +89,7 @@ impl Step3Demand {
             "meta/machine-transitions" => self.machine_transitions = true,
             "meta/elab-info" => self.elab_info = true,
             "meta/calls" | "meta/method-calls" | "meta/resolved-instances" | "meta/effect-ops" | "meta/handler-bindings"
-            | "meta/param-calls" | "meta/arg-fns" | "meta/fn-effects" | "meta/fn-allocs" => {
+            | "meta/param-calls" | "meta/arg-fns" | "meta/fn-effects" | "meta/fn-allocs" | "meta/alloc-sites" => {
                 self.reads_body_facts = true;
             }
             _ => {}

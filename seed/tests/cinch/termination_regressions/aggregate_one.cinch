@@ -1,0 +1,34 @@
+-- expect: refuse "terminat"
+import data/list (length-nat)
+import data/ordering
+split-at: forall a. Nat -> List a -> (List a, List a)
+split-at n xs = case n == 0 of
+  True -> (Nil, xs)
+  False -> case xs of
+    Nil -> (Nil, Nil)
+    Cons y ys -> case split-at (n - 1) ys of
+      (a, b) -> (Cons y a, b)
+
+split-half: forall a. List a -> (List a, List a)
+split-half xs = split-at (length-nat xs / 2) xs
+
+sort-by: forall a. (a -> a -> Ordering) -> List a -> List a
+sort-by cmp xs = case xs of
+  Nil -> Nil
+  Cons _ ys -> case ys of
+    Nil -> case split-half xs of
+      (a, b) -> sort-by cmp b
+    Cons _ _ -> case split-half xs of
+      (a, b) -> merge-by cmp (sort-by cmp a) (sort-by cmp b)
+
+merge-by: forall a. (a -> a -> Ordering) -> List a -> List a -> List a
+merge-by cmp xs ys = case xs of
+  Nil -> ys
+  Cons x xr -> case ys of
+    Nil -> xs
+    Cons y yr -> case cmp x y of
+      GT -> Cons y (merge-by cmp xs yr)
+      _ -> Cons x (merge-by cmp xr ys)
+
+main: Int
+main = 0

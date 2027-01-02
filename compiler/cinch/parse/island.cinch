@@ -15,6 +15,7 @@ import algebra/semigroup
 import cinch/ast
 import cinch/ast/codec (source-expression-children)
 import cinch/parse/boundary (scan-quoted, skip-block-comment, skip-line-comment)
+import cinch/parse/source (source-candidate, unicode-rewrite-from)
 import cinch/parse/token (Fix)
 import cinch/parse/type (PBad, POk, Ps, is-punct-t, sp-of)
 import cinch/soa/index (nat-to-u64-clamped, u64-to-nat-clamped)
@@ -41,7 +42,7 @@ import text/lex as lex
 
 export IslandChunk, IslandHole, IslandText, SyntaxIslandRow (..)
 export compute-island-site-id, extract-module-syntax-islands, extract-program-syntax-islands
-export island-form-name, mask-island-source, meta-hash64
+export island-form-name, mask-island-source, meta-hash64, prepare-source
 export try-parse-syntax-island, try-resolve-syntax-island
 
 island-form-name: String
@@ -108,7 +109,6 @@ step-byte src idx line col =
   else if b < 128 || b >= 192 then (idx + 1, line, wrapping-add-u64 col 1)
   else (idx + 1, line, col)
 
-#[diverges]
 step-n-bytes: Bytes -> Nat -> U64 -> U64 -> Nat -> (Nat, U64, U64)
 step-n-bytes src idx line col rem =
   if rem == 0 then (idx, line, col)
@@ -116,7 +116,6 @@ step-n-bytes src idx line col rem =
     let (i1, l1, c1) = step-byte src idx line col in
     step-n-bytes src i1 l1 c1 (saturating-sub rem 1)
 
-#[diverges]
 copy-step-n: Bytes -> Nat -> U64 -> U64 -> Nat -> List U8 -> (Nat, U64, U64, List U8)
 copy-step-n src idx line col rem rev-bs =
   if rem == 0 then (idx, line, col, rev-bs)
@@ -125,14 +124,12 @@ copy-step-n src idx line col rem rev-bs =
     let (i1, l1, c1) = step-byte src idx line col in
     copy-step-n src i1 l1 c1 (saturating-sub rem 1) (b : rev-bs)
 
-#[diverges]
 count-hashes: Bytes -> Nat -> Nat -> Nat
 count-hashes src idx acc =
   if idx >= len src then acc
   else if b-at src idx == 35 then count-hashes src (idx + 1) (acc + 1)
   else acc
 
-#[diverges]
 hashes-follow: Bytes -> Nat -> Nat -> Bool
 hashes-follow src idx rem =
   if rem == 0 then True
@@ -149,12 +146,17 @@ is-bang-island-at src idx =
       b-at src (idx + 1 + k) == 123
     else False
 
+-- A bang in a name or a target condition does not open an island.
+-- Use exactly the same lookahead during preflight and masking.
+island-opener: Bytes -> Nat -> U8 -> Bool
+island-opener src i b =
+  (b == 96 || (b == 33 && is-bang-island-at src i)) && i > 0 && is-ident-byte (b-at src (i - 1))
+
 bytes-may-have-island: Bytes -> Bool
 bytes-may-have-island src =
   let end = len-i64 src in
   find-byte-from src 0 end 96 >= 0 || find-byte-from src 0 end 33 >= 0
 
-#[diverges]
 skip-dashes: Bytes -> Nat -> Nat
 skip-dashes src idx =
   if idx < len src && b-at src idx == 45 then skip-dashes src (idx + 1) else idx
@@ -263,7 +265,6 @@ scan-cinch-hole src idx line col depth =
       else scan-cinch-hole src i1 l1 c1 (saturating-sub depth 1)
     else scan-cinch-hole src i1 l1 c1 depth
 
-#[diverges]
 match-dq-tail: Bytes -> Nat -> Nat -> Option Nat
 match-dq-tail src start cur =
   if cur >= len src then None
@@ -280,7 +281,6 @@ match-dollar-quote-tag src idx =
   else if not (is-dq-start-byte (b-at src (idx + 1))) then None
   else match-dq-tail src idx (idx + 2)
 
-#[diverges]
 bytes-range-eq: Bytes -> Nat -> Nat -> Nat -> Bool
 bytes-range-eq src a b rem =
   if rem == 0 then True
@@ -540,7 +540,6 @@ scan-island-common src mode idx line col depth open-sp seg-start seg-line seg-co
 -- Pre-lex byte-offset-preserving island masking (`mask-island-source`)
 -- ------------------------------------------------------------------
 
-#[diverges]
 push-raw-range: Bytes -> Nat -> Nat -> List U8 -> List U8
 push-raw-range src cur end-i rev-bs =
   if cur >= end-i then rev-bs
@@ -556,7 +555,6 @@ copy-source-range src start size =
     let copied = copy-range dst src 0 start size in dst
   else dst
 
-#[diverges]
 mask-interior: Bytes -> Nat -> Nat -> Unit
 mask-interior dst pos end-i =
   if pos < end-i && pos < len dst then
@@ -578,31 +576,69 @@ mask-island dst start last =
 -- comments and quotes, and track source coordinates only when parsing
 -- the original island for its syntax and hole spans.
 #[diverges]
-mask-walk: Bytes -> Nat -> Bool -> Option Bytes -> Bytes
-mask-walk src idx prev-ident output =
+mask-walk: Bytes -> Nat -> Option Bytes -> Bytes
+mask-walk src pos output =
+  let idx = source-candidate src pos True False in
   let end = len src in
   if idx >= end then (case output of None -> src; Some dst -> dst)
   else
     let b = get-u8 src idx in
     if b == 45 && is-cinch-line-comment-at src idx then
-      mask-walk src (skip-line-comment src (idx + 2) end) False output
+      mask-walk src (skip-line-comment src (idx + 2) end) output
     else if b == 123 && b-at src (idx + 1) == 45 then
-      mask-walk src (skip-block-comment src (idx + 2) end 1) False output
+      mask-walk src (skip-block-comment src (idx + 2) end 1) output
     else if b == 34 || (b == 39 && is-cinch-char-lit-at src idx) then
-      mask-walk src (scan-quoted src (idx + 1) end b) False output
-    else if prev-ident && (b == 96 || (b == 33 && is-bang-island-at src idx)) then
+      mask-walk src (scan-quoted src (idx + 1) end b) output
+    else if island-opener src idx b then
       -- Coordinates here are relative to the opener. Only end-byte is used.
       case scan-raw-island-at src idx 1 1 of
         Some scan | scan.end-byte >= idx + 3 ->
           let dst = case output of None -> copy-source-range src 0 end; Some previous -> previous in
           let masked = mask-island dst idx (saturating-sub scan.end-byte 1) in
-          mask-walk src scan.end-byte False (Some dst)
-        _ -> mask-walk src (idx + 1) False output
-    else mask-walk src (idx + 1) (is-ident-byte b) output
+          mask-walk src scan.end-byte (Some dst)
+        _ -> mask-walk src (idx + 1) output
+    else mask-walk src (idx + 1) output
+
+-- Return the first byte where the two cursors may diverge. Normalization
+-- treats every -- and apostrophe as an opener. Masking distinguishes
+-- operators and identifier suffixes. Never resume inside a quote or comment.
+#[diverges]
+unchanged-prefix: Bytes -> Nat -> Nat
+unchanged-prefix src pos =
+  let i = source-candidate src pos True True
+      end = len src in
+  if i >= end then end
+  else
+    let b = get-u8 src i in
+    if b == 45 && b-at src (i + 1) == 45 then
+      if is-cinch-line-comment-at src i then unchanged-prefix src (skip-line-comment src (i + 2) end)
+      else i
+    else if b == 123 && b-at src (i + 1) == 45 then
+      unchanged-prefix src (skip-block-comment src (i + 2) end 1)
+    else if b == 34 || (b == 39 && is-cinch-char-lit-at src i) then
+      unchanged-prefix src (scan-quoted src (i + 1) end b)
+    else if b == 39 || b >= 128 || island-opener src i b then i
+    else unchanged-prefix src (i + 1)
+
+prepare-source: Bytes -> (Bytes, Bytes)
+prepare-source raw =
+  if not (bytes-may-have-island raw) then
+    -- No Unicode math alias introduces a backtick or an exclamation mark.
+    (case unicode-rewrite-from raw 0 of
+      None -> (raw, raw)
+      Some src -> (src, src))
+  else
+    let pos = unchanged-prefix raw 0 in
+    if pos == len raw then (raw, raw)
+    else case unicode-rewrite-from raw pos of
+      None -> (raw, mask-walk raw pos None)
+      -- A rewrite can change the lookahead of the preceding byte
+      -- (for example - followed by a right arrow becomes --).
+      Some src -> (src, mask-walk src 0 None)
 
 mask-island-source: Bytes -> Bytes
 mask-island-source src =
-  if bytes-may-have-island src then mask-walk src 0 False None else src
+  if bytes-may-have-island src then mask-walk src 0 None else src
 
 -- ------------------------------------------------------------------
 -- Deterministic 128-bit FNV-1a / `meta-hash64` site hash & hex formatting
@@ -620,7 +656,6 @@ fnv-step128 hi lo byte =
       new-hi = wrapping-add-u64 (wrapping-add-u64 (wrapping-mul-u64 hi 0x13B) carry) (xlo << 24)
   in (new-hi, new-lo)
 
-#[diverges]
 fnv-loop128: Bytes -> Nat -> U64 -> U64 -> (U64, U64)
 fnv-loop128 bs idx hi lo =
   if idx >= len bs then (hi, lo)
@@ -639,7 +674,6 @@ hex-digit-u8 nib =
   if v < 10 then wrapping-u64-to-u8 (wrapping-add-u64 48 v)
   else wrapping-u64-to-u8 (wrapping-add-u64 87 v)
 
-#[diverges]
 push-hex-loop: U64 -> Nat -> List U8 -> List U8
 push-hex-loop w rem rev-bs =
   if rem == 0 then rev-bs
@@ -662,7 +696,6 @@ push-u64-le-rev w rev-bs =
     : wrapping-u64-to-u8 w
     : rev-bs
 
-#[diverges]
 push-parts-hash: List (String, Span) -> List U8 -> List U8
 push-parts-hash parts rev-bs = case parts of
   [] -> rev-bs
@@ -684,13 +717,11 @@ compute-island-site-id ordinal-u64 tag parts =
 -- Postfix syntax-island parser (`try-parse-syntax-island`)
 -- ------------------------------------------------------------------
 
-#[diverges]
 island-app-fold: Expr -> List Expr -> Expr
 island-app-fold head args = case args of
   [] -> head
   a : rest -> island-app-fold (EApp (span-join (expr-span head) (expr-span a)) head a) rest
 
-#[diverges]
 hole-tail-clean: List LToken -> Bool
 hole-tail-clean toks = case toks of
   [] -> True
@@ -749,11 +780,9 @@ parse-all-holes parse-expr-fn src lex-src fix holes acc = case holes of
     None -> None
     Some e -> parse-all-holes parse-expr-fn src lex-src fix rest (e : acc)
 
-#[diverges]
 parts-to-lit-exprs: List (String, Span) -> List Expr
 parts-to-lit-exprs parts = map (\(s, sp) -> ELitStr sp s) parts
 
-#[diverges]
 drop-tokens-until-byte: List LToken -> U64 -> List LToken
 drop-tokens-until-byte toks end-u64 = case toks of
   [] -> []
@@ -810,7 +839,6 @@ try-parse-syntax-island parse-expr-fn value bang-tok rest src fix =
 -- Name-resolution lowering (`try-resolve-syntax-island`)
 -- ------------------------------------------------------------------
 
-#[diverges]
 unwind-island-app: Expr -> List Expr -> (Expr, List Expr)
 unwind-island-app e args = case e of
   EApp _ f a -> unwind-island-app f (a : args)
@@ -828,7 +856,6 @@ try-resolve-syntax-island e = case unwind-island-app e [] of
 -- Step-1 `meta/syntax-islands` row extraction over `Program` / `Module`
 -- ------------------------------------------------------------------
 
-#[diverges]
 parse-hex-u64-loop: Bytes -> Nat -> U64 -> U64
 parse-hex-u64-loop bs idx acc =
   if idx >= len bs then acc
@@ -847,7 +874,6 @@ parse-hex-site-id s =
   if len bs >= 2 && b-at bs 0 == 48 && b-at bs 1 == 120 then parse-hex-u64-loop bs 2 0
   else parse-hex-u64-loop bs 0 0
 
-#[diverges]
 last-slash-segment: Bytes -> Nat -> Nat -> String
 last-slash-segment bs idx start =
   if idx >= len bs then
@@ -855,7 +881,6 @@ last-slash-segment bs idx start =
   else if b-at bs idx == 47 then last-slash-segment bs (idx + 1) (idx + 1)
   else last-slash-segment bs (idx + 1) start
 
-#[diverges]
 interleave-island-chunks: List Expr -> List Expr -> List IslandChunk
 interleave-island-chunks parts holes = case parts of
   [] -> []
@@ -908,6 +933,7 @@ collect-meta-decl-islands mod-name md = case md of
   MetaTest _ _ body -> collect-expr-islands mod-name body
   MetaFnEq _ _ _ body -> collect-expr-islands mod-name body
   MetaSnapshot _ _ _ _ (Some src-e) -> collect-expr-islands mod-name src-e
+  MetaInsert _ _ tbl-expr rows-expr -> collect-expr-islands mod-name tbl-expr <> collect-expr-islands mod-name rows-expr
   _ -> []
 
 #[diverges]

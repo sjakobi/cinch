@@ -351,10 +351,10 @@ fn a_diverging_task_needs_a_cancellation_checkpoint() {
 fn a_guarded_loop_is_total_without_annotation() {
     // `case i < bytes-len b of True -> f b (i + 1)` states its own bound,
     // so the checker synthesizes `bytes-len b - i` and proves it.
-    accepts(
-        "guarded-loop",
-        common::cinch_corpus::source("termination_regressions", "a_guarded_loop_is_total_without_annotation"),
+    let source = common::cinch_corpus::source(
+        "termination_regressions", "a_guarded_loop_is_total_without_annotation",
     );
+    common::source_frontend::check_sources(source, "Main.cinch").expect("guarded-loop");
 }
 
 #[test]
@@ -1198,9 +1198,8 @@ fn a_module_s_own_byte_count_carries_no_machine_bound() {
 
 #[test]
 fn a_module_s_own_length_name_is_not_the_length_measure() {
-    // `bytes-length` is not a base-library name, so this is an ordinary
-    // function. Read as the baked length measure it was a `Nat`, and the
-    // guard `bytes-length x < 0` contradicted that sort.
+    // This local function returns a signed value. For x = -1 the guard
+    // holds forever. Treating it as a builtin length would hide the call.
     rejects(
         "own-bytes-length",
         common::cinch_corpus::source("termination_regressions", "a_module_s_own_length_name_is_not_the_length_measure"),
@@ -3323,13 +3322,6 @@ fn round18_audit_fixtures_from_disk() {
     cases.finish();
 }
 
-/// Run `cinch check` against the fixture base for a test that reads the
-/// warnings of an admitted program: whether it checked, and what was printed.
-fn check_fixture_output(source: &str) -> (bool, String) {
-    let outcome = check_files(Base::Fixture, &[("Main.cinch", source)]);
-    (matches!(outcome, Outcome::Admitted(_)), outcome.text().to_string())
-}
-
 #[test]
 fn inequality_let_shift_div_and_branch_facts_are_sound() {
     // 1. Positive: `let q = wrapping-shr-u64 v 4 in if ne-u64 q 0 then recur q` (`write-u64-hex-back` shape).
@@ -3378,81 +3370,36 @@ fn inequality_let_shift_div_and_branch_facts_are_sound() {
     );
 
     // 8. Positive: `let lim = ...` guard bound synthesis (`bytes-len b - i` without `#[decreases]`).
-    accepts(
-        "let-bound-limit-guard-pos",
-        common::cinch_corpus::source("termination_regressions", "inequality_let_shift_div_and_branch_facts_are_sound_8"),
+    let source = common::cinch_corpus::source(
+        "termination_regressions", "inequality_let_shift_div_and_branch_facts_are_sound_8",
     );
+    common::source_frontend::check_sources(source, "Main.cinch").expect("let-bound-limit-guard-pos");
 }
 
 #[test]
-fn redundant_diverges_warning_respects_allow_deny_and_scc_soundness() {
-    // 1. Trivial non-recursive `#[diverges]` emits warning on stderr.
-    let (ok, stderr) = check_fixture_output(
-        common::cinch_corpus::source("termination_regressions", "redundant_diverges_warning_respects_allow_deny_and_scc_soundness"),
+fn redundant_diverges_is_an_error_even_when_warnings_are_allowed() {
+    // Includes non-recursion, inferred descent, allow/deny and a mutual cycle.
+    for (suffix, name) in [
+        ("", "id-div"),
+        ("_2", "shr-loop"),
+        ("_3", "id-div"),
+        ("_4", "id-div"),
+        ("_5", "id-div"),
+        ("_7", "even-t"),
+    ] {
+        let case = format!("redundant_diverges_warning_respects_allow_deny_and_scc_soundness{suffix}");
+        let source = common::cinch_corpus::source("termination_regressions", &case);
+        let diagnostic = common::source_frontend::check_sources(source, "Main.cinch").unwrap_err();
+        assert!(
+            diagnostic.contains("E-REDUNDANT-DIVERGES") && diagnostic.contains(name),
+            "{case}: expected a redundant annotation error on {name}, got {diagnostic}",
+        );
+    }
+    // A genuinely divergent callee, local recursive group or SCC still needs its annotation.
+    let necessary = common::cinch_corpus::source(
+        "termination_regressions", "redundant_diverges_warning_respects_allow_deny_and_scc_soundness_6",
     );
-    assert!(ok, "redundant-diverges must remain a non-fatal warning by default; stderr:\n{stderr}");
-    assert!(
-        stderr.contains("warning:") && stderr.contains("redundant"),
-        "expected redundant-diverges warning on stderr; got:\n{stderr}",
-    );
-
-    // 2. Proved self-recursive `#[diverges]` (`guard_measure_candidates` + `ne-u64`) emits warning.
-    let (ok, stderr) = check_fixture_output(
-        common::cinch_corpus::source("termination_regressions", "redundant_diverges_warning_respects_allow_deny_and_scc_soundness_2"),
-    );
-    assert!(ok, "expected warning only; stderr:\n{stderr}");
-    assert!(
-        stderr.contains("shr-loop") && stderr.contains("redundant"),
-        "expected redundant-diverges warning for shr-loop; got:\n{stderr}",
-    );
-
-    // 3. `#[allow(redundant-diverges)]` suppresses the warning (even under `#[deny-warnings]`).
-    let (ok, stderr) = check_fixture_output(
-        common::cinch_corpus::source("termination_regressions", "redundant_diverges_warning_respects_allow_deny_and_scc_soundness_3"),
-    );
-    assert!(ok, "#[allow(redundant-diverges)] must suppress warning even under #[deny-warnings]; stderr:\n{stderr}");
-    assert!(
-        !stderr.contains("redundant"),
-        "expected suppressed warning; got:\n{stderr}",
-    );
-
-    // 4. `#[deny-warnings]` rejects redundant `#[diverges]`.
-    let (ok, stderr) = check_fixture_output(
-        common::cinch_corpus::source("termination_regressions", "redundant_diverges_warning_respects_allow_deny_and_scc_soundness_4"),
-    );
-    assert!(!ok, "#[deny-warnings] must reject redundant #[diverges]");
-    assert!(
-        stderr.contains("redundant") && stderr.contains("denied by `#[deny-warnings]`"),
-        "expected deny-warnings error; got:\n{stderr}",
-    );
-
-    // 5. `#[deny(redundant-diverges)]` rejects redundant `#[diverges]` without `#[deny-warnings]`.
-    let (ok, stderr) = check_fixture_output(
-        common::cinch_corpus::source("termination_regressions", "redundant_diverges_warning_respects_allow_deny_and_scc_soundness_5"),
-    );
-    assert!(!ok, "#[deny(redundant-diverges)] must reject redundant #[diverges]");
-    assert!(stderr.contains("redundant"), "expected redundant error; got:\n{stderr}");
-
-    // 6. Truly needed `#[diverges]` (non-terminating loop, caller of `#[diverges]`,
-    //    unproved mutual SCC, unproved local `letrec`) must NEVER warn.
-    let (ok, stderr) = check_fixture_output(
-        common::cinch_corpus::source("termination_regressions", "redundant_diverges_warning_respects_allow_deny_and_scc_soundness_6"),
-    );
-    assert!(ok, "needed #[diverges] functions must compile; stderr:\n{stderr}");
-    assert!(
-        !stderr.contains("redundant"),
-        "must not emit false redundant-diverges warning for needed #[diverges]; got:\n{stderr}",
-    );
-
-    // 7. Terminating mutual SCC marked `#[diverges]` DOES warn for both members!
-    let (ok, stderr) = check_fixture_output(
-        common::cinch_corpus::source("termination_regressions", "redundant_diverges_warning_respects_allow_deny_and_scc_soundness_7"),
-    );
-    assert!(ok, "terminating mutual SCC with #[diverges] must compile with warning; stderr:\n{stderr}");
-    assert!(
-        stderr.contains("even-t") && stderr.contains("odd-t") && stderr.contains("redundant"),
-        "expected redundant-diverges warnings for both SCC members; got:\n{stderr}",
-    );
+    common::source_frontend::check_sources(necessary, "Main.cinch").unwrap();
 }
 
 #[test]
@@ -3474,4 +3421,170 @@ fn decreases_multi_clause_parameter_positions_are_consistent_and_sound() {
     let exit = crate::common::source_frontend::run_source(ok_src)
         .expect("consistent multi-clause span measures must check and run");
     assert_eq!(exit, 0);
+}
+
+#[test]
+fn structural_results_preserve_descent_through_helpers_and_visitors() {
+    let source = common::cinch_corpus::source("termination_regressions", "structural_results");
+    common::source_frontend::check_sources(source, "Main.cinch").unwrap();
+}
+
+#[test]
+fn structural_results_require_every_return_and_every_callback() {
+    for case in [
+        "structural_mixed",
+        "structural_visitor_parent",
+        "structural_visitor_shadow",
+        "structural_nested_call",
+        "structural_siblings",
+    ] {
+        let source = common::cinch_corpus::source("termination_regressions", case);
+        let diagnostic = common::source_frontend::check_sources(source, "Main.cinch").unwrap_err();
+        assert!(diagnostic.contains("terminat"), "{case}: {diagnostic}");
+    }
+}
+
+#[test]
+fn explicit_decreases_checks_calls_beyond_the_old_traversal_limit() {
+    let source = common::cinch_corpus::source("termination_regressions", "structural_depth");
+    let diagnostic = common::source_frontend::check_sources(source, "Main.cinch").unwrap_err();
+    assert!(diagnostic.contains("decrease"), "{diagnostic}");
+}
+
+#[test]
+fn structural_induction_on_returning_calls() {
+    let source = common::cinch_corpus::source("termination_regressions", "structural_span");
+    common::source_frontend::check_sources(source, "Main.cinch").unwrap();
+    for case in ["structural_span_weak", "structural_span_grow"] {
+        let source = common::cinch_corpus::source("termination_regressions", case);
+        let diagnostic = common::source_frontend::check_sources(source, "Main.cinch").unwrap_err();
+        assert!(diagnostic.contains("terminat"), "{case}: {diagnostic}");
+    }
+}
+
+#[test]
+fn structural_saved_lookup() {
+    check_termination_examples(&[("lookup_saved", true), ("lookup_rebound", false)]);
+}
+
+#[test]
+fn structural_length_and_step_refinements() {
+    check_termination_examples(&[
+        ("metric_prefix", true),
+        ("metric_empty_step", false),
+        ("metric_negative", false),
+        ("metric_list", true),
+        ("metric_grow", false),
+    ]);
+}
+
+#[test]
+fn structural_branch_witnesses() {
+    check_termination_examples(&[
+        ("lookup_bound", true),
+        ("lookup_failure", false),
+        ("lookup_repeat", false),
+        ("lookup_shadow", false),
+        ("lookup_changed", false),
+        ("saturated_path", true),
+        ("saturated_stuck", false),
+        ("saturated_zero", false),
+        ("saturated_shadow", false),
+        ("dispatch_base", true),
+        ("dispatch_argument", false),
+        ("dispatch_cycle", false),
+        ("dispatch_guard", false),
+        ("multiset_work", true),
+        ("multiset_parent", false),
+        ("multiset_tail", false),
+        ("metric_quotient", true),
+        ("metric_unit", false),
+        ("metric_zero", false),
+    ]);
+}
+
+fn check_termination_examples(examples: &[(&str, bool)]) {
+    for &(case, expected) in examples {
+        let source = common::cinch_corpus::source("termination_regressions", case);
+        let result = common::source_frontend::check_sources(source, "Main.cinch");
+        if expected {
+            result.unwrap_or_else(|e| panic!("{case}: {e}"));
+        } else {
+            let diagnostic = result.err().unwrap_or_else(|| panic!("{case}: expected rejection"));
+            assert!(diagnostic.contains("terminat"), "{case}: {diagnostic}");
+        }
+    }
+}
+
+#[test]
+fn aggregate_postconditions() {
+    check_termination_examples(&[
+        ("aggregate_sort", true),
+        ("aggregate_sconcat", true),
+        ("aggregate_matrix", true),
+        ("aggregate_transpose", true),
+    ]);
+}
+
+#[test]
+fn aggregate_refusals() {
+    check_termination_examples(&[
+        ("aggregate_one", false),
+        ("aggregate_prefix", false),
+        ("aggregate_suffix", false),
+        ("aggregate_divisor", false),
+        ("aggregate_preserve", false),
+        ("aggregate_hidden", false),
+        ("aggregate_empty", false),
+        ("aggregate_row", false),
+        ("aggregate_unchanged", false),
+        ("aggregate_reinsert", false),
+        ("aggregate_duplicate", false),
+    ]);
+}
+
+#[test]
+fn aggregate_child_provenance() {
+    check_termination_examples(&[
+        ("aggregate_children_work", true),
+        ("aggregate_children_parent", false),
+        ("aggregate_children_reinsert", false),
+        ("aggregate_children_mismatch", false),
+    ]);
+}
+
+#[test]
+fn necessary_cursor_when_a_successful_test_excludes_the_default() {
+    let source = common::cinch_corpus::source("termination_regressions", "necessary_cursor_ok");
+    common::source_frontend::check_sources(source, "Main.cinch").unwrap();
+}
+
+fn refuse_cursor(case: &str, needle: &str) {
+    let source = common::cinch_corpus::source("termination_regressions", case);
+    let diagnostic = common::source_frontend::check_sources(source, "Main.cinch")
+        .expect_err(&format!("{case} must be refused"));
+    assert!(diagnostic.contains(needle) && diagnostic.contains("scan"), "{case}: {diagnostic}");
+}
+
+#[test]
+fn necessary_cursor_requires_a_strict_step_on_the_tested_index() {
+    refuse_cursor("necessary_cursor_stuck", "terminat");
+    refuse_cursor("necessary_cursor_wrong_index", "terminat");
+}
+
+#[test]
+fn necessary_cursor_requires_the_default_to_fail() {
+    refuse_cursor("necessary_cursor_default", "terminat");
+    refuse_cursor("necessary_cursor_or", "terminat");
+}
+
+#[test]
+fn necessary_cursor_requires_the_original_predicate_and_positive_polarity() {
+    refuse_cursor("necessary_cursor_false", "terminat");
+    refuse_cursor("necessary_cursor_shadow", "terminat");
+}
+
+#[test]
+fn necessary_cursor_makes_a_divergence_annotation_redundant() {
+    refuse_cursor("necessary_cursor_redundant", "E-REDUNDANT-DIVERGES");
 }

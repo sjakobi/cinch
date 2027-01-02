@@ -122,7 +122,7 @@
         (code, c) -> case field stream c of
           (context, d) ->
             let parsed = if request == "1" then parser/parse-request-uri (input raw) else parser/parse (input raw) in
-            case parsed-match parsed code context stream d of (valid, next) -> if valid then parsing-from stream next else at + 1
+            case parsed-match parsed code context stream d of (valid, next) -> if at < next && next <= bytes/len stream && valid then parsing-from stream next else at + 1
 
   -- | Check independently resolved references including opaque and relative bases.
   resolution-from: Bytes -> Nat -> Nat
@@ -133,7 +133,7 @@
           (context, d) -> case parser/parse (input base) of
             Err error -> at + 1
             Ok value -> case parsed-match (resolve/parse-reference value (input reference)) code context stream d of
-              (valid, next) -> if valid then resolution-from stream next else at + 1
+              (valid, next) -> if at < next && next <= bytes/len stream && valid then resolution-from stream next else at + 1
 
   -- | Check partial query results, canonical key ordering and error precedence.
   query-from: Bytes -> Nat -> Nat
@@ -143,7 +143,7 @@
         (code, c) -> case field stream c of
           (size, next) -> case query/parse-query (input raw) of
             (values, error) -> let actual = case error of None -> ""; Some failure -> failure-code failure in
-              if query/values-size values == decimal size && hex/encode (query/values-encode values) == encoded && actual == code then query-from stream next else at + 1
+              if at < next && next <= bytes/len stream && query/values-size values == decimal size && hex/encode (query/values-encode values) == encoded && actual == code then query-from stream next else at + 1
 
   -- | Read a fixed count of ASCII fixture fields into a forward list.
   read-fields: Bytes -> Nat -> Nat -> List String -> (List String, Nat)
@@ -171,7 +171,7 @@
   -- | Check all manual field combinations and raw hint fallback behavior.
   manual-from: Bytes -> Nat -> Nat
   manual-from stream at = if at >= bytes/len stream then 0 else case read-fields stream at 23 Nil of
-    (expected, next) -> if same-fields (observe (from-observation expected)) expected then manual-from stream next else at + 1
+    (expected, next) -> if at < next && next <= bytes/len stream && same-fields (observe (from-observation expected)) expected then manual-from stream next else at + 1
 
   -- | Decode already escaped joining elements from independently encoded fixture fields.
   read-elements: Bytes -> Nat -> Nat -> List Bytes -> (List Bytes, Nat)
@@ -194,7 +194,7 @@
             (code, e) -> case parser/parse (input base) of
               Err error -> at + 1
               Ok value -> case fields-match (observe (resolve/join-path value elements)) stream e True of
-                (valid, next) -> if valid && joined-match (input base) elements code encoded then joining-from stream next else at + 1
+                (valid, next) -> if at < next && next <= bytes/len stream && valid && joined-match (input base) elements code encoded then joining-from stream next else at + 1
 
   -- | Check persistent query versions and independently copied constructor/getter buffers.
   query-owned: Unit -> Bool
@@ -348,9 +348,11 @@ __GROUP_SELECT__
     else 1
 
   -- | Run the selected public capability corpus and print a precise failing metadata offset.
-  main: [IO r] Int
-  main unit = with (io = newIO ()) in
-    let args = process/args () in
-    let name = case args of Ok values -> (case values of Nil -> "all"; Cons value rest -> value); Err error -> "invalid" in
-    let result = selected name in if result == 0 then 0
-    else let written = ioWrite (string/to-bytes (string/concat "URL group " (string/concat name (string/concat " failed at " (string/concat (nat-to-string result) "\n"))))) in 1
+  main: [IO] Int
+  main = case process/args of
+    args ->
+      let name = case args of Ok values -> (case values of Nil -> "all"; Cons value rest -> value); Err error -> "invalid" in
+      let result = selected name in
+      if result == 0 then 0
+      else case ioWrite (string/to-bytes (string/concat "URL group " (string/concat name (string/concat " failed at " (string/concat (nat-to-string result) "\n"))))) of
+        _ -> 1

@@ -17,17 +17,16 @@
 -- MemTable or `S3FifoPool` execute with zero heap allocations (`allocs == 0`)
 -- and zero atomic RC ops (`atomic_rc == 0`).
 
-import data/mutable/hash-table as hash-table
-import store/wal/engine as engine
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
 import data/machine
+import data/mutable/hash-table (HashTable)
+import data/mutable/hash-table as hash-table
 import data/nat hiding (rem)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/mutable/hash-table (HashTable)
 import engine/reactor/darwin (close-fd, open-direct)
 import engine/sim (World, disk-open)
 import engine/types
@@ -35,13 +34,16 @@ import prim/atomic
 import prim/sys/io/darwin hiding (is-err)
 import store/lsm/bloom (may-contain-raw)
 import store/lsm/buffer-pool (
-  S3FifoPool, s3fifo-pool-is-valid, s3fifo-pool-new, s3fifo-pool-destroy, sst-status-found,
-  sst-status-tombstone, sst-status-bad-crc, sst-status-corrupt)
+  S3FifoPool, s3fifo-pool-destroy, s3fifo-pool-is-valid, s3fifo-pool-new, sst-status-bad-crc,
+  sst-status-corrupt, sst-status-found, sst-status-tombstone
+)
 import store/lsm/compaction
 import store/lsm/mem-table
 import store/wal/engine (
-  DiskOps, darwin-disk-ops, sim-disk-ops, init-segment, append-dma, stage-reset, group-commit,
-  flush-unfsynced, recover-with)
+  DiskOps, append-dma, darwin-disk-ops, flush-unfsynced, group-commit, init-segment, recover-with,
+  sim-disk-ops, stage-reset
+)
+import store/wal/engine as engine
 import store/wal/format (flag-data)
 
 -- Status codes & WAL record opcodes
@@ -273,7 +275,6 @@ data StorageOps (r: Region) = {
   lsm-open-sst: U32 -> [IO, MVar, Mut r] Fd,
   -- | Close/release an SSTable file descriptor on compaction retirement or shutdown.
   lsm-close-sst: U32 -> Fd -> [IO, MVar, Mut r] Unit,
-
 }
 -- | Count decimal digits of a `U32`.
 dec-digits-u32: U32 -> Nat
@@ -376,7 +377,6 @@ data Config = {
   cfg-wal-batch-size: U32,
   -- | Writer epoch stamped on WAL records (default `1`).
   cfg-wal-epoch: U32,
-
 }
 -- | Default `LsmConfig` suitable for both live NVMe/macOS and DST simulation.
 config-default: Unit -> Config
@@ -395,7 +395,6 @@ data GetResult = {
   lg-source-level: U32,
   -- | Alignment padding word.
   lg-pad: U32,
-
 }
 -- | Summary returned by `lsm-recover`.
 #[repr(C, value)]
@@ -412,7 +411,6 @@ data RecoveryReport = {
   wal-replayed: U64,
   -- | Highest recovered sequence number across SSTables + WAL.
   max-seq: U64,
-
 }
 -- LsmEngine DMA state slab (12288 bytes = 3 x 4 KiB pages):
 --   Page 0 (`0..4096`): scalar metadata & telemetry
@@ -444,7 +442,6 @@ data Engine = {
   lsm-wal: engine/Engine,
   -- | Underlying S3-FIFO 4 KiB `O_DIRECT` page buffer pool.
   lsm-pool: S3FifoPool,
-
 }
 -- | Allocate and initialize a fresh `LsmEngine` bound to `wal-fd` and
 -- `manifest-fd` with configuration `cfg`.

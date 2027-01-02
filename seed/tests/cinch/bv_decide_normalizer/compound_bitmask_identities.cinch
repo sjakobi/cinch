@@ -1,0 +1,50 @@
+-- expect: check
+
+import data/bool
+import data/machine
+
+-- Bitwise and arithmetic identity / absorbing simplifications.
+proof bitwise-and-arithmetic-identities:
+  (x: U64) ->
+  Eq (bit-and-u64 x 0xFFFFFFFFFFFFFFFF) x
+  && Eq (bit-and-u64 0xFFFFFFFFFFFFFFFF x) x
+  && Eq (bit-and-u64 x 0) 0
+  && Eq (bit-or-u64 x 0) x
+  && Eq (bit-or-u64 0 x) x
+  && Eq (bit-or-u64 x 0xFFFFFFFFFFFFFFFF) 0xFFFFFFFFFFFFFFFF
+  && Eq (bit-xor-u64 x 0) x
+  && Eq (bit-xor-u64 0 x) x
+  && Eq (bit-xor-u64 x x) 0
+  && Eq (bit-xor-u64 (bit-xor-u64 x 0xFFFFFFFFFFFFFFFF) 0xFFFFFFFFFFFFFFFF) x
+  && Eq (wrapping-add-u64 x 0) x
+  && Eq (wrapping-sub-u64 x 0) x
+  && Eq (wrapping-sub-u64 x x) 0
+  && Eq (wrapping-mul-u64 x 1) x
+  && Eq (wrapping-mul-u64 x 0) 0
+bitwise-and-arithmetic-identities x = by bv_decide
+
+-- Compound bitmask and additive constant folding.
+proof compound-bitmask-folding:
+  (x: U64) ->
+  Eq (bit-and-u64 (bit-and-u64 x 0xFF00) 0x0FF0) (bit-and-u64 x 0x0F00)
+  && Eq (bit-and-u64 (bit-and-u64 x 0xFF) 0xFF00) 0
+  && Eq (bit-or-u64 (bit-or-u64 x 0x0F) 0xF0) (bit-or-u64 x 0xFF)
+  && Eq (bit-xor-u64 (bit-xor-u64 x 0xAA55) 0xAA55) x
+  && Eq (wrapping-sub-u64 (wrapping-add-u64 x 17) 17) x
+  && Eq (wrapping-add-u64 (wrapping-sub-u64 x 9) 9) x
+compound-bitmask-folding x = by bv_decide
+
+-- Active-bit upper-bound simplifications and constant subexpression folding.
+proof active-bit-and-constant-folding:
+  (x: U64) ->
+  Eq (bit-and-u64 (wrapping-shr-u64 x 40) 0xFFFFFF) (wrapping-shr-u64 x 40)
+  && Eq (wrapping-shr-u64 (bit-and-u64 x 0xFF) 8) 0
+  && Eq (eq-u64 (bit-and-u64 x 3) 4) False
+  && Eq (lt-u64 (bit-and-u64 x 63) 64) True
+  && Eq (bit-and-u64 x (wrapping-sub-u64 (wrapping-shl-u64 1 24) 1)) (bit-and-u64 x 0xFFFFFF)
+  && Eq (bit-or-u64 (bit-and-u64 x 0xFFFF) (wrapping-shl-u64 (wrapping-add-u64 2 1) 16))
+        (bit-or-u64 (bit-and-u64 x 0xFFFF) 0x30000)
+active-bit-and-constant-folding x = by bv_decide
+
+main: Int
+main = 0

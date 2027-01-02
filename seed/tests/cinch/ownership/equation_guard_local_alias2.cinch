@@ -1,0 +1,10 @@
+-- expect: refuse "multiplicity %1"
+test: Int %1 -> Bool -> Int
+test x b | b = z
+  where
+    y = x
+    z = y
+test _ _ = 0
+
+main: Int
+main = 0

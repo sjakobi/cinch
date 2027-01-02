@@ -10,28 +10,33 @@
 -- kernels (AVX-512F / AVX2 / SSE2 / AArch64 512-bit SME2 / NEON) and 8-way/4-way
 -- SIMD SHAKE128/SHAKE256 sampling.
 
-import data/bool as bool
-import data/nat as nat
-import data/bytes as bytes
 import algebra/arithmetic
 import algebra/bits
 import crypto/constant-time (bytes-equal)
+import data/bool as bool
 import data/bytes hiding (set)
+import data/bytes as bytes
 import data/bytes/build as build
 import data/machine
 import data/nat hiding (rem)
+import data/nat as nat
 import data/result
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, slice)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-clear, sb-len, sb-new, slice
+)
 import data/wide
-import prim/wide (Avx2, Avx512F, ArmSme2, ArmSmeFa64)
+import prim/wide (ArmSme2, ArmSmeFa64, Avx2, Avx512F)
 import text/sha3
 import text/show (nat-to-string)
 
 export Parameters, MlDsa44, MlDsa65, MlDsa87
 export mldsa-seed-size, mldsa-public-key-size, mldsa-private-key-size, mldsa-signature-size
-export Error, InvalidSeedSize, InvalidPublicKey, InvalidPrivateKey, InvalidSignature, InvalidRandomnessSize, ContextTooLong, SigningFailed, mldsa-error-message
+export Error, InvalidSeedSize, InvalidPublicKey, InvalidPrivateKey, InvalidSignature,
+  InvalidRandomnessSize, ContextTooLong, SigningFailed, mldsa-error-message
 export PrivateKey (..), PublicKey (..)
-export mldsa-key-from-seed, mldsa-private-key, mldsa-private-key-bytes, mldsa-private-key-parameters, mldsa-public-key-of
+export mldsa-key-from-seed, mldsa-private-key, mldsa-private-key-bytes,
+  mldsa-private-key-parameters, mldsa-public-key-of
 export mldsa-public-key, mldsa-public-key-bytes, mldsa-public-key-parameters
 export mldsa-sign-deterministic, mldsa-sign-with, mldsa-verify
 
@@ -1115,7 +1120,6 @@ prim inv-inner-x4: U128 -> U64 -> U64 -> U64 -> U128
 -- ---------------------------------------------------------------------
 -- 256-point NTT and inverse NTT (FIPS 204 Algorithms 41, 42, Appendix B).
 -- ---------------------------------------------------------------------
-
 
 -- | Hardware in-place 256-point ML-DSA forward NTT (`buf-ptr`).
 prim mldsa-ntt-hw: I64 -> U32

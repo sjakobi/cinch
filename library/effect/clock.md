@@ -55,7 +55,7 @@ system's vocabulary.
 # Types
 
 <article class="doc-entry" id="t-Duration">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Duration</strong></code><span class="doc-sig-links"><a href="#t-Duration" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L52" title="View source at line 52">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Duration</strong></code><span class="doc-sig-links"><a href="#t-Duration" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L51" title="View source at line 51">Source</a></span></div>
 <div class="doc-body">
 
 A length of time in milliseconds.
@@ -65,7 +65,7 @@ A length of time in milliseconds.
 </article>
 
 <article class="doc-entry" id="t-Timeout">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Timeout</strong> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#t-Timeout" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L97" title="View source at line 97">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Timeout</strong> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#t-Timeout" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L96" title="View source at line 96">Source</a></span></div>
 <div class="doc-body">
 
 The outcome of a computation raced against its deadline: it
@@ -79,15 +79,15 @@ it (`TimedOut`).
 # Values
 
 <article class="doc-entry" id="v-duration-from-millis">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">duration-from-millis</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/clock/#t-Duration" title="effect/clock.Duration">Duration</a></code><span class="doc-sig-links"><a href="#v-duration-from-millis" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L55" title="View source at line 55">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">duration-from-millis</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/clock/#t-Duration" title="effect/clock.Duration">Duration</a></code><span class="doc-sig-links"><a href="#v-duration-from-millis" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L54" title="View source at line 54">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-duration-millis">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">duration-millis</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/clock/#t-Duration" title="effect/clock.Duration">Duration</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-duration-millis" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L58" title="View source at line 58">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">duration-millis</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/clock/#t-Duration" title="effect/clock.Duration">Duration</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-duration-millis" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L57" title="View source at line 57">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-monotonic-elapsed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">monotonic-elapsed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/clock/#t-Duration" title="effect/clock.Duration">Duration</a></code><span class="doc-sig-links"><a href="#v-monotonic-elapsed" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L65" title="View source at line 65">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">monotonic-elapsed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/clock/#t-Duration" title="effect/clock.Duration">Duration</a></code><span class="doc-sig-links"><a href="#v-monotonic-elapsed" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L64" title="View source at line 64">Source</a></span></div>
 <div class="doc-body">
 
 The time between two monotonic readings (the first earlier):
@@ -98,7 +98,7 @@ passed in the other order measure zero.
 </article>
 
 <article class="doc-entry" id="v-monotonic-ns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">monotonic-ns</strong>: [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-monotonic-ns" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L78" title="View source at line 78">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">monotonic-ns</strong>: [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-monotonic-ns" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L77" title="View source at line 77">Source</a></span></div>
 <div class="doc-body">
 
 Nanoseconds since an arbitrary origin: non-decreasing across
@@ -108,7 +108,7 @@ calls (two readings never go backwards).
 </article>
 
 <article class="doc-entry" id="v-timeout">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">timeout</strong>: <span class="tok-keyword">forall</span> (<span class="tok-variable">r</span>: <span class="tok-constructor">Region</span>) <span class="tok-variable">a</span> (<span class="tok-variable">e</span>: <span class="tok-constructor">Row</span>). (<span class="tok-constructor">Concurrent</span> <span class="tok-variable">e</span>) <span class="tok-operator">=&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/clock/#t-Duration" title="effect/clock.Duration">Duration</a> <span class="tok-operator">-&gt;</span> ([<a class="doc-type-link tok-constructor" href="/reference/13-concurrency-and-runtime/" title="Cancel">Cancel</a> <span class="tok-variable">r</span>, <a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, ..<span class="tok-variable">e</span>] <span class="tok-variable">a</span>) <span class="tok-keyword">%1</span> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/13-concurrency-and-runtime/" title="Async">Async</a> <span class="tok-variable">r</span>, <a class="doc-type-link tok-constructor" href="/reference/13-concurrency-and-runtime/" title="Cancel">Cancel</a> <span class="tok-variable">r</span>, <a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, ..<span class="tok-variable">e</span>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/clock/#t-Timeout" title="effect/clock.Timeout">Timeout</a> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-timeout" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L133" title="View source at line 133">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">timeout</strong>: <span class="tok-keyword">forall</span> (<span class="tok-variable">r</span>: <span class="tok-constructor">Region</span>) <span class="tok-variable">a</span> (<span class="tok-variable">e</span>: <span class="tok-constructor">Row</span>). (<span class="tok-constructor">Concurrent</span> <span class="tok-variable">e</span>) <span class="tok-operator">=&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/clock/#t-Duration" title="effect/clock.Duration">Duration</a> <span class="tok-operator">-&gt;</span> ([<a class="doc-type-link tok-constructor" href="/reference/13-concurrency-and-runtime/" title="Cancel">Cancel</a> <span class="tok-variable">r</span>, <a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, ..<span class="tok-variable">e</span>] <span class="tok-variable">a</span>) <span class="tok-keyword">%1</span> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/13-concurrency-and-runtime/" title="Async">Async</a> <span class="tok-variable">r</span>, <a class="doc-type-link tok-constructor" href="/reference/13-concurrency-and-runtime/" title="Cancel">Cancel</a> <span class="tok-variable">r</span>, <a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, ..<span class="tok-variable">e</span>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/clock/#t-Timeout" title="effect/clock.Timeout">Timeout</a> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-timeout" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L132" title="View source at line 132">Source</a></span></div>
 <div class="doc-body">
 
 Run `work` under the deadline `d`: `Finished` its value when it
@@ -119,7 +119,7 @@ it (the worked shape and its boundary above).
 </article>
 
 <article class="doc-entry" id="v-wall-ns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wall-ns</strong>: [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-wall-ns" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L82" title="View source at line 82">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wall-ns</strong>: [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-wall-ns" title="Permalink">#</a><a href="/packages/stdlib/effect/clock/source/#L81" title="View source at line 81">Source</a></span></div>
 <div class="doc-body">
 
 Nanoseconds since the Unix epoch (the clamped range above).

@@ -3,28 +3,34 @@
 -- lexical directory listings, shell-pattern globbing, subtree projection,
 -- stream opening, and full structural conformance checks.
 
-import text/path as path
-import data/bytes as bytes
-import data/string as string
-import data/map as map
 import algebra/semigroup
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/list
 import data/machine
-import data/map hiding (filter, map, is-empty, lookup, size, keys)
+import data/map hiding (filter, is-empty, keys, lookup, map, size)
+import data/map as map
 import data/nat
-import data/option hiding (from-list, to-list, map)
+import data/option hiding (from-list, map, to-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, empty)
+import data/string hiding (
+  compare, concat, empty, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at,
+  length, load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import effect/stream
-import text/path (base, Pattern, pattern-match)
+import text/path (Pattern, base, pattern-match)
+import text/path as path
 
 export mode-dir, valid-path
-export MapFile (..), map-file, map-dir, map-file-data, map-file-mode, map-file-mod-time, map-file-is-dir
-export MapFileInfo (..), file-info-name, file-info-size, file-info-mode, file-info-mod-time, file-info-is-dir
+export MapFile (..), map-file, map-dir, map-file-data, map-file-mode, map-file-mod-time,
+  map-file-is-dir
+export MapFileInfo (..), file-info-name, file-info-size, file-info-mode, file-info-mod-time,
+  file-info-is-dir
 export MapDirEntry (..), dir-entry-name, dir-entry-is-dir, dir-entry-type, dir-entry-info
-export MapFsError, InvalidPath, NotFound, IsDirectory, NotDirectory, BadPattern, map-fs-error-message
+export MapFsError, InvalidPath, NotFound, IsDirectory, NotDirectory, BadPattern,
+  map-fs-error-message
 export MapFs (..), map-fs-empty, map-fs-from-list, map-fs-insert
 export map-fs-read-file, map-fs-stat, map-fs-read-dir, map-fs-glob, map-fs-sub, map-fs-open-reader
 export fs

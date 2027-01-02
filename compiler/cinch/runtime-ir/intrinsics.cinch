@@ -1,0 +1,154 @@
+-- | cinch/runtime-ir/intrinsics: ownership, borrow-mask, argument-class, and drop-class
+-- projections for Stage 3 runtime intrinsics (`array-intrinsic`, `mvar-plan`,
+-- `fast-bytes-intrinsic`, `platform-intrinsic`, and builtin workers).
+--
+-- Extracted from `cinch/runtime-ir/ownership` and derived directly from the unified
+-- `ArrayIntrinsic` descriptor table in `cinch/builtin` so adding a `cinch.runtime.*`
+-- intrinsic requires no synchronized per-opcode edits here.
+
+import cinch/builtin (
+  ArrayIntrinsic, LowerEvDirect, array-intrinsic, array-param-borrow-mask, array-param-classes,
+  array-param-drop-classes, atomic-borrow-mask, fast-bytes-intrinsic, mvar-arity, mvar-monomorphic,
+  mvar-plan, platform-intrinsic
+)
+import cinch/runtime-ir/llvm (
+  builtin-classes, class-vector, machine-integer-builtin, nat-arithmetic-builtin,
+  nat-runtime-extern, program-foreign-binding, val-code, wide-code
+)
+import cinch/runtime-ir/plan (Writer, is-val-class, list-non-empty, writer-program)
+import cinch/type/syntax (KType, UCon, UType)
+import data/bool as bool
+import data/list (drop)
+import data/list as list
+
+export array-argument-classes, array-borrow-mask, array-class-actuals, array-drop-classes,
+  array-head-class, builtin-arguments, builtin-borrow-mask, builtin-known, builtin-result-class,
+  builtin-result-llvm, builtin-saved-tys, fast-bytes-builtin, mvar-argument-classes,
+  runtime-builtin-call-mask
+
+-- | Element ownership class for polymorphic array/slot/managed/STM workers (0 when monomorphic).
+array-head-class: list/List Nat -> Nat
+array-head-class classes = case classes of
+  first : _ -> first
+  [] -> 0
+
+-- | Strip leading non-type actuals (Region/Row parameters) before classifying element types.
+array-class-actuals: ArrayIntrinsic -> list/List UType -> list/List UType
+array-class-actuals desc actuals = drop (desc.skip-actuals) actuals
+
+-- | Value-parameter ownership classes derived from the unified `ArrayIntrinsic` descriptor.
+array-argument-classes: ArrayIntrinsic -> list/List Nat -> list/List Nat
+array-argument-classes desc classes = array-param-classes desc (array-head-class classes)
+
+-- | Worker-exit drop classes derived from the unified `ArrayIntrinsic` descriptor.
+-- Consumed (`*Owned`) parameters have drop class 0 because ownership transfers to the runtime/result.
+array-drop-classes: ArrayIntrinsic -> list/List Nat -> list/List Nat
+array-drop-classes desc classes = array-param-drop-classes desc (array-head-class classes)
+
+-- | Saturated call-site borrow mask derived from the unified `ArrayIntrinsic` descriptor.
+array-borrow-mask: ArrayIntrinsic -> list/List Bool
+array-borrow-mask desc = array-param-borrow-mask desc
+
+mvar-argument-classes: Nat -> Nat -> list/List Nat
+mvar-argument-classes operation element =
+  if operation == 20 || operation == 30 || operation == 31 || operation == 42 then [0]
+  else if operation == 21 then [1, 0]
+  else if (operation >= 22 && operation <= 28) || operation == 43 then [1, 0, 0]
+  else if operation == 29 then [1, 0, 0, 0, 0]
+  else if operation == 37 then [1, 1]
+  else if operation == 38 then [1, 1, element]
+  else if operation >= 39 && operation <= 41 then [1, 0, 1]
+  else if operation == 0 || operation == 14 then [element]
+  else if operation == 1 then [0]
+  else if mvar-arity operation == 2 then [1, element]
+  else [1]
+
+builtin-known: String -> Bool
+builtin-known name = machine-integer-builtin name || fast-bytes-builtin name || nat-arithmetic-builtin name
+  || name == "b.newIO" || name == "b.ioWrite" || name == "b.ioRead" || name == "b.ioSleep" || name == "b.pollCancel"
+  || name == "cinch.runtime.bytesNew" || name == "cinch.runtime.bytesGrow" || name == "cinch.runtime.bytesNewAligned"
+  || name == "cinch.runtime.bytesTryNew" || name == "cinch.runtime.bytesTryNewAligned"
+  || name == "cinch.runtime.bytesLen" || name == "cinch.runtime.bytesGet"
+  || name == "cinch.runtime.textF64FromDecimal" || name == "cinch.runtime.textF64ToDecimal"
+  || name == "cinch.runtime.slotsFoldNat" || name == "cinch.runtime.natFromI64" || name == "cinch.runtime.natToI64"
+  || (case platform-intrinsic name of Some _ -> True; None -> False)
+
+fast-bytes-builtin: String -> Bool
+fast-bytes-builtin name = case fast-bytes-intrinsic name of
+  Some _ -> True
+  None -> False
+
+builtin-result-llvm: String -> String
+builtin-result-llvm name = case fast-bytes-intrinsic name of
+  Some (_, operation) -> if operation == "loadU128" || operation == "loadU128At" then "i128" else "i64"
+  None -> "i64"
+
+builtin-result-class: String -> Nat
+builtin-result-class name = if builtin-result-llvm name == "i128" then 3 else 0
+
+builtin-saved-tys: list/List Nat -> list/List String -> list/List UType
+builtin-saved-tys classes values = case (classes, values) of
+  (c : cs, _ : vs) ->
+    (if c == 3 then UCon "U128" KType else UCon "Unit" KType) : builtin-saved-tys cs vs
+  _ -> []
+
+builtin-arguments-by-class: list/List Nat -> list/List String -> list/List (String, String)
+builtin-arguments-by-class classes values = case (classes, values) of
+  (c : cs, v : vs) -> (if c == 3 then "i128" else "i64", v) : builtin-arguments-by-class cs vs
+  _ -> []
+
+builtin-arguments: String -> list/List String -> list/List (String, String)
+builtin-arguments name values = builtin-arguments-by-class (builtin-classes name) values
+
+bytes-borrowable-builtin: String -> Bool
+bytes-borrowable-builtin name = fast-bytes-builtin name || name == "cinch.runtime.bytesLen" || name == "cinch.runtime.bytesGet"
+
+false-flags: Nat -> list/List Bool
+false-flags n = if n == 0 then [] else False : false-flags (n - 1)
+
+builtin-borrow-mask: String -> Nat -> Option (list/List Bool)
+builtin-borrow-mask name count =
+  if bytes-borrowable-builtin name && count >= 1 then Some (True : false-flags (count - 1))
+  else if name == "cinch.runtime.bytesCopy" && count == 5 then Some [True, True, False, False, False]
+  else if (name == "cinch.runtime.bytesCompare" || name == "cinch.runtime.bytesEq") && count == 2 then Some [True, True]
+  else if name == "cinch.runtime.natToI64" && count == 1 then Some [True]
+  else case nat-runtime-extern name of
+    Some _ | count == 2 -> Some [True, True]
+    _ -> None
+
+-- | Owned/borrowed parameter mask for saturated runtime builtins (`mvar-plan`,
+-- `array-intrinsic`, `builtin-known`) when not shadowed by a user `ForeignPlan`.
+-- Transfers last-use `Local`s at `rc == 1` (`0` pre-call `dup`, `0` post-call
+-- `drop`) into `bytesEnsureUnique`, `slotsEnsureUnique`, `arrayEnsureUnique`, etc.
+runtime-builtin-call-mask: Writer -> String -> list/List UType -> Nat -> Option (list/List Bool)
+runtime-builtin-call-mask w name actuals arity =
+  if arity == 0 || (case program-foreign-binding name (writer-program w) of Some _ -> True; None -> False) then None
+  else case mvar-plan name of
+    Some (operation, _) ->
+      if mvar-monomorphic operation then
+        if list-non-empty actuals || arity /= mvar-arity operation then None
+        else Some (atomic-borrow-mask operation)
+      else case class-vector (w.context) actuals of
+        Some [element] | element <= 2 && bool/not (is-val-class element) && arity == mvar-arity operation -> Some []
+        _ -> None
+    None -> case array-intrinsic name of
+      Some desc -> case desc.lowering of
+        LowerEvDirect -> None
+        _ ->
+          let class-actuals = array-class-actuals desc actuals in
+          case class-vector (w.context) class-actuals of
+            Some classes
+              | bool/not (wide-code classes)
+                && bool/not (val-code classes)
+                && length-nat classes == desc.type-param-count ->
+              if arity /= length-nat (desc.params) then None
+              else Some (array-borrow-mask desc)
+            _ -> None
+      None ->
+        if builtin-known name then
+          let count = length-nat (builtin-classes name) in
+          if arity /= count then None
+          else case builtin-borrow-mask name count of
+            Some mask -> Some mask
+            None -> Some []
+        else None

@@ -1,0 +1,26 @@
+-- expect: refuse "consumed"
+
+#[direct]
+effect Ask a
+  ask: Unit -> [Ask a] a
+
+data %aff Coin
+  | Coin: Bool -> Coin
+
+spend: Coin %aff -> Bool
+spend (Coin b) = b
+
+peek: Ref Coin -> Bool
+peek _ = True
+
+reply: forall a. Bool -> [Ask a] a
+reply _ = ask @a ()
+
+both: Bool -> Bool -> Bool
+both a b = if a then b else False
+
+test: Bool -> Coin %aff -> [Ask Bool] Bool
+test c x = both (if c then (if reply (peek x) then False else spend x) else True) (peek x)
+
+main: Int
+main = 0

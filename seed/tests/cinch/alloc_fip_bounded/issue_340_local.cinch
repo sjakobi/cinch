@@ -1,6 +1,7 @@
--- expect: refuse "shared"
+-- expect: refuse "alloc"
 import data/list as list
-#[alloc("in-place")]
+import mem/heap (in-place)
+#[in-place]
 app: list/List Int -> list/List Int -> list/List Int
 app xs ys = case xs of
   list/Nil -> ys

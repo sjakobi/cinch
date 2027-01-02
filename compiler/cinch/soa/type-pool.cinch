@@ -18,24 +18,24 @@
 
 import algebra/semigroup
 import cinch/soa/index (
-  ExtraPool, ExtraRange, extra-empty, extra-len, extra-push-all, nat-to-u64-clamped,
-  u64-to-nat-clamped
+  ExtraPool, ExtraRange, extra-empty, extra-push-all, nat-to-u64-clamped
 )
 import cinch/soa/storable (
-  ArenaIndex, DenseCol, PackedCol, Proxy, Storable, dcol-empty, dcol-get, dcol-push, pcol-get,
-  pcol-get-or, pcol-length, pcol-push, pcol-with-capacity, storable-align, storable-peek,
-  storable-poke, storable-size
+  ArenaIndex, ColBuilder, DenseCol, PackedCol, Proxy, Storable, cbuild-get-or-keep,
+  cbuild-load-u64-at-keep, cbuild-push, cbuild-push-only, cbuild-to-packed, cbuild-with-capacity,
+  dcol-empty, dcol-get, dcol-push, pcol-get, pcol-get-or, pcol-length, pcol-push, storable-align,
+  storable-peek, storable-poke, storable-size
 )
 import cinch/soa/sym-pool (
-  SymPool, sym-pool-intern-u32, sym-raw-bool, sym-raw-bytes, sym-raw-char, sym-raw-f32,
+  SymBuilder, sym-builder-intern-u32, sym-raw-bool, sym-raw-bytes, sym-raw-char, sym-raw-f32,
   sym-raw-f64, sym-raw-i128, sym-raw-i16, sym-raw-i32, sym-raw-i64, sym-raw-i8, sym-raw-int,
   sym-raw-isize, sym-raw-nat, sym-raw-none, sym-raw-string, sym-raw-symbol, sym-raw-u128,
   sym-raw-u16, sym-raw-u32, sym-raw-u64, sym-raw-u8, sym-raw-unit, sym-raw-usize
 )
 import cinch/soa/type-id (
-  TypeId, builtin-type-count, type-id-bool, type-id-bytes, type-id-char, type-id-error,
-  type-id-f32, type-id-f64, type-id-i128, type-id-i16, type-id-i32, type-id-i64, type-id-i8,
-  type-id-int, type-id-isize, type-id-nat, type-id-raw, type-id-string, type-id-symbol,
+  TypeId, builtin-type-count, cbuild-push-type-id-only, type-id-bool, type-id-bytes, type-id-char,
+  type-id-error, type-id-f32, type-id-f64, type-id-i128, type-id-i16, type-id-i32, type-id-i64,
+  type-id-i8, type-id-int, type-id-isize, type-id-nat, type-id-raw, type-id-string, type-id-symbol,
   type-id-u128, type-id-u16, type-id-u32, type-id-u64, type-id-u8, type-id-unit, type-id-usize
 )
 import cinch/type/syntax (
@@ -50,13 +50,13 @@ import cinch/type/syntax (
 )
 import data/bool as bool
 import data/hash (Hash, hash)
-import data/hash-map (HashMap, empty, insert-nat, lookup-nat)
-import data/list (Cons, List, Nil, foldl, reverse)
+import data/list (Cons, List, Nil, reverse)
 import data/machine (
   bit-and-u16, bit-and-u64, bit-or-u16, bit-or-u64, bit-xor-u64, eq-u16, eq-u32, eq-u64, eq-u8,
-  ge-u32, gt-u32, le-u32, lt-u32, lt-u64, ne-u16, ne-u32, u16-to-u64, u32-to-u64, u8-to-u64,
-  wrapping-add-i64, wrapping-add-u32, wrapping-add-u64, wrapping-mul-u64, wrapping-shl-u64,
-  wrapping-shr-u64, wrapping-sub-u64, wrapping-u64-to-u32
+  ge-u32, gt-u32, gt-u64, le-i64, le-u32, lt-i64, lt-u32, lt-u64, ne-u16, ne-u32, u16-to-u64,
+  u32-to-u64, u8-to-u64, wrapping-add-i64, wrapping-add-u32, wrapping-add-u64, wrapping-mul-u64,
+  wrapping-shl-u64, wrapping-shr-u64, wrapping-sub-u64, wrapping-u64-to-u16, wrapping-u64-to-u32,
+  wrapping-u64-to-u8
 )
 import data/option (None, Option, Some)
 import data/string (from-u64)
@@ -64,7 +64,7 @@ import relation/eq (Eq)
 import relation/ord (Ord)
 import text/show (Show)
 
-export TypeId (..), type-id-raw, type-id-error, type-id-unit, type-id-bool
+export TypeId (..), type-id-raw, type-id-error, type-id-unit, type-id-bool, cbuild-push-type-id-only
 export type-id-int, type-id-nat, type-id-char, type-id-string, type-id-bytes
 export type-id-i8, type-id-i16, type-id-i32, type-id-i64, type-id-i128, type-id-isize
 export type-id-u8, type-id-u16, type-id-u32, type-id-u64, type-id-u128, type-id-usize
@@ -84,7 +84,8 @@ export type-pool-is-closed, type-pool-is-erased, type-pool-has-meta
 export type-pool-has-family, type-pool-has-refine, type-pool-has-task
 export type-pool-needs-storage, type-pool-is-arrow, type-pool-is-non-arena-leaf
 export type-pool-same-head
-export type-pool-intern-row, type-pool-intern-row-with-head, type-pool-intern-utype
+export type-pool-intern-row, type-pool-intern-row-with-head
+export TypeBuilder, type-builder-with-capacity, type-builder-intern-utype, freeze-types
 export type-pool-zonk
 
 -- ------------------------------------------------------------------
@@ -238,6 +239,13 @@ type-row-eq-key r tag rep flags a b =
     && eq-u32 r.trow-a a
     && eq-u32 r.trow-b b
 
+pack-type-row-w0: U8 -> U8 -> U16 -> U32 -> U64
+pack-type-row-w0 tag rep flags a =
+  bit-or-u64 (u8-to-u64 tag)
+    (bit-or-u64 (wrapping-shl-u64 (u8-to-u64 rep) 8)
+      (bit-or-u64 (wrapping-shl-u64 (u16-to-u64 flags) 16)
+        (wrapping-shl-u64 (u32-to-u64 a) 32)))
+
 hash-type-key: U8 -> U8 -> U16 -> U32 -> U32 -> U64
 hash-type-key tag rep flags a b =
   let
@@ -251,23 +259,176 @@ hash-type-key tag rep flags a b =
 instance Storable_TypeRow: Storable TypeRow
   storable-size _ = 16
   storable-align _ = 4
-  storable-peek buf off = TypeRow {
-    trow-tag = storable-peek buf off,
-    trow-rep = storable-peek buf (wrapping-add-i64 off 1),
-    trow-flags = storable-peek buf (wrapping-add-i64 off 2),
-    trow-a = storable-peek buf (wrapping-add-i64 off 4),
-    trow-b = storable-peek buf (wrapping-add-i64 off 8),
-    trow-hash = storable-peek buf (wrapping-add-i64 off 12),
-  }
+  storable-peek buf off =
+    let
+      w0 = (storable-peek buf off: U64)
+      w1 = (storable-peek buf (wrapping-add-i64 off 8): U64)
+    in TypeRow {
+      trow-tag = wrapping-u64-to-u8 w0,
+      trow-rep = wrapping-u64-to-u8 (wrapping-shr-u64 w0 8),
+      trow-flags = wrapping-u64-to-u16 (wrapping-shr-u64 w0 16),
+      trow-a = wrapping-u64-to-u32 (wrapping-shr-u64 w0 32),
+      trow-b = wrapping-u64-to-u32 w1,
+      trow-hash = wrapping-u64-to-u32 (wrapping-shr-u64 w1 32),
+    }
   storable-poke buf off r =
     let
-      u0 = storable-poke buf off r.trow-tag
-      u1 = storable-poke buf (wrapping-add-i64 off 1) r.trow-rep
-      u2 = storable-poke buf (wrapping-add-i64 off 2) r.trow-flags
-      u3 = storable-poke buf (wrapping-add-i64 off 4) r.trow-a
-      u4 = storable-poke buf (wrapping-add-i64 off 8) r.trow-b
-      u5 = storable-poke buf (wrapping-add-i64 off 12) r.trow-hash
-    in u5
+      w0 = pack-type-row-w0 r.trow-tag r.trow-rep r.trow-flags r.trow-a
+      w1 = bit-or-u64 (u32-to-u64 r.trow-b) (wrapping-shl-u64 (u32-to-u64 r.trow-hash) 32)
+      u0 = storable-poke buf off w0
+      u1 = storable-poke buf (wrapping-add-i64 off 8) w1
+    in u1
+
+-- ------------------------------------------------------------------
+-- Unboxed U64-keyed AVL dedup table (zero Nat conversions, inline single-slot)
+-- ------------------------------------------------------------------
+
+data TypeDedup
+  | TDTip: TypeDedup
+  | TDBin1: I64 -> U64 -> U32 -> TypeDedup -> TypeDedup -> TypeDedup
+  | TDBinMany: I64 -> U64 -> List U32 -> TypeDedup -> TypeDedup -> TypeDedup
+
+data TypeDedupSlot
+  | TDNone: TypeDedupSlot
+  | TDOne: U32 -> TypeDedupSlot
+  | TDMany: List U32 -> TypeDedupSlot
+
+tdedup-height: TypeDedup -> I64
+tdedup-height t = case t of
+  TDTip -> 0
+  TDBin1 h _ _ _ _ -> h
+  TDBinMany h _ _ _ _ -> h
+
+tdedup-bin1: U64 -> U32 -> TypeDedup -> TypeDedup -> TypeDedup
+tdedup-bin1 d s l r =
+  let hl = tdedup-height l
+      hr = tdedup-height r
+      h = wrapping-add-i64 1 (if lt-i64 hl hr then hr else hl)
+  in TDBin1 h d s l r
+
+tdedup-bin-many: U64 -> List U32 -> TypeDedup -> TypeDedup -> TypeDedup
+tdedup-bin-many d b l r =
+  let hl = tdedup-height l
+      hr = tdedup-height r
+      h = wrapping-add-i64 1 (if lt-i64 hl hr then hr else hl)
+  in TDBinMany h d b l r
+
+tdedup-rotate-right1: U64 -> U32 -> TypeDedup -> TypeDedup -> TypeDedup
+tdedup-rotate-right1 d s l r = case l of
+  TDTip -> tdedup-bin1 d s l r
+  TDBin1 _ d2 s2 ll lr ->
+    if le-i64 (tdedup-height lr) (tdedup-height ll) then
+      tdedup-bin1 d2 s2 ll (tdedup-bin1 d s lr r)
+    else case lr of
+      TDTip -> tdedup-bin1 d s l r
+      TDBin1 _ d3 s3 lrl lrr -> tdedup-bin1 d3 s3 (tdedup-bin1 d2 s2 ll lrl) (tdedup-bin1 d s lrr r)
+      TDBinMany _ d3 b3 lrl lrr -> tdedup-bin-many d3 b3 (tdedup-bin1 d2 s2 ll lrl) (tdedup-bin1 d s lrr r)
+  TDBinMany _ d2 b2 ll lr ->
+    if le-i64 (tdedup-height lr) (tdedup-height ll) then
+      tdedup-bin-many d2 b2 ll (tdedup-bin1 d s lr r)
+    else case lr of
+      TDTip -> tdedup-bin1 d s l r
+      TDBin1 _ d3 s3 lrl lrr -> tdedup-bin1 d3 s3 (tdedup-bin-many d2 b2 ll lrl) (tdedup-bin1 d s lrr r)
+      TDBinMany _ d3 b3 lrl lrr -> tdedup-bin-many d3 b3 (tdedup-bin-many d2 b2 ll lrl) (tdedup-bin1 d s lrr r)
+
+tdedup-rotate-left1: U64 -> U32 -> TypeDedup -> TypeDedup -> TypeDedup
+tdedup-rotate-left1 d s l r = case r of
+  TDTip -> tdedup-bin1 d s l r
+  TDBin1 _ d2 s2 rl rr ->
+    if le-i64 (tdedup-height rl) (tdedup-height rr) then
+      tdedup-bin1 d2 s2 (tdedup-bin1 d s l rl) rr
+    else case rl of
+      TDTip -> tdedup-bin1 d s l r
+      TDBin1 _ d3 s3 rll rlr -> tdedup-bin1 d3 s3 (tdedup-bin1 d s l rll) (tdedup-bin1 d2 s2 rlr rr)
+      TDBinMany _ d3 b3 rll rlr -> tdedup-bin-many d3 b3 (tdedup-bin1 d s l rll) (tdedup-bin1 d2 s2 rlr rr)
+  TDBinMany _ d2 b2 rl rr ->
+    if le-i64 (tdedup-height rl) (tdedup-height rr) then
+      tdedup-bin-many d2 b2 (tdedup-bin1 d s l rl) rr
+    else case rl of
+      TDTip -> tdedup-bin1 d s l r
+      TDBin1 _ d3 s3 rll rlr -> tdedup-bin1 d3 s3 (tdedup-bin1 d s l rll) (tdedup-bin-many d2 b2 rlr rr)
+      TDBinMany _ d3 b3 rll rlr -> tdedup-bin-many d3 b3 (tdedup-bin1 d s l rll) (tdedup-bin-many d2 b2 rlr rr)
+
+tdedup-rotate-right-many: U64 -> List U32 -> TypeDedup -> TypeDedup -> TypeDedup
+tdedup-rotate-right-many d b l r = case l of
+  TDTip -> tdedup-bin-many d b l r
+  TDBin1 _ d2 s2 ll lr ->
+    if le-i64 (tdedup-height lr) (tdedup-height ll) then
+      tdedup-bin1 d2 s2 ll (tdedup-bin-many d b lr r)
+    else case lr of
+      TDTip -> tdedup-bin-many d b l r
+      TDBin1 _ d3 s3 lrl lrr -> tdedup-bin1 d3 s3 (tdedup-bin1 d2 s2 ll lrl) (tdedup-bin-many d b lrr r)
+      TDBinMany _ d3 b3 lrl lrr -> tdedup-bin-many d3 b3 (tdedup-bin1 d2 s2 ll lrl) (tdedup-bin-many d b lrr r)
+  TDBinMany _ d2 b2 ll lr ->
+    if le-i64 (tdedup-height lr) (tdedup-height ll) then
+      tdedup-bin-many d2 b2 ll (tdedup-bin-many d b lr r)
+    else case lr of
+      TDTip -> tdedup-bin-many d b l r
+      TDBin1 _ d3 s3 lrl lrr -> tdedup-bin1 d3 s3 (tdedup-bin-many d2 b2 ll lrl) (tdedup-bin-many d b lrr r)
+      TDBinMany _ d3 b3 lrl lrr -> tdedup-bin-many d3 b3 (tdedup-bin-many d2 b2 ll lrl) (tdedup-bin-many d b lrr r)
+
+tdedup-rotate-left-many: U64 -> List U32 -> TypeDedup -> TypeDedup -> TypeDedup
+tdedup-rotate-left-many d b l r = case r of
+  TDTip -> tdedup-bin-many d b l r
+  TDBin1 _ d2 s2 rl rr ->
+    if le-i64 (tdedup-height rl) (tdedup-height rr) then
+      tdedup-bin1 d2 s2 (tdedup-bin-many d b l rl) rr
+    else case rl of
+      TDTip -> tdedup-bin-many d b l r
+      TDBin1 _ d3 s3 rll rlr -> tdedup-bin1 d3 s3 (tdedup-bin-many d b l rll) (tdedup-bin1 d2 s2 rlr rr)
+      TDBinMany _ d3 b3 rll rlr -> tdedup-bin-many d3 b3 (tdedup-bin-many d b l rll) (tdedup-bin1 d2 s2 rlr rr)
+  TDBinMany _ d2 b2 rl rr ->
+    if le-i64 (tdedup-height rl) (tdedup-height rr) then
+      tdedup-bin-many d2 b2 (tdedup-bin-many d b l rl) rr
+    else case rl of
+      TDTip -> tdedup-bin-many d b l r
+      TDBin1 _ d3 s3 rll rlr -> tdedup-bin1 d3 s3 (tdedup-bin-many d b l rll) (tdedup-bin-many d2 b2 rlr rr)
+      TDBinMany _ d3 b3 rll rlr -> tdedup-bin-many d3 b3 (tdedup-bin-many d b l rll) (tdedup-bin-many d2 b2 rlr rr)
+
+tdedup-balance-many: U64 -> List U32 -> TypeDedup -> TypeDedup -> TypeDedup
+tdedup-balance-many d b l r =
+  let hl = tdedup-height l
+      hr = tdedup-height r
+  in if lt-i64 (wrapping-add-i64 hr 1) hl then tdedup-rotate-right-many d b l r
+  else if lt-i64 (wrapping-add-i64 hl 1) hr then tdedup-rotate-left-many d b l r
+  else
+    let h = wrapping-add-i64 1 (if lt-i64 hl hr then hr else hl)
+    in TDBinMany h d b l r
+
+tdedup-lookup: U64 -> TypeDedup -> TypeDedupSlot
+tdedup-lookup d t = case t of
+  TDTip -> TDNone
+  TDBin1 _ d2 s2 l r ->
+    if lt-u64 d d2 then tdedup-lookup d l
+    else if gt-u64 d d2 then tdedup-lookup d r
+    else TDOne s2
+  TDBinMany _ d2 b l r ->
+    if lt-u64 d d2 then tdedup-lookup d l
+    else if gt-u64 d d2 then tdedup-lookup d r
+    else TDMany b
+
+tdedup-insert: U64 -> U32 -> TypeDedup -> TypeDedup
+tdedup-insert d s t = case t of
+  TDTip -> TDBin1 1 d s TDTip TDTip
+  TDBin1 h d2 s2 l r ->
+    if lt-u64 d d2 then
+      let l1 = tdedup-insert d s l
+          hl = tdedup-height l1
+          hr = tdedup-height r
+      in if lt-i64 (wrapping-add-i64 hr 1) hl then tdedup-rotate-right1 d2 s2 l1 r
+      else TDBin1 (wrapping-add-i64 1 (if lt-i64 hl hr then hr else hl)) d2 s2 l1 r
+    else if gt-u64 d d2 then
+      let r1 = tdedup-insert d s r
+          hl = tdedup-height l
+          hr = tdedup-height r1
+      in if lt-i64 (wrapping-add-i64 hl 1) hr then tdedup-rotate-left1 d2 s2 l r1
+      else TDBin1 (wrapping-add-i64 1 (if lt-i64 hl hr then hr else hl)) d2 s2 l r1
+    else if eq-u32 s s2 then t
+    else TDBinMany h d2 (Cons s (Cons s2 Nil)) l r
+  TDBinMany h d2 b l r ->
+    if lt-u64 d d2 then tdedup-balance-many d2 b (tdedup-insert d s l) r
+    else if gt-u64 d d2 then tdedup-balance-many d2 b l (tdedup-insert d s r)
+    else TDBinMany h d2 (Cons s b) l r
 
 -- ------------------------------------------------------------------
 -- TypePool & Builtin Pre-Seeding (`TypeId 0 .. 22`)
@@ -277,7 +438,7 @@ data TypePool = {
   tpool-rows: PackedCol TypeId TypeRow,
   tpool-heads: PackedCol TypeId U32,
   tpool-extra: ExtraPool,
-  tpool-dedup: HashMap Nat (List U32),
+  tpool-dedup: TypeDedup,
 }
 
 flg-storage-leaf: U16
@@ -308,46 +469,8 @@ builtin-type-specs =
                                           (Cons (sym-raw-f64, trep-f64, flg-storage-leaf)
                                             (Cons (sym-raw-symbol, trep-word, tflag-non-arena-leaf) Nil)))))))))))))))))))))
 
-push-seeded-con: (PackedCol TypeId TypeRow, PackedCol TypeId U32, HashMap Nat (List U32)) -> (U32, U8, U16) -> (PackedCol TypeId TypeRow, PackedCol TypeId U32, HashMap Nat (List U32))
-push-seeded-con st item = case st of
-  (rows, heads, dedup) -> case item of
-    (sym, rep, flgs) ->
-      let
-        h64 = hash-type-key tpool-tag-con rep flgs sym 0
-        hkey = u64-to-nat-clamped h64
-        row = TypeRow {
-          trow-tag = tpool-tag-con,
-          trow-rep = rep,
-          trow-flags = flgs,
-          trow-a = sym,
-          trow-b = 0,
-          trow-hash = wrapping-u64-to-u32 h64,
-        }
-        (rows1, tid) = pcol-push rows row
-        (heads1, _) = pcol-push heads sym
-        bucket = (case lookup-nat hkey dedup of Some xs -> xs; None -> Nil)
-        dedup1 = insert-nat hkey (Cons (type-id-raw tid) bucket) dedup
-      in (rows1, heads1, dedup1)
-
-seed-builtin-rows: U64 -> (PackedCol TypeId TypeRow, PackedCol TypeId U32, HashMap Nat (List U32))
-seed-builtin-rows cap =
-  let
-    (rows1, _) = pcol-push (pcol-with-capacity cap) error-type-row
-    (heads1, _) = pcol-push (pcol-with-capacity cap) sym-raw-none
-    dedup1 = insert-nat 1 (Cons 0 Nil) empty
-  in foldl push-seeded-con (rows1, heads1, dedup1) builtin-type-specs
-
 type-pool-with-capacity: U64 -> TypePool
-type-pool-with-capacity cap =
-  let
-    actual = if lt-u64 cap 32 then (32: U64) else cap
-    (rows, heads, dedup) = seed-builtin-rows actual
-  in TypePool {
-    tpool-rows = rows,
-    tpool-heads = heads,
-    tpool-extra = extra-empty,
-    tpool-dedup = dedup,
-  }
+type-pool-with-capacity cap = freeze-types (type-builder-with-capacity cap)
 
 type-pool-empty: TypePool
 type-pool-empty = type-pool-with-capacity 64
@@ -365,7 +488,7 @@ type-pool-flags pool tid = (type-pool-row pool tid).trow-flags
 
 type-pool-structural-flags: TypePool -> TypeId -> U16
 type-pool-structural-flags pool tid =
-  bit-and-u16 (type-pool-flags pool tid) tflag-structural-mask
+  row-structural-flags (type-pool-row pool tid)
 
 type-pool-rep-hint: TypePool -> TypeId -> U8
 type-pool-rep-hint pool tid = (type-pool-row pool tid).trow-rep
@@ -420,19 +543,24 @@ find-matching-row rows cands tag rep flags a b = case cands of
         else find-matching-row rows rest tag rep flags a b
       None -> find-matching-row rows rest tag rep flags a b
 
-type-pool-lookup-existing: TypePool -> Nat -> U8 -> U8 -> U16 -> U32 -> U32 -> Option TypeId
-type-pool-lookup-existing pool hkey tag rep flags a b = case pool of
+type-pool-lookup-existing: TypePool -> U64 -> U8 -> U8 -> U16 -> U32 -> U32 -> Option TypeId
+type-pool-lookup-existing pool h64 tag rep flags a b = case pool of
   TypePool rows _ _ dedup ->
-    let bucket = (case lookup-nat hkey dedup of Some xs -> xs; None -> Nil)
-    in case find-matching-row rows bucket tag rep flags a b of
-      Some slot -> Some (TypeId slot)
-      None -> None
+    case tdedup-lookup h64 dedup of
+      TDNone -> None
+      TDOne slot ->
+        case pcol-get rows (TypeId slot) of
+          Some r -> if type-row-eq-key r tag rep flags a b then Some (TypeId slot) else None
+          None -> None
+      TDMany bucket ->
+        case find-matching-row rows bucket tag rep flags a b of
+          Some slot -> Some (TypeId slot)
+          None -> None
 
-type-pool-push-new-row: TypePool -> U64 -> Nat -> U8 -> U8 -> U16 -> U32 -> U32 -> U32 -> TypePool
-type-pool-push-new-row pool h64 hkey tag rep flags a b head-sym = case pool of
+type-pool-push-new-row: TypePool -> U64 -> U8 -> U8 -> U16 -> U32 -> U32 -> U32 -> TypePool
+type-pool-push-new-row pool h64 tag rep flags a b head-sym = case pool of
   TypePool rows heads extra dedup ->
     let
-      bucket = (case lookup-nat hkey dedup of Some xs -> xs; None -> Nil)
       row = TypeRow {
         trow-tag = tag,
         trow-rep = rep,
@@ -443,20 +571,18 @@ type-pool-push-new-row pool h64 hkey tag rep flags a b head-sym = case pool of
       }
       (rows1, tid) = pcol-push rows row
       (heads1, _) = pcol-push heads head-sym
-      dedup1 = insert-nat hkey (Cons (type-id-raw tid) bucket) dedup
+      dedup1 = tdedup-insert h64 (type-id-raw tid) dedup
     in TypePool { tpool-rows = rows1, tpool-heads = heads1, tpool-extra = extra, tpool-dedup = dedup1 }
 
 type-pool-intern-row-with-head: TypePool -> U8 -> U8 -> U16 -> U32 -> U32 -> U32 -> (TypePool, TypeId)
 type-pool-intern-row-with-head pool tag rep flags a b head-sym =
-  let
-    h64 = hash-type-key tag rep flags a b
-    hkey = u64-to-nat-clamped h64
-  in case type-pool-lookup-existing pool hkey tag rep flags a b of
+  let h64 = hash-type-key tag rep flags a b
+  in case type-pool-lookup-existing pool h64 tag rep flags a b of
     Some existing -> (pool, existing)
     None ->
       let
         tid = TypeId (wrapping-u64-to-u32 (type-pool-len pool))
-        pool1 = type-pool-push-new-row pool h64 hkey tag rep flags a b head-sym
+        pool1 = type-pool-push-new-row pool h64 tag rep flags a b head-sym
       in (pool1, tid)
 
 type-pool-intern-row: TypePool -> U8 -> U8 -> U16 -> U32 -> U32 -> (TypePool, TypeId)
@@ -516,43 +642,154 @@ is-closure-usage-wrapper head = case head of
   _ -> False
 
 -- ------------------------------------------------------------------
+-- Linear type construction
+-- ------------------------------------------------------------------
+
+-- ANF owns both columns until publication. Keep the builder linear even
+-- across reads so intermediate references cannot cause full-column COW.
+data TypeBuilder
+  | TypeBuilder: ColBuilder TypeId TypeRow -> ColBuilder TypeId U32 -> ExtraPool -> TypeDedup -> TypeBuilder
+
+type-builder-with-capacity: U64 -> TypeBuilder
+type-builder-with-capacity cap =
+  let
+    actual = if lt-u64 cap 32 then (32: U64) else cap
+    rows = cbuild-push-only (cbuild-with-capacity actual) error-type-row
+    heads = cbuild-push-only (cbuild-with-capacity actual) sym-raw-none
+    initial = TypeBuilder rows heads extra-empty (TDBin1 1 1 0 TDTip TDTip)
+  in seed-type-builder initial builtin-type-specs
+
+seed-type-builder: TypeBuilder %1 -> List (U32, U8, U16) -> TypeBuilder
+seed-type-builder builder specs = case specs of
+  Nil -> builder
+  Cons (sym, rep, flags) rest ->
+    let (next, _) = builder-intern-row-with-head builder tpool-tag-con rep flags sym 0 sym
+    in seed-type-builder next rest
+
+freeze-types: TypeBuilder %1 -> TypePool
+freeze-types builder = case builder of
+  TypeBuilder rows heads extra dedup ->
+    TypePool (cbuild-to-packed rows) (cbuild-to-packed heads) extra dedup
+
+builder-flags-rep: TypeBuilder %1 -> TypeId -> (TypeBuilder, U8, U16)
+builder-flags-rep builder tid = case builder of
+  TypeBuilder rows heads extra dedup ->
+    let (next, w0) = cbuild-load-u64-at-keep rows tid 0
+    in if eq-u64 w0 0 then
+      (TypeBuilder next heads extra dedup, trep-unknown, 0)
+    else
+      (TypeBuilder next heads extra dedup, wrapping-u64-to-u8 (wrapping-shr-u64 w0 8), wrapping-u64-to-u16 (wrapping-shr-u64 w0 16))
+
+builder-structural-flags: TypeBuilder %1 -> TypeId -> (TypeBuilder, U16)
+builder-structural-flags builder tid = case builder of
+  TypeBuilder rows heads extra dedup ->
+    let (next, w0) = cbuild-load-u64-at-keep rows tid 0
+        flags = wrapping-u64-to-u16 (wrapping-shr-u64 w0 16)
+    in (TypeBuilder next heads extra dedup, bit-and-u16 flags tflag-structural-mask)
+
+builder-row-matches-slot: (ColBuilder TypeId TypeRow) %1 -> U32 -> U64 -> U32 -> (ColBuilder TypeId TypeRow, Bool)
+builder-row-matches-slot rows slot expected-w0 b =
+  let (rows1, w0) = cbuild-load-u64-at-keep rows (TypeId slot) 0
+  in if eq-u64 w0 expected-w0 then
+    let (rows2, w1) = cbuild-load-u64-at-keep rows1 (TypeId slot) 8
+    in (rows2, eq-u32 (wrapping-u64-to-u32 w1) b)
+  else (rows1, False)
+
+builder-head: TypeBuilder %1 -> TypeId -> (TypeBuilder, U32)
+builder-head builder tid = case builder of
+  TypeBuilder rows heads extra dedup ->
+    let (next, head) = cbuild-get-or-keep sym-raw-none heads tid
+    in (TypeBuilder rows next extra dedup, head)
+
+builder-push-range: TypeBuilder %1 -> List U64 -> (TypeBuilder, ExtraRange)
+builder-push-range builder ws = case builder of
+  TypeBuilder rows heads extra dedup ->
+    let (next, range) = extra-push-all extra ws
+    in (TypeBuilder rows heads next dedup, range)
+
+-- The hash selects a bucket only. Compare every field of the key on
+-- collisions, keeping the original nominal head on a hit.
+builder-find-row-fast: (ColBuilder TypeId TypeRow) %1 -> List U32 -> U64 -> U32 -> (ColBuilder TypeId TypeRow, Option TypeId)
+builder-find-row-fast rows candidates expected-w0 b = case candidates of
+  Nil -> (rows, None)
+  Cons slot rest ->
+    let (next, matched) = builder-row-matches-slot rows slot expected-w0 b
+    in if matched then (next, Some (TypeId slot))
+    else builder-find-row-fast next rest expected-w0 b
+
+builder-intern-row-with-head: TypeBuilder %1 -> U8 -> U8 -> U16 -> U32 -> U32 -> U32 -> (TypeBuilder, TypeId)
+builder-intern-row-with-head builder tag rep flags a b head = case builder of
+  TypeBuilder rows heads extra dedup ->
+    let
+      h64 = hash-type-key tag rep flags a b
+    in case tdedup-lookup h64 dedup of
+      TDNone ->
+        let
+          row = TypeRow tag rep flags a b (wrapping-u64-to-u32 h64)
+          (next, tid) = cbuild-push rows row
+          heads1 = cbuild-push-only heads head
+          index = tdedup-insert h64 (type-id-raw tid) dedup
+        in (TypeBuilder next heads1 extra index, tid)
+      TDOne slot ->
+        let
+          w0 = pack-type-row-w0 tag rep flags a
+          (checked, matched) = builder-row-matches-slot rows slot w0 b
+        in if matched then
+          (TypeBuilder checked heads extra dedup, TypeId slot)
+        else
+          let
+            row = TypeRow tag rep flags a b (wrapping-u64-to-u32 h64)
+            (next, tid) = cbuild-push checked row
+            heads1 = cbuild-push-only heads head
+            index = tdedup-insert h64 (type-id-raw tid) dedup
+          in (TypeBuilder next heads1 extra index, tid)
+      TDMany bucket ->
+        let
+          w0 = pack-type-row-w0 tag rep flags a
+          (checked, found) = builder-find-row-fast rows bucket w0 b
+        in case found of
+          Some tid -> (TypeBuilder checked heads extra dedup, tid)
+          None ->
+            let
+              row = TypeRow tag rep flags a b (wrapping-u64-to-u32 h64)
+              (next, tid) = cbuild-push checked row
+              heads1 = cbuild-push-only heads head
+              index = tdedup-insert h64 (type-id-raw tid) dedup
+            in (TypeBuilder next heads1 extra index, tid)
+
+builder-intern-row: TypeBuilder %1 -> U8 -> U8 -> U16 -> U32 -> U32 -> (TypeBuilder, TypeId)
+builder-intern-row builder tag rep flags a b =
+  builder-intern-row-with-head builder tag rep flags a b sym-raw-none
+
+row-structural-flags: TypeRow -> U16
+row-structural-flags row = bit-and-u16 row.trow-flags tflag-structural-mask
+
+join-row-flags: TypeRow -> TypeRow -> U16
+join-row-flags left right = bit-or-u16 (row-structural-flags left) (row-structural-flags right)
+
+-- ------------------------------------------------------------------
 -- Post-order UType -> TypeId interning (`child < parent`)
 -- ------------------------------------------------------------------
 
-intern-uarg-list: SymPool %1 -> TypePool -> UType -> List U64 -> U16 -> (SymPool, TypePool, List U64, U16)
-intern-uarg-list syms pool cur acc flg = case cur of
+-- Finish the tuple here. Returning the builder beside the pending words
+-- would keep its old columns reachable across the final append.
+intern-tuple: SymBuilder %1 -> TypeBuilder %1 -> UType -> List U64 -> U16 -> (SymBuilder, TypeBuilder, TypeId)
+intern-tuple syms pool cur acc flg = case cur of
   UArg head tail ->
     let
-      (syms1, pool1, hid) = type-pool-intern-utype syms pool head
-      flg1 = bit-or-u16 flg (type-pool-structural-flags pool1 hid)
-    in intern-uarg-list syms1 pool1 tail (Cons (u32-to-u64 (type-id-raw hid)) acc) flg1
-  _ -> (syms, pool, reverse acc, flg)
+      (syms1, pool1, hid) = type-builder-intern-utype syms pool head
+      (after-hid, hsf) = builder-structural-flags pool1 hid
+      flg1 = bit-or-u16 flg hsf
+    in intern-tuple syms1 after-hid tail (Cons (u32-to-u64 (type-id-raw hid)) acc) flg1
+  _ ->
+    let
+      (pool1, rng) = builder-push-range pool (reverse acc)
+      rep = if eq-u32 rng.len 0 then trep-word else trep-boxed
+      (pool2, tid) = builder-intern-row pool1 tpool-tag-tuple rep flg rng.start rng.len
+    in (syms, pool2, tid)
 
-list-len-u64-tp: List U64 -> U64 -> U64
-list-len-u64-tp xs acc = case xs of
-  Nil -> acc
-  Cons _ rest -> list-len-u64-tp rest (wrapping-add-u64 acc 1)
-
-type-pool-push-range-only: TypePool -> List U64 -> TypePool
-type-pool-push-range-only pool ws = case pool of
-  TypePool rows heads extra dedup ->
-    let (extra1, _) = extra-push-all extra ws
-    in TypePool { tpool-rows = rows, tpool-heads = heads, tpool-extra = extra1, tpool-dedup = dedup }
-
-type-pool-exact-extra-len: TypePool -> U64
-type-pool-exact-extra-len pool = case pool of
-  TypePool _ _ extra _ -> extra-len extra
-
-type-pool-push-range: TypePool -> List U64 -> (TypePool, ExtraRange)
-type-pool-push-range pool ws =
-  let
-    cnt = list-len-u64-tp ws 0
-    pool1 = type-pool-push-range-only pool ws
-    end = type-pool-exact-extra-len pool1
-  in (pool1, ExtraRange { start = wrapping-u64-to-u32 (wrapping-sub-u64 end cnt), len = wrapping-u64-to-u32 cnt })
-
-type-pool-intern-utype: SymPool %1 -> TypePool -> UType -> (SymPool, TypePool, TypeId)
-type-pool-intern-utype syms pool ty = case ty of
+type-builder-intern-utype: SymBuilder %1 -> TypeBuilder %1 -> UType -> (SymBuilder, TypeBuilder, TypeId)
+type-builder-intern-utype syms pool ty = case ty of
   UError -> (syms, pool, type-id-error)
   UEnd -> (syms, pool, type-id-unit)
   UCon name kind ->
@@ -562,190 +799,222 @@ type-pool-intern-utype syms pool ty = case ty of
         Some builtin-tid -> (syms, pool, builtin-tid)
         None ->
           let
-            (syms1, sid) = sym-pool-intern-u32 syms name
+            (syms1, sid) = sym-builder-intern-u32 syms name
             (rep, flg) = con-rep-and-flags name kind
-            (pool1, tid) = type-pool-intern-row-with-head pool tpool-tag-con rep flg sid 0 sid
+            (pool1, tid) = builder-intern-row-with-head pool tpool-tag-con rep flg sid 0 sid
           in (syms1, pool1, tid)
     else
       let
-        (syms1, sid) = sym-pool-intern-u32 syms name
-        (pool1, tid) = type-pool-intern-row-with-head pool tpool-tag-con trep-erased tflag-is-prop sid 0 sid
+        (syms1, sid) = sym-builder-intern-u32 syms name
+        (pool1, tid) = builder-intern-row-with-head pool tpool-tag-con trep-erased tflag-is-prop sid 0 sid
       in (syms1, pool1, tid)
   UBound id name kind ->
     let
-      (syms1, sid) = sym-pool-intern-u32 syms name
+      (syms1, sid) = sym-builder-intern-u32 syms name
       kf = kind-flag kind
       rep = if ne-u16 kf 0 then trep-erased else trep-unknown
       flg = bit-or-u16 tflag-has-bound kf
-      (pool1, tid) = type-pool-intern-row pool tpool-tag-bound rep flg (wrapping-u64-to-u32 (nat-to-u64-clamped id)) sid
+      (pool1, tid) = builder-intern-row pool tpool-tag-bound rep flg (wrapping-u64-to-u32 (nat-to-u64-clamped id)) sid
     in (syms1, pool1, tid)
   URigid id _ level kind ->
     let
       kf = kind-flag kind
       rep = if ne-u16 kf 0 then trep-erased else trep-unknown
       flg = bit-or-u16 tflag-has-rigid kf
-      (pool1, tid) = type-pool-intern-row pool tpool-tag-rigid rep flg (wrapping-u64-to-u32 (nat-to-u64-clamped id)) (wrapping-u64-to-u32 (nat-to-u64-clamped level))
+      (pool1, tid) = builder-intern-row pool tpool-tag-rigid rep flg (wrapping-u64-to-u32 (nat-to-u64-clamped id)) (wrapping-u64-to-u32 (nat-to-u64-clamped level))
     in (syms, pool1, tid)
   UMeta id kind ->
     let
       kf = kind-flag kind
       rep = if ne-u16 kf 0 then trep-erased else trep-unknown
       flg = bit-or-u16 tflag-has-meta kf
-      (pool1, tid) = type-pool-intern-row pool tpool-tag-meta rep flg (wrapping-u64-to-u32 (nat-to-u64-clamped id)) 0
+      (pool1, tid) = builder-intern-row pool tpool-tag-meta rep flg (wrapping-u64-to-u32 (nat-to-u64-clamped id)) 0
     in (syms, pool1, tid)
   UApp f a ->
     let
-      (syms1, pool1, fid) = type-pool-intern-utype syms pool f
-      (syms2, pool2, aid) = type-pool-intern-utype syms1 pool1 a
-      base-flg = join-child-structural-flags pool2 fid aid
+      (syms1, pool1, fid) = type-builder-intern-utype syms pool f
+      (syms2, pool2, aid) = type-builder-intern-utype syms1 pool1 a
+      (with-head, nominal) = builder-head pool2 fid
+      (after-fid, fid-sf) = builder-structural-flags with-head fid
+      (after-aid, _, aid-flg) = builder-flags-rep after-fid aid
+      wrapper = is-closure-usage-wrapper f
+      base-flg = bit-or-u16 fid-sf (bit-and-u16 aid-flg tflag-structural-mask)
       arrow-flg =
-        if is-closure-usage-wrapper f && type-pool-is-arrow pool2 aid then tflag-is-arrow else 0
+        if wrapper && ne-u16 (bit-and-u16 aid-flg tflag-is-arrow) 0 then tflag-is-arrow else 0
       flg = bit-or-u16 base-flg arrow-flg
       rep = if ne-u16 (bit-and-u16 flg tflag-is-prop) 0 then trep-erased else trep-boxed
-      head-sym = if is-closure-usage-wrapper f then sym-raw-none else type-pool-head-sym pool2 fid
-      (pool3, tid) = type-pool-intern-row-with-head pool2 tpool-tag-app rep flg (type-id-raw fid) (type-id-raw aid) head-sym
+      head-sym = if wrapper then sym-raw-none else nominal
+      (pool3, tid) = builder-intern-row-with-head after-aid tpool-tag-app rep flg (type-id-raw fid) (type-id-raw aid) head-sym
     in (syms2, pool3, tid)
   UFun dom cod ->
     let
-      (syms1, pool1, did) = type-pool-intern-utype syms pool dom
-      (syms2, pool2, cid) = type-pool-intern-utype syms1 pool1 cod
-      flg = bit-or-u16 tflag-is-arrow (join-child-structural-flags pool2 did cid)
-      (pool3, tid) = type-pool-intern-row pool2 tpool-tag-fun trep-boxed flg (type-id-raw did) (type-id-raw cid)
+      (syms1, pool1, did) = type-builder-intern-utype syms pool dom
+      (syms2, pool2, cid) = type-builder-intern-utype syms1 pool1 cod
+      (after-did, did-sf) = builder-structural-flags pool2 did
+      (after-cid, cid-sf) = builder-structural-flags after-did cid
+      flg = bit-or-u16 tflag-is-arrow (bit-or-u16 did-sf cid-sf)
+      (pool3, tid) = builder-intern-row after-cid tpool-tag-fun trep-boxed flg (type-id-raw did) (type-id-raw cid)
     in (syms2, pool3, tid)
   UFunEff dom row cod ->
     let
-      (syms1, pool1, did) = type-pool-intern-utype syms pool dom
-      (syms2, pool2, rid) = type-pool-intern-utype syms1 pool1 row
-      (syms3, pool3, cid) = type-pool-intern-utype syms2 pool2 cod
-      flg = bit-or-u16 tflag-is-arrow (bit-or-u16 (join-child-structural-flags pool3 did rid) (type-pool-structural-flags pool3 cid))
-      (pool4, rng) = type-pool-push-range pool3 (Cons (u32-to-u64 (type-id-raw rid)) (Cons (u32-to-u64 (type-id-raw cid)) Nil))
-      (pool5, tid) = type-pool-intern-row pool4 tpool-tag-fun-eff trep-boxed flg (type-id-raw did) rng.start
+      (syms1, pool1, did) = type-builder-intern-utype syms pool dom
+      (syms2, pool2, rid) = type-builder-intern-utype syms1 pool1 row
+      (syms3, pool3, cid) = type-builder-intern-utype syms2 pool2 cod
+      (after-did, did-sf) = builder-structural-flags pool3 did
+      (after-rid, rid-sf) = builder-structural-flags after-did rid
+      (after-cid, cid-sf) = builder-structural-flags after-rid cid
+      flg = bit-or-u16 tflag-is-arrow (bit-or-u16 (bit-or-u16 did-sf rid-sf) cid-sf)
+      (pool4, rng) = builder-push-range after-cid (Cons (u32-to-u64 (type-id-raw rid)) (Cons (u32-to-u64 (type-id-raw cid)) Nil))
+      (pool5, tid) = builder-intern-row pool4 tpool-tag-fun-eff trep-boxed flg (type-id-raw did) rng.start
     in (syms3, pool5, tid)
   UPi _ _ dom row cod ->
     let
-      (syms1, pool1, did) = type-pool-intern-utype syms pool dom
-      (syms2, pool2, rid) = type-pool-intern-utype syms1 pool1 row
-      (syms3, pool3, cid) = type-pool-intern-utype syms2 pool2 cod
-      flg = bit-or-u16 tflag-is-arrow (bit-or-u16 (join-child-structural-flags pool3 did rid) (type-pool-structural-flags pool3 cid))
-      (pool4, rng) = type-pool-push-range pool3 (Cons (u32-to-u64 (type-id-raw rid)) (Cons (u32-to-u64 (type-id-raw cid)) Nil))
-      (pool5, tid) = type-pool-intern-row pool4 tpool-tag-pi trep-boxed flg (type-id-raw did) rng.start
+      (syms1, pool1, did) = type-builder-intern-utype syms pool dom
+      (syms2, pool2, rid) = type-builder-intern-utype syms1 pool1 row
+      (syms3, pool3, cid) = type-builder-intern-utype syms2 pool2 cod
+      (after-did, did-sf) = builder-structural-flags pool3 did
+      (after-rid, rid-sf) = builder-structural-flags after-did rid
+      (after-cid, cid-sf) = builder-structural-flags after-rid cid
+      flg = bit-or-u16 tflag-is-arrow (bit-or-u16 (bit-or-u16 did-sf rid-sf) cid-sf)
+      (pool4, rng) = builder-push-range after-cid (Cons (u32-to-u64 (type-id-raw rid)) (Cons (u32-to-u64 (type-id-raw cid)) Nil))
+      (pool5, tid) = builder-intern-row pool4 tpool-tag-pi trep-boxed flg (type-id-raw did) rng.start
     in (syms3, pool5, tid)
   UProofFun _ row cod ->
     let
-      (syms1, pool1, rid) = type-pool-intern-utype syms pool row
-      (syms2, pool2, cid) = type-pool-intern-utype syms1 pool1 cod
-      flg = join-child-structural-flags pool2 rid cid
-      (pool3, tid) = type-pool-intern-row pool2 tpool-tag-fun-eff (type-pool-rep-hint pool2 cid) flg (type-id-raw rid) (type-id-raw cid)
+      (syms1, pool1, rid) = type-builder-intern-utype syms pool row
+      (syms2, pool2, cid) = type-builder-intern-utype syms1 pool1 cod
+      (after-rid, rid-sf) = builder-structural-flags pool2 rid
+      (after-cid, cid-rep, cid-flg) = builder-flags-rep after-rid cid
+      flg = bit-or-u16 rid-sf (bit-and-u16 cid-flg tflag-structural-mask)
+      (pool3, tid) = builder-intern-row after-cid tpool-tag-fun-eff cid-rep flg (type-id-raw rid) (type-id-raw cid)
     in (syms2, pool3, tid)
   UUsageArrow _ inner ->
     let
-      (syms1, pool1, iid) = type-pool-intern-utype syms pool inner
-      flg = bit-or-u16 tflag-is-arrow (type-pool-structural-flags pool1 iid)
-      (pool2, tid) = type-pool-intern-row pool1 tpool-tag-usage (type-pool-rep-hint pool1 iid) flg (type-id-raw iid) 0
+      (syms1, pool1, iid) = type-builder-intern-utype syms pool inner
+      (after-iid, iid-rep, iid-flg) = builder-flags-rep pool1 iid
+      flg = bit-or-u16 tflag-is-arrow (bit-and-u16 iid-flg tflag-structural-mask)
+      (pool2, tid) = builder-intern-row after-iid tpool-tag-usage iid-rep flg (type-id-raw iid) 0
     in (syms1, pool2, tid)
-  UTuple spine ->
-    let
-      (syms1, pool1, ws, flg) = intern-uarg-list syms pool spine Nil 0
-      (pool2, rng) = type-pool-push-range pool1 ws
-      rep = if eq-u32 rng.len 0 then trep-word else trep-boxed
-      (pool3, tid) = type-pool-intern-row pool2 tpool-tag-tuple rep flg rng.start rng.len
-    in (syms1, pool3, tid)
+  UTuple spine -> intern-tuple syms pool spine Nil 0
   USigma _ _ fst snd ->
     let
-      (syms1, pool1, fid) = type-pool-intern-utype syms pool fst
-      (syms2, pool2, sid) = type-pool-intern-utype syms1 pool1 snd
-      flg = join-child-structural-flags pool2 fid sid
-      (pool3, tid) = type-pool-intern-row pool2 tpool-tag-sigma trep-boxed flg (type-id-raw fid) (type-id-raw sid)
+      (syms1, pool1, fid) = type-builder-intern-utype syms pool fst
+      (syms2, pool2, sid) = type-builder-intern-utype syms1 pool1 snd
+      (after-fid, fid-sf) = builder-structural-flags pool2 fid
+      (after-sid, sid-sf) = builder-structural-flags after-fid sid
+      flg = bit-or-u16 fid-sf sid-sf
+      (pool3, tid) = builder-intern-row after-sid tpool-tag-sigma trep-boxed flg (type-id-raw fid) (type-id-raw sid)
     in (syms2, pool3, tid)
   URow inner ->
     let
-      (syms1, pool1, iid) = type-pool-intern-utype syms pool inner
-      (pool2, tid) = type-pool-intern-row pool1 tpool-tag-row trep-erased (type-pool-structural-flags pool1 iid) (type-id-raw iid) 0
+      (syms1, pool1, iid) = type-builder-intern-utype syms pool inner
+      (after-iid, iid-sf) = builder-structural-flags pool1 iid
+      (pool2, tid) = builder-intern-row after-iid tpool-tag-row trep-erased iid-sf (type-id-raw iid) 0
     in (syms1, pool2, tid)
   URowJoin l r ->
     let
-      (syms1, pool1, lid) = type-pool-intern-utype syms pool l
-      (syms2, pool2, rid) = type-pool-intern-utype syms1 pool1 r
-      flg = join-child-structural-flags pool2 lid rid
-      (pool3, tid) = type-pool-intern-row pool2 tpool-tag-row-join trep-erased flg (type-id-raw lid) (type-id-raw rid)
+      (syms1, pool1, lid) = type-builder-intern-utype syms pool l
+      (syms2, pool2, rid) = type-builder-intern-utype syms1 pool1 r
+      (after-lid, lid-sf) = builder-structural-flags pool2 lid
+      (after-rid, rid-sf) = builder-structural-flags after-lid rid
+      flg = bit-or-u16 lid-sf rid-sf
+      (pool3, tid) = builder-intern-row after-rid tpool-tag-row-join trep-erased flg (type-id-raw lid) (type-id-raw rid)
     in (syms2, pool3, tid)
   UForall _ body ->
     let
-      (syms1, pool1, bid) = type-pool-intern-utype syms pool body
-      (pool2, tid) = type-pool-intern-row-with-head pool1 tpool-tag-forall (type-pool-rep-hint pool1 bid) (type-pool-flags pool1 bid) (type-id-raw bid) 0 (type-pool-head-sym pool1 bid)
+      (syms1, pool1, bid) = type-builder-intern-utype syms pool body
+      (with-head, nominal) = builder-head pool1 bid
+      (after-bid, bid-rep, bid-flg) = builder-flags-rep with-head bid
+      (pool2, tid) = builder-intern-row-with-head after-bid tpool-tag-forall bid-rep bid-flg (type-id-raw bid) 0 nominal
     in (syms1, pool2, tid)
   UQual _ body ->
     let
-      (syms1, pool1, bid) = type-pool-intern-utype syms pool body
-      (pool2, tid) = type-pool-intern-row pool1 tpool-tag-qual trep-boxed (type-pool-flags pool1 bid) (type-id-raw bid) 0
+      (syms1, pool1, bid) = type-builder-intern-utype syms pool body
+      (after-bid, _, bid-flg) = builder-flags-rep pool1 bid
+      (pool2, tid) = builder-intern-row after-bid tpool-tag-qual trep-boxed bid-flg (type-id-raw bid) 0
     in (syms1, pool2, tid)
   URequire _ body ->
-    type-pool-intern-utype syms pool body
+    type-builder-intern-utype syms pool body
   URefine _ _ carrier pred ->
     let
-      (syms1, pool1, cid) = type-pool-intern-utype syms pool carrier
-      (syms2, pool2, pid) = type-pool-intern-utype syms1 pool1 pred
-      carrier-props = bit-and-u16 (type-pool-flags pool2 cid) (bit-or-u16 tflag-needs-storage (bit-or-u16 tflag-is-arrow tflag-non-arena-leaf))
-      flg = bit-or-u16 tflag-has-refine (bit-or-u16 carrier-props (join-child-structural-flags pool2 cid pid))
-      (pool3, tid) = type-pool-intern-row-with-head pool2 tpool-tag-refine (type-pool-rep-hint pool2 cid) flg (type-id-raw cid) (type-id-raw pid) (type-pool-head-sym pool2 cid)
+      (syms1, pool1, cid) = type-builder-intern-utype syms pool carrier
+      (syms2, pool2, pid) = type-builder-intern-utype syms1 pool1 pred
+      (with-head, nominal) = builder-head pool2 cid
+      (after-cid, cid-rep, cid-flg) = builder-flags-rep with-head cid
+      (after-pid, pid-sf) = builder-structural-flags after-cid pid
+      carrier-props = bit-and-u16 cid-flg (bit-or-u16 tflag-needs-storage (bit-or-u16 tflag-is-arrow tflag-non-arena-leaf))
+      flg = bit-or-u16 tflag-has-refine (bit-or-u16 carrier-props (bit-or-u16 (bit-and-u16 cid-flg tflag-structural-mask) pid-sf))
+      (pool3, tid) = builder-intern-row-with-head after-pid tpool-tag-refine cid-rep flg (type-id-raw cid) (type-id-raw pid) nominal
     in (syms2, pool3, tid)
   URefineFormer name _ carrier ->
     let
-      (syms1, sid) = sym-pool-intern-u32 syms name
-      (syms2, pool1, cid) = type-pool-intern-utype syms1 pool carrier
-      flg = bit-or-u16 tflag-has-refine (type-pool-flags pool1 cid)
-      (pool2, tid) = type-pool-intern-row-with-head pool1 tpool-tag-refine (type-pool-rep-hint pool1 cid) flg (type-id-raw cid) sid (type-pool-head-sym pool1 cid)
+      (syms1, sid) = sym-builder-intern-u32 syms name
+      (syms2, pool1, cid) = type-builder-intern-utype syms1 pool carrier
+      (with-head, nominal) = builder-head pool1 cid
+      (after-cid, cid-rep, cid-flg) = builder-flags-rep with-head cid
+      flg = bit-or-u16 tflag-has-refine cid-flg
+      (pool2, tid) = builder-intern-row-with-head after-cid tpool-tag-refine cid-rep flg (type-id-raw cid) sid nominal
     in (syms2, pool2, tid)
   UVia target inst-name ->
     let
-      (syms1, sid) = sym-pool-intern-u32 syms inst-name
-      (syms2, pool1, tid0) = type-pool-intern-utype syms1 pool target
-      (pool2, tid) = type-pool-intern-row-with-head pool1 tpool-tag-via trep-unknown (type-pool-structural-flags pool1 tid0) (type-id-raw tid0) sid (type-pool-head-sym pool1 tid0)
+      (syms1, sid) = sym-builder-intern-u32 syms inst-name
+      (syms2, pool1, tid0) = type-builder-intern-utype syms1 pool target
+      (with-head, nominal) = builder-head pool1 tid0
+      (after-tid0, tid0-sf) = builder-structural-flags with-head tid0
+      (pool2, tid) = builder-intern-row-with-head after-tid0 tpool-tag-via trep-unknown tid0-sf (type-id-raw tid0) sid nominal
     in (syms2, pool2, tid)
   UArg h t ->
     let
-      (syms1, pool1, hid) = type-pool-intern-utype syms pool h
-      (syms2, pool2, tid0) = type-pool-intern-utype syms1 pool1 t
-      flg = join-child-structural-flags pool2 hid tid0
-      (pool3, tid) = type-pool-intern-row pool2 tpool-tag-app trep-erased flg (type-id-raw hid) (type-id-raw tid0)
+      (syms1, pool1, hid) = type-builder-intern-utype syms pool h
+      (syms2, pool2, tid0) = type-builder-intern-utype syms1 pool1 t
+      (after-hid, hid-sf) = builder-structural-flags pool2 hid
+      (after-tid0, tid0-sf) = builder-structural-flags after-hid tid0
+      flg = bit-or-u16 hid-sf tid0-sf
+      (pool3, tid) = builder-intern-row after-tid0 tpool-tag-app trep-erased flg (type-id-raw hid) (type-id-raw tid0)
     in (syms2, pool3, tid)
   UIndex carrier _ ->
     let
-      (syms1, pool1, cid) = type-pool-intern-utype syms pool carrier
-      (pool2, tid) = type-pool-intern-row pool1 tpool-tag-index trep-erased (type-pool-structural-flags pool1 cid) (type-id-raw cid) 0
+      (syms1, pool1, cid) = type-builder-intern-utype syms pool carrier
+      (after-cid, cid-sf) = builder-structural-flags pool1 cid
+      (pool2, tid) = builder-intern-row after-cid tpool-tag-index trep-erased cid-sf (type-id-raw cid) 0
     in (syms1, pool2, tid)
-  UIndexForget inner -> type-pool-intern-utype syms pool inner
-  UIndexPromote inner -> type-pool-intern-utype syms pool inner
-  UIndexBorrowRead inner -> type-pool-intern-utype syms pool inner
-  UIndexByteLength inner -> type-pool-intern-utype syms pool inner
-  UIndexStringLength inner -> type-pool-intern-utype syms pool inner
-  UIndexMeasure _ inner -> type-pool-intern-utype syms pool inner
-  UIndexConstructor _ arrow _ -> type-pool-intern-utype syms pool arrow
-  UIndexList h _ -> type-pool-intern-utype syms pool h
-  UIndexTuple c _ -> type-pool-intern-utype syms pool c
-  UIndexCall _ args -> type-pool-intern-utype syms pool args
+  UIndexForget inner -> type-builder-intern-utype syms pool inner
+  UIndexPromote inner -> type-builder-intern-utype syms pool inner
+  UIndexBorrowRead inner -> type-builder-intern-utype syms pool inner
+  UIndexByteLength inner -> type-builder-intern-utype syms pool inner
+  UIndexStringLength inner -> type-builder-intern-utype syms pool inner
+  UIndexMeasure _ inner -> type-builder-intern-utype syms pool inner
+  UIndexConstructor _ arrow _ -> type-builder-intern-utype syms pool arrow
+  UIndexList h _ -> type-builder-intern-utype syms pool h
+  UIndexTuple c _ -> type-builder-intern-utype syms pool c
+  UIndexCall _ args -> type-builder-intern-utype syms pool args
   UIndexStructural _ actuals _ ->
     let
-      (syms1, pool1, aid) = type-pool-intern-utype syms pool actuals
-      flg = bit-or-u16 tflag-has-family (type-pool-structural-flags pool1 aid)
-      (pool2, tid) = type-pool-intern-row pool1 tpool-tag-index trep-erased flg (type-id-raw aid) 0
+      (syms1, pool1, aid) = type-builder-intern-utype syms pool actuals
+      (after-aid, aid-sf) = builder-structural-flags pool1 aid
+      flg = bit-or-u16 tflag-has-family aid-sf
+      (pool2, tid) = builder-intern-row after-aid tpool-tag-index trep-erased flg (type-id-raw aid) 0
     in (syms1, pool2, tid)
   UIndexMath _ l r ->
     let
-      (syms1, pool1, lid) = type-pool-intern-utype syms pool l
-      (syms2, pool2, rid) = type-pool-intern-utype syms1 pool1 r
-      flg = join-child-structural-flags pool2 lid rid
-      (pool3, tid) = type-pool-intern-row pool2 tpool-tag-index trep-erased flg (type-id-raw lid) (type-id-raw rid)
+      (syms1, pool1, lid) = type-builder-intern-utype syms pool l
+      (syms2, pool2, rid) = type-builder-intern-utype syms1 pool1 r
+      (after-lid, lid-sf) = builder-structural-flags pool2 lid
+      (after-rid, rid-sf) = builder-structural-flags after-lid rid
+      flg = bit-or-u16 lid-sf rid-sf
+      (pool3, tid) = builder-intern-row after-rid tpool-tag-index trep-erased flg (type-id-raw lid) (type-id-raw rid)
     in (syms2, pool3, tid)
   UPropLit b ->
-    let (pool1, tid) = type-pool-intern-row pool tpool-tag-prop trep-erased tflag-is-prop (if b then 1 else 0) 0
+    let (pool1, tid) = builder-intern-row pool tpool-tag-prop trep-erased tflag-is-prop (if b then 1 else 0) 0
     in (syms, pool1, tid)
   UCompare _ l r ->
     let
-      (syms1, pool1, lid) = type-pool-intern-utype syms pool l
-      (syms2, pool2, rid) = type-pool-intern-utype syms1 pool1 r
-      flg = bit-or-u16 tflag-is-prop (join-child-structural-flags pool2 lid rid)
-      (pool3, tid) = type-pool-intern-row pool2 tpool-tag-prop trep-erased flg (type-id-raw lid) (type-id-raw rid)
+      (syms1, pool1, lid) = type-builder-intern-utype syms pool l
+      (syms2, pool2, rid) = type-builder-intern-utype syms1 pool1 r
+      (after-lid, lid-sf) = builder-structural-flags pool2 lid
+      (after-rid, rid-sf) = builder-structural-flags after-lid rid
+      flg = bit-or-u16 tflag-is-prop (bit-or-u16 lid-sf rid-sf)
+      (pool3, tid) = builder-intern-row after-rid tpool-tag-prop trep-erased flg (type-id-raw lid) (type-id-raw rid)
     in (syms2, pool3, tid)
   UPropAnd l r -> intern-binary-prop syms pool l r
   UPropOr l r -> intern-binary-prop syms pool l r
@@ -766,21 +1035,24 @@ type-pool-intern-utype syms pool ty = case ty of
   UPropNonNegative x -> intern-unary-prop syms pool x
   _ -> (syms, pool, type-id-error)
 
-intern-unary-prop: SymPool %1 -> TypePool -> UType -> (SymPool, TypePool, TypeId)
+intern-unary-prop: SymBuilder %1 -> TypeBuilder %1 -> UType -> (SymBuilder, TypeBuilder, TypeId)
 intern-unary-prop syms pool x =
   let
-    (syms1, pool1, xid) = type-pool-intern-utype syms pool x
-    flg = bit-or-u16 tflag-is-prop (type-pool-structural-flags pool1 xid)
-    (pool2, tid) = type-pool-intern-row pool1 tpool-tag-prop trep-erased flg (type-id-raw xid) 0
+    (syms1, pool1, xid) = type-builder-intern-utype syms pool x
+    (after-xid, xid-sf) = builder-structural-flags pool1 xid
+    flg = bit-or-u16 tflag-is-prop xid-sf
+    (pool2, tid) = builder-intern-row after-xid tpool-tag-prop trep-erased flg (type-id-raw xid) 0
   in (syms1, pool2, tid)
 
-intern-binary-prop: SymPool %1 -> TypePool -> UType -> UType -> (SymPool, TypePool, TypeId)
+intern-binary-prop: SymBuilder %1 -> TypeBuilder %1 -> UType -> UType -> (SymBuilder, TypeBuilder, TypeId)
 intern-binary-prop syms pool l r =
   let
-    (syms1, pool1, lid) = type-pool-intern-utype syms pool l
-    (syms2, pool2, rid) = type-pool-intern-utype syms1 pool1 r
-    flg = bit-or-u16 tflag-is-prop (join-child-structural-flags pool2 lid rid)
-    (pool3, tid) = type-pool-intern-row pool2 tpool-tag-prop trep-erased flg (type-id-raw lid) (type-id-raw rid)
+    (syms1, pool1, lid) = type-builder-intern-utype syms pool l
+    (syms2, pool2, rid) = type-builder-intern-utype syms1 pool1 r
+    (after-lid, lid-sf) = builder-structural-flags pool2 lid
+    (after-rid, rid-sf) = builder-structural-flags after-lid rid
+    flg = bit-or-u16 tflag-is-prop (bit-or-u16 lid-sf rid-sf)
+    (pool3, tid) = builder-intern-row after-rid tpool-tag-prop trep-erased flg (type-id-raw lid) (type-id-raw rid)
   in (syms2, pool3, tid)
 
 -- ------------------------------------------------------------------

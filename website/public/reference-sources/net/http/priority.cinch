@@ -69,7 +69,6 @@ data StreamPriority = {
   urgency: U8,
   incremental: U8,
   pad: U16,
-
 }
 -- | Default RFC 9218 priority (`u=3, i=?0`).
 #[inline(always)]
@@ -120,8 +119,8 @@ is-ows c = if eq-u8 c 32 then b-true else eq-u8 c 9
 #[no-alloc]
 is-delim: U8 -> Bool
 is-delim c =
-  if eq-u8 c 44 then b-true       -- ','
-  else if eq-u8 c 59 then b-true  -- ';'
+  if eq-u8 c 44 then b-true -- ','
+  else if eq-u8 c 59 then b-true -- ';'
   else is-ows c
 
 #[inline(always)]
@@ -261,7 +260,6 @@ parse-header-dma addr len =
 -- backing DMA slab in place with zero heap allocations and zero atomic RC.
 data Scheduler = {
   base: U64,
-
 }
 -- | Sentinel stream-slot returned by `prio-sched-next` when no streams are active.
 #[inline(always)]

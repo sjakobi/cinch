@@ -128,7 +128,6 @@ render-big-decimal-error e = case e of
 -- unscaled part move into the exponent, so `big-decimal 10 (-2)`,
 -- `big-decimal 1 (-1)` and `from-string "0.10"` are one value. Zero
 -- is `BigDecimal 0 0` whatever exponent it arrived with.
-#[diverges]
 decimal: Int -> Int -> BigDecimal
 decimal u e =
   if u == 0 then BigDecimal 0 0

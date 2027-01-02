@@ -1,0 +1,77 @@
+import cinch/builtin (
+  ArrayIntrinsic, array-intrinsic, array-param-borrow-mask, array-param-classes,
+  array-param-drop-classes, array-plan, fast-bytes-intrinsic, intrinsic-contract,
+  platform-intrinsic, runtime-intrinsic-opaque-write
+)
+import data/list as list
+
+eq-nat-list: list/List Nat -> list/List Nat -> Bool
+eq-nat-list xs ys = case (xs, ys) of
+  ([], []) -> True
+  (a : rest-a, b : rest-b) -> a == b && eq-nat-list rest-a rest-b
+  _ -> False
+
+eq-bool-list: list/List Bool -> list/List Bool -> Bool
+eq-bool-list xs ys = case (xs, ys) of
+  ([], []) -> True
+  (a : rest-a, b : rest-b) -> a == b && eq-bool-list rest-a rest-b
+  _ -> False
+
+check-array-desc: String -> Nat -> Nat -> list/List Nat -> list/List Nat -> list/List Bool -> Bool -> Bool
+check-array-desc sym exp-skip exp-tp exp-args exp-drops exp-borrow exp-write =
+  case (array-intrinsic sym, array-plan sym, intrinsic-contract sym) of
+    (Some desc, Some (_, plan-fmt, plan-sc), Some (contract-sc, _)) ->
+      desc.skip-actuals == exp-skip
+      && desc.type-param-count == exp-tp
+      && desc.packed-format == plan-fmt
+      && desc.scheme == plan-sc
+      && desc.scheme == contract-sc
+      && eq-nat-list (array-param-classes desc 2) exp-args
+      && eq-nat-list (array-param-drop-classes desc 2) exp-drops
+      && eq-bool-list (array-param-borrow-mask desc) exp-borrow
+      && desc.opaque-write == exp-write
+      && runtime-intrinsic-opaque-write sym == exp-write
+    _ -> False
+
+check-platform-or-bytes: String -> Bool
+check-platform-or-bytes sym =
+  is-some (intrinsic-contract sym)
+  && (is-some (platform-intrinsic sym) || is-some (fast-bytes-intrinsic sym) || sym == "cinch.runtime.bytesLen")
+
+main: Int
+main =
+  let
+    ok = check-array-desc "cinch.runtime.arrayFromList" 0 1 [1] [1] [] False
+      && check-array-desc "cinch.runtime.arrayReplicate" 0 1 [2, 2] [2, 2] [] False
+      && check-array-desc "cinch.runtime.arraySet" 0 1 [1, 2, 2] [0, 2, 2] [] False
+      && check-array-desc "cinch.runtime.arrayEnsureUnique" 0 1 [1] [0] [] True
+      && check-array-desc "cinch.runtime.arrayPutSlot" 0 1 [1, 2, 2] [0, 2, 2] [] True
+      && check-array-desc "cinch.runtime.columnarZip" 0 2 [1, 1] [1, 1] [] False
+      && check-array-desc "cinch.runtime.columnarLeft" 0 2 [1] [1] [] False
+      && check-array-desc "cinch.runtime.slotsWrite" 0 1 [1, 0, 2] [1, 0, 0] [] True
+      && check-array-desc "cinch.runtime.slotsEnsureUnique" 0 1 [1, 0, 0, 0] [0, 0, 0, 0] [] True
+      && check-array-desc "cinch.runtime.runMut" 1 1 [1] [1] [] False
+      && check-array-desc "cinch.runtime.managedNew" 0 1 [2, 1] [0, 0] [] True
+      && check-array-desc "cinch.runtime.managedBorrow" 1 1 [1] [0] [] True
+      && check-array-desc "cinch.runtime.ownedWithMut" 3 2 [1, 1] [0, 0] [] True
+      && check-array-desc "cinch.runtime.ownedIntoRaw" 0 1 [1] [0] [] True
+      && check-array-desc "cinch.runtime.keepAlive" 0 1 [2] [2] [True] False
+      && check-array-desc "cinch.runtime.stmCellNew" 0 1 [2] [0] [] True
+      && check-array-desc "cinch.runtime.stmCellAddr" 0 1 [1] [1] [] True
+      && check-array-desc "cinch.runtime.stmCellHold" 0 1 [1, 0] [1, 0] [] True
+      && check-array-desc "cinch.runtime.stmCellOpen" 0 1 [1, 0] [1, 0] [] True
+      && check-array-desc "cinch.runtime.stmCellCast" 0 2 [1] [0] [] True
+      && check-array-desc "cinch.runtime.arrayLastReportBytes" 0 0 [0] [0] [] False
+      && check-array-desc "cinch.runtime.deviceDotF32" 0 0 [0, 0, 0, 2, 0] [0, 0, 0, 2, 0] [] False
+      && check-platform-or-bytes "cinch.runtime.natCmp"
+      && check-platform-or-bytes "cinch.runtime.natDiv"
+      && check-platform-or-bytes "cinch.runtime.intAdd"
+      && check-platform-or-bytes "cinch.runtime.bytesData"
+      && check-platform-or-bytes "cinch.runtime.bytesLen"
+      && check-platform-or-bytes "cinch.runtime.bytesGetU8At"
+      && check-platform-or-bytes "cinch.runtime.fsOpen"
+      && runtime-intrinsic-opaque-write "cinch.runtime.bytesSetU8At"
+      && runtime-intrinsic-opaque-write "cinch.runtime.bytesCopy"
+      && runtime-intrinsic-opaque-write "cinch.runtime.bytesNew"
+      && not (runtime-intrinsic-opaque-write "cinch.runtime.bytesLen")
+  in if ok then 0 else 1

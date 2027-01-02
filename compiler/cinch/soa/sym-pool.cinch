@@ -10,13 +10,14 @@
 
 import cinch/soa/index (SymId, sym-id-raw)
 import cinch/soa/storable (
-  PackedCol, pcol-get-or, pcol-push, pcol-with-capacity
+  ColBuilder, PackedCol, cbuild-push, cbuild-with-capacity, fcol-to-packed, freeze-col,
+  pcol-get-or, pcol-push, pcol-with-capacity
 )
 import data/array-list (
-  ArrayList, arraylist-get, arraylist-length, arraylist-push, arraylist-with-capacity
+  ArrayList, arraylist-from-list, arraylist-get, arraylist-length, arraylist-push, arraylist-with-capacity
 )
 import data/hash-map (HashMap, empty, insert-str, lookup-str)
-import data/list (Cons, List, Nil, foldl)
+import data/list (Cons, List, Nil, foldl, reverse)
 import data/machine (
   bit-and-u16, bit-or-u16, lt-u64, ne-u16, u32-to-u64, wrapping-u64-to-u32
 )
@@ -24,6 +25,8 @@ import data/option (None, Option, Some)
 import relation/eq (Eq)
 import text/scan (string-ends-with, string-starts-with)
 
+export SymBuilder, sym-builder-intern-u32, sym-builder-with-capacity, freeze-symbols
+export sym-is-main-or-proxy
 export SymPool (..), sym-pool-empty, sym-pool-with-capacity, sym-pool-len
 export sym-pool-intern, sym-pool-intern-u32, sym-pool-lookup, sym-pool-lookup-u32
 export sym-pool-resolve, sym-pool-resolve-u32, sym-pool-flags, sym-pool-flags-u32
@@ -270,84 +273,20 @@ is-par-sym name = case name of
   "par-workers" -> True
   _ -> False
 
-is-plain-array-runtime-sym: String -> Bool
-is-plain-array-runtime-sym name = case name of
-  "cinch.runtime.arrayReplicate" -> True
-  "cinch.runtime.arrayLen" -> True
-  "cinch.runtime.arrayLenI64" -> True
-  "cinch.runtime.arrayGet" -> True
-  "cinch.runtime.arraySet" -> True
-  "cinch.runtime.arraySlice" -> True
-  "cinch.runtime.arrayAppend" -> True
-  "cinch.runtime.arrayEnsureUnique" -> True
-  "cinch.runtime.arrayTakeSlot" -> True
-  "cinch.runtime.arrayPutSlot" -> True
-  "cinch.runtime.arraySetExecMode" -> True
-  "cinch.runtime.arrayLastReportBytes" -> True
-  _ -> string-starts-with "cinch.runtime.arrayFromList" name
+-- Hardcoded concurrency symbol/module whitelists were removed under
+-- Reversible Biased Perceus: generic RC helpers unconditionally emit the
+-- cold `%mt:` branch with `load atomic monotonic`, so compile-time
+-- concurrency whitelisting is no longer required. `sflag-concurrency`
+-- remains exported for `cinch/anf/{opt,summary}` and now tracks only `par`.
 
-is-concurrency-exact-sym: String -> Bool
-is-concurrency-exact-sym name = case name of
-  "cinch.runtime.scopeOpen" -> True
-  "cinch.runtime.scopeClose" -> True
-  "cinch.runtime.pollCancel" -> True
-  "cinch.runtime.timeout" -> True
-  "cinch.runtime.race" -> True
-  "cinch.runtime.recvOrCancel" -> True
-  "cinch.runtime.sendOrCancel" -> True
-  "cinch_engine_spawn_pinned" -> True
-  "engine/types.engine-spawn-pinned" -> True
-  "engine/types.raw-engine-spawn-pinned" -> True
-  "i.engine$2ftypes$2eengine$2dspawn$2dpinned" -> True
-  "i.engine$2ftypes$2eraw$2dengine$2dspawn$2dpinned" -> True
-  _ -> False
+is-main: String -> Bool
+is-main name = name == "main" || name == "Main.main"
 
-is-concurrency-runtime-sym: String -> Bool
-is-concurrency-runtime-sym name =
-  is-concurrency-exact-sym name
-    || string-starts-with "cinch.runtime.mvar" name
-    || string-starts-with "cinch.runtime.rwlock" name
-    || string-starts-with "cinch.runtime.atomic" name
-    || string-starts-with "cinch.runtime.channel" name
-    || string-starts-with "cinch.runtime.select" name
-    || string-starts-with "cinch.runtime.stm" name
-    || string-starts-with "cinch.runtime.par" name
-    || string-starts-with "cinch.runtime.spawn" name
-    || string-starts-with "cinch.runtime.joinAllOrCancel" name
-    || string-starts-with "cinch.runtime.runBlocking" name
-    || (string-starts-with "cinch.runtime.array" name && (if is-plain-array-runtime-sym name then False else True))
-    || string-starts-with "i.data$2farray$2fcompute$2e" name
-    || string-starts-with "data/array/compute." name
-    || string-starts-with "i.data$2farray$2fnd$2e" name
-    || string-starts-with "data/array/nd." name
-    || string-starts-with "i.data$2fad$2e" name
-    || string-starts-with "data/ad." name
-    || string-starts-with "i.data$2fconcurrent$2f" name
-    || string-starts-with "data/concurrent/" name
-    || string-starts-with "i.data$2fdet$2f" name
-    || string-starts-with "data/det/" name
-    || string-starts-with "i.effect$2fdet$2e" name
-    || string-starts-with "effect/det." name
-    || string-starts-with "i.effect$2fparallel$2e" name
-    || string-starts-with "effect/parallel." name
-    || string-starts-with "i.engine$2fruntime$2e" name
-    || string-starts-with "engine/runtime." name
-    || string-starts-with "i.effect$2fchannel$2e" name
-    || string-starts-with "effect/channel." name
-    || string-starts-with "i.effect$2fchannel$2f" name
-    || string-starts-with "effect/channel/" name
-    || string-starts-with "i.effect$2fconcurrent$2e" name
-    || string-starts-with "effect/concurrent." name
-    || string-starts-with "i.effect$2fconcurrent$2f" name
-    || string-starts-with "effect/concurrent/" name
-    || string-starts-with "i.effect$2fstm$2e" name
-    || string-starts-with "effect/stm." name
-    || string-starts-with "i.effect$2fstm$2f" name
-    || string-starts-with "effect/stm/" name
-    || string-starts-with "i.effect$2fsync$2e" name
-    || string-starts-with "effect/sync." name
-    || string-starts-with "i.effect$2fsync$2f" name
-    || string-starts-with "effect/sync/" name
+is-proxy-step: String -> Bool
+is-proxy-step name = string-ends-with "$proxy_step" name || string-ends-with "_repr_proxy_step" name
+
+sym-is-main-or-proxy: String -> Bool
+sym-is-main-or-proxy name = is-main name || is-proxy-step name
 
 classify-sym-flags: String -> U16
 classify-sym-flags name =
@@ -355,15 +294,15 @@ classify-sym-flags name =
     is-fr = is-frame-readonly-sym name
     is-ro = is-fr || is-extra-readonly-builtin-sym name
     is-p = is-par-sym name
-    is-c = is-p || is-concurrency-runtime-sym name
+    is-c = is-p
     is-vp = string-starts-with "view-proxy-" name
     is-ab-call = name == "auto-borrow-ref" || name == "auto-borrow-mut"
     is-ab = is-ab-call || name == "auto-borrow-mut-esc" || name == "mut-reborrow-ref"
     is-cenv = name == "#closure-env"
     is-ci = is-cenv || name == "#closure-is" || name == "#closure-is-fn"
     is-b = name == "True" || name == "False"
-    is-m = name == "main" || name == "Main.main"
-    is-ps = string-ends-with "$proxy_step" name || string-ends-with "_repr_proxy_step" name
+    is-m = is-main name
+    is-ps = is-proxy-step name
     is-vo = string-starts-with "val-" name
     f0 = if is-ro then sflag-readonly-builtin else 0
     f1 = if is-fr then bit-or-u16 f0 sflag-frame-readonly else f0
@@ -389,6 +328,42 @@ data SymPool = {
   spool-index: HashMap String U64,
   spool-flags: PackedCol SymId U16,
 }
+
+-- During lowering only the forward index is queried. Keep the names in
+-- reverse insertion order until publication, when one dense array suffices
+-- for all readers. A flag row and its name always share the same index.
+data SymBuilder
+  | SymBuilder: List String -> HashMap String U64 -> ColBuilder SymId U16 -> SymBuilder
+
+push-symbol: List String -> HashMap String U64 -> (ColBuilder SymId U16) %1 -> String -> (SymBuilder, U32)
+push-symbol names index flags text =
+  let (next, sid) = cbuild-push flags (classify-sym-flags text)
+      raw = sym-id-raw sid
+  in (SymBuilder (Cons text names) (insert-str text raw index) next, wrapping-u64-to-u32 raw)
+
+sym-builder-intern-u32: SymBuilder %1 -> String -> (SymBuilder, U32)
+sym-builder-intern-u32 builder text = case builder of
+  SymBuilder names index flags -> case lookup-str text index of
+    Some raw -> (SymBuilder names index flags, wrapping-u64-to-u32 raw)
+    None -> push-symbol names index flags text
+
+-- Seed by position so reserved builtin IDs are independent of lookup.
+seed-builder: SymBuilder %1 -> List String -> SymBuilder
+seed-builder builder xs = case xs of
+  Nil -> builder
+  Cons s rest -> case builder of
+    SymBuilder names index flags -> case push-symbol names index flags s of
+      (next, _) -> seed-builder next rest
+
+sym-builder-with-capacity: U64 -> SymBuilder
+sym-builder-with-capacity cap =
+  let actual = if lt-u64 cap 64 then (64: U64) else cap
+  in seed-builder (SymBuilder Nil empty (cbuild-with-capacity actual)) builtin-seed-names
+
+freeze-symbols: SymBuilder %1 -> SymPool
+freeze-symbols builder = case builder of
+  SymBuilder names index flags ->
+    SymPool (arraylist-from-list (reverse names)) index (fcol-to-packed (freeze-col flags))
 
 push-raw-sym-only: SymPool %1 -> String -> SymPool
 push-raw-sym-only pool text = case pool of

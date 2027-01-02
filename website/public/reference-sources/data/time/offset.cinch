@@ -46,11 +46,11 @@
 import data/machine
 import data/option
 import data/ordering
-import relation/eq
-import relation/ord
-import data/time/timestamp (Timestamp, from-unix-seconds-and-nanos, to-unix-seconds-and-nanos)
 import data/time/date-time (DateTime)
 import data/time/date-time as DT
+import data/time/timestamp (Timestamp, from-unix-seconds-and-nanos, to-unix-seconds-and-nanos)
+import relation/eq
+import relation/ord
 
 export Offset
 export utc, from-seconds, of-seconds, of-hours
@@ -60,7 +60,6 @@ export hours, minutes, seconds
 export min, max
 export timestamp-to-datetime, datetime-to-timestamp
 export cmp
-
 
 -- Seconds east of UTC, within -93599..=93599. Not exported.
 data Offset

@@ -1,22 +1,25 @@
--- | Buffered byte reading with explicit advanced handles and independently owned observations.
--- Private buffers are immutable between states. Refills copy only the retained
--- unread prefix; peeks and read results never expose or alias buffer storage.
-import effect/buffered/core as core
-import effect/buffered/core hiding (ShortWrite)
-import effect/io
-import data/bytes
 import data/bool
+import data/bytes
+import data/bytes/build as build
+import data/bytes/utf8 as Utf8
+import data/char
+import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import effect/stream (ByteReader)
-import data/bytes/utf8 as Utf8
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import effect/buffered/core hiding (ShortWrite)
+-- | Buffered byte reading with explicit advanced handles and independently owned observations.
+-- Private buffers are immutable between states. Refills copy only the retained
+-- unread prefix; peeks and read results never expose or alias buffer storage.
+import effect/buffered/core as core
 import effect/buffered/internal/scan as Scan
-import data/bytes/build as build
-import data/char
-import data/list
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import effect/io
+import effect/stream (ByteReader)
 
 export Reader, CountEvent (..), LineEvent (..), TextEvent (..)
 export read-string, write-to, as-source

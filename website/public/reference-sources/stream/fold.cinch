@@ -2,10 +2,10 @@
 -- list, a Producer, or a state machine with a separate initial state.
 -- More carries the next accumulator. Halt returns its value immediately,
 -- without asking the source for another item.
-import category/foldable (FoldStep, More, Halt)
-import data/producer
+import category/foldable (FoldStep, Halt, More)
+import data/list (Cons, List, Nil, reverse)
 import data/nat
-import data/list (List, Nil, Cons, reverse)
+import data/producer
 
 export FoldStep, More, Halt, steps, pull, list-step, map-step, filter-step, take-step
 export Buffer, buffer, buffered

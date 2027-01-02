@@ -1,0 +1,57 @@
+-- expect: run 0
+import data/query as query
+import data/table (Closed, Open, Table, from-list, open-keyed)
+
+data MimeEntry = {
+  ext: String,
+  media: String,
+  compressible: Bool,
+} deriving (Eq)
+
+data StatusInfo = {
+  code: Int,
+  reason: String,
+} deriving (Eq)
+
+mimes: Table Open MimeEntry
+mimes = open-keyed (.ext)
+
+meta insert mimes
+  [ MimeEntry { ext = "html", media = "text/html", compressible = True }
+  , MimeEntry { ext = "json", media = "application/json", compressible = True }
+  , MimeEntry { ext = "png", media = "image/png", compressible = False }
+  , MimeEntry { ext = "wasm", media = "application/wasm", compressible = True }
+  ]
+
+statuses: Table Closed StatusInfo
+statuses = from-list
+  [ StatusInfo { code = 200, reason = "OK" }
+  , StatusInfo { code = 404, reason = "Not Found" }
+  , StatusInfo { code = 500, reason = "Internal Server Error" }
+  ]
+
+media-for-ext: String -> Option String
+media-for-ext k = query/one $ do
+  m <- query/by (.ext) k mimes
+  pure m.media
+
+reason-for-code: Int -> Option String
+reason-for-code c = query/one $ do
+  s <- query/by (.code) c statuses
+  pure s.reason
+
+compressible-exts: query/Query String
+compressible-exts = do
+  m <- query/by (.compressible) True mimes
+  pure m.ext
+
+main: Int
+main =
+  if media-for-ext "wasm" == Some "application/wasm"
+     && media-for-ext "png" == Some "image/png"
+     && media-for-ext "unknown" == None
+     && reason-for-code 404 == Some "Not Found"
+     && reason-for-code 299 == None
+     && query/count compressible-exts == 3
+  then 0
+  else 1

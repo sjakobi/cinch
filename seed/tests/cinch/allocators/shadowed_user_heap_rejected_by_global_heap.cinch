@@ -1,0 +1,14 @@
+-- expect: refuse "Heap"
+-- Regression test: `#[global-heap]` must require canonical `mem/heap.Heap` and
+-- reject a user-defined type that happens to be named `Heap`.
+import mem/heap (global-heap)
+
+data Heap
+  | MyHeap: Int -> Heap
+
+#[global-heap]
+bad-root: Heap
+bad-root = MyHeap 1
+
+main: Int
+main = 0

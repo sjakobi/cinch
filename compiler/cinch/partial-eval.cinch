@@ -22,19 +22,23 @@ import cinch/object (LssUnitSummary, RuntimeObject)
 import cinch/source-emission (SourceEmissionRequest, source-emission-transform)
 import cinch/partial-eval/domain (pe-method-op, pe-spine)
 import cinch/partial-eval/env (PeTables, pe-build-tables, pe-build-tables-with-hints, pe-index-ctors)
-import cinch/partial-eval/dict-spec (pe-specialize-dicts)
+import cinch/partial-eval/dict-spec (empty-dict-state, pe-specialize-dicts)
 import cinch/partial-eval/worker-check (WorkerReplay)
 import cinch/partial-eval/spec (PeSpecState, pe-defs-max-id, pe-empty-spec-state, pe-index-non-word-datas, pe-index-string-set, pe-online-def, pe-online-defs, pe-specialize-round, pe-specialize-round-with-hints)
 import cinch/lambda-set/summary (lss-compute-export-summaries)
 import cinch/lowering-scope (LoweringScope, lowering-scope-allows-cross-def, lowering-scope-allows-cross-module)
+import cinch/parallel (CompileTuning, compare-indexed-pair, default-tuning, flatten-lists, lpt-bin-count, lpt-pack-bins)
 import data/hash-map (HashMap, empty)
 import data/list (length-nat, foldr, foldl)
+import data/machine (gt-u64, wrapping-add-u64, wrapping-sub-u64)
+import text/lex (span-end, span-start)
+import text/lex/token (Span)
 import text/scan (string-starts-with)
 import algebra/semigroup
 
 export worker-journal, LssStats, lss-compute-export-summaries, lss-empty-stats, lss-stats-add, lss-stats-summary, partial-eval-program, partial-eval-program-with-instances, partial-eval-program-with-instances-and-datas
 export partial-eval-program-with-instances-and-source, partial-eval-program-with-instances-datas-and-source, partial-eval-program-with-instances-datas-stats-and-source, partial-eval-program-with-object-hints-stats-and-source, partial-eval-program-with-object-stats-and-source, partial-eval-program-with-roots, partial-eval-program-with-roots-and-source, partial-eval-program-with-scope
-export partial-eval-program-with-scope-object-hints-stats-and-source, partial-eval-program-with-scope-object-inline-hints-stats-and-source, partial-eval-program-with-source
+export partial-eval-module, partial-eval-module-tuned, partial-eval-program-with-scope-object-hints-stats-and-source, partial-eval-program-with-scope-object-inline-hints-stats-and-source, partial-eval-program-with-source
 
 pe-devirt-closures: list/List CoreData -> HashMap String Bool -> list/List CoreDefinition -> (list/List CoreDefinition, Bool)
 pe-devirt-closures datas opaque-set defs =
@@ -356,13 +360,13 @@ partial-eval-program-with-object-hints-stats-and-source spec-depths provider sou
 -- Only explicit proof requests retain Core terms across rounds.
 specialization-rounds: Option (list/List WorkerReplay) -> HashMap String String -> list/List CoreData -> list/List CoreInstance -> HashMap String Bool -> list/List CoreDefinition -> (PeSpecState, list/List CoreDefinition)
 specialization-rounds journal inline-hints datas instances opaque-set definitions =
-  let dict-specd = pe-specialize-dicts definitions
+  let (dict-state, dict-specd) = pe-specialize-dicts empty-dict-state opaque-set definitions
       lifted = pe-lift-lambdas-program datas opaque-set dict-specd
       initial = pe-empty-spec-state (pe-defs-max-id lifted + 1)
       start = PeSpecState { ..initial, journal = journal }
   in case pe-specialize-round-with-hints inline-hints instances datas start lifted of
     (st1, after1) ->
-      let after1-dict = pe-specialize-dicts after1 in
+      let (_, after1-dict) = pe-specialize-dicts dict-state opaque-set after1 in
       pe-specialize-round-with-hints inline-hints instances datas st1 after1-dict
 
 worker-journal: HashMap String String -> list/List CoreData -> list/List CoreInstance -> list/List String -> list/List CoreDefinition -> list/List WorkerReplay
@@ -411,3 +415,51 @@ partial-eval-program-with-scope-object-inline-hints-stats-and-source scope inlin
   if not (lowering-scope-allows-cross-def scope) then ([], definitions, lss-empty-stats, source)
   else partial-eval-program-with-object-inline-hints-stats-and-source inline-hints spec-depths provider source datas instances opaque-roots definitions
 
+-- Lightweight intra-module partial evaluation for modular compilation
+-- (`library-emission`): runs online reduction first so trivial wrappers,
+-- simple dicts, and machine ops collapse without consuming `$dictN` slots,
+-- then specializes any remaining static-dict calls and re-reduces only if
+-- new clones were emitted.
+pe-span-weight: Span -> U64
+pe-span-weight sp =
+  let a = span-start sp
+      b = span-end sp
+  in if gt-u64 b a then wrapping-sub-u64 b a else 1
+
+pe-clauses-span-weight: list/List CoreClause -> U64 -> U64
+pe-clauses-span-weight cs acc = case cs of
+  [] -> acc
+  CoreClause sp _ _ : rest -> pe-clauses-span-weight rest (wrapping-add-u64 acc (pe-span-weight sp))
+
+pe-tag-defs: list/List CoreDefinition -> Nat -> list/List (Nat, U64, CoreDefinition) -> list/List (Nat, U64, CoreDefinition)
+pe-tag-defs defs idx acc = case defs of
+  [] -> list/reverse acc
+  d : rest -> pe-tag-defs rest (idx + 1) ((idx, pe-clauses-span-weight (d.clauses) 1, d) : acc)
+
+pe-online-defs-tuned: CompileTuning -> PeTables -> list/List CoreDefinition -> list/List CoreDefinition
+pe-online-defs-tuned tuning tables defs =
+  let total = length-nat defs
+  in if tuning.workers == 1 || total < 4 then
+       list/map (pe-online-def tables) defs
+     else
+       let tagged = pe-tag-defs defs 0 []
+           bins = lpt-pack-bins (lpt-bin-count tuning total) tagged
+           batches = parMap (\batch -> list/map (\item -> case item of (idx, d) -> (idx, pe-online-def tables d)) batch) bins
+           merged = list/sort-by compare-indexed-pair (flatten-lists batches)
+       in list/map (\pair -> case pair of (_, d) -> d) merged
+
+partial-eval-module-tuned: CompileTuning -> LoweringScope -> HashMap String String -> list/List CoreData -> list/List CoreInstance -> list/List CoreDefinition -> list/List CoreDefinition
+partial-eval-module-tuned tuning scope inline-hints datas instances definitions =
+  if not (lowering-scope-allows-cross-def scope) then definitions
+  else
+    let tables0 = pe-build-tables-with-hints inline-hints instances datas definitions
+        online1 = pe-online-defs-tuned tuning tables0 definitions
+        (_, dict1) = pe-specialize-dicts empty-dict-state empty online1
+    in if length-nat dict1 == length-nat online1 then dict1
+       else
+         let tables1 = pe-build-tables-with-hints inline-hints instances datas dict1
+         in pe-online-defs-tuned tuning tables1 dict1
+
+partial-eval-module: LoweringScope -> HashMap String String -> list/List CoreData -> list/List CoreInstance -> list/List CoreDefinition -> list/List CoreDefinition
+partial-eval-module scope inline-hints datas instances definitions =
+  partial-eval-module-tuned default-tuning scope inline-hints datas instances definitions

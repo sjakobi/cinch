@@ -4,13 +4,15 @@
 -- valid digest on failure, and never closes a borrowed source. Extendable-output
 -- readers adapt to the generic reader protocol as unbounded sources.
 
-import effect/stream as stream
-import effect/stream (ByteReader, ByteWriter, StreamError, InvalidCount, InvalidChunkSize, writer, read)
-import text/sha3
 import data/bytes
 import data/machine (checked-add-u64, eq-u64, max-bound-u64, wrapping-i64-to-u64)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
+import effect/stream (
+  ByteReader, ByteWriter, InvalidChunkSize, InvalidCount, StreamError, read, writer
+)
+import effect/stream as stream
+import text/sha3
 
 export write, hashing-writer, copy, shake-byte-reader
 

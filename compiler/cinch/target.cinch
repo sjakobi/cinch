@@ -829,7 +829,7 @@ conditioned-view profile m = case check-definition-disjointness m of
 apply-view: TargetProfile -> Module -> list/List String -> Result String Module
 apply-view profile m dropped = case prune-decls profile dropped (module-decls m) [] of
   Err message -> Err message
-  Ok kept -> Ok (Module (m.span) (m.name) (decl-spine (m.span) kept))
+  Ok kept -> Ok (Module (m.span) (m.name) kept)
 
 -- The module names every false import would have contributed.
 dropped-modules: TargetProfile -> list/List Decl -> list/List String -> Result String (list/List String)

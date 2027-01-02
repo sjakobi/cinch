@@ -1654,9 +1654,9 @@ where
     }
 
     // 4. Interleave bounded pure helper unfolding.
-    if may_unfold(&cur) {
+    if may_unfold(&cur) && cur.node_count_bounded(257) <= 256 {
         let unfolded = reduce_idx(&cur);
-        if unfolded != cur {
+        if unfolded != cur && unfolded.node_count_bounded(513) <= 512 {
             return simplify_iterm_ctx(&unfolded, rules, rule_index, bound, lemmas, lemma_index, sorts, reduce_idx, ctx_facts, cond_depth, used, fuel - 1);
         }
     }

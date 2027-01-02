@@ -439,7 +439,6 @@ vector-plan-processed plan = case plan of
     else VIte (less length (VBv 64 (vector-threshold-u64 threshold))) zero (vector-limit plan)
 vector-raw-plan-processed: RawVectorPlan -> VectorExpr
 vector-raw-plan-processed raw = case raw of CheckedRawVectorPlan plan -> vector-plan-processed plan
-#[diverges]
 vector-threshold-u64: Nat -> U64
 vector-threshold-u64 n =
   if n <= 9223372036854775807 then wrapping-i64-to-u64 (nat/to-i64 n)

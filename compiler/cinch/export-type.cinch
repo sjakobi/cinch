@@ -19,7 +19,7 @@ import cinch/type/syntax (
   UIndexStringLength, UIndexStructural, UPi, UProofFun, UPropAnd, UPropAscii, UPropFinite, UPropLit,
   UPropNonNegative, UPropNonZero, UPropNonZeroPending, UPropNot, UPropNotNaN, UPropNotNull, UPropOr,
   UPropOrdered, UPropPositive, UQCons, UQEnd, UQual, UQuals, URefine, URefineFormer, URequire,
-  URigid, URow, URowJoin, USigma, UTuple, UType, UUsageArrow, UVia, arrow-usage-text,
+  URigid, URow, URowJoin, USigma, UTuple, UType, UUsageArrow, UVia, UsageZero, arrow-usage-text,
   extract-promoted-list, index-measure-name, promoted-ctor-name, promoted-nil-name,
   promoted-str-name, quants-list, strip-ctor-prefix, value-carrier
 )
@@ -124,8 +124,14 @@ forall-binder-names: list/List Quant -> list/List (Nat, String) -> (String, list
 forall-binder-names qs scope = case qs of
   [] -> ("", scope)
   q : rest -> let binder = argument-name (q.name) scope in
+    let piece = case q.kind of
+          KRegion -> concat-all [" (", binder, ": Region)"]
+          KRow -> concat-all [" (", binder, ": Row)"]
+          KEffect -> concat-all [" (", binder, ": Effect)"]
+          KProp -> concat-all [" (", binder, ": Prop)"]
+          other -> concat-all [" ", binder] in
     case forall-binder-names rest ((q.id, binder) : scope) of
-      (names, bound) -> (concat-all [" ", binder, names], bound)
+      (names, bound) -> (concat-all [piece, names], bound)
 argument-name: String -> list/List (Nat, String) -> String
 argument-name name scope = let fallback = fresh-name "p" (length-nat scope) in
   fresh-scoped-name (case unpack name of
@@ -166,6 +172,7 @@ export-constructor-fields scheme = case value-quantifiers [] (scheme-params sche
   Ok (prefix, scope) -> constructor-field-rows scope (scheme-body scheme)
 constructor-field-rows: list/List (Nat, String) -> UType -> Result String (list/List String)
 constructor-field-rows scope ty = case ty of
+  UUsageArrow _ arrow -> constructor-field-rows scope arrow
   UFun domain result -> prepend-field (type-in scope domain) (constructor-field-rows scope result)
   UPi id name domain row result -> prepend-field (type-in scope domain)
     (constructor-field-rows ((id, source-binder (fresh-name "p" (length-nat scope)) name scope) : scope) result)
@@ -174,6 +181,11 @@ constructor-field-rows scope ty = case ty of
   other -> Ok []
 constructor-field-erasure: UType -> list/List Bool
 constructor-field-erasure ty = case ty of
+  UUsageArrow UsageZero arrow -> case arrow of
+    UFun _ result -> True : (constructor-field-erasure result)
+    UPi _ _ _ _ result -> True : (constructor-field-erasure result)
+    other -> []
+  UUsageArrow _ arrow -> constructor-field-erasure arrow
   UFun domain result -> False : (constructor-field-erasure result)
   UPi id name domain row result -> False : (constructor-field-erasure result)
   UProofFun predicate row result -> True : (constructor-field-erasure result)
@@ -303,6 +315,14 @@ row-in scope row = case row-parts scope row of
       [] -> Ok (if length body == 0 then "" else concat-all [" [", body, "]"])
       [tail] -> Ok (if length body == 0 then concat-all [" [..", tail, "]"] else concat-all [" [", body, ", ..", tail, "]"])
       other -> Err "exported effect row has independent unresolved tails"
+row-arg-in: list/List (Nat, String) -> UType -> Result String String
+row-arg-in scope row = case row-parts scope row of
+  Err error -> Err error
+  Ok (labels, tails) -> let body = string/join (unique labels []) ", " in
+    case unique tails [] of
+      [] -> Ok (concat-all ["[", body, "]"])
+      ts -> let tail-text = string/join (list/map (\t -> ".." <> t) ts) ", " in
+        Ok (if length body == 0 then concat-all ["[", tail-text, "]"] else concat-all ["[", body, ", ", tail-text, "]"])
 -- Resolved contracts keep Native canonical binary applications. Public
 -- source schemes flatten application spines without changing binder scope.
 nonportable-string-length: String
@@ -402,6 +422,8 @@ type-in-style display scope ty = case ty of
   UProofFun predicate row result -> if valid-type ty then
     join [Ok "(", type-in-style display scope predicate, Ok " ->", row-in scope row, Ok " ", type-in-style display scope result, Ok ")"]
     else Err "malformed erased proof arrow in interface"
+  URow _ -> row-arg-in scope ty
+  URowJoin _ _ -> row-arg-in scope ty
   UTuple fields -> join [Ok "(", separated-style display scope ", " fields, Ok ")"]
   USigma id name domain body -> let binder = argument-name name scope in let bound = (id, binder) : scope in
     join [Ok "(Sigma (", Ok binder, Ok ": ", type-in-style display scope domain, Ok "). ", type-in-style display bound body, Ok ")"]

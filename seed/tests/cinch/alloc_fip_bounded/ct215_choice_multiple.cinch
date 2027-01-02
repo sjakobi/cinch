@@ -1,7 +1,8 @@
 import data/list
 import data/int
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 append: List Int -> List Int -> List Int
 append xs ys = case xs of
   Nil -> ys

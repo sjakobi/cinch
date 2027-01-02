@@ -83,7 +83,7 @@ numeric towers beyond `Semiring` as deliberately out).
 # Types
 
 <article class="doc-entry" id="t-BigDecimal">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BigDecimal</strong></code><span class="doc-sig-links"><a href="#t-BigDecimal" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L92" title="View source at line 92">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BigDecimal</strong></code><span class="doc-sig-links"><a href="#t-BigDecimal" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L96" title="View source at line 96">Source</a></span></div>
 <div class="doc-body">
 
 The representation: unscaled times ten to the exponent. Not
@@ -96,7 +96,7 @@ is the surface rule that makes the omission bind).
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L111" title="View source at line 111">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L115" title="View source at line 115">Source</a></span></div>
 <div class="doc-body">
 
 The literal reader's only error. It carries the offending text so
@@ -108,7 +108,7 @@ for "unparsed" that a value could be confused with.
 </article>
 
 <article class="doc-entry" id="t-Rounding">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rounding</strong></code><span class="doc-sig-links"><a href="#t-Rounding" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L99" title="View source at line 99">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rounding</strong></code><span class="doc-sig-links"><a href="#t-Rounding" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L103" title="View source at line 103">Source</a></span></div>
 <div class="doc-body">
 
 The rounding modes (Ruby's `ROUND_*` constants, spelled as
@@ -123,11 +123,11 @@ infinity, toward negative infinity.
 # Values
 
 <article class="doc-entry" id="v-abs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-abs" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L187" title="View source at line 187">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-abs" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L191" title="View source at line 191">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-add">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-add" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L162" title="View source at line 162">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-add" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L166" title="View source at line 166">Source</a></span></div>
 <div class="doc-body">
 
 Exact addition: both operands are read at the smaller exponent
@@ -138,11 +138,11 @@ digit of either operand survives.
 </article>
 
 <article class="doc-entry" id="v-cmp">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ordering/#t-Ordering" title="data/ordering.Ordering">Ordering</a></code><span class="doc-sig-links"><a href="#v-cmp" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L195" title="View source at line 195">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ordering/#t-Ordering" title="data/ordering.Ordering">Ordering</a></code><span class="doc-sig-links"><a href="#v-cmp" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L199" title="View source at line 199">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-decimal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decimal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-decimal" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L128" title="View source at line 128">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decimal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-decimal" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L132" title="View source at line 132">Source</a></span></div>
 <div class="doc-body">
 
 The normalising smart constructor: the trailing zeros of the
@@ -154,7 +154,7 @@ is `BigDecimal 0 0` whatever exponent it arrived with.
 </article>
 
 <article class="doc-entry" id="v-div">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">div</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-Rounding" title="data/big-decimal.Rounding">Rounding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-div" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L273" title="View source at line 273">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">div</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-Rounding" title="data/big-decimal.Rounding">Rounding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-div" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L277" title="View source at line 277">Source</a></span></div>
 <div class="doc-body">
 
 `p` fractional digits, rounded by `mode`, then normalised.
@@ -173,15 +173,15 @@ to spell.
 </article>
 
 <article class="doc-entry" id="v-exponent">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">exponent</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-exponent" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L141" title="View source at line 141">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">exponent</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-exponent" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L145" title="View source at line 145">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-from-int">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-from-int" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L134" title="View source at line 134">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-from-int" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L138" title="View source at line 138">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-from-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-Error" title="data/big-decimal.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-from-string" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L404" title="View source at line 404">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-Error" title="data/big-decimal.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-from-string" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L408" title="View source at line 408">Source</a></span></div>
 <div class="doc-body">
 
 The literal reader: `[+-]? ( digits ( "." digits )? | "." digits )`.
@@ -193,7 +193,7 @@ carrying the text.
 </article>
 
 <article class="doc-entry" id="v-mul">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-mul" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L178" title="View source at line 178">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-mul" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L182" title="View source at line 182">Source</a></span></div>
 <div class="doc-body">
 
 Exact multiplication: the unscaled parts multiply and the
@@ -203,15 +203,15 @@ exponents add, which is the representation's own product rule.
 </article>
 
 <article class="doc-entry" id="v-neg">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">neg</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-neg" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L183" title="View source at line 183">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">neg</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-neg" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L187" title="View source at line 187">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-render-big-decimal-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-big-decimal-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-Error" title="data/big-decimal.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-big-decimal-error" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L114" title="View source at line 114">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-big-decimal-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-Error" title="data/big-decimal.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-big-decimal-error" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L118" title="View source at line 118">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-round">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">round</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-Rounding" title="data/big-decimal.Rounding">Rounding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-round" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L287" title="View source at line 287">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">round</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-Rounding" title="data/big-decimal.Rounding">Rounding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-round" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L291" title="View source at line 291">Source</a></span></div>
 <div class="doc-body">
 
 Rounding a value to `p` fractional digits: the division by one at
@@ -225,7 +225,7 @@ stands between `round` and its result.
 </article>
 
 <article class="doc-entry" id="v-sub">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-sub" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L173" title="View source at line 173">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a></code><span class="doc-sig-links"><a href="#v-sub" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L177" title="View source at line 177">Source</a></span></div>
 <div class="doc-body">
 
 Subtraction is addition of the negation: the alignment above is
@@ -236,7 +236,7 @@ still canonical, so the exactness argument is the same one.
 </article>
 
 <article class="doc-entry" id="v-to-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-to-f64" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L397" title="View source at line 397">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-to-f64" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L401" title="View source at line 401">Source</a></span></div>
 <div class="doc-body">
 
 The one conversion to a binary float: the exact decimal text,
@@ -247,7 +247,7 @@ else in this module sees an `F64`.
 </article>
 
 <article class="doc-entry" id="v-to-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L371" title="View source at line 371">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L375" title="View source at line 375">Source</a></span></div>
 <div class="doc-body">
 
 The plain decimal: no exponent notation, sign first, a leading
@@ -257,7 +257,7 @@ The plain decimal: no exponent notation, sign first, a leading
 </article>
 
 <article class="doc-entry" id="v-unscaled">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unscaled</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-unscaled" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L137" title="View source at line 137">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unscaled</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/big-decimal/#t-BigDecimal" title="data/big-decimal.BigDecimal">BigDecimal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-unscaled" title="Permalink">#</a><a href="/packages/stdlib/data/big-decimal/source/#L141" title="View source at line 141">Source</a></span></div>
 </article>
 
 # Instances

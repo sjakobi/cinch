@@ -30,13 +30,13 @@ Module scheme (design/base-library.md): a concrete type over
 # Types
 
 <article class="doc-entry" id="t-TSem">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TSem</strong></code><span class="doc-sig-links"><a href="#t-TSem" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L20" title="View source at line 20">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TSem</strong></code><span class="doc-sig-links"><a href="#t-TSem" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L22" title="View source at line 22">Source</a></span></div>
 </article>
 
 # Values
 
 <article class="doc-entry" id="v-available">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">available</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-available" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L48" title="View source at line 48">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">available</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-available" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L50" title="View source at line 50">Source</a></span></div>
 <div class="doc-body">
 
 The permits available at the transaction's instant.
@@ -45,7 +45,7 @@ The permits available at the transaction's instant.
 </article>
 
 <article class="doc-entry" id="v-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L24" title="View source at line 24">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L26" title="View source at line 26">Source</a></span></div>
 <div class="doc-body">
 
 A semaphore with `permits` permits.
@@ -54,11 +54,11 @@ A semaphore with `permits` permits.
 </article>
 
 <article class="doc-entry" id="v-new-io">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new-io</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/" title="STM">STM</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a></code><span class="doc-sig-links"><a href="#v-new-io" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L27" title="View source at line 27">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new-io</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/" title="STM">STM</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a></code><span class="doc-sig-links"><a href="#v-new-io" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L29" title="View source at line 29">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-signal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">signal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-signal" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L40" title="View source at line 40">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">signal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-signal" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L42" title="View source at line 42">Source</a></span></div>
 <div class="doc-body">
 
 Return a permit.
@@ -67,7 +67,7 @@ Return a permit.
 </article>
 
 <article class="doc-entry" id="v-signal-n">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">signal-n</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-signal-n" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L44" title="View source at line 44">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">signal-n</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-signal-n" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L46" title="View source at line 46">Source</a></span></div>
 <div class="doc-body">
 
 Return `k` permits at once.
@@ -76,7 +76,7 @@ Return `k` permits at once.
 </article>
 
 <article class="doc-entry" id="v-try-wait">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-wait</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-try-wait" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L31" title="View source at line 31">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-wait</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-try-wait" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L33" title="View source at line 33">Source</a></span></div>
 <div class="doc-body">
 
 Take a permit, or answer False when there is none.
@@ -85,7 +85,7 @@ Take a permit, or answer False when there is none.
 </article>
 
 <article class="doc-entry" id="v-wait">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wait</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-wait" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L36" title="View source at line 36">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wait</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/tsem/#t-TSem" title="effect/stm/tsem.TSem">TSem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stm/#t-STM" title="effect/stm.STM">STM</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-wait" title="Permalink">#</a><a href="/packages/stdlib/effect/stm/tsem/source/#L38" title="View source at line 38">Source</a></span></div>
 <div class="doc-body">
 
 Take a permit. Waits while there is none.

@@ -1,0 +1,215 @@
+-- | Resolve relations and operators before scheduling or choosing indexes.
+-- Keep host syntax for residualization, with lexical scope recorded on every read.
+import algebra/semigroup ((<>))
+import cinch/ast (
+  EAlt, EAnn, EApp, EArg, EArgsEnd, EBin, EBind, EBinding, ECase, ECon, EDo, EDoLet, EGuarded, EIf, ELam,
+  ELet, ELetRec, ELetScope, EList, ELocalGroup, ELocalMemo, ELocalSignature, ELocalStrict, ENeg,
+  EProject, ERecord, ERecordField, ERecordInit, ERecordSpread, ETemplateScope, ETuple, ETypeApp,
+  EUnit, EVar, EWith, Expr, Pat, TypeExpr, exprs-of
+)
+import cinch/rel/ir as ir
+import cinch/resolve/scope (
+  do-binder-name, group-binding-sites, group-memo-names, group-site-name, pattern-names, patterns-names
+)
+import cinch/soa/index (NodeId)
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list (Cons, List, Nil, elem, length-nat, map)
+import data/machine (wrapping-add-u64)
+import data/option (None, Option, Some)
+import text/scan (join, string-split-on)
+
+export Scope, scope, query-scope, helper-scope, resolve-occurrence, elaborate
+
+data Scope = {
+  names: HashMap String String,
+  entity: String -> Option ir/Reference,
+  locals: List (String, Bool),
+  provider: Bool,
+}
+
+scope: HashMap String String -> (String -> Option ir/Reference) -> List Pat -> Scope
+scope names entity pats = bind (Scope names entity [] False) (patterns-names pats)
+
+-- Only query bodies and the final expression of a do block can supply
+-- implicit sequencing evidence. A lexical or imported binding wins first.
+query-scope: Scope -> Scope
+query-scope sc = Scope sc.names sc.entity sc.locals True
+
+-- Parameters in a helper summary denote caller operands. Inner lexical
+-- bindings still take precedence over them.
+helper-scope: Scope -> List Pat -> Scope
+helper-scope sc pats =
+  Scope sc.names (\raw -> case parameter raw 0 pats of
+    Some pos -> Some (ir/Formal pos)
+    None -> (sc.entity) raw) [] False
+
+parameter: String -> Nat -> List Pat -> Option Nat
+parameter raw pos pats = case pats of
+  [] -> None
+  pat : rest -> if elem raw (pattern-names pat) then Some pos else parameter raw (pos + 1) rest
+
+bind: Scope -> List String -> Scope
+bind sc names = Scope sc.names sc.entity (map (\name -> (name, False)) names <> sc.locals) sc.provider
+
+define: Scope -> List String -> Scope
+define sc names = Scope sc.names sc.entity (map (\name -> (name, True)) names <> sc.locals) sc.provider
+
+local-id: String -> U64 -> List (String, Bool) -> Option ir/Reference
+local-id raw i names = case names of
+  [] -> None
+  (name, defined) : rest ->
+    if name == raw then Some (if defined then ir/Defined name else ir/Bound (ir/BinderId i))
+    else local-id raw (wrapping-add-u64 i 1) rest
+
+resolve-occurrence: Scope -> String -> ir/Reference
+resolve-occurrence sc raw = case local-id raw 0 sc.locals of
+  Some ref -> ref
+  None ->
+    let written = join "/" (string-split-on "." raw)
+    in case (sc.entity) written of
+      Some entity -> entity
+      None -> case hash-map/lookup written sc.names of
+        Some "category/applicative/pure" | sc.provider -> ir/ProviderPure
+        Some key -> case ir/primitive key of
+          Some op -> ir/Builtin op
+          None -> ir/Global key
+        None | raw == "pure" && sc.provider -> ir/ProviderPure
+        None -> if raw == "not" then ir/Builtin ir/Negation else ir/Unresolved raw
+
+-- Collapse application syntax only when the resolved library function is
+-- saturated. The ordinary path retains the original order of evaluation.
+#[diverges]
+call: Scope -> Expr -> List Expr -> Option (ir/Primitive, List Expr)
+call sc head args = case head of
+  EApp _ fn arg -> call sc fn (arg : args)
+  EBin _ "$" fn arg -> call sc fn (arg : args)
+  EBin _ "|>" arg fn -> call sc fn (arg : args)
+  ETypeApp _ fn _ -> call sc fn args
+  EVar _ raw -> case resolve-occurrence sc raw of
+    ir/Builtin op | length-nat args == ir/arity op -> Some (op, args)
+    _ -> None
+  _ -> None
+
+elaborate: Scope -> Option TypeExpr -> Expr -> ir/Program
+elaborate sc sig expr = ir/seal sig expr (build sc expr ir/empty-builder)
+
+#[diverges]
+build: Scope -> Expr -> ir/Builder -> (ir/Builder, NodeId)
+build sc expr acc = case expr of
+  EVar _ name -> ir/emit acc (ir/Read (resolve-occurrence sc name)) [] expr
+  ECon _ name args -> node acc expr (ir/Read (resolve-occurrence sc name)) (scoped sc (exprs-of args))
+  ERecord _ name fields -> node acc expr (ir/Read (resolve-occurrence sc name)) [(sc, fields)]
+  EApp _ fn arg -> application sc expr fn arg acc
+  EBin _ "$" fn arg -> application sc expr fn arg acc
+  EBin _ "|>" arg fn -> application sc expr fn arg acc
+  EBin _ "<>" lhs rhs -> node acc expr ir/Combine [(sc, lhs), (sc, rhs)]
+  EBin _ op lhs rhs -> node acc expr (if elem op ["&&", "||"] then ir/Scalar else ir/Opaque) (scoped sc [lhs, rhs])
+  EIf _ c yes no -> node acc expr ir/Branch (scoped sc [c, yes, no])
+  ECase _ scrut alts -> node acc expr ir/Inspect (scoped sc [scrut, alts])
+  EAlt _ pat body rest -> node acc expr ir/Scalar [(bind sc (pattern-names pat), body), (sc, rest)]
+  EGuarded _ cond body -> scalar acc expr sc [cond, body]
+  EProject _ obj col -> node acc expr (ir/Project col) [(sc, obj)]
+  ERecordField _ _ val rest -> scalar acc expr sc [val, rest]
+  ERecordInit sp path value rest -> case value of
+    Some v -> scalar acc expr sc [v, rest]
+    None -> case path of
+      [nm] -> scalar acc expr sc [EVar sp nm, rest]
+      _ -> scalar acc expr sc [rest]
+  ERecordSpread _ base fields -> scalar acc expr sc [base, fields]
+  ELam _ pats body -> scalar acc expr (bind sc (patterns-names pats)) [body]
+  ELet _ bs body -> node acc expr (ir/Bindings (definitions bs)) (bindings sc bs [body])
+  EWith _ bs body -> node acc expr (ir/Bindings (definitions bs)) (bindings sc bs [body])
+  ELocalGroup _ bs body -> group acc expr sc False bs body
+  ELetRec _ bs body -> group acc expr sc True bs body
+  EDo _ stmts -> node acc expr ir/Comprehension (statements sc stmts)
+  EBind _ name rhs -> node acc expr (ir/Generate (do-binder-name name)) [(sc, rhs)]
+  EDoLet _ _ bs -> node acc expr (ir/Bindings (definitions bs)) (group-inputs sc False bs)
+  ELetScope _ body -> scalar acc expr sc [body]
+  ETemplateScope _ _ body -> scalar acc expr sc [body]
+  EAnn _ inner _ -> scalar acc expr sc [inner]
+  ETypeApp _ inner _ -> scalar acc expr sc [inner]
+  ENeg _ inner -> scalar acc expr sc [inner]
+  ETuple _ args -> scalar acc expr sc (exprs-of args)
+  EList _ args -> scalar acc expr sc (exprs-of args)
+  _ -> ir/emit acc ir/Scalar [] expr
+
+scoped: Scope -> List Expr -> List (Scope, Expr)
+scoped sc exprs = map (\e -> (sc, e)) exprs
+
+#[diverges]
+application: Scope -> Expr -> Expr -> Expr -> ir/Builder -> (ir/Builder, NodeId)
+application sc expr fn arg acc = case call sc fn [arg] of
+  Some (op, args) -> node acc expr (ir/Invoke op) (scoped sc args)
+  None -> node acc expr ir/Apply [(sc, fn), (sc, arg)]
+
+#[diverges]
+scalar: ir/Builder -> Expr -> Scope -> List Expr -> (ir/Builder, NodeId)
+scalar acc expr sc xs = node acc expr ir/Scalar (scoped sc xs)
+
+#[diverges]
+node: ir/Builder -> Expr -> ir/Operation -> List (Scope, Expr) -> (ir/Builder, NodeId)
+node acc expr op xs = case build-inputs acc xs of
+  (next, args) -> ir/emit next op args expr
+
+#[diverges]
+build-inputs: ir/Builder -> List (Scope, Expr) -> (ir/Builder, List NodeId)
+build-inputs acc xs = case xs of
+  [] -> (acc, [])
+  (sc, expr) : rest -> case build sc expr acc of
+    (next, idx) -> case build-inputs next rest of
+      (final, args) -> (final, idx : args)
+
+definitions: Expr -> List (List String)
+definitions bs = case bs of
+  EBinding _ name _ rest -> [name] : definitions rest
+  ELocalStrict _ pat _ rest -> pattern-names pat : definitions rest
+  ELocalMemo _ name _ rest -> [name] : definitions rest
+  ELocalSignature _ _ _ rest -> definitions rest
+  _ -> []
+
+bindings: Scope -> Expr -> List Expr -> List (Scope, Expr)
+bindings sc bs tail = case bs of
+  EBinding _ name rhs rest -> (sc, rhs) : bindings (define sc [name]) rest tail
+  _ -> scoped sc tail
+
+group-scope: Scope -> Expr -> Scope
+group-scope sc bs = define sc (map group-site-name (group-binding-sites bs))
+
+#[diverges]
+group: ir/Builder -> Expr -> Scope -> Bool -> Expr -> Expr -> (ir/Builder, NodeId)
+group acc expr sc recursive bs body =
+  node acc expr (ir/Bindings (definitions bs)) (group-inputs sc recursive bs <> [(group-scope sc bs, body)])
+
+group-inputs: Scope -> Bool -> Expr -> List (Scope, Expr)
+group-inputs sc recursive bs =
+  let inner = group-scope sc bs
+      strict = if recursive then inner else define sc (group-memo-names bs)
+  in local-inputs strict inner bs
+
+local-inputs: Scope -> Scope -> Expr -> List (Scope, Expr)
+local-inputs strict inner bs = case bs of
+  ELocalStrict _ pat rhs rest ->
+    (strict, rhs) : local-inputs (define strict (pattern-names pat)) inner rest
+  ELocalMemo _ _ rhs rest -> (inner, rhs) : local-inputs strict inner rest
+  ELocalSignature _ _ _ rest -> local-inputs strict inner rest
+  _ -> []
+
+after-bindings: Scope -> Expr -> Scope
+after-bindings sc bs = case bs of
+  EBinding _ name _ rest -> after-bindings (define sc [name]) rest
+  _ -> sc
+
+statements: Scope -> Expr -> List (Scope, Expr)
+statements sc stmts = case stmts of
+  EArg _ stmt (EArgsEnd _) -> [(query-scope sc, stmt)]
+  EArg _ stmt rest ->
+    let next = case stmt of
+          EBind _ name _ ->
+            let binder = do-binder-name name in
+            if binder == "_" then sc else bind sc [binder]
+          EDoLet _ _ bs -> group-scope sc bs
+          ELet _ bs (EUnit _) -> after-bindings sc bs
+          _ -> sc
+    in (sc, stmt) : statements next rest
+  _ -> []

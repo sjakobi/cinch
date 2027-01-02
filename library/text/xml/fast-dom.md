@@ -19,7 +19,7 @@ Source-backed XML trees. Nodes and attributes retain byte intervals rather than 
 # Types
 
 <article class="doc-entry" id="t-Attribute">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Attribute</strong></code><span class="doc-sig-links"><a href="#t-Attribute" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L31" title="View source at line 31">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Attribute</strong></code><span class="doc-sig-links"><a href="#t-Attribute" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L36" title="View source at line 36">Source</a></span></div>
 <div class="doc-body">
 
 A name and value interval, excluding the attribute's quotes.
@@ -29,7 +29,7 @@ A name and value interval, excluding the attribute's quotes.
 </article>
 
 <article class="doc-entry" id="t-Document">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Document</strong></code><span class="doc-sig-links"><a href="#t-Document" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L45" title="View source at line 45">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Document</strong></code><span class="doc-sig-links"><a href="#t-Document" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L50" title="View source at line 50">Source</a></span></div>
 <div class="doc-body">
 
 The source is retained once for all spans.
@@ -38,7 +38,7 @@ The source is retained once for all spans.
 </article>
 
 <article class="doc-entry" id="t-Node">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Node</strong></code><span class="doc-sig-links"><a href="#t-Node" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L35" title="View source at line 35">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Node</strong></code><span class="doc-sig-links"><a href="#t-Node" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L40" title="View source at line 40">Source</a></span></div>
 <div class="doc-body">
 
 Source-backed element, text, and markup nodes with a linked child list.
@@ -48,7 +48,7 @@ Source-backed element, text, and markup nodes with a linked child list.
 </article>
 
 <article class="doc-entry" id="t-Span">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Span</strong></code><span class="doc-sig-links"><a href="#t-Span" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L27" title="View source at line 27">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Span</strong></code><span class="doc-sig-links"><a href="#t-Span" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L32" title="View source at line 32">Source</a></span></div>
 <div class="doc-body">
 
 Half-open interval measured in bytes of the original document.
@@ -60,7 +60,7 @@ Half-open interval measured in bytes of the original document.
 # Values
 
 <article class="doc-entry" id="v-attribute-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attribute-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Attribute" title="text/xml/fast-dom.Attribute">Attribute</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-attribute-name" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L87" title="View source at line 87">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attribute-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Attribute" title="text/xml/fast-dom.Attribute">Attribute</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-attribute-name" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L92" title="View source at line 92">Source</a></span></div>
 <div class="doc-body">
 
 Read a raw attribute name, including any namespace prefix.
@@ -69,7 +69,7 @@ Read a raw attribute name, including any namespace prefix.
 </article>
 
 <article class="doc-entry" id="v-attribute-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attribute-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Attribute" title="text/xml/fast-dom.Attribute">Attribute</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-attribute-value" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L91" title="View source at line 91">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attribute-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Attribute" title="text/xml/fast-dom.Attribute">Attribute</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-attribute-value" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L96" title="View source at line 96">Source</a></span></div>
 <div class="doc-body">
 
 Read a raw attribute value, preserving source entity references.
@@ -78,7 +78,7 @@ Read a raw attribute value, preserving source entity references.
 </article>
 
 <article class="doc-entry" id="v-fast-attributes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-attributes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Attribute" title="text/xml/fast-dom.Attribute">Attribute</a></code><span class="doc-sig-links"><a href="#v-fast-attributes" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L79" title="View source at line 79">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-attributes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Attribute" title="text/xml/fast-dom.Attribute">Attribute</a></code><span class="doc-sig-links"><a href="#v-fast-attributes" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L84" title="View source at line 84">Source</a></span></div>
 <div class="doc-body">
 
 Get attributes in source order.
@@ -87,7 +87,7 @@ Get attributes in source order.
 </article>
 
 <article class="doc-entry" id="v-fast-children">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-children</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a></code><span class="doc-sig-links"><a href="#v-fast-children" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L83" title="View source at line 83">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-children</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a></code><span class="doc-sig-links"><a href="#v-fast-children" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L88" title="View source at line 88">Source</a></span></div>
 <div class="doc-body">
 
 Get direct children as a source-order sibling spine.
@@ -96,7 +96,7 @@ Get direct children as a source-order sibling spine.
 </article>
 
 <article class="doc-entry" id="v-fast-materialize">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-materialize</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/value/#t-Document" title="text/xml/value.Document">Document</a></code><span class="doc-sig-links"><a href="#v-fast-materialize" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L197" title="View source at line 197">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-materialize</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/value/#t-Document" title="text/xml/value.Document">Document</a></code><span class="doc-sig-links"><a href="#v-fast-materialize" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L202" title="View source at line 202">Source</a></span></div>
 <div class="doc-body">
 
 Materialize decoded names, attributes, and text into the ordinary DOM.
@@ -105,7 +105,7 @@ Materialize decoded names, attributes, and text into the ordinary DOM.
 </article>
 
 <article class="doc-entry" id="v-fast-parse">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a></code><span class="doc-sig-links"><a href="#v-fast-parse" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L104" title="View source at line 104">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a></code><span class="doc-sig-links"><a href="#v-fast-parse" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L109" title="View source at line 109">Source</a></span></div>
 <div class="doc-body">
 
 Validate a document and build the source-backed tree. Keep the input stable while reading its spans.
@@ -114,7 +114,7 @@ Validate a document and build the source-backed tree. Keep the input stable whil
 </article>
 
 <article class="doc-entry" id="v-fast-root">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-root</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a></code><span class="doc-sig-links"><a href="#v-fast-root" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L56" title="View source at line 56">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-root</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a></code><span class="doc-sig-links"><a href="#v-fast-root" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L61" title="View source at line 61">Source</a></span></div>
 <div class="doc-body">
 
 The document element.
@@ -123,7 +123,7 @@ The document element.
 </article>
 
 <article class="doc-entry" id="v-fast-source">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-source</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-fast-source" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L52" title="View source at line 52">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-source</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-fast-source" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L57" title="View source at line 57">Source</a></span></div>
 <div class="doc-body">
 
 The original input bytes.
@@ -132,7 +132,7 @@ The original input bytes.
 </article>
 
 <article class="doc-entry" id="v-fast-tag">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-tag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-fast-tag" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L73" title="View source at line 73">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-tag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-fast-tag" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L78" title="View source at line 78">Source</a></span></div>
 <div class="doc-body">
 
 Read the source spelling of an element name.
@@ -141,7 +141,7 @@ Read the source spelling of an element name.
 </article>
 
 <article class="doc-entry" id="v-fast-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-fast-text" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L95" title="View source at line 95">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fast-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Node" title="text/xml/fast-dom.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-fast-text" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L100" title="View source at line 100">Source</a></span></div>
 <div class="doc-body">
 
 Read raw text, CDATA, or comment contents.
@@ -150,7 +150,7 @@ Read raw text, CDATA, or comment contents.
 </article>
 
 <article class="doc-entry" id="v-span-read">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Span" title="text/xml/fast-dom.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-span-read" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L66" title="View source at line 66">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Document" title="text/xml/fast-dom.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/fast-dom/#t-Span" title="text/xml/fast-dom.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-span-read" title="Permalink">#</a><a href="/packages/stdlib/text/xml/fast-dom/source/#L71" title="View source at line 71">Source</a></span></div>
 <div class="doc-body">
 
 Copy a span when the caller needs a standalone byte buffer.

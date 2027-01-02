@@ -205,7 +205,6 @@ to-cstr s =
   let _u = copy-range out src 0 0 n in
   case set out n 0 of _ -> out
 
-#[diverges]
 cstr-len-loop: I64 -> Nat -> Nat
 cstr-len-loop ptr n =
   if n >= 65536 then n
@@ -214,7 +213,6 @@ cstr-len-loop ptr n =
     let b = l-load-u8 (wrapping-add-i64 ptr off) in
     if eq-u8 b 0 then n else cstr-len-loop ptr (n + 1)
 
-#[diverges]
 copy-cstr-loop: I64 -> Bytes -> Nat -> Nat -> Unit
 copy-cstr-loop ptr out i n =
   if i >= n then ()

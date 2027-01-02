@@ -1,0 +1,42 @@
+-- | Per-solve identity and deterministic visit order for compile-time queries.
+import cinch/ast (Expr, Pat)
+import cinch/meta/types (MVString, MVTuple, MetaVal, meta-val-bucket, meta-val-eq)
+import data/hash-map (HashMap, empty)
+import data/hash-map as hash-map
+import data/list (Cons, List, Nil, find)
+import data/option (None, Some, from)
+
+export QueryVisit (..), Visits (..), empty-visits, intern-query-call
+
+data QueryVisit = {
+  qv-key: Nat,
+  qv-orig: String,
+  qv-fname: String,
+  qv-args: List MetaVal,
+  qv-clauses: List (List Pat, Expr),
+}
+
+data Visits = {
+  count: Nat,
+  newest: List QueryVisit,
+  buckets: HashMap Nat (List QueryVisit),
+}
+
+empty-visits: Visits
+empty-visits = Visits 0 [] empty
+
+insert-visit: Visits -> Nat -> List QueryVisit -> QueryVisit -> (Nat, Visits)
+insert-visit visits key bucket v =
+  let buckets = hash-map/insert key (v : bucket) visits.buckets
+  in (v.qv-key, Visits (visits.count + 1) (v : visits.newest) buckets)
+
+-- The owner, definition and ordered argument tuple decide identity.
+intern-query-call:
+  String -> String -> List MetaVal -> List (List Pat, Expr) -> Visits -> (Nat, Visits)
+intern-query-call orig fname args clauses visits =
+  let key = meta-val-bucket (MVTuple (MVString orig : MVString fname : args))
+      bucket = from [] (hash-map/lookup key visits.buckets)
+      same-call = \v -> v.qv-orig == orig && v.qv-fname == fname && meta-val-eq (MVTuple v.qv-args) (MVTuple args)
+  in case find same-call bucket of
+    Some v -> (v.qv-key, visits)
+    None -> insert-visit visits key bucket (QueryVisit visits.count orig fname args clauses)

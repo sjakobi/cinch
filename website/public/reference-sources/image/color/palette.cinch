@@ -1,11 +1,12 @@
 -- | Construct immutable fixed color palettes in their exact published order.
 import data/list as list
+
 export palette-plan9, palette-web-safe
 
-import image/color
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
 import data/machine
+import image/color
 
 -- | Return all256 Plan9 colors as opaque RGBA8 values in palette order.
 palette-plan9: Unit -> Palette

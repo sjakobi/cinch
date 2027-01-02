@@ -1,0 +1,21 @@
+-- expect: run 9
+-- The closure in the record uses the cell only to write it, and that is a use.
+import data/core
+import data/nat (to-int)
+
+data Box = { run: Unit -> Unit }
+
+open-box: Box -> Unit
+open-box b = b.run ()
+
+give: forall a. a -> (a -> Unit) -> Unit
+give x go = go x
+
+prog: forall region. Mut region Nat -> Nat
+prog m = (\x -> if copyOut m < 5 then do
+      _ <- give x open-box
+      copyOut m
+  else 77) (Box { run = \u -> refSet m 9 })
+
+main: Int
+main = to-int (prog (mutBorrow 3))

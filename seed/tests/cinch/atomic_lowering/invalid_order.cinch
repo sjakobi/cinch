@@ -1,0 +1,9 @@
+-- expect: run 71
+foreign import ccall "cinch.runtime.atomicNew" new: I64 -> [MVar] AtomicCell
+foreign import ccall "cinch.runtime.atomicLoad" read: AtomicCell -> I64 -> [MVar] I64
+
+main: [MVar] Int
+main = do
+  cell <- new 1
+  _ <- read cell 2
+  0

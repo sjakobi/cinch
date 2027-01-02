@@ -16,7 +16,6 @@
 --   * `quic-endpoint-step` live `Engine.Sim` UDP driver bridging simulated UDP
 --     sockets (`sim-udp-recv` / `sim-udp-send`) to the per-core QUIC endpoint.
 
-import net/quic/conn as conn
 import data/bool
 import data/bytes
 import data/core
@@ -24,16 +23,18 @@ import data/machine
 import data/nat
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import engine/types
 import engine/sim
-import net/tls/fast (AeadKey, aead-key-destroy)
-import net/tls/quic-bridge
+import engine/types
+import net/quic/conn (
+  conn-empty, local-scid, needs-crypto-step, new-client, new-server, poll-tx-capped,
+  set-addr-validated, step-crypto, timeout-none
+)
+import net/quic/conn as conn
+import net/quic/packet
 import net/quic/types
 import net/quic/varint
-import net/quic/packet
-import net/quic/conn (
-  timeout-none, conn-empty, new-client, new-server, set-addr-validated, step-crypto, needs-crypto-step,
-  poll-tx-capped, local-scid)
+import net/tls/fast (AeadKey, aead-key-destroy)
+import net/tls/quic-bridge
 import prim/atomic
 
 -- Dispatch status codes
@@ -120,7 +121,6 @@ is-pow2-u32 n =
 #[repr(C, value)]
 data Endpoint = {
   qep-base: U64,
-
 }
 #[inline(always)] #[no-alloc] endpoint-empty: Unit -> Endpoint
 endpoint-empty _ = Endpoint 0
@@ -138,7 +138,6 @@ data GsoBurst = {
   gso-seg-size: U32,
   gso-pkt-count: U32,
   gso-conn-slot: U32,
-
 }
 #[inline(always)] #[no-alloc] gso-burst-empty: Unit -> GsoBurst
 gso-burst-empty _ = GsoBurst 0 0 0 0 0 ep-slot-none
@@ -155,7 +154,6 @@ data EpRxOutcome = {
   eprx-pad0: U8,
   eprx-pad1: U16,
   eprx-pad2: U32,
-
 }
 #[inline(always)] #[no-alloc] ep-rx-empty: Unit -> EpRxOutcome
 ep-rx-empty _ = EpRxOutcome ep-slot-none 0 ep-rx-dropped 0 0 0
@@ -673,7 +671,6 @@ on-datagram ep pkt-addr pkt-len src-addr now-ns retry-out retry-cap =
 data GsoPackRes = {
   gp-len: U32,
   gp-cnt: U32,
-
 }
 -- Pack additional same-peer packets `1..max-pkts-1` into `out-addr` after
 -- packet 0 (which set `seg-size` and `peer-addr`). Obeys Linux `UDP_SEGMENT`:

@@ -1,0 +1,12 @@
+-- expect: refuse "allow-alloc"
+import data/list as list
+import mem/heap (no-alloc)
+
+#[no-alloc]
+bad: Bool -> list/List Int
+bad flag =
+  if flag then #[allow(alloc)] (list/Cons 1 list/Nil)
+  else list/Nil
+
+main: Int
+main = 0

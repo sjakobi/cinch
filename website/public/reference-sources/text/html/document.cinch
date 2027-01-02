@@ -1,22 +1,27 @@
 -- | Native HTML5 document and fragment parsing and serialization.
 -- The parser fuses Wireform's byte tokenizer and insertion-mode dispatcher.
 
-import text/html/tokenizer as tokenizer
-import data/bytes-builder as bytes-builder
-import data/string as string
 import algebra/semigroup
 import data/bytes hiding (len, new)
 import data/bytes-builder (
-  BytesBuilder, with-capacity, push-u8, push-u16-le, push-u32-le, push-bytes, push-bytes-slice)
+  BytesBuilder, push-bytes, push-bytes-slice, push-u16-le, push-u32-le, push-u8, with-capacity
+)
+import data/bytes-builder as bytes-builder
 import data/list
 import data/machine
 import data/nat
-import data/option hiding (from-list, map, from)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, sb-finish)
+import data/option hiding (from, from-list, map)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-finish, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import data/wide
 import text/html/tokenizer (
-  Token, StartTag, EndTag, Characters, SourceText, Null, CommentToken, DocumentType, Ignored, End,
-  Mode, Data, Foreign, RawText, Rcdata, Plaintext, text-span, ascii-lower, space)
+  Characters, CommentToken, Data, DocumentType, End, EndTag, Foreign, Ignored, Mode, Null,
+  Plaintext, RawText, Rcdata, SourceText, StartTag, Token, ascii-lower, space, text-span
+)
+import text/html/tokenizer as tokenizer
 import text/scan (string-starts-with)
 
 export HtmlDocument, Document, HtmlDoctype, Doctype

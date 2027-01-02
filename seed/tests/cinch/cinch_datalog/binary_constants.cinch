@@ -1,0 +1,20 @@
+-- Template for the private compiler module test in cinch_datalog.rs.
+import cinch/binary as binary
+import data/bytes as bytes
+
+check: String -> Bool
+check encoded =
+  case binary/decode encoded of
+    None -> False
+    Some buf ->
+      let copy = binary/to-bytes buf
+          snapshot = binary/freeze copy
+          _ = if 0 < bytes/len copy then bytes/set copy 0 42 else ()
+      in binary/equal snapshot buf && binary/encode snapshot == encoded
+
+main: Int
+main = case (binary/decode "1", binary/decode "ffgg", binary/decode "00", binary/decode "ff") of
+  (None, None, Some a, Some b) ->
+    if binary/equal a b then 1
+    else if check "" && check "00" && check "ff" && check "{{all}}" then 0 else 2
+  _ -> 3

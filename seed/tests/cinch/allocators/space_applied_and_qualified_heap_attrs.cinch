@@ -1,0 +1,29 @@
+-- expect: run 42
+#![heap-promote Warn]
+import data/list as list
+import data/table as table
+import mem/heap (Handle, Warn, heap-promote, place)
+import mem/heap as heap
+
+#[heap/no-alloc]
+hot-branch: Bool -> Int -> list/List Int
+hot-branch cold x =
+  if cold then #[heap/allow-alloc] (list/Cons x list/Nil)
+  else list/Nil
+
+#[heap/heap-promote heap/Allow]
+explicit-allow: forall (r: Region). Handle r -> list/List Int -> In r (list/List Int)
+explicit-allow h xs = place h (list/Cons 1 xs)
+
+main: Int
+main =
+  let rows = table/to-list heap/heap-promote
+      has-mod-warn = list/any (\r -> r.value == heap/Warn) rows
+      has-allow = list/any (\r -> r.value == heap/Allow) rows
+      has-no-alloc = table/size heap/no-alloc == 1
+      has-allow-alloc = table/size heap/allow-alloc == 1
+      xs = hot-branch True 42
+      val = case xs of
+        list/Cons h _ -> h
+        list/Nil -> 0
+  in if has-mod-warn && has-allow && has-no-alloc && has-allow-alloc then val else 1

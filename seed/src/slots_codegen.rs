@@ -46,7 +46,7 @@ fn not_hole(b: &mut Builder, w: &str, class: Class) {
     b.start(&lok);
 }
 
-pub(super) fn emit(b: &mut Builder, reg: &Registry, op: SlotOp, classes: [Class; 2]) {
+pub(super) fn emit(b: &mut Builder, reg: &Registry, name: &str, op: SlotOp, classes: [Class; 2]) {
     let wide = classes[0] == Class::Wide;
     // The existing word-array runtime owns wide boxes exactly as it owns
     // other object payloads, including bulk moves, clears and hole checks.
@@ -101,7 +101,42 @@ pub(super) fn emit(b: &mut Builder, reg: &Registry, op: SlotOp, classes: [Class;
             let old = b.reg();
             b.line(&format!("{old} = load i64, ptr {p}, align 8"));
             let value = if wide { wide_box(b, reg, "%p2") } else { "%p2".to_string() };
-            b.line(&format!("store i64 {value}, ptr {p}, align 8"));
+            let stored = if counted(class) {
+                // For counted slots (`Obj`/`TObj`), gate `@cinch_slots_write_barrier`
+                // behind one predicted-zero load of `@CINCH_SCOPED_HEAPS_ACTIVE`
+                // (zero overhead for scalar `Raw` slots).
+                let active_ty = b.size_ty();
+                let active_align = b.pointer_bytes;
+                let act = b.reg();
+                b.line(&format!(
+                    "{act} = load atomic {active_ty}, ptr @CINCH_SCOPED_HEAPS_ACTIVE monotonic, align {active_align}"
+                ));
+                let has_scoped = b.reg();
+                b.line(&format!("{has_scoped} = icmp ne {active_ty} {act}, 0"));
+                let (lbar, lfast, lmerge) = (b.label(), b.label(), b.label());
+                let prof_unlikely = reg.prof_unlikely();
+                b.line(&format!(
+                    "br i1 {has_scoped}, label %{lbar}, label %{lfast}, !prof {prof_unlikely}"
+                ));
+                b.start(&lbar);
+                let promoted = rt_call(
+                    b,
+                    "cinch_slots_write_barrier",
+                    &["i64 %p0".to_string(), format!("i64 {value}")],
+                );
+                b.line(&format!("br label %{lmerge}"));
+                b.start(&lfast);
+                b.line(&format!("br label %{lmerge}"));
+                b.start(&lmerge);
+                let res = b.reg();
+                b.line(&format!(
+                    "{res} = phi i64 [ {promoted}, %{lbar} ], [ {value}, %{lfast} ]"
+                ));
+                res
+            } else {
+                value
+            };
+            b.line(&format!("store i64 {stored}, ptr {p}, align 8"));
             rc_op(b, reg.rc_debug, true, &old, class);
             ret(b, "0");
         }
@@ -184,6 +219,40 @@ pub(super) fn emit(b: &mut Builder, reg: &Registry, op: SlotOp, classes: [Class;
                 "cinch_slots_ensure_unique",
                 &(0..4).map(|i| format!("i64 %p{i}")).collect::<Vec<_>>(),
             );
+            ret(b, &out);
+        }
+        SlotOp::Grow => {
+            let cap = usize_arg(b, "%p1");
+            let out = rt_call(b, "cinch_slots_grow", &["i64 %p0".to_string(), cap]);
+            ret(b, &out);
+        }
+        SlotOp::TryGrow => {
+            // `cinch_slots_try_grow` consumes `old_slots` on success and leaves it
+            // unconsumed on OOM (`0`). Because `SlotOp::TryGrow` borrows `%p0`,
+            // retain a ref before calling and release it on `0` (`None`).
+            rc_op(b, reg.rc_debug, false, "%p0", Class::Obj);
+            let cap = usize_arg(b, "%p1");
+            let out = rt_call(b, "cinch_slots_try_grow", &["i64 %p0".to_string(), cap]);
+            let is_oom = b.reg();
+            b.line(&format!("{is_oom} = icmp eq i64 {out}, 0"));
+            let (loom, lok) = (b.label(), b.label());
+            b.line(&format!("br i1 {is_oom}, label %{loom}, label %{lok}"));
+            b.start(&loom);
+            rc_op(b, reg.rc_debug, true, "%p0", Class::Obj);
+            ensure_static_ctor(b, reg, name, reg.shape_desc(&[], TAG_NONE));
+            let none_w = b.reg();
+            b.line(&format!(
+                "{none_w} = ptrtoint ptr {blk} to i64",
+                blk = static_payload(&format!("{name}.blk"), reg.shape_desc(&[], TAG_NONE))
+            ));
+            ret(b, &none_w);
+            b.start(&lok);
+            let some_w = ctor_block_word(b, reg, reg.shape_desc(&[Class::Obj], TAG_SOME), &[out]);
+            ret(b, &some_w);
+        }
+        SlotOp::NewLike => {
+            let cap = usize_arg(b, "%p1");
+            let out = rt_call(b, "cinch_slots_new_like", &["i64 %p0".to_string(), cap]);
             ret(b, &out);
         }
         SlotOp::Clear => {

@@ -1,0 +1,60 @@
+-- expect: run 0
+import data/bool (not)
+import data/query as q
+import data/query (by as matching, one as first)
+import data/table as t
+import data/table (Closed, Table, from-list)
+import prim/rel as rel
+
+data Entry = { code: Int, label: String } deriving (Eq)
+
+entries: Table Closed Entry
+entries = from-list
+  [ Entry { code = 7, label = "first" }
+  , Entry { code = 5, label = "other" }
+  , Entry { code = 7, label = "last" }
+  ]
+
+numbers: Table Closed Int
+numbers = from-list [7, 5, 0, 7]
+
+-- An argument has no static index evidence, even when called with entries.
+scan: Table Closed Entry -> Int -> Option Entry
+scan rows k = first (matching (.code) k rows)
+
+direct: Int -> Option Entry
+direct k = first (matching (.code) k entries)
+
+projected: Int -> Option String
+projected k = first $ do
+  row <- matching (.code) k entries
+  pure row.label
+
+contains: Int -> Bool
+contains k = t/member k numbers
+
+generic: Table Closed Int -> Int -> Bool
+generic rows k = t/member k rows
+
+-- A selection after the generator can exclude the first matching row.
+filtered: Int -> Option String
+filtered k = first $ do
+  row <- matching (.code) k entries
+  q/guard (row.label /= "first")
+  pure row.label
+
+-- Put every key into the same bucket to exercise the equality recheck.
+collision: Int -> Option String
+collision k =
+  let rows = rel/index-by "code" (\row -> 1) entries
+  in rel/one-by-index "code" (\key -> 1) (.code) k (.label) rows
+
+main: Int
+main =
+  if direct 7 /= scan entries 7 || direct 9 /= None then 1
+  else if projected 7 /= Some "first" || projected 9 /= None then 2
+  else if filtered 7 /= Some "last" then 3
+  else if q/count (matching (.code) 7 entries) /= 2 then 4
+  else if contains 5 /= generic numbers 5 || contains 9 || not (contains 0) then 5
+  else if collision 5 /= Some "other" || collision 9 /= None then 6
+  else 0

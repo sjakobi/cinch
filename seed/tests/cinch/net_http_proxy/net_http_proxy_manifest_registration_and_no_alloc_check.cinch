@@ -9,6 +9,7 @@ import net/http/v1/parser (parse-request-dma)
 import net/http/proxy/maglev (lookup-healthy, EpochRouter, router-active-table, router-lookup)
 import net/http/proxy/pool (UpstreamPool, record-success, acquire, release-idle, select-backend)
 import net/http/proxy/forward
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-proxy-hot-path: EpochRouter

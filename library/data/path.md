@@ -49,7 +49,7 @@ sweep; these are the operations that cost no I/O.
 # Types
 
 <article class="doc-entry" id="t-Path">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Path</strong></code><span class="doc-sig-links"><a href="#t-Path" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L48" title="View source at line 48">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Path</strong></code><span class="doc-sig-links"><a href="#t-Path" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L46" title="View source at line 46">Source</a></span></div>
 <div class="doc-body">
 
 The path text (POSIX; UTF-8 at the boundary).
@@ -61,19 +61,19 @@ The path text (POSIX; UTF-8 at the boundary).
 # Values
 
 <article class="doc-entry" id="v-basename">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">basename</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-basename" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L161" title="View source at line 161">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">basename</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-basename" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L159" title="View source at line 159">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-dirname">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dirname</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-dirname" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L164" title="View source at line 164">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dirname</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-dirname" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L162" title="View source at line 162">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-extname">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">extname</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-extname" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L185" title="View source at line 185">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">extname</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-extname" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L183" title="View source at line 183">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-from-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a></code><span class="doc-sig-links"><a href="#v-from-string" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L52" title="View source at line 52">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a></code><span class="doc-sig-links"><a href="#v-from-string" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L50" title="View source at line 50">Source</a></span></div>
 <div class="doc-body">
 
 A path from its text.
@@ -82,7 +82,7 @@ A path from its text.
 </article>
 
 <article class="doc-entry" id="v-is-absolute">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-absolute</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-absolute" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L203" title="View source at line 203">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-absolute</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-absolute" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L201" title="View source at line 201">Source</a></span></div>
 <div class="doc-body">
 
 `path-is-absolute`: the path begins with `/` (the empty path is
@@ -92,7 +92,7 @@ not absolute).
 </article>
 
 <article class="doc-entry" id="v-join">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">join</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a></code><span class="doc-sig-links"><a href="#v-join" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L62" title="View source at line 62">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">join</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a></code><span class="doc-sig-links"><a href="#v-join" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L60" title="View source at line 60">Source</a></span></div>
 <div class="doc-body">
 
 The path `a/b`: exactly one `/` between the two texts (no
@@ -102,7 +102,7 @@ separator collapsing; see the refusals above).
 </article>
 
 <article class="doc-entry" id="v-normalize">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">normalize</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a></code><span class="doc-sig-links"><a href="#v-normalize" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L277" title="View source at line 277">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">normalize</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a></code><span class="doc-sig-links"><a href="#v-normalize" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L275" title="View source at line 275">Source</a></span></div>
 <div class="doc-body">
 
 `path-normalize`: LEXICAL cleanup (text in, text out; no disk call
@@ -114,7 +114,7 @@ segments, resolve each `..` as above; join with `/` and prefix
 </article>
 
 <article class="doc-entry" id="v-relative-to">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">relative-to</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a></code><span class="doc-sig-links"><a href="#v-relative-to" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L309" title="View source at line 309">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">relative-to</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a></code><span class="doc-sig-links"><a href="#v-relative-to" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L307" title="View source at line 307">Source</a></span></div>
 <div class="doc-body">
 
 `path-relative-to target base`: the relative path from `base` to
@@ -129,11 +129,11 @@ remaining is `.`).
 </article>
 
 <article class="doc-entry" id="v-stem">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stem</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-stem" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L198" title="View source at line 198">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stem</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-stem" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L196" title="View source at line 196">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-to-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L56" title="View source at line 56">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/path/#t-Path" title="data/path.Path">Path</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/path/source/#L54" title="View source at line 54">Source</a></span></div>
 <div class="doc-body">
 
 The path's text.

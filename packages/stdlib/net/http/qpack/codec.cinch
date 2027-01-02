@@ -15,6 +15,7 @@ import data/option
 import data/string (load-le64-at)
 import data/wide
 import engine/types
+import mem/heap (no-alloc)
 import net/http/qpack/static-table
 import net/http/types (
   HeaderPair, hdr-accept, hdr-authority, hdr-method, hdr-path, hdr-scheme, hdr-status, hdr-unknown,

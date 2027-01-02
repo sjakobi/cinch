@@ -1,0 +1,169 @@
+-- | Single-source-of-truth executable kernel for cancel-safe asynchronous
+-- completion slots (`UringSlot`) used by `seed/runtime/src/sched/uring.rs`
+-- and `seed/runtime/src/sched/fs_pool.rs`.
+--
+-- Governs `(phase, buf_retained, has_waker, gen)` so that early fiber
+-- cancellation or timeout transitions `IN_FLIGHT -> DETACHED` while strictly
+-- keeping `buf_retained == True` until the kernel CQE actually retires.
+-- Mutating the detach or retire guard fails compilation with a SAT counterexample.
+
+import data/bool
+import data/machine
+import mem/heap (no-alloc)
+
+export slot-free, slot-in-flight, slot-completed, slot-detached
+export pack, phase-of, buf-retained, has-waker, gen-of
+export submit, complete, detach, reap
+export can-free-buffer, can-reuse-slot
+
+#[inline(always)]
+#[no-alloc]
+slot-free: U64
+slot-free = 0
+
+#[inline(always)]
+#[no-alloc]
+slot-in-flight: U64
+slot-in-flight = 1
+
+#[inline(always)]
+#[no-alloc]
+slot-completed: U64
+slot-completed = 2
+
+#[inline(always)]
+#[no-alloc]
+slot-detached: U64
+slot-detached = 3
+
+-- Bit layout inside a 64-bit slot word:
+--   bits 63..32 : 32-bit generation
+--   bit  3      : has_waker (1 = waiting fiber attached)
+--   bit  2      : buf_retained (1 = +1 RC / heap buffer owned by slot)
+--   bits 1..0   : phase (0=FREE, 1=IN_FLIGHT, 2=COMPLETED, 3=DETACHED)
+
+#[inline(always)]
+#[no-alloc]
+pack: U64 -> U64 -> U64 -> U64 -> U64
+pack phase retained waker gen =
+  let
+    p = bit-and-u64 phase 3
+    r = wrapping-shl-u64 (bit-and-u64 retained 1) 2
+    w = wrapping-shl-u64 (bit-and-u64 waker 1) 3
+    g = wrapping-shl-u64 (bit-and-u64 gen 0xFFFFFFFF) 32
+  in bit-or-u64 g (bit-or-u64 w (bit-or-u64 r p))
+
+#[inline(always)]
+#[no-alloc]
+phase-of: U64 -> U64
+phase-of s = bit-and-u64 s 3
+
+#[inline(always)]
+#[no-alloc]
+buf-retained: U64 -> U64
+buf-retained s = bit-and-u64 (wrapping-shr-u64 s 2) 1
+
+#[inline(always)]
+#[no-alloc]
+has-waker: U64 -> U64
+has-waker s = bit-and-u64 (wrapping-shr-u64 s 3) 1
+
+#[inline(always)]
+#[no-alloc]
+gen-of: U64 -> U64
+gen-of s = bit-and-u64 (wrapping-shr-u64 s 32) 0xFFFFFFFF
+
+-- | Submit a new async I/O operation from `FREE`: retains buffer and attaches waker.
+#[inline(always)]
+#[no-alloc]
+submit: U64 -> U64
+submit s =
+  if eq-u64 (phase-of s) slot-free
+  then pack slot-in-flight 1 1 (gen-of s)
+  else s
+
+-- | Kernel posts CQE matching `cqe-gen`:
+--   * `IN_FLIGHT -> COMPLETED` (keeps buffer until waiting fiber reaps result)
+--   * `DETACHED  -> FREE`      (late CQE after cancel: safe to release buffer & bump gen)
+#[inline(always)]
+#[no-alloc]
+complete: U64 -> U64 -> U64
+complete s cqe-gen =
+  if ne-u64 (gen-of s) (bit-and-u64 cqe-gen 0xFFFFFFFF) then s
+  else if eq-u64 (phase-of s) slot-in-flight then pack slot-completed 1 (has-waker s) (gen-of s)
+  else if eq-u64 (phase-of s) slot-detached then pack slot-free 0 0 (bit-and-u64 (wrapping-add-u64 (gen-of s) 1) 0xFFFFFFFF)
+  else s
+
+-- | Waiting fiber is cancelled or timed out before CQE arrives:
+--   * `IN_FLIGHT -> DETACHED` (clears waker, MUST keep `buf_retained == 1`!)
+#[inline(always)]
+#[no-alloc]
+detach: U64 -> U64
+detach s =
+  if eq-u64 (phase-of s) slot-in-flight
+  then pack slot-detached 1 0 (gen-of s)
+  else s
+
+-- | Waiting fiber reaps a completed CQE:
+--   * `COMPLETED -> FREE` (releases buffer & bumps generation)
+#[inline(always)]
+#[no-alloc]
+reap: U64 -> U64
+reap s =
+  if eq-u64 (phase-of s) slot-completed
+  then pack slot-free 0 0 (bit-and-u64 (wrapping-add-u64 (gen-of s) 1) 0xFFFFFFFF)
+  else s
+
+#[inline(always)]
+#[no-alloc]
+can-free-buffer: U64 -> Bool
+can-free-buffer s =
+  eq-u64 (phase-of s) slot-free && eq-u64 (buf-retained s) 0
+
+#[inline(always)]
+#[no-alloc]
+can-reuse-slot: U64 -> Bool
+can-reuse-slot s = eq-u64 (phase-of s) slot-free
+
+-- | Detaching an in-flight SQE on early cancel/timeout MUST retain the buffer.
+proof detach-retains-buffer:
+  (s: U64) ->
+  (h: Eq (phase-of s) slot-in-flight) ->
+  Eq (phase-of (detach s)) slot-detached
+  && Eq (buf-retained (detach s)) 1
+  && Eq (has-waker (detach s)) 0
+  && Eq (can-free-buffer (detach s)) False
+detach-retains-buffer s h = by bv_decide
+
+-- | A detached slot can never be reused before its late CQE arrives.
+proof detached-not-reusable:
+  (s: U64) ->
+  (h: Eq (phase-of s) slot-detached) ->
+  Eq (can-reuse-slot s) False
+  && Eq (phase-of (reap s)) slot-detached
+detached-not-reusable s h = by bv_decide
+
+-- | Stale CQEs carrying a mismatched generation never mutate or retire a live slot.
+proof stale-cqe-ignored:
+  (s: U64) -> (cqe-gen: U64) ->
+  (h: Eq (ne-u64 (gen-of s) (bit-and-u64 cqe-gen 0xFFFFFFFF)) True) ->
+  Eq (complete s cqe-gen) s
+stale-cqe-ignored s cqe-gen h = by bv_decide
+
+-- | Late CQE arriving for a detached slot retires it cleanly and releases buffer.
+proof complete-detached-retires:
+  (s: U64) ->
+  (h: Eq (phase-of s) slot-detached) ->
+  Eq (phase-of (complete s (gen-of s))) slot-free
+  && Eq (buf-retained (complete s (gen-of s))) 0
+  && Eq (can-free-buffer (complete s (gen-of s))) True
+complete-detached-retires s h = by bv_decide
+
+-- | Completed slot keeps buffer retained until the waiting fiber reaps it.
+proof complete-in-flight-retains-until-reap:
+  (s: U64) ->
+  (h: Eq (phase-of s) slot-in-flight) ->
+  Eq (phase-of (complete s (gen-of s))) slot-completed
+  && Eq (buf-retained (complete s (gen-of s))) 1
+  && Eq (can-free-buffer (reap (complete s (gen-of s)))) True
+complete-in-flight-retains-until-reap s h = by bv_decide

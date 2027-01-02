@@ -32,6 +32,7 @@ import data/string hiding (
 import engine/reactor/darwin (send-dma, sendfile-dma, sendfile-fd)
 import engine/timer
 import engine/types
+import mem/heap (no-alloc)
 import net/http/types (method-code-get, method-code-head, status-of)
 import net/http/v1/conn (
   write-connection-header-dma, write-content-length-dma, write-crlf-dma, write-date-header-dma,

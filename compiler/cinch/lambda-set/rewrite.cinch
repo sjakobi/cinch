@@ -13,7 +13,7 @@ import cinch/core/syntax (
   CRecursiveFunctions, CRecursiveValues, CRefine, CRequire, CScope
 )
 import cinch/core/syntax (
-  CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith, CorePattern, CoreTerm, core-effects,
+  CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CorePattern, CoreTerm, core-effects,
   core-type, handler-abort-mask, handler-capture-mask
 )
 import cinch/lambda-set/analysis (
@@ -294,6 +294,7 @@ lss-rw-term ctx st env gdicts excluded known-envs can-rw nid sid term = case ter
   CLocal _ _ _ _ _ -> (term, lss-top, nid, sid, lss-no-rw)
   CInt _ _ _ -> (term, lss-bot, nid, sid, lss-no-rw)
   CString _ _ _ -> (term, lss-bot, nid, sid, lss-no-rw)
+  CBytes _ _ _ -> (term, lss-bot, nid, sid, lss-no-rw)
   CChar _ _ _ -> (term, lss-bot, nid, sid, lss-no-rw)
   CSymbol _ _ _ -> (term, lss-bot, nid, sid, lss-no-rw)
   CUnit _ _ -> (term, lss-bot, nid, sid, lss-no-rw)
@@ -1047,6 +1048,7 @@ lss-poly-term ctx st caller env gdicts sid pst term = case term of
   CLocal _ _ _ _ _ -> (term, lss-top, sid, pst, False)
   CInt _ _ _ -> (term, lss-bot, sid, pst, False)
   CString _ _ _ -> (term, lss-bot, sid, pst, False)
+  CBytes _ _ _ -> (term, lss-bot, sid, pst, False)
   CChar _ _ _ -> (term, lss-bot, sid, pst, False)
   CSymbol _ _ _ -> (term, lss-bot, sid, pst, False)
   CUnit _ _ -> (term, lss-bot, sid, pst, False)
@@ -1166,7 +1168,6 @@ lss-poly-clauses ctx st caller pvals sid pst clauses = case clauses of
         case lss-poly-clauses ctx st caller pvals sid1 pst1 rest of
           (more, sid2, pst2, rw2) -> ((CoreClause sp pats b1) : more, sid2, pst2, rw1 || rw2)
 
-#[diverges]
 lss-is-escaped-lam-go: String -> Nat -> Nat -> HashMap String Bool -> Bool
 lss-is-escaped-lam-go fname i ar escaped =
   if i > ar then False

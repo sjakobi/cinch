@@ -1,11 +1,11 @@
+import algebra/bits
+import data/bytes hiding (set)
+import data/bytes as bytes
+import data/bytes/build (concat)
 -- | HKDF (RFC 5869) and PBKDF2 (RFC 8018) over a fixed-width keyed PRF.
 -- The supplied default is HMAC-SHA-256. Passwords, keys, salt and info are
 -- arbitrary bytes. Intermediate and returned buffers use ordinary Bytes storage.
 import data/bytes/build as build
-import data/bytes as bytes
-import algebra/bits
-import data/bytes hiding (set)
-import data/bytes/build (concat)
 import data/machine
 import data/nat
 import data/option hiding (from-list)

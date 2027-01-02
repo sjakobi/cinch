@@ -20,21 +20,20 @@
 -- (`local`, `package` or `world`); the caller passes one of those values
 -- and the rule plans the matching arm.
 
-import data/list as list
-import data/string as string
 import data/char
 import data/core
-import data/list hiding (Nil, Cons, List)
-import data/string hiding (sb-is-empty, length, concat)
-import data/symbol
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/reflect hiding (List, module-path-name)
+import data/string hiding (concat, length, sb-is-empty)
+import data/string as string
+import data/symbol
+import meta/compiler (Local, Package, Scope, World, diag)
 import relation/eq ((==))
-import meta/compiler (Scope, Local, Package, World, diag)
 
 export DerivedConstraint (..)
 export fields-of, ctors-of, source-instance, has-instance, derived-constraints
 export derived-instance-name, unqualified-type-text, erased-fields, erased-field-error
-
 
 -- One constraint of a derived instance's context: the signature, and
 -- either a parameter of the derived type (its name and position, with no
@@ -49,7 +48,6 @@ data DerivedConstraint = {
   constraint: String,
   subject: Option TypeExpr,
 }
-
 
 -- The fields of the type `owner`, one row per field of each constructor.
 meta fields-of: Scope -> Symbol -> Query MetaFields
@@ -134,7 +132,6 @@ after-slash cs out = case cs of
   list/Nil -> out
   list/Cons c rest -> if c == '/' then out else after-slash rest (list/Cons c out)
 
-
 -- The name of the instance of `class` derived for the type named `ty`:
 -- `Eq_Color`. A character an instance name cannot hold is spelled out
 -- (`-` as `_d_`, `'` as `_p_`, `!` as `_b_`, `?` as `_q_`), any other
@@ -173,7 +170,6 @@ unqualified cs word out = case cs of
 
 ends-name: Char -> Bool
 ends-name c = c == ' ' || c == '(' || c == ')' || c == ',' || c == '[' || c == ']'
-
 
 -- The erased fields of the record type `ty`. A derived instance cannot
 -- read a field that has no runtime value, so a deriver refuses the type

@@ -3,8 +3,6 @@
 -- `JSONHandler`, multi-handler fanout, nested groups, and an algebraic bridge from
 -- `Effect.Log`.
 
-import text/log/slog as slog
-import effect/log as log
 import data/bool
 import data/bytes
 import data/int
@@ -13,22 +11,30 @@ import data/list
 import data/machine
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import effect/clock
-import effect/log (Debug, Info, Warn, Error)
+import effect/log (Debug, Error, Info, Warn)
+import effect/log as log
 import effect/stream (ByteWriter, StreamError, write-string)
 import text/log/slog (
-  level-debug, level-info, level-warn, level-error, level-ge, string, int, group, slog-record,
-  record-time, record-level, record-message, record-attrs, Options, options-level, format-text,
-  format-json, format-line)
+  Options, format-json, format-line, format-text, group, int, level-debug, level-error, level-ge,
+  level-info, level-warn, options-level, record-attrs, record-level, record-message, record-time,
+  slog-record, string
+)
+import text/log/slog as slog
 
 export Handler, text-handler, json-handler, custom-handler, multi-handler
-export handler-enabled, slog-handler-handle, slog-handler-with-attrs, handler-with-group, handler-writer
+export handler-enabled, slog-handler-handle, slog-handler-with-attrs, handler-with-group,
+  handler-writer
 export Logger (..), new, slog-with, with-group, enabled, slog-logger-handler
 export log-record, log-at, log, debug, info, warn, error
 export to-slog-level, attrs-from-json, emit-log-effect
 export StdLogger (..), std-logger, std-logger-prefix, std-logger-flags, std-logger-writer
-export std-logger-set-prefix, std-logger-set-flags, std-logger-print-at, std-logger-print, std-logger-println
+export std-logger-set-prefix, std-logger-set-flags, std-logger-print-at, std-logger-print,
+  std-logger-println
 
 -- | Internal handler format kind.
 data SlogFormatKind

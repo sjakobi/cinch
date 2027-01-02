@@ -2,25 +2,29 @@
 -- `image.DecodeConfig`, and `image.RegisterFormat`). Supports `?`-wildcard magic
 -- headers and ships built-in registrations for PNG, JPEG, and GIF.
 
-import image/jpeg as jpeg
-import image/gif as gif
-import data/string as string
 import data/bool
 import data/bytes
 import data/list
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import image/gif (gif-decode)
-import image/jpeg (to-raster, ColorModel, GrayModel, YcbcrModel, RgbModel, CmykModel, config-model)
+import image/gif as gif
+import image/jpeg (CmykModel, ColorModel, GrayModel, RgbModel, YcbcrModel, config-model, to-raster)
+import image/jpeg as jpeg
 import image/png as png
-import image/raster (PixelFormat, Gray8, Rgb8, Indexed, Raster)
+import image/raster (Gray8, Indexed, PixelFormat, Raster, Rgb8)
 import relation/eq
 
 export Config (..), config, config-width, config-height, config-format, config-pixel-format
 export DecodeError, UnknownFormat, FormatError, error-message
-export Registration (..), Registry (..), empty-image-registry, default-image-registry, register-image-format
+export Registration (..), Registry (..), empty-image-registry, default-image-registry,
+  register-image-format
 export magic-match, sniff, sniff-with
 export decode, decode-config, decode-with, decode-config-with
 

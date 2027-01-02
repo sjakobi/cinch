@@ -23,45 +23,52 @@
 --       - Per-path 3x anti-amplification enforcement prior to path validation
 --       - Active peer path switch strictly upon matching `PATH_RESPONSE`
 
-import net/quic/pacer as pacer
-import net/quic/ack-map as ack-map
-import net/quic/bbr as bbr
-import net/quic/stream as stream
-import net/quic/types as quic-types
-import net/quic/recovery as recovery
-import data/bytes as bytes
-import crypto/tls (Aes128GcmSha256, hkdf-extract, hkdf-expand-label)
+import crypto/tls (Aes128GcmSha256, hkdf-expand-label, hkdf-extract)
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
 import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
 import engine/types
+import net/quic/ack-map (AckMap, extract-ranges-raw, is-duplicate, mark-acked, needs-ack, on-recv)
+import net/quic/ack-map as ack-map
+import net/quic/bbr (cwnd-raw, init-at, on-ack-raw, on-persistent-congestion-raw, pacing-rate-raw)
+import net/quic/bbr as bbr
+import net/quic/frame
+import net/quic/pacer (can-send-now, next-send-time-ns, on-packet-sent)
+import net/quic/pacer as pacer
+import net/quic/packet
+import net/quic/recovery (
+  AckOutcome, RttEstimator, bytes-in-flight-raw, destroy-raw, initial-rtt-ns, largest-acked-pn-raw,
+  loss-time-ns-raw, new-raw, next-timeout-ns-raw, on-ack-ranges-received-raw, on-loss-timeout-raw,
+  on-packet-sent-raw, pkt-status-acked, pkt-status-in-flight, pkt-status-lost, pto-duration-ns-raw,
+  rtt-estimator-loss-delay-ns, rtt-estimator-pto-base-ns, rtt-raw, set-handshake-confirmed-raw
+)
+import net/quic/recovery as recovery
+import net/quic/stream (
+  Table, TxChunk, fc-kind-max-data, fc-kind-max-stream-data, fc-kind-reset, flow-ctrl-none,
+  rx-buf-full, slot-none, stream-copy-send-raw, stream-find-slot, stream-has-pending-tx,
+  stream-mark-acked, stream-mark-lost, stream-mark-max-data-dirty, stream-mark-reset-pending,
+  stream-mark-stream-fc-dirty, stream-on-recv-frame, stream-on-reset-frame, stream-on-stop-sending,
+  stream-open-local, stream-poll-flow-control, stream-poll-tx, stream-read-raw,
+  stream-recv-fin-reached, stream-requeue-unacked-probe, stream-send-sent-off,
+  stream-tx-chunk-empty, stream-write-raw, table-destroy, table-new, table-on-max-data,
+  table-on-max-stream-data, table-on-max-streams, table-set-peer-limits
+)
+import net/quic/stream as stream
+import net/quic/types (
+  ConnId, PacketType, StreamId, TransportError, conn-id-to-bytes, packet-type-from-long-bits,
+  packet-type-zero-rtt, pkt-type-code-handshake, pkt-type-code-initial, pkt-type-code-invalid,
+  pkt-type-code-retry, pkt-type-code-short, pkt-type-code-zero-rtt, pn-space-code-app-data,
+  pn-space-code-handshake, pn-space-code-initial, version-v1
+)
+import net/quic/types as quic-types
+import net/quic/varint
 import net/tls/fast (AeadKey, aead-key-destroy)
 import net/tls/quic-bridge
-import net/quic/types (
-  version-v1, pn-space-code-initial, pn-space-code-handshake, pn-space-code-app-data, PacketType,
-  pkt-type-code-initial, pkt-type-code-zero-rtt, pkt-type-code-handshake, pkt-type-code-retry,
-  pkt-type-code-short, pkt-type-code-invalid, packet-type-zero-rtt, packet-type-from-long-bits, ConnId,
-  conn-id-to-bytes, StreamId, TransportError)
-import net/quic/varint
-import net/quic/frame
-import net/quic/packet
-import net/quic/ack-map (AckMap, needs-ack, mark-acked, is-duplicate, on-recv, extract-ranges-raw)
-import net/quic/recovery (AckOutcome, RttEstimator, pkt-status-in-flight, pkt-status-acked, pkt-status-lost, initial-rtt-ns, rtt-estimator-loss-delay-ns, rtt-estimator-pto-base-ns, new-raw, destroy-raw, set-handshake-confirmed-raw, on-packet-sent-raw, on-ack-ranges-received-raw, pto-duration-ns-raw, loss-time-ns-raw, next-timeout-ns-raw, on-loss-timeout-raw, rtt-raw, bytes-in-flight-raw, largest-acked-pn-raw)
-import net/quic/bbr (init-at, on-ack-raw, on-persistent-congestion-raw, cwnd-raw, pacing-rate-raw)
-import net/quic/pacer (can-send-now, next-send-time-ns, on-packet-sent)
-import net/quic/stream (
-  rx-buf-full, slot-none, fc-kind-max-data, fc-kind-max-stream-data, fc-kind-reset, Table, TxChunk,
-  stream-tx-chunk-empty, flow-ctrl-none, table-new, table-destroy, table-set-peer-limits,
-  table-on-max-data, table-on-max-stream-data, table-on-max-streams, stream-find-slot,
-  stream-open-local, stream-write-raw, stream-read-raw, stream-on-recv-frame, stream-on-reset-frame,
-  stream-on-stop-sending, stream-poll-tx, stream-copy-send-raw, stream-mark-acked, stream-mark-lost,
-  stream-poll-flow-control, stream-mark-max-data-dirty, stream-mark-stream-fc-dirty,
-  stream-mark-reset-pending, stream-has-pending-tx, stream-requeue-unacked-probe, stream-send-sent-off,
-  stream-recv-fin-reached)
 import prim/atomic
 
 -- Connection state codes
@@ -188,7 +195,6 @@ copy-raw dst src rem =
 #[repr(C, value)]
 data Conn = {
   base: U64,
-
 }
 #[inline(always)] #[no-alloc] conn-empty: Unit -> Conn
 conn-empty _ = Conn 0
@@ -205,7 +211,6 @@ data TxPacket = {
   tx-blocked-amp: U8,
   tx-blocked-pace: U8,
   tx-ok: U8,
-
 }
 #[inline(always)] #[no-alloc] tx-packet-empty: Unit -> TxPacket
 tx-packet-empty _ = TxPacket 0 0 0 pkt-type-code-invalid 0 0 0
@@ -1402,7 +1407,6 @@ data SinglePktRes = {
   spr-status: U8,
   spr-pad0: U8,
   spr-pad1: U16,
-
 }
 #[inline(always)] #[no-alloc] spr-make: U32 -> U8 -> SinglePktRes
 spr-make n st = SinglePktRes n st 0 0
@@ -1749,7 +1753,6 @@ data AppCtrlPack = {
   acp-ack-end: U32,
   acp-flags: U32,
   acp-ctrl-slot: U32,
-
 }
 -- Pack ACK, CLOSE, PATH_RESPONSE, PATH_CHALLENGE, HANDSHAKE_DONE, flow-control, and DATAGRAM frames.
 #[no-alloc]

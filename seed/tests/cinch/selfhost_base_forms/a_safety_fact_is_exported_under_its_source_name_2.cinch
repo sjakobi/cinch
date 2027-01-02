@@ -1,4 +1,5 @@
 -- expect: check
+import mem/heap (no-alloc)
 export sum-pair
 
 #[no-alloc]

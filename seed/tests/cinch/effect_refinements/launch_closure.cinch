@@ -1,0 +1,1 @@
+let run = \u -> worker u in with-background (do { _ <- run 0 ; () }) 0

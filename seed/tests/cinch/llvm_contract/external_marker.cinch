@@ -1,0 +1,9 @@
+import data/bytes (len)
+import data/string (to-bytes)
+
+#[inline(never)]
+marker: Bytes
+marker = to-bytes "-- source: "
+
+main: Int
+main = if len marker == 11 then 0 else 1

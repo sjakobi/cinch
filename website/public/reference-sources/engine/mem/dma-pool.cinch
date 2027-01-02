@@ -20,8 +20,8 @@
 import data/bool
 import data/core
 import data/machine
-import prim/atomic
 import engine/types
+import prim/atomic
 
 -- Pool handle & lifecycle
 export DmaPool, new, destroy
@@ -149,7 +149,6 @@ data Slice = {
   slice-len: U32,
   slice-cap: U32,
   slice-addr: I64,
-
 }
 -- =========================================================================
 -- 2. Pool creation & destruction

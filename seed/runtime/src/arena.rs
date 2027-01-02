@@ -83,7 +83,11 @@
 
 use std::alloc::Layout;
 use std::cell::Cell;
-use std::sync::atomic::{AtomicU64, AtomicU8, AtomicUsize, Ordering::Relaxed};
+use std::sync::atomic::{
+    AtomicPtr, AtomicU64, AtomicU8, AtomicUsize,
+    Ordering::{AcqRel, Relaxed, Release},
+};
+use std::sync::Mutex;
 
 use crate::block::RC_IMMORTAL;
 use crate::small;
@@ -113,6 +117,91 @@ const MIN_CHUNK: usize = 64 << 10;
 /// overshooting by a factor of two for no reason.
 const MAX_CHUNK: usize = 64 << 20;
 
+/// Total bytes of recycled phase/worker arena chunks kept across requests.
+const MAX_POOL_BYTES: usize = 16 << 20;
+
+/// Size buckets for recycled chunks: 64 KiB, 256 KiB, 1 MiB, 4 MiB.
+const POOL_BUCKETS: usize = 4;
+
+struct RecycledChunk {
+    ptr: *mut Chunk,
+    bytes: usize,
+}
+
+// SAFETY: recycled chunks are exclusively owned by the pool mutex while idle.
+unsafe impl Send for RecycledChunk {}
+
+struct ChunkPool {
+    buckets: [Vec<RecycledChunk>; POOL_BUCKETS],
+    total_bytes: usize,
+}
+
+static CHUNK_POOL: Mutex<ChunkPool> = Mutex::new(ChunkPool {
+    buckets: [const { Vec::new() }; POOL_BUCKETS],
+    total_bytes: 0,
+});
+
+fn pool_bucket(bytes: usize) -> Option<usize> {
+    if bytes <= 64 << 10 {
+        Some(0)
+    } else if bytes <= 256 << 10 {
+        Some(1)
+    } else if bytes <= 1 << 20 {
+        Some(2)
+    } else if bytes <= 4 << 20 {
+        Some(3)
+    } else {
+        None
+    }
+}
+
+fn pop_recycled_chunk(need: usize) -> Option<(*mut Chunk, usize)> {
+    let start = pool_bucket(need)?;
+    let mut pool = CHUNK_POOL.lock().unwrap_or_else(|e| e.into_inner());
+    for b in start..POOL_BUCKETS {
+        let bucket = &mut pool.buckets[b];
+        if let Some(idx) = bucket.iter().rposition(|c| c.bytes >= need) {
+            let entry = bucket.swap_remove(idx);
+            pool.total_bytes = pool.total_bytes.saturating_sub(entry.bytes);
+            return Some((entry.ptr, entry.bytes));
+        }
+    }
+    None
+}
+
+fn push_recycled_chunk(ptr: *mut Chunk, bytes: usize) -> bool {
+    let Some(b) = pool_bucket(bytes) else {
+        return false;
+    };
+    let mut pool = CHUNK_POOL.lock().unwrap_or_else(|e| e.into_inner());
+    if pool.total_bytes.saturating_add(bytes) > MAX_POOL_BYTES {
+        return false;
+    }
+    pool.buckets[b].push(RecycledChunk { ptr, bytes });
+    pool.total_bytes += bytes;
+    true
+}
+
+/// Free every chunk currently sitting in the recycled chunk pool.
+#[allow(dead_code)]
+pub(crate) fn drain_chunk_pool() {
+    let local = small::local();
+    let drained: Vec<RecycledChunk> = {
+        let mut pool = CHUNK_POOL.lock().unwrap_or_else(|e| e.into_inner());
+        pool.total_bytes = 0;
+        let mut out = Vec::new();
+        for bucket in &mut pool.buckets {
+            out.append(bucket);
+        }
+        out
+    };
+    for entry in drained {
+        if let Some(layout) = chunk_layout(entry.bytes) {
+            unsafe { crate::heap::free_block(local, entry.ptr.cast(), || layout) };
+        }
+    }
+}
+
 /// One entered arena. The record lives in one
 /// [`crate::heap::alloc_block`] allocation, so the heap cap and the stats
 /// line account for it, and it is freed by [`cinch_arena_leave`].
@@ -139,7 +228,7 @@ pub struct Arena {
     /// Monotonically sorted `(payload_ptr, payload_bytes)` slices per chunk,
     /// dropped wholesale in one `dealloc` at `leave_inner` with zero iteration,
     /// and binary-searched by `owns_ptr` only when `p` falls inside a chunk's
-    /// `[data .. data + used)` address range.
+    /// `[data .. data + used)` address range. Skipped when `track_grants` is false.
     grants: Vec<(*mut u8, usize)>,
     /// Prefix of `served_counted` whose heap children have already been marked
     /// atomic (`cinch_mark_mt`) before a parallel publication.
@@ -153,6 +242,20 @@ pub struct Arena {
     /// this escape-capable arena was active and not yet freed; cleaned up on
     /// an $O(1)$ escape jump so skipped stack frames leak nothing.
     escape_owned: Vec<usize>,
+    /// Whether `grants` are recorded for `owns_ptr` evacuation queries.
+    track_grants: bool,
+    /// Whether chunks are recycled into `CHUNK_POOL` on leave.
+    recycle: bool,
+    /// Whether this arena called `inc_slow_alloc_hooks()` on entry.
+    used_slow_hook: bool,
+    /// Next sibling link for the parent arena's lock-free `worker_children` stack.
+    sibling: *mut Arena,
+    /// Lock-free stack of finished worker sub-arenas whose chunks live until
+    /// this parent arena leaves.
+    worker_children: AtomicPtr<Arena>,
+    /// Worker sub-arenas already drained from `worker_children` by the parent
+    /// during `mark_mt_all_active`, awaiting teardown at `leave_inner`.
+    retired_workers: Vec<*mut Arena>,
 }
 
 const _: () = assert!(CHUNK_HEADER % 8 == 0, "the data area keeps the allocation's alignment");
@@ -231,7 +334,7 @@ pub fn stats() -> (u64, u64, u64, u64) {
 /// pointed-to arena, which is the mechanism's cost while it operates.
 #[inline(always)]
 pub(crate) fn current() -> *mut Arena {
-    if ENTERED.load(Relaxed) == 0 {
+    if ENTERED.0.load(Relaxed) == 0 {
         return std::ptr::null_mut();
     }
     CURRENT.with(Cell::get)
@@ -253,12 +356,29 @@ thread_local! {
 /// ([`ENTERED`] counts the arenas that are entered, running or not).
 #[inline]
 pub(crate) fn replace_current(arena: *mut Arena) -> *mut Arena {
-    CURRENT.with(|c| c.replace(arena))
+    let previous = CURRENT.with(|c| c.replace(arena));
+    let active = !arena.is_null();
+    if let Some(h) = crate::small::local() {
+        h.in_arena.set(active);
+        crate::small::tls_fast_heap_set(if active {
+            std::ptr::null_mut()
+        } else {
+            h as *const crate::small::Heap as *mut crate::small::Heap
+        });
+    } else if active {
+        crate::small::tls_fast_heap_set(std::ptr::null_mut());
+    }
+    previous
 }
+
+/// Cache-line-aligned count of entered arenas across the process so hot
+/// `is_active()` / `current()` reads do not share a line with arena stats.
+#[repr(align(64))]
+struct AlignedUsize(AtomicUsize);
 
 /// The arenas entered across the process, so a thread can skip the
 /// thread-local read while no thread has one.
-static ENTERED: AtomicUsize = AtomicUsize::new(0);
+static ENTERED: AlignedUsize = AlignedUsize(AtomicUsize::new(0));
 
 /// Make `arena` the calling thread's current arena (null leaves), and
 /// keep [`ENTERED`] exact.
@@ -267,45 +387,104 @@ fn enter(arena: *mut Arena) {
     let previous = replace_current(arena);
     match (previous.is_null(), arena.is_null()) {
         (true, false) => {
-            ENTERED.fetch_add(1, Relaxed);
+            if ENTERED.0.fetch_add(1, AcqRel) == 0 {
+                crate::small::sync_fast_sole_heap();
+            }
         }
         (false, true) => {
-            ENTERED.fetch_sub(1, Relaxed);
+            if ENTERED.0.fetch_sub(1, AcqRel) == 1 {
+                crate::small::sync_fast_sole_heap();
+            }
         }
         _ => {}
     }
 }
 
+/// Fast relaxed check for whether any arena is currently active in the process.
+#[inline(always)]
+pub(crate) fn is_active() -> bool {
+    ENTERED.0.load(Relaxed) != 0
+}
+
+/// Return the calling thread's current arena if it is safe to attach worker
+/// sub-arenas to it (non-escape and unbounded budget).
+#[inline]
+pub(crate) fn shareable_parent() -> *mut Arena {
+    if ENTERED.0.load(Relaxed) == 0 {
+        return std::ptr::null_mut();
+    }
+    let cur = current();
+    if cur.is_null() {
+        return std::ptr::null_mut();
+    }
+    let mut ptr = cur;
+    while !ptr.is_null() {
+        let a = unsafe { &*ptr };
+        if !a.escape.is_null() || a.budget != 0 {
+            return std::ptr::null_mut();
+        }
+        ptr = a.prev;
+    }
+    cur
+}
+
+/// Mark every unmarked heap child reachable from one arena's `served_counted`.
+unsafe fn mark_mt_arena_counted(arena: &mut Arena) {
+    let len = arena.served_counted.len();
+    if arena.marked_up_to < len {
+        let start = arena.marked_up_to;
+        arena.marked_up_to = len;
+        for i in start..len {
+            let served = arena.served_counted[i];
+            let h = unsafe { crate::block::read_header(served) };
+            let scan = unsafe { crate::block::Scan::of(served, h) };
+            let mut at = scan.words();
+            while let Some((slot, _)) = scan.counted_below(at) {
+                at = slot;
+                let w = unsafe { served.cast::<i64>().add(slot).read() };
+                unsafe { crate::rc::cinch_mark_mt(w) };
+            }
+        }
+    }
+}
+
 /// Mark every unmarked heap child (such as `Bytes`, boxed `Nat`/`Int`, or
 /// `Array`) reachable from blocks served by the calling thread's active
-/// arenas before publishing work to parallel workers.
+/// arenas (and any worker sub-arenas attached to them) before publishing work
+/// to parallel workers.
 ///
 /// Arena blocks themselves stay [`RC_IMMORTAL`] (zero writes on `dup`/`drop`
 /// across all threads), while their non-arena heap leaves become atomically
 /// counted once so workers reading those leaves cannot race on plain RCs.
 /// Each served block is scanned at most once per arena lifetime.
 pub(crate) unsafe fn mark_mt_all_active() {
-    if ENTERED.load(Relaxed) == 0 || !crate::rc::reclaiming() {
+    if ENTERED.0.load(Relaxed) == 0 || !crate::rc::reclaiming() {
         return;
     }
     let mut ptr = current();
     while !ptr.is_null() {
         let arena = unsafe { &mut *ptr };
-        let len = arena.served_counted.len();
-        if arena.marked_up_to < len {
-            let start = arena.marked_up_to;
-            arena.marked_up_to = len;
-            for i in start..len {
-                let served = arena.served_counted[i];
-                let h = unsafe { crate::block::read_header(served) };
-                let scan = unsafe { crate::block::Scan::of(served, h) };
-                let mut at = scan.words();
-                while let Some((slot, _)) = scan.counted_below(at) {
-                    at = slot;
-                    let w = unsafe { served.cast::<i64>().add(slot).read() };
-                    unsafe { crate::rc::cinch_mark_mt(w) };
-                }
+        unsafe { mark_mt_arena_counted(arena) };
+        let mut child = arena.worker_children.swap(std::ptr::null_mut(), AcqRel);
+        let mut pending = Vec::new();
+        while !child.is_null() {
+            let next = unsafe { (*child).sibling };
+            unsafe { (*child).sibling = std::ptr::null_mut() };
+            pending.push(child);
+            child = next;
+        }
+        while let Some(sub) = pending.pop() {
+            unsafe { mark_mt_arena_counted(&mut *sub) };
+            let mut nested = unsafe { (*sub).worker_children.swap(std::ptr::null_mut(), AcqRel) };
+            while !nested.is_null() {
+                let next = unsafe { (*nested).sibling };
+                unsafe { (*nested).sibling = std::ptr::null_mut() };
+                pending.push(nested);
+                nested = next;
             }
+            let sub_retired = unsafe { std::mem::take(&mut (*sub).retired_workers) };
+            pending.extend(sub_retired);
+            arena.retired_workers.push(sub);
         }
         ptr = arena.prev;
     }
@@ -318,7 +497,7 @@ pub(crate) unsafe fn mark_mt_all_active() {
 /// already-evacuated cells) in `O(chunks)` range comparisons, and binary-searches
 /// the matching chunk's sorted `grants` slice in `O(log K)`.
 pub(crate) fn owns_ptr(p: *const u8) -> Option<usize> {
-    if ENTERED.load(Relaxed) == 0 {
+    if ENTERED.0.load(Relaxed) == 0 {
         return None;
     }
     let target = p as usize;
@@ -366,19 +545,33 @@ unsafe fn grow(arena: &mut Arena, need: usize) {
     if !arena.current.is_null() {
         unsafe {
             (*arena.current).used = arena.used;
-            (*arena.current).grants_end = arena.grants.len();
+            if arena.track_grants {
+                (*arena.current).grants_end = arena.grants.len();
+            }
         }
     }
     let wanted = arena.next.max(need).max(MIN_CHUNK).next_multiple_of(8);
-    let Some(layout) = chunk_layout(wanted) else {
-        crate::heap::request_too_large(wanted);
+    let g_start = if arena.track_grants { arena.grants.len() } else { 0 };
+    let (chunk, actual_bytes) = if arena.recycle {
+        if let Some((recycled, cap)) = pop_recycled_chunk(wanted) {
+            (recycled, cap)
+        } else {
+            let Some(layout) = chunk_layout(wanted) else {
+                crate::heap::request_too_large(wanted);
+            };
+            (unsafe { crate::heap::alloc_block(layout, false, false) }.cast::<Chunk>(), wanted)
+        }
+    } else {
+        let Some(layout) = chunk_layout(wanted) else {
+            crate::heap::request_too_large(wanted);
+        };
+        (unsafe { crate::heap::alloc_block(layout, false, false) }.cast::<Chunk>(), wanted)
     };
-    let g_start = arena.grants.len();
-    let chunk = unsafe { crate::heap::alloc_block(layout, false, false) }.cast::<Chunk>();
+    let total_size = CHUNK_HEADER + actual_bytes;
     unsafe {
         chunk.write(Chunk {
             next: arena.head,
-            bytes: wanted,
+            bytes: actual_bytes,
             used: 0,
             grants_start: g_start,
             grants_end: g_start,
@@ -387,9 +580,9 @@ unsafe fn grow(arena: &mut Arena, need: usize) {
     arena.head = chunk;
     arena.current = chunk;
     arena.used = 0;
-    arena.next = wanted.saturating_mul(2).min(MAX_CHUNK);
+    arena.next = actual_bytes.saturating_mul(2).min(MAX_CHUNK);
     LIVE_CHUNKS.fetch_add(1, Relaxed);
-    LIVE_CHUNK_BYTES.fetch_add(layout.size() as u64, Relaxed);
+    LIVE_CHUNK_BYTES.fetch_add(total_size as u64, Relaxed);
 }
 
 /// Bump-allocate `total` bytes (a block's prefix and payload) in the
@@ -489,11 +682,26 @@ pub(crate) unsafe fn serve(total: usize, prefix: usize, has_counted: bool) -> Op
     arena.blocks += 1;
     arena.bytes += total as u64;
     let payload = unsafe { base.add(prefix) };
-    arena.grants.push((payload, total.saturating_sub(prefix)));
+    if arena.track_grants {
+        arena.grants.push((payload, total.saturating_sub(prefix)));
+    }
     if has_counted {
+        if arena.served_counted.capacity() == 0 {
+            arena.served_counted.reserve(1024);
+        }
         arena.served_counted.push(payload);
     }
     Some(payload)
+}
+
+/// Fast-path inline bump for small non-escaped shaped blocks (`prefix == HEADER_BYTES`).
+/// Returns `None` if this thread has no active arena.
+#[inline(always)]
+pub(crate) unsafe fn serve_fast(total: usize, prefix: usize, has_counted: bool) -> Option<*mut u8> {
+    if ENTERED.0.load(Relaxed) == 0 {
+        return None;
+    }
+    unsafe { serve(total, prefix, has_counted) }
 }
 
 /// Create an arena whose first chunk is at least `bytes` bytes, enter it
@@ -504,7 +712,7 @@ pub(crate) unsafe fn serve(total: usize, prefix: usize, has_counted: bool) -> Op
 /// The caller leaves it on the same thread and frees no word served from
 /// it after that (this module's doc comment).
 pub unsafe fn new(bytes: usize) -> *mut Arena {
-    unsafe { new_with(bytes, 0, std::ptr::null_mut()) }
+    unsafe { new_with(bytes, 0, std::ptr::null_mut(), true, false, true) }
 }
 
 /// Create an escape-capable arena with an optional byte cap `budget` (`0` =
@@ -516,26 +724,90 @@ pub(crate) unsafe fn new_escape(
 ) -> *mut Arena {
     ESCAPE_ACTIVE.fetch_add(1, Relaxed);
     crate::heap::mark_slow_free_hooks();
-    unsafe { new_with(bytes, budget, escape) }
+    unsafe { new_with(bytes, budget, escape, true, false, true) }
 }
 
-unsafe fn new_with(
-    bytes: usize,
+/// Create a compiler phase arena (no `grants` tracking, chunk recycling on
+/// unless `CINCH_RC_DEBUG=1`, and per-thread `small::Heap.in_arena` routing so
+/// entering a phase arena never kicks non-arena threads off
+/// `alloc_block_fast_small`).
+unsafe fn new_phase(bytes: usize) -> *mut Arena {
+    let recycle = !crate::heap::rc_debug();
+    unsafe { new_with(bytes, 0, std::ptr::null_mut(), false, recycle, false) }
+}
+
+/// RAII guard attaching a lightweight worker sub-arena to a parent arena for
+/// the duration of a stolen `parMap` / `parBoth` job.
+pub(crate) struct WorkerArenaGuard {
+    worker: *mut Arena,
+    prev: *mut Arena,
+    parent: *mut Arena,
+}
+
+impl Drop for WorkerArenaGuard {
+    fn drop(&mut self) {
+        if self.worker.is_null() {
+            return;
+        }
+        enter(self.prev);
+        let empty = unsafe { (*self.worker).head.is_null() && (*self.worker).served_counted.is_empty() && (*self.worker).worker_children.load(Relaxed).is_null() && (*self.worker).retired_workers.is_empty() };
+        if empty {
+            unsafe { teardown_arena_storage(self.worker, false) };
+            return;
+        }
+        let parent = unsafe { &*self.parent };
+        let mut head = parent.worker_children.load(Relaxed);
+        loop {
+            unsafe { (*self.worker).sibling = head };
+            match parent.worker_children.compare_exchange_weak(head, self.worker, Release, Relaxed) {
+                Ok(_) => break,
+                Err(now) => head = now,
+            }
+        }
+    }
+}
+
+/// Enter a worker sub-arena attached to `parent` (lazy chunk allocation:
+/// allocates its first chunk only if the worker actually allocates a shaped block).
+#[inline]
+pub(crate) unsafe fn enter_worker_guard(parent: *mut Arena) -> WorkerArenaGuard {
+    if parent.is_null() {
+        return WorkerArenaGuard {
+            worker: std::ptr::null_mut(),
+            prev: std::ptr::null_mut(),
+            parent: std::ptr::null_mut(),
+        };
+    }
+    let recycle = !crate::heap::rc_debug();
+    let worker = unsafe {
+        alloc_arena_record(std::ptr::null_mut(), MIN_CHUNK, 0, std::ptr::null_mut(), false, recycle, false, false)
+    };
+    let prev = current();
+    unsafe { (*worker).prev = prev };
+    enter(worker);
+    WorkerArenaGuard { worker, prev, parent }
+}
+
+unsafe fn alloc_arena_record(
+    prev: *mut Arena,
+    next: usize,
     budget: usize,
     escape: *mut crate::escape::EscapeFrame,
+    track_grants: bool,
+    recycle: bool,
+    used_slow_hook: bool,
+    eager_chunk: bool,
 ) -> *mut Arena {
-    crate::heap::inc_slow_alloc_hooks();
     let arena = unsafe { crate::heap::alloc_block(Layout::new::<Arena>(), false, true) }.cast::<Arena>();
     LIVE_CHUNKS.fetch_add(1, Relaxed);
     LIVE_CHUNK_BYTES.fetch_add(Layout::new::<Arena>().size() as u64, Relaxed);
-    let target = bytes.max(MIN_CHUNK).next_multiple_of(8).min(MAX_CHUNK);
     unsafe {
         arena.write(Arena {
-            prev: current(),
+            prev,
             head: std::ptr::null_mut(),
             current: std::ptr::null_mut(),
             used: 0,
-            next: target,
+            next,
             blocks: 0,
             bytes: 0,
             served_counted: Vec::new(),
@@ -544,9 +816,35 @@ unsafe fn new_with(
             budget,
             escape,
             escape_owned: Vec::new(),
+            track_grants,
+            recycle,
+            used_slow_hook,
+            sibling: std::ptr::null_mut(),
+            worker_children: AtomicPtr::new(std::ptr::null_mut()),
+            retired_workers: Vec::new(),
         });
-        grow(&mut *arena, target);
+        if eager_chunk {
+            grow(&mut *arena, next);
+        }
     }
+    arena
+}
+
+unsafe fn new_with(
+    bytes: usize,
+    budget: usize,
+    escape: *mut crate::escape::EscapeFrame,
+    track_grants: bool,
+    recycle: bool,
+    use_slow_hook: bool,
+) -> *mut Arena {
+    if use_slow_hook {
+        crate::heap::inc_slow_alloc_hooks();
+    }
+    let target = bytes.max(MIN_CHUNK).next_multiple_of(8).min(MAX_CHUNK);
+    let arena = unsafe {
+        alloc_arena_record(current(), target, budget, escape, track_grants, recycle, use_slow_hook, true)
+    };
     enter(arena);
     arena
 }
@@ -579,56 +877,86 @@ pub(crate) unsafe fn leave_escape_to(target: *mut Arena, aborted: bool) {
     }
 }
 
-unsafe fn leave_inner(arena: *mut Arena, aborted: bool) {
-    crate::heap::dec_slow_alloc_hooks();
+/// Release one arena's counted children, chunks (recycling if enabled), and
+/// arena record, plus any worker sub-arenas attached to it.
+///
+/// Runs in two passes so every parent and worker chunk remains mapped while
+/// `release_children` walks cross-arena pointers (e.g., a worker sub-arena
+/// block holding a reference to a parent-arena block).
+unsafe fn teardown_arena_storage(root: *mut Arena, aborted: bool) {
     let local = small::local();
-    let is_escape = unsafe { !(*arena).escape.is_null() };
-    // Every word an arena block owns first: move `served_counted` out so no `&Arena`
-    // reference is held while `release_children` triggers `note_escape_heap_free`.
-    // Pointer-free blocks never enter `served_counted`, so teardown does zero
-    // header reads or child scans on them.
     let debug = crate::heap::rc_debug();
-    let _grants = unsafe { std::mem::take(&mut (*arena).grants) };
-    let served_list = unsafe { std::mem::take(&mut (*arena).served_counted) };
-    for served in served_list {
-        let h = unsafe { crate::block::read_header(served) };
-        unsafe { crate::rc::release_children(served, h, debug) };
+    let mut stack = vec![root];
+    let mut all = Vec::new();
+    while let Some(arena) = stack.pop() {
+        let mut child = unsafe { (*arena).worker_children.swap(std::ptr::null_mut(), AcqRel) };
+        while !child.is_null() {
+            let next = unsafe { (*child).sibling };
+            unsafe { (*child).sibling = std::ptr::null_mut() };
+            stack.push(child);
+            child = next;
+        }
+        let retired = unsafe { std::mem::take(&mut (*arena).retired_workers) };
+        stack.extend(retired);
+        all.push(arena);
     }
-    // On an $O(1)$ escape jump, release any remaining heap blocks (`Bytes`,
-    // `Nat`, `Int`, etc.) whose owning stack frames were jumped over.
-    if aborted && is_escape {
-        while let Some(addr) = unsafe { (*arena).escape_owned.pop() } {
-            let p = addr as *mut u8;
-            let h = unsafe { crate::block::read_header(p) };
-            let k = crate::block::header_kind(h);
-            if k != crate::block::KIND_FREED && crate::block::rc(h) != RC_IMMORTAL {
-                // Force RC to 1 (no reference outside the jumped arena can
-                // alias this block since return/error types are scalar/Copy)
-                // and invoke standard drop so children & Rust buffers free.
-                let forced = crate::block::header(1, k, crate::block::header_layout(h));
-                unsafe { crate::block::write_header(p, forced) };
-                unsafe { crate::rc::cinch_drop(addr as i64) };
+    // Pass 1: release counted children and escape-owned heap blocks while all
+    // chunks across the parent and every worker sub-arena are still mapped.
+    for &arena in &all {
+        let is_escape = unsafe { !(*arena).escape.is_null() };
+        let _grants = unsafe { std::mem::take(&mut (*arena).grants) };
+        let served_list = unsafe { std::mem::take(&mut (*arena).served_counted) };
+        for served in served_list {
+            let h = unsafe { crate::block::read_header(served) };
+            unsafe { crate::rc::release_children(served, h, debug) };
+        }
+        if aborted && is_escape {
+            while let Some(addr) = unsafe { (*arena).escape_owned.pop() } {
+                let p = addr as *mut u8;
+                let h = unsafe { crate::block::read_header(p) };
+                let k = crate::block::header_kind(h);
+                if k != crate::block::KIND_FREED && crate::block::rc(h) != RC_IMMORTAL {
+                    let forced = crate::block::header(1, k, crate::block::header_layout(h));
+                    unsafe { crate::block::write_header(p, forced) };
+                    unsafe { crate::rc::cinch_drop(addr as i64) };
+                }
             }
         }
     }
-    let record = unsafe { &*arena };
-    let mut chunk = record.head;
-    while !chunk.is_null() {
-        let next = unsafe { (*chunk).next };
-        let bytes = unsafe { (*chunk).bytes };
-        let layout = chunk_layout(bytes).expect("a chunk size that was allocated");
-        unsafe { crate::heap::free_block(local, chunk.cast(), || layout) };
+    // Pass 2: free or recycle all chunks and drop every arena record.
+    for arena in all {
+        let recycle = unsafe { (*arena).recycle };
+        let record = unsafe { &*arena };
+        let mut chunk = record.head;
+        while !chunk.is_null() {
+            let next = unsafe { (*chunk).next };
+            let bytes = unsafe { (*chunk).bytes };
+            let total_size = CHUNK_HEADER + bytes;
+            if !(recycle && push_recycled_chunk(chunk, bytes)) {
+                let layout = chunk_layout(bytes).expect("a chunk size that was allocated");
+                unsafe { crate::heap::free_block(local, chunk.cast(), || layout) };
+            }
+            LIVE_CHUNKS.fetch_sub(1, Relaxed);
+            LIVE_CHUNK_BYTES.fetch_sub(total_size as u64, Relaxed);
+            chunk = next;
+        }
+        SERVED_BLOCKS.fetch_add(record.blocks, Relaxed);
+        SERVED_BYTES.fetch_add(record.bytes, Relaxed);
+        unsafe { std::ptr::drop_in_place(arena) };
+        unsafe { crate::heap::free_block(local, arena.cast(), || Layout::new::<Arena>()) };
         LIVE_CHUNKS.fetch_sub(1, Relaxed);
-        LIVE_CHUNK_BYTES.fetch_sub(layout.size() as u64, Relaxed);
-        chunk = next;
+        LIVE_CHUNK_BYTES.fetch_sub(Layout::new::<Arena>().size() as u64, Relaxed);
     }
-    SERVED_BLOCKS.fetch_add(record.blocks, Relaxed);
-    SERVED_BYTES.fetch_add(record.bytes, Relaxed);
-    let prev = record.prev;
-    unsafe { std::ptr::drop_in_place(arena) };
-    unsafe { crate::heap::free_block(local, arena.cast(), || Layout::new::<Arena>()) };
-    LIVE_CHUNKS.fetch_sub(1, Relaxed);
-    LIVE_CHUNK_BYTES.fetch_sub(Layout::new::<Arena>().size() as u64, Relaxed);
+}
+
+unsafe fn leave_inner(arena: *mut Arena, aborted: bool) {
+    let is_escape = unsafe { !(*arena).escape.is_null() };
+    let used_slow_hook = unsafe { (*arena).used_slow_hook };
+    if used_slow_hook {
+        crate::heap::dec_slow_alloc_hooks();
+    }
+    let prev = unsafe { (*arena).prev };
+    unsafe { teardown_arena_storage(arena, aborted) };
     enter(prev);
     if is_escape {
         ESCAPE_ACTIVE.fetch_sub(1, Relaxed);
@@ -650,7 +978,7 @@ pub unsafe extern "C" fn cinch_arena_new(bytes: i64) -> i64 {
     if !enabled() {
         return 0;
     }
-    unsafe { new(bytes as usize) as usize as i64 }
+    unsafe { new_phase(bytes as usize) as usize as i64 }
 }
 
 /// Always enter a fresh phase arena (regardless of `CINCH_ARENA`), returning
@@ -665,7 +993,7 @@ pub unsafe extern "C" fn cinch_arena_enter_phase(bytes: i64) -> i64 {
     if !phase_enabled() {
         return 0;
     }
-    unsafe { new(bytes as usize) as usize as i64 }
+    unsafe { new_phase(bytes as usize) as usize as i64 }
 }
 
 /// Leave and free the arena `handle` names, restoring the arena entered
@@ -815,5 +1143,103 @@ mod tests {
         }
         assert_eq!(owns_ptr(std::ptr::dangling()), None);
         unsafe { leave(arena) };
+    }
+
+    #[test]
+    fn worker_sub_arenas_attach_and_teardown_cleanly() {
+        let _heavy = crate::heap::TEST_HEAVY.lock().unwrap_or_else(|e| e.into_inner());
+        let _alone = ARENA_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        drain_chunk_pool();
+        let (_, _, chunks0, chunk_bytes0) = stats();
+        crate::block::install_test_layouts();
+        let desc = CONS_T;
+        let parent = unsafe { new_phase(0) };
+        let parent_addr = parent as usize;
+        assert_eq!(shareable_parent(), parent);
+
+        let handles: Vec<_> = (0..4)
+            .map(|tid| {
+                std::thread::spawn(move || {
+                    let guard = unsafe { enter_worker_guard(parent_addr as *mut Arena) };
+                    let mut out = Vec::new();
+                    for i in 0..256usize {
+                        let p = unsafe { allocate_ctor(16, field_of(desc), false) }.cast::<i64>();
+                        unsafe {
+                            p.write(((tid * 1000 + i) as i64) << 1 | 1);
+                            p.add(1).write(0);
+                        }
+                        assert_eq!(crate::block::rc(unsafe { read_header(p.cast()) }), RC_IMMORTAL);
+                        out.push(p as usize);
+                    }
+                    drop(guard);
+                    out
+                })
+            })
+            .collect();
+        let mut all = Vec::new();
+        for h in handles {
+            all.extend(h.join().unwrap());
+        }
+        // All 1024 blocks allocated by workers remain valid and immortal until parent leaves.
+        for addr in all {
+            assert_eq!(crate::block::rc(unsafe { read_header(addr as *const u8) }), RC_IMMORTAL);
+        }
+        // Simulate a subsequent parMap marking worker children before exit.
+        unsafe { mark_mt_all_active() };
+        unsafe { leave(parent) };
+        assert!(current().is_null());
+        let (_, _, chunks_end, chunk_bytes_end) = stats();
+        assert_eq!(chunks_end, chunks0, "all parent and worker chunks accounted for");
+        assert_eq!(chunk_bytes_end, chunk_bytes0);
+        drain_chunk_pool();
+    }
+
+    #[test]
+    fn worker_sub_arena_referencing_parent_arena_teardown_under_rc_debug() {
+        let _heavy = crate::heap::TEST_HEAVY.lock().unwrap_or_else(|e| e.into_inner());
+        let _alone = ARENA_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        crate::heap::FORCE_RC_DEBUG.with(|d| d.set(true));
+        struct ResetDebug;
+        impl Drop for ResetDebug {
+            fn drop(&mut self) {
+                crate::heap::FORCE_RC_DEBUG.with(|d| d.set(false));
+            }
+        }
+        let _reset = ResetDebug;
+        drain_chunk_pool();
+        let (_, _, chunks0, chunk_bytes0) = stats();
+        crate::block::install_test_layouts();
+        let desc = CONS_T;
+        let parent = unsafe { new_phase(0) };
+        assert!(!unsafe { (*parent).recycle }, "phase arenas disable recycling under rc_debug");
+        let parent_addr = parent as usize;
+        // Allocate a counted constructor cell in the parent arena.
+        let parent_cell = unsafe { allocate_ctor(16, field_of(desc), false) }.cast::<i64>();
+        unsafe {
+            parent_cell.write(42i64 << 1 | 1);
+            parent_cell.add(1).write(0);
+        }
+        let parent_cell_word = parent_cell as usize as i64;
+        // Allocate a mortal heap Bytes child that the worker cell will also hold.
+        let mortal_child = unsafe { crate::block::allocate(16, crate::block::KIND_BYTES, 1, true) };
+        let mortal_word = mortal_child as usize as i64;
+
+        let handle = std::thread::spawn(move || {
+            let guard = unsafe { enter_worker_guard(parent_addr as *mut Arena) };
+            let worker_cell = unsafe { allocate_ctor(16, field_of(desc), false) }.cast::<i64>();
+            unsafe {
+                worker_cell.write(parent_cell_word);
+                worker_cell.add(1).write(mortal_word);
+            }
+            drop(guard);
+        });
+        handle.join().unwrap();
+
+        unsafe { leave(parent) };
+        assert!(current().is_null());
+        let (_, _, chunks_end, chunk_bytes_end) = stats();
+        assert_eq!(chunks_end, chunks0, "all parent and worker chunks freed under rc_debug");
+        assert_eq!(chunk_bytes_end, chunk_bytes0);
+        drain_chunk_pool();
     }
 }

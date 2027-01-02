@@ -1,0 +1,60 @@
+import data/array as array
+import data/machine
+import lock-free/snapshot
+
+export main
+
+payload: U64 -> Array U64
+payload n = array/from-list [n, bit-not-u64 n, n]
+
+valid: Array U64 -> Bool
+valid words = case array/to-list words of
+  [x, y, z] -> x == z && bit-not-u64 x == y
+  _ -> False
+
+#[decreases(n)]
+write-many: Store -> U64 -> Nat -> Nat -> [MVar] Nat
+write-many store next n wins = if n == 0 then wins else do
+  result <- try-publish store (payload next)
+  case result of
+    Busy -> write-many store next (n - 1) wins
+    Published -> write-many store (wrapping-add-u64 next 1) (n - 1) (wins + 1)
+    WrongWidth -> 0
+
+#[decreases(n)]
+read-many: Store -> Nat -> [MVar] Bool
+read-many store n = if n == 0 then True else do
+  result <- try-read store
+  case result of
+    None -> read-many store (n - 1)
+    Some words -> if valid words then read-many store (n - 1) else False
+
+race: forall r. Store -> [Async r, Cancel r, IO, MVar] Result LoadError (Nat, Nat, Bool, Bool)
+race store = withScope $ \s -> do
+  a <- spawn s (\() -> Ok (write-many store 1 400 0))
+  b <- spawn s (\() -> Ok (write-many store 1000 400 0))
+  c <- spawn s (\() -> Ok (read-many store 1200))
+  d <- spawn s (\() -> Ok (read-many store 1200))
+  joinAllOrCancel s a b c d
+
+-- After all readers exit, two slots suffice for indefinitely many
+-- publications. A missed release would eventually strand the writer.
+main: [Async r, Cancel r, IO, MVar] Int
+main = do
+  invalid <- new 1 (payload 0)
+  created <- new 2 (payload 0)
+  case (invalid, created) of
+    (None, Some store) -> do
+      first <- try-read store
+      bad <- try-publish store (array/singleton 8)
+      result <- race store
+      wins <- write-many store 10 100 0
+      last <- try-read store
+      case (first, bad, result, last) of
+        (Some old, WrongWidth, Ok (a, b, True, True), Some words) ->
+          case (array/to-list old, array/to-list words) of
+            ([0, _, 0], [109, _, 109]) ->
+              if a + b > 0 && wins == 100 && valid old && valid words then 0 else 1
+            _ -> 2
+        _ -> 3
+    _ -> 4

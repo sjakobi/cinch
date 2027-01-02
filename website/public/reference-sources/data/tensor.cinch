@@ -1,6 +1,6 @@
+import data/array as array
 -- Immutable row-major arrays, with checked runtime shapes of any rank.
 import data/core
-import data/array as array
 
 export reshape, shape, tensor-data, get, set
 foreign import ccall "cinch.runtime.tensorReshape" reshape: forall a. Array Nat -> Array a -> Option (Tensor a)

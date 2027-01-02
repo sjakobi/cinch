@@ -1,0 +1,9 @@
+-- expect: refuse "terminat"
+import data/array as array
+scan: Array Nat -> Nat -> Nat
+scan items i = case array/get items i of
+  None -> scan items (i + 1)
+  Some item -> i
+
+main: Int
+main = 0

@@ -35,6 +35,7 @@ import data/mutable/var as var
 import data/option
 import data/result hiding (from, map)
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 import store/wal/engine (DiskOps, Engine, RecoveryReport, append-dma, group-commit, recover-with)
 import store/wal/format (align4k, flag-data)

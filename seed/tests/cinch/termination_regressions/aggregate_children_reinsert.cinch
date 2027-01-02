@@ -1,0 +1,19 @@
+-- expect: refuse "terminat"
+import data/list as list
+
+data Tree
+  | Leaf: Tree
+  | Fork: Tree -> Tree -> Tree
+
+children: Tree -> List Tree
+children t = case t of
+  Leaf -> []
+  Fork l r -> [l, r]
+
+size: List Tree -> Nat -> Nat
+size pending n = case pending of
+  Nil -> n
+  Cons node more -> size (list/append (children node) pending) (n + 1)
+
+main: Int
+main = 0

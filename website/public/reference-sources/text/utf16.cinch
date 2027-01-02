@@ -12,8 +12,11 @@ import data/machine hiding (BigEndian, LittleEndian, target-is-big-endian)
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import text/binary (ByteOrder, LittleEndian, BigEndian)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import text/binary (BigEndian, ByteOrder, LittleEndian)
 
 export is-surrogate, rune-length, encode-rune, decode-rune
 export encode, decode, append-rune

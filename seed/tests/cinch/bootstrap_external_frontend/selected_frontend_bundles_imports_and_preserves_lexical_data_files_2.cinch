@@ -1,6 +1,7 @@
-module Library
-  import Helper
-  value: Int
-  value = helper/value
-module Side
-  import Nested
+import helper
+
+value: Int
+value = helper/value
+
+module side
+  import nested/item

@@ -1,0 +1,100 @@
+-- Replay the control and origin equations for the Step eliminator and
+-- one producer. Constructor identities and value binders are checked
+-- independently of the spelling of the two functions.
+import cinch/core/ops (CoreClause, CoreDefinition)
+import cinch/core/syntax (
+  CAlternative, CAlternativesEnd, CCase, CLocal, CPConstructor, CPDone, CPField, CPVar,
+  CQualifiedUse, CUse, CorePattern, CoreTerm
+)
+import cinch/export-type (defining-name)
+import cinch/infer/termination/terms (unwrap-app)
+import cinch/logical/results (spec-ctor-head-symbol)
+import cinch/nominal (GlobalSymbol)
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list as list
+
+export finite-steps
+
+lookup-def: HashMap String CoreDefinition -> CoreTerm -> Option CoreDefinition
+lookup-def defs head = case head of
+  CUse _ _ (GlobalSymbol name) _ _ -> hash-map/lookup name defs
+  CQualifiedUse _ _ (GlobalSymbol name) _ _ _ -> hash-map/lookup name defs
+  _ -> None
+
+local: Nat -> CoreTerm -> Bool
+local id term = case term of
+  CLocal _ _ key _ _ -> key == id
+  _ -> False
+
+constructor: String -> CoreTerm -> Bool
+constructor name term = case spec-ctor-head-symbol term of
+  Some symbol -> defining-name symbol == name
+  _ -> False
+
+-- The two clauses are exhaustive. The only possible transition consumes
+-- exactly the tail. A Skip, even one that decreases another rank, needs
+-- its own rule.
+list-source: CoreDefinition -> Bool
+list-source d = case d.clauses of
+  [CoreClause _ [CPVar _ _ id _] (CCase _ _ xs (CAlternative _ nil done (CAlternative _ cons yield (CAlternativesEnd _))))] ->
+    local id xs && constructor "data/producer.Done" done && (case (nil, cons, unwrap-app yield) of
+      (CPConstructor _ _ n _ _ (CPDone _), CPConstructor _ _ c _ _ (CPField _ (CPVar _ _ x _) (CPField _ (CPVar _ _ t _) (CPDone _))), (head, [item, tail])) ->
+        defining-name n == "data/core.Nil" && defining-name c == "data/core.Cons"
+          && constructor "data/producer.Yield" head && local x item && local t tail
+      _ -> False)
+  _ -> False
+
+data Loop = {
+  driver: String,
+  pull: Nat,
+  visit: Nat,
+  acc: Nat,
+  state: Nat,
+}
+
+recur: Loop -> Nat -> Nat -> CoreTerm -> Bool
+recur loop acc state term = case unwrap-app term of
+  (head, [p, v, a, s]) ->
+    let same = case head of
+          CUse _ _ (GlobalSymbol name) _ _ -> name == loop.driver
+          CQualifiedUse _ _ (GlobalSymbol name) _ _ _ -> name == loop.driver
+          _ -> False
+    in same && local loop.pull p && local loop.visit v && local acc a && local state s
+  _ -> False
+
+one: String -> CorePattern -> Option Nat
+one name pat = case pat of
+  CPConstructor _ _ symbol _ _ (CPField _ (CPVar _ _ id _) (CPDone _)) | defining-name symbol == name -> Some id
+  _ -> None
+
+consumer: Loop -> Nat -> Nat -> CoreTerm -> Bool
+consumer loop x tail term = case term of
+  CCase _ _ call (CAlternative _ halt done (CAlternative _ more again (CAlternativesEnd _))) ->
+    (case (unwrap-app call, one "category/foldable.Halt" halt, one "category/foldable.More" more) of
+      ((f, [a, item]), Some result, Some next) ->
+        local loop.visit f && local loop.acc a && local x item && local result done && recur loop next tail again
+      _ -> False)
+  _ -> False
+
+driver: Loop -> CoreTerm -> Bool
+driver loop term = case term of
+  CCase _ _ step (CAlternative _ done result (CAlternative _ skip next (CAlternative _ yield body (CAlternativesEnd _)))) ->
+    (case (unwrap-app step, done, one "data/producer.Skip" skip, yield) of
+      ((p, [s]), CPConstructor _ _ d _ _ (CPDone _), Some rest,
+        CPConstructor _ _ y _ _ (CPField _ (CPVar _ _ x _) (CPField _ (CPVar _ _ tail _) (CPDone _)))) ->
+        local loop.pull p && local loop.state s && defining-name d == "data/producer.Done"
+          && defining-name y == "data/producer.Yield" && local loop.acc result
+          && recur loop loop.acc rest next && consumer loop x tail body
+      _ -> False)
+  _ -> False
+
+finite-steps: HashMap String CoreDefinition -> CoreTerm -> List CoreTerm -> Bool
+finite-steps defs head args = case args of
+  [source, _, _, _] -> (case (lookup-def defs head, lookup-def defs source) of
+    (Some d, Some p) -> (case d.clauses of
+      [CoreClause _ [CPVar _ _ next _, CPVar _ _ f _, CPVar _ _ acc _, CPVar _ _ s _] body] ->
+        driver (Loop d.name next f acc s) body && list-source p
+      _ -> False)
+    _ -> False)
+  _ -> False

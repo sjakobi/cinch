@@ -1,4 +1,5 @@
 import algebra/semigroup
+import cinch/binary as binary
 import cinch/ast (
   DData, DInterface, DRecord, DWrapperLayout, Decl, Expr, TApp, TFun, TList, TName, TTuple,
   TUsageArrow, TypeExpr, TypeParam, decl-spine, decls-of, type-args-of
@@ -11,7 +12,7 @@ import cinch/core/ops (CoreClause, CoreDefinition, ProofScope)
 import cinch/core/syntax (
   CAlternative, CApply, CApplyEff, CArgument, CCase, CCast, CDischarge, CEArgumentsEnd, CEGiven,
   CEInstance, CForget, CIf, CInt, CLet, CLocal, CMethod, CPAs, CPConstructor, CPDone, CPField,
-  CPInt, CPString, CPVar, CPWild, CPrimitive, CProved, CRefine, CString, CSymbol, CUnit, CUse,
+  CPInt, CPString, CPVar, CPWild, CPrimitive, CProved, CRefine, CBytes, CString, CSymbol, CUnit, CUse,
   CoreEvidence, CorePattern, CoreTerm, core-type
 )
 import cinch/elaboration (
@@ -699,6 +700,7 @@ evaluate-term definitions locals site term fuel = if fuel == 0 then stage-error 
         Ok (if carrier == "Nat" || carrier == "Int" then StageInteger value else StageMachine carrier value, remaining)
       other -> stage-error at "invalid checked compile-time integer")
     CString at ty text -> Ok (StageString text, remaining)
+    CBytes _ _ buf -> Ok (StageBytes (binary/to-bytes buf), remaining)
     CUnit at ty -> Ok (StageUnit, remaining)
     CSymbol at ty spelling -> Ok (StageSymbol spelling, remaining)
     CLocal at ty id name actuals -> case stage-local id locals of

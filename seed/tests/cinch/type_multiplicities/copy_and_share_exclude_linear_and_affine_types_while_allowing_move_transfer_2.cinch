@@ -8,7 +8,6 @@ data %1 Packet
 unpack-pkt: Packet %1 -> I64
 unpack-pkt (MkPacket a b) = wrapping-add-i64 a b
 
-#[diverges]
 relay: forall r. Channel Packet -> Packet %1 -> Packet %1 -> [Async r, IO r, Cancel r, Channel] Result LoadError (I64, I64, I64)
 relay ch pkt pkt2 = withScope $ \s -> do
   producer <- spawn s (\() -> case send ch pkt of
@@ -22,7 +21,6 @@ relay ch pkt pkt2 = withScope $ \s -> do
   direct <- spawn s (\() -> Ok (unpack-pkt pkt2))
   joinAllOrCancel s producer consumer direct
 
-#[diverges]
 main: [Async r, IO r, Cancel r, Channel] Int
 main = do
   ch <- (new (2: U64): [Channel] Channel Packet)

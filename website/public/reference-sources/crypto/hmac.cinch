@@ -1,7 +1,3 @@
--- | RFC 2104 HMAC with SHA-256 and SHA-512. A prepared key owns its pads.
--- Persistent states snapshot written chunks; finalization traverses the entire
--- retained message. Whole-tag verification uses public-length constant-time equality.
-import text/sha256 as sha256
 import algebra/bits
 import crypto/constant-time
 import data/bytes hiding (set)
@@ -10,7 +6,11 @@ import data/bytes/word
 import data/list
 import data/machine
 import data/nat
-import text/sha256 (sum-after-block, short-mac)
+import text/sha256 (short-mac, sum-after-block)
+-- | RFC 2104 HMAC with SHA-256 and SHA-512. A prepared key owns its pads.
+-- Persistent states snapshot written chunks; finalization traverses the entire
+-- retained message. Whole-tag verification uses public-length constant-time equality.
+import text/sha256 as sha256
 import text/sha512 as sha512
 
 export Algorithm, Sha256, Sha512, Key, key, tag, verify

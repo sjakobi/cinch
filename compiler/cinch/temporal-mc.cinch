@@ -584,13 +584,11 @@ machine-scope-note m = case m of
 all-state-ids: Nat -> Nat -> list/List Nat
 all-state-ids idx total = all-state-ids-acc idx total list/Nil
 
-#[diverges]
 all-state-ids-acc: Nat -> Nat -> list/List Nat -> list/List Nat
 all-state-ids-acc idx total acc =
   if idx >= total then reverse acc
   else all-state-ids-acc (idx + 1) total (list/Cons idx acc)
 
-#[diverges]
 invert-bool-map: Nat -> Nat -> HashMap Nat Nat -> HashMap Nat Nat -> HashMap Nat Nat
 invert-bool-map idx total m acc =
   if idx >= total then acc
@@ -599,20 +597,17 @@ invert-bool-map idx total m acc =
 filter-map-true: Nat -> Nat -> HashMap Nat Nat -> list/List Nat
 filter-map-true idx total m = filter-map-true-acc idx total m list/Nil
 
-#[diverges]
 filter-map-true-acc: Nat -> Nat -> HashMap Nat Nat -> list/List Nat -> list/List Nat
 filter-map-true-acc idx total m acc =
   if idx >= total then reverse acc
   else if flag-true idx m then filter-map-true-acc (idx + 1) total m (list/Cons idx acc)
   else filter-map-true-acc (idx + 1) total m acc
 
-#[diverges]
 all-true-map: Nat -> Nat -> HashMap Nat Nat -> HashMap Nat Nat
 all-true-map idx total acc =
   if idx >= total then acc
   else all-true-map (idx + 1) total (hash-map/insert idx 1 acc)
 
-#[diverges]
 and-bool-maps: Nat -> Nat -> HashMap Nat Nat -> HashMap Nat Nat -> HashMap Nat Nat -> HashMap Nat Nat
 and-bool-maps idx total a b acc =
   if idx >= total then acc
@@ -627,7 +622,6 @@ eval-env-assumptions ctx preds nstates states cur = case preds of
     Err msg -> Err msg
     Ok pmap -> eval-env-assumptions ctx rest nstates states (and-bool-maps 0 nstates cur pmap empty)
 
-#[diverges]
 find-first-false-in: Nat -> Nat -> HashMap Nat Nat -> HashMap Nat Nat -> Option Nat
 find-first-false-in idx total allowed m =
   if idx >= total then None
@@ -757,7 +751,6 @@ check-machine-contract ctx explored-machine mc-contract = case (explored-machine
                         loop-text = render-cycle-steps rfields cyc states
                     in Err (mc-diag sp (concat-all ["temporal stability violation in contract `", cname, "` on machine `", mshort, "`: `!P` recurs along a fair execution:\n", trace, (case cyc of list/Nil -> "\n  (deadlock / stuttering forever at this state)"; other -> "\n  --- fair cycle ---" <> loop-text)])))
 
-#[diverges]
 find-first-false: Nat -> Nat -> HashMap Nat Nat -> Option Nat
 find-first-false idx total m =
   if idx >= total then None
@@ -767,14 +760,12 @@ find-first-false idx total m =
 filter-p-not-q: Nat -> Nat -> HashMap Nat Nat -> HashMap Nat Nat -> list/List Nat
 filter-p-not-q idx total pmap qmap = filter-p-not-q-acc idx total pmap qmap list/Nil
 
-#[diverges]
 filter-p-not-q-acc: Nat -> Nat -> HashMap Nat Nat -> HashMap Nat Nat -> list/List Nat -> list/List Nat
 filter-p-not-q-acc idx total pmap qmap acc =
   if idx >= total then reverse acc
   else if flag-true idx pmap && bool/not (flag-true idx qmap) then filter-p-not-q-acc (idx + 1) total pmap qmap (list/Cons idx acc)
   else filter-p-not-q-acc (idx + 1) total pmap qmap acc
 
-#[diverges]
 find-stability-violation: Nat -> Nat -> HashMap Nat Nat -> HashMap Nat (list/List (String, String, Nat)) -> Option (Nat, String, Nat)
 find-stability-violation idx total qmap adj =
   if idx >= total then None
@@ -815,7 +806,6 @@ eval-measure-on ctx m-term cv =
       Ok (McInt n, _) -> Ok n
       Ok other -> Err "refinement `measure` did not return a number"
 
-#[diverges]
 build-abs-edge-set: Nat -> Nat -> HashMap Nat McValue -> HashMap Nat (list/List (String, String, Nat)) -> HashMap String Bool -> HashMap String Bool
 build-abs-edge-set idx total abs-states abs-adj acc =
   if idx >= total then acc
@@ -990,7 +980,6 @@ build-action-reports rfields m-wf m-sf m-wfe m-sfe actions = case actions of
           (elem sym m-wf) (elem sym m-sf) (elem sym m-wfe) (elem sym m-sfe) in
     list/Cons rep (build-action-reports rfields m-wf m-sf m-wfe m-sfe rest)
 
-#[diverges]
 collect-states-list: HashMap String (list/List String) -> Nat -> Nat -> HashMap Nat McValue -> list/List String -> list/List String
 collect-states-list rfields idx total states acc =
   if idx >= total then reverse acc
@@ -1010,7 +999,6 @@ map-edge-row rfields src-opt states es e-acc d-acc = case es of
           other -> None in
     map-edge-row rfields src-opt states rest (list/Cons (lbl, dst) e-acc) (list/Cons diff-opt d-acc)
 
-#[diverges]
 collect-edges-diffs-deadlocks: HashMap String (list/List String) -> Nat -> Nat -> HashMap Nat McValue
   -> HashMap Nat (list/List (String, String, Nat))
   -> list/List (list/List (String, Nat)) -> list/List (list/List (Option String)) -> list/List Nat
@@ -1026,7 +1014,6 @@ collect-edges-diffs-deadlocks rfields idx total states adj edges-acc diffs-acc d
         collect-edges-diffs-deadlocks rfields (idx + 1) total states adj
           (list/Cons erow edges-acc) (list/Cons drow diffs-acc) dead2
 
-#[diverges]
 collect-parents-and-diameter: Nat -> Nat -> HashMap Nat (Nat, String)
   -> HashMap Nat Nat -> Nat -> list/List (Option (Nat, String)) -> (list/List (Option (Nat, String)), Nat)
 collect-parents-and-diameter idx total parents depths max-d acc =

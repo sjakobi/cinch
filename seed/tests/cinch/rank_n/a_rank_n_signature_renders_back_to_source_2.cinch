@@ -1,0 +1,9 @@
+import data/int as int
+import producer (both)
+
+again: {{scheme}}
+again f p = both f p
+
+main: Int
+main = case again (\x -> x) (42, True) of
+  (n, ok) -> if ok then int/from-i64 n else 1

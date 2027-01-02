@@ -1,0 +1,18 @@
+-- expect: refuse "use of consumed value"
+
+data %aff Coin
+  | Coin: Bool -> Coin
+
+spend: Coin %aff -> Bool
+spend (Coin b) = b
+
+peek: Ref Coin -> Bool
+peek r = True
+
+test: Coin %aff -> Bool
+test c = case c of
+  Coin f | f -> True
+  x -> peek x
+
+main: Int
+main = 0

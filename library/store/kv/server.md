@@ -39,7 +39,7 @@ Share-nothing execution architecture:
 # Types
 
 <article class="doc-entry" id="t-ConnResult">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ConnResult</strong></code><span class="doc-sig-links"><a href="#t-ConnResult" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L481" title="View source at line 481">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ConnResult</strong></code><span class="doc-sig-links"><a href="#t-ConnResult" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L482" title="View source at line 482">Source</a></span></div>
 <div class="doc-body">
 
 24-byte POD summary returned by `kv-server-handle-conn-dma` and
@@ -51,7 +51,7 @@ Share-nothing execution architecture:
 </article>
 
 <article class="doc-entry" id="t-MeshServer">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">MeshServer</strong></code><span class="doc-sig-links"><a href="#t-MeshServer" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L445" title="View source at line 445">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">MeshServer</strong></code><span class="doc-sig-links"><a href="#t-MeshServer" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L447" title="View source at line 447">Source</a></span></div>
 <div class="doc-body">
 
 Per-core handle to a share-nothing multi-core RESP2/RESP3 KV server node
@@ -64,7 +64,7 @@ and pre-allocated `KvXCorePool`.
 </article>
 
 <article class="doc-entry" id="t-XCorePool">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">XCorePool</strong></code><span class="doc-sig-links"><a href="#t-XCorePool" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L295" title="View source at line 295">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">XCorePool</strong></code><span class="doc-sig-links"><a href="#t-XCorePool" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L298" title="View source at line 298">Source</a></span></div>
 <div class="doc-body">
 
 Pre-allocated DMA pool of fixed 1024-byte cross-core request/reply slots,
@@ -164,7 +164,7 @@ Frees the acquired `KvXCorePool` slot before returning updated `tx-pos`.
 </article>
 
 <article class="doc-entry" id="v-mesh-server-core">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-server-core</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-MeshServer" title="store/kv/server.MeshServer">MeshServer</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a></code><span class="doc-sig-links"><a href="#v-mesh-server-core" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L469" title="View source at line 469">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-server-core</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-MeshServer" title="store/kv/server.MeshServer">MeshServer</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a></code><span class="doc-sig-links"><a href="#v-mesh-server-core" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L470" title="View source at line 470">Source</a></span></div>
 <div class="doc-body">
 
 Return the owning `CoreId` of `srv` (`#[no-alloc]`).
@@ -173,7 +173,7 @@ Return the owning `CoreId` of `srv` (`#[no-alloc]`).
 </article>
 
 <article class="doc-entry" id="v-mesh-server-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-server-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/engine/#t-Shard" title="store/kv/engine.Shard">Shard</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-MeshServer" title="store/kv/server.MeshServer">MeshServer</a></code><span class="doc-sig-links"><a href="#v-mesh-server-new" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L462" title="View source at line 462">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-server-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/engine/#t-Shard" title="store/kv/engine.Shard">Shard</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-MeshServer" title="store/kv/server.MeshServer">MeshServer</a></code><span class="doc-sig-links"><a href="#v-mesh-server-new" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L463" title="View source at line 463">Source</a></span></div>
 <div class="doc-body">
 
 Construct a per-core `KvMeshServer` handle (allocated once at worker startup).
@@ -182,7 +182,7 @@ Construct a per-core `KvMeshServer` handle (allocated once at worker startup).
 </article>
 
 <article class="doc-entry" id="v-mesh-server-shard">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-server-shard</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-MeshServer" title="store/kv/server.MeshServer">MeshServer</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/engine/#t-Shard" title="store/kv/engine.Shard">Shard</a></code><span class="doc-sig-links"><a href="#v-mesh-server-shard" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L475" title="View source at line 475">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-server-shard</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-MeshServer" title="store/kv/server.MeshServer">MeshServer</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/engine/#t-Shard" title="store/kv/engine.Shard">Shard</a></code><span class="doc-sig-links"><a href="#v-mesh-server-shard" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L476" title="View source at line 476">Source</a></span></div>
 <div class="doc-body">
 
 Return the core-local `KvShard` of `srv` (`#[no-alloc]`).
@@ -203,7 +203,7 @@ Returns the acquired `slot-id` (`< slots-per-core`) on success, or
 </article>
 
 <article class="doc-entry" id="v-msg-reply">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msg-reply</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-msg-reply" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L81" title="View source at line 81">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msg-reply</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-msg-reply" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L84" title="View source at line 84">Source</a></span></div>
 <div class="doc-body">
 
 `MsgEnvelope.msg-kind` tag for a cross-core KV reply (`owner -> origin`).
@@ -212,7 +212,7 @@ Returns the acquired `slot-id` (`< slots-per-core`) on success, or
 </article>
 
 <article class="doc-entry" id="v-msg-req">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msg-req</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-msg-req" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L75" title="View source at line 75">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msg-req</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-msg-req" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L78" title="View source at line 78">Source</a></span></div>
 <div class="doc-body">
 
 `MsgEnvelope.msg-kind` tag for a cross-core KV request (`origin -> owner`).
@@ -221,7 +221,7 @@ Returns the acquired `slot-id` (`< slots-per-core`) on success, or
 </article>
 
 <article class="doc-entry" id="v-rep-bulk">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rep-bulk</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rep-bulk" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L93" title="View source at line 93">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rep-bulk</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rep-bulk" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L96" title="View source at line 96">Source</a></span></div>
 <div class="doc-body">
 
 Reply payload kind: bulk string stored in slot value area.
@@ -230,7 +230,7 @@ Reply payload kind: bulk string stored in slot value area.
 </article>
 
 <article class="doc-entry" id="v-rep-err">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rep-err</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rep-err" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L111" title="View source at line 111">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rep-err</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rep-err" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L114" title="View source at line 114">Source</a></span></div>
 <div class="doc-body">
 
 Reply payload kind: RESP error code in `msg-w3`.
@@ -239,7 +239,7 @@ Reply payload kind: RESP error code in `msg-w3`.
 </article>
 
 <article class="doc-entry" id="v-rep-int">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rep-int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rep-int" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L105" title="View source at line 105">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rep-int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rep-int" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L108" title="View source at line 108">Source</a></span></div>
 <div class="doc-body">
 
 Reply payload kind: signed 64-bit integer in `msg-w3`.
@@ -248,7 +248,7 @@ Reply payload kind: signed 64-bit integer in `msg-w3`.
 </article>
 
 <article class="doc-entry" id="v-rep-null">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rep-null</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rep-null" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L99" title="View source at line 99">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rep-null</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rep-null" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L102" title="View source at line 102">Source</a></span></div>
 <div class="doc-body">
 
 Reply payload kind: null (`$-1\r\n` in RESP2, `_\r\n` in RESP3).
@@ -257,7 +257,7 @@ Reply payload kind: null (`$-1\r\n` in RESP2, `_\r\n` in RESP3).
 </article>
 
 <article class="doc-entry" id="v-rep-ok">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rep-ok</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rep-ok" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L87" title="View source at line 87">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rep-ok</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-rep-ok" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L90" title="View source at line 90">Source</a></span></div>
 <div class="doc-body">
 
 Reply payload kind: `+OK\r\n`.
@@ -279,7 +279,7 @@ up to 256 `ByteSpan` slots (`4096B`).
 </article>
 
 <article class="doc-entry" id="v-xcore-max-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-max-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-xcore-max-key" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L123" title="View source at line 123">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-max-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-xcore-max-key" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L126" title="View source at line 126">Source</a></span></div>
 <div class="doc-body">
 
 Maximum inline key bytes per cross-core slot (`256` bytes).
@@ -288,7 +288,7 @@ Maximum inline key bytes per cross-core slot (`256` bytes).
 </article>
 
 <article class="doc-entry" id="v-xcore-max-val">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-max-val</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-xcore-max-val" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L129" title="View source at line 129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-max-val</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-xcore-max-val" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L132" title="View source at line 132">Source</a></span></div>
 <div class="doc-body">
 
 Maximum inline value/reply bytes per cross-core slot (`768` bytes).
@@ -297,7 +297,7 @@ Maximum inline value/reply bytes per cross-core slot (`768` bytes).
 </article>
 
 <article class="doc-entry" id="v-xcore-pool-destroy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-pool-destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-xcore-pool-destroy" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L365" title="View source at line 365">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-pool-destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-xcore-pool-destroy" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L367" title="View source at line 367">Source</a></span></div>
 <div class="doc-body">
 
 Release the DMA slab owned by `pool`.
@@ -306,7 +306,7 @@ Release the DMA slab owned by `pool`.
 </article>
 
 <article class="doc-entry" id="v-xcore-pool-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-pool-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a></code><span class="doc-sig-links"><a href="#v-xcore-pool-new" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L342" title="View source at line 342">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-pool-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a></code><span class="doc-sig-links"><a href="#v-xcore-pool-new" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L344" title="View source at line 344">Source</a></span></div>
 <div class="doc-body">
 
 Allocate a `KvXCorePool` with `slots-per-core` 1024-byte slots for each
@@ -316,7 +316,7 @@ of `num-cores` share-nothing workers.
 </article>
 
 <article class="doc-entry" id="v-xcore-slot-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-addr" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L409" title="View source at line 409">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-addr" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L411" title="View source at line 411">Source</a></span></div>
 <div class="doc-body">
 
 Compute raw byte address of slot `(origin-core, slot-id)` (`#[no-alloc]`).
@@ -325,7 +325,7 @@ Compute raw byte address of slot `(origin-core, slot-id)` (`#[no-alloc]`).
 </article>
 
 <article class="doc-entry" id="v-xcore-slot-alloc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-alloc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-alloc" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L375" title="View source at line 375">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-alloc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-alloc" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L377" title="View source at line 377">Source</a></span></div>
 <div class="doc-body">
 
 Acquire one pre-allocated slot index (`0..slots-per-core-1`) owned by
@@ -335,7 +335,7 @@ Acquire one pre-allocated slot index (`0..slots-per-core-1`) owned by
 </article>
 
 <article class="doc-entry" id="v-xcore-slot-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-bytes" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L117" title="View source at line 117">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-bytes" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L120" title="View source at line 120">Source</a></span></div>
 <div class="doc-body">
 
 Fixed byte size of each cross-core DMA request/reply slot (`1024` bytes).
@@ -344,7 +344,7 @@ Fixed byte size of each cross-core DMA request/reply slot (`1024` bytes).
 </article>
 
 <article class="doc-entry" id="v-xcore-slot-free">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-free</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-free" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L393" title="View source at line 393">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-free</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-free" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L395" title="View source at line 395">Source</a></span></div>
 <div class="doc-body">
 
 Release slot `slot-id` back to `origin-core`'s private freelist (`#[no-alloc]`).
@@ -353,7 +353,7 @@ Release slot `slot-id` back to `origin-core`'s private freelist (`#[no-alloc]`).
 </article>
 
 <article class="doc-entry" id="v-xcore-slot-key-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-key-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-key-addr" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L417" title="View source at line 417">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-key-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-key-addr" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L419" title="View source at line 419">Source</a></span></div>
 <div class="doc-body">
 
 Raw DMA address of the 256-byte key area inside slot `(origin-core, slot-id)`.
@@ -362,7 +362,7 @@ Raw DMA address of the 256-byte key area inside slot `(origin-core, slot-id)`.
 </article>
 
 <article class="doc-entry" id="v-xcore-slot-val-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-val-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-val-addr" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L424" title="View source at line 424">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xcore-slot-val-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/server/#t-XCorePool" title="store/kv/server.XCorePool">XCorePool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-xcore-slot-val-addr" title="Permalink">#</a><a href="/packages/stdlib/store/kv/server/source/#L426" title="View source at line 426">Source</a></span></div>
 <div class="doc-body">
 
 Raw DMA address of the 768-byte value/reply area inside slot `(origin-core, slot-id)`.

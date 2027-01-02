@@ -14,6 +14,7 @@ import prim/atomic
 import prim/sys/io/darwin hiding (is-err, errno)
 import store/wal/format
 import store/wal/engine (
+import mem/heap (no-alloc)
   darwin-disk-ops, Engine, init-segment, durable-chain-crc, write-offset, batch-used, batch-cap,
   batch-addr, append-dma, stage-reset, group-commit, recover-with)
 

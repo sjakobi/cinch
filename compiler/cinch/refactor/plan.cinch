@@ -198,7 +198,6 @@ data Item = {
   item-tokens: list/List TokenView,
 }
 
-#[diverges]
 split-items: list/List TokenView -> Nat -> list/List TokenView -> list/List Item -> list/List Item
 split-items tokens depth here acc = case tokens of
   [] -> list/reverse (close-item here acc)

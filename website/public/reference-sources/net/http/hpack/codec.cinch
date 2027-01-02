@@ -20,15 +20,16 @@
 import data/bool
 import data/core
 import data/machine
+import data/wide
 import engine/types
-import net/http/types (
-  hdr-unknown, hdr-method, hdr-path, hdr-scheme, hdr-status, known-header-match-dma, HeaderPair,
-  header-pair-make)
-import net/http/hpack/static-table
 import net/http/hpack/huffman
+import net/http/hpack/static-table
+import net/http/types (
+  HeaderPair, hdr-method, hdr-path, hdr-scheme, hdr-status, hdr-unknown, header-pair-make,
+  known-header-match-dma
+)
 import prim/atomic
 import prim/simd-ext
-import data/wide
 
 -- Status & error codes
 export ok, err-truncated, err-int-overflow, err-invalid-prefix
@@ -451,14 +452,12 @@ data IntResult = {
   hi-status: U32,
   hi-next-pos: U32,
   hi-value: U64,
-
 }
 -- | 8-byte POD result from wire write operations.
 #[repr(C, value)]
 data WriteResult = {
   hw-status: U32,
   hw-next-pos: U32,
-
 }
 -- | 20-byte POD decoded header descriptor matching `Net.Http.Types.HeaderPair`
 -- layout, carrying `hh-flags` (`hpack-flag-never-indexed = 1`).
@@ -471,7 +470,6 @@ data Header = {
   name-len: U32,
   val-off: U32,
   val-len: U32,
-
 }
 -- | 16-byte POD result from `hpack-decode-block`.
 #[repr(C, value)]
@@ -480,7 +478,6 @@ data DecodeResult = {
   hd-header-count: U32,
   hd-bytes-written: U32,
   hd-bytes-read: U32,
-
 }
 -- | 24-byte POD zero-copy pointer view into a live dynamic table entry.
 #[repr(C, value)]
@@ -489,14 +486,12 @@ data DynEntry = {
   de-val-addr: I64,
   de-name-len: U32,
   de-val-len: U32,
-
 }
 -- | 16-byte POD handle to a single 4 KiB-aligned DMA dynamic table ring slab.
 #[repr(C, value)]
 data DynamicTable = {
   slab-addr: U64,
   slab-bytes: U64,
-
 }
 -- | 32-byte POD handle to a zero-alloc HPACK decoder (dynamic table + Huffman DFA).
 #[repr(C, value)]
@@ -505,7 +500,6 @@ data Decoder = {
   dyn-bytes: U64,
   huff-addr: U64,
   huff-bytes: U64,
-
 }
 -- | 32-byte POD handle to a zero-alloc HPACK encoder (dynamic table + Huffman table).
 #[repr(C, value)]
@@ -514,7 +508,6 @@ data Encoder = {
   dyn-bytes: U64,
   huff-addr: U64,
   huff-bytes: U64,
-
 }
 #[inline(always)]
 #[no-alloc]

@@ -151,7 +151,6 @@ prefixed qualifier rows = list/map (\n -> NamedSymbol (qualifier <> "/" <> (n: N
 
 -- Pair each resolved import with its source statement. An import whose
 -- module is absent from the workspace resolves to nothing and is skipped.
-#[diverges]
 pair-imports: list/List ImportView -> list/List ImportScope -> list/List (ImportView, ImportScope)
 pair-imports views scopes = case (views, scopes) of
   (v : more-views, s : more-scopes) ->

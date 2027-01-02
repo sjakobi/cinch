@@ -1182,7 +1182,6 @@ tv-natural-producing-step identity effects = case effects of
 
 -- Structural equality of actual mathematical producer traces is exact even
 -- beyond 64 bits. Equal residues/big flags alone are never such a proof.
-#[diverges]
 tv-natural-same-meaning: Nat -> Nat -> list/List TvMemoryEffect -> Nat -> list/List TvMemoryEffect -> Bool
 tv-natural-same-meaning fuel first left second right =
   if first == second then True else if fuel == 0 then False else

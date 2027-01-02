@@ -1,0 +1,14 @@
+-- expect: refuse "E-META-CONVERGENCE"
+import data/query as query
+import data/table (Open, Table, open)
+
+nums: Table Open Int
+nums = open
+
+meta insert nums [0]
+meta insert nums $ do
+  n <- nums
+  pure (n + 1)
+
+main: Int
+main = 0

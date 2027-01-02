@@ -1,21 +1,26 @@
 -- | Source-backed XML trees. Nodes and attributes retain byte intervals rather than copied values.
 
-import text/xml/value as value
-import data/list as list
 import data/bytes
 import data/list (reverse)
+import data/list as list
 import data/machine
 import data/nat
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, sb-finish)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-finish, sb-len, sb-new
+)
 import text/lex (bytes-slice)
 import text/xml (
-  Error, SyntaxError, Declaration, XmlStartDocument, XmlEndDocument, XmlOpen, XmlClose, XmlCharacters,
-  XmlCdata, XmlSaxComment, XmlInstruction, SaxDecoder, sax-decoder, sax-next-span, SpanContext,
-  sax-span-context, span-open, span-characters)
+  Declaration, Error, SaxDecoder, SpanContext, SyntaxError, XmlCdata, XmlCharacters, XmlClose,
+  XmlEndDocument, XmlInstruction, XmlOpen, XmlSaxComment, XmlStartDocument, sax-decoder,
+  sax-next-span, sax-span-context, span-characters, span-open
+)
 import text/xml/value (
-  ValueDoc, Element, Text, CdataValue, CommentValue, ProcessingInstruction, ValueChild, ValueEnd)
+  CdataValue, CommentValue, Element, ProcessingInstruction, Text, ValueChild, ValueDoc, ValueEnd
+)
+import text/xml/value as value
 
 export Span, ByteSpan, span-read
 export Document, fast-source, fast-root

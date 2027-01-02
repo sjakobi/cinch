@@ -1,0 +1,88 @@
+-- expect: run 42
+import data/list as list
+import data/query as query
+import data/table (Open, Table, open)
+import mem/heap (Allow, Handle, Heap, Warn, allow-alloc, global-heap, heap-promote, in-place, no-alloc, place)
+import mem/heap as heap
+
+#[global-heap]
+root-heap: Heap
+root-heap = heap/system
+
+#[no-alloc]
+hot-step: Bool -> Int -> list/List Int
+hot-step cold x =
+  if cold then #[allow-alloc] (list/Cons x list/Nil)
+  else list/Nil
+
+#[in-place]
+inc-head: list/List Int -> list/List Int
+inc-head xs = case xs of
+  list/Nil -> list/Nil
+  list/Cons h t -> list/Cons (h + 1) t
+
+#[heap-promote Allow]
+allow-prom: forall (r: Region). Handle r -> list/List Int -> In r (list/List Int)
+allow-prom h xs = place h (list/Cons 1 xs)
+
+#[heap-promote Warn]
+warn-prom: Int -> Int
+warn-prom x = x + 1
+
+-- Compile-time `meta insert` reading all 5 sealed `mem/heap` Datalog tables!
+heap-attr-audit: Table Open String
+heap-attr-audit = open
+
+meta insert heap-attr-audit $ do
+  _ <- no-alloc
+  pure "no-alloc"
+
+meta insert heap-attr-audit $ do
+  _ <- in-place
+  pure "in-place"
+
+meta insert heap-attr-audit $ do
+  _ <- allow-alloc
+  pure "allow-alloc"
+
+meta insert heap-attr-audit $ do
+  _ <- global-heap
+  pure "global-heap"
+
+meta insert heap-attr-audit $ do
+  r <- heap-promote
+  query/guard (r.value == Warn)
+  pure "heap-promote-warn"
+
+main: Int
+main =
+  let n-no-alloc = query/count (query/into-query no-alloc)
+      n-in-place = query/count (query/into-query in-place)
+      n-allow-alloc = query/count (query/into-query allow-alloc)
+      n-global-heap = query/count (query/into-query global-heap)
+      n-heap-promote = query/count (query/into-query heap-promote)
+      has-allow = query/any? $ do
+        r <- heap-promote
+        query/guard (r.value == Allow)
+        pure r.value
+      has-warn = query/any? $ do
+        r <- heap-promote
+        query/guard (r.value == Warn)
+        pure r.value
+      audit-count = query/count (query/into-query heap-attr-audit)
+      xs = inc-head (hot-step True 40)
+      head-val = case xs of
+        list/Cons h _ -> h
+        list/Nil -> 0
+  in if n-no-alloc >= 1
+        && n-in-place == 1
+        && n-allow-alloc == 1
+        && n-global-heap == 1
+        && n-heap-promote == 2
+        && has-allow
+        && has-warn
+        && audit-count == 5
+        && head-val == 41
+        && warn-prom 41 == 42
+     then 42
+     else 1

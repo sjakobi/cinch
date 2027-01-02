@@ -1,7 +1,3 @@
--- | Multipart wire primitives over arbitrary bytes, exact multi-value headers and
--- explicit delimiter observations. Retained values and returned byte views are
--- independently owned snapshots. Boundary scans never read outside a checked span.
-import data/string as string
 import data/bool
 import data/bytes
 import data/bytes/word
@@ -11,7 +7,11 @@ import data/nat
 import data/option hiding (from-list, map)
 import data/ordering
 import data/result hiding (from, map)
-import data/string (String, to-bytes, concat)
+import data/string (String, concat, to-bytes)
+-- | Multipart wire primitives over arbitrary bytes, exact multi-value headers and
+-- explicit delimiter observations. Retained values and returned byte views are
+-- independently owned snapshots. Boundary scans never read outside a checked span.
+import data/string as string
 import data/wide
 import text/mime (quote-bytes)
 

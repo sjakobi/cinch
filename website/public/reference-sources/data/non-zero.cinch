@@ -26,9 +26,8 @@
 -- module's product and identity and decides both laws at samples
 -- (asserted in seed/tests/refinements.rs).
 
-import algebra/semigroup
 import algebra/monoid
-
+import algebra/semigroup
 
 export non-zero, nat, mul, one
 

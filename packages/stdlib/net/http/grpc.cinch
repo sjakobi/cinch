@@ -31,6 +31,7 @@ import data/core
 import data/machine
 import engine/mem/dma-pool (Slice, slice-empty)
 import engine/types
+import mem/heap (no-alloc)
 import net/http/hpack/codec (
   decode-block, encode-indexed, encode-int-raw, encoder-flush-size-updates, header-read-at, ok
 )

@@ -12,7 +12,7 @@ import data/bool
 import data/machine
 import data/nat
 import data/option
-import relation/eq (Eq, (==), (/=))
+import relation/eq (Eq, (/=), (==))
 import relation/ord ((<), (<=), (>), (>=))
 import text/show (Show, show)
 

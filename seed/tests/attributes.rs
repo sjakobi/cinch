@@ -474,6 +474,20 @@ fn noinline_and_inline_never_together_are_a_duplicate() {
 }
 
 #[test]
+fn hints_on_separate_declarations_are_scoped_by_owner_and_family() {
+    expect_err(
+        "duplicate across signature and body",
+        common::cinch_corpus::source("attributes", "duplicate_hint_across_declarations"),
+        "inline hint",
+    );
+    expect_ok(
+        "distinct owners and families",
+        common::cinch_corpus::source("attributes", "independent_hint_families"),
+        42,
+    );
+}
+
+#[test]
 fn inline_hint_placement_is_checked() {
     expect_err(
         "inline-on-alt",
@@ -722,4 +736,10 @@ fn unpack_rejects_sum_and_recursive_layouts() {
     expect_err("open product", common::cinch_corpus::source("attributes", "unpack_rejects_sum_and_recursive_layouts"), "cannot unpack open type");
     expect_err("sum field", common::cinch_corpus::source("attributes", "unpack_rejects_sum_and_recursive_layouts_2"), "single-constructor native product");
     expect_err("recursive field", common::cinch_corpus::source("attributes", "unpack_rejects_sum_and_recursive_layouts_3"), "single-constructor native product");
+}
+
+#[test]
+fn unpack_mixed_record_labels() {
+    let src = common::cinch_corpus::source("attributes", "unpack_mixed_record_labels");
+    expect_ok("mixed automatic and explicit record layouts", src, 42);
 }

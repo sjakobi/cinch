@@ -1,6 +1,11 @@
-#![global-allocator("pool(128K)")]
+-- expect: run 42
 import data/list as list
-foreign import ccall "cinch_global_allocator_mode" alloc-mode: [IO] I64
+import mem/heap (Heap, global-heap)
+import mem/heap as heap
+
+#[global-heap]
+root-heap: Heap
+root-heap = heap/pool (131072: Usize)
 
 build: Int -> list/List Int
 build n =
@@ -12,8 +17,7 @@ sum-list xs = case xs of
   list/Nil -> 0
   list/Cons h t -> h + sum-list t
 
-main: [IO] Int
-main = do
-  mode <- alloc-mode
-  let xs = build 100
-  if mode == 3 && sum-list xs == 5050 then 42 else 1
+main: Int
+main =
+  let xs = build 100 in
+  if sum-list xs == 5050 then 42 else 1

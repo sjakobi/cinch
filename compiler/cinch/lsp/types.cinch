@@ -104,7 +104,6 @@ compare-str a b =
 compare-nat: Nat -> Nat -> Ordering
 compare-nat a b = if a < b then LT else if a > b then GT else EQ
 
-#[diverges]
 byte-offset-to-line-col: Bytes -> Nat -> Nat -> Nat -> Nat -> (Nat, Nat)
 byte-offset-to-line-col bs limit idx line col =
   if idx >= limit || idx >= bytes/len bs then (line, col)

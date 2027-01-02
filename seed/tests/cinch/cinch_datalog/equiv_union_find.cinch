@@ -1,0 +1,59 @@
+-- expect: run 0
+import data/list as list
+import data/query as query
+import data/table (
+  Equiv, Table, equiv-classes, equiv-from-pairs, equiv-rep, open-equiv, same-equiv?, size
+)
+
+type-aliases: Table Equiv (String, String)
+type-aliases = open-equiv
+
+-- 5-element equivalence chain + cycle edge (`"size_t" ~ "u64"`).
+meta insert type-aliases
+  [ ("u64", "uint64")
+  , ("uint64", "Word64")
+  , ("Word64", "Nat64")
+  ]
+
+meta insert type-aliases
+  [ ("Nat64", "size_t")
+  , ("size_t", "u64")
+  , ("i32", "int32")
+  , ("int32", "Int32")
+  ]
+
+canon-of: String -> String
+canon-of s = equiv-rep s type-aliases
+
+types-match?: String -> String -> Bool
+types-match? a b = same-equiv? a b type-aliases
+
+main: Int
+main =
+  let rt-eq = equiv-from-pairs [(10, 20), (20, 30), (30, 40), (100, 200)]
+      static-n = size type-aliases
+      static-q-n = query/count (query/into-query type-aliases)
+      static-classes = list/length-nat (equiv-classes type-aliases)
+      rt-n = size rt-eq
+      rt-classes = list/length-nat (equiv-classes rt-eq)
+  in -- Union-Find stores O(M) canonical `(elem, rep)` pairs (8 rows for 8 distinct
+     -- elements, NOT 5^2 + 3^2 = 34 quadratic transitive-closure pairs!).
+     if static-n == 8
+        && static-q-n == 8
+        && static-classes == 2
+        && canon-of "size_t" == "u64"
+        && canon-of "Word64" == "u64"
+        && canon-of "Int32" == "i32"
+        && canon-of "unseen_ty" == "unseen_ty"
+        && types-match? "u64" "size_t"
+        && types-match? "Word64" "uint64"
+        && types-match? "unseen_ty" "unseen_ty"
+        && not (types-match? "u64" "i32")
+        && not (types-match? "u64" "unseen_ty")
+        && rt-n == 6
+        && rt-classes == 2
+        && same-equiv? 10 40 rt-eq
+        && not (same-equiv? 10 100 rt-eq)
+        && equiv-rep 999 rt-eq == 999
+     then 0
+     else 1

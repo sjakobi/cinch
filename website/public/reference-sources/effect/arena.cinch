@@ -15,7 +15,8 @@
 --   3. The callback closure cannot capture any linear (`%1`) binder.
 --   4. The callback arrow is pure (`->{}`), forbidding `Async`/`Spawn`/`IO`
 --      inside the O(1) jump extent.
-import data/core (Result, Ok, Err)
+import data/core (Err, Ok, Result)
+
 export Token, BudgetError, Exhausted
 export with-arena, with-arena-budget, abort
 

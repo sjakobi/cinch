@@ -1,0 +1,26 @@
+-- expect: run 42
+-- Two interleaved cycles with a one-way edge from A to C. C occurs
+-- negatively, so merging the groups would reject this declaration.
+data A
+  | Done: Nat -> A
+  | ViaB: B -> A
+  | ReadC: (C -> Nat) -> A
+
+data C
+  | Stop: C
+  | ViaD: D -> C
+
+data B
+  | ViaA: A -> B
+
+data D
+  | ViaC: C -> D
+
+read: A -> Nat
+read a = case a of
+  Done n -> n
+  ViaB (ViaA x) -> read x
+  ReadC f -> f (ViaD (ViaC Stop))
+
+main: Int
+main = if read (ViaB (ViaA (ReadC (\c -> 42)))) == 42 then 42 else 1

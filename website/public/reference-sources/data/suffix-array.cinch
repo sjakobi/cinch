@@ -24,8 +24,11 @@ import data/nat (checked-from-i64, checked-to-i64, from-i64)
 import data/option hiding (from-list, map)
 import data/ordering
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import text/regex (Regex, match-start, match-end, search-from)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import text/regex (Regex, match-end, match-start, search-from)
 
 export SuffixArray, Error, InvalidHeader, Truncated, CorruptIndex
 export error-message, new, bytes, len

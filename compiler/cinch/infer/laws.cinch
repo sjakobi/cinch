@@ -30,7 +30,8 @@ import cinch/core/syntax (
   core-effects, core-type, term-children
 )
 import cinch/dictionary (
-  DictTable, InstanceInventory, same-refinement, resolve-inventory-definition, resolve-tabled-definition
+  DictTable, InstanceInventory, build-class-map, merge-dict-tables, resolve-inventory-definition,
+  resolve-tabled-definition, resolve-tabled-definition-mapped, same-refinement
 )
 import cinch/document
 import cinch/elaboration (
@@ -97,7 +98,7 @@ import cinch/logical (
 )
 import cinch/nominal (GlobalSymbol)
 import cinch/nominal (global-data-core-list, interface-global)
-import cinch/parallel (CompileTuning, chunk-list, flatten-lists, tuning-chunk-size)
+import cinch/parallel (CompileTuning, chunk-list, compare-indexed-pair, default-tuning, flatten-lists, lpt-bin-count, lpt-pack-bins, tuning-chunk-size)
 import cinch/promote
 import cinch/proof-goals (
   GoalFailed, GoalHole, ProofGoalSnapshot, SiteProofFailure, SiteProofHole, StepFailed,
@@ -113,8 +114,7 @@ import cinch/type (
   Scheme, add-diagnostics, map-requirements, map-scheme-types, mono, open-qualified, qualified,
   scheme-body, scheme-params, scheme-requirements, store-clear-errors, store-collect-goals,
   store-current-decl, store-pattern-warnings, store-proof-goals, store-raw-goals, store-with-goals,
-  store-with-pattern-warnings, substitute-bound, thunk-type, with-current-decl,
-  with-families-and-promoted
+  store-with-pattern-warnings, substitute-bound, thunk-type, with-current-decl, with-promoted
 )
 import cinch/type/pretty (enter-level, restore-level)
 import cinch/type/subst (
@@ -131,10 +131,12 @@ import data/array as array
 import data/bool as bool
 import data/hash-map (HashMap)
 import data/hash-map as hash-map
-import data/list (any, concat-map, elem, filter-map, map)
+import data/list (any, concat-map, elem, filter-map, map, sort-by)
 import data/list as list
+import data/machine (gt-u64, wrapping-add-u64, wrapping-sub-u64)
 import data/nat (to-int)
 import data/string as string
+import text/lex (span-end, span-start)
 import text/lex/token (Span)
 import text/scan (string-starts-with)
 
@@ -711,14 +713,99 @@ source-header-descriptions declarations actual prior = case declarations of
   other : rest -> source-header-descriptions rest actual prior
 source-group-instances: list/List Decl -> Bool
 source-group-instances declarations = case declarations of [] -> False; DInstance sp flag name params head members : rest -> True; other : rest -> source-group-instances rest
--- Inference workers keep independent stores. Only the ordered evidence
--- pass sees answers from earlier definitions in this inventory.
+-- Inference, tabled dictionary resolution, and definition sealing fuse into
+-- a single LPT-packed parallel pass. Each bin threads a local `DictTable`
+-- starting from the shared read-only table, merges new entries afterward,
+-- and falls back to exact serial execution if any item produces an error.
+span-weight-u64: Span -> U64
+span-weight-u64 sp =
+  let a = span-start sp
+      b = span-end sp
+  in if gt-u64 b a then wrapping-sub-u64 b a else 1
+
+expr-clauses-weight: list/List (list/List Pat, Expr) -> U64 -> U64
+expr-clauses-weight cs acc = case cs of
+  [] -> acc
+  (_, body) : rest -> expr-clauses-weight rest (wrapping-add-u64 acc (span-weight-u64 (expr-span body)))
+
+tag-body-work: HashMap String (list/List (list/List Pat, Expr)) -> list/List BodyWork -> Nat -> list/List (Nat, U64, BodyWork) -> list/List (Nat, U64, BodyWork)
+tag-body-work clauses work idx acc = case work of
+  [] -> reverse acc
+  item : rest ->
+    let w = case item of
+          CheckMissingWork _ _ -> 1
+          CheckFunctionWork _ name -> expr-clauses-weight (indexed-clauses name clauses) 1
+    in tag-body-work clauses rest (idx + 1) ((idx, w, item) : acc)
+
+finalize-body-item-pre: BodyBindings -> list/List GuardedBinding -> list/List CoreEffect -> Option TotalCoreSources -> (Option CoreDefinition, Store) -> BodyOutcome
+finalize-body-item-pre body-ctx guarded effects core-srcs item = case item of
+  (result, completed) ->
+    let goals = store-proof-goals completed
+    in case store-errors completed of
+      [] -> case result of
+        None -> BodyOk None goals [] (store-pattern-warnings completed)
+        Some resolved ->
+          let sealed = seal-definition-with-effects body-ctx guarded effects core-srcs completed resolved in
+          BodyOk (Some sealed) goals (body-intrinsic-origins (resolved.name) completed) (store-pattern-warnings completed)
+      errors -> BodyErr errors goals
+
+check-body-work-serial-loop: list/List (String, Kind) -> Option (HashMap String Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> InstanceInventory -> BodyBindings -> list/List GuardedBinding -> list/List CoreEffect -> Option TotalCoreSources -> HashMap String (list/List (list/List Pat, Expr)) -> Store -> list/List BodyWork -> DictTable -> list/List BodyOutcome -> (list/List BodyOutcome, DictTable)
+check-body-work-serial-loop classes class-map kinds families env inventory body-ctx guarded effects core-srcs clauses st work table backwards = case work of
+  [] -> (reverse backwards, table)
+  item : rest ->
+    let (definition, item-st) = infer-body-item classes kinds families env clauses st item
+        (result, next, completed) = case definition of
+          None -> (None, table, item-st)
+          Some core ->
+            let resolved-tuple = case class-map of
+                  Some cmap -> resolve-tabled-definition-mapped cmap inventory table core item-st
+                  None -> resolve-tabled-definition classes inventory table core item-st in
+            case resolved-tuple of
+              (resolved, updated, checked) -> (Some resolved, updated, default-task-failure-clauses (resolved.clauses) checked)
+        outcome = finalize-body-item-pre body-ctx guarded effects core-srcs (result, completed)
+    in if store-error-count completed > 0 && bool/not (store-collect-goals completed) then (reverse (outcome : backwards), table)
+       else check-body-work-serial-loop classes class-map kinds families env inventory body-ctx guarded effects core-srcs clauses st rest next (outcome : backwards)
+
+process-body-batch: list/List (String, Kind) -> HashMap String Kind -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> InstanceInventory -> BodyBindings -> list/List GuardedBinding -> list/List CoreEffect -> Option TotalCoreSources -> HashMap String (list/List (list/List Pat, Expr)) -> Store -> list/List (Nat, BodyWork) -> DictTable -> list/List (Nat, BodyOutcome) -> (list/List (Nat, BodyOutcome), DictTable, Bool)
+process-body-batch classes class-map kinds families env inventory body-ctx guarded effects core-srcs clauses st batch table backwards = case batch of
+  [] -> (backwards, table, False)
+  (idx, item) : rest ->
+    let (definition, item-st) = infer-body-item classes kinds families env clauses st item in
+    if store-error-count item-st > 0 then ([], table, True)
+    else
+      let (result, next, completed) = case definition of
+            None -> (None, table, item-st)
+            Some core -> case resolve-tabled-definition-mapped class-map inventory table core item-st of
+              (resolved, updated, checked) -> (Some resolved, updated, default-task-failure-clauses (resolved.clauses) checked) in
+      if store-error-count completed > 0 then ([], table, True)
+      else
+        let outcome = finalize-body-item-pre body-ctx guarded effects core-srcs (result, completed) in
+        process-body-batch classes class-map kinds families env inventory body-ctx guarded effects core-srcs clauses st rest next ((idx, outcome) : backwards)
+
 check-body-work-parallel: CompileTuning -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> HashMap String (list/List (list/List Pat, Expr)) -> Store -> list/List BodyWork -> DictTable -> (list/List BodyOutcome, DictTable)
 check-body-work-parallel tuning classes kinds families env clauses st work table =
-  let total = length-nat work
-      inferred = if total < 16 || tuning.workers == 1 then map (infer-body-item classes kinds families env clauses st) work else
-        flatten-lists (parMap (\batch -> map (infer-body-item classes kinds families env clauses st) batch) (chunk-list (tuning-chunk-size tuning total) work))
-  in finish-body-items classes kinds env (env-inventory env) inferred table []
+  let inventory = env-inventory env
+      body-ctx = env-body-context env
+      guarded = env-guarded-bindings env
+      effects = kinds.effects
+      core-srcs = (env-proof-core-scope env).core-sources
+      total = length-nat work
+  in if total < 4 then
+    check-body-work-serial-loop classes None kinds families env inventory body-ctx guarded effects core-srcs clauses st work table []
+  else if tuning.workers == 1 then
+    check-body-work-serial-loop classes (Some (build-class-map classes)) kinds families env inventory body-ctx guarded effects core-srcs clauses st work table []
+  else
+    let class-map = build-class-map classes
+        tagged = tag-body-work clauses work 0 []
+        bins = lpt-pack-bins (lpt-bin-count tuning total) tagged
+        batch-results = parMap (\batch -> process-body-batch classes class-map kinds families env inventory body-ctx guarded effects core-srcs clauses st batch table []) bins
+    in if any (\entry -> case entry of (_, _, failed) -> failed) batch-results then
+      check-body-work-serial-loop classes (Some class-map) kinds families env inventory body-ctx guarded effects core-srcs clauses st work table []
+    else
+      let results = flatten-lists (map (\entry -> case entry of (outs, _, _) -> outs) batch-results)
+          outcomes = map (\(_, res) -> res) (sort-by compare-indexed-pair results)
+          next-table = merge-dict-tables table (map (\entry -> case entry of (_, dt, _) -> dt) batch-results)
+      in (outcomes, next-table)
 data BodyWork
   | CheckFunctionWork: Span -> String -> BodyWork
   | CheckMissingWork: Span -> String -> BodyWork
@@ -732,25 +819,6 @@ infer-body-item classes kinds families env clauses st item =
   case item of
     CheckMissingWork s name -> (None, add-error s (string/concat "missing defining equation for " (diagnostic-member-name name)) base-st)
     CheckFunctionWork s name -> check-definition classes kinds families env s name (indexed-clauses name clauses) base-st
-
-finish-body-items: list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> InstanceInventory -> list/List (Option CoreDefinition, Store) -> DictTable -> list/List BodyOutcome -> (list/List BodyOutcome, DictTable)
-finish-body-items classes kinds env inventory items table backwards = case items of
-  [] -> (reverse backwards, table)
-  (definition, st) : rest ->
-    let (result, next, completed) = case definition of
-          None -> (None, table, st)
-          Some core -> case resolve-tabled-definition classes inventory table core st of
-            (resolved, updated, checked) -> (Some resolved, updated, default-task-failure-clauses (resolved.clauses) checked)
-        goals = store-proof-goals completed
-        outcome = case store-errors completed of
-          [] -> case result of
-            None -> BodyOk None goals [] (store-pattern-warnings completed)
-            Some resolved ->
-              let sealed = seal-definition-with-effects (env-body-context env) (env-guarded-bindings env) (kinds.effects) ((env-proof-core-scope env).core-sources) completed resolved in
-              BodyOk (Some sealed) goals (body-intrinsic-origins (resolved.name) completed) (store-pattern-warnings completed)
-          errors -> BodyErr errors goals
-    in if store-error-count completed > 0 && bool/not (store-collect-goals completed) then (reverse (outcome : backwards), table)
-       else finish-body-items classes kinds env inventory rest next (outcome : backwards)
 body-intrinsic-origins: String -> Store -> list/List IntrinsicOrigin
 body-intrinsic-origins owner st = own-intrinsic-origins owner (normalized-intrinsic-origins st)
 own-intrinsic-origins: String -> list/List IntrinsicOrigin -> list/List IntrinsicOrigin
@@ -959,6 +1027,7 @@ bisim-builds-constructor expr = case expr of
   ERecord _ name _ -> name == "Bisim"
   EAnn _ body _ -> bisim-builds-constructor body
   EForget _ _ body -> bisim-builds-constructor body
+  EAttr _ _ body -> bisim-builds-constructor body
   ELetScope _ body -> bisim-builds-constructor body
   ELet _ _ body -> bisim-builds-constructor body
   ELocalGroup _ _ body -> bisim-builds-constructor body
@@ -978,6 +1047,7 @@ strip-obs-lambdas expr = case expr of
   ELam _ _ body -> strip-obs-lambdas body
   EAnn _ body _ -> strip-obs-lambdas body
   EForget _ _ body -> strip-obs-lambdas body
+  EAttr _ _ body -> strip-obs-lambdas body
   other -> expr
 
 #[diverges]
@@ -1034,6 +1104,7 @@ walk-bisim-guard later-obs scc guarded expr = case expr of
     walk-bisim-guard-fields later-obs scc fields
   EAnn _ body _ -> walk-bisim-guard later-obs scc guarded body
   EForget _ _ body -> walk-bisim-guard later-obs scc guarded body
+  EAttr _ _ body -> walk-bisim-guard later-obs scc guarded body
   ELetScope _ body -> walk-bisim-guard later-obs scc guarded body
   EIf _ cond yes no -> first-guard-error
     (walk-bisim-guard later-obs scc False cond)
@@ -1115,6 +1186,7 @@ all-rec-calls-decrease fn param-idx param-name smaller expr = case expr of
     && all-rec-calls-decrease fn param-idx param-name smaller n
   EAnn _ body _ -> all-rec-calls-decrease fn param-idx param-name smaller body
   EForget _ _ body -> all-rec-calls-decrease fn param-idx param-name smaller body
+  EAttr _ _ body -> all-rec-calls-decrease fn param-idx param-name smaller body
   ELetScope _ body -> all-rec-calls-decrease fn param-idx param-name smaller body
   ELet _ _ body -> all-rec-calls-decrease fn param-idx param-name smaller body
   EProject _ base _ -> all-rec-calls-decrease fn param-idx param-name smaller base
@@ -1397,11 +1469,11 @@ source-proof-context kinds = case kinds of
     TypeContext handling declarations aliases active (RawProofHeaderObservation : observers) effects source-classes payloads fams
 source-proof-pattern: list/List (String, Kind) -> TypeContext -> TypeExpr -> Store -> Scheme
 source-proof-pattern classes kinds syntax checked =
-  let (pattern, _) = make-scheme False classes (source-proof-context kinds) [] syntax (with-families-and-promoted (checked.type-families) [] checked) in pattern
+  let (pattern, _) = make-scheme False classes (source-proof-context kinds) [] syntax (with-promoted [] checked) in pattern
 make-source-proof-scheme: list/List (String, Kind) -> TypeContext -> TypeExpr -> Store -> (Scheme, Store)
 make-source-proof-scheme classes kinds syntax st =
-  case make-scheme False classes (source-proof-context kinds) [] syntax (with-families-and-promoted (st.type-families) [] st) of
-    (scheme, checked) -> (scheme, with-families-and-promoted (st.type-families) (st.promoted) checked)
+  case make-scheme False classes (source-proof-context kinds) [] syntax (with-promoted [] st) of
+    (scheme, checked) -> (scheme, with-promoted (st.promoted) checked)
 
 merge-source-proof-store: Store -> Store -> Store
 merge-source-proof-store original checked =

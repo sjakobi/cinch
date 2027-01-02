@@ -58,10 +58,10 @@
 -- The trusted core is the private `cinch.runtime.slots*` imports (the
 -- compiler's `slots.rs`); none of them leaves the module.
 
+import data/hash
 import data/list as list
 import data/machine
 import data/option
-import data/hash
 import relation/eq
 
 export HashTable, new, with-capacity, size, is-empty

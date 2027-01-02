@@ -92,14 +92,14 @@
 --   - text: no printer or parser lives here (Text.Time.Iso).
 --   - `Int`/`Nat`: every quantity is an `I64`.
 
+import algebra/arithmetic
 import data/machine
 import data/option
 import data/ordering
-import algebra/arithmetic
+import data/time/weekday (Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday, Weekday)
+import data/time/weekday as W
 import relation/eq
 import relation/ord
-import data/time/weekday (Weekday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday)
-import data/time/weekday as W
 
 export Date, date, constrain, date-of
 export year, month, day
@@ -113,7 +113,6 @@ export first-of-month, last-of-month, first-of-year, last-of-year
 export nth-weekday-of-month, nth-weekday
 export iso-week-year, iso-week
 export min, max, cmp
-
 
 -- The packed word (header). Not exported: the validity invariant.
 #[repr(transparent)]

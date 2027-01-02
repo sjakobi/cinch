@@ -1,11 +1,13 @@
+import data/bool
+import data/bytes
+import data/bytes/utf8 as Utf8
+import data/bytes/view (
+  Pattern, View, byte-pattern-length, byte-view-snapshot, compile-pattern, index-pattern
+)
 -- | Retained byte splitting with explicit traversal factories, persistent producers and stateful pull cursors.
 -- Result views share input mutations and retain the complete original allocation.
 -- Raw separators are observed at each step; compiled separators retain their stable snapshots.
 import data/bytes/view as view
-import data/bytes
-import data/bytes/view (View, byte-view-snapshot, Pattern, compile-pattern, byte-pattern-length, index-pattern)
-import data/bytes/utf8 as Utf8
-import data/bool
 import data/list
 import data/machine
 import data/nat

@@ -277,6 +277,7 @@ impl Scope {
                     crate::rc::cinch_mark_mt(closure);
                 }
                 crate::arena::mark_mt_all_active();
+                crate::allocator::mark_mt_all_active();
             }
         }
         let state = Arc::new(TaskState::new("cinch.task"));
@@ -289,15 +290,18 @@ impl Scope {
         // return is the cleanup acknowledgment. The task's stack is
         // guarded like the program's, so overflowing it is the
         // `Exhausted` exit.
-        crate::sched::spawn(
-            state,
-            Box::new(move || {
-                crate::otel::resume("cinch.task.start");
-                let result = unsafe { apply_closure(closure, UNIT_WORD) };
-                crate::otel::finish(result_tag(result) == TASK_ERR_TAG);
-                scope.finish(&task, result);
-            }),
-        );
+        let spawn_body: Box<dyn FnOnce() + Send> = Box::new(move || {
+            crate::otel::resume("cinch.task.start");
+            let result = unsafe { apply_closure(closure, UNIT_WORD) };
+            crate::otel::finish(result_tag(result) == TASK_ERR_TAG);
+            scope.finish(&task, result);
+        });
+        #[cfg(not(target_family = "wasm"))]
+        if crate::waker::is_os_threads() {
+            crate::sched::spawn_os_thread(state, spawn_body);
+            return handle;
+        }
+        crate::sched::spawn(state, spawn_body);
         handle
     }
 

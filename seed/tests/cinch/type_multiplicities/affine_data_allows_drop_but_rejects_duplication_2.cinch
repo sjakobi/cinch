@@ -2,7 +2,7 @@
 data %aff Ticket
   | MkTicket: Int -> Int -> Ticket
 
-redeem: Ticket -> Int
+redeem: Ticket %aff -> Int
 redeem (MkTicket a b) = a + b
 
 bad: Int

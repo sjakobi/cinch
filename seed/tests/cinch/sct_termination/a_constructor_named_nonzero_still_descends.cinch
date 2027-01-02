@@ -1,0 +1,17 @@
+-- expect: run 42
+-- A control: these calls do get smaller, and must still be accepted.
+-- Both get smaller: one through a constructor named `NonZero`, one through the library's.
+data Chain
+  | Stop: Chain
+  | NonZero: Chain -> Chain
+
+len: Chain -> Nat
+len t = case t of
+  Stop -> 0
+  NonZero a -> 1 + len a
+
+digits: Nat -> Nat
+digits n = if n < 10 then 1 else 1 + digits (n / 10)
+
+main: Int
+main = if len (NonZero (NonZero Stop)) == 2 && digits 1234 == 4 then 42 else 1

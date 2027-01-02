@@ -17,22 +17,26 @@
 --     serialization (`static-format-headers-dma`) execute with ZERO heap
 --     allocations and ZERO atomic reference-counting traffic.
 
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
 import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
-import engine/reactor/darwin (send-dma, sendfile-fd, sendfile-dma)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
+import engine/reactor/darwin (send-dma, sendfile-dma, sendfile-fd)
 import engine/timer
 import engine/types
 import net/http/types (method-code-get, method-code-head, status-of)
 import net/http/v1/conn (
-  write-status-line-dma, write-date-header-dma, write-content-length-dma, write-connection-header-dma,
-  write-crlf-dma)
+  write-connection-header-dma, write-content-length-dma, write-crlf-dma, write-date-header-dma,
+  write-status-line-dma
+)
 import prim/atomic
 import prim/sys/io/darwin hiding (is-err)
 
@@ -376,7 +380,6 @@ data PathResult = {
   sp-pad0: U8,
   sp-pad1: U16,
   sp-len: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -498,7 +501,7 @@ write-default-index out-addr pos cap =
   if gt-u32 10 (saturating-sub-u32 cap pos) then sp-err path-err-buf-too-small
   else do
     p1 <- put8 out-addr pos 105 110 100 101 120 46 104 116 -- "index.ht"
-    p2 <- put2 out-addr p1 109 108                        -- "ml"
+    p2 <- put2 out-addr p1 109 108 -- "ml"
     _z <- if lt-u32 p2 cap then raw-store-u8 (wrapping-add-i64 out-addr (u32-to-i64 p2)) 0 else ()
     sp-ok p2
 
@@ -777,28 +780,28 @@ mime-id-from-ext-packed elen packed =
     if eq-u64 packed (pack-le8 106 115 0 0 0 0 0 0) then mime-js
     else mime-octet-stream
   else if eq-u32 elen 3 then
-    if eq-u64 packed (pack-le8 104 116 109 0 0 0 0 0) then mime-html        -- htm
-    else if eq-u64 packed (pack-le8 99 115 115 0 0 0 0 0) then mime-css     -- css
-    else if eq-u64 packed (pack-le8 109 106 115 0 0 0 0 0) then mime-js     -- mjs
-    else if eq-u64 packed (pack-le8 115 118 103 0 0 0 0 0) then mime-svg    -- svg
-    else if eq-u64 packed (pack-le8 112 110 103 0 0 0 0 0) then mime-png    -- png
-    else if eq-u64 packed (pack-le8 106 112 103 0 0 0 0 0) then mime-jpeg   -- jpg
-    else if eq-u64 packed (pack-le8 116 120 116 0 0 0 0 0) then mime-txt    -- txt
-    else if eq-u64 packed (pack-le8 120 109 108 0 0 0 0 0) then mime-xml    -- xml
-    else if eq-u64 packed (pack-le8 112 100 102 0 0 0 0 0) then mime-pdf    -- pdf
-    else if eq-u64 packed (pack-le8 105 99 111 0 0 0 0 0) then mime-ico     -- ico
-    else if eq-u64 packed (pack-le8 109 97 112 0 0 0 0 0) then mime-json    -- map
+    if eq-u64 packed (pack-le8 104 116 109 0 0 0 0 0) then mime-html -- htm
+    else if eq-u64 packed (pack-le8 99 115 115 0 0 0 0 0) then mime-css -- css
+    else if eq-u64 packed (pack-le8 109 106 115 0 0 0 0 0) then mime-js -- mjs
+    else if eq-u64 packed (pack-le8 115 118 103 0 0 0 0 0) then mime-svg -- svg
+    else if eq-u64 packed (pack-le8 112 110 103 0 0 0 0 0) then mime-png -- png
+    else if eq-u64 packed (pack-le8 106 112 103 0 0 0 0 0) then mime-jpeg -- jpg
+    else if eq-u64 packed (pack-le8 116 120 116 0 0 0 0 0) then mime-txt -- txt
+    else if eq-u64 packed (pack-le8 120 109 108 0 0 0 0 0) then mime-xml -- xml
+    else if eq-u64 packed (pack-le8 112 100 102 0 0 0 0 0) then mime-pdf -- pdf
+    else if eq-u64 packed (pack-le8 105 99 111 0 0 0 0 0) then mime-ico -- ico
+    else if eq-u64 packed (pack-le8 109 97 112 0 0 0 0 0) then mime-json -- map
     else mime-octet-stream
   else if eq-u32 elen 4 then
-    if eq-u64 packed (pack-le8 104 116 109 108 0 0 0 0) then mime-html      -- html
+    if eq-u64 packed (pack-le8 104 116 109 108 0 0 0 0) then mime-html -- html
     else if eq-u64 packed (pack-le8 106 115 111 110 0 0 0 0) then mime-json -- json
     else if eq-u64 packed (pack-le8 106 112 101 103 0 0 0 0) then mime-jpeg -- jpeg
-    else if eq-u64 packed (pack-le8 119 101 98 112 0 0 0 0) then mime-webp  -- webp
-    else if eq-u64 packed (pack-le8 97 118 105 102 0 0 0 0) then mime-avif  -- avif
-    else if eq-u64 packed (pack-le8 119 97 115 109 0 0 0 0) then mime-wasm  -- wasm
+    else if eq-u64 packed (pack-le8 119 101 98 112 0 0 0 0) then mime-webp -- webp
+    else if eq-u64 packed (pack-le8 97 118 105 102 0 0 0 0) then mime-avif -- avif
+    else if eq-u64 packed (pack-le8 119 97 115 109 0 0 0 0) then mime-wasm -- wasm
     else mime-octet-stream
   else if eq-u32 elen 5 then
-    if eq-u64 packed (pack-le8 119 111 102 102 50 0 0 0) then mime-woff2    -- woff2
+    if eq-u64 packed (pack-le8 119 111 102 102 50 0 0 0) then mime-woff2 -- woff2
     else mime-octet-stream
   else mime-octet-stream
 
@@ -909,8 +912,8 @@ write-mime-header-dma base pos cap mid =
   if lt-u32 rem 48 then wrapping-add-u32 cap 1
   else do
     p1 <- put8 base pos 67 111 110 116 101 110 116 45 -- "Content-"
-    p2 <- put4 base p1 84 121 112 101                 -- "Type"
-    p <- put2 base p2 58 32                           -- ": "
+    p2 <- put4 base p1 84 121 112 101 -- "Type"
+    p <- put2 base p2 58 32 -- ": "
     if eq-u8 mid mime-html then do
         -- "text/html; charset=utf-8\r\n" (26B)
         q1 <- put8 base p 116 101 120 116 47 104 116 109
@@ -1109,7 +1112,7 @@ match-encoding-token addr tstart tend =
     b2 <- ascii-lower-u8 (raw-load-u8 (wrapping-add-i64 addr (u32-to-i64 (wrapping-add-u32 tstart 2))))
     b3 <- ascii-lower-u8 (raw-load-u8 (wrapping-add-i64 addr (u32-to-i64 (wrapping-add-u32 tstart 3))))
     let w = pack-le4 b0 b1 b2 b3
-    if eq-u32 w (pack-le4 103 122 105 112) then accept-enc-gzip      -- "gzip"
+    if eq-u32 w (pack-le4 103 122 105 112) then accept-enc-gzip -- "gzip"
       else if eq-u32 w (pack-le4 122 115 116 100) then accept-enc-zstd -- "zstd"
       else 0
   else 0
@@ -1176,8 +1179,8 @@ write-content-encoding-dma base pos cap enc =
   else if lt-u32 (saturating-sub-u32 cap pos) 24 then wrapping-add-u32 cap 1
   else do
     p1 <- put8 base pos 67 111 110 116 101 110 116 45 -- "Content-"
-    p2 <- put8 base p1 69 110 99 111 100 105 110 103  -- "Encoding"
-    p3 <- put2 base p2 58 32                          -- ": "
+    p2 <- put8 base p1 69 110 99 111 100 105 110 103 -- "Encoding"
+    p3 <- put2 base p2 58 32 -- ": "
     if eq-u8 enc enc-zstd then do
         p4 <- put4 base p3 122 115 116 100
         put2 base p4 13 10
@@ -1206,13 +1209,13 @@ format-etag-dma out-addr out-cap size mtime-sec weak =
   else do
     p0 <- (
       if weak then put3 out-addr 0 87 47 34 -- W/"
-      else put1 out-addr 0 34)            -- "
+      else put1 out-addr 0 34) -- "
     let p1 = wrapping-add-u32 p0 sd
     _s <- write-u64-hex-back out-addr p1 size sd
-    p2 <- put1 out-addr p1 45          -- '-'
+    p2 <- put1 out-addr p1 45 -- '-'
     let p3 = wrapping-add-u32 p2 md
     _m <- write-u64-hex-back out-addr p3 mtime-sec md
-    put1 out-addr p3 34                      -- '"'
+    put1 out-addr p3 34 -- '"'
 
 -- Find end of quoted ETag starting at `pos` (pointing to opening `"`).
 #[no-alloc]
@@ -1299,7 +1302,6 @@ data RangeResult = {
   sr-start: U64,
   sr-end: U64,
   sr-len: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -1319,7 +1321,6 @@ data DecParseResult = {
   dp-pad1: U16,
   dp-next: U32,
   dp-val: U64,
-
 }
 #[no-alloc]
 parse-u64-dec-loop: I64 -> U32 -> U32 -> U64 -> U32 -> [MVar] DecParseResult
@@ -1433,7 +1434,6 @@ lookup-io-error = 4
 -- | Handle to a per-core DMA-backed static file FD + stat + ETag + MIME LRU cache.
 data FileCache = {
   base: U64,
-
 }
 -- | 48-byte `#[repr(C, value)]` POD metadata view returned by cache lookup
 -- with zero heap allocations.
@@ -1451,7 +1451,6 @@ data FileView = {
   size: U64,
   mtime-sec: U64,
   etag-addr: I64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -1940,9 +1939,9 @@ build-disk-path base rel-len enc = do
   _c1 <- dma-copy-raw (wrapping-add-i64 dst (u32-to-i64 p1)) rel-addr rel-len
   let p2 = wrapping-add-u32 p1 rel-len
   p3 <- (
-    if eq-u8 enc enc-zstd then put4 dst p2 46 122 115 116      -- ".zst"
-    else if eq-u8 enc enc-br then put3 dst p2 46 98 114        -- ".br"
-    else if eq-u8 enc enc-gzip then put3 dst p2 46 103 122     -- ".gz"
+    if eq-u8 enc enc-zstd then put4 dst p2 46 122 115 116 -- ".zst"
+    else if eq-u8 enc enc-br then put3 dst p2 46 98 114 -- ".br"
+    else if eq-u8 enc enc-gzip then put3 dst p2 46 103 122 -- ".gz"
     else p2)
   _z <- raw-store-u8 (wrapping-add-i64 dst (u32-to-i64 p3)) 0
   p3
@@ -1956,7 +1955,6 @@ data DiskProbeResult = {
   dp-fd: I32,
   dp-size: U64,
   dp-mtime-sec: U64,
-
 }
 -- Try opening a single encoding variant on disk and `fstat`ing it.
 probe-variant-disk: U64 -> U32 -> U8 -> [IO, MVar] DiskProbeResult
@@ -2156,7 +2154,6 @@ data ResponsePlan = {
   total-size: U64,
   range-end: U64,
   etag-addr: I64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -2209,11 +2206,11 @@ write-static-status-line-dma base pos cap code =
   if eq-u16 code 416 then
     if gt-u32 36 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
     else do
-      p1 <- put8 base pos 72 84 84 80 47 49 46 49  -- "HTTP/1.1"
-      p2 <- put8 base p1 32 52 49 54 32 82 97 110  -- " 416 Ran"
+      p1 <- put8 base pos 72 84 84 80 47 49 46 49 -- "HTTP/1.1"
+      p2 <- put8 base p1 32 52 49 54 32 82 97 110 -- " 416 Ran"
       p3 <- put8 base p2 103 101 32 78 111 116 32 83 -- "ge Not S"
       p4 <- put8 base p3 97 116 105 115 102 105 97 98 -- "atisfiab"
-      put4 base p4 108 101 13 10                           -- "le\r\n"
+      put4 base p4 108 101 13 10 -- "le\r\n"
   else
     write-status-line-dma base pos cap (status-of code)
 
@@ -2225,7 +2222,7 @@ write-accept-ranges-dma base pos cap =
   else do
     p1 <- put8 base pos 65 99 99 101 112 116 45 82 -- "Accept-R"
     p2 <- put8 base p1 97 110 103 101 115 58 32 98 -- "anges: b"
-    p3 <- put4 base p2 121 116 101 115             -- "ytes"
+    p3 <- put4 base p2 121 116 101 115 -- "ytes"
     put2 base p3 13 10
 
 -- Append `"Vary: Accept-Encoding\r\n"` (23 bytes).
@@ -2234,10 +2231,10 @@ write-vary-ae-dma: I64 -> U32 -> U32 -> [MVar] U32
 write-vary-ae-dma base pos cap =
   if gt-u32 23 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
-    p1 <- put8 base pos 86 97 114 121 58 32 65 99  -- "Vary: Ac"
+    p1 <- put8 base pos 86 97 114 121 58 32 65 99 -- "Vary: Ac"
     p2 <- put8 base p1 99 101 112 116 45 69 110 99 -- "cept-Enc"
-    p3 <- put4 base p2 111 100 105 110             -- "odin"
-    put3 base p3 103 13 10                               -- "g\r\n"
+    p3 <- put4 base p2 111 100 105 110 -- "odin"
+    put3 base p3 103 13 10 -- "g\r\n"
 
 -- Append `"ETag: <etag>\r\n"`.
 #[no-alloc]
@@ -2247,7 +2244,7 @@ write-etag-header-dma base pos cap etag-addr etag-len =
   if gt-u32 need (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
     p1 <- put4 base pos 69 84 97 103 -- "ETag"
-    p2 <- put2 base p1 58 32         -- ": "
+    p2 <- put2 base p1 58 32 -- ": "
     _c <- dma-copy-raw (wrapping-add-i64 base (u32-to-i64 p2)) etag-addr etag-len
     put2 base (wrapping-add-u32 p2 etag-len) 13 10
 
@@ -2259,8 +2256,8 @@ write-cache-control-dma base pos cap cc-addr cc-len =
   if gt-u32 need (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
     p1 <- put8 base pos 67 97 99 104 101 45 67 111 -- "Cache-Co"
-    p2 <- put4 base p1 110 116 114 111             -- "ntro"
-    p3 <- put3 base p2 108 58 32                   -- "l: "
+    p2 <- put4 base p1 110 116 114 111 -- "ntro"
+    p3 <- put3 base p2 108 58 32 -- "l: "
     _c <- dma-copy-raw (wrapping-add-i64 base (u32-to-i64 p3)) cc-addr cc-len
     put2 base (wrapping-add-u32 p3 cc-len) 13 10
 
@@ -2271,7 +2268,7 @@ write-allow-get-head-dma base pos cap =
   if gt-u32 18 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
     p1 <- put8 base pos 65 108 108 111 119 58 32 71 -- "Allow: G"
-    p2 <- put8 base p1 69 84 44 32 72 69 65 68      -- "ET, HEAD"
+    p2 <- put8 base p1 69 84 44 32 72 69 65 68 -- "ET, HEAD"
     put2 base p2 13 10
 
 -- Append `"Content-Range: bytes <start>-<end>/<total>\r\n"`.
@@ -2286,15 +2283,15 @@ write-content-range-partial-dma base pos cap rstart rend rtotal =
   if gt-u32 need (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
     p1 <- put8 base pos 67 111 110 116 101 110 116 45 -- "Content-"
-    p2 <- put8 base p1 82 97 110 103 101 58 32 98     -- "Range: b"
-    p3 <- put4 base p2 121 116 101 115                -- "ytes"
-    p4 <- put1 base p3 32                             -- " "
+    p2 <- put8 base p1 82 97 110 103 101 58 32 98 -- "Range: b"
+    p3 <- put4 base p2 121 116 101 115 -- "ytes"
+    p4 <- put1 base p3 32 -- " "
     let p5 = wrapping-add-u32 p4 d0
     _0 <- write-u64-dec-back base p5 rstart d0
-    p6 <- put1 base p5 45                             -- "-"
+    p6 <- put1 base p5 45 -- "-"
     let p7 = wrapping-add-u32 p6 d1
     _1 <- write-u64-dec-back base p7 rend d1
-    p8 <- put1 base p7 47                             -- "/"
+    p8 <- put1 base p7 47 -- "/"
     let p9 = wrapping-add-u32 p8 d2
     _2 <- write-u64-dec-back base p9 rtotal d2
     put2 base p9 13 10
@@ -2308,9 +2305,9 @@ write-content-range-unsat-dma base pos cap rtotal =
   if gt-u32 need (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
     p1 <- put8 base pos 67 111 110 116 101 110 116 45 -- "Content-"
-    p2 <- put8 base p1 82 97 110 103 101 58 32 98     -- "Range: b"
-    p3 <- put4 base p2 121 116 101 115                -- "ytes"
-    p4 <- put3 base p3 32 42 47                       -- " */"
+    p2 <- put8 base p1 82 97 110 103 101 58 32 98 -- "Range: b"
+    p3 <- put4 base p2 121 116 101 115 -- "ytes"
+    p4 <- put3 base p3 32 42 47 -- " */"
     let p5 = wrapping-add-u32 p4 d2
     _0 <- write-u64-dec-back base p5 rtotal d2
     put2 base p5 13 10

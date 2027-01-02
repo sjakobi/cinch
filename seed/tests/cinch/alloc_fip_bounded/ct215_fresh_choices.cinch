@@ -1,14 +1,14 @@
 import data/list
 import data/int
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 walk: List Int -> List Int
 walk xs = case xs of
   Nil -> Nil
   Cons x rest -> Cons (x + 1) (walk rest)
 
 -- Both arms own their result. The binding is moved on the second path.
-#[alloc("bounded(1)")]
 test: Bool -> List Int
 test flag =
   if flag then walk (if flag then Cons 1 Nil else Nil) else

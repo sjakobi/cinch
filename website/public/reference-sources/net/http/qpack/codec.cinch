@@ -11,14 +11,15 @@
 import data/bool
 import data/core
 import data/machine
-import data/string (load-le64-at)
 import data/option
+import data/string (load-le64-at)
 import data/wide
 import engine/types
-import net/http/types (
-  hdr-unknown, hdr-authority, hdr-method, hdr-path, hdr-scheme, hdr-status, hdr-accept,
-  known-header-match-dma, HeaderPair)
 import net/http/qpack/static-table
+import net/http/types (
+  HeaderPair, hdr-accept, hdr-authority, hdr-method, hdr-path, hdr-scheme, hdr-status, hdr-unknown,
+  known-header-match-dma
+)
 import prim/atomic
 
 -- Error & instruction kind constants
@@ -267,7 +268,6 @@ data IntResult = {
   qi-err: U8,
   qi-pad0: U8,
   qi-pad1: U16,
-
 }
 #[repr(C, value)]
 data StrResult = {
@@ -276,7 +276,6 @@ data StrResult = {
   qs-err: U8,
   qs-pad0: U8,
   qs-pad1: U16,
-
 }
 #[repr(C, value)]
 data PrefixResult = {
@@ -286,7 +285,6 @@ data PrefixResult = {
   err: U8,
   pad0: U8,
   pad1: U16,
-
 }
 #[repr(C, value)]
 data EncodeResult = {
@@ -294,7 +292,6 @@ data EncodeResult = {
   qe-err: U8,
   qe-pad0: U8,
   qe-pad1: U16,
-
 }
 #[repr(C, value)]
 data DecodeResult = {
@@ -306,7 +303,6 @@ data DecodeResult = {
   qd-pad0: U8,
   qd-pad1: U16,
   qd-pad2: U32,
-
 }
 #[repr(C, value)]
 data DecoderInst = {
@@ -315,7 +311,6 @@ data DecoderInst = {
   pad0: U16,
   next: U32,
   val: U64,
-
 }
 -- | Store a 20-byte `HeaderPair` into a contiguous DMA `HeaderPair` array at `idx`.
 #[inline(always)]

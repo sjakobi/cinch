@@ -1,0 +1,25 @@
+-- expect: refuse "ReprInto"
+module net
+  import data/convert (Convert)
+  import relation/ord ((>=))
+
+  export Port (..)
+
+  #[repr(unboxed)]
+  data Port
+    | MkPort { p: U16 | p >= 1 }
+    deriving (Convert)
+
+module app
+  import data/convert (retype)
+  import net (Port)
+
+  export main
+
+  -- Even with a public constructor `Port (..)`, `ReprInto U16 Port` must be
+  -- rejected on an unrefined `U16` (only `{ p: U16 | p >= 1 } -> Port` holds).
+  bad-port: U16 -> Port
+  bad-port p = retype p
+
+  main: Int
+  main = 0

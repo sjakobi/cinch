@@ -372,7 +372,6 @@ extract-effect-names ty acc = case ty of
   TList _ x -> extract-effect-names x acc
   _ -> acc
 
-#[diverges]
 collect-expr-calls: Expr -> List String -> Nat -> (List String, Nat)
 collect-expr-calls expr calls max-ln =
   let ln = span-line-nat (expr-span expr)

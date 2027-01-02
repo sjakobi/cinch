@@ -1,0 +1,21 @@
+-- expect: run 42
+-- An instance with a method precondition lowers to private functions.
+signature Score a
+  bonus: a -> Int
+  points: a -> Int
+
+data Entry | EntryOf Int
+
+#[inline(always)]
+instance Score_Entry: Score Entry
+  #[noinline]
+  points: (True) => Entry -> Int
+  points (EntryOf x) = x
+  bonus (EntryOf x) = x + 2
+
+#[noinline]
+total: Entry -> Int
+total e = bonus e + points e
+
+main: Int
+main = total (EntryOf 20)

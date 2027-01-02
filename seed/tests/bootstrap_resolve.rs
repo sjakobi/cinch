@@ -25,3 +25,29 @@ fn source_module_imports_exports_and_lexical_scopes_resolve() {
     assert_eq!(code, 0, "resolution case {code}: values or named refusals; project: {}\n{report}", dir.display());
     common::cleanup(&dir);
 }
+
+#[test]
+fn hidden_constructors_cannot_be_imported_by_alias() {
+    use common::cinch_corpus::source;
+
+    let project = |client| common::project("opaque_alias", &[
+        ("Secrets.cinch", source("bootstrap_resolve", "Secrets")),
+        ("Main.cinch", source("bootstrap_resolve", client)),
+    ]);
+    let good = project("opaque_factory");
+    assert_eq!(common::run_executable(&good, "Main.cinch").unwrap(), 42);
+    common::cleanup(&good);
+
+    let bad = project("opaque_alias");
+    let error = common::check(&bad, "Main.cinch").expect_err("imported an opaque constructor");
+    assert!(error.contains("Second"), "{error}");
+    common::cleanup(&bad);
+}
+
+#[test]
+fn source_body_waves_preserve_dependency_and_diagnostic_order() {
+    let source = common::cinch_corpus::source("bootstrap_resolve", "source_body_waves");
+    let dir = common::project("source-waves", &[("Main.cinch", source)]);
+    assert_eq!(common::run_executable(&dir, "Main.cinch").unwrap(), 0);
+    common::cleanup(&dir);
+}

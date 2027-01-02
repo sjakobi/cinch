@@ -1992,6 +1992,7 @@ pub enum AttrTargetSite {
     Effect,
     Signature,
     Instance,
+    Branch,
     Any,
 }
 
@@ -2008,6 +2009,9 @@ impl AttrTargetSite {
             "Effect" | "effect" => Some(AttrTargetSite::Effect),
             "Signature" | "signature" => Some(AttrTargetSite::Signature),
             "Instance" | "instance" => Some(AttrTargetSite::Instance),
+            "Branch" | "branch" | "OnBranch" | "alt" | "guard" | "if" | "clause" => {
+                Some(AttrTargetSite::Branch)
+            }
             "Decl" | "decl" | "Any" | "any" => Some(AttrTargetSite::Any),
             _ => None,
         }
@@ -2026,6 +2030,7 @@ impl AttrTargetSite {
             AttrTargetSite::Effect => "an `effect` declaration",
             AttrTargetSite::Signature => "a `signature` declaration",
             AttrTargetSite::Instance => "an instance",
+            AttrTargetSite::Branch => "a branch",
             AttrTargetSite::Any => "any declaration",
         }
     }
@@ -3131,6 +3136,21 @@ impl TableRegistry {
                 col("alloc_sites", MetaColType::Nat, 2, false),
             ],
             &["fn"],
+            true,
+        );
+        add_set(
+            &mut r,
+            "meta/alloc-sites",
+            TableStep::Step3CoreLint,
+            PopulationMode::Eager,
+            vec![
+                col("fn", MetaColType::Symbol, 0, true),
+                col("ctor", MetaColType::Symbol, 1, true),
+                col("placement", MetaColType::String, 2, true),
+                col("detail", MetaColType::String, 3, false),
+                col("span", MetaColType::Span, 4, true),
+            ],
+            &["fn", "ctor", "placement", "span"],
             true,
         );
         add_set(

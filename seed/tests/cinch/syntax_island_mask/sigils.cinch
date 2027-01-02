@@ -1,0 +1,15 @@
+-- expect: run 42
+import data/int
+import data/list as list
+
+-- The two name suffixes do not begin an island. The first conversion
+-- changes the byte length before the real opener and its nested hole.
+step!: Int -> Int
+step! x = x + 1
+tag: list/List String → list/List Int → Int
+tag parts holes = case holes of
+  [x] -> x
+  _ -> 0
+
+main: Int
+main = tag!##{ :: ${step! (tag`raw ${41}`)} }##

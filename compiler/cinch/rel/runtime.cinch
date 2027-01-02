@@ -1,0 +1,107 @@
+-- | Prepare each runtime clause once. Slab discovery, lowering and plan
+-- inspection all consume the same tree, even inside instance declarations.
+import algebra/semigroup ((<>))
+import cinch/ast (
+  DDecl, DFun, DGeneratedGroup, DInlineHint, DInstance, DMeta, DSig, Decl, Expr, MetaInsert, Pat,
+  TypeExpr, decl-spine, decls-of
+)
+import cinch/rel/elaborate (Scope, elaborate)
+import cinch/rel/ir as ir
+import cinch/rel/physical as physical
+import cinch/rel/residual (residualize)
+import cinch/rel/types (IndexedTableSpec, RelCsrProbeSite)
+import cinch/soa/index (NodeId)
+import data/bool (not)
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list (Cons, List, Nil, any, concat-map, elem, map)
+import data/option (None, Option, Some)
+import data/result (Ok)
+import text/lex/token (Span)
+
+export Pending, prepare, requests, finish, describe, sites
+
+data Pending
+  | Keep: Decl -> Pending
+  | Group: (Decl -> Decl) -> Span -> List Pending -> Pending
+  | Function: Span -> String -> List (List Pat, ir/Program) -> Pending
+
+#[diverges]
+prepare: Bool -> (Expr -> Bool) -> HashMap String TypeExpr -> (List Pat -> Scope) -> List Decl -> List Pending
+prepare enabled late sigs scopes ds =
+  let go = prepare enabled late sigs scopes
+  in case ds of
+    [] -> []
+    DMeta _ (MetaInsert _ _ _ rows) : rest | not (late rows) -> go rest
+    DFun sp name clauses : rest | enabled ->
+      let sig = hash-map/lookup name sigs
+          plans = map (\(pats, body) -> (pats, elaborate (scopes pats) sig body)) clauses
+      in Function sp name plans : go rest
+    DDecl _ a b : rest -> go (a : b : rest)
+    DInstance sp imp nm ps capp body : rest ->
+      Group (DInstance sp imp nm ps capp) sp (go (decls-of body)) : go rest
+    DGeneratedGroup sp owner tag inner : rest | not (elem owner ["__cinch_derive_req__", "__cinch_attr__", "__cinch_mod_attr__"]) ->
+      Group (DGeneratedGroup sp owner tag) sp (go (decls-of inner)) : go rest
+    d : rest -> Keep d : go rest
+
+#[diverges]
+requests: Pending -> List (String, ir/Key)
+requests item = case item of
+  Keep _ -> []
+  Group _ _ items -> concat-map requests items
+  Function _ _ clauses -> concat-map (\(_, p) -> physical/requested-columns p (ir/root p)) clauses
+
+#[diverges]
+reads-imported-table: HashMap String Expr -> ir/Program -> NodeId -> Bool
+reads-imported-table imported-tables p i = case ir/operation p i of
+  ir/Read (ir/Table (ir/TableId tk) _) ->
+    case hash-map/lookup tk imported-tables of Some _ -> True; None -> False
+  _ -> any (reads-imported-table imported-tables p) (ir/children p i)
+
+#[diverges]
+finish: String -> HashMap String Expr -> HashMap String Expr -> List IndexedTableSpec -> Pending -> List Decl
+finish home tables imported-tables specs item = case item of
+  Keep d -> [d]
+  Group wrap sp items -> [wrap (decl-spine sp (concat-map (finish home tables imported-tables specs) items))]
+  Function sp name clauses ->
+    case hash-map/lookup (home <> "/" <> name) tables of
+      Some rows ->
+        -- Keep the original initializer under its declared signature. A
+        -- successful constant evaluation cannot discharge the type check.
+        let witness = case clauses of
+              (_, p) : _ -> case ir/result-type p of
+                Some ty ->
+                  let nm = "__cinch_tbl_init_chk_" <> name
+                      original = map (\(ps, plan) -> (ps, ir/source plan (ir/root plan))) clauses
+                  in [DInlineHint sp nm (Ok "allow:alloc"), DSig sp nm ty, DFun sp nm original]
+                None -> []
+              [] -> []
+        in DFun sp name [([], rows)] : witness
+      None ->
+        let emit = \p ->
+              if not (hash-map/is-empty imported-tables) && reads-imported-table imported-tables p (ir/root p) then
+                residualize p (\i -> case ir/operation p i of
+                  ir/Read (ir/Table (ir/TableId tk) _) -> hash-map/lookup tk imported-tables
+                  _ -> None) (ir/root p)
+              else case specs of
+                [] -> ir/source p (ir/root p)
+                _ -> physical/lower specs p (ir/root p)
+        in [DFun sp name (map (\(pats, p) -> (pats, emit p)) clauses)]
+
+#[diverges]
+describe: String -> String -> List IndexedTableSpec -> Pending -> List String
+describe home want specs item = case item of
+  Group _ _ items -> concat-map (describe home want specs) items
+  Function _ name clauses | want == name || want == home <> "." <> name || want == home <> "/" <> name ->
+    let lines = concat-map (\(_, p) -> physical/explain specs p (ir/root p)) clauses
+    in ("function " <> home <> "/" <> name) : (case lines of
+      [] -> ["  generic expression (no eligible relational access)"]
+      _ -> map (\line -> "  " <> line) lines)
+  _ -> []
+
+#[diverges]
+sites: String -> List IndexedTableSpec -> Pending -> List RelCsrProbeSite
+sites home specs item = case item of
+  Group _ _ items -> concat-map (sites home specs) items
+  Function _ _ clauses -> concat-map (\(_, p) -> physical/sites home specs p (ir/root p)) clauses
+  _ -> []

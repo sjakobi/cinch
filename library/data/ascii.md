@@ -36,13 +36,13 @@ both checked sample-wise by the law layer.
 # Types
 
 <article class="doc-entry" id="t-Ascii">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">type</span> <strong class="doc-decl-name tok-constructor">Ascii</strong> = { <span class="tok-variable">s</span>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> | <span class="tok-constructor">Ascii</span> <span class="tok-variable">s</span> }</code><span class="doc-sig-links"><a href="#t-Ascii" title="Permalink">#</a><a href="/packages/stdlib/data/ascii/source/#L24" title="View source at line 24">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">type</span> <strong class="doc-decl-name tok-constructor">Ascii</strong> = { <span class="tok-variable">s</span>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> | <span class="tok-constructor">Ascii</span> <span class="tok-variable">s</span> }</code><span class="doc-sig-links"><a href="#t-Ascii" title="Permalink">#</a><a href="/packages/stdlib/data/ascii/source/#L23" title="View source at line 23">Source</a></span></div>
 </article>
 
 # Values
 
 <article class="doc-entry" id="v-to">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ascii/#t-Ascii" title="data/ascii.Ascii">Ascii</a></code><span class="doc-sig-links"><a href="#v-to" title="Permalink">#</a><a href="/packages/stdlib/data/ascii/source/#L27" title="View source at line 27">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ascii/#t-Ascii" title="data/ascii.Ascii">Ascii</a></code><span class="doc-sig-links"><a href="#v-to" title="Permalink">#</a><a href="/packages/stdlib/data/ascii/source/#L26" title="View source at line 26">Source</a></span></div>
 <div class="doc-body">
 
 The total constructor (refinement types design: the total API).

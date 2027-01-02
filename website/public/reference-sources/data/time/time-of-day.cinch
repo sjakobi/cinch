@@ -52,10 +52,10 @@
 --     so machine time and civil time stay independent layers; the
 --     typed wrappers are Data.Time.Arithmetic's.
 
+import algebra/arithmetic
 import data/machine
 import data/option
 import data/ordering
-import algebra/arithmetic
 import relation/eq
 import relation/ord
 
@@ -66,7 +66,6 @@ export millisecond, microsecond, nanosecond
 export midnight, noon, min-time, max-time
 export add-nanos-wrapping, add-seconds-nanos-wrapping, diff-nanos
 export nanos-per-day, cmp
-
 
 -- Nanoseconds since midnight (header). Not exported.
 #[repr(transparent)]

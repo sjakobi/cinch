@@ -1,0 +1,11 @@
+module Bridge
+  import Api (apply, remote)
+  export apply, remote
+module Client
+  import Bridge as a
+  #[deny(undeclared-diverges)]
+  test: Bool -> Bool
+  test y = a/apply a/remote y
+module main
+  main: Int
+  main = 0

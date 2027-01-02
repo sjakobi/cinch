@@ -3,12 +3,13 @@
 
 import algebra/semigroup ((<>))
 import cinch/ast (
-  DClass, DData, DFun, DGeneratedGroup, DInstance, DMeta, DOpaque, DOpenData, DRecord, DSig,
-  DTypeFamily, DWrapperLayout, Decl, EApp, EArg, EBin, EBind, ECon, EDo, ELitStr, ERecord, EVar,
-  Expr, FactRow, MetaAttr, MetaDecl, MetaFact, MetaLint, MetaRule, MetaSnapshot, MetaTable, Module,
-  Program, TApp, TArg, TArgsEnd, TAttrField, TEvidenceField, TForall, TFun, TFunEff, TInfix, TList,
-  TMultishotOp, TName, TNegate, TProj, TQuantifier, TRefined, TRow, TSigma, TTuple, TUnpackField,
-  TUsageArrow, TUsing, TVia, TypeExpr, TypeParam, decls-of, module-decls, type-args-of
+  DClass, DData, DExport, DFun, DGeneratedGroup, DInstance, DMeta, DOpaque, DOpenData, DRecord,
+  DSig, DTypeFamily, DWrapperLayout, Decl, EApp, EArg, EBin, EBind, ECon, EDo, ELitStr, ERecord,
+  EVar, ExportFull, ExportItem, ExportName, Expr, FactRow, MetaAttr, MetaDecl, MetaFact, MetaLint,
+  MetaRule, MetaSnapshot, MetaTable, Module, Program, TApp, TArg, TArgsEnd, TAttrField,
+  TEvidenceField, TForall, TFun, TFunEff, TIndexLambda, TInfix, TList, TMultishotOp, TName, TNegate,
+  TProj, TQuantifier, TRefined, TRow, TSigma, TTuple, TUnpackField, TUsageArrow, TUsing, TVia,
+  TypeExpr, TypeParam, decls-of, module-decls, type-args-of
 )
 import cinch/ast as ast
 import cinch/core/ops (CoreClause, CoreDefinition)
@@ -20,6 +21,7 @@ import cinch/document (
   JArr, JArrEnd, JBool, JFloat, JNull, JNum, JObj, JObjEnd, JStr, Json, parse-json
 )
 import cinch/export-type (export-global)
+import cinch/meta/alloc-sites (AllocSiteRow, collect-program-alloc-sites)
 import cinch/meta/types (
   MVBool, MVCon, MVInt, MVList, MVModulePath, MVNat, MVOption, MVRecord, MVSpan, MVString, MVSymbol,
   MVTypeExpr, MVUnit, MetaTableStore, MetaVal, normalize-table-name, render-type-expr,
@@ -35,8 +37,8 @@ import data/hash-map (HashMap, empty)
 import data/hash-map as hash-map
 import data/int
 import data/list (
-  Cons, List, Nil, all, any, concat-map, elem, filter, filter-map, foldl, init, is-empty, map,
-  reverse, zip, zip-with
+  Cons, List, Nil, all, any, concat-map, elem, filter, filter-map, foldl, init, is-empty,
+  length-nat, map, reverse, zip, zip-with
 )
 import data/nat (from-int, to-int)
 import data/option (None, Option, Some, from)
@@ -72,12 +74,25 @@ collect-snapshot-specs prog = concat-map (\m -> collect-decl-snaps ((m: Module).
 is-derive-req-stub: String -> Bool
 is-derive-req-stub owner = owner == "__cinch_derive_req__" || owner == "__cinch_attr__" || owner == "__cinch_mod_attr__"
 
+match-from-json-call: Expr -> Option String
+match-from-json-call rhs = case rhs of
+  EApp _ (EVar _ fn) (ELitStr _ path)
+    | fn == "from-json" || string-ends-with "/from-json" fn || string-ends-with ".from-json" fn ->
+    Some path
+  _ -> None
+
 #[diverges]
 collect-decl-snaps: String -> List Decl -> List SnapshotSpec
 collect-decl-snaps mname ds = case ds of
   [] -> []
   DMeta _ (MetaSnapshot sp sname _ table-opt (Some (ELitStr _ path))) : rest ->
     (SnapshotSpec mname sp sname table-opt path) : collect-decl-snaps mname rest
+  DFun sp sname [([], rhs)] : rest ->
+    case match-from-json-call rhs of
+      Some path -> (SnapshotSpec mname sp sname (Some (mname <> "/" <> sname)) path) : collect-decl-snaps mname rest
+      None -> collect-decl-snaps mname rest
+  DDecl _ a b : rest ->
+    collect-decl-snaps mname (a : b : rest)
   DGeneratedGroup _ owner _ inner : rest | not (is-derive-req-stub owner) ->
     collect-decl-snaps mname (decls-of inner <> rest)
   _ : rest -> collect-decl-snaps mname rest
@@ -85,21 +100,55 @@ collect-decl-snaps mname ds = case ds of
 collect-snapshot-paths: Program -> List String
 collect-snapshot-paths prog = map (\s -> s.snap-path) (collect-snapshot-specs prog)
 
--- | Index declared `meta table` schemas by both short name and qualified name.
+-- | Index declared `meta table` and `Table mode RowRecord` schemas by both short name and qualified name.
 collect-table-schemas: Program -> HashMap String (List (String, TypeExpr))
-collect-table-schemas prog = foldl (\acc m -> collect-schema-decls ((m: Module).name) (module-decls m) acc) empty (prog.modules)
+collect-table-schemas prog =
+  let rec-defs = foldl (\acc m -> collect-record-defs ((m: Module).name) (module-decls m) acc) empty (prog.modules)
+  in foldl (\acc m -> collect-schema-decls rec-defs ((m: Module).name) (module-decls m) acc) rec-defs (prog.modules)
 
 #[diverges]
-collect-schema-decls: String -> List Decl -> HashMap String (List (String, TypeExpr)) -> HashMap String (List (String, TypeExpr))
-collect-schema-decls mname ds acc = case ds of
+collect-record-defs: String -> List Decl -> HashMap String (List (String, TypeExpr)) -> HashMap String (List (String, TypeExpr))
+collect-record-defs mname ds acc = case ds of
+  [] -> acc
+  DRecord _ rname _ fields : rest ->
+    collect-record-defs mname rest (hash-map/insert (mname <> "/" <> rname) fields (hash-map/insert rname fields acc))
+  DDecl _ a b : rest -> collect-record-defs mname (a : b : rest) acc
+  DGeneratedGroup _ owner _ inner : rest | not (is-derive-req-stub owner) ->
+    collect-record-defs mname (decls-of inner <> rest) acc
+  _ : rest -> collect-record-defs mname rest acc
+
+extract-table-row-type-name: TypeExpr -> Option String
+extract-table-row-type-name ty = case ty of
+  TApp _ _ (TArg _ (TName _ r) (TArgsEnd _)) -> Some r
+  TApp _ _ (TArg _ _ (TArg _ (TName _ r) (TArgsEnd _))) -> Some r
+  _ -> None
+
+#[diverges]
+collect-schema-decls:
+  HashMap String (List (String, TypeExpr)) ->
+  String ->
+  List Decl ->
+  HashMap String (List (String, TypeExpr)) ->
+  HashMap String (List (String, TypeExpr))
+collect-schema-decls rec-defs mname ds acc = case ds of
   [] -> acc
   DMeta _ (MetaTable _ name fields) : rest ->
     let acc1 = hash-map/insert name fields acc
         acc2 = hash-map/insert (mname <> "/" <> name) fields acc1
-    in collect-schema-decls mname rest acc2
+    in collect-schema-decls rec-defs mname rest acc2
+  DSig _ name ty : rest ->
+    let acc1 = case extract-table-row-type-name ty of
+          Some rname -> case hash-map/lookup (mname <> "/" <> rname) rec-defs of
+            Some fs -> hash-map/insert (mname <> "/" <> name) fs (hash-map/insert name fs acc)
+            None -> case hash-map/lookup rname rec-defs of
+              Some fs -> hash-map/insert (mname <> "/" <> name) fs (hash-map/insert name fs acc)
+              None -> acc
+          None -> acc
+    in collect-schema-decls rec-defs mname rest acc1
+  DDecl _ a b : rest -> collect-schema-decls rec-defs mname (a : b : rest) acc
   DGeneratedGroup _ owner _ inner : rest | not (is-derive-req-stub owner) ->
-    collect-schema-decls mname (decls-of inner <> rest) acc
-  _ : rest -> collect-schema-decls mname rest acc
+    collect-schema-decls rec-defs mname (decls-of inner <> rest) acc
+  _ : rest -> collect-schema-decls rec-defs mname rest acc
 
 -- | Populate all `snapshot` declarations from preloaded file bytes.
 populate-snapshots: Program -> HashMap String Bytes -> MetaTableStore -> (MetaTableStore, List Diagnostic)
@@ -252,7 +301,6 @@ generic-json-fields item acc = case item of
   JObj k v rest -> generic-json-fields rest ((k, generic-json-val v) : acc)
   _ -> reverse acc
 
-#[diverges]
 generic-json-val: Json -> MetaVal
 generic-json-val j = case j of
   JNull -> MVOption None
@@ -263,7 +311,6 @@ generic-json-val j = case j of
   JArrEnd -> MVList []
   _ -> MVUnit
 
-#[diverges]
 generic-json-list: Json -> List MetaVal
 generic-json-list j = case j of
   JArr x rest -> generic-json-val x : generic-json-list rest
@@ -335,7 +382,18 @@ populate-reflection-tables prog store =
       s2 = populate-derive-needs class-map family-map data-map derive-reqs s1
       islands = extract-program-syntax-islands prog
       s3 = populate-islands islands s2
-  in populate-demand-cst-tables prog s3
+      s4 = populate-alloc-sites (collect-program-alloc-sites prog) s3
+  in populate-demand-cst-tables prog s4
+
+populate-alloc-sites: List AllocSiteRow -> MetaTableStore -> MetaTableStore
+populate-alloc-sites rows store = foldl (\acc r ->
+  table-insert-row "meta/alloc-sites"
+    [("fn", MVSymbol r.as-fn)
+    , ("ctor", MVSymbol r.as-ctor)
+    , ("placement", MVString r.as-placement)
+    , ("detail", MVString r.as-detail)
+    , ("span", span-to-mv r.as-span)
+    ] acc) store rows
 
 expr-mentions-table: String -> Expr -> Bool
 expr-mentions-table target expr = case expr of
@@ -554,6 +612,7 @@ render-qualified-type-atom owners pnames ty = case ty of
     else case hash-map/lookup n owners of
       Some q -> q
       None -> n
+  TRefined _ _ _ -> render-qualified-type-expr owners pnames ty
   _ -> "(" <> render-qualified-type-expr owners pnames ty <> ")"
 
 #[diverges]
@@ -577,6 +636,8 @@ render-qualified-type-expr owners pnames ty = case ty of
   TUsageArrow _ _ arr -> render-qualified-type-expr owners pnames arr
   TForall _ _ b -> render-qualified-type-expr owners pnames b
   TUsing _ _ b -> render-qualified-type-expr owners pnames b
+  TRefined _ (TIndexLambda _ v p) c ->
+    "{ " <> v <> ": " <> render-qualified-type-expr owners pnames c <> " | " <> render-type-expr p <> " }"
   TEvidenceField _ _ inner -> render-qualified-type-expr owners pnames inner
   TUnpackField _ _ inner -> render-qualified-type-expr owners pnames inner
   TAttrField _ _ inner -> render-qualified-type-expr owners pnames inner
@@ -844,11 +905,13 @@ resolve-derive-sig mname cls class-map =
           if cls == "Generic" then "data/generic/Generic"
           else if cls == "Eq" then "relation/eq/Eq"
           else if cls == "Show" then "text/show/Show"
+          else if cls == "Finite" then "data/finite/Finite"
           else if cls == "Serialize" || cls == "Deserialize" then "data/serde/" <> cls
           else if cls == "FromAttachment" then "data/trace/FromAttachment"
           else if cls == "Throwable" then "effect/throw/Throwable"
           else if cls == "ToJSON" then "text/json/types/ToJSON"
           else if cls == "FromJSON" then "text/json/types/FromJSON"
+          else if cls == "Convert" then "data/convert/Convert"
           else mname <> "/" <> cls
 
 span-to-mv: Span -> MetaVal
@@ -1040,7 +1103,9 @@ collect-type-attrs-map mname ds acc = case ds of
     let parts = map string-strip (string-split-on "," repr) in
     let items = map (\x -> MVCon "AttrFlag" [MVString x]) parts in
     let prev = case hash-map/lookup tname acc of Some xs -> xs; None -> [] in
-    let extra = if elem "transparent" parts then [(sp, "repr-transparent", [])] else [] in
+    let extra =
+          (if elem "transparent" parts then [(sp, "repr-transparent", [])] else [])
+            <> (if elem "unboxed" parts then [(sp, "repr-unboxed", [])] else []) in
     collect-type-attrs-map mname rest (hash-map/insert tname (prev <> [(sp, "repr", items)] <> extra) acc)
   DGeneratedGroup sp owner payload inner : rest ->
     if owner == "__cinch_attr__" then
@@ -1102,6 +1167,104 @@ collect-mod-attrs ds = case ds of
     else (sp, aname, aargs) : collect-mod-attrs rest
   _ : rest -> collect-mod-attrs rest
 
+#[decreases(fuel)]
+has-any-export-decl: Nat -> List Decl -> Bool
+has-any-export-decl fuel ds =
+  if fuel == 0 then False
+  else case ds of
+    [] -> False
+    DExport _ _ _ : _ -> True
+    DGeneratedGroup _ _ _ inner : rest ->
+      has-any-export-decl (fuel - 1) (decls-of inner) || has-any-export-decl (fuel - 1) rest
+    _ : rest -> has-any-export-decl (fuel - 1) rest
+
+#[decreases(fuel)]
+collect-type-members-map: Nat -> List Decl -> HashMap String (List String) -> HashMap String (List String)
+collect-type-members-map fuel ds acc =
+  if fuel == 0 then acc
+  else case ds of
+    [] -> acc
+    DData _ tname _ ctors : rest ->
+      let cnames = map (\(cn, _) -> cn) ctors in
+      collect-type-members-map (fuel - 1) rest (hash-map/insert tname cnames acc)
+    DRecord _ tname _ fields : rest ->
+      let fnames = map (\(fn, _) -> fn) fields in
+      collect-type-members-map (fuel - 1) rest (hash-map/insert tname fnames acc)
+    DGeneratedGroup _ _ _ inner : rest ->
+      collect-type-members-map (fuel - 1) (decls-of inner <> rest) acc
+    _ : rest -> collect-type-members-map (fuel - 1) rest acc
+
+#[decreases(fuel)]
+collect-all-decl-exports: Nat -> List Decl -> List String -> List String
+collect-all-decl-exports fuel ds acc =
+  if fuel == 0 then reverse acc
+  else case ds of
+    [] -> reverse acc
+    DData _ tname _ ctors : rest ->
+      let cnames = map (\(cn, _) -> cn) ctors in
+      collect-all-decl-exports (fuel - 1) rest (reverse cnames <> [tname <> "(..)", tname] <> acc)
+    DRecord _ tname _ fields : rest ->
+      let fnames = map (\(fn, _) -> fn) fields in
+      collect-all-decl-exports (fuel - 1) rest (reverse fnames <> [tname <> "(..)", tname] <> acc)
+    DOpaque _ tname _ _ : rest ->
+      collect-all-decl-exports (fuel - 1) rest (tname : acc)
+    DSig _ fname _ : rest ->
+      collect-all-decl-exports (fuel - 1) rest (fname : acc)
+    DFun _ fname _ : rest ->
+      collect-all-decl-exports (fuel - 1) rest (fname : acc)
+    DGeneratedGroup _ owner _ inner : rest ->
+      if is-derive-req-stub owner then collect-all-decl-exports (fuel - 1) rest acc
+      else collect-all-decl-exports (fuel - 1) (decls-of inner <> rest) acc
+    _ : rest -> collect-all-decl-exports (fuel - 1) rest acc
+
+last-string-in: List String -> Option String
+last-string-in xs = case xs of
+  [] -> None
+  [x] -> Some x
+  _ : rest -> last-string-in rest
+
+collect-explicit-export-items: HashMap String (List String) -> List ExportItem -> List String -> List String
+collect-explicit-export-items tmembers items acc = case items of
+  [] -> acc
+  ExportName _ parts : rest ->
+    let acc1 = case last-string-in parts of Some n -> n : acc; None -> acc in
+    collect-explicit-export-items tmembers rest acc1
+  ExportFull _ parts : rest ->
+    let acc1 = case last-string-in parts of
+          Some n ->
+            let extras = case hash-map/lookup n tmembers of Some ms -> ms; None -> [] in
+            reverse extras <> [n <> "(..)", n] <> acc
+          None -> acc in
+    collect-explicit-export-items tmembers rest acc1
+  _ : rest -> collect-explicit-export-items tmembers rest acc
+
+#[decreases(fuel)]
+collect-explicit-exports: Nat -> HashMap String (List String) -> List Decl -> List String -> List String
+collect-explicit-exports fuel tmembers ds acc =
+  if fuel == 0 then reverse acc
+  else case ds of
+    [] -> reverse acc
+    DExport _ _ items : rest ->
+      collect-explicit-exports (fuel - 1) tmembers rest (collect-explicit-export-items tmembers items acc)
+    DGeneratedGroup _ _ _ inner : rest ->
+      collect-explicit-exports (fuel - 1) tmembers (decls-of inner <> rest) acc
+    _ : rest -> collect-explicit-exports (fuel - 1) tmembers rest acc
+
+dedup-strings: List String -> List String -> List String
+dedup-strings xs seen = case xs of
+  [] -> reverse seen
+  x : rest -> if elem x seen then dedup-strings rest seen else dedup-strings rest (x : seen)
+
+collect-mod-export-mvs: List Decl -> List MetaVal
+collect-mod-export-mvs ds =
+  let fuel = length-nat ds * 8 + 64
+      names =
+        if has-any-export-decl fuel ds then
+          collect-explicit-exports fuel (collect-type-members-map fuel ds empty) ds []
+        else
+          collect-all-decl-exports fuel ds []
+  in map MVSymbol (dedup-strings names [])
+
 populate-mods: HashMap String (List String) -> HashMap String String -> HashMap String String -> List Module -> MetaTableStore -> MetaTableStore
 populate-mods attr-schemas class-map type-owners ms store = case ms of
   [] -> store
@@ -1111,9 +1274,11 @@ populate-mods attr-schemas class-map type-owners ms store = case ms of
     let tattrs = collect-type-attrs-map mname ds empty in
     let mattrs = collect-mod-attrs ds in
     let mattr-mvs = map (\(_, an, aa) -> attr-record-mv an aa) mattrs in
+    let exp-mvs = collect-mod-export-mvs ds in
     let mod-row =
           [("path", MVModulePath mname)
           , ("name", MVString mname)
+          , ("exports", MVList exp-mvs)
           , ("attrs", MVList mattr-mvs)
           , ("span", span-to-mv (m.span))
           ] in
@@ -1484,7 +1649,7 @@ builtin-compiler-row-decls: Module -> Option String
 builtin-compiler-row-decls m =
   if m.name /= "meta/compiler" || has-decl-named "CompilerDiagnostic" (module-decls m) then None
   else Some (join "\n"
-    ["export TypeDeclAst, InstanceDeclAst, ValueDeclAst, ExprAst, AltAst, WitnessStep (..), CompilerTypeDecl (..), CompilerInstanceDecl (..), CompilerValueDecl (..), CompilerOpenVariant (..), CompilerDeriveRequest (..), CompilerDiagnostic (..), CompilerHideSymbol (..), CompilerAllowLint (..), CompilerDenyLint (..), CompilerTest (..), CompilerArtifact (..), CompilerWrapFn (..), CompilerWrapOrder (..), MetaTypes (..), MetaFields (..), MetaCtors (..), MetaSourceInstances (..), MetaModules (..), MetaFunctions (..), MetaInstances (..), MetaResolvedInstances (..), MetaSyntaxIslands (..), MetaFiles (..), MetaCstNodes (..)"
+    ["export TypeDeclAst, InstanceDeclAst, ValueDeclAst, ExprAst, AltAst, WitnessStep (..), CompilerTypeDecl (..), CompilerInstanceDecl (..), CompilerValueDecl (..), CompilerOpenVariant (..), CompilerDeriveRequest (..), CompilerDiagnostic (..), CompilerHideSymbol (..), CompilerAllowLint (..), CompilerDenyLint (..), CompilerTest (..), CompilerArtifact (..), CompilerWrapFn (..), CompilerWrapOrder (..), MetaTypes (..), MetaFields (..), MetaCtors (..), MetaSourceInstances (..), MetaModules (..), MetaFunctions (..), MetaInstances (..), MetaResolvedInstances (..), MetaSyntaxIslands (..), MetaFiles (..), MetaCstNodes (..), MetaAllocSites (..)"
     , "data TypeDeclAst | TypeDeclAst: String -> TypeDeclAst"
     , "data InstanceDeclAst | InstanceDeclAst: String -> InstanceDeclAst"
     , "data ValueDeclAst | ValueDeclAst: String -> ValueDeclAst"
@@ -1515,4 +1680,5 @@ builtin-compiler-row-decls m =
     , "data MetaSyntaxIslands = { site_id: Nat, fn_name: String, module: ModulePath, tag: String, tag_name: String, parts: List String, part_spans: List Span, hole_count: Nat, hole_spans: List Span, span: Span }"
     , "data MetaFiles = { path: String, module: ModulePath, line_count: Nat, byte_count: Nat, dir_path: String, dir_sibling_count: Nat }"
     , "data MetaCstNodes = { module: ModulePath, node_id: Nat, parent_id: Nat, kind: String, name: String, line_count: Nat, span: Span, text: String }"
+    , "data MetaAllocSites = { fn: Symbol, ctor: Symbol, placement: String, detail: String, span: Span }"
     ])

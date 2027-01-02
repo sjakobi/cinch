@@ -1,8 +1,9 @@
 import data/result (Result, Ok, Err)
 import data/list
 import data/int
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 walk: List Int -> List Int
 walk xs = case xs of
   Nil -> Nil

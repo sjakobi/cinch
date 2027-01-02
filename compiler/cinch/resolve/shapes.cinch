@@ -73,7 +73,7 @@ expand contracts m =
       next = case structural-contracts ready of
         JArrEnd -> contracts
         rows -> hash-map/insert m.name rows contracts
-  in (next, Module { ..m, decls = decl-spine m.span ready })
+  in (next, Module { ..m, decls = ready })
 
 -- Reconstruct only the public record header needed to type the projection.
 -- Abstract constructors and erased fields are never adapter candidates.

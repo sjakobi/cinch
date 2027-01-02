@@ -1,0 +1,13 @@
+-- expect: run 42
+
+proof pending: (x: Nat) -> x > 0
+pending x = by todo "source obligation"
+
+proof forward: (x: Nat) -> x > 0
+forward x = pending x
+
+proof again: (x: Nat) -> x > 0
+again x = forward x
+
+main: Int
+main = 42

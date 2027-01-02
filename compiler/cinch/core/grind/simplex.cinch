@@ -1,4 +1,5 @@
 import algebra/semigroup
+import cinch/binary as binary
 import cinch/bit-vector-proof
 import cinch/body-contract
 import cinch/bytes-content
@@ -32,7 +33,7 @@ import cinch/core/syntax (
   CPSymbol, CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProofComb, CProofRef,
   CProofRefl, CProofSearch, CProofTodo, CProved, CQualElim, CQualIntro, CQualifiedUse,
   CRecursiveBinding, CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefine,
-  CRefineProof, CRequire, CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith,
+  CRefineProof, CRequire, CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith,
   CoreConstructor, CoreData, CoreEffect, CoreEvidence, CoreGiven, CorePattern, CoreTerm,
   any-term-child, contract-equal, core-data-constructors, core-data-kind, core-data-name,
   core-data-params, core-type
@@ -901,7 +902,7 @@ projection-fields expected ty = case ty of
 core-sources-profile: TotalCoreSources -> Option TargetProfile
 core-sources-profile sources = sources.profile
 indexed-source-definition: TotalCoreSources -> String -> Option CoreDefinition
-indexed-source-definition (TotalCoreSources resolved native index primitives declarations profile) name = case hash-map/lookup name resolved of
+indexed-source-definition sources name = case hash-map/lookup name (sources.resolved) of
   Some (definition, duplicate) -> Some definition
   None -> None
 opaque-call-signature: UType -> list/List UType -> UType -> Bool
@@ -1230,6 +1231,7 @@ core-term-identical first second = (case (core-type first, core-type second) of 
   (CMethod a ty name owner slot actuals evidence, CMethod b other symbol origin index types proofs) -> name == symbol && owner == origin && slot == index && core-types-identical actuals types && rewrite-evidences-equal evidence proofs
   (CInt a ty text, CInt b other value) -> text == value
   (CString a ty text, CString b other value) -> text == value
+  (CBytes _ _ a, CBytes _ _ b) -> binary/equal a b
   (CChar a ty text, CChar b other value) -> text == value
   (CSymbol a ty text, CSymbol b other value) -> text == value
   (CUnit a ty, CUnit b other) -> True

@@ -52,27 +52,55 @@
 --     storage; `vec-freeze` and `mut-array-freeze` copy (zero-copy scoped
 --     thaw/freeze is provided via `Data.ArrayList.arraylist-with-mut`).
 
-import data/mutable/vec hiding (new, with-capacity, length, capacity, is-empty, push, pop, get, set, swap, modify, insert, remove, swap-remove, clear, reserve, from-list, to-list, fold, for-each, freeze)
-import data/mutable/hash-table hiding (new, with-capacity, size, is-empty, capacity, insert, lookup, lookup-or, member, delete, modify, clear, reserve, from-list, to-list, keys, values, fold, for-each)
-import data/mutable/hash-set hiding (new, with-capacity, size, is-empty, insert, member, delete, clear, reserve, from-list, to-list, fold, for-each)
-import data/mutable/deque hiding (new, with-capacity, length, is-empty, capacity, get, set, clear, from-list, to-list, fold, for-each)
-import data/mutable/heap hiding (new, with-capacity, length, is-empty, push, pop, peek, clear, from-list, to-list, get, remove)
-import data/mutable/array hiding (new, from-list, length, get, set, modify, swap, fill, to-list, fold, freeze)
-import data/mutable/var hiding (new, modify, swap)
-import data/mutable/btree hiding (new, size, is-empty, insert, lookup, lookup-or, member, delete, modify, min, max, pop-min, pop-max, floor, ceiling, fold, fold-range, for-each, to-list, keys, values, from-list, clear, verify)
-import data/mutable/btree-set hiding (new, size, is-empty, insert, member, delete, min, max, pop-min, pop-max, floor, ceiling, fold, fold-range, to-list, from-list, clear, verify)
-import data/mutable/index-map hiding (new, size, is-empty, insert, lookup, lookup-or, member, swap-remove, pop, clear, fold, to-list, keys, values, from-list)
-import data/mutable/lru-cache hiding (new, size, capacity, get, peek, member, delete, to-list, clear)
+import data/mutable/array hiding (
+  fill, fold, freeze, from-list, get, length, modify, new, set, swap, to-list
+)
 import data/mutable/bit-set
-import data/mutable/union-find hiding (new, length)
-import data/mutable/bytes hiding (new, get, set, fill)
+import data/mutable/btree hiding (
+  ceiling, clear, delete, floor, fold, fold-range, for-each, from-list, insert, is-empty, keys,
+  lookup, lookup-or, max, member, min, modify, new, pop-max, pop-min, size, to-list, values, verify
+)
+import data/mutable/btree-set hiding (
+  ceiling, clear, delete, floor, fold, fold-range, from-list, insert, is-empty, max, member, min,
+  new, pop-max, pop-min, size, to-list, verify
+)
+import data/mutable/bytes hiding (fill, get, new, set)
+import data/mutable/deque hiding (
+  capacity, clear, fold, for-each, from-list, get, is-empty, length, new, set, to-list,
+  with-capacity
+)
+import data/mutable/hash-set hiding (
+  clear, delete, fold, for-each, from-list, insert, is-empty, member, new, reserve, size, to-list,
+  with-capacity
+)
+import data/mutable/hash-table hiding (
+  capacity, clear, delete, fold, for-each, from-list, insert, is-empty, keys, lookup, lookup-or,
+  member, modify, new, reserve, size, to-list, values, with-capacity
+)
+import data/mutable/heap hiding (
+  clear, from-list, get, is-empty, length, new, peek, pop, push, remove, to-list, with-capacity
+)
+import data/mutable/index-map hiding (
+  clear, fold, from-list, insert, is-empty, keys, lookup, lookup-or, member, new, pop, size,
+  swap-remove, to-list, values
+)
+import data/mutable/lru-cache hiding (
+  capacity, clear, delete, get, member, new, peek, size, to-list
+)
+import data/mutable/union-find hiding (length, new)
+import data/mutable/var hiding (modify, new, swap)
+import data/mutable/vec hiding (
+  capacity, clear, fold, for-each, freeze, from-list, get, insert, is-empty, length, modify, new,
+  pop, push, remove, reserve, set, swap, swap-remove, to-list, with-capacity
+)
 
 export run-mut
 export Vec, last, truncate, push-all, map-in-place, reverse, sort, sort-by, from-array
 export HashTable, try-insert, insert-with, upsert
 export HashSet
 export Deque, push-back, push-front, pop-back, pop-front, front, back
-export Heap, push-by, pop-by, from-list-by, drain, drain-by, replace, replace-by, remove-by, fix, fix-by, init, init-by
+export Heap, push-by, pop-by, from-list-by, drain, drain-by, replace, replace-by, remove-by, fix,
+  fix-by, init, init-by
 export MutArray, tabulate, thaw
 export Var, read, write, modify-with
 export BTreeMap, height
@@ -83,7 +111,7 @@ export module data/mutable/bit-set
 export UnionFind, add, find, union, same, set-size, set-count
 export MutBytes, len, copy, with-mut, with-mut-result
 
-foreign import ccall "cinch.runtime.runMut" prim-run-mut: forall (r: Region) a. ( [Mut r] a) -> a
+foreign import ccall "cinch.runtime.runMut" prim-run-mut: forall (r: Region) a. ([Mut r] a) -> a
 
 -- | Execute a locally mutable `{Mut r}` computation and return its pure
 -- result. Rank-2 quantification of `r` prevents any mutable container from

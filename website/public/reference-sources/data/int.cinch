@@ -12,16 +12,18 @@
 -- group of that semiring (`invert` is `int-neg`, the only total
 -- inversion on `Int`).
 
-import data/nat as nat
-import data/core
-import data/enum
 import algebra/arithmetic
 import algebra/group
-import algebra/semiring hiding (mul, add)
+import algebra/semiring hiding (add, mul)
+import data/core
+import data/enum
 import data/hash
+import data/nat as nat
 
 export add, sub, mul, div, rem, neg, cmp, from-i64, to-i64, checked-to-i64, mod-nat
-export add-comm, add-assoc, add-zero-left, add-zero-right, add-neg-left, add-neg-right, sub-zero, sub-self, neg-neg, mul-comm, mul-assoc, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, mul-distrib, square-nonneg
+export add-comm, add-assoc, add-zero-left, add-zero-right, add-neg-left, add-neg-right, sub-zero,
+  sub-self, neg-neg, mul-comm, mul-assoc, mul-one-left, mul-one-right, mul-zero-left,
+  mul-zero-right, mul-distrib, square-nonneg
 
 foreign import ccall "cinch.runtime.intAdd" add: Int -> Int -> Int
 foreign import ccall "cinch.runtime.intSub" sub: Int -> Int -> Int
@@ -186,5 +188,5 @@ proof mul-distrib: (a: Int) -> (b: Int) -> (c: Int) -> a * (b + c) == a * b + a 
 mul-distrib a b c = by ring
 
 #[simplify]
-proof square-nonneg: (a: Int) -> 0 <= a^2
+proof square-nonneg: (a: Int) -> 0 <= a ^ 2
 square-nonneg a = by positivity

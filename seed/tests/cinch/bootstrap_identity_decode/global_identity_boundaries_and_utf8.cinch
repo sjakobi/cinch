@@ -1,0 +1,42 @@
+import algebra/semigroup
+import cinch/export-type (export-global)
+import cinch/nominal (raw-interface-global)
+import data/path (from-string)
+import data/string (concat-all)
+import effect/fs (write)
+
+inspect: String -> String
+inspect name =
+  let exported = (case export-global name of Ok text -> text; Err message -> "!" <> message)
+      admitted = (case raw-interface-global name of Some text -> text; None -> "-")
+  in exported <> "|" <> admitted <> "\n"
+
+report: String
+report = concat-all [
+  inspect "i.A$2e$c3$a9$e2$86$92$f0$90$8d$88",
+  inspect "m.A$2eB.f$2dg",
+  inspect "i.$41",
+  inspect "i.",
+  inspect "m..x",
+  inspect "m.A.",
+  inspect "m.A",
+  inspect "m.$ff.",
+  inspect "m.A.a.b",
+  inspect "m.$2.x",
+  inspect "m.$c3.$a9",
+  inspect "i.$c0$af",
+  inspect "i.$ed$a0$80",
+  inspect "i.$f4$90$80$80",
+  inspect "i.$e2$86",
+  inspect "i.$2E",
+  inspect "i.é",
+  inspect "i.a$",
+  inspect "#effect.m.X.y",
+  inspect "#kernel.ForeignIO",
+  inspect "main"
+  ]
+
+main: [IO] Int
+main = case write (from-string "report.txt") (to-bytes report) of
+  Ok done -> 0
+  Err error -> 1

@@ -26,7 +26,7 @@ data. Encoding produces DER, sorting the members of a set by their encodings.
 # Types
 
 <article class="doc-entry" id="t-Asn1">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Asn1</strong></code><span class="doc-sig-links"><a href="#t-Asn1" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L70" title="View source at line 70">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Asn1</strong></code><span class="doc-sig-links"><a href="#t-Asn1" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L80" title="View source at line 80">Source</a></span></div>
 <div class="doc-body">
 
 An ASN.1 value.
@@ -36,7 +36,7 @@ An ASN.1 value.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L126" title="View source at line 126">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L136" title="View source at line 136">Source</a></span></div>
 <div class="doc-body">
 
 A DER violation; offsets locate the element.
@@ -48,7 +48,7 @@ A DER violation; offsets locate the element.
 # Values
 
 <article class="doc-entry" id="v-class-application">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">class-application</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-class-application" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L58" title="View source at line 58">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">class-application</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-class-application" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L68" title="View source at line 68">Source</a></span></div>
 <div class="doc-body">
 
 The application class.
@@ -57,7 +57,7 @@ The application class.
 </article>
 
 <article class="doc-entry" id="v-class-context">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">class-context</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-class-context" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L62" title="View source at line 62">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">class-context</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-class-context" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L72" title="View source at line 72">Source</a></span></div>
 <div class="doc-body">
 
 The context-specific class, used for tagged fields.
@@ -66,7 +66,7 @@ The context-specific class, used for tagged fields.
 </article>
 
 <article class="doc-entry" id="v-class-private">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">class-private</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-class-private" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L66" title="View source at line 66">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">class-private</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-class-private" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L76" title="View source at line 76">Source</a></span></div>
 <div class="doc-body">
 
 The private class.
@@ -75,7 +75,7 @@ The private class.
 </article>
 
 <article class="doc-entry" id="v-class-universal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">class-universal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-class-universal" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L54" title="View source at line 54">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">class-universal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-class-universal" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L64" title="View source at line 64">Source</a></span></div>
 <div class="doc-body">
 
 The universal class.
@@ -84,7 +84,7 @@ The universal class.
 </article>
 
 <article class="doc-entry" id="v-decode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Error" title="text/asn1.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-decode" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L168" title="View source at line 168">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Error" title="text/asn1.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-decode" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L178" title="View source at line 178">Source</a></span></div>
 <div class="doc-body">
 
 Decode exactly one DER value occupying the whole input.
@@ -93,7 +93,7 @@ Decode exactly one DER value occupying the whole input.
 </article>
 
 <article class="doc-entry" id="v-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L340" title="View source at line 340">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L350" title="View source at line 350">Source</a></span></div>
 <div class="doc-body">
 
 Encode a value in DER.
@@ -102,7 +102,7 @@ Encode a value in DER.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Error" title="text/asn1.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L137" title="View source at line 137">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Error" title="text/asn1.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L147" title="View source at line 147">Source</a></span></div>
 <div class="doc-body">
 
 Render an ASN.1 error.
@@ -111,7 +111,7 @@ Render an ASN.1 error.
 </article>
 
 <article class="doc-entry" id="v-explicit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">explicit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-explicit" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L145" title="View source at line 145">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">explicit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-explicit" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L155" title="View source at line 155">Source</a></span></div>
 <div class="doc-body">
 
 Wrap a value in an explicit context-specific tag.
@@ -120,7 +120,7 @@ Wrap a value in an explicit context-specific tag.
 </article>
 
 <article class="doc-entry" id="v-implicit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">implicit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-implicit" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L149" title="View source at line 149">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">implicit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-implicit" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L159" title="View source at line 159">Source</a></span></div>
 <div class="doc-body">
 
 Replace a value's identifier with an implicit context-specific tag, keeping its content and form.
@@ -129,7 +129,7 @@ Replace a value's identifier with an implicit context-specific tag, keeping its 
 </article>
 
 <article class="doc-entry" id="v-members">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">members</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-members" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L111" title="View source at line 111">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">members</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-members" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L121" title="View source at line 121">Source</a></span></div>
 <div class="doc-body">
 
 Members of a SEQUENCE or SET in order; other values have none.
@@ -138,7 +138,7 @@ Members of a SEQUENCE or SET in order; other values have none.
 </article>
 
 <article class="doc-entry" id="v-sequence">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sequence</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-sequence" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L103" title="View source at line 103">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sequence</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-sequence" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L113" title="View source at line 113">Source</a></span></div>
 <div class="doc-body">
 
 A SEQUENCE of the given members.
@@ -147,7 +147,7 @@ A SEQUENCE of the given members.
 </article>
 
 <article class="doc-entry" id="v-set">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">set</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-set" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L107" title="View source at line 107">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">set</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a></code><span class="doc-sig-links"><a href="#v-set" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L117" title="View source at line 117">Source</a></span></div>
 <div class="doc-body">
 
 A SET of the given members.
@@ -156,7 +156,7 @@ A SET of the given members.
 </article>
 
 <article class="doc-entry" id="v-tag-bmp-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-bmp-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-bmp-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L50" title="View source at line 50">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-bmp-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-bmp-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L60" title="View source at line 60">Source</a></span></div>
 <div class="doc-body">
 
 Universal tag of BMPString.
@@ -165,7 +165,7 @@ Universal tag of BMPString.
 </article>
 
 <article class="doc-entry" id="v-tag-ia5-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-ia5-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-ia5-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L46" title="View source at line 46">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-ia5-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-ia5-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L56" title="View source at line 56">Source</a></span></div>
 <div class="doc-body">
 
 Universal tag of IA5String.
@@ -174,7 +174,7 @@ Universal tag of IA5String.
 </article>
 
 <article class="doc-entry" id="v-tag-numeric-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-numeric-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-numeric-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L34" title="View source at line 34">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-numeric-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-numeric-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L44" title="View source at line 44">Source</a></span></div>
 <div class="doc-body">
 
 Universal tag of NumericString.
@@ -183,7 +183,7 @@ Universal tag of NumericString.
 </article>
 
 <article class="doc-entry" id="v-tag-printable-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-printable-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-printable-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L38" title="View source at line 38">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-printable-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-printable-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L48" title="View source at line 48">Source</a></span></div>
 <div class="doc-body">
 
 Universal tag of PrintableString.
@@ -192,7 +192,7 @@ Universal tag of PrintableString.
 </article>
 
 <article class="doc-entry" id="v-tag-t61-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-t61-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-t61-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L42" title="View source at line 42">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-t61-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-t61-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L52" title="View source at line 52">Source</a></span></div>
 <div class="doc-body">
 
 Universal tag of T61String (TeletexString).
@@ -201,7 +201,7 @@ Universal tag of T61String (TeletexString).
 </article>
 
 <article class="doc-entry" id="v-tag-utf8-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-utf8-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-utf8-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L30" title="View source at line 30">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tag-utf8-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tag-utf8-string" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L40" title="View source at line 40">Source</a></span></div>
 <div class="doc-body">
 
 Universal tag of UTF8String.
@@ -210,7 +210,7 @@ Universal tag of UTF8String.
 </article>
 
 <article class="doc-entry" id="v-time-seconds">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">time-seconds</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-time-seconds" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L480" title="View source at line 480">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">time-seconds</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/asn1/#t-Asn1" title="text/asn1.Asn1">Asn1</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-time-seconds" title="Permalink">#</a><a href="/packages/stdlib/text/asn1/source/#L490" title="View source at line 490">Source</a></span></div>
 <div class="doc-body">
 
 Unix seconds of a UTCTime (years 50-99 are 1950-1999) or GeneralizedTime in the Z form, ignoring

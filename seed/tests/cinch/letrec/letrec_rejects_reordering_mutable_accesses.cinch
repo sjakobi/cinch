@@ -1,5 +1,10 @@
+-- expect: refuse "recursive initializers cannot satisfy their dependencies in source evaluation order"
 
-inspect: forall g. Mut g Nat -> Nat
-inspect m = letrec write = refSet m later; later = copyOut m in later
+inspect: forall g. Mut g Nat -> (Nat, Nat)
+inspect m =
+  letrec pair = (copyOut m, later)
+         later = copyOut m
+  in pair
+
 main: Int
 main = 0

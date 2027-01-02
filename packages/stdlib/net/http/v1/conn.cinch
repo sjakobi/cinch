@@ -19,6 +19,7 @@ import data/wide
 import engine/simd/scan
 import engine/timer
 import engine/types
+import mem/heap (no-alloc)
 import net/http/types (
   Status, req-flag-chunked, req-flag-expect-continue, req-flag-has-cl, req-flag-keep-alive,
   req-flag-upgrade, status-switching-protocols

@@ -1,0 +1,121 @@
+-- expect: run 0
+import data/bytes as bytes
+import data/string as string
+
+#[noinline]
+peek: Bytes -> Nat
+peek b = if 0 < bytes/len b then bytes/get b 0 else 0
+
+#[noinline]
+relay: Bytes -> Nat
+relay b =
+  let alias = b in
+  peek alias
+
+#[noinline]
+loop: Bytes -> Nat -> Nat
+loop b n = if n == 0 then relay b else loop b (n - 1)
+
+#[noinline]
+reader: Nat -> Nat
+reader n =
+  let b = bytes/from-u8s [7, 8] in
+  loop b n
+
+#[noinline]
+temporary: Unit -> Nat
+temporary _ = relay (bytes/from-u8s [9, 10])
+
+#[noinline]
+textual: String -> Nat
+textual s =
+  let b = string/to-bytes s in
+  relay b
+
+#[noinline]
+edit: Bytes -> Bytes -> Nat
+edit target src =
+  let _ = if 0 < bytes/len target then bytes/set target 0 42 else () in
+  peek target + peek src
+
+#[noinline]
+separate: Unit -> Nat
+separate _ =
+  let a = bytes/from-u8s [5, 6] in
+  let b = bytes/from-u8s [11, 12] in
+  edit a b
+
+#[noinline]
+overlap: Unit -> Nat
+overlap _ =
+  let a = bytes/from-u8s [5, 6] in
+  let alias = a in
+  edit a alias
+
+-- The second parameter reaches the write only through the recursive call.
+#[noinline]
+swap: Bytes -> Bytes -> Nat -> Nat
+swap a b n = if n == 0 then edit a b else swap b a (n - 1)
+
+#[noinline]
+rotated: Nat -> Nat
+rotated n =
+  let a = bytes/from-u8s [1, 2] in
+  let b = bytes/from-u8s [3, 4] in
+  swap a b n
+
+#[noinline]
+choose: Bool -> Bytes -> Bytes
+choose False _ = bytes/from-u8s [1, 2]
+choose True b = b
+
+#[noinline]
+returned: Bool -> Bytes
+returned yes =
+  let b = bytes/from-u8s [5, 6] in
+  choose yes b
+
+#[noinline]
+apply: (Bytes -> Nat) -> Bytes -> Nat
+apply f b = f b
+
+#[noinline]
+indirect: (Bytes -> Nat) -> Nat
+indirect f =
+  let b = bytes/from-u8s [7, 8] in
+  apply f b
+
+#[noinline]
+poke: Bytes -> Nat
+poke b = edit b b
+
+-- A partial application retains its argument even when the eventual
+-- saturated call only reads it.
+#[noinline]
+partial: Unit -> (Nat -> Nat)
+partial _ =
+  let b = bytes/from-u8s [13, 14] in
+  loop b
+
+#[noinline]
+hold: Bytes -> (Unit -> Nat)
+hold b = \_ -> peek b
+
+#[noinline]
+captured: Unit -> (Unit -> Nat)
+captured _ =
+  let b = bytes/from-u8s [15, 16] in
+  hold b
+
+main: Int
+main =
+  let text = string/concat "a" "b" in
+  let x = returned True in
+  let y = returned True in
+  if reader 2 == 7 && temporary () == 9 && textual text == 97
+    && separate () == 53 && overlap () == 84
+    && rotated 0 == 45 && rotated 1 == 43
+    && poke x == 84 && peek y == 5 && peek (returned False) == 1
+    && partial () 1 == 13 && captured () () == 15
+    && indirect peek == 7 && indirect poke == 84
+    then 0 else 1

@@ -3,11 +3,10 @@
 -- Module scheme (design/base-library.md): the type's home carries its
 -- instance family (the parked-instance deviation of D159 is over).
 
-import algebra/semigroup
 import algebra/monoid
+import algebra/semigroup
 
 export Ordering, LT, EQ, GT
-
 
 data Ordering
   | LT: Ordering

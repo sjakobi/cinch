@@ -47,7 +47,7 @@ one.
 # Values
 
 <article class="doc-entry" id="v-any-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">any-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-any-value" title="Permalink">#</a><a href="/packages/stdlib/text/otlp/source/#L279" title="View source at line 279">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">any-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-any-value" title="Permalink">#</a><a href="/packages/stdlib/text/otlp/source/#L278" title="View source at line 278">Source</a></span></div>
 <div class="doc-body">
 
 One `Json` value as an OTLP `AnyValue` (the protobuf-JSON
@@ -59,7 +59,7 @@ value.
 </article>
 
 <article class="doc-entry" id="v-attributes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attributes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-attributes" title="Permalink">#</a><a href="/packages/stdlib/text/otlp/source/#L266" title="View source at line 266">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attributes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-attributes" title="Permalink">#</a><a href="/packages/stdlib/text/otlp/source/#L265" title="View source at line 265">Source</a></span></div>
 <div class="doc-body">
 
 A record's fields as OTLP attributes: `[{"key": ..., "value":
@@ -69,7 +69,7 @@ A record's fields as OTLP attributes: `[{"key": ..., "value":
 </article>
 
 <article class="doc-entry" id="v-format-traceparent">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-traceparent</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">r</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/trace/#t-Context" title="effect/trace.Context">Context</a> <span class="tok-variable">r</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-traceparent" title="Permalink">#</a><a href="/packages/stdlib/text/otlp/source/#L85" title="View source at line 85">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-traceparent</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">r</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/trace/#t-Context" title="effect/trace.Context">Context</a> <span class="tok-variable">r</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-traceparent" title="Permalink">#</a><a href="/packages/stdlib/text/otlp/source/#L84" title="View source at line 84">Source</a></span></div>
 <div class="doc-body">
 
 Format the context back to its `traceparent` header: parse and
@@ -79,7 +79,7 @@ format round trip exactly (the header is canonical lowercase).
 </article>
 
 <article class="doc-entry" id="v-otlp-export">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">otlp-export</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">r</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/trace/#t-Context" title="effect/trace.Context">Context</a> <span class="tok-variable">r</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-otlp-export" title="Permalink">#</a><a href="/packages/stdlib/text/otlp/source/#L141" title="View source at line 141">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">otlp-export</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">r</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/trace/#t-Context" title="effect/trace.Context">Context</a> <span class="tok-variable">r</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-otlp-export" title="Permalink">#</a><a href="/packages/stdlib/text/otlp/source/#L140" title="View source at line 140">Source</a></span></div>
 <div class="doc-body">
 
 The envelope over the collected records: `resourceLogs` carries
@@ -92,7 +92,7 @@ id of the roots (the incoming span) and the span's trace flags.
 </article>
 
 <article class="doc-entry" id="v-parse-traceparent">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-traceparent</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">r</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/trace/#t-Context" title="effect/trace.Context">Context</a> <span class="tok-variable">r</span>)</code><span class="doc-sig-links"><a href="#v-parse-traceparent" title="Permalink">#</a><a href="/packages/stdlib/text/otlp/source/#L66" title="View source at line 66">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-traceparent</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">r</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/trace/#t-Context" title="effect/trace.Context">Context</a> <span class="tok-variable">r</span>)</code><span class="doc-sig-links"><a href="#v-parse-traceparent" title="Permalink">#</a><a href="/packages/stdlib/text/otlp/source/#L65" title="View source at line 65">Source</a></span></div>
 <div class="doc-body">
 
 Parse a `traceparent` header into the trace context of some

@@ -1,0 +1,9 @@
+#[diverges]
+worker: Runtime r => Nat -> [Cancel r] Int
+worker n = {{body}}
+
+wrap: forall r (e: Row). (Runtime r, Concurrent e) => (Unit -> [..e] Unit) -> [Async r, Cancel r, ..e] Int
+wrap task = with-background (task ()) 0
+
+main: {{row}} Int
+main = wrap (\() -> do { _ <- worker 0 ; () })

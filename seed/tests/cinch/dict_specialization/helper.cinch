@@ -1,0 +1,56 @@
+import algebra/bits ((&), (|), (^), (<<), (>>))
+import algebra/bits as bits
+import relation/eq (Eq, (==), (/=))
+import relation/ord (Ord, (<), (<=), (>), (>=))
+
+export Flags (..), flags-raw, Eq_Flags, Bits_Flags
+export Idx (..), idx-raw, Eq_Idx, Ord_Idx
+export mask-eq
+
+#[repr(unboxed)]
+data Flags
+  | Flags: U64 -> Flags
+
+flags-raw: Flags -> U64
+flags-raw (Flags w) = w
+
+instance Eq_Flags: Eq Flags
+  (==) a b = flags-raw a == flags-raw b
+  (/=) a b = flags-raw a /= flags-raw b
+
+instance Bits_Flags: Bits Flags
+  and a b = Flags (flags-raw a & flags-raw b)
+  or a b = Flags (flags-raw a | flags-raw b)
+  xor a b = Flags (flags-raw a ^ flags-raw b)
+  not a = Flags (bits/not (flags-raw a))
+  shift-left a n = Flags (flags-raw a << n)
+  shift-right a n = Flags (flags-raw a >> n)
+  rotate-left a n = Flags (bits/rotate-left (flags-raw a) n)
+  rotate-right a n = Flags (bits/rotate-right (flags-raw a) n)
+  test-bit a n = bits/test-bit (flags-raw a) n
+  set-bit a n = Flags (bits/set-bit (flags-raw a) n)
+  clear-bit a n = Flags (bits/clear-bit (flags-raw a) n)
+  complement-bit a n = Flags (bits/complement-bit (flags-raw a) n)
+  count-ones a = bits/count-ones (flags-raw a)
+  leading-zeros a = bits/leading-zeros (flags-raw a)
+  trailing-zeros a = bits/trailing-zeros (flags-raw a)
+
+#[repr(unboxed)]
+data Idx
+  | Idx: U32 -> Idx
+
+idx-raw: Idx -> U32
+idx-raw (Idx n) = n
+
+instance Eq_Idx: Eq Idx
+  (==) a b = idx-raw a == idx-raw b
+  (/=) a b = idx-raw a /= idx-raw b
+
+instance Ord_Idx: Ord Idx
+  (<) a b = idx-raw a < idx-raw b
+  (<=) a b = idx-raw a <= idx-raw b
+  (>) a b = idx-raw a > idx-raw b
+  (>=) a b = idx-raw a >= idx-raw b
+
+mask-eq: forall a. (b: Bits a, e: Eq a) => a -> a -> a -> Bool
+mask-eq x m target = (x & m) == target

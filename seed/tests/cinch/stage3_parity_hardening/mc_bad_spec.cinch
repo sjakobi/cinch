@@ -1,0 +1,30 @@
+import data/bool
+import data/machine
+import data/option
+import CounterKernel
+
+data BadState = {
+  word: U64,
+}
+
+bad-init: BadState
+bad-init = BadState { word = pack-slot phase-idle 0 }
+
+bad-step: BadState -> Option BadState
+bad-step s =
+  if eq-u64 (slot-phase s.word) phase-idle then
+    Some (BadState { word = try-advance s.word })
+  else None
+
+machine BadCounterMachine
+  state = BadState
+  init = bad-init
+  actions = [bad-step]
+  max_states = 16
+
+#[invariant(BadCounterMachine)]
+falseAlwaysIdle: BadState -> Bool
+falseAlwaysIdle = (\s -> eq-u64 (slot-phase s.word) phase-idle)
+
+main: Int
+main = 0

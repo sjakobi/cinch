@@ -1,3 +1,4 @@
+import data/bytes (bytes-data, len-i64, new)
 -- | Mutable circular sequences with stable cursor aliases through joins and splits.
 -- Links are arena indices, so the structure creates no automatic ownership
 -- cycles. Joining distinct backing arenas moves the smaller arena and forwards
@@ -5,11 +6,12 @@
 -- A surviving cursor retains its entire joined arena, including disconnected
 -- subrings. Use ring-copy and release old aliases when only one cycle is needed.
 import data/list as list
-import data/bytes (new, len-i64, bytes-data)
 import data/machine
-import data/wide (wrapping-u128-to-u64, wrapping-shr-u128, simd-u64x2-pack, simd-u64x2-splat, simd-u64x2-add)
 import data/option
 import data/result hiding (from, map)
+import data/wide (
+  simd-u64x2-add, simd-u64x2-pack, simd-u64x2-splat, wrapping-shr-u128, wrapping-u128-to-u64
+)
 
 export Ring, Error, CapacityExceeded
 export new, new-sized, singleton, from-list, copy

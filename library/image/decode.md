@@ -21,7 +21,7 @@ headers and ships built-in registrations for PNG, JPEG, and GIF.
 # Types
 
 <article class="doc-entry" id="t-Config">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Config</strong></code><span class="doc-sig-links"><a href="#t-Config" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L28" title="View source at line 28">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Config</strong></code><span class="doc-sig-links"><a href="#t-Config" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L32" title="View source at line 32">Source</a></span></div>
 <div class="doc-body">
 
 Decoded image dimensions, pixel format, and format name (e.g. `"png"`, `"jpeg"`, `"gif"`).
@@ -31,7 +31,7 @@ Decoded image dimensions, pixel format, and format name (e.g. `"png"`, `"jpeg"`,
 </article>
 
 <article class="doc-entry" id="t-DecodeError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DecodeError</strong></code><span class="doc-sig-links"><a href="#t-DecodeError" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L53" title="View source at line 53">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DecodeError</strong></code><span class="doc-sig-links"><a href="#t-DecodeError" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L57" title="View source at line 57">Source</a></span></div>
 <div class="doc-body">
 
 Errors produced by format sniffing or dispatching.
@@ -41,7 +41,7 @@ Errors produced by format sniffing or dispatching.
 </article>
 
 <article class="doc-entry" id="t-Registration">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Registration</strong></code><span class="doc-sig-links"><a href="#t-Registration" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L66" title="View source at line 66">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Registration</strong></code><span class="doc-sig-links"><a href="#t-Registration" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L70" title="View source at line 70">Source</a></span></div>
 <div class="doc-body">
 
 One registered format: name, magic pattern (`?` = 63 matches any byte), decoder, and config decoder.
@@ -51,7 +51,7 @@ One registered format: name, magic pattern (`?` = 63 matches any byte), decoder,
 </article>
 
 <article class="doc-entry" id="t-Registry">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Registry</strong></code><span class="doc-sig-links"><a href="#t-Registry" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L71" title="View source at line 71">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Registry</strong></code><span class="doc-sig-links"><a href="#t-Registry" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L75" title="View source at line 75">Source</a></span></div>
 <div class="doc-body">
 
 Ordered list of registered image formats (checked in registration order).
@@ -63,7 +63,7 @@ Ordered list of registered image formats (checked in registration order).
 # Values
 
 <article class="doc-entry" id="v-config">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-PixelFormat" title="image/raster.PixelFormat">PixelFormat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L33" title="View source at line 33">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-PixelFormat" title="image/raster.PixelFormat">PixelFormat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L37" title="View source at line 37">Source</a></span></div>
 <div class="doc-body">
 
 Construct an `ImageConfig`.
@@ -72,7 +72,7 @@ Construct an `ImageConfig`.
 </article>
 
 <article class="doc-entry" id="v-config-format">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-format</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-config-format" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L49" title="View source at line 49">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-format</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-config-format" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L53" title="View source at line 53">Source</a></span></div>
 <div class="doc-body">
 
 Registered format name (such as `"png"`, `"jpeg"`, or `"gif"`).
@@ -81,7 +81,7 @@ Registered format name (such as `"png"`, `"jpeg"`, or `"gif"`).
 </article>
 
 <article class="doc-entry" id="v-config-height">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-config-height" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L41" title="View source at line 41">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-config-height" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L45" title="View source at line 45">Source</a></span></div>
 <div class="doc-body">
 
 Height in pixels.
@@ -90,7 +90,7 @@ Height in pixels.
 </article>
 
 <article class="doc-entry" id="v-config-pixel-format">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-pixel-format</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-PixelFormat" title="image/raster.PixelFormat">PixelFormat</a></code><span class="doc-sig-links"><a href="#v-config-pixel-format" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L45" title="View source at line 45">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-pixel-format</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-PixelFormat" title="image/raster.PixelFormat">PixelFormat</a></code><span class="doc-sig-links"><a href="#v-config-pixel-format" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L49" title="View source at line 49">Source</a></span></div>
 <div class="doc-body">
 
 Raster pixel format produced by decoding.
@@ -99,7 +99,7 @@ Raster pixel format produced by decoding.
 </article>
 
 <article class="doc-entry" id="v-config-width">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-config-width" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L37" title="View source at line 37">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-config-width" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L41" title="View source at line 41">Source</a></span></div>
 <div class="doc-body">
 
 Width in pixels.
@@ -108,7 +108,7 @@ Width in pixels.
 </article>
 
 <article class="doc-entry" id="v-decode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-decode" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L199" title="View source at line 199">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-decode" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L203" title="View source at line 203">Source</a></span></div>
 <div class="doc-body">
 
 Decode an image using `default-image-registry`, returning `(Raster, format-name)`.
@@ -117,7 +117,7 @@ Decode an image using `default-image-registry`, returning `(Raster, format-name)
 </article>
 
 <article class="doc-entry" id="v-decode-config">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-config</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a></code><span class="doc-sig-links"><a href="#v-decode-config" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L210" title="View source at line 210">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-config</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a></code><span class="doc-sig-links"><a href="#v-decode-config" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L214" title="View source at line 214">Source</a></span></div>
 <div class="doc-body">
 
 Decode image metadata without decompressing pixels using `default-image-registry`.
@@ -126,7 +126,7 @@ Decode image metadata without decompressing pixels using `default-image-registry
 </article>
 
 <article class="doc-entry" id="v-decode-config-with">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-config-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a></code><span class="doc-sig-links"><a href="#v-decode-config-with" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L203" title="View source at line 203">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-config-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a></code><span class="doc-sig-links"><a href="#v-decode-config-with" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L207" title="View source at line 207">Source</a></span></div>
 <div class="doc-body">
 
 Decode image metadata without decompressing pixels using a custom registry.
@@ -135,7 +135,7 @@ Decode image metadata without decompressing pixels using a custom registry.
 </article>
 
 <article class="doc-entry" id="v-decode-with">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-decode-with" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L190" title="View source at line 190">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-decode-with" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L194" title="View source at line 194">Source</a></span></div>
 <div class="doc-body">
 
 Decode an image using a custom registry, returning `(Raster, format-name)`.
@@ -144,7 +144,7 @@ Decode an image using a custom registry, returning `(Raster, format-name)`.
 </article>
 
 <article class="doc-entry" id="v-default-image-registry">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">default-image-registry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a></code><span class="doc-sig-links"><a href="#v-default-image-registry" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L163" title="View source at line 163">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">default-image-registry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a></code><span class="doc-sig-links"><a href="#v-default-image-registry" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L167" title="View source at line 167">Source</a></span></div>
 <div class="doc-body">
 
 Default registry containing PNG, JPEG, and GIF.
@@ -153,7 +153,7 @@ Default registry containing PNG, JPEG, and GIF.
 </article>
 
 <article class="doc-entry" id="v-empty-image-registry">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">empty-image-registry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a></code><span class="doc-sig-links"><a href="#v-empty-image-registry" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L76" title="View source at line 76">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">empty-image-registry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a></code><span class="doc-sig-links"><a href="#v-empty-image-registry" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L80" title="View source at line 80">Source</a></span></div>
 <div class="doc-body">
 
 An empty format registry.
@@ -162,7 +162,7 @@ An empty format registry.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L60" title="View source at line 60">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L64" title="View source at line 64">Source</a></span></div>
 <div class="doc-body">
 
 Render an image decode error as text.
@@ -171,7 +171,7 @@ Render an image decode error as text.
 </article>
 
 <article class="doc-entry" id="v-magic-match">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">magic-match</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-magic-match" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L91" title="View source at line 91">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">magic-match</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-magic-match" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L95" title="View source at line 95">Source</a></span></div>
 <div class="doc-body">
 
 Match `magic` against the prefix of `input`; byte 63 (`'?'`) matches any single byte.
@@ -180,7 +180,7 @@ Match `magic` against the prefix of `input`; byte 63 (`'?'`) matches any single 
 </article>
 
 <article class="doc-entry" id="v-register-image-format">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">register-image-format</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a>) <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a></code><span class="doc-sig-links"><a href="#v-register-image-format" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L80" title="View source at line 80">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">register-image-format</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a>) <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-DecodeError" title="image/decode.DecodeError">DecodeError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Config" title="image/decode.Config">Config</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a></code><span class="doc-sig-links"><a href="#v-register-image-format" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L84" title="View source at line 84">Source</a></span></div>
 <div class="doc-body">
 
 Register a format at the end of the registry, preserving registration order.
@@ -189,7 +189,7 @@ Register a format at the end of the registry, preserving registration order.
 </article>
 
 <article class="doc-entry" id="v-sniff">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sniff</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sniff" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L186" title="View source at line 186">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sniff</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sniff" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L190" title="View source at line 190">Source</a></span></div>
 <div class="doc-body">
 
 Sniff the format name using `default-image-registry` (`"png"`, `"jpeg"`, `"gif"`).
@@ -198,7 +198,7 @@ Sniff the format name using `default-image-registry` (`"png"`, `"jpeg"`, `"gif"`
 </article>
 
 <article class="doc-entry" id="v-sniff-with">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sniff-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sniff-with" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L179" title="View source at line 179">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sniff-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/decode/#t-Registry" title="image/decode.Registry">Registry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sniff-with" title="Permalink">#</a><a href="/packages/stdlib/image/decode/source/#L183" title="View source at line 183">Source</a></span></div>
 <div class="doc-body">
 
 Sniff the format name using a custom registry.

@@ -1,0 +1,106 @@
+-- expect: run 0
+module ids
+  import data/convert (Convert)
+  import relation/eq (Eq)
+
+  export UserId (..)
+
+  #[repr(unboxed)]
+  data UserId
+    | MkUserId I64
+    deriving (Eq, Convert)
+
+module email
+  import data/convert (Convert)
+  import relation/eq (Eq)
+
+  export Email, raw, mk-email
+
+  #[repr(unboxed)]
+  data Email = { raw: String } deriving (Eq, Convert)
+
+  raw: Email -> String
+  raw e = e.raw
+
+  mk-email: String -> Email
+  mk-email s = Email { raw = s }
+
+module net
+  import data/convert (Convert)
+  import relation/eq (Eq)
+  import relation/ord ((>=))
+
+  export Port (..)
+
+  #[repr(unboxed)]
+  data Port
+    | MkPort { p: U16 | p >= 1 }
+    deriving (Eq, Convert)
+
+module app
+  import data/array as array
+  import data/convert (RefineError, into, retype, try-into)
+  import data/core (Err, List, None, Ok, Option, Result, Some)
+  import data/list as list
+  import data/map as map
+  import data/table (Closed, Table)
+  import data/table as table
+  import email (Email, mk-email)
+  import ids (MkUserId, UserId)
+  import net (Port)
+  import relation/eq ((==))
+  import relation/ord ((>=))
+
+  export emails-to-strings, retype-email-map, main
+
+  emails-to-strings: Array Email -> Array String
+  emails-to-strings es = array/map into es
+
+  retype-email-map: map/Map String Email -> map/Map String String
+  retype-email-map m = retype m
+
+  retype-port-array: Array { q: U16 | q >= 1 } -> Array Port
+  retype-port-array ps = retype ps
+
+  refined-port-into: U16 -> Option Port
+  refined-port-into p =
+    if p >= 1 then Some (into p) else None
+
+  main: Int
+  main =
+    let
+      uid0 = ((into (42: I64)): UserId)
+      raw-uid = ((retype uid0): I64)
+      uid-arr0 = ((retype (array/from-list [(10: I64), (20: I64)])): Array UserId)
+      i64-arr0 = ((retype uid-arr0): Array I64)
+      e1 = mk-email "ada@cinch.systems"
+      e2 = mk-email "grace@cinch.systems"
+      e1-str = ((retype e1): String)
+      e-arr = ((array/from-list [e1, e2]): Array Email)
+      s-arr-retype = ((retype e-arr): Array String)
+      s-arr-fused = emails-to-strings e-arr
+      s-list-fused = ((list/map into [e1, e2]): List String)
+      e-tbl = ((table/from-list [e1, e2]): Table Closed Email)
+      s-tbl = ((retype e-tbl): Table Closed String)
+      p80-res = ((try-into (80: U16)): Result RefineError Port)
+      p0-res = ((try-into (0: U16)): Result RefineError Port)
+      valid-ports = ([443]: List { q: U16 | q >= 1 })
+      p-arr = retype-port-array (array/from-list valid-ports)
+      p-arr-u16 = ((retype p-arr): Array U16)
+      port-ok = case (p80-res, p0-res, refined-port-into 8080, refined-port-into 0) of
+        (Ok p80, Err _, Some p8080, None) ->
+          ((retype p80): U16) == 80
+            && array/to-list p-arr-u16 == [443]
+            && ((into p8080): U16) == 8080
+        _ -> False
+      ok =
+        uid0 == MkUserId 42
+          && raw-uid == 42
+          && array/to-list i64-arr0 == [10, 20]
+          && e1-str == "ada@cinch.systems"
+          && array/to-list s-arr-retype == ["ada@cinch.systems", "grace@cinch.systems"]
+          && array/to-list s-arr-fused == ["ada@cinch.systems", "grace@cinch.systems"]
+          && s-list-fused == ["ada@cinch.systems", "grace@cinch.systems"]
+          && table/size s-tbl == 2
+          && port-ok
+    in if ok then 0 else 1

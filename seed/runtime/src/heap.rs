@@ -148,6 +148,20 @@ impl<'a> Counter<'a> {
     }
 }
 
+/// Allocation assertions on one thread must exclude concurrent test traffic.
+#[cfg(test)]
+pub(crate) fn local_blocks_allocated() -> u64 {
+    small::local().expect("test thread heap").tally.blocks.load(Relaxed)
+}
+
+/// Net live header blocks (`header_blocks - freed`) on the calling thread's
+/// small heap, excluding concurrent test traffic on other threads.
+#[cfg(test)]
+pub(crate) fn local_live_blocks() -> i64 {
+    let t = &small::local().expect("test thread heap").tally;
+    t.header_blocks.load(Relaxed).wrapping_sub(t.freed.load(Relaxed)) as i64
+}
+
 /// The sum of one counter over every tally.
 fn total(field: fn(&Tally) -> &AtomicU64) -> u64 {
     small::heaps().fold(field(&UNHOMED).load(Relaxed), |n, h| n.wrapping_add(field(&h.tally).load(Relaxed)))
@@ -476,8 +490,91 @@ fn account(local: Option<&Heap>, size: usize, header: Option<bool>) {
     charge(local, size);
 }
 
+/// Charge `LIVE.reserved` once when a scoped heap claims a dynamic OS backing
+/// chunk or slab (single-layer accounting: sub-carves from that chunk/slab do
+/// not double-charge `LIVE.reserved`, and static `.bss` slabs charge 0).
+#[inline]
+pub(crate) fn charge_backing(bytes: usize) {
+    if bytes == 0 {
+        return;
+    }
+    charge(small::local(), bytes);
+}
+
+/// Fallible [`charge_backing`]: returns `false` (without exiting `Exhausted`)
+/// if adding `bytes` to the live heap would exceed `CINCH_HEAP_LIMIT`.
+pub(crate) fn try_charge_backing(bytes: usize) -> bool {
+    if bytes == 0 {
+        return true;
+    }
+    let size = bytes as u64;
+    if MODE.load(Relaxed) == UNREAD {
+        let config = &*CONFIG;
+        LIMIT.store(config.limit, Relaxed);
+        let mode = if config.stats { EXACT } else { BATCHED };
+        let _ = MODE.compare_exchange(UNREAD, mode, Relaxed, Relaxed);
+    }
+    let limit = LIMIT.load(Relaxed);
+    let reserved = LIVE.reserved.fetch_add(size, Relaxed) + size;
+    if reserved > limit {
+        let live = reserved.saturating_sub(credits());
+        if live > limit {
+            LIVE.reserved.fetch_sub(size, Relaxed);
+            return false;
+        }
+    }
+    raise_peak(reserved);
+    true
+}
+
+/// Release `bytes` previously charged via [`charge_backing`] / [`try_charge_backing`].
+#[inline]
+pub(crate) fn discharge_backing(bytes: usize) {
+    if bytes == 0 {
+        return;
+    }
+    discharge(small::local(), bytes);
+}
+
+/// Account a header block sub-carved from an already-charged backing chunk/slab
+/// (or a static `.bss` slab): records block/byte tallies for `CINCH_ALLOC_STATS`
+/// and `CINCH_LEAK_CHECK` without double-charging `LIVE.reserved`.
+#[inline]
+pub(crate) fn account_subcarve_header(local: Option<&Heap>, size: usize) {
+    record_thread_alloc();
+    let count = Counter::of(local);
+    count.add(|t| &t.blocks, 1);
+    count.add(|t| &t.bytes, size as u64);
+    count.add(|t| &t.header_blocks, 1);
+    count.add(|t| &t.header_bytes, size as u64);
+}
+
+/// Fold `count` `RC_IMMORTAL` bump-arena blocks (`bytes` total) into
+/// `blocks`/`bytes`/`header_blocks`/`header_bytes`/`freed` once at teardown
+/// (zero per-block atomic overhead during bump execution, exact stats & leak check).
+#[inline]
+pub(crate) fn fold_arena_blocks(count: u64, bytes: u64) {
+    if count == 0 {
+        return;
+    }
+    let c = Counter::of(small::local());
+    c.add(|t| &t.blocks, count);
+    c.add(|t| &t.bytes, bytes);
+    c.add(|t| &t.header_blocks, count);
+    c.add(|t| &t.header_bytes, bytes);
+    c.add(|t| &t.freed, count);
+}
+
+/// Record that an existing mortal header block was promoted to `RC_IMMORTAL`
+/// for process lifetime (e.g. `#[global-heap]`'s internal `Slab` descriptor or
+/// retained closures), keeping `CINCH_LEAK_CHECK=1` exact.
+#[inline]
+pub(crate) fn account_immortal_promotion() {
+    Counter::of(small::local()).add(|t| &t.immortal, 1);
+}
+
 // ===========================================================================
-// Replaceable `#[global-allocator]` policy hooks
+// Replaceable `#[global-allocator]` / `#[global-heap]` policy hooks
 // ===========================================================================
 
 /// Built-in small-object allocator + OS system fallback (default).
@@ -486,6 +583,8 @@ const MODE_DEFAULT: u8 = 0;
 const MODE_SYSTEM: u8 = 1;
 /// Custom user-supplied `#[global-allocator]` hooks (`alloc`, `free`, optional `realloc`).
 const MODE_CUSTOM: u8 = 2;
+/// Installed `#[global-heap]` (`mem/heap.Heap`) strategy.
+const MODE_GLOBAL_HEAP: u8 = 3;
 
 static GLOBAL_ALLOC_MODE: AtomicU8 = AtomicU8::new(MODE_DEFAULT);
 /// Active optional allocation hooks (arena phase, scoped allocator, startup pool,
@@ -522,11 +621,13 @@ pub(crate) fn track_lifetimes(enabled: bool) {
     }
 }
 
-/// Whether generated code may pop directly from `CINCH_FAST_SOLE_HEAP_V2`:
-/// requires zero active slow hooks, `MODE == BATCHED`, and no
-/// `CINCH_ALLOC_STATS`, `CINCH_LEAK_CHECK`, `CINCH_RC_DEBUG`, or explicit
-/// `CINCH_HEAP_LIMIT`.
-pub(crate) fn inline_alloc_allowed() -> bool {
+/// Whether per-thread TLS inline allocation (`CINCH_TLS_FAST_HEAP` +
+/// `CINCH_FAST_ALLOC_ENABLED`) is permitted: requires zero active slow hooks,
+/// `MODE == BATCHED`, and no `CINCH_ALLOC_STATS`, `CINCH_LEAK_CHECK`,
+/// `CINCH_RC_DEBUG`, or explicit `CINCH_HEAP_LIMIT`. Arena entry/exit is
+/// tracked per-thread by nulling/restoring `CINCH_TLS_FAST_HEAP` locally in
+/// `arena::replace_current`, so other threads remain unaffected.
+pub(crate) fn tls_inline_alloc_allowed() -> bool {
     if SLOW_ALLOC_HOOKS.load(Relaxed) != 0 {
         return false;
     }
@@ -539,6 +640,12 @@ pub(crate) fn inline_alloc_allowed() -> bool {
         let _ = MODE.compare_exchange(UNREAD, BATCHED, Relaxed, Relaxed);
     }
     MODE.load(Relaxed) == BATCHED
+}
+
+/// Whether generated code may pop directly from `CINCH_FAST_SOLE_HEAP_V2`:
+/// requires [`tls_inline_alloc_allowed`] and no active process-wide arena.
+pub(crate) fn inline_alloc_allowed() -> bool {
+    !crate::arena::is_active() && tls_inline_alloc_allowed()
 }
 
 #[inline(always)]
@@ -574,6 +681,9 @@ pub(crate) unsafe fn alloc_block_fast_small(total: usize, header: u64) -> Option
         return None;
     }
     let local = small::local()?;
+    if local.in_arena.get() {
+        return None;
+    }
     let class = small::class_of(total, 8)?;
     let base = unsafe { local.alloc(class) };
     if base.is_null() {
@@ -644,34 +754,36 @@ pub extern "C" fn cinch_global_allocator_mode() -> i64 {
     i64::from(GLOBAL_ALLOC_MODE.load(std::sync::atomic::Ordering::Acquire))
 }
 
-/// Whether `alloc_block` prefixes blocks with an inline 8-byte size word
-/// (true for `MODE_SYSTEM` and `MODE_CUSTOM`, eliminating `FALLBACK_SIZES`).
-#[inline(always)]
-pub(crate) fn inline_sized_mode() -> bool {
-    GLOBAL_ALLOC_MODE.load(Relaxed) != MODE_DEFAULT
-}
+/// Backing source tag stored in the low 2 bits of the global-prefix metadata word.
+pub(crate) const RAW_SRC_SYSTEM: usize = 0;
+pub(crate) const RAW_SRC_CUSTOM: usize = 1;
+pub(crate) const RAW_SRC_STARTUP_POOL: usize = 2;
 
-/// Read the inline size prefix of a header block allocated under `MODE_SYSTEM`
-/// or `MODE_CUSTOM`.
+/// Read the inline byte size of any non-`small`, non-`startup_pool` header block
+/// returned by [`alloc_block`].
+///
+/// Word at `base - 8` is `(layout_size << 1) | is_scoped_bit`:
+/// - `bit 0 == 0`: global prefixed block (`alloc_global_prefixed`)
+/// - `bit 0 == 1`: scoped allocator block (`allocator::ScopedBlockMeta`)
 ///
 /// # Safety
 ///
-/// `base` must have been returned by [`alloc_block`] while [`inline_sized_mode`] was true.
+/// `base` must be a live non-`small`, non-`startup_pool` block returned by [`alloc_block`].
 #[inline(always)]
-pub(crate) unsafe fn inline_sized_block_bytes(base: *const u8) -> Option<usize> {
-    if inline_sized_mode() {
-        Some(unsafe { base.sub(8).cast::<u64>().read() as usize })
-    } else {
-        None
-    }
+pub(crate) unsafe fn prefixed_block_bytes(base: *const u8) -> usize {
+    ((unsafe { base.sub(8).cast::<u64>().read() }) >> 1) as usize
+}
+
+#[inline]
+unsafe fn call_custom_alloc_nullable(size: usize, align: usize) -> *mut u8 {
+    let f_addr = CUSTOM_ALLOC_FN.load(std::sync::atomic::Ordering::Acquire);
+    let f: CustomAllocFn = unsafe { std::mem::transmute(f_addr) };
+    f(size as u64, align.max(8) as u64) as usize as *mut u8
 }
 
 #[inline]
 unsafe fn call_custom_alloc(size: usize, align: usize, zeroed: bool) -> *mut u8 {
-    let f_addr = CUSTOM_ALLOC_FN.load(std::sync::atomic::Ordering::Acquire);
-    let f: CustomAllocFn = unsafe { std::mem::transmute(f_addr) };
-    let p = f(size as u64, align.max(8) as u64) as usize as *mut u8;
-    let p = granted(p);
+    let p = granted(unsafe { call_custom_alloc_nullable(size, align) });
     if zeroed {
         unsafe { p.write_bytes(0, size) };
     }
@@ -683,6 +795,48 @@ unsafe fn call_custom_free(ptr: *mut u8, size: usize, align: usize) {
     let f_addr = CUSTOM_FREE_FN.load(std::sync::atomic::Ordering::Acquire);
     let f: CustomFreeFn = unsafe { std::mem::transmute(f_addr) };
     f(ptr as usize as u64, size as u64, align.max(8) as u64);
+}
+
+/// Allocate raw unaccounted backing bytes from the active global backing policy
+/// (startup pool, custom global hooks, or OS system allocator), returning
+/// `(ptr, RAW_SRC_*)` or `(null, 0)` on exhaustion.
+pub(crate) unsafe fn alloc_unaccounted_global_raw(size: usize, align: usize) -> (*mut u8, usize) {
+    let align = align.max(8);
+    if crate::pool::startup_active() {
+        let p = crate::pool::startup_try_alloc(size, align, false);
+        return (p, RAW_SRC_STARTUP_POOL);
+    }
+    if GLOBAL_ALLOC_MODE.load(Relaxed) == MODE_CUSTOM {
+        let p = unsafe { call_custom_alloc_nullable(size, align) };
+        return (p, RAW_SRC_CUSTOM);
+    }
+    let Ok(layout) = Layout::from_size_align(size, align) else {
+        return (std::ptr::null_mut(), RAW_SRC_SYSTEM);
+    };
+    (unsafe { System.alloc(layout) }, RAW_SRC_SYSTEM)
+}
+
+/// Free raw unaccounted backing bytes previously obtained from [`alloc_unaccounted_global_raw`].
+pub(crate) unsafe fn free_unaccounted_global_raw(
+    raw: *mut u8,
+    size: usize,
+    align: usize,
+    src_tag: usize,
+) {
+    let align = align.max(8);
+    match src_tag {
+        RAW_SRC_STARTUP_POOL => {
+            let _ = unsafe { crate::pool::startup_free(raw) };
+        }
+        RAW_SRC_CUSTOM => {
+            unsafe { call_custom_free(raw, size, align) };
+        }
+        _ => {
+            if let Ok(layout) = Layout::from_size_align(size, align) {
+                unsafe { System.dealloc(raw, layout) };
+            }
+        }
+    }
 }
 
 /// Fast default-mode allocation from `local` small heap, falling back to OS system.
@@ -728,6 +882,240 @@ unsafe fn place_system(layout: Layout, zeroed: bool) -> *mut u8 {
     })
 }
 
+/// Allocate a global non-`small`, non-`startup_pool` block prefixed with two
+/// words `[meta_word, size << 1]` immediately before `base` so both
+/// `payload_bytes` and `free_block` execute in $O(1)$ with zero side tables.
+#[inline(never)]
+unsafe fn alloc_global_prefixed(layout: Layout, zeroed: bool) -> *mut u8 {
+    let size = layout.size();
+    let align = layout.align().max(8);
+    let prefix_pad = 16usize.max(align);
+    let Some(total) = size.checked_add(prefix_pad) else {
+        request_too_large(size);
+    };
+    let (raw, src_tag) = if GLOBAL_ALLOC_MODE.load(Relaxed) == MODE_CUSTOM {
+        (unsafe { call_custom_alloc(total, align, false) }, RAW_SRC_CUSTOM)
+    } else {
+        let Ok(prefixed) = Layout::from_size_align(total, align) else {
+            request_too_large(total);
+        };
+        (unsafe { place_system(prefixed, false) }, RAW_SRC_SYSTEM)
+    };
+    let base = unsafe { raw.add(prefix_pad) };
+    unsafe {
+        base.sub(16).cast::<u64>().write(((align as u64) << 2) | (src_tag as u64));
+        base.sub(8).cast::<u64>().write((size as u64) << 1);
+        if zeroed {
+            base.write_bytes(0, size);
+        }
+    }
+    base
+}
+
+#[inline]
+unsafe fn free_global_prefixed(base: *mut u8) -> usize {
+    let size = ((unsafe { base.sub(8).cast::<u64>().read() }) >> 1) as usize;
+    let meta_word = unsafe { base.sub(16).cast::<u64>().read() };
+    let src_tag = (meta_word & 3) as usize;
+    let align = ((meta_word >> 2) as usize).max(8);
+    let prefix_pad = 16usize.max(align);
+    let total = size + prefix_pad;
+    let raw = unsafe { base.sub(prefix_pad) };
+    unsafe { free_unaccounted_global_raw(raw, total, align, src_tag) };
+    size
+}
+
+/// Mark that a custom `#[global-heap]` strategy has been installed, nulling
+/// `CINCH_FAST_SOLE_HEAP_V2` and enabling ownership checks on free.
+pub(crate) fn activate_global_heap_mode() {
+    let prev = GLOBAL_ALLOC_MODE.swap(MODE_GLOBAL_HEAP, std::sync::atomic::Ordering::AcqRel);
+    if prev == MODE_DEFAULT {
+        inc_slow_alloc_hooks();
+    }
+    mark_slow_free_hooks();
+    crate::small::sync_fast_sole_heap();
+}
+
+/// Deactivate `#[global-heap]` mode (used by unit tests restoring default state).
+#[cfg(test)]
+#[allow(dead_code)]
+pub(crate) fn deactivate_global_heap_mode() {
+    let prev = GLOBAL_ALLOC_MODE.swap(MODE_DEFAULT, std::sync::atomic::Ordering::AcqRel);
+    if prev == MODE_GLOBAL_HEAP {
+        dec_slow_alloc_hooks();
+    }
+    crate::small::sync_fast_sole_heap();
+}
+
+/// Allocate directly on the root depth-0 heap (bypassing any active scoped
+/// allocator), used for root-pinned kinds (`KIND_SYM`, `KIND_TVAR`, `KIND_MVAR`,
+/// `KIND_BYTES_MAPPED`, `KIND_ATOMIC`, `KIND_RWLOCK`, `KIND_CHANNEL`,
+/// `KIND_SELECT`, `KIND_FINALIZED`).
+#[inline]
+pub(crate) unsafe fn alloc_block_root(layout: Layout, immortal: bool, zeroed: bool) -> *mut u8 {
+    let local = small::local();
+    if GLOBAL_ALLOC_MODE.load(Relaxed) == MODE_GLOBAL_HEAP {
+        if let Some((p, charge_live)) = unsafe { crate::allocator::alloc_global_heap_mortal(layout, zeroed) } {
+            if charge_live {
+                account(local, layout.size(), Some(immortal));
+            } else {
+                account_subcarve_header(local, layout.size());
+                if immortal {
+                    Counter::of(local).add(|t| &t.immortal, 1);
+                }
+            }
+            return p;
+        }
+    }
+    account(local, layout.size(), Some(immortal));
+    if crate::pool::startup_active() {
+        return crate::pool::startup_alloc(layout.size(), layout.align(), zeroed);
+    }
+    if GLOBAL_ALLOC_MODE.load(Relaxed) == MODE_DEFAULT {
+        if let (Some(heap), Some(class)) = (local, small::class_of(layout.size(), layout.align())) {
+            let p = unsafe { heap.alloc(class) };
+            if !p.is_null() {
+                if zeroed {
+                    unsafe { p.write_bytes(0, layout.size()) };
+                }
+                return p;
+            }
+        }
+    }
+    unsafe { alloc_global_prefixed(layout, zeroed) }
+}
+
+/// Allocate a header block directly inside `target` (`null` = root depth-0 heap).
+#[inline]
+pub(crate) unsafe fn alloc_block_in(
+    target: *mut crate::allocator::ScopedAllocator,
+    layout: Layout,
+    zeroed: bool,
+) -> *mut u8 {
+    if target.is_null() {
+        return unsafe { alloc_block_root(layout, false, zeroed) };
+    }
+    let local = small::local();
+    if let Some((p, charge_live)) = unsafe { crate::allocator::alloc_mortal_in(target, layout, zeroed) } {
+        if charge_live {
+            account(local, layout.size(), Some(false));
+        } else {
+            account_subcarve_header(local, layout.size());
+        }
+        return p;
+    }
+    unsafe { alloc_block_root(layout, false, zeroed) }
+}
+
+/// Fallible header-block allocation (returns null on OOM / limit exceeded
+/// instead of exiting `Exhausted` or longjmping, for `bytes/try-new` and
+/// `slots/try-grow`).
+pub(crate) unsafe fn try_alloc_block(
+    target: Option<*mut crate::allocator::ScopedAllocator>,
+    layout: Layout,
+    zeroed: bool,
+) -> *mut u8 {
+    let local = small::local();
+    let eff_target = match target {
+        Some(t) => t,
+        None => crate::allocator::current(),
+    };
+    if !eff_target.is_null() {
+        if let Some((p, charge_live)) =
+            unsafe { crate::allocator::try_alloc_mortal_in(eff_target, layout, zeroed) }
+        {
+            if p.is_null() {
+                return std::ptr::null_mut();
+            }
+            if charge_live {
+                if !try_charge_backing(layout.size()) {
+                    let _ = unsafe { crate::allocator::free_scoped_block(p) };
+                    return std::ptr::null_mut();
+                }
+                account_subcarve_header(local, layout.size());
+            } else {
+                account_subcarve_header(local, layout.size());
+            }
+            return p;
+        }
+    }
+    if GLOBAL_ALLOC_MODE.load(Relaxed) == MODE_GLOBAL_HEAP {
+        if let Some((p, charge_live)) =
+            unsafe { crate::allocator::try_alloc_global_heap_mortal(layout, zeroed) }
+        {
+            if p.is_null() {
+                return std::ptr::null_mut();
+            }
+            if charge_live {
+                if !try_charge_backing(layout.size()) {
+                    let _ = unsafe { crate::allocator::free_scoped_block(p) };
+                    return std::ptr::null_mut();
+                }
+            }
+            account_subcarve_header(local, layout.size());
+            return p;
+        }
+    }
+    if !try_charge_backing(layout.size()) {
+        return std::ptr::null_mut();
+    }
+    let p = if crate::pool::startup_active() {
+        crate::pool::startup_try_alloc(layout.size(), layout.align(), zeroed)
+    } else if GLOBAL_ALLOC_MODE.load(Relaxed) == MODE_DEFAULT {
+        if let (Some(heap), Some(class)) = (local, small::class_of(layout.size(), layout.align())) {
+            let sp = unsafe { heap.alloc(class) };
+            if !sp.is_null() {
+                if zeroed {
+                    unsafe { sp.write_bytes(0, layout.size()) };
+                }
+                sp
+            } else {
+                unsafe { try_alloc_global_prefixed(layout, zeroed) }
+            }
+        } else {
+            unsafe { try_alloc_global_prefixed(layout, zeroed) }
+        }
+    } else {
+        unsafe { try_alloc_global_prefixed(layout, zeroed) }
+    };
+    if p.is_null() {
+        discharge_backing(layout.size());
+        return std::ptr::null_mut();
+    }
+    account_subcarve_header(local, layout.size());
+    p
+}
+
+#[inline(never)]
+unsafe fn try_alloc_global_prefixed(layout: Layout, zeroed: bool) -> *mut u8 {
+    let size = layout.size();
+    let align = layout.align().max(8);
+    let prefix_pad = 16usize.max(align);
+    let Some(total) = size.checked_add(prefix_pad) else {
+        return std::ptr::null_mut();
+    };
+    let (raw, src_tag) = if GLOBAL_ALLOC_MODE.load(Relaxed) == MODE_CUSTOM {
+        (unsafe { call_custom_alloc_nullable(total, align) }, RAW_SRC_CUSTOM)
+    } else {
+        let Ok(prefixed) = Layout::from_size_align(total, align) else {
+            return std::ptr::null_mut();
+        };
+        (unsafe { System.alloc(prefixed) }, RAW_SRC_SYSTEM)
+    };
+    if raw.is_null() {
+        return std::ptr::null_mut();
+    }
+    let base = unsafe { raw.add(prefix_pad) };
+    unsafe {
+        base.sub(16).cast::<u64>().write(((align as u64) << 2) | (src_tag as u64));
+        base.sub(8).cast::<u64>().write((size as u64) << 1);
+        if zeroed {
+            base.write_bytes(0, size);
+        }
+    }
+    base
+}
+
 /// Allocate and account the backing memory of a header block of
 /// `layout` (8-byte aligned, a multiple of 8 bytes). It counts as one
 /// allocation and one header block, immortal or not. Allocation failure
@@ -740,49 +1128,29 @@ unsafe fn place_system(layout: Layout, zeroed: bool) -> *mut u8 {
 pub(crate) unsafe fn alloc_block(layout: Layout, immortal: bool, zeroed: bool) -> *mut u8 {
     let local = small::local();
     if !immortal {
-        if let Some(p) = unsafe { crate::allocator::alloc_mortal(layout, zeroed) } {
-            account(local, layout.size(), Some(false));
+        if let Some((p, charge_live)) = unsafe { crate::allocator::alloc_mortal(layout, zeroed) } {
+            if charge_live {
+                account(local, layout.size(), Some(false));
+            } else {
+                account_subcarve_header(local, layout.size());
+            }
             return p;
         }
     }
-    account(local, layout.size(), Some(immortal));
-    if crate::pool::startup_active() {
-        return crate::pool::startup_alloc(layout.size(), layout.align(), zeroed);
-    }
-    let mode = GLOBAL_ALLOC_MODE.load(Relaxed);
-    if mode != MODE_DEFAULT {
-        let total = match layout.size().checked_add(8) {
-            Some(t) => t,
-            None => request_too_large(layout.size()),
-        };
-        let align = layout.align().max(8);
-        let raw = if mode == MODE_CUSTOM {
-            unsafe { call_custom_alloc(total, align, false) }
-        } else {
-            let Ok(prefixed) = Layout::from_size_align(total, align) else {
-                request_too_large(total);
-            };
-            unsafe { place_system(prefixed, false) }
-        };
-        unsafe { raw.cast::<u64>().write(layout.size() as u64) };
-        let base = unsafe { raw.add(8) };
-        if zeroed {
-            unsafe { base.write_bytes(0, layout.size()) };
-        }
-        return base;
-    }
-    unsafe { place_default(local, layout, zeroed) }
+    unsafe { alloc_block_root(layout, immortal, zeroed) }
 }
 
-/// Allocate raw zeroed memory directly from the OS system allocator (bypassing
+/// Allocate raw zeroed memory from the active global backing allocator (bypassing
 /// `small::Heap` so raw buffers never collide with small slab ownership) while
 /// still accounting against `CINCH_HEAP_LIMIT` and `CINCH_ALLOC_STATS`.
 pub(crate) unsafe fn alloc_raw_system(layout: Layout) -> *mut u8 {
     let local = small::local();
     account(local, layout.size(), None);
-    let p = unsafe { System.alloc_zeroed(layout) };
+    let (p, _) = unsafe { alloc_unaccounted_global_raw(layout.size(), layout.align()) };
     if p.is_null() {
         discharge(local, layout.size());
+    } else {
+        unsafe { p.write_bytes(0, layout.size()) };
     }
     p
 }
@@ -791,7 +1159,13 @@ pub(crate) unsafe fn alloc_raw_system(layout: Layout) -> *mut u8 {
 pub(crate) unsafe fn free_raw_system(ptr: *mut u8, layout: Layout) {
     let local = small::local();
     discharge(local, layout.size());
-    unsafe { System.dealloc(ptr, layout) };
+    if crate::pool::startup_owns(ptr) {
+        let _ = unsafe { crate::pool::startup_free(ptr) };
+    } else if GLOBAL_ALLOC_MODE.load(Relaxed) == MODE_CUSTOM {
+        unsafe { call_custom_free(ptr, layout.size(), layout.align()) };
+    } else {
+        unsafe { System.dealloc(ptr, layout) };
+    }
 }
 
 /// Free the backing memory at `base` of a header block from
@@ -801,12 +1175,28 @@ pub(crate) unsafe fn free_raw_system(ptr: *mut u8, layout: Layout) {
 ///
 /// `base` is the start of a live block [`alloc_block`] returned, not
 /// used again.
+#[inline]
+pub(crate) fn finish_release_batch(local: Option<&Heap>, blocks: u64, bytes: usize) {
+    if blocks != 0 {
+        Counter::of(local).add(|t| &t.freed, blocks);
+        #[cfg(test)]
+        THREAD_FREED.with(|c| c.set(c.get() + blocks));
+    }
+    if bytes != 0 {
+        discharge(local, bytes);
+    }
+}
+
 #[inline(always)]
-pub(crate) unsafe fn try_free_small_fast(local: Option<&Heap>, base: *mut u8) -> bool {
+pub(crate) unsafe fn try_free_small_fast(
+    local: Option<&Heap>,
+    base: *mut u8,
+    batch: Option<&mut small::RemoteBatch>,
+) -> bool {
     if fast_free_enabled() && small::owns(base) {
         count_freed(local);
         discharge(local, unsafe { small::block_size(base) });
-        unsafe { small::free(base, local) };
+        unsafe { small::free_in_batch(base, local, batch) };
         true
     } else {
         false
@@ -814,63 +1204,49 @@ pub(crate) unsafe fn try_free_small_fast(local: Option<&Heap>, base: *mut u8) ->
 }
 
 #[inline(always)]
-pub(crate) unsafe fn free_block(local: Option<&Heap>, base: *mut u8, layout: impl FnOnce() -> Layout) {
+pub(crate) unsafe fn free_block(local: Option<&Heap>, base: *mut u8, _layout: impl FnOnce() -> Layout) {
     count_freed(local);
     let fast = fast_free_enabled();
     if fast && small::owns(base) {
         discharge(local, unsafe { small::block_size(base) });
         unsafe { small::free(base, local) };
     } else {
-        unsafe { free_block_fallback(local, base, fast, layout) };
+        unsafe { free_block_fallback(local, base, fast) };
     }
 }
 
-// Keep allocator dispatch and layout reconstruction off the small-block
-// release path. Use the same hook snapshot that selected this path.
+// Keep allocator dispatch off the small-block release path. Every non-`small`,
+// non-`startup_pool` block carries an inline O(1) prefix at `base - 8`.
 #[inline(never)]
-unsafe fn free_block_fallback(
-    local: Option<&Heap>,
-    base: *mut u8,
-    fast: bool,
-    layout: impl FnOnce() -> Layout,
-) {
+unsafe fn free_block_fallback(local: Option<&Heap>, base: *mut u8, fast: bool) {
     if fast {
-        unsafe { free_system(local, base, layout()) };
+        let freed = unsafe { free_global_prefixed(base) };
+        discharge(local, freed);
         return;
     }
-    if let Some(freed) = unsafe { crate::allocator::try_free_custom(base) } {
-        discharge(local, freed);
+    if crate::allocator::is_overlapping_scoped_base(base) {
+        let (freed, discharge_live) = unsafe { crate::allocator::free_scoped_block(base) };
+        if discharge_live {
+            discharge(local, freed);
+        }
     } else if small::owns(base) {
         discharge(local, unsafe { small::block_size(base) });
-        unsafe { small::free(base, local) }
+        unsafe { small::free(base, local) };
     } else if crate::pool::startup_owns(base) {
         let freed = unsafe { crate::pool::startup_free(base) };
         discharge(local, freed);
-    } else if let Some(freed) = unsafe { crate::pool::try_free_scoped(base) } {
-        discharge(local, freed);
     } else {
-        let mode = GLOBAL_ALLOC_MODE.load(Relaxed);
-        if mode != MODE_DEFAULT {
-            let raw = unsafe { base.sub(8) };
-            let size = unsafe { raw.cast::<u64>().read() as usize };
-            discharge(local, size);
-            let total = size + 8;
-            if mode == MODE_CUSTOM {
-                unsafe { call_custom_free(raw, total, 8) };
-            } else if let Ok(prefixed) = Layout::from_size_align(total, 8) {
-                unsafe { System.dealloc(raw, prefixed) };
+        let tag_word = unsafe { base.sub(8).cast::<u64>().read() };
+        if (tag_word & 1) != 0 {
+            let (freed, discharge_live) = unsafe { crate::allocator::free_scoped_block(base) };
+            if discharge_live {
+                discharge(local, freed);
             }
         } else {
-            unsafe { free_system(local, base, layout()) }
+            let freed = unsafe { free_global_prefixed(base) };
+            discharge(local, freed);
         }
     }
-}
-
-/// [`free_block`] of a block the system allocator holds.
-#[inline(never)]
-unsafe fn free_system(local: Option<&Heap>, base: *mut u8, layout: Layout) {
-    discharge(local, layout.size());
-    unsafe { System.dealloc(base, layout) }
 }
 
 /// The system allocator answered null for an allocation already counted
@@ -1135,8 +1511,6 @@ unsafe impl GlobalAlloc for Counting {
             unsafe { small::free(ptr, local) }
         } else if crate::pool::startup_owns(ptr) {
             unsafe { crate::pool::startup_free(ptr) };
-        } else if unsafe { crate::pool::try_free_scoped(ptr) }.is_some() {
-            // Freed back to its scoped pool.
         } else if GLOBAL_ALLOC_MODE.load(Relaxed) == MODE_CUSTOM {
             unsafe { call_custom_free(ptr, layout.size(), layout.align()) };
         } else {

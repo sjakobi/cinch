@@ -1,0 +1,9 @@
+-- expect: refuse "E-META-STRATIFY"
+import data/bool (not)
+import data/query (any? as exists)
+import data/table (Open, Table, open)
+
+entries: Table Open Int
+entries = open
+
+meta insert entries (if not (exists entries) then [1] else [])

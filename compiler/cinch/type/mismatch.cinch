@@ -13,14 +13,50 @@
 import algebra/semigroup
 import cinch/report (Diagnostic)
 import cinch/type/pretty (display-type-text, unwrap-app-spine)
-import cinch/type/syntax (ArrowUsage, ErrorLog, KType, MismatchError, PlainError, Store, StoreError, UApp, UArg, UEnd, UForall, UFun, UFunEff, UPi, UQual, URefine, URigid, URow, USigma, UTuple, UType, UUsageArrow, diagnostic-type-application, integer-carrier, quants-length, readable-identities, same-arrow-usage, store-error-count, type-free-bound, uquals-length, wide-carrier)
+import cinch/type/syntax (ArrowUsage, ErrorLog, InRecordField, KType, MismatchError, PlainError, Store, StoreError, UApp, UArg, UEnd, UForall, UFun, UFunEff, UPi, UQual, URefine, URigid, URow, USigma, UTuple, UType, UUsageArrow, diagnostic-type-application, integer-carrier, quants-length, readable-identities, same-arrow-usage, store-error-count, type-free-bound, uquals-length, wide-carrier)
 import data/list (elem, is-empty, length-nat, map, reverse)
 import data/string (concat-all, join)
 import text/lex/token (Span)
 import text/scan (string-contains, string-starts-with)
 import text/show (nat-to-string)
 
-export mismatch-message-with, enrich-type-mismatch
+export enrich-type-mismatch, mismatch-message-with, record-field-errors, render-store-error
+
+-- Initializers are checked in source order. Wrap only mismatches added by
+-- this field, sharing the older log and leaving speculative mismatches lazy.
+-- Label diagnostics such as duplicate initializers have their own locations.
+record-field-errors: String -> Store -> Store -> Store
+record-field-errors field before after =
+  let prior = store-error-count before
+      current = store-error-count after
+  in if current <= prior then after else
+    let log = after.errors
+        errors = mark-field field (current - prior) (log.errors)
+    in Store { ..after, errors = ErrorLog { ..log, errors = errors } }
+
+mark-field: String -> Nat -> List StoreError -> List StoreError
+mark-field field count entries =
+  if count == 0 then entries else case entries of
+    [] -> []
+    entry : rest ->
+      let marked = case entry of
+            PlainError diagnostic | not (mismatch-headline (diagnostic.message)) -> entry
+            _ -> InRecordField field entry
+      in marked : mark-field field (count - 1) rest
+
+render-store-error: (UType -> UType -> String) -> StoreError -> Diagnostic
+render-store-error mk-mismatch entry = render-error-at mk-mismatch [] entry
+
+render-error-at: (UType -> UType -> String) -> List String -> StoreError -> Diagnostic
+render-error-at mk-mismatch path entry = case entry of
+  InRecordField field inner -> render-error-at mk-mismatch (field : path) inner
+  PlainError diagnostic -> with-field-path path diagnostic
+  MismatchError label sp a b -> with-field-path path (Diagnostic label sp (mk-mismatch a b))
+
+with-field-path: List String -> Diagnostic -> Diagnostic
+with-field-path path diagnostic = case path of
+  [] -> diagnostic
+  _ : _ -> Diagnostic { ..diagnostic, message = diagnostic.message <> " (in record field " <> join (reverse path) "." <> ")" }
 
 max-diff-depth: Nat
 max-diff-depth = 16
@@ -36,13 +72,16 @@ mismatch-message-with is-row is-foreign-ptr a b =
   in concat-all [prefix, readable-identities types,
     if pointer-cast then " (a boundary pointer role is never constructed from an integer)" else ""]
 
+mismatch-headline: String -> Bool
+mismatch-headline msg =
+  string-starts-with "type mismatch:" msg
+    || string-starts-with "effect rows do not match:" msg
+    || string-starts-with "effect row type mismatch:" msg
+    || string-starts-with "multiplicity mismatch:" msg
+
 should-enrich: String -> Bool
 should-enrich msg =
-  let eligible = string-starts-with "type mismatch:" msg
-        || string-starts-with "effect rows do not match:" msg
-        || string-starts-with "effect row type mismatch:" msg
-        || string-starts-with "multiplicity mismatch:" msg
-  in eligible
+  mismatch-headline msg
     && not (string-contains "\n  while unifying" msg)
     && not (string-contains "\n  at " msg)
     && not (string-contains "\n  note:" msg)
@@ -270,6 +309,7 @@ enrich-type-mismatch mk-mismatch same-ty subst-fn norm-a norm-b before after =
     [] -> after
     head-err : rest-errs ->
       let updated = case head-err of
+            InRecordField _ _ -> head-err
             PlainError (Diagnostic label sp msg) ->
               let next-msg = format-enriched-mismatch same-ty subst-fn norm-a norm-b msg in
               PlainError (Diagnostic label sp next-msg)

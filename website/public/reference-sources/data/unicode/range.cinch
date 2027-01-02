@@ -1,9 +1,3 @@
--- | Immutable strided Unicode range tables with exact indexed observations.
--- Numeric membership includes surrogate code points; scalar construction and
--- UTF-8 validity remain separate operations. Built-in queries read the compact
--- class database without copying a table. Custom tables validate ordered bounds,
--- nonzero strides and Latin-1 metadata before creating private owned storage.
-import data/unicode/tables
 import data/bool
 import data/bytes
 import data/bytes/word
@@ -13,13 +7,20 @@ import data/machine
 import data/nat (from-i64)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
+-- | Immutable strided Unicode range tables with exact indexed observations.
+-- Numeric membership includes surrogate code points; scalar construction and
+-- UTF-8 validity remain separate operations. Built-in queries read the compact
+-- class database without copying a table. Custom tables validate ordered bounds,
+-- nonzero strides and Latin-1 metadata before creating private owned storage.
+import data/unicode/tables
 
 export UnicodeRange16, MkUnicodeRange16, range16-low, range16-high, range16-stride
 export UnicodeRange32, MkUnicodeRange32, range32-low, range32-high, range32-stride
 export Table, range-table, table-with-offset, table-clone
 export range16-count, range32-count, latin-offset, range16-at, range32-at
 export range-contains, range-contains-code, unicode-in, in-code, is-one-of, is-one-of-code
-export Error, RangeInvalidBounds, RangeZeroStride, RangeInvalidOrder, RangeInvalidLatinOffset, RangeTooManyRecords
+export Error, RangeInvalidBounds, RangeZeroStride, RangeInvalidOrder, RangeInvalidLatinOffset,
+  RangeTooManyRecords
 export error-index, error-is-wide, builtin-range-table
 
 -- | An inclusive 16-bit strided code-point interval, which may include surrogates.

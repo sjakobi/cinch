@@ -31,17 +31,20 @@
 --   * Non-empty parameter & wildcard semantics: both `:param` and `*wildcard`
 --     capture at least 1 byte (`param-len >= 1`).
 
-import data/bytes as bytes
-import data/list as list
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice-bytes)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice-bytes
+)
 import data/wide
 import engine/types
 import prim/atomic
@@ -245,7 +248,6 @@ off-hdr-dyn-node-count = 96
 data ParamSpan = {
   param-off: U32,
   param-len: U32,
-
 }
 -- | 8-byte POD route match result (`match-kind`: 0=NotFound, 1=Matched, 2=MethodNotAllowed).
 #[repr(C, value)]
@@ -254,7 +256,6 @@ data RouteMatch = {
   match-param-count: U8,
   match-allow-mask: U16,
   match-handler-id: U32,
-
 }
 -- | Handle to the single contiguous frozen DMA router slab.
 -- Allocated once at startup in `router-freeze`; all hot-path lookups read
@@ -263,7 +264,6 @@ data RouteMatch = {
 data Frozen = {
   router-base: U64,
   router-pool-addr: U64,
-
 }
 -- Pack `(next-node-idx :: U32, pool-cur :: U32)` into one unboxed `U64` for
 -- startup flattening (`(node << 32) | pool`).
@@ -1335,15 +1335,15 @@ data RouteSeg
 -- first-byte-sorted static children; no nested List/Option or mutual recursion).
 data BuildNode
   | BEmpty: BuildNode
-  | BNode: U8         -- kind (0=Static, 1=Param, 2=Wildcard)
-    -> Bytes      -- prefix (static bytes or param/wild name)
-    -> Bool       -- has-handler
-    -> U32        -- handler-id
-    -> U16        -- allow-mask
-    -> BuildNode  -- first-child (head of sorted static children list)
-    -> BuildNode  -- next-sibling (next static sibling)
-    -> BuildNode  -- param-child (:param child)
-    -> BuildNode  -- wild-child (*wildcard child)
+  | BNode: U8 -- kind (0=Static, 1=Param, 2=Wildcard)
+    -> Bytes -- prefix (static bytes or param/wild name)
+    -> Bool -- has-handler
+    -> U32 -- handler-id
+    -> U16 -- allow-mask
+    -> BuildNode -- first-child (head of sorted static children list)
+    -> BuildNode -- next-sibling (next static sibling)
+    -> BuildNode -- param-child (:param child)
+    -> BuildNode -- wild-child (*wildcard child)
     -> BuildNode
 
 -- Startup record for extracted pure-static routes (used only during `router-freeze`).
@@ -1361,7 +1361,6 @@ data Builder = {
   m6: BuildNode,
   m7: BuildNode,
   m8: BuildNode,
-
 }
 -- | Create an empty startup `RouterBuilder`.
 builder-new: Unit -> Builder

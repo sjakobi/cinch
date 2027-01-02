@@ -512,7 +512,8 @@ mod tests {
             "single-threaded RC fast path must record 0 atomic RC ops"
         );
 
-        // Now mark it atomic and exercise atomic dup + atomic drops:
+        // Now mark it atomic and exercise atomic dup + atomic drop (-2 -> -1)
+        // + sole-owned -1 drop (zero-RMW demotion):
         unsafe {
             crate::rc::cinch_mark_mt(word);
             crate::rc::cinch_dup(word);
@@ -521,8 +522,8 @@ mod tests {
         }
         assert_eq!(
             cinch_engine_thread_atomic_rc_count(),
-            3,
-            "expected 1 atomic dup + 2 atomic drops"
+            2,
+            "expected 1 atomic dup (-1 -> -2) + 1 atomic drop (-2 -> -1); final sole-owned -1 drop skips atomicrmw"
         );
 
         // Reset clears both counters.

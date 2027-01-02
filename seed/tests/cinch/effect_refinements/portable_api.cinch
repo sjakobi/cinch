@@ -1,0 +1,34 @@
+module Api
+  import data/list as list
+  export apply, twice, choose, decide, relay, reduce, discard, remote
+  #[diverges]
+  remote: Bool -> Bool
+  remote b = remote b
+
+  apply: (Bool -> Bool) -> Bool -> Bool
+  apply f x = f x
+
+  twice: (Bool -> Bool) -> Bool -> Bool
+  twice f x = f (f x)
+
+  choose: (Bool -> Bool) -> (Bool -> Bool) -> Bool -> Bool
+  choose p k x = if p x then k x else False
+
+  decide: (Bool -> Bool) -> (Bool -> Bool) -> Bool -> Bool
+  decide p k x = case p x of
+    False -> False
+    True -> k x
+
+  relay: Bool -> (Bool -> Bool) -> (Bool -> Bool) -> Bool
+  relay x k p = choose p k x
+
+  reduce: Nat -> List Nat -> (Nat -> Nat -> Nat) -> Nat
+  reduce z xs f = list/foldl f z xs
+
+  discard: (Bool -> Bool) -> Bool -> Bool
+  discard f x = x
+
+-- entry
+module main
+  main: Int
+  main = 0

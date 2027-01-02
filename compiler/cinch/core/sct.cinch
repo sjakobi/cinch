@@ -145,6 +145,9 @@ sct-graph-fits arities g = case g of
     (Some ea, Some eb) -> ea == sa && eb == da
     other -> False
 
+graph-capacity: Nat
+graph-capacity = 512
+
 sct-insert-graph: SizeGraph -> SctState -> Result SctResult SctState
 sct-insert-graph g st = case st of
   SctState seen by-caller by-callee work count ->
@@ -153,7 +156,7 @@ sct-insert-graph g st = case st of
       let h = sg-hash g
           bucket = sg-bucket-get h seen
       in if sg-list-has g bucket then Ok st
-      else if count >= 512 then Err SctClosureLimit
+      else if count >= graph-capacity then Err SctClosureLimit
       else case g of
         SizeGraph c k _ _ _ ->
           Ok (SctState (hash-map/insert h (g : bucket) seen) (sg-bucket-push c g by-caller) (sg-bucket-push k g by-callee) (g : work) (count + 1))
@@ -174,12 +177,15 @@ sct-compose-forward g nexts st = foldl-monadic (\acc next -> sct-push-comp (sg-c
 sct-compose-backward: list/List SizeGraph -> SizeGraph -> SctState -> Result SctResult SctState
 sct-compose-backward prevs g st = foldl-monadic (\acc prev -> sct-push-comp (sg-compose prev g) acc) st prevs
 
-#[diverges]
-sct-loop: SctState -> SctResult
-sct-loop st = case st of
+-- Each newly admitted graph enters the queue exactly once. The potential
+-- is unused graph slots plus queue length. Insertion transfers one slot to
+-- the queue, a duplicate leaves it unchanged and a pop decreases it by one.
+-- The empty queue takes precedence even at exact capacity.
+sct-loop: Nat -> SctState -> SctResult
+sct-loop potential st = case st of
   SctState seen by-caller by-callee work count -> case work of
     [] -> SctOk
-    g : rest ->
+    g : rest -> if potential == 0 then SctClosureLimit else
       let base = SctState seen by-caller by-callee rest count in
       case g of
         SizeGraph c k _ _ _ ->
@@ -189,7 +195,7 @@ sct-loop st = case st of
             Err err -> err
             Ok st1 -> case sct-compose-backward prevs g st1 of
               Err err -> err
-              Ok st2 -> sct-loop st2)
+              Ok st2 -> sct-loop (potential - 1) st2)
 
 sct-verify-witness: list/List Nat -> list/List SizeGraph -> SctResult
 sct-verify-witness arities calls = case calls of
@@ -198,7 +204,7 @@ sct-verify-witness arities calls = case calls of
     if bool/not (sct-arities-valid arities) then SctArityLimit
     else case sct-seed arities calls (SctState empty empty empty [] 0) of
       Err err -> err
-      Ok st -> sct-loop st
+      Ok st -> sct-loop graph-capacity st
 
 sct-verify: list/List Nat -> list/List SizeGraph -> Bool
 sct-verify arities calls = case sct-verify-witness arities calls of
@@ -224,7 +230,7 @@ sct-describe-failure: list/List String -> SctResult -> String
 sct-describe-failure names res = case res of
   SctOk -> ""
   SctArityLimit -> "function arity exceeds size-change termination limit (32 parameters)"
-  SctClosureLimit -> "size-change graph closure exceeded 512 graphs"
+  SctClosureLimit -> "size-change graph closure exceeded " <> nat-to-string graph-capacity <> " graphs"
   SctNonTerminating g -> case g of
     SizeGraph c _ sa _ edges ->
       let fn-name = sct-nth-name c names

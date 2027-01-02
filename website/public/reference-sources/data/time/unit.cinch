@@ -60,11 +60,11 @@
 --     validated, and say so.
 --   - a float kernel: not offered; rounding is exact integer work.
 
+import algebra/arithmetic
 import data/machine
-import data/wide
 import data/option
 import data/ordering
-import algebra/arithmetic
+import data/wide
 import relation/eq
 import relation/ord
 
@@ -80,7 +80,6 @@ export span-increment-ok, round-increment-ok
 export timestamp-increment-ok
 export LargestOption, with-largest
 export RoundingOptions, with-smallest, with-increment, with-mode
-
 
 data TimeUnit
   | Nanosecond: TimeUnit

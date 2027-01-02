@@ -129,3 +129,26 @@ fn a_polymorphic_diverging_return_states_nonempty() {
         common::cinch_corpus::source("divergence_marking", "a_polymorphic_diverging_return_states_nonempty_2"),
     );
 }
+
+#[test]
+fn repeated_diverging_callees_are_reported_once_each() {
+    let source = common::cinch_corpus::source("divergence_marking", "distinct_diverging_callees");
+    let error = check_sources(source, "distinct-diverging-callees").expect_err("missing marker");
+    let through = error
+        .split_once("may diverge through ")
+        .and_then(|(_, rest)| rest.split_once(" but is not marked"))
+        .unwrap_or_else(|| panic!("missing divergence path in {error}"))
+        .0;
+    for name in ["zeta", "alpha", "middle"] {
+        assert_eq!(through.matches(name).count(), 1, "{error}");
+    }
+}
+
+#[test]
+fn a_divergence_hint_does_not_exempt_another_modules_function() {
+    rejects(
+        "qualified-divergence",
+        common::cinch_corpus::source("divergence_marking", "qualified_divergence_hint"),
+        "is not proved terminating",
+    );
+}

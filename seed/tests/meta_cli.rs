@@ -58,13 +58,23 @@ fn project_with(module_file: &str) -> PathBuf {
     dir
 }
 
+/// The stage runner sets CINCH_TEST_COMPILER to an object-emission
+/// wrapper. Its matched standalone executable handles CLI subcommands.
+fn meta_command() -> std::process::Command {
+    let compiler = std::env::var_os("CINCH_TEST_STANDALONE")
+        .map(|dir| PathBuf::from(dir).join("cinch"))
+        .unwrap_or_else(common::stage3_cli::stage3_compiler);
+    let mut command = std::process::Command::new(compiler);
+    command.arg("meta");
+    command
+}
+
 /// Run `cinch meta <args>` in `dir`, returning `(status code, stdout, stderr)`.
 fn meta(dir: &Path, args: &[&str]) -> (i32, String, String) {
-    let out = std::process::Command::new(common::stage3_cli::stage3_compiler())
+    let out = meta_command()
         .current_dir(dir)
         .env("CINCH_BASE", base_dir())
         .env("CINCH_STDLIB", base_dir())
-        .arg("meta")
         .args(args)
         .output()
         .expect("run cinch meta");
@@ -281,8 +291,8 @@ fn meta_inspection_errors_are_clear_and_nonzero() {
 fn meta_explain_renders_a_2000_level_proof_tree_on_a_small_stack() {
     let dir = project_with("deep-chain.cinch");
     let file = dir.join("deep-chain.cinch");
-    let out = std::process::Command::new(common::stage3_cli::stage3_compiler())
-        .args(["meta", "explain"])
+    let out = meta_command()
+        .arg("explain")
         .arg(&file)
         .args(["Chain", "2000,1999"])
         .output()
@@ -409,4 +419,20 @@ fn meta_diff_rejects_a_malformed_range() {
     assert_eq!(code, 1);
     assert!(stderr.contains("is not a revision range"), "{stderr}");
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn relational_plans_distinguish_fused_filtered_and_dynamic_lookups() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/cinch/cinch_datalog");
+    let inspect = |name| ok(&dir, &["stats", "--explain-plan", name, "first_and_membership.cinch"]);
+    let projected = inspect("projected");
+    assert!(projected.contains("first matching row via index on"), "{projected}");
+    assert!(projected.contains("entries.code"), "{projected}");
+    let guarded = inspect("filtered");
+    assert!(guarded.contains("generic call (first requires"), "{guarded}");
+    assert!(guarded.contains("all matching rows via index on"), "{guarded}");
+    let scan = inspect("scan");
+    assert!(scan.contains("by requires a direct static table"), "{scan}");
+    let member = inspect("contains");
+    assert!(member.contains("whole-row equality via index on"), "{member}");
 }

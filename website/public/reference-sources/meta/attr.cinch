@@ -1,0 +1,87 @@
+-- Meta.Attr: zero-keyword typed attributes as `Table Closed (Attached a)` values.
+--
+-- Declaring an attribute requires no bespoke `meta attr` grammar and no global
+-- `attr/*` pseudo-module: a module simply exports a top-level `Table Closed (Attached a)`
+-- binding defined via `attr` or `attr-defaults`:
+--
+--   db-query: Table Closed (Attached Unit)
+--   db-query = meta/attr/attr [OnFunction]
+--
+--   route: Table Closed (Attached (Method, String))
+--   route = meta/attr/attr [OnFunction]
+--
+--   json: Table Closed (Attached Options)
+--   json = meta/attr/attr-defaults defaults [OnType]
+--
+-- At `#[...]` / `#![...]` sites, the attribute resolves through ordinary Cinch
+-- module imports, validates its `AttrTarget`, typechecks its payload as a pure
+-- Cinch value (desugaring `(field = val, ...)` to `{ ..defaults, field = val, ... }`
+-- for `attr-defaults`), and populates the sealed `Table Closed (Attached a)` table.
+
+import data/array as array
+import data/bool (not)
+import data/core (List, Nil, Option)
+import data/reflect (ModulePath, Span)
+import data/table (Closed, Table)
+import prim/rel (from-rodata)
+import relation/eq (Eq, (/=), (==))
+
+export AttrTarget (..)
+export Attached (..)
+export attr, attr-defaults
+export Eq_AttrTarget, Eq_Attached
+
+-- Declaration kinds a typed attribute may annotate.
+data AttrTarget
+  | OnFunction: AttrTarget
+  | OnType: AttrTarget
+  | OnField: AttrTarget
+  | OnConstructor: AttrTarget
+  | OnModule: AttrTarget
+  | OnInstance: AttrTarget
+
+attr-target-tag: AttrTarget -> Int
+attr-target-tag kind = case kind of
+  OnFunction -> 0
+  OnType -> 1
+  OnField -> 2
+  OnConstructor -> 3
+  OnModule -> 4
+  OnInstance -> 5
+
+instance Eq_AttrTarget: Eq AttrTarget
+  (==) a b = attr-target-tag a == attr-target-tag b
+  (/=) a b = not (attr-target-tag a == attr-target-tag b)
+
+-- One validated attachment of a typed attribute on a module, declaration,
+-- record field, or constructor.
+data Attached a = {
+  target: Symbol,
+  module: ModulePath,
+  span: Span,
+  member: Option String,
+  value: a,
+}
+
+attached-eq: forall a. (ea: Eq a) => Attached a -> Attached a -> Bool
+attached-eq x y =
+  x.target == y.target
+    && x.module == y.module
+    && x.span == y.span
+    && x.member == y.member
+    && x.value == y.value
+
+instance Eq_Attached a: (ea: Eq a) => Eq (Attached a)
+  (==) x y = attached-eq x y
+  (/=) x y = not (attached-eq x y)
+
+-- Declare a typed attribute accepting values of type `a` on `targets`.
+-- Populated by the compiler from checked `#[...]` / `#![...]` annotations;
+-- `Closed` prevents external `meta insert` forgery.
+attr: forall a. List AttrTarget -> Table Closed (Attached a)
+attr _ = from-rodata array/empty Nil
+
+-- Declare a record-valued attribute with `defaults`, allowing `#[name(field = val, ...)]`
+-- to desugar directly to `{ ..defaults, field = val, ... }`.
+attr-defaults: forall a. a -> List AttrTarget -> Table Closed (Attached a)
+attr-defaults _ _ = from-rodata array/empty Nil

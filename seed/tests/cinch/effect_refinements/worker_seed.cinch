@@ -1,0 +1,9 @@
+#[diverges]
+worker: Runtime r => Nat -> [Cancel r] Int
+worker n = {{body}}
+
+main: [IO r] Int
+main = {{launch}}
+
+-- poll
+poll-cancel

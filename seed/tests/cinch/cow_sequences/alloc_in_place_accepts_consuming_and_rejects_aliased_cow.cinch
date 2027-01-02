@@ -1,9 +1,11 @@
+-- expect: run 42
 import data/array as array
 import data/array (set)
 import data/array/edit as edit
 import data/option
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 bump-first: Array Int -> Option (Array Int)
 bump-first a = set a 0 42
 

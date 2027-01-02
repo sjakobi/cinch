@@ -13,9 +13,9 @@
 --   * Non-negative `I64` (or mapped address for `sys-mmap`): success value.
 --   * Negative `I64`: negated Darwin `errno` read immediately via `__error()`.
 
-import data/bytes as bytes
 import algebra/arithmetic
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/machine
 import data/nat
 
@@ -56,14 +56,12 @@ data Kevent = {
   fflags: U32,
   ev-data: I64,
   udata: I64,
-
 }
 -- | POSIX / Darwin `struct iovec` (16 bytes, align 8).
 #[repr(C)]
 data Iovec = {
   base: U64,
   len: U64,
-
 }
 -- | Darwin `struct sockaddr_in` (16 bytes, align 4).
 #[repr(C)]
@@ -74,14 +72,12 @@ data SockAddrIn = {
   sin-addr: U32,
   sin-zero-lo: U32,
   sin-zero-hi: U32,
-
 }
 -- | POSIX / Darwin `struct timespec` (16 bytes, align 8).
 #[repr(C)]
 data Timespec = {
   tv-sec: I64,
   tv-nsec: I64,
-
 }
 -- ------------------------------------------------------------------
 -- Darwin ABI constants

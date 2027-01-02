@@ -21,22 +21,23 @@
 --     inside `Engine.Sim` deterministic chaos clusters and over live
 --     `Engine.Reactor` UDP/TCP sockets.
 
-import consensus/vsr/protocol as protocol
 import consensus/vsr/protocol (
-  decode-ok, kind-prepare, kind-prepare-ok, kind-commit, kind-start-view-change, kind-do-view-change,
-  kind-start-view, kind-request-prepare, kind-recovery, kind-ping, status-normal, status-view-change,
-  Header, header-make, quorum-size, primary-for-view, popcount-u32, replica-bit, payload-hash-raw,
-  decode-header-raw, encode-msg-raw, validate-msg-raw)
+  Header, decode-header-raw, decode-ok, encode-msg-raw, header-make, kind-commit,
+  kind-do-view-change, kind-ping, kind-prepare, kind-prepare-ok, kind-recovery,
+  kind-request-prepare, kind-start-view, kind-start-view-change, payload-hash-raw, popcount-u32,
+  primary-for-view, quorum-size, replica-bit, status-normal, status-view-change, validate-msg-raw
+)
+import consensus/vsr/protocol as protocol
 import data/bool
 import data/core
 import data/machine
+import data/mutable/var as var
 import data/option
 import data/result hiding (from, map)
-import data/mutable/var as var
 import engine/types
 import prim/atomic
 import store/wal/engine (DiskOps, Engine, RecoveryReport, append-dma, group-commit, recover-with)
-import store/wal/format (flag-data, align4k)
+import store/wal/format (align4k, flag-data)
 
 -- Constants & step result codes
 export max-op-payload, log-slot-stride, outbox-slots, outbox-slot-bytes
@@ -439,7 +440,6 @@ data Replica = {
   log-cap: U32,
   -- | Reserved zero padding for 8-byte alignment.
   pad: U32,
-
 }
 -- | Unboxed result returned by `vsr-replica-poll-outbox`.
 #[repr(C, value)]
@@ -454,7 +454,6 @@ data OutMsg = {
   out-ok: U8,
   -- | Reserved zero padding.
   out-pad: U16,
-
 }
 -- | Unboxed metadata for one log entry slot in `VsrReplica`.
 #[repr(C, value)]
@@ -469,7 +468,6 @@ data LogEntryMeta = {
   payload-len: U32,
   -- | Bitmask of replicas that have acknowledged `PrepareOk` for this op.
   ok-mask: U32,
-
 }
 -- =========================================================================
 -- 2. Lifecycle, Configuration & In-Place Reset

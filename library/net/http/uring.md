@@ -52,7 +52,7 @@ mapped when the worker is made; only a handshake in progress is a heap value.
 # Types
 
 <article class="doc-entry" id="t-Tls">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Tls</strong></code><span class="doc-sig-links"><a href="#t-Tls" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L831" title="View source at line 831">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Tls</strong></code><span class="doc-sig-links"><a href="#t-Tls" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L837" title="View source at line 837">Source</a></span></div>
 <div class="doc-body">
 
 What a TLS-terminating worker needs beyond the worker itself: the server
@@ -62,7 +62,7 @@ configuration and one handshake cell per connection slot.
 </article>
 
 <article class="doc-entry" id="t-Worker">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Worker</strong></code><span class="doc-sig-links"><a href="#t-Worker" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L262" title="View source at line 262">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Worker</strong></code><span class="doc-sig-links"><a href="#t-Worker" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L269" title="View source at line 269">Source</a></span></div>
 <div class="doc-body">
 
 One worker: a ring, a listener and everything its connections need.
@@ -75,7 +75,7 @@ One worker: a ring, a listener and everything its connections need.
 # Values
 
 <article class="doc-entry" id="v-max-connections">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-connections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-max-connections" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L88" title="View source at line 88">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-connections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-max-connections" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L95" title="View source at line 95">Source</a></span></div>
 <div class="doc-body">
 
 Connections one worker tracks. Descriptors at or above this are refused.
@@ -84,7 +84,7 @@ Connections one worker tracks. Descriptors at or above this are refused.
 </article>
 
 <article class="doc-entry" id="v-max-routes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-routes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-max-routes" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L93" title="View source at line 93">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-routes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-max-routes" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L100" title="View source at line 100">Source</a></span></div>
 <div class="doc-body">
 
 Route handler identifiers run from 1 to `uring-max-routes - 1`.
@@ -93,7 +93,7 @@ Route handler identifiers run from 1 to `uring-max-routes - 1`.
 </article>
 
 <article class="doc-entry" id="v-tls-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Tls" title="net/http/uring.Tls">Tls</a></code><span class="doc-sig-links"><a href="#v-tls-new" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L842" title="View source at line 842">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Tls" title="net/http/uring.Tls">Tls</a></code><span class="doc-sig-links"><a href="#v-tls-new" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L848" title="View source at line 848">Source</a></span></div>
 <div class="doc-body">
 
 TLS state for one worker serving `config`, which must carry a certificate.
@@ -102,7 +102,7 @@ TLS state for one worker serving `config`, which must carry a certificate.
 </article>
 
 <article class="doc-entry" id="v-worker-asset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-asset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-worker-asset" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L485" title="View source at line 485">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-asset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-worker-asset" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L491" title="View source at line 491">Source</a></span></div>
 <div class="doc-body">
 
 Bind route handler `id` to a `200` response whose body is `body`, copied
@@ -115,7 +115,7 @@ memory is short.
 </article>
 
 <article class="doc-entry" id="v-worker-connections">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-connections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-worker-connections" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L1083" title="View source at line 1083">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-connections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-worker-connections" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L1089" title="View source at line 1089">Source</a></span></div>
 <div class="doc-body">
 
 Connections this worker has accepted.
@@ -124,7 +124,7 @@ Connections this worker has accepted.
 </article>
 
 <article class="doc-entry" id="v-worker-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Frozen" title="net/http/router.Frozen">Frozen</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-IoError" title="engine/types.IoError">IoError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a></code><span class="doc-sig-links"><a href="#v-worker-new" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L1037" title="View source at line 1037">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Frozen" title="net/http/router.Frozen">Frozen</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-IoError" title="engine/types.IoError">IoError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a></code><span class="doc-sig-links"><a href="#v-worker-new" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L1043" title="View source at line 1043">Source</a></span></div>
 <div class="doc-body">
 
 Make a worker listening on `port`. Every worker of a server passes the same
@@ -134,7 +134,7 @@ port; `SO_REUSEPORT` gives each its own accept queue.
 </article>
 
 <article class="doc-entry" id="v-worker-requests">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-requests</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-worker-requests" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L1079" title="View source at line 1079">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-requests</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-worker-requests" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L1085" title="View source at line 1085">Source</a></span></div>
 <div class="doc-body">
 
 Requests this worker has answered.
@@ -143,7 +143,7 @@ Requests this worker has answered.
 </article>
 
 <article class="doc-entry" id="v-worker-route">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-route</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-worker-route" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L470" title="View source at line 470">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-route</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-worker-route" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L476" title="View source at line 476">Source</a></span></div>
 <div class="doc-body">
 
 Bind route handler `id` (`1 .. uring-max-routes - 1`, the identifier the
@@ -154,7 +154,7 @@ when `id` is out of range or the pool is full.
 </article>
 
 <article class="doc-entry" id="v-worker-run">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-run</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I32">I32</a></code><span class="doc-sig-links"><a href="#v-worker-run" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L1070" title="View source at line 1070">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-run</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I32">I32</a></code><span class="doc-sig-links"><a href="#v-worker-run" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L1076" title="View source at line 1076">Source</a></span></div>
 <div class="doc-body">
 
 Serve plain HTTP until the ring fails. Returns the negative `errno` that
@@ -164,7 +164,7 @@ stopped it.
 </article>
 
 <article class="doc-entry" id="v-worker-run-tls">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-run-tls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Tls" title="net/http/uring.Tls">Tls</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I32">I32</a></code><span class="doc-sig-links"><a href="#v-worker-run-tls" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L1075" title="View source at line 1075">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">worker-run-tls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Worker" title="net/http/uring.Worker">Worker</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/uring/#t-Tls" title="net/http/uring.Tls">Tls</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I32">I32</a></code><span class="doc-sig-links"><a href="#v-worker-run-tls" title="Permalink">#</a><a href="/packages/stdlib/net/http/uring/source/#L1081" title="View source at line 1081">Source</a></span></div>
 <div class="doc-body">
 
 Serve HTTP over TLS 1.3 until the ring fails. Returns the negative `errno`

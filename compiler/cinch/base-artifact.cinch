@@ -327,11 +327,13 @@ verify-artifact-dir profile explicit-rt full-hash from-cache dir =
               True ->
                 Ok (BaseArtifact dir (ba.ba-interfaces) (ba.ba-objects-config) (ba.ba-object-file) (ba.ba-runtime-archive) True)
               False -> Err (dir <> ": missing or stale `published` record")
-    False ->
+    False -> do
+      obj-opt <- first-existing-file [join-str dir "base.a", join-str dir "base.o"]
       let
-        obj-file = join-str dir "base.o"
+        obj-name = (case obj-opt of Some p -> (if string-ends-with ".a" p then "base.a" else "base.o"); None -> "base.o")
+        obj-file = join-str dir obj-name
         cpk-file = join-str dir "build/package.cpk"
-      in case (read (from-string obj-file), read-package-source cpk-file) of
+      case (read (from-string obj-file), read-package-source cpk-file) of
         (Ok obj-bytes, Ok cpk-bytes) ->
           case open-package-directory cpk-bytes of
             Err msg -> Err (cpk-file <> ": " <> msg)
@@ -345,7 +347,7 @@ verify-artifact-dir profile explicit-rt full-hash from-cache dir =
                 Some rt -> do
                   full-dir <- abs-path-str dir
                   let
-                    full-obj = join-str full-dir "base.o"
+                    full-obj = join-str full-dir obj-name
                     full-cpk = join-str full-dir "build/package.cpk"
                     full-rt = if is-absolute (from-string rt) then rt else join-str full-dir "libcinchruntime.a"
                     gen-cfg = join-str full-dir "base-objects.json"
@@ -353,7 +355,7 @@ verify-artifact-dir profile explicit-rt full-hash from-cache dir =
                   _ <- case write (from-string gen-cfg) cfg-bytes of _ -> ()
                   _ <- case write-published-record full-dir full-obj full-cpk pd of _ -> ()
                   Ok (BaseArtifact full-dir full-cpk gen-cfg full-obj full-rt from-cache)
-        _ -> Err (dir <> ": not a valid base artifact directory (expected `base-objects.json` or `base.o` + `build/package.cpk`)")
+        _ -> Err (dir <> ": not a valid base artifact directory (expected `base-objects.json` or `base.a`/`base.o` + `build/package.cpk`)")
 
 file-size-stamp: String -> [IO] Option String
 file-size-stamp p = case metadata (from-string p) of
@@ -495,7 +497,6 @@ try-pin-provider-dirs profile explicit-rt full-hash parent entries = case entrie
   nm : rest -> do
     let dir = join-str parent nm
     let pjson = join-str dir "provider.json"
-    let obj-f = join-str dir "library.o"
     let cpk-f = join-str dir "library.cpk"
     let rt-f = (case explicit-rt of Some r -> r; None -> join-str dir "libcinchruntime.a")
     case read (from-string pjson) of
@@ -507,8 +508,14 @@ try-pin-provider-dirs profile explicit-rt full-hash parent entries = case entrie
               arts = json-field "artifacts" doc
               prod = json-field "producer" (json-field "inputs" doc)
               abi-ok = (case json-field "runtime_abi" prod of JNum n -> n == runtime-abi-int; _ -> False)
-            in case (abi-ok, json-field "library.o" arts, json-field "library.cpk" arts) of
-              (True, JStr obj-sha, JStr cpk-sha) -> do
+              obj-entry = case json-field "library.a" arts of
+                JStr s -> Some ("library.a", s)
+                _ -> case json-field "library.o" arts of
+                  JStr s -> Some ("library.o", s)
+                  _ -> None
+            in case (abi-ok, obj-entry, json-field "library.cpk" arts) of
+              (True, Some (obj-name, obj-sha), JStr cpk-sha) -> do
+                let obj-f = join-str dir obj-name
                 o-ok <- file-exists obj-f
                 r-ok <- file-exists rt-f
                 case o-ok && r-ok of
@@ -621,12 +628,13 @@ materialize-artifact-into profile provider stage-dir final-dir = do
     False -> do
       full-stage <- abs-path-str stage-dir
       full-final <- abs-path-str final-dir
+      let obj-name = if string-ends-with ".a" (provider.ba-object-file) then "base.a" else "base.o"
       let stage-build = join-str full-stage "build"
-      let stage-obj = join-str full-stage "base.o"
+      let stage-obj = join-str full-stage obj-name
       let stage-cpk = join-str stage-build "package.cpk"
       let stage-rt = join-str full-stage "libcinchruntime.a"
       let stage-cfg = join-str full-stage "base-objects.json"
-      let final-obj = join-str full-final "base.o"
+      let final-obj = join-str full-final obj-name
       let final-cpk = join-str (join-str full-final "build") "package.cpk"
       let final-rt = join-str full-final "libcinchruntime.a"
       let final-cfg = join-str full-final "base-objects.json"

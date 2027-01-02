@@ -25,7 +25,7 @@ escapes as literals; precise errors retain the successfully decoded prefix.
 # Types
 
 <article class="doc-entry" id="t-Decoder">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Decoder</strong></code><span class="doc-sig-links"><a href="#t-Decoder" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L326" title="View source at line 326">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Decoder</strong></code><span class="doc-sig-links"><a href="#t-Decoder" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L329" title="View source at line 329">Source</a></span></div>
 <div class="doc-body">
 
 Immutable decoder continuation owning its unfinished physical-line snapshot.
@@ -35,7 +35,7 @@ Feed results count consumed input separately from the failure's precise offset.
 </article>
 
 <article class="doc-entry" id="t-Encoder">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoder</strong></code><span class="doc-sig-links"><a href="#t-Encoder" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L47" title="View source at line 47">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoder</strong></code><span class="doc-sig-links"><a href="#t-Encoder" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L50" title="View source at line 50">Source</a></span></div>
 <div class="doc-body">
 
 Immutable encoding continuation. Feeds clone its private line before writing.
@@ -44,7 +44,7 @@ Immutable encoding continuation. Feeds clone its private line before writing.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L270" title="View source at line 270">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L273" title="View source at line 273">Source</a></span></div>
 <div class="doc-body">
 
 Malformed input or an overlong physical line. Prefix APIs retain all
@@ -55,7 +55,7 @@ decoded bytes preceding the failure; offsets count original input bytes.
 </article>
 
 <article class="doc-entry" id="t-Mode">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Mode</strong></code><span class="doc-sig-links"><a href="#t-Mode" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L37" title="View source at line 37">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Mode</strong></code><span class="doc-sig-links"><a href="#t-Mode" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L40" title="View source at line 40">Source</a></span></div>
 <div class="doc-body">
 
 Newline policy for subsequent input; mode changes preserve pending bytes and CR carry.
@@ -67,7 +67,7 @@ Newline policy for subsequent input; mode changes preserve pending bytes and CR 
 # Values
 
 <article class="doc-entry" id="v-decode-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decode-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L555" title="View source at line 555">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decode-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L558" title="View source at line 558">Source</a></span></div>
 <div class="doc-body">
 
 Return fresh decoded bytes or the first failure under the decoder
@@ -78,7 +78,7 @@ Use decode-prefix when the successfully decoded bytes before an error matter.
 </article>
 
 <article class="doc-entry" id="v-decode-prefix">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a>)</code><span class="doc-sig-links"><a href="#v-decode-prefix" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L546" title="View source at line 546">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a>)</code><span class="doc-sig-links"><a href="#v-decode-prefix" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L549" title="View source at line 549">Source</a></span></div>
 <div class="doc-body">
 
 Decode a complete buffer to fresh bytes and an optional first error.
@@ -87,7 +87,7 @@ Decode a complete buffer to fresh bytes and an optional first error.
 </article>
 
 <article class="doc-entry" id="v-decoder">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a></code><span class="doc-sig-links"><a href="#v-decoder" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L336" title="View source at line 336">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a></code><span class="doc-sig-links"><a href="#v-decoder" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L339" title="View source at line 339">Source</a></span></div>
 <div class="doc-body">
 
 Begin independent decoding with original offsets starting at zero.
@@ -96,7 +96,7 @@ Begin independent decoding with original offsets starting at zero.
 </article>
 
 <article class="doc-entry" id="v-decoder-capacity">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-capacity</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-decoder-capacity" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L346" title="View source at line 346">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-capacity</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-decoder-capacity" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L349" title="View source at line 349">Source</a></span></div>
 <div class="doc-body">
 
 Number of bytes that may be fetched without reading past the decoder's
@@ -106,7 +106,7 @@ current physical-line buffer capacity. Failed decoders request no input.
 </article>
 
 <article class="doc-entry" id="v-decoder-end">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-end</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a>)</code><span class="doc-sig-links"><a href="#v-decoder-end" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L535" title="View source at line 535">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-end</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a>)</code><span class="doc-sig-links"><a href="#v-decoder-end" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L538" title="View source at line 538">Source</a></span></div>
 <div class="doc-body">
 
 End an unfinished physical line, distinguishing genuine EOF from an
@@ -116,7 +116,7 @@ interrupted source. A codec error may supersede a pending source failure.
 </article>
 
 <article class="doc-entry" id="v-decoder-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a></code><span class="doc-sig-links"><a href="#v-decoder-error" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L340" title="View source at line 340">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a></code><span class="doc-sig-links"><a href="#v-decoder-error" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L343" title="View source at line 343">Source</a></span></div>
 <div class="doc-body">
 
 Observe the first sticky codec failure without advancing the continuation.
@@ -125,7 +125,7 @@ Observe the first sticky codec failure without advancing the continuation.
 </article>
 
 <article class="doc-entry" id="v-decoder-feed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a>))</code><span class="doc-sig-links"><a href="#v-decoder-feed" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L527" title="View source at line 527">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a>))</code><span class="doc-sig-links"><a href="#v-decoder-feed" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L530" title="View source at line 530">Source</a></span></div>
 <div class="doc-body">
 
 Decode complete physical lines from a feed, returning fresh prefix bytes,
@@ -136,7 +136,7 @@ a terminal error remains unconsumed; previously returned buffers never alias sta
 </article>
 
 <article class="doc-entry" id="v-decoder-finish">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-finish</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a>)</code><span class="doc-sig-links"><a href="#v-decoder-finish" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L542" title="View source at line 542">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-finish</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a>)</code><span class="doc-sig-links"><a href="#v-decoder-finish" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L545" title="View source at line 545">Source</a></span></div>
 <div class="doc-body">
 
 Finish at genuine EOF, preserving decoded prefix bytes before a final error.
@@ -145,7 +145,7 @@ Finish at genuine EOF, preserving decoded prefix bytes before a final error.
 </article>
 
 <article class="doc-entry" id="v-decoder-position">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-position</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-decoder-position" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L353" title="View source at line 353">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-position</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Decoder" title="text/quoted-printable.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-decoder-position" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L356" title="View source at line 356">Source</a></span></div>
 <div class="doc-body">
 
 Original input bytes consumed so far, including the unfinished physical line.
@@ -154,7 +154,7 @@ Original input bytes consumed so far, including the unfinished physical line.
 </article>
 
 <article class="doc-entry" id="v-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Mode" title="text/quoted-printable.Mode">Mode</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L263" title="View source at line 263">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Mode" title="text/quoted-printable.Mode">Mode</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L266" title="View source at line 266">Source</a></span></div>
 <div class="doc-body">
 
 Encode a complete buffer as ASCII text; all possible input bytes are representable.
@@ -163,7 +163,7 @@ Encode a complete buffer as ASCII text; all possible input bytes are representab
 </article>
 
 <article class="doc-entry" id="v-encode-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Mode" title="text/quoted-printable.Mode">Mode</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L258" title="View source at line 258">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Mode" title="text/quoted-printable.Mode">Mode</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L261" title="View source at line 261">Source</a></span></div>
 <div class="doc-body">
 
 Encode a complete buffer as fresh ASCII bytes using an explicit newline policy.
@@ -172,7 +172,7 @@ Encode a complete buffer as fresh ASCII bytes using an explicit newline policy.
 </article>
 
 <article class="doc-entry" id="v-encoder">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Mode" title="text/quoted-printable.Mode">Mode</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encoder" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L57" title="View source at line 57">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Mode" title="text/quoted-printable.Mode">Mode</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encoder" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L60" title="View source at line 60">Source</a></span></div>
 <div class="doc-body">
 
 Begin encoding with empty line state under an explicit newline policy.
@@ -181,7 +181,7 @@ Begin encoding with empty line state under an explicit newline policy.
 </article>
 
 <article class="doc-entry" id="v-encoder-events">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-events</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>), <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a>)</code><span class="doc-sig-links"><a href="#v-encoder-events" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L211" title="View source at line 211">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-events</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>), <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a>)</code><span class="doc-sig-links"><a href="#v-encoder-events" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L214" title="View source at line 214">Source</a></span></div>
 <div class="doc-body">
 
 Encode a feed as complete sink-write events and an advanced continuation.
@@ -192,7 +192,7 @@ No event or retained state aliases the caller's mutable input.
 </article>
 
 <article class="doc-entry" id="v-encoder-feed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a>)</code><span class="doc-sig-links"><a href="#v-encoder-feed" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L249" title="View source at line 249">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a>)</code><span class="doc-sig-links"><a href="#v-encoder-feed" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L252" title="View source at line 252">Source</a></span></div>
 <div class="doc-body">
 
 Encode complete lines from one feed and retain only the unfinished private line.
@@ -201,7 +201,7 @@ Encode complete lines from one feed and retain only the unfinished private line.
 </article>
 
 <article class="doc-entry" id="v-encoder-finish">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-finish</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encoder-finish" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L254" title="View source at line 254">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-finish</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encoder-finish" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L257" title="View source at line 257">Source</a></span></div>
 <div class="doc-body">
 
 Finish an immutable continuation and return the independent final encoded bytes.
@@ -210,7 +210,7 @@ Finish an immutable continuation and return the independent final encoded bytes.
 </article>
 
 <article class="doc-entry" id="v-encoder-finish-events">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-finish-events</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-encoder-finish-events" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L218" title="View source at line 218">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-finish-events</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-encoder-finish-events" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L221" title="View source at line 221">Source</a></span></div>
 <div class="doc-body">
 
 Flush the final line as fresh events, quoting its last space or tab.
@@ -221,7 +221,7 @@ treat it as an inert empty write under their existing protocol.
 </article>
 
 <article class="doc-entry" id="v-encoder-mode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-mode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Mode" title="text/quoted-printable.Mode">Mode</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encoder-mode" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L61" title="View source at line 61">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-mode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Mode" title="text/quoted-printable.Mode">Mode</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encoder-mode" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L64" title="View source at line 64">Source</a></span></div>
 <div class="doc-body">
 
 Change the policy for later feeds without flushing or changing pending input.
@@ -230,7 +230,7 @@ Change the policy for later feeds without flushing or changing pending input.
 </article>
 
 <article class="doc-entry" id="v-encoder-policy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-policy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Mode" title="text/quoted-printable.Mode">Mode</a></code><span class="doc-sig-links"><a href="#v-encoder-policy" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L66" title="View source at line 66">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-policy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Encoder" title="text/quoted-printable.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Mode" title="text/quoted-printable.Mode">Mode</a></code><span class="doc-sig-links"><a href="#v-encoder-policy" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L69" title="View source at line 69">Source</a></span></div>
 <div class="doc-body">
 
 Observe the policy used for subsequent feeds without advancing or copying state.
@@ -239,7 +239,7 @@ Observe the policy used for subsequent feeds without advancing or copying state.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L310" title="View source at line 310">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L313" title="View source at line 313">Source</a></span></div>
 <div class="doc-body">
 
 Human-readable diagnostics preserving the exact offending byte or transport suffix.
@@ -248,7 +248,7 @@ Human-readable diagnostics preserving the exact offending byte or transport suff
 </article>
 
 <article class="doc-entry" id="v-error-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-error-offset" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L283" title="View source at line 283">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/quoted-printable/#t-Error" title="text/quoted-printable.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-error-offset" title="Permalink">#</a><a href="/packages/stdlib/text/quoted-printable/source/#L286" title="View source at line 286">Source</a></span></div>
 <div class="doc-body">
 
 The absolute original input position associated with a codec failure.

@@ -1,0 +1,10 @@
+-- expect: refuse "E-QUERY-STRATIFY"
+import data/query as query
+
+query barber: Int -> query/Query Int
+barber x = do
+  query/guard (query/none? (barber x))
+  pure x
+
+main: Int
+main = 0

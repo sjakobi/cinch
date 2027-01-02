@@ -10,6 +10,7 @@ import engine/types
 import engine/simd/scan
 import engine/simd/crc32c (finish, update-bytes, bytes, update-dma, combine)
 import engine/simd/mask
+import mem/heap (no-alloc)
 
 write-str-loop: Bytes -> I64 -> Nat -> [MVar] Unit
 write-str-loop b dma i =

@@ -1,15 +1,18 @@
 -- | Derive typed codecs from a constructor and field projections.
 
-import text/xml/value as value
-import data/list as list
 import algebra/semigroup
 import data/bytes hiding (get)
+import data/list as list
 import data/nat
 import data/result
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
-import text/xml (error-message, SaxAttribute)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
+import text/xml (SaxAttribute, error-message)
 import text/xml/codec
 import text/xml/value (Text, value-decode, value-encode-node, value-root, value-text)
+import text/xml/value as value
 
 export DerivedCodec, Derived, derived-encode, derived-decode
 export RecordFields, record-fields, record-element, record-attribute

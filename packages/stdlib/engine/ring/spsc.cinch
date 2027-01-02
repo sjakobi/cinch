@@ -19,6 +19,7 @@ import data/core
 import data/machine
 import data/option
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- Cache-line-isolated ABI header & zero-alloc unboxed handle / pop result

@@ -4,8 +4,6 @@
 -- state. Registries and nested metric maps maintain entries in sorted UTF-8 key order so snapshots, traversals,
 -- and HTTP responses are deterministic.
 
-import data/mutable/var as var
-import data/string as string
 import data/bool
 import data/bytes
 import data/int hiding (cmp)
@@ -13,11 +11,16 @@ import data/json
 import data/list
 import data/machine
 import data/mutable/var (Var, read, write)
+import data/mutable/var as var
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import relation/eq (Eq, (==), (/=))
-import text/http (WireResponse, status-ok, response-bytes)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import relation/eq (Eq, (/=), (==))
+import text/http (WireResponse, response-bytes, status-ok)
 import text/json (canonical)
 
 export Error, AlreadyPublished, error-message
@@ -91,7 +94,7 @@ data ExpvarString (r: Region)
 -- | A dynamic metric computed on demand as a JSON value within region r.
 data Func (r: Region)
   -- | Wrap the callback invoked on each metric observation.
-  | MkExpvarFunc: ( [Mut r] Json) -> Func r
+  | MkExpvarFunc: ([Mut r] Json) -> Func r
 
 -- | Create a new integer metric initialized to the supplied 64-bit value.
 new-int: forall (r: Region). I64 -> [Mut r] ExpvarInt r
@@ -187,7 +190,7 @@ data Var (r: Region)
   -- | Nested string-keyed map of metric variables.
   | VarMap: Map r -> Var r
   -- | Dynamic metric evaluated to JSON on every snapshot.
-  | VarFunc: ( [Mut r] Json) -> Var r
+  | VarFunc: ([Mut r] Json) -> Var r
 
 -- | Extract the backing slot array of an ExpvarMap.
 map-cell: forall (r: Region). Map r -> Array (ExpvarEntries r)
@@ -195,7 +198,7 @@ map-cell m = case m of
   MkExpvarMap c -> c
 
 -- | Wrap a dynamic JSON-producing callback as an ExpvarVar.
-new-func: forall (r: Region). ( [Mut r] Json) -> Var r
+new-func: forall (r: Region). ([Mut r] Json) -> Var r
 new-func f = VarFunc f
 
 -- | Create a new empty metric map in region r.
@@ -428,7 +431,7 @@ publish-map reg name = do
     Ok _ -> Ok v
 
 -- | Publish a dynamic JSON-producing callback under name.
-publish-func: forall (r: Region). Registry r -> String -> ( [Mut r] Json) -> [Mut r] Result Error Unit
+publish-func: forall (r: Region). Registry r -> String -> ([Mut r] Json) -> [Mut r] Result Error Unit
 publish-func reg name fn = publish reg name (VarFunc fn)
 
 -- | Evaluate sorted registry pairs into a list of (name, Json) snapshots.

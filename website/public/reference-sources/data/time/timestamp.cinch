@@ -68,12 +68,12 @@
 -- `min-timestamp`/`max-timestamp`); see `Data.Time.Duration`'s header.
 
 import data/machine
-import data/wide
 import data/option
 import data/ordering
+import data/time/duration (Duration, saturating-from-i128-nanos, total-nanos)
+import data/wide
 import relation/eq
 import relation/ord
-import data/time/duration (Duration, saturating-from-i128-nanos, total-nanos)
 
 export Timestamp
 export epoch, min, max
@@ -89,7 +89,6 @@ export checked-add, checked-sub
 export saturating-add, saturating-sub
 export since, until
 export cmp
-
 
 -- Nanoseconds since the Unix epoch. Not exported (the range
 -- invariant above); named apart from the type so that

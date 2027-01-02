@@ -135,7 +135,6 @@ parse-decimal-nat s acc =
   if s == "" then None
   else parse-dec-loop s 0 (string/byte-length s) 0
 
-#[diverges]
 parse-dec-loop: String -> Nat -> Nat -> Nat -> Option Nat
 parse-dec-loop s idx len acc =
   if idx >= len then Some acc

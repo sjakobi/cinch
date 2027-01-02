@@ -1,0 +1,12 @@
+-- expect: check
+-- The first two guards both inspect b. The second and third rows
+-- inspect c, so a suffix beginning at either row loses a decision.
+test: Bool -> Bool -> Bool -> Bool -> Bool %aff -> Bool
+test a b c gate x = case (a, b, c) of
+  (True, True, _) | gate -> True
+  (_, False, True) | x -> True
+  (_, _, False) -> x
+  _ -> False
+
+main: Int
+main = 0

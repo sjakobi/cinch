@@ -1,0 +1,1 @@
+if {{poll}} () then let finish = 0 in finish else worker n

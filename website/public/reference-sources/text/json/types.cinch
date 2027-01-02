@@ -2,12 +2,6 @@
 -- `Parser` with JSONPath tracking, `ToJSON`/`FromJSON`/`ToJSONKey`/`FromJSONKey`
 -- type classes, RFC 8259 parser/printer, and all standard manual instances.
 
-import data/scientific as scientific
-import data/bytes-builder as bytes-builder
-import data/set as set
-import data/hash-map as hash-map
-import data/string as string
-import data/bytes as bytes
 import algebra/monoid
 import algebra/semigroup
 import category/alternative
@@ -17,33 +11,49 @@ import category/monad
 import data/array as DArr
 import data/bool
 import data/bytes hiding (len)
-import data/bytes-builder (BytesBuilder, with-capacity, push-u8, push-u16-be, push-u32-le, push-i64-dec, push-u64-dec, finish)
+import data/bytes as bytes
+import data/bytes-builder (
+  BytesBuilder, finish, push-i64-dec, push-u16-be, push-u32-le, push-u64-dec, push-u8, with-capacity
+)
+import data/bytes-builder as bytes-builder
 import data/char
 import data/const (Const)
 import data/hash
 import data/hash-map (HashMap)
+import data/hash-map as hash-map
 import data/identity (Identity)
 import data/int hiding (cmp)
 import data/json
 import data/list hiding (map)
 import data/machine
-import data/map (Map, to-list, from-pairs)
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
+import data/map (Map, from-pairs, to-list)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
 import data/non-empty
-import data/option hiding (from-list, to-list, map)
+import data/option hiding (from-list, map, to-list)
 import data/ordering
 import data/result hiding (from, map)
 import data/scientific (
-  Scientific, from-i8, from-i16, from-i32, from-i128, from-isize, from-u8, from-u16, from-u128,
-  from-usize, from-f32, from-f64, to-nat, to-i8, to-i16, to-i32, to-i128, to-isize, to-u8, to-u16,
-  to-u64, to-u128, to-usize, to-f32, to-f64, from-string, to-string)
+  Scientific, from-f32, from-f64, from-i128, from-i16, from-i32, from-i8, from-isize, from-string,
+  from-u128, from-u16, from-u8, from-usize, to-f32, to-f64, to-i128, to-i16, to-i32, to-i8,
+  to-isize, to-nat, to-string, to-u128, to-u16, to-u64, to-u8, to-usize
+)
+import data/scientific as scientific
 import data/set (Set)
-import data/string hiding (join, sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, empty, slice)
+import data/set as set
+import data/string hiding (
+  compare, concat, empty, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, join,
+  length, load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
 import data/symbol
 import data/wide
 import relation/eq
 import relation/ord
-import text/base64/encoding (standard-encoding, input-error-message, encode-text, decode-text)
+import text/base64/encoding (decode-text, encode-text, input-error-message, standard-encoding)
 import text/show
 
 -- Key
@@ -80,7 +90,8 @@ export list-value, list-parser
 export ToJSON, to-json, to-encoding, to-json-list, to-encoding-list
 export FromJSON, parse-json, parse-json-list
 export ToJSONKeyFunction, ToJSONKeyText, ToJSONKeyValue, ToJSONKey, to-json-key
-export FromJSONKeyFunction, FromJSONKeyCoerce, FromJSONKeyText, FromJSONKeyTextParser, FromJSONKeyValue
+export FromJSONKeyFunction, FromJSONKeyCoerce, FromJSONKeyText, FromJSONKeyTextParser,
+  FromJSONKeyValue
 export FromJSONKey, from-json-key
 -- Operators & top-level encode/decode
 export (:=), (%=), (@:), (@:?), (@:!), (@!=)

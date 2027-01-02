@@ -92,7 +92,7 @@ NAMED REFUSALS (boundaries this module deliberately does not cross):
 # Types
 
 <article class="doc-entry" id="t-Coverage">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Coverage</strong></code><span class="doc-sig-links"><a href="#t-Coverage" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L92" title="View source at line 92">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Coverage</strong></code><span class="doc-sig-links"><a href="#t-Coverage" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L90" title="View source at line 90">Source</a></span></div>
 <div class="doc-body">
 
 The recorder: hit counts keyed by site label. The tree is the
@@ -106,7 +106,7 @@ The recorder: hit counts keyed by site label. The tree is the
 # Values
 
 <article class="doc-entry" id="v-counts">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">counts</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>)</code><span class="doc-sig-links"><a href="#v-counts" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L115" title="View source at line 115">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">counts</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>)</code><span class="doc-sig-links"><a href="#v-counts" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L113" title="View source at line 113">Source</a></span></div>
 <div class="doc-body">
 
 Every site with its count, in ascending label order: the in-order
@@ -118,7 +118,7 @@ the hits arrived in.
 </article>
 
 <article class="doc-entry" id="v-hit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a></code><span class="doc-sig-links"><a href="#v-hit" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L102" title="View source at line 102">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a></code><span class="doc-sig-links"><a href="#v-hit" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L100" title="View source at line 100">Source</a></span></div>
 <div class="doc-body">
 
 Record one hit at `site`: the counter goes up by one, and a site
@@ -129,7 +129,7 @@ instrumentation makes per instrumented site.
 </article>
 
 <article class="doc-entry" id="v-merge">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">merge</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a></code><span class="doc-sig-links"><a href="#v-merge" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L158" title="View source at line 158">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">merge</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a></code><span class="doc-sig-links"><a href="#v-merge" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L156" title="View source at line 156">Source</a></span></div>
 <div class="doc-body">
 
 Combine two recorders: the counts at equal labels add, and a label
@@ -141,7 +141,7 @@ shape; the test checks both over sample recorders).
 </article>
 
 <article class="doc-entry" id="v-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L96" title="View source at line 96">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L94" title="View source at line 94">Source</a></span></div>
 <div class="doc-body">
 
 A recorder with no hits (the merge identity).
@@ -150,7 +150,7 @@ A recorder with no hits (the merge identity).
 </article>
 
 <article class="doc-entry" id="v-report">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-report" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L139" title="View source at line 139">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-report" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L137" title="View source at line 137">Source</a></span></div>
 <div class="doc-body">
 
 The report: one line per site, `label` TAB count NEWLINE, then a
@@ -163,7 +163,7 @@ nesting `<>` would re-copy the rest of the report at every site.
 </article>
 
 <article class="doc-entry" id="v-total">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">total</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-total" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L125" title="View source at line 125">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">total</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/coverage/#t-Coverage" title="effect/coverage.Coverage">Coverage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-total" title="Permalink">#</a><a href="/packages/stdlib/effect/coverage/source/#L123" title="View source at line 123">Source</a></span></div>
 <div class="doc-body">
 
 The sum of every count: the number of hits recorded.

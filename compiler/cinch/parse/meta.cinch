@@ -16,7 +16,7 @@
 import algebra/semigroup
 import cinch/ast
 import cinch/ast as ast
-import cinch/parse/expr (parse-ctor-name, parse-expr)
+import cinch/parse/expr (parse-atom, parse-ctor-name, parse-expr)
 import cinch/parse/pattern (
   expect-colon-t, expect-punct-t, expect-word-t, parse-pat, parse-tick-symbol-tail,
   parse-value-name, record-field-label
@@ -43,7 +43,7 @@ import text/lex (
   lt-virtual, span-col, span-end, span-start
 )
 
-export parse-fact-decl, parse-meta-decl, parse-meta-dispatch, parse-snapshot-decl, parse-use-meta
+export parse-fact-decl, parse-meta-decl, parse-meta-dispatch, parse-query-decl, parse-snapshot-decl, parse-use-meta
 
 -- ------------------------------------------------------------------
 -- Small helpers.
@@ -178,10 +178,47 @@ parse-meta-decl sp scoped toks src fix = case toks of
       else if w == "rule" then meta-rule sp scoped rest src fix
       else if w == "lint" then meta-lint sp scoped rest src fix
       else if w == "test" then meta-test sp rest src fix
+      else if w == "insert" then meta-insert sp scoped rest src fix
       else meta-fn sp toks src fix
     TCon w -> meta-fn-named sp (TCon w) rest src fix
     _ -> PBad
   [] -> PBad
+
+-- `meta insert <open-table-expr> <rows-expr>`: zero-magic table contribution
+-- using standard Cinch expressions (without `$meta-query` lowercase record syntax).
+meta-insert: Span -> Bool -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
+meta-insert sp scoped toks src fix =
+  let plain-fix = case fix of
+        ("$meta-query", _) : rest-fix -> rest-fix
+        _ -> fix in
+  case parse-atom toks src plain-fix of
+    POk tbl-expr rest1 ->
+      let rest2 = case rest1 of
+            t : more | is-punct-t (lt-token t) "$" -> more
+            _ -> rest1
+      in case parse-expr rest2 src plain-fix of
+        POk rows-expr tail -> POk (DMeta sp (MetaInsert sp scoped tbl-expr rows-expr)) tail
+        PBad -> PBad
+    PBad -> PBad
+
+-- `query name: Type` (always) or `query name pats = body` (when `sig-only` is False,
+-- i.e. no function literally named `query` has a signature in the enclosing block).
+parse-query-decl: Bool -> Span -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
+parse-query-decl sig-only sp toks src fix = case parse-value-name toks of
+  POk name rest1 -> case rest1 of
+    colon : rest2 | is-colon-t (lt-token colon) -> case parse-type rest2 src of
+      POk ty tail ->
+        POk (DDecl sp (DSig sp name ty) (DInlineHint sp name (Ok "query"))) tail
+      PBad -> PBad
+    other ->
+      if sig-only then PBad
+      else case parse-pats other src [] of
+        POk pats (eq : rest2) | is-punct-t (lt-token eq) "=" -> case parse-expr rest2 src fix of
+          POk body tail ->
+            POk (DDecl sp (DFun sp name [(pats, body)]) (DInlineHint sp name (Ok "query"))) tail
+          PBad -> PBad
+        _ -> PBad
+  PBad -> PBad
 
 -- `meta table Name = { fields }`.
 meta-table: Span -> List LToken -> Bytes -> Ps Decl

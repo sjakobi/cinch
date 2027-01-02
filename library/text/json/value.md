@@ -28,7 +28,7 @@ an object. Retaining a view or cursor also retains the source document.
 # Types
 
 <article class="doc-entry" id="t-Document">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Document</strong></code><span class="doc-sig-links"><a href="#t-Document" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L667" title="View source at line 667">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Document</strong></code><span class="doc-sig-links"><a href="#t-Document" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L684" title="View source at line 684">Source</a></span></div>
 <div class="doc-body">
 
 An immutable document retaining one owned source snap-range and its navigation tape.
@@ -38,7 +38,7 @@ An immutable document retaining one owned source snap-range and its navigation t
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L247" title="View source at line 247">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L264" title="View source at line 264">Source</a></span></div>
 <div class="doc-body">
 
 Structured JSON syntax, type, configuration and custom conversion diagnostics.
@@ -48,7 +48,7 @@ Structured JSON syntax, type, configuration and custom conversion diagnostics.
 </article>
 
 <article class="doc-entry" id="t-JsonLexeme">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">JsonLexeme</strong></code><span class="doc-sig-links"><a href="#t-JsonLexeme" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L924" title="View source at line 924">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">JsonLexeme</strong></code><span class="doc-sig-links"><a href="#t-JsonLexeme" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L941" title="View source at line 941">Source</a></span></div>
 <div class="doc-body">
 
 One lexical token's original byte interval.
@@ -57,7 +57,7 @@ One lexical token's original byte interval.
 </article>
 
 <article class="doc-entry" id="t-Kind">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Kind</strong></code><span class="doc-sig-links"><a href="#t-Kind" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L600" title="View source at line 600">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Kind</strong></code><span class="doc-sig-links"><a href="#t-Kind" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L617" title="View source at line 617">Source</a></span></div>
 <div class="doc-body">
 
 Public value categories, including an explicit invalid internal representation category.
@@ -67,7 +67,7 @@ Public value categories, including an explicit invalid internal representation c
 </article>
 
 <article class="doc-entry" id="t-LexState">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LexState</strong></code><span class="doc-sig-links"><a href="#t-LexState" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L979" title="View source at line 979">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LexState</strong></code><span class="doc-sig-links"><a href="#t-LexState" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L996" title="View source at line 996">Source</a></span></div>
 <div class="doc-body">
 
 An immutable resumable lexer state; source bytes remain owned by its caller.
@@ -76,7 +76,7 @@ An immutable resumable lexer state; source bytes remain owned by its caller.
 </article>
 
 <article class="doc-entry" id="t-LexStep">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LexStep</strong></code><span class="doc-sig-links"><a href="#t-LexStep" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1002" title="View source at line 1002">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LexStep</strong></code><span class="doc-sig-links"><a href="#t-LexStep" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1019" title="View source at line 1019">Source</a></span></div>
 <div class="doc-body">
 
 Incremental lexical progress distinguishes a complete token, clean EOF and a required continuation.
@@ -86,7 +86,7 @@ Incremental lexical progress distinguishes a complete token, clean EOF and a req
 </article>
 
 <article class="doc-entry" id="t-LexTag">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LexTag</strong></code><span class="doc-sig-links"><a href="#t-LexTag" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L899" title="View source at line 899">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LexTag</strong></code><span class="doc-sig-links"><a href="#t-LexTag" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L916" title="View source at line 916">Source</a></span></div>
 <div class="doc-body">
 
 Lexical categories shared by immutable documents and incremental stream readers.
@@ -96,7 +96,7 @@ Lexical categories shared by immutable documents and incremental stream readers.
 </article>
 
 <article class="doc-entry" id="t-Member">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Member</strong></code><span class="doc-sig-links"><a href="#t-Member" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L730" title="View source at line 730">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Member</strong></code><span class="doc-sig-links"><a href="#t-Member" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L747" title="View source at line 747">Source</a></span></div>
 <div class="doc-body">
 
 An object member retains its decoded name and source-backed value view.
@@ -106,7 +106,7 @@ An object member retains its decoded name and source-backed value view.
 </article>
 
 <article class="doc-entry" id="t-Number">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Number</strong></code><span class="doc-sig-links"><a href="#t-Number" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L538" title="View source at line 538">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Number</strong></code><span class="doc-sig-links"><a href="#t-Number" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L555" title="View source at line 555">Source</a></span></div>
 <div class="doc-body">
 
 An exact number spelling with checked, raw-scalar and owned-byte construction.
@@ -116,7 +116,7 @@ An exact number spelling with checked, raw-scalar and owned-byte construction.
 </article>
 
 <article class="doc-entry" id="t-NumericError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">NumericError</strong></code><span class="doc-sig-links"><a href="#t-NumericError" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L76" title="View source at line 76">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">NumericError</strong></code><span class="doc-sig-links"><a href="#t-NumericError" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L93" title="View source at line 93">Source</a></span></div>
 <div class="doc-body">
 
 Immutable original function, input bytes and numeric refusal reason.
@@ -126,7 +126,7 @@ Immutable original function, input bytes and numeric refusal reason.
 </article>
 
 <article class="doc-entry" id="t-NumericErrorKind">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">NumericErrorKind</strong></code><span class="doc-sig-links"><a href="#t-NumericErrorKind" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L69" title="View source at line 69">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">NumericErrorKind</strong></code><span class="doc-sig-links"><a href="#t-NumericErrorKind" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L86" title="View source at line 86">Source</a></span></div>
 <div class="doc-body">
 
 The independent syntax or representability reason for a numeric conversion refusal.
@@ -136,7 +136,7 @@ The independent syntax or representability reason for a numeric conversion refus
 </article>
 
 <article class="doc-entry" id="t-NumericResult">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">NumericResult</strong> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#t-NumericResult" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L81" title="View source at line 81">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">NumericResult</strong> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#t-NumericResult" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L98" title="View source at line 98">Source</a></span></div>
 <div class="doc-body">
 
 A numeric value and its optional refusal, preserving saturated and infinite outcomes.
@@ -146,7 +146,7 @@ A numeric value and its optional refusal, preserving saturated and infinite outc
 </article>
 
 <article class="doc-entry" id="t-ObjectCursor">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ObjectCursor</strong></code><span class="doc-sig-links"><a href="#t-ObjectCursor" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2088" title="View source at line 2088">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ObjectCursor</strong></code><span class="doc-sig-links"><a href="#t-ObjectCursor" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2105" title="View source at line 2105">Source</a></span></div>
 <div class="doc-body">
 
 A forward cursor retains its source, refusal and exclusive end index.
@@ -156,7 +156,7 @@ Stepping skips a complete subtree without touching any nested keys.
 </article>
 
 <article class="doc-entry" id="t-RawMessage">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RawMessage</strong></code><span class="doc-sig-links"><a href="#t-RawMessage" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L577" title="View source at line 577">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RawMessage</strong></code><span class="doc-sig-links"><a href="#t-RawMessage" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L594" title="View source at line 594">Source</a></span></div>
 <div class="doc-body">
 
 An immutable raw JSON message; null and a non-null empty buffer are distinct.
@@ -166,7 +166,7 @@ An immutable raw JSON message; null and a non-null empty buffer are distinct.
 </article>
 
 <article class="doc-entry" id="t-ScanResult">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ScanResult</strong></code><span class="doc-sig-links"><a href="#t-ScanResult" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L677" title="View source at line 677">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ScanResult</strong></code><span class="doc-sig-links"><a href="#t-ScanResult" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L694" title="View source at line 694">Source</a></span></div>
 <div class="doc-body">
 
 An explicit partial scan retains a source-backed root and its optional first grammar refusal.
@@ -175,7 +175,7 @@ An explicit partial scan retains a source-backed root and its optional first gra
 </article>
 
 <article class="doc-entry" id="t-SemanticInfo">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SemanticInfo</strong></code><span class="doc-sig-links"><a href="#t-SemanticInfo" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L141" title="View source at line 141">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SemanticInfo</strong></code><span class="doc-sig-links"><a href="#t-SemanticInfo" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L158" title="View source at line 158">Source</a></span></div>
 <div class="doc-body">
 
 Owned operation context for a conversion that stops at the first semantic failure.
@@ -185,7 +185,7 @@ Owned operation context for a conversion that stops at the first semantic failur
 </article>
 
 <article class="doc-entry" id="t-SyntacticInfo">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SyntacticInfo</strong></code><span class="doc-sig-links"><a href="#t-SyntacticInfo" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L91" title="View source at line 91">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SyntacticInfo</strong></code><span class="doc-sig-links"><a href="#t-SyntacticInfo" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L108" title="View source at line 108">Source</a></span></div>
 <div class="doc-body">
 
 Exact zero-based syntax checkpoint and escaped pointer retained independently from diagnostic prose.
@@ -195,7 +195,7 @@ Exact zero-based syntax checkpoint and escaped pointer retained independently fr
 </article>
 
 <article class="doc-entry" id="t-TypeInfo">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TypeInfo</strong></code><span class="doc-sig-links"><a href="#t-TypeInfo" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L108" title="View source at line 108">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TypeInfo</strong></code><span class="doc-sig-links"><a href="#t-TypeInfo" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L125" title="View source at line 125">Source</a></span></div>
 <div class="doc-body">
 
 Immutable optional application identity, actual value, source position and record context for a type refusal.
@@ -205,7 +205,7 @@ Immutable optional application identity, actual value, source position and recor
 </article>
 
 <article class="doc-entry" id="t-Value">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Value</strong></code><span class="doc-sig-links"><a href="#t-Value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L672" title="View source at line 672">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Value</strong></code><span class="doc-sig-links"><a href="#t-Value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L689" title="View source at line 689">Source</a></span></div>
 <div class="doc-body">
 
 An immutable value view retaining its document and selected node without copying the input.
@@ -215,7 +215,7 @@ An immutable value view retaining its document and selected node without copying
 </article>
 
 <article class="doc-entry" id="t-WriteInfo">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">WriteInfo</strong></code><span class="doc-sig-links"><a href="#t-WriteInfo" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L226" title="View source at line 226">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">WriteInfo</strong></code><span class="doc-sig-links"><a href="#t-WriteInfo" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L243" title="View source at line 243">Source</a></span></div>
 <div class="doc-body">
 
 Owned bytes already emitted and the logical compact prefix before a failing next value.
@@ -227,7 +227,7 @@ Owned bytes already emitted and the logical compact prefix before a failing next
 # Values
 
 <article class="doc-entry" id="v-append-compact">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append-compact</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append-compact" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2554" title="View source at line 2554">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append-compact</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append-compact" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2571" title="View source at line 2571">Source</a></span></div>
 <div class="doc-body">
 
 Append compact validated JSON while retaining numeric spellings and original string escape bytes.
@@ -236,7 +236,7 @@ Append compact validated JSON while retaining numeric spellings and original str
 </article>
 
 <article class="doc-entry" id="v-append-html-escape">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append-html-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append-html-escape" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2404" title="View source at line 2404">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append-html-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append-html-escape" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2421" title="View source at line 2421">Source</a></span></div>
 <div class="doc-body">
 
 Append escaped source bytes to an independent copy of an existing destination prefix.
@@ -245,7 +245,7 @@ Append escaped source bytes to an independent copy of an existing destination pr
 </article>
 
 <article class="doc-entry" id="v-append-indent">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append-indent</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append-indent" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2562" title="View source at line 2562">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append-indent</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append-indent" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2579" title="View source at line 2579">Source</a></span></div>
 <div class="doc-body">
 
 Append indented JSON, dropping leading whitespace and preserving original trailing whitespace.
@@ -254,7 +254,7 @@ Append indented JSON, dropping leading whitespace and preserving original traili
 </article>
 
 <article class="doc-entry" id="v-append-indent-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append-indent-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append-indent-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2571" title="View source at line 2571">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">append-indent-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-append-indent-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2587" title="View source at line 2587">Source</a></span></div>
 <div class="doc-body">
 
 Append indented JSON with arbitrary byte prefixes, preserving malformed bytes and embedded NUL.
@@ -263,7 +263,7 @@ Append indented JSON with arbitrary byte prefixes, preserving malformed bytes an
 </article>
 
 <article class="doc-entry" id="v-array-fold">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">array-fold</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. (<span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span>) <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-array-fold" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2063" title="View source at line 2063">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">array-fold</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. (<span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span>) <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-array-fold" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2080" title="View source at line 2080">Source</a></span></div>
 <div class="doc-body">
 
 Traverse only direct children. Nested arrays and objects are single
@@ -273,7 +273,7 @@ views, with the next sibling already recorded on the tape.
 </article>
 
 <article class="doc-entry" id="v-array-get">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">array-get</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-array-get" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2051" title="View source at line 2051">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">array-get</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-array-get" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2068" title="View source at line 2068">Source</a></span></div>
 <div class="doc-body">
 
 Read one direct array element by zero-based index, retaining its original document owner.
@@ -282,7 +282,7 @@ Read one direct array element by zero-based index, retaining its original docume
 </article>
 
 <article class="doc-entry" id="v-array-length">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">array-length</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-array-length" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2035" title="View source at line 2035">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">array-length</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-array-length" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2052" title="View source at line 2052">Source</a></span></div>
 <div class="doc-body">
 
 Read the element count without traversing nested values or copying the source.
@@ -291,7 +291,7 @@ Read the element count without traversing nested values or copying the source.
 </article>
 
 <article class="doc-entry" id="v-array-values">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">array-values</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a>)</code><span class="doc-sig-links"><a href="#v-array-values" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2081" title="View source at line 2081">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">array-values</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a>)</code><span class="doc-sig-links"><a href="#v-array-values" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2098" title="View source at line 2098">Source</a></span></div>
 <div class="doc-body">
 
 Materialize views only for callers requesting a list.
@@ -300,7 +300,7 @@ Materialize views only for callers requesting a list.
 </article>
 
 <article class="doc-entry" id="v-bool">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bool</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bool" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L797" title="View source at line 797">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bool</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bool" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L814" title="View source at line 814">Source</a></span></div>
 <div class="doc-body">
 
 Read a boolean literal without treating other categories as false.
@@ -309,7 +309,7 @@ Read a boolean literal without treating other categories as false.
 </article>
 
 <article class="doc-entry" id="v-compact">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">compact</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-compact" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2558" title="View source at line 2558">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">compact</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-compact" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2575" title="View source at line 2575">Source</a></span></div>
 <div class="doc-body">
 
 Remove insignificant whitespace from one complete validated JSON value.
@@ -318,7 +318,7 @@ Remove insignificant whitespace from one complete validated JSON value.
 </article>
 
 <article class="doc-entry" id="v-complete">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">complete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-complete" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L690" title="View source at line 690">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">complete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-complete" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L707" title="View source at line 707">Source</a></span></div>
 <div class="doc-body">
 
 Whether one selected value was completely recognized before its containing scan stopped.
@@ -327,7 +327,7 @@ Whether one selected value was completely recognized before its containing scan 
 </article>
 
 <article class="doc-entry" id="v-container-refusal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">container-refusal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-container-refusal" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L722" title="View source at line 722">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">container-refusal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-container-refusal" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L739" title="View source at line 739">Source</a></span></div>
 <div class="doc-body">
 
 Recover the refusal after traversing the selected incomplete container without reinterpreting skipped child values.
@@ -336,7 +336,7 @@ Recover the refusal after traversing the selected incomplete container without r
 </article>
 
 <article class="doc-entry" id="v-document">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">document</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Document" title="text/json/value.Document">Document</a></code><span class="doc-sig-links"><a href="#v-document" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1474" title="View source at line 1474">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">document</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Document" title="text/json/value.Document">Document</a></code><span class="doc-sig-links"><a href="#v-document" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1491" title="View source at line 1491">Source</a></span></div>
 <div class="doc-body">
 
 Validate and snap-range one complete JSON document, preserving all original source spellings.
@@ -345,7 +345,7 @@ Validate and snap-range one complete JSON document, preserving all original sour
 </article>
 
 <article class="doc-entry" id="v-document-input">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">document-input</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Document" title="text/json/value.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-document-input" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L747" title="View source at line 747">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">document-input</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Document" title="text/json/value.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-document-input" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L764" title="View source at line 764">Source</a></span></div>
 <div class="doc-body">
 
 Copy the complete original document bytes before exposing mutable storage.
@@ -354,7 +354,7 @@ Copy the complete original document bytes before exposing mutable storage.
 </article>
 
 <article class="doc-entry" id="v-document-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">document-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Document" title="text/json/value.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-document-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L743" title="View source at line 743">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">document-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Document" title="text/json/value.Document">Document</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-document-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L760" title="View source at line 760">Source</a></span></div>
 <div class="doc-body">
 
 Obtain the validated root view without copying document storage.
@@ -363,7 +363,7 @@ Obtain the validated root view without copying document storage.
 </article>
 
 <article class="doc-entry" id="v-empty-number">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">empty-number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-empty-number" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1744" title="View source at line 1744">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">empty-number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-empty-number" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1761" title="View source at line 1761">Source</a></span></div>
 <div class="doc-body">
 
 An explicitly absent number spelling; typed marshaling represents this default as zero.
@@ -373,7 +373,7 @@ Checked integer and float conversions reject the empty spelling.
 </article>
 
 <article class="doc-entry" id="v-error-cause">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-cause</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-error-cause" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L381" title="View source at line 381">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-cause</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-error-cause" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L398" title="View source at line 398">Source</a></span></div>
 <div class="doc-body">
 
 Inspect a wrapped custom conversion or path diagnostic without flattening it.
@@ -382,7 +382,7 @@ Inspect a wrapped custom conversion or path diagnostic without flattening it.
 </article>
 
 <article class="doc-entry" id="v-error-invalid-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-invalid-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-error-invalid-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L456" title="View source at line 456">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-invalid-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-error-invalid-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L473" title="View source at line 473">Source</a></span></div>
 <div class="doc-body">
 
 Whether a value failure lacks a valid application value, after custom/path context is removed.
@@ -391,7 +391,7 @@ Whether a value failure lacks a valid application value, after custom/path conte
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L287" title="View source at line 287">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L304" title="View source at line 304">Source</a></span></div>
 <div class="doc-body">
 
 Render a diagnostic using JSON and application type names.
@@ -400,7 +400,7 @@ Render a diagnostic using JSON and application type names.
 </article>
 
 <article class="doc-entry" id="v-error-numeric">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-numeric</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a></code><span class="doc-sig-links"><a href="#v-error-numeric" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L470" title="View source at line 470">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-numeric</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a></code><span class="doc-sig-links"><a href="#v-error-numeric" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L487" title="View source at line 487">Source</a></span></div>
 <div class="doc-body">
 
 Recover numeric metadata through custom, path and typed-cause wrappers.
@@ -409,7 +409,7 @@ Recover numeric metadata through custom, path and typed-cause wrappers.
 </article>
 
 <article class="doc-entry" id="v-error-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-error-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L309" title="View source at line 309">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-error-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L326" title="View source at line 326">Source</a></span></div>
 <div class="doc-body">
 
 Original byte offset when one exists, otherwise zero.
@@ -418,7 +418,7 @@ Original byte offset when one exists, otherwise zero.
 </article>
 
 <article class="doc-entry" id="v-error-path">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-path" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L331" title="View source at line 331">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-path" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L348" title="View source at line 348">Source</a></span></div>
 <div class="doc-body">
 
 Application member/index path carried by a diagnostic.
@@ -427,7 +427,7 @@ Application member/index path carried by a diagnostic.
 </article>
 
 <article class="doc-entry" id="v-error-preserved-context">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-preserved-context</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-error-preserved-context" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L407" title="View source at line 407">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-preserved-context</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-error-preserved-context" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L424" title="View source at line 424">Source</a></span></div>
 <div class="doc-body">
 
 Recover an origin-protected cause at the public encoding boundary without altering its error family.
@@ -436,7 +436,7 @@ Recover an origin-protected cause at the public encoding boundary without alteri
 </article>
 
 <article class="doc-entry" id="v-error-returned">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-returned</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-error-returned" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L411" title="View source at line 411">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-returned</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-error-returned" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L428" title="View source at line 428">Source</a></span></div>
 <div class="doc-body">
 
 Recover an original method-returned error through containing conversion wrappers.
@@ -445,7 +445,7 @@ Recover an original method-returned error through containing conversion wrappers
 </article>
 
 <article class="doc-entry" id="v-error-semantic">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-semantic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-error-semantic" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L485" title="View source at line 485">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-semantic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-error-semantic" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L502" title="View source at line 502">Source</a></span></div>
 <div class="doc-body">
 
 Recover semantic source context through containing custom, path and typed-cause adapters.
@@ -454,7 +454,7 @@ Recover semantic source context through containing custom, path and typed-cause 
 </article>
 
 <article class="doc-entry" id="v-error-syntactic">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-syntactic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SyntacticInfo" title="text/json/value.SyntacticInfo">SyntacticInfo</a></code><span class="doc-sig-links"><a href="#v-error-syntactic" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L438" title="View source at line 438">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-syntactic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SyntacticInfo" title="text/json/value.SyntacticInfo">SyntacticInfo</a></code><span class="doc-sig-links"><a href="#v-error-syntactic" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L455" title="View source at line 455">Source</a></span></div>
 <div class="doc-body">
 
 Recover precise grammar context through transparent ownership and conversion adapters.
@@ -463,7 +463,7 @@ Recover precise grammar context through transparent ownership and conversion ada
 </article>
 
 <article class="doc-entry" id="v-error-type-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-type-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a></code><span class="doc-sig-links"><a href="#v-error-type-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L425" title="View source at line 425">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-type-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a></code><span class="doc-sig-links"><a href="#v-error-type-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L442" title="View source at line 442">Source</a></span></div>
 <div class="doc-body">
 
 Recover exact type metadata through ordinary path and conversion context without flattening its cause.
@@ -472,7 +472,7 @@ Recover exact type metadata through ordinary path and conversion context without
 </article>
 
 <article class="doc-entry" id="v-error-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L364" title="View source at line 364">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L381" title="View source at line 381">Source</a></span></div>
 <div class="doc-body">
 
 Actual value description associated with a conversion failure.
@@ -481,7 +481,7 @@ Actual value description associated with a conversion failure.
 </article>
 
 <article class="doc-entry" id="v-error-write-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-write-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-WriteInfo" title="text/json/value.WriteInfo">WriteInfo</a></code><span class="doc-sig-links"><a href="#v-error-write-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L395" title="View source at line 395">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-write-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-WriteInfo" title="text/json/value.WriteInfo">WriteInfo</a></code><span class="doc-sig-links"><a href="#v-error-write-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L412" title="View source at line 412">Source</a></span></div>
 <div class="doc-body">
 
 Inspect output context attached by an encoding boundary without treating a returned callback cause as emitted output.
@@ -490,7 +490,7 @@ Inspect output context attached by an encoding boundary without treating a retur
 </article>
 
 <article class="doc-entry" id="v-error-written-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-written-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-error-written-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L399" title="View source at line 399">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-written-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-error-written-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L416" title="View source at line 416">Source</a></span></div>
 <div class="doc-body">
 
 Export independently owned partial output when an encoding boundary retained it.
@@ -499,7 +499,7 @@ Export independently owned partial output when an encoding boundary retained it.
 </article>
 
 <article class="doc-entry" id="v-html-escape">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">html-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-html-escape" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2410" title="View source at line 2410">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">html-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-html-escape" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2427" title="View source at line 2427">Source</a></span></div>
 <div class="doc-body">
 
 Escape HTML-sensitive bytes and line separators without validating the source as JSON.
@@ -508,7 +508,7 @@ Escape HTML-sensitive bytes and line separators without validating the source as
 </article>
 
 <article class="doc-entry" id="v-indent">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">indent</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-indent" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2566" title="View source at line 2566">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">indent</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-indent" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2583" title="View source at line 2583">Source</a></span></div>
 <div class="doc-body">
 
 Indent one complete JSON value with arbitrary per-line prefix and indentation strings.
@@ -517,7 +517,7 @@ Indent one complete JSON value with arbitrary per-line prefix and indentation st
 </article>
 
 <article class="doc-entry" id="v-indent-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">indent-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-indent-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2575" title="View source at line 2575">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">indent-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-indent-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2591" title="View source at line 2591">Source</a></span></div>
 <div class="doc-body">
 
 Indent one complete value with byte-exact line-prefix and indentation fragments.
@@ -526,7 +526,7 @@ Indent one complete value with byte-exact line-prefix and indentation fragments.
 </article>
 
 <article class="doc-entry" id="v-indent-prefix">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">indent-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-indent-prefix" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2535" title="View source at line 2535">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">indent-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-indent-prefix" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2552" title="View source at line 2552">Source</a></span></div>
 <div class="doc-body">
 
 Format a lexically complete JSON prefix without requiring its containers or pending members to be complete.
@@ -537,7 +537,7 @@ and indentation; it does not accept a prefix as a complete JSON value.
 </article>
 
 <article class="doc-entry" id="v-json-error-record">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">json-error-record</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-json-error-record" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L452" title="View source at line 452">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">json-error-record</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-json-error-record" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L469" title="View source at line 469">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the root record name independently from the escaped field path.
@@ -546,7 +546,7 @@ Inspect the root record name independently from the escaped field path.
 </article>
 
 <article class="doc-entry" id="v-json-error-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">json-error-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-json-error-type" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L347" title="View source at line 347">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">json-error-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-json-error-type" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L364" title="View source at line 364">Source</a></span></div>
 <div class="doc-body">
 
 Application type label associated with a conversion failure.
@@ -555,7 +555,7 @@ Application type label associated with a conversion failure.
 </article>
 
 <article class="doc-entry" id="v-lex-read">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lex-read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexState" title="text/json/value.LexState">LexState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexStep" title="text/json/value.LexStep">LexStep</a></code><span class="doc-sig-links"><a href="#v-lex-read" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1128" title="View source at line 1128">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lex-read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexState" title="text/json/value.LexState">LexState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexStep" title="text/json/value.LexStep">LexStep</a></code><span class="doc-sig-links"><a href="#v-lex-read" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1145" title="View source at line 1145">Source</a></span></div>
 <div class="doc-body">
 
 Scan at most one token from a checked owned buffer interval, resuming a partial prior token.
@@ -565,7 +565,7 @@ Base is the absolute position of buffer byte zero; returned cursors are local to
 </article>
 
 <article class="doc-entry" id="v-lex-read-positioned">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lex-read-positioned</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexState" title="text/json/value.LexState">LexState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexStep" title="text/json/value.LexStep">LexStep</a></code><span class="doc-sig-links"><a href="#v-lex-read-positioned" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1134" title="View source at line 1134">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lex-read-positioned</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexState" title="text/json/value.LexState">LexState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexStep" title="text/json/value.LexStep">LexStep</a></code><span class="doc-sig-links"><a href="#v-lex-read-positioned" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1151" title="View source at line 1151">Source</a></span></div>
 <div class="doc-body">
 
 Retain an exact lexical refusal checkpoint without changing successful token or continuation ownership.
@@ -574,7 +574,7 @@ Retain an exact lexical refusal checkpoint without changing successful token or 
 </article>
 
 <article class="doc-entry" id="v-lex-start">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lex-start</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexState" title="text/json/value.LexState">LexState</a></code><span class="doc-sig-links"><a href="#v-lex-start" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L998" title="View source at line 998">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lex-start</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexState" title="text/json/value.LexState">LexState</a></code><span class="doc-sig-links"><a href="#v-lex-start" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1015" title="View source at line 1015">Source</a></span></div>
 <div class="doc-body">
 
 Begin scanning one token without assuming any source chunk is already available.
@@ -583,7 +583,7 @@ Begin scanning one token without assuming any source chunk is already available.
 </article>
 
 <article class="doc-entry" id="v-lexeme-end">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lexeme-end</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-JsonLexeme" title="text/json/value.JsonLexeme">JsonLexeme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-lexeme-end" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L933" title="View source at line 933">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lexeme-end</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-JsonLexeme" title="text/json/value.JsonLexeme">JsonLexeme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-lexeme-end" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L950" title="View source at line 950">Source</a></span></div>
 <div class="doc-body">
 
 Observe a lexical token's original exclusive end.
@@ -592,7 +592,7 @@ Observe a lexical token's original exclusive end.
 </article>
 
 <article class="doc-entry" id="v-lexeme-int64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lexeme-int64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-JsonLexeme" title="text/json/value.JsonLexeme">JsonLexeme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-lexeme-int64" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L948" title="View source at line 948">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lexeme-int64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-JsonLexeme" title="text/json/value.JsonLexeme">JsonLexeme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-lexeme-int64" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L965" title="View source at line 965">Source</a></span></div>
 <div class="doc-body">
 
 Convert one lexed number, preserving range and syntax failures.
@@ -601,7 +601,7 @@ Convert one lexed number, preserving range and syntax failures.
 </article>
 
 <article class="doc-entry" id="v-lexeme-start">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lexeme-start</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-JsonLexeme" title="text/json/value.JsonLexeme">JsonLexeme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-lexeme-start" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L929" title="View source at line 929">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lexeme-start</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-JsonLexeme" title="text/json/value.JsonLexeme">JsonLexeme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-lexeme-start" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L946" title="View source at line 946">Source</a></span></div>
 <div class="doc-body">
 
 Observe a lexical token's original start.
@@ -610,7 +610,7 @@ Observe a lexical token's original start.
 </article>
 
 <article class="doc-entry" id="v-lexeme-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lexeme-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-JsonLexeme" title="text/json/value.JsonLexeme">JsonLexeme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-lexeme-string" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L942" title="View source at line 942">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lexeme-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-JsonLexeme" title="text/json/value.JsonLexeme">JsonLexeme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-lexeme-string" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L959" title="View source at line 959">Source</a></span></div>
 <div class="doc-body">
 
 Decode one string token in its original, zero-based buffer, without
@@ -620,7 +620,7 @@ constructing a document or walking the surrounding record.
 </article>
 
 <article class="doc-entry" id="v-lexeme-tag">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lexeme-tag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-JsonLexeme" title="text/json/value.JsonLexeme">JsonLexeme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexTag" title="text/json/value.LexTag">LexTag</a></code><span class="doc-sig-links"><a href="#v-lexeme-tag" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L937" title="View source at line 937">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lexeme-tag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-JsonLexeme" title="text/json/value.JsonLexeme">JsonLexeme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-LexTag" title="text/json/value.LexTag">LexTag</a></code><span class="doc-sig-links"><a href="#v-lexeme-tag" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L954" title="View source at line 954">Source</a></span></div>
 <div class="doc-body">
 
 Observe a lexical category without decoding its source bytes.
@@ -629,7 +629,7 @@ Observe a lexical category without decoding its source bytes.
 </article>
 
 <article class="doc-entry" id="v-member-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">member-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-member-key" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2593" title="View source at line 2593">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">member-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-member-key" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2609" title="View source at line 2609">Source</a></span></div>
 <div class="doc-body">
 
 Retain the exact original quoted member-name token as an immutable source-backed string view.
@@ -638,7 +638,7 @@ Retain the exact original quoted member-name token as an immutable source-backed
 </article>
 
 <article class="doc-entry" id="v-member-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">member-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-member-name" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L735" title="View source at line 735">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">member-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-member-name" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L752" title="View source at line 752">Source</a></span></div>
 <div class="doc-body">
 
 Observe a decoded object member name.
@@ -647,7 +647,7 @@ Observe a decoded object member name.
 </article>
 
 <article class="doc-entry" id="v-member-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">member-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-member-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L739" title="View source at line 739">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">member-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-member-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L756" title="View source at line 756">Source</a></span></div>
 <div class="doc-body">
 
 Observe the member value while retaining its source document.
@@ -656,7 +656,7 @@ Observe the member value while retaining its source document.
 </article>
 
 <article class="doc-entry" id="v-next-member">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">next-member</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ObjectCursor" title="text/json/value.ObjectCursor">ObjectCursor</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ObjectCursor" title="text/json/value.ObjectCursor">ObjectCursor</a>)</code><span class="doc-sig-links"><a href="#v-next-member" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2101" title="View source at line 2101">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">next-member</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ObjectCursor" title="text/json/value.ObjectCursor">ObjectCursor</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ObjectCursor" title="text/json/value.ObjectCursor">ObjectCursor</a>)</code><span class="doc-sig-links"><a href="#v-next-member" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2118" title="View source at line 2118">Source</a></span></div>
 <div class="doc-body">
 
 Decode just the next key, leaving the associated value in the document.
@@ -665,7 +665,7 @@ Decode just the next key, leaving the associated value in the document.
 </article>
 
 <article class="doc-entry" id="v-number">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-number" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1756" title="View source at line 1756">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-number" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1773" title="View source at line 1773">Source</a></span></div>
 <div class="doc-body">
 
 Validate a complete number spelling without accepting surrounding whitespace or another value.
@@ -674,7 +674,7 @@ Validate a complete number spelling without accepting surrounding whitespace or 
 </article>
 
 <article class="doc-entry" id="v-number-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-number-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L559" title="View source at line 559">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-number-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L576" title="View source at line 576">Source</a></span></div>
 <div class="doc-body">
 
 Export a fresh exact spelling independently of scalar text projection.
@@ -683,7 +683,7 @@ Export a fresh exact spelling independently of scalar text projection.
 </article>
 
 <article class="doc-entry" id="v-number-check">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-check</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-number-check" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1981" title="View source at line 1981">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-check</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-number-check" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1998" title="View source at line 1998">Source</a></span></div>
 <div class="doc-body">
 
 Validate the exact spelling of a raw number without accepting repaired or surrounding text.
@@ -692,7 +692,7 @@ Validate the exact spelling of a raw number without accepting repaired or surrou
 </article>
 
 <article class="doc-entry" id="v-number-float32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-float32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a></code><span class="doc-sig-links"><a href="#v-number-float32" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1996" title="View source at line 1996">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-float32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a></code><span class="doc-sig-links"><a href="#v-number-float32" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2013" title="View source at line 2013">Source</a></span></div>
 <div class="doc-body">
 
 Round an exact number directly to finite binary32, rejecting empty spellings and overflow.
@@ -701,7 +701,7 @@ Round an exact number directly to finite binary32, rejecting empty spellings and
 </article>
 
 <article class="doc-entry" id="v-number-float64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-float64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-number-float64" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1988" title="View source at line 1988">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-float64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-number-float64" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2005" title="View source at line 2005">Source</a></span></div>
 <div class="doc-body">
 
 Convert an exact number to a finite binary float, naming overflow instead of returning infinity.
@@ -710,7 +710,7 @@ Convert an exact number to a finite binary float, naming overflow instead of ret
 </article>
 
 <article class="doc-entry" id="v-number-float64-result">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-float64-result</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericResult" title="text/json/value.NumericResult">NumericResult</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-number-float64-result" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1963" title="View source at line 1963">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-float64-result</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericResult" title="text/json/value.NumericResult">NumericResult</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-number-float64-result" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1980" title="View source at line 1980">Source</a></span></div>
 <div class="doc-body">
 
 Convert arbitrary decimal, hexadecimal, separator and special spellings with exact original outcomes.
@@ -719,7 +719,7 @@ Convert arbitrary decimal, hexadecimal, separator and special spellings with exa
 </article>
 
 <article class="doc-entry" id="v-number-from-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-from-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-number-from-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L555" title="View source at line 555">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-from-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-number-from-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L572" title="View source at line 572">Source</a></span></div>
 <div class="doc-body">
 
 Snapshot an arbitrary byte spelling, preserving malformed UTF-8 for conversion diagnostics.
@@ -728,7 +728,7 @@ Snapshot an arbitrary byte spelling, preserving malformed UTF-8 for conversion d
 </article>
 
 <article class="doc-entry" id="v-number-from-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-from-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-number-from-text" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L551" title="View source at line 551">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-from-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-number-from-text" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L568" title="View source at line 568">Source</a></span></div>
 <div class="doc-body">
 
 Preserve an arbitrary scalar spelling without treating its construction as numeric validation.
@@ -737,7 +737,7 @@ Preserve an arbitrary scalar spelling without treating its construction as numer
 </article>
 
 <article class="doc-entry" id="v-number-int64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-int64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-number-int64" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2004" title="View source at line 2004">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-int64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-number-int64" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2021" title="View source at line 2021">Source</a></span></div>
 <div class="doc-body">
 
 Convert an integer-only exact spelling to a signed machine integer with explicit range checks.
@@ -746,7 +746,7 @@ Convert an integer-only exact spelling to a signed machine integer with explicit
 </article>
 
 <article class="doc-entry" id="v-number-int64-result">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-int64-result</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericResult" title="text/json/value.NumericResult">NumericResult</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-number-int64-result" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1789" title="View source at line 1789">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-int64-result</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericResult" title="text/json/value.NumericResult">NumericResult</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-number-int64-result" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1806" title="View source at line 1806">Source</a></span></div>
 <div class="doc-body">
 
 Convert arbitrary signed decimal spellings, returning saturated range outcomes and original metadata.
@@ -755,7 +755,7 @@ Convert arbitrary signed decimal spellings, returning saturated range outcomes a
 </article>
 
 <article class="doc-entry" id="v-number-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-number-text" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L547" title="View source at line 547">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-number-text" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L564" title="View source at line 564">Source</a></span></div>
 <div class="doc-body">
 
 Project the original spelling to scalar text; the byte view retains malformed UTF-8 exactly.
@@ -764,7 +764,7 @@ Project the original spelling to scalar text; the byte view retains malformed UT
 </article>
 
 <article class="doc-entry" id="v-numeric-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericResult" title="text/json/value.NumericResult">NumericResult</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a></code><span class="doc-sig-links"><a href="#v-numeric-error" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L530" title="View source at line 530">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericResult" title="text/json/value.NumericResult">NumericResult</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a></code><span class="doc-sig-links"><a href="#v-numeric-error" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L547" title="View source at line 547">Source</a></span></div>
 <div class="doc-body">
 
 Inspect an optional original numeric refusal without discarding its completed value.
@@ -773,7 +773,7 @@ Inspect an optional original numeric refusal without discarding its completed va
 </article>
 
 <article class="doc-entry" id="v-numeric-error-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-numeric-error-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L503" title="View source at line 503">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-numeric-error-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L520" title="View source at line 520">Source</a></span></div>
 <div class="doc-body">
 
 Export an independent copy of the original input, including malformed UTF-8.
@@ -782,7 +782,7 @@ Export an independent copy of the original input, including malformed UTF-8.
 </article>
 
 <article class="doc-entry" id="v-numeric-error-function">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-function</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-numeric-error-function" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L499" title="View source at line 499">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-function</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-numeric-error-function" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L516" title="View source at line 516">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the original operation label associated with a numeric refusal.
@@ -791,7 +791,7 @@ Inspect the original operation label associated with a numeric refusal.
 </article>
 
 <article class="doc-entry" id="v-numeric-error-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericErrorKind" title="text/json/value.NumericErrorKind">NumericErrorKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a></code><span class="doc-sig-links"><a href="#v-numeric-error-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1769" title="View source at line 1769">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericErrorKind" title="text/json/value.NumericErrorKind">NumericErrorKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a></code><span class="doc-sig-links"><a href="#v-numeric-error-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1786" title="View source at line 1786">Source</a></span></div>
 <div class="doc-body">
 
 Snapshot explicit operation, original bytes and refusal reason for an application error adapter.
@@ -800,7 +800,7 @@ Snapshot explicit operation, original bytes and refusal reason for an applicatio
 </article>
 
 <article class="doc-entry" id="v-numeric-error-input">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-input</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-numeric-error-input" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L507" title="View source at line 507">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-input</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-numeric-error-input" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L524" title="View source at line 524">Source</a></span></div>
 <div class="doc-body">
 
 Project the original input to scalar text, replacing malformed UTF-8 while its byte view stays exact.
@@ -809,7 +809,7 @@ Project the original input to scalar text, replacing malformed UTF-8 while its b
 </article>
 
 <article class="doc-entry" id="v-numeric-error-kind">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-kind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericErrorKind" title="text/json/value.NumericErrorKind">NumericErrorKind</a></code><span class="doc-sig-links"><a href="#v-numeric-error-kind" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L511" title="View source at line 511">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-kind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericErrorKind" title="text/json/value.NumericErrorKind">NumericErrorKind</a></code><span class="doc-sig-links"><a href="#v-numeric-error-kind" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L528" title="View source at line 528">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the exact syntax or range classification independently of its message.
@@ -818,7 +818,7 @@ Inspect the exact syntax or range classification independently of its message.
 </article>
 
 <article class="doc-entry" id="v-numeric-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-numeric-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L519" title="View source at line 519">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-numeric-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L536" title="View source at line 536">Source</a></span></div>
 <div class="doc-body">
 
 Render numeric metadata using the original operation and a scalar-safe quoted input.
@@ -827,7 +827,7 @@ Render numeric metadata using the original operation and a scalar-safe quoted in
 </article>
 
 <article class="doc-entry" id="v-numeric-is-range">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-is-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-numeric-is-range" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L515" title="View source at line 515">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-is-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-numeric-is-range" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L532" title="View source at line 532">Source</a></span></div>
 <div class="doc-body">
 
 Whether a numeric refusal reports representability rather than syntax.
@@ -836,7 +836,7 @@ Whether a numeric refusal reports representability rather than syntax.
 </article>
 
 <article class="doc-entry" id="v-numeric-result">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-result</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericResult" title="text/json/value.NumericResult">NumericResult</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-numeric-result" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L534" title="View source at line 534">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-result</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericResult" title="text/json/value.NumericResult">NumericResult</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericError" title="text/json/value.NumericError">NumericError</a> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-numeric-result" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L551" title="View source at line 551">Source</a></span></div>
 <div class="doc-body">
 
 Select an ordinary success or refusal when the caller does not need a partial numeric value.
@@ -845,7 +845,7 @@ Select an ordinary success or refusal when the caller does not need a partial nu
 </article>
 
 <article class="doc-entry" id="v-numeric-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-value</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericResult" title="text/json/value.NumericResult">NumericResult</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-numeric-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L526" title="View source at line 526">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numeric-value</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-NumericResult" title="text/json/value.NumericResult">NumericResult</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-numeric-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L543" title="View source at line 543">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the completed value even when conversion also reports an error.
@@ -854,7 +854,7 @@ Inspect the completed value even when conversion also reports an error.
 </article>
 
 <article class="doc-entry" id="v-object-cursor">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">object-cursor</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ObjectCursor" title="text/json/value.ObjectCursor">ObjectCursor</a></code><span class="doc-sig-links"><a href="#v-object-cursor" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2093" title="View source at line 2093">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">object-cursor</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ObjectCursor" title="text/json/value.ObjectCursor">ObjectCursor</a></code><span class="doc-sig-links"><a href="#v-object-cursor" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2110" title="View source at line 2110">Source</a></span></div>
 <div class="doc-body">
 
 Start a single-pass projection over a complete or partial object.
@@ -863,7 +863,7 @@ Start a single-pass projection over a complete or partial object.
 </article>
 
 <article class="doc-entry" id="v-object-fold">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">object-fold</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. (<span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a> <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span>) <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-object-fold" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2116" title="View source at line 2116">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">object-fold</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. (<span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a> <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span>) <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-object-fold" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2133" title="View source at line 2133">Source</a></span></div>
 <div class="doc-body">
 
 Combine several projections in one pass by carrying them in the accumulator.
@@ -872,7 +872,7 @@ Combine several projections in one pass by carrying them in the accumulator.
 </article>
 
 <article class="doc-entry" id="v-object-lookup">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">object-lookup</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-object-lookup" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2164" title="View source at line 2164">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">object-lookup</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-object-lookup" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2181" title="View source at line 2181">Source</a></span></div>
 <div class="doc-body">
 
 Later exact matches replace earlier ones, including escaped equivalent names.
@@ -881,7 +881,7 @@ Later exact matches replace earlier ones, including escaped equivalent names.
 </article>
 
 <article class="doc-entry" id="v-object-members">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">object-members</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a>)</code><span class="doc-sig-links"><a href="#v-object-members" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2129" title="View source at line 2129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">object-members</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Member" title="text/json/value.Member">Member</a>)</code><span class="doc-sig-links"><a href="#v-object-members" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2146" title="View source at line 2146">Source</a></span></div>
 <div class="doc-body">
 
 Read object members in original order, preserving repeated decoded names.
@@ -890,7 +890,7 @@ Read object members in original order, preserving repeated decoded names.
 </article>
 
 <article class="doc-entry" id="v-prefix-next-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-next-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-prefix-next-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2550" title="View source at line 2550">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-next-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-prefix-next-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2567" title="View source at line 2567">Source</a></span></div>
 <div class="doc-body">
 
 Count the logical byte position of a next value after a lexically complete prefix.
@@ -902,7 +902,7 @@ This is a diagnostic operation, not complete-document validation.
 </article>
 
 <article class="doc-entry" id="v-preserve-error-context">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">preserve-error-context</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-preserve-error-context" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L403" title="View source at line 403">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">preserve-error-context</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-preserve-error-context" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L420" title="View source at line 420">Source</a></span></div>
 <div class="doc-body">
 
 Retain application-owned context across automatic encoding container decoration.
@@ -911,7 +911,7 @@ Retain application-owned context across automatic encoding container decoration.
 </article>
 
 <article class="doc-entry" id="v-quote">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quote</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-quote" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2364" title="View source at line 2364">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quote</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-quote" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2381" title="View source at line 2381">Source</a></span></div>
 <div class="doc-body">
 
 Encode an immutable scalar string with explicit HTML escaping policy.
@@ -920,7 +920,7 @@ Encode an immutable scalar string with explicit HTML escaping policy.
 </article>
 
 <article class="doc-entry" id="v-quote-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quote-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-quote-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2357" title="View source at line 2357">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quote-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-quote-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2374" title="View source at line 2374">Source</a></span></div>
 <div class="doc-body">
 
 Encode arbitrary byte-string contents as valid quoted JSON, replacing each malformed UTF-8 byte.
@@ -929,7 +929,7 @@ Encode arbitrary byte-string contents as valid quoted JSON, replacing each malfo
 </article>
 
 <article class="doc-entry" id="v-raw-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-RawMessage" title="text/json/value.RawMessage">RawMessage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-raw-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L590" title="View source at line 590">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-RawMessage" title="text/json/value.RawMessage">RawMessage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-raw-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L607" title="View source at line 607">Source</a></span></div>
 <div class="doc-body">
 
 Obtain an independent copy of raw storage, preserving the distinction between null and empty.
@@ -938,7 +938,7 @@ Obtain an independent copy of raw storage, preserving the distinction between nu
 </article>
 
 <article class="doc-entry" id="v-raw-from-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-from-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-RawMessage" title="text/json/value.RawMessage">RawMessage</a></code><span class="doc-sig-links"><a href="#v-raw-from-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L586" title="View source at line 586">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-from-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-RawMessage" title="text/json/value.RawMessage">RawMessage</a></code><span class="doc-sig-links"><a href="#v-raw-from-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L603" title="View source at line 603">Source</a></span></div>
 <div class="doc-body">
 
 Snapshot an arbitrary raw message without changing whitespace or validating its syntax.
@@ -947,7 +947,7 @@ Snapshot an arbitrary raw message without changing whitespace or validating its 
 </article>
 
 <article class="doc-entry" id="v-raw-null">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-null</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-RawMessage" title="text/json/value.RawMessage">RawMessage</a></code><span class="doc-sig-links"><a href="#v-raw-null" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L582" title="View source at line 582">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-null</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-RawMessage" title="text/json/value.RawMessage">RawMessage</a></code><span class="doc-sig-links"><a href="#v-raw-null" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L599" title="View source at line 599">Source</a></span></div>
 <div class="doc-body">
 
 The absent raw message, which encodes as the JSON null literal.
@@ -956,7 +956,7 @@ The absent raw message, which encodes as the JSON null literal.
 </article>
 
 <article class="doc-entry" id="v-raw-replace">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-replace</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-RawMessage" title="text/json/value.RawMessage">RawMessage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-RawMessage" title="text/json/value.RawMessage">RawMessage</a></code><span class="doc-sig-links"><a href="#v-raw-replace" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L596" title="View source at line 596">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-replace</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-RawMessage" title="text/json/value.RawMessage">RawMessage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-RawMessage" title="text/json/value.RawMessage">RawMessage</a></code><span class="doc-sig-links"><a href="#v-raw-replace" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L613" title="View source at line 613">Source</a></span></div>
 <div class="doc-body">
 
 Replace a raw message with a fresh snap-range while retained earlier messages stay independent.
@@ -965,7 +965,7 @@ Replace a raw message with a fresh snap-range while retained earlier messages st
 </article>
 
 <article class="doc-entry" id="v-refusal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">refusal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-refusal" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L705" title="View source at line 705">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">refusal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-refusal" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L722" title="View source at line 722">Source</a></span></div>
 <div class="doc-body">
 
 Recover a scan refusal only for an incomplete value, preserving completed sibling independence.
@@ -974,7 +974,7 @@ Recover a scan refusal only for an incomplete value, preserving completed siblin
 </article>
 
 <article class="doc-entry" id="v-scan-document">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scan-document</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ScanResult" title="text/json/value.ScanResult">ScanResult</a></code><span class="doc-sig-links"><a href="#v-scan-document" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1484" title="View source at line 1484">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scan-document</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ScanResult" title="text/json/value.ScanResult">ScanResult</a></code><span class="doc-sig-links"><a href="#v-scan-document" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1501" title="View source at line 1501">Source</a></span></div>
 <div class="doc-body">
 
 Scan once while retaining explicit partial value state and the first original grammar refusal.
@@ -983,7 +983,7 @@ Scan once while retaining explicit partial value state and the first original gr
 </article>
 
 <article class="doc-entry" id="v-scan-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scan-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ScanResult" title="text/json/value.ScanResult">ScanResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-scan-error" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L686" title="View source at line 686">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scan-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ScanResult" title="text/json/value.ScanResult">ScanResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-scan-error" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L703" title="View source at line 703">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the first grammar refusal independently from completed child views.
@@ -992,7 +992,7 @@ Inspect the first grammar refusal independently from completed child views.
 </article>
 
 <article class="doc-entry" id="v-scan-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scan-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ScanResult" title="text/json/value.ScanResult">ScanResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-scan-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L682" title="View source at line 682">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scan-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-ScanResult" title="text/json/value.ScanResult">ScanResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a></code><span class="doc-sig-links"><a href="#v-scan-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L699" title="View source at line 699">Source</a></span></div>
 <div class="doc-body">
 
 Inspect a scan's retained root without implying that its source was a complete document.
@@ -1001,7 +1001,7 @@ Inspect a scan's retained root without implying that its source was a complete d
 </article>
 
 <article class="doc-entry" id="v-semantic-action">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-action</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-semantic-action" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L190" title="View source at line 190">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-action</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-semantic-action" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L207" title="View source at line 207">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the conversion operation, such as marshal or unmarshal.
@@ -1010,7 +1010,7 @@ Inspect the conversion operation, such as marshal or unmarshal.
 </article>
 
 <article class="doc-entry" id="v-semantic-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-semantic-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L202" title="View source at line 202">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-semantic-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L219" title="View source at line 219">Source</a></span></div>
 <div class="doc-body">
 
 Export an independent copy of the original complete source token.
@@ -1019,7 +1019,7 @@ Export an independent copy of the original complete source token.
 </article>
 
 <article class="doc-entry" id="v-semantic-field-path">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-field-path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-semantic-field-path" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L218" title="View source at line 218">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-field-path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-semantic-field-path" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L235" title="View source at line 235">Source</a></span></div>
 <div class="doc-body">
 
 Inspect conventional field context only when supplied independently from the precise semantic pointer.
@@ -1028,7 +1028,7 @@ Inspect conventional field context only when supplied independently from the pre
 </article>
 
 <article class="doc-entry" id="v-semantic-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L146" title="View source at line 146">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L163" title="View source at line 163">Source</a></span></div>
 <div class="doc-body">
 
 Snapshot exact source bytes while constructing explicit semantic conversion metadata.
@@ -1037,7 +1037,7 @@ Snapshot exact source bytes while constructing explicit semantic conversion meta
 </article>
 
 <article class="doc-entry" id="v-semantic-info-with-optional-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-info-with-optional-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-info-with-optional-type" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L166" title="View source at line 166">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-info-with-optional-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-info-with-optional-type" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L183" title="View source at line 183">Source</a></span></div>
 <div class="doc-body">
 
 Snapshot exact semantic bytes while preserving absence of an application type independently of an empty label.
@@ -1046,7 +1046,7 @@ Snapshot exact semantic bytes while preserving absence of an application type in
 </article>
 
 <article class="doc-entry" id="v-semantic-info-with-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-info-with-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-info-with-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L162" title="View source at line 162">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-info-with-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-info-with-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L179" title="View source at line 179">Source</a></span></div>
 <div class="doc-body">
 
 Snapshot source context and independently reported value bytes, retaining an explicit lexical kind byte.
@@ -1057,7 +1057,7 @@ zero for a number, and zero when the conversion does not identify a kind.
 </article>
 
 <article class="doc-entry" id="v-semantic-kind">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-kind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Kind" title="text/json/value.Kind">Kind</a></code><span class="doc-sig-links"><a href="#v-semantic-kind" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L174" title="View source at line 174">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-kind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Kind" title="text/json/value.Kind">Kind</a></code><span class="doc-sig-links"><a href="#v-semantic-kind" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L191" title="View source at line 191">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the semantic source category while retaining exact lexical distinctions through the byte getter.
@@ -1066,7 +1066,7 @@ Inspect the semantic source category while retaining exact lexical distinctions 
 </article>
 
 <article class="doc-entry" id="v-semantic-kind-byte">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-kind-byte</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-semantic-kind-byte" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L170" title="View source at line 170">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-kind-byte</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-semantic-kind-byte" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L187" title="View source at line 187">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the exact lexical kind byte, preserving true, false and unspecified distinctions.
@@ -1075,7 +1075,7 @@ Inspect the exact lexical kind byte, preserving true, false and unspecified dist
 </article>
 
 <article class="doc-entry" id="v-semantic-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-semantic-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L194" title="View source at line 194">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-semantic-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L211" title="View source at line 211">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the original zero-based byte offset at which semantic conversion began.
@@ -1084,7 +1084,7 @@ Inspect the original zero-based byte offset at which semantic conversion began.
 </article>
 
 <article class="doc-entry" id="v-semantic-pointer">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-pointer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-semantic-pointer" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L198" title="View source at line 198">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-pointer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-semantic-pointer" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L215" title="View source at line 215">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the escaped JSON pointer identifying the original source value.
@@ -1093,7 +1093,7 @@ Inspect the escaped JSON pointer identifying the original source value.
 </article>
 
 <article class="doc-entry" id="v-semantic-reported-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-reported-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-semantic-reported-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L182" title="View source at line 182">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-reported-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-semantic-reported-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L199" title="View source at line 199">Source</a></span></div>
 <div class="doc-body">
 
 Export a fresh copy of the independently reported value, which may be empty despite retained original source bytes.
@@ -1102,7 +1102,7 @@ Export a fresh copy of the independently reported value, which may be empty desp
 </article>
 
 <article class="doc-entry" id="v-semantic-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-semantic-type" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L206" title="View source at line 206">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-semantic-type" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L223" title="View source at line 223">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the application type as text, using empty text when no identity was supplied.
@@ -1111,7 +1111,7 @@ Inspect the application type as text, using empty text when no identity was supp
 </article>
 
 <article class="doc-entry" id="v-semantic-type-option">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-type-option</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-semantic-type-option" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L210" title="View source at line 210">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-type-option</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-semantic-type-option" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L227" title="View source at line 227">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the optional application identity without conflating absence and an explicitly empty label.
@@ -1120,7 +1120,7 @@ Inspect the optional application identity without conflating absence and an expl
 </article>
 
 <article class="doc-entry" id="v-semantic-with-field-path">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-with-field-path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-with-field-path" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L222" title="View source at line 222">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-with-field-path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-with-field-path" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L239" title="View source at line 239">Source</a></span></div>
 <div class="doc-body">
 
 Replace conventional field context while sharing immutable source, identity and reported-value owners.
@@ -1129,7 +1129,7 @@ Replace conventional field context while sharing immutable source, identity and 
 </article>
 
 <article class="doc-entry" id="v-semantic-with-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-with-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-with-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L243" title="View source at line 243">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-with-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-with-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L260" title="View source at line 260">Source</a></span></div>
 <div class="doc-body">
 
 Replace only the semantic byte offset while sharing immutable token and reported-value owners.
@@ -1138,7 +1138,7 @@ Replace only the semantic byte offset while sharing immutable token and reported
 </article>
 
 <article class="doc-entry" id="v-semantic-with-pointer">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-with-pointer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-with-pointer" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L186" title="View source at line 186">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-with-pointer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-with-pointer" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L203" title="View source at line 203">Source</a></span></div>
 <div class="doc-body">
 
 Replace only the pointer while retaining immutable source, reported value and operation metadata.
@@ -1147,7 +1147,7 @@ Replace only the pointer while retaining immutable source, reported value and op
 </article>
 
 <article class="doc-entry" id="v-semantic-with-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-with-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-with-type" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L214" title="View source at line 214">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">semantic-with-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SemanticInfo" title="text/json/value.SemanticInfo">SemanticInfo</a></code><span class="doc-sig-links"><a href="#v-semantic-with-type" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L231" title="View source at line 231">Source</a></span></div>
 <div class="doc-body">
 
 Replace only optional application identity while retaining immutable source and reported-value owners.
@@ -1156,7 +1156,7 @@ Replace only optional application identity while retaining immutable source and 
 </article>
 
 <article class="doc-entry" id="v-source">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">source</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-source" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L789" title="View source at line 789">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">source</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-source" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L806" title="View source at line 806">Source</a></span></div>
 <div class="doc-body">
 
 Copy the selected value's retained source interval, preserving exact bytes without implying completeness.
@@ -1165,7 +1165,7 @@ Copy the selected value's retained source interval, preserving exact bytes witho
 </article>
 
 <article class="doc-entry" id="v-structural-refusal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">structural-refusal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-structural-refusal" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L726" title="View source at line 726">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">structural-refusal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Error" title="text/json/value.Error">Error</a></code><span class="doc-sig-links"><a href="#v-structural-refusal" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L743" title="View source at line 743">Source</a></span></div>
 <div class="doc-body">
 
 Recover the refusal after traversing every retained container in a structural value tree.
@@ -1174,7 +1174,7 @@ Recover the refusal after traversing every retained container in a structural va
 </article>
 
 <article class="doc-entry" id="v-syntactic-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">syntactic-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SyntacticInfo" title="text/json/value.SyntacticInfo">SyntacticInfo</a></code><span class="doc-sig-links"><a href="#v-syntactic-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L96" title="View source at line 96">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">syntactic-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SyntacticInfo" title="text/json/value.SyntacticInfo">SyntacticInfo</a></code><span class="doc-sig-links"><a href="#v-syntactic-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L113" title="View source at line 113">Source</a></span></div>
 <div class="doc-body">
 
 Construct precise syntax context without replacing its original structured refusal.
@@ -1183,7 +1183,7 @@ Construct precise syntax context without replacing its original structured refus
 </article>
 
 <article class="doc-entry" id="v-syntactic-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">syntactic-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SyntacticInfo" title="text/json/value.SyntacticInfo">SyntacticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-syntactic-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L100" title="View source at line 100">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">syntactic-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SyntacticInfo" title="text/json/value.SyntacticInfo">SyntacticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-syntactic-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L117" title="View source at line 117">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the exact byte checkpoint before the offending token or at incomplete input.
@@ -1192,7 +1192,7 @@ Inspect the exact byte checkpoint before the offending token or at incomplete in
 </article>
 
 <article class="doc-entry" id="v-syntactic-pointer">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">syntactic-pointer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SyntacticInfo" title="text/json/value.SyntacticInfo">SyntacticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-syntactic-pointer" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L104" title="View source at line 104">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">syntactic-pointer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-SyntacticInfo" title="text/json/value.SyntacticInfo">SyntacticInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-syntactic-pointer" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L121" title="View source at line 121">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the original escaped grammar pointer of a syntax refusal.
@@ -1201,7 +1201,7 @@ Inspect the original escaped grammar pointer of a syntax refusal.
 </article>
 
 <article class="doc-entry" id="v-type-error-field">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-error-field</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-type-error-field" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L133" title="View source at line 133">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-error-field</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-type-error-field" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L150" title="View source at line 150">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the original escaped application field path.
@@ -1210,7 +1210,7 @@ Inspect the original escaped application field path.
 </article>
 
 <article class="doc-entry" id="v-type-error-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-error-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-type-error-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L125" title="View source at line 125">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-error-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-type-error-offset" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L142" title="View source at line 142">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the original byte offset reported by a type refusal.
@@ -1219,7 +1219,7 @@ Inspect the original byte offset reported by a type refusal.
 </article>
 
 <article class="doc-entry" id="v-type-error-record">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-error-record</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-type-error-record" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L129" title="View source at line 129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-error-record</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-type-error-record" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L146" title="View source at line 146">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the independently named root application record.
@@ -1228,7 +1228,7 @@ Inspect the independently named root application record.
 </article>
 
 <article class="doc-entry" id="v-type-error-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-error-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-type-error-type" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L117" title="View source at line 117">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-error-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-type-error-type" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L134" title="View source at line 134">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the optional application identity of a type refusal.
@@ -1237,7 +1237,7 @@ Inspect the optional application identity of a type refusal.
 </article>
 
 <article class="doc-entry" id="v-type-error-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-error-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-type-error-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L121" title="View source at line 121">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-error-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-type-error-value" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L138" title="View source at line 138">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the original source value description of a type refusal.
@@ -1246,7 +1246,7 @@ Inspect the original source value description of a type refusal.
 </article>
 
 <article class="doc-entry" id="v-type-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a></code><span class="doc-sig-links"><a href="#v-type-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L113" title="View source at line 113">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a></code><span class="doc-sig-links"><a href="#v-type-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L130" title="View source at line 130">Source</a></span></div>
 <div class="doc-body">
 
 Construct explicit type metadata without conflating an absent identity and an empty application label.
@@ -1255,7 +1255,7 @@ Construct explicit type metadata without conflating an absent identity and an em
 </article>
 
 <article class="doc-entry" id="v-type-info-with-record-field">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-info-with-record-field</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a></code><span class="doc-sig-links"><a href="#v-type-info-with-record-field" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L137" title="View source at line 137">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-info-with-record-field</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-TypeInfo" title="text/json/value.TypeInfo">TypeInfo</a></code><span class="doc-sig-links"><a href="#v-type-info-with-record-field" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L154" title="View source at line 154">Source</a></span></div>
 <div class="doc-body">
 
 Replace record and field context while sharing immutable identity and value metadata.
@@ -1264,7 +1264,7 @@ Replace record and field context while sharing immutable identity and value meta
 </article>
 
 <article class="doc-entry" id="v-valid">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-valid" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1501" title="View source at line 1501">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-valid" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1518" title="View source at line 1518">Source</a></span></div>
 <div class="doc-body">
 
 Validate JSON byte grammar without constructing a document or decoding scalar strings.
@@ -1273,7 +1273,7 @@ Validate JSON byte grammar without constructing a document or decoding scalar st
 </article>
 
 <article class="doc-entry" id="v-value-end">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value-end</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-value-end" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L763" title="View source at line 763">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value-end</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-value-end" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L780" title="View source at line 780">Source</a></span></div>
 <div class="doc-body">
 
 Observe the selected value's original exclusive source end.
@@ -1282,7 +1282,7 @@ Observe the selected value's original exclusive source end.
 </article>
 
 <article class="doc-entry" id="v-value-kind">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value-kind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Kind" title="text/json/value.Kind">Kind</a></code><span class="doc-sig-links"><a href="#v-value-kind" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L767" title="View source at line 767">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value-kind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Kind" title="text/json/value.Kind">Kind</a></code><span class="doc-sig-links"><a href="#v-value-kind" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L784" title="View source at line 784">Source</a></span></div>
 <div class="doc-body">
 
 Observe a value category without traversing or decoding its subtree.
@@ -1291,7 +1291,7 @@ Observe a value category without traversing or decoding its subtree.
 </article>
 
 <article class="doc-entry" id="v-value-number">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value-number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-value-number" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1748" title="View source at line 1748">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value-number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-value-number" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1765" title="View source at line 1765">Source</a></span></div>
 <div class="doc-body">
 
 Read a validated exact number from a source-backed scalar view.
@@ -1300,7 +1300,7 @@ Read a validated exact number from a source-backed scalar view.
 </article>
 
 <article class="doc-entry" id="v-value-start">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value-start</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-value-start" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L759" title="View source at line 759">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value-start</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-value-start" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L776" title="View source at line 776">Source</a></span></div>
 <div class="doc-body">
 
 Observe the selected value's zero-based original source start.
@@ -1309,7 +1309,7 @@ Observe the selected value's zero-based original source start.
 </article>
 
 <article class="doc-entry" id="v-value-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-value-string" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2173" title="View source at line 2173">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Value" title="text/json/value.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-value-string" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L2190" title="View source at line 2190">Source</a></span></div>
 <div class="doc-body">
 
 Decode a string value without exposing mutable source storage.
@@ -1318,7 +1318,7 @@ Decode a string value without exposing mutable source storage.
 </article>
 
 <article class="doc-entry" id="v-write-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-WriteInfo" title="text/json/value.WriteInfo">WriteInfo</a></code><span class="doc-sig-links"><a href="#v-write-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L231" title="View source at line 231">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-WriteInfo" title="text/json/value.WriteInfo">WriteInfo</a></code><span class="doc-sig-links"><a href="#v-write-info" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L248" title="View source at line 248">Source</a></span></div>
 <div class="doc-body">
 
 Snapshot written output and logical delimiter context independently from caller mutation.
@@ -1327,7 +1327,7 @@ Snapshot written output and logical delimiter context independently from caller 
 </article>
 
 <article class="doc-entry" id="v-write-logical-prefix">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write-logical-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-WriteInfo" title="text/json/value.WriteInfo">WriteInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-write-logical-prefix" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L239" title="View source at line 239">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write-logical-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-WriteInfo" title="text/json/value.WriteInfo">WriteInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-write-logical-prefix" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L256" title="View source at line 256">Source</a></span></div>
 <div class="doc-body">
 
 Export the compact next-value context, including delimiters counted before they are emitted.
@@ -1336,7 +1336,7 @@ Export the compact next-value context, including delimiters counted before they 
 </article>
 
 <article class="doc-entry" id="v-write-written-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write-written-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-WriteInfo" title="text/json/value.WriteInfo">WriteInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-write-written-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L235" title="View source at line 235">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write-written-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-WriteInfo" title="text/json/value.WriteInfo">WriteInfo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-write-written-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L252" title="View source at line 252">Source</a></span></div>
 <div class="doc-body">
 
 Export a fresh copy of the output emitted before an encoding refusal.
@@ -1345,7 +1345,7 @@ Export a fresh copy of the output emitted before an encoding refusal.
 </article>
 
 <article class="doc-entry" id="v-zero-number">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">zero-number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-zero-number" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1739" title="View source at line 1739">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">zero-number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/json/value/#t-Number" title="text/json/value.Number">Number</a></code><span class="doc-sig-links"><a href="#v-zero-number" title="Permalink">#</a><a href="/packages/stdlib/text/json/value/source/#L1756" title="View source at line 1756">Source</a></span></div>
 <div class="doc-body">
 
 The invariant exact integer-zero number, usable as a total descriptor default.

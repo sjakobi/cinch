@@ -30,7 +30,7 @@ of HTTP, and dates accept the obsolete forms of RFC 5322.
 # Types
 
 <article class="doc-entry" id="t-Address">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Address</strong></code><span class="doc-sig-links"><a href="#t-Address" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L157" title="View source at line 157">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Address</strong></code><span class="doc-sig-links"><a href="#t-Address" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L164" title="View source at line 164">Source</a></span></div>
 <div class="doc-body">
 
 A mailbox: a display name (possibly empty) and an addr-spec "local@domain".
@@ -40,7 +40,7 @@ A mailbox: a display name (possibly empty) and an addr-spec "local@domain".
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L53" title="View source at line 53">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L60" title="View source at line 60">Source</a></span></div>
 <div class="doc-body">
 
 Why an address, header block or date was rejected.
@@ -50,7 +50,7 @@ Why an address, header block or date was rejected.
 </article>
 
 <article class="doc-entry" id="t-Message">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Message</strong></code><span class="doc-sig-links"><a href="#t-Message" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L612" title="View source at line 612">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Message</strong></code><span class="doc-sig-links"><a href="#t-Message" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L619" title="View source at line 619">Source</a></span></div>
 <div class="doc-body">
 
 A message: its header fields and the body bytes after the blank line.
@@ -62,7 +62,7 @@ A message: its header fields and the body bytes after the blank line.
 # Values
 
 <article class="doc-entry" id="v-address-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">address-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-address-name" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L166" title="View source at line 166">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">address-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-address-name" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L173" title="View source at line 173">Source</a></span></div>
 <div class="doc-body">
 
 The display name, empty when there is none.
@@ -71,7 +71,7 @@ The display name, empty when there is none.
 </article>
 
 <article class="doc-entry" id="v-address-to-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">address-to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-address-to-string" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L521" title="View source at line 521">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">address-to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-address-to-string" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L528" title="View source at line 528">Source</a></span></div>
 <div class="doc-body">
 
 Format an address as "&lt;local@domain>" or "name &lt;local@domain>". The local part is quoted unless it is
@@ -82,7 +82,7 @@ a valid dot-atom; a printable ASCII name is quoted, and any other name becomes U
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L125" title="View source at line 125">Source</a></span></div>
 <div class="doc-body">
 
 Render an error.
@@ -91,7 +91,7 @@ Render an error.
 </article>
 
 <article class="doc-entry" id="v-header-address-list">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-address-list</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a>)</code><span class="doc-sig-links"><a href="#v-header-address-list" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L704" title="View source at line 704">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-address-list</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a>)</code><span class="doc-sig-links"><a href="#v-header-address-list" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L711" title="View source at line 711">Source</a></span></div>
 <div class="doc-body">
 
 A field's value parsed as an address list.
@@ -100,7 +100,7 @@ A field's value parsed as an address list.
 </article>
 
 <article class="doc-entry" id="v-header-date">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-date</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/timestamp/#t-Timestamp" title="data/time/timestamp.Timestamp">Timestamp</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/offset/#t-Offset" title="data/time/offset.Offset">Offset</a>)</code><span class="doc-sig-links"><a href="#v-header-date" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L698" title="View source at line 698">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-date</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/timestamp/#t-Timestamp" title="data/time/timestamp.Timestamp">Timestamp</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/offset/#t-Offset" title="data/time/offset.Offset">Offset</a>)</code><span class="doc-sig-links"><a href="#v-header-date" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L705" title="View source at line 705">Source</a></span></div>
 <div class="doc-body">
 
 The message's Date field, parsed.
@@ -109,7 +109,7 @@ The message's Date field, parsed.
 </article>
 
 <article class="doc-entry" id="v-header-get">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-get</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-header-get" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L692" title="View source at line 692">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-get</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-header-get" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L699" title="View source at line 699">Source</a></span></div>
 <div class="doc-body">
 
 The first value of a header field, empty when absent.
@@ -118,7 +118,7 @@ The first value of a header field, empty when absent.
 </article>
 
 <article class="doc-entry" id="v-mail-address">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mail-address</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a></code><span class="doc-sig-links"><a href="#v-mail-address" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L162" title="View source at line 162">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mail-address</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a></code><span class="doc-sig-links"><a href="#v-mail-address" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L169" title="View source at line 169">Source</a></span></div>
 <div class="doc-body">
 
 Make an address from a display name and an addr-spec.
@@ -127,7 +127,7 @@ Make an address from a display name and an addr-spec.
 </article>
 
 <article class="doc-entry" id="v-mail-address-spec">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mail-address-spec</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-mail-address-spec" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L170" title="View source at line 170">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mail-address-spec</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-mail-address-spec" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L177" title="View source at line 177">Source</a></span></div>
 <div class="doc-body">
 
 The addr-spec.
@@ -136,7 +136,7 @@ The addr-spec.
 </article>
 
 <article class="doc-entry" id="v-message-body">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">message-body</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-message-body" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L621" title="View source at line 621">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">message-body</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-message-body" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L628" title="View source at line 628">Source</a></span></div>
 <div class="doc-body">
 
 The body bytes.
@@ -145,7 +145,7 @@ The body bytes.
 </article>
 
 <article class="doc-entry" id="v-message-header">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">message-header</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/text-proto/#t-MimeHeader" title="text/text-proto.MimeHeader">MimeHeader</a></code><span class="doc-sig-links"><a href="#v-message-header" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L617" title="View source at line 617">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">message-header</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/text-proto/#t-MimeHeader" title="text/text-proto.MimeHeader">MimeHeader</a></code><span class="doc-sig-links"><a href="#v-message-header" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L624" title="View source at line 624">Source</a></span></div>
 <div class="doc-body">
 
 The header fields.
@@ -154,7 +154,7 @@ The header fields.
 </article>
 
 <article class="doc-entry" id="v-parse-address">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-address</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a></code><span class="doc-sig-links"><a href="#v-parse-address" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L174" title="View source at line 174">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-address</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a></code><span class="doc-sig-links"><a href="#v-parse-address" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L181" title="View source at line 181">Source</a></span></div>
 <div class="doc-body">
 
 Parse exactly one address (a group is accepted when it holds exactly one).
@@ -163,7 +163,7 @@ Parse exactly one address (a group is accepted when it holds exactly one).
 </article>
 
 <article class="doc-entry" id="v-parse-address-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-address-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a></code><span class="doc-sig-links"><a href="#v-parse-address-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L178" title="View source at line 178">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-address-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a></code><span class="doc-sig-links"><a href="#v-parse-address-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L185" title="View source at line 185">Source</a></span></div>
 <div class="doc-body">
 
 Parse exactly one address from raw header bytes, which need not be valid UTF-8 (invalid sequences are errors).
@@ -172,7 +172,7 @@ Parse exactly one address from raw header bytes, which need not be valid UTF-8 (
 </article>
 
 <article class="doc-entry" id="v-parse-address-list">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-address-list</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a>)</code><span class="doc-sig-links"><a href="#v-parse-address-list" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L190" title="View source at line 190">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-address-list</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a>)</code><span class="doc-sig-links"><a href="#v-parse-address-list" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L197" title="View source at line 197">Source</a></span></div>
 <div class="doc-body">
 
 Parse a comma-separated address list; groups contribute their members.
@@ -181,7 +181,7 @@ Parse a comma-separated address list; groups contribute their members.
 </article>
 
 <article class="doc-entry" id="v-parse-address-list-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-address-list-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a>)</code><span class="doc-sig-links"><a href="#v-parse-address-list-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L194" title="View source at line 194">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-address-list-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Address" title="text/mail.Address">Address</a>)</code><span class="doc-sig-links"><a href="#v-parse-address-list-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L201" title="View source at line 201">Source</a></span></div>
 <div class="doc-body">
 
 Parse an address list from raw header bytes, which need not be valid UTF-8 (invalid sequences are errors).
@@ -190,7 +190,7 @@ Parse an address list from raw header bytes, which need not be valid UTF-8 (inva
 </article>
 
 <article class="doc-entry" id="v-parse-date">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-date</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/timestamp/#t-Timestamp" title="data/time/timestamp.Timestamp">Timestamp</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/offset/#t-Offset" title="data/time/offset.Offset">Offset</a>)</code><span class="doc-sig-links"><a href="#v-parse-date" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L591" title="View source at line 591">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-date</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/timestamp/#t-Timestamp" title="data/time/timestamp.Timestamp">Timestamp</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/offset/#t-Offset" title="data/time/offset.Offset">Offset</a>)</code><span class="doc-sig-links"><a href="#v-parse-date" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L598" title="View source at line 598">Source</a></span></div>
 <div class="doc-body">
 
 Parse a header date: line breaks (CR LF) are removed first, a lone CR is rejected, and the date may use
@@ -200,7 +200,7 @@ the obsolete forms (comments, two- and three-digit years, North American zone na
 </article>
 
 <article class="doc-entry" id="v-read-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a></code><span class="doc-sig-links"><a href="#v-read-message" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L627" title="View source at line 627">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Error" title="text/mail.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/mail/#t-Message" title="text/mail.Message">Message</a></code><span class="doc-sig-links"><a href="#v-read-message" title="Permalink">#</a><a href="/packages/stdlib/text/mail/source/#L634" title="View source at line 634">Source</a></span></div>
 <div class="doc-body">
 
 Read a message: header lines (folded continuation lines joined by one space) up to a blank line or the

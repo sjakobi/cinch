@@ -104,14 +104,12 @@ skip-str-bytes bs i n =
        else if b == 34 then i + 1
        else skip-str-bytes bs (i + 1) n
 
-#[diverges]
 skip-lf-bytes: Bytes -> Nat -> Nat -> Nat
 skip-lf-bytes bs i n =
   if i >= n then n
   else if b-get bs i == 10 then i
   else skip-lf-bytes bs (i + 1) n
 
-#[diverges]
 skip-blk-comment-bytes: Bytes -> Nat -> Nat -> Nat -> Nat
 skip-blk-comment-bytes bs i n depth =
   if i >= n || depth == 0 then i
@@ -157,7 +155,6 @@ b-set: Bytes -> Nat -> Nat -> Unit
 b-set dst i v =
   if i < bytes/len dst && v <= 255 then bytes/set dst i v else ()
 
-#[diverges]
 copy-range-bytes: Bytes -> Bytes -> Nat -> Nat -> Unit
 copy-range-bytes src dst i end =
   if i >= end then ()
@@ -252,7 +249,6 @@ tok-end-offset t = u64-nat (end (lt-span t))
 tok-start-offset: LToken -> Nat
 tok-start-offset t = u64-nat (start (lt-span t))
 
-#[diverges]
 build-line-starts: List String -> Nat -> Nat -> List Nat -> List Nat
 build-line-starts lines cur-off idx acc = case lines of
   [] -> reverse acc
@@ -260,7 +256,6 @@ build-line-starts lines cur-off idx acc = case lines of
     let next-off = cur-off + string/byte-length ln + 1
     in build-line-starts rest next-off (idx + 1) (cur-off : acc)
 
-#[diverges]
 line-of-byte-loop: List Nat -> Nat -> Nat -> Nat
 line-of-byte-loop starts offset cur-ln = case starts of
   [] -> cur-ln
@@ -273,7 +268,6 @@ line-of-byte starts offset =
   let ln = line-of-byte-loop starts offset 0
   in if ln == 0 then 1 else ln
 
-#[diverges]
 mark-range: Nat -> Nat -> HashMap Nat Bool -> HashMap Nat Bool
 mark-range lo hi acc =
   if lo > hi then acc
@@ -396,7 +390,6 @@ starts-with-ctor-bar?: String -> Bool
 starts-with-ctor-bar? trimmed =
   string-starts-with "| " trimmed || trimmed == "|"
 
-#[diverges]
 next-nonblank-indented?: Nat -> List String -> Bool
 next-nonblank-indented? base-ind lines = case lines of
   [] -> False
@@ -425,7 +418,6 @@ take-multiline-block-comment lines ln prot acc = case lines of
        else
          take-multiline-block-comment rest (ln + 1) prot acc1
 
-#[diverges]
 take-decl-continuation: Nat -> List String -> Nat -> Int -> HashMap Nat (List LToken) -> HashMap Nat Bool -> List (Nat, String) -> (List (Nat, String), List String, Nat)
 take-decl-continuation base-ind lines ln balance by-ln prot acc = case lines of
   [] -> (reverse acc, [], ln)
@@ -610,7 +602,6 @@ dedup-adj xs = case xs of
   [x] -> [x]
   a : b : rest -> if a == b then dedup-adj (b : rest) else a : dedup-adj (b : rest)
 
-#[diverges]
 wrap-paren-items: List String -> String -> List String -> List String
 wrap-paren-items items cur acc = case items of
   [] -> case cur of "" -> reverse acc; _ -> reverse (cur : acc)
@@ -670,7 +661,6 @@ render-export-item it = case it of
   ExportFull _ parts -> join "/" parts <> " (..)"
   ExportModule _ m -> "module " <> m
 
-#[diverges]
 wrap-export-items: List String -> String -> Bool -> List String -> List String
 wrap-export-items items cur force-multi acc = case items of
   [] -> reverse (cur : acc)
@@ -1024,7 +1014,6 @@ cmp-fi a b =
             else if a.fi-rank > b.fi-rank then GT
             else str-ord a.fi-rendered b.fi-rendered
 
-#[diverges]
 take-import-para: List TopChunk -> List FormattedImport -> (List FormattedImport, List TopChunk)
 take-import-para chunks acc = case chunks of
   [] -> (reverse acc, [])
@@ -1100,7 +1089,6 @@ blanks-between prev curr = case (prev, curr) of
        else if bl == 0 then 0
        else 1
 
-#[diverges]
 join-blocks: List AssembledBlock -> String
 join-blocks blks = case blks of
   [] -> ""

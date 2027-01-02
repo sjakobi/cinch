@@ -1,0 +1,21 @@
+-- expect: check
+data %1 Ticket
+  | Issue: Int -> Ticket
+
+data Box a
+  | Pack: a -> Box a
+
+data Label a
+  | Tag: Int -> Label a
+
+consume: Box Ticket %1 -> Int
+consume (Pack (Issue n)) = n
+
+discard: Box Int -> Int
+discard _ = 1
+
+ignore-label: Label Ticket -> Int
+ignore-label _ = 2
+
+main: Int
+main = 0

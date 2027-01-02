@@ -81,6 +81,7 @@ foreign import ccall "cinch.runtime.slotsRead" slots-read: forall a. Array a -> 
 foreign import ccall "cinch.runtime.slotsWrite" slots-write: forall a. Array a -> U64 -> a -> Unit
 foreign import ccall "cinch.runtime.slotsTake" slots-take: forall a. Array a -> U64 -> a
 foreign import ccall "cinch.runtime.slotsClear" slots-clear: forall a. Array a -> U64 -> U64 -> Unit
+foreign import ccall "cinch.runtime.slotsNewLike" slots-new-like: forall a. Array a -> Usize -> Array a
 foreign import ccall "cinch.runtime.slotsFoldNat" fold-nat: Nat -> U64
 foreign import ccall "cinch.runtime.slotsPrefetch" slots-prefetch: forall a. Array a -> U64 -> Unit
 
@@ -202,6 +203,16 @@ fresh-table chunks =
   let slots = clamp-alloc (wrapping-shl-u64 chunks 3) in
   Table w (slots-new slots) (slots-new slots)
 
+-- A grown generation inheriting `format`, birth `owner`, and `horizon` from
+-- the previous generation's backing slot arrays.
+fresh-table-like: forall k v. Array U64 -> Array k -> Array v -> U64 -> Table k v
+fresh-table-like old-w old-ks old-vs chunks =
+  let w-cap = clamp-alloc (wrapping-add-u64 2 (wrapping-shl-u64 chunks 1)) in
+  let w = slots-new-like old-w (saturating-u64-to-usize w-cap) in
+  let _ = slots-write w 1 (dec chunks) in
+  let slots = saturating-u64-to-usize (clamp-alloc (wrapping-shl-u64 chunks 3)) in
+  Table w (slots-new-like old-ks slots) (slots-new-like old-vs slots)
+
 -- The smallest power-of-two chunk count holding `n` entries.
 #[diverges]
 chunks-for: U64 -> U64 -> U64
@@ -290,7 +301,7 @@ room-for ht need = case ht of
       Table w ks vs ->
         let mask = mask-of w in
         if lt-u64 (limit-of mask) need && lt-u64 (inc mask) 1152921504606846976 then
-          let grown = fresh-table (chunks-for need (wrapping-shl-u64 (inc mask) 1)) in
+          let grown = fresh-table-like w ks vs (chunks-for need (wrapping-shl-u64 (inc mask) 1)) in
           let moved = move-all w ks vs grown 0 (inc mask) in
           let installed = slots-write cell 0 grown in
           grown

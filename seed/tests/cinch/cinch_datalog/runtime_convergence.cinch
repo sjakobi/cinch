@@ -1,0 +1,16 @@
+-- expect: run 73
+-- A finite minimum. Every positive result admits a smaller one.
+import algebra/semigroup ((<>))
+import data/query as q
+
+query countdown: Int -> Option Int
+countdown n = q/min $
+  q/singleton n <> do
+    x <- countdown n
+    q/guard (x > 0)
+    pure (x - 1)
+
+main: Int
+main = case countdown 65537 of
+  Some n -> n
+  None -> 102

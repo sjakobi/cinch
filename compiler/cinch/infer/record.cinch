@@ -95,6 +95,7 @@ import cinch/infer/imports (
   implicit-method, is-corec-name, local-actuals, lookup-bisim-clauses, proof-facts, provider-owners,
   reify-argument, select-provider, term-error
 )
+import cinch/infer/convert (check-retype-cast, should-defer-convert-dom, try-upgrade-convert-arg)
 import cinch/infer/promoted (parameters)
 import cinch/infer/singleton (
   applied-core, apply-checked-erased-value, contains-meta, discharge-call, disproved-predicate,
@@ -118,7 +119,7 @@ export apply-argument-lets, apply-checked-runtime, apply-runtime-argument, bisim
   proof-spine-list, proof-utype-hyps, proof-with-citation, record-construction-error,
   record-expression-fields, record-expression-labels, record-field-error, reduce-bisim-utype,
   refine-inferred, render-prop, simp-citation-plan, simp-proof-citation, subst-index-in-utype,
-  unwind-proof-app
+  unwind-proof-app, check-retype-cast, should-defer-convert-dom
 
 negate-float-text: String -> String
 negate-float-text raw =
@@ -322,7 +323,8 @@ refine-inferred env sp expected carrier term st =
       actual = normalize-core-type gamma (normalize st (core-type term))
       wanted = normalize-core-type gamma (normalize st expected)
   in if valid-type actual && valid-type wanted && body-types-equal actual wanted then (term, st)
-    else refine-inferred-distinct env sp expected carrier term st
+     else if check-retype-cast env (env-givens env) actual wanted st then (CCast sp expected term, st)
+     else refine-inferred-distinct env sp expected carrier term st
 refine-inferred-distinct: list/List CheckedBinding -> Span -> UType -> UType -> CoreTerm -> Store -> (CoreTerm, Store)
 refine-inferred-distinct env sp expected carrier term st = case term of
   -- A conditional Nat result may have a checked mathematical equation
@@ -416,7 +418,7 @@ lookup-proof-var-name env prefix wanted = case env of
     if string/concat prefix (nat-to-string id) == wanted then Some name
     else lookup-proof-var-name rest prefix wanted
   (MkValueBinding name _ id _ _) : rest ->
-    if string/concat prefix (nat-to-string id) == wanted then Some name
+    if string/concat prefix (nat-to-string id) == wanted && bool/not (string-starts-with "#case-scrutinee:" name) then Some name
     else lookup-proof-var-name rest prefix wanted
   (MkRefinedLocal name _ _ id _) : rest ->
     if string/concat prefix (nat-to-string id) == wanted then Some name
@@ -612,6 +614,7 @@ expr-to-index subst expr st = case expr of
     (None, s1) -> (None, s1)
   EAnn _ body _ -> expr-to-index subst body st
   EForget _ _ body -> expr-to-index subst body st
+  EAttr _ _ body -> expr-to-index subst body st
   ELetScope _ body -> expr-to-index subst body st
   ELet _ (EBinding _ name rhs (EArgsEnd _)) body -> case expr-to-index subst rhs st of
     (Some rv, s1) -> expr-to-index ((name, rv) : subst) body s1
@@ -810,6 +813,7 @@ bisim-delay-body expr = case expr of
       other -> None)
   EAnn _ inner _ -> bisim-delay-body inner
   EForget _ _ inner -> bisim-delay-body inner
+  EAttr _ _ inner -> bisim-delay-body inner
   other -> None
 
 lookup-written-field: String -> list/List (String, Expr) -> Option Expr
@@ -1502,8 +1506,14 @@ apply-checked-runtime classes sp env fun value st =
   let function = normalize st (core-type fun) in
   if erased-value-arrow function then apply-checked-erased-value classes sp env fun value st
   else case arrow-shape function of
-    UPi id name domain effects result -> let checked = unify sp domain (core-type value) st in
-      if pi-dependent (normalize checked (core-type fun)) then apply-dependent classes sp env fun value checked
-      else discharge-call classes sp env (applied-core sp result effects fun value) checked
+    UPi id name domain effects result ->
+      let intro = \e s exp v st0 -> refine-inferred e s exp (core-type v) v st0
+          (value1, st1) = try-upgrade-convert-arg intro env sp fun domain result value st
+          checked = unify sp domain (core-type value1) st1
+      in if pi-dependent (normalize checked (core-type fun)) then apply-dependent classes sp env fun value1 checked
+         else discharge-call classes sp env (applied-core sp result effects fun value1) checked
     other -> case arrow-parts sp (core-type fun) st of
-      (domain, row, result, shaped) -> discharge-call classes sp env (applied-core sp result (normalize shaped row) fun value) (unify sp domain (core-type value) shaped)
+      (domain, row, result, shaped) ->
+        let intro = \e s exp v st0 -> refine-inferred e s exp (core-type v) v st0
+            (value1, shaped1) = try-upgrade-convert-arg intro env sp fun domain result value shaped
+        in discharge-call classes sp env (applied-core sp result (normalize shaped1 row) fun value1) (unify sp domain (core-type value1) shaped1)

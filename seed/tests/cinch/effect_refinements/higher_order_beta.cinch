@@ -1,0 +1,3 @@
+let first = (\f b -> if b then False else f False) spin True in
+  let second = (\b f -> if b then False else f False) True spin in
+  pass True x

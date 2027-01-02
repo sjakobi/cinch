@@ -18,8 +18,8 @@ import data/bool
 import data/core
 import data/machine
 import data/wide
-import engine/types
 import engine/mem/dma-pool
+import engine/types
 import prim/atomic
 
 -- Constants & protocol defaults
@@ -381,7 +381,6 @@ data FrameHeader = {
   fh-flags: U8,
   fh-pad: U16,
   fh-stream-id: U32,
-
 }
 -- | Native compile-time ABI verification of the 12-byte `#[repr(C, value)]` HTTP/2 header POD.
 proof h2-frame-header-abi:
@@ -430,7 +429,6 @@ data PayloadBounds = {
   pb-data-off: U32,
   pb-data-len: U32,
   pb-pad-len: U32,
-
 }
 proof h2-payload-bounds-abi:
   Eq (SizeOf PayloadBounds) 16

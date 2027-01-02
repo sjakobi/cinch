@@ -25,6 +25,7 @@ import data/option hiding (from-list)
 import data/result hiding (from, map)
 import engine/sim
 import engine/types
+import mem/heap (no-alloc)
 import net/quic/conn (
   conn-empty, local-scid, needs-crypto-step, new-client, new-server, poll-tx-capped,
   set-addr-validated, step-crypto, timeout-none

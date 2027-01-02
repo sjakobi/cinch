@@ -4,24 +4,29 @@
 -- timestamp rendering, logfmt (`slog-format-text`), JSON Lines (`slog-format-json`),
 -- and classic `log.Logger` flag formatting (`log-format-line`).
 
-import text/builder as builder
-import data/string as string
 import data/bool
 import data/bytes hiding (len)
 import data/char hiding (code)
 import data/list
 import data/machine
 import data/option hiding (from-list, map)
-import data/string hiding (Builder, sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, concat, compare)
+import data/string hiding (
+  Builder, compare, concat, find-byte-from, find-substring-from, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import relation/eq
-import text/builder (Builder, add-string, add-bytes, run)
+import text/builder (Builder, add-bytes, add-string, run)
+import text/builder as builder
 
 export Level (..), level, level-int, level-debug, level-info, level-warn, level-error
 export level-add, level-ge, level-string, level-parse
-export Value, SlogString, SlogInt64, SlogUint64, SlogFloat64, SlogBool, SlogDuration, SlogTime, SlogGroup
+export Value, SlogString, SlogInt64, SlogUint64, SlogFloat64, SlogBool, SlogDuration, SlogTime,
+  SlogGroup
 export Attr (..), attr, string, int, int64, uint64, float64, bool, duration, time, group
 export attr-key, attr-value, attr-is-empty
-export Record (..), slog-record, record-time, record-level, record-message, record-attrs, record-add-attrs
+export Record (..), slog-record, record-time, record-level, record-message, record-attrs,
+  record-add-attrs
 export Options (..), default-options, options-level, options-with-level, options-with-replace
 export format-rfc3339-ns, format-duration-ns, format-text, format-json
 export flag-date, flag-time, flag-microseconds, flag-utc, flag-msgprefix, flag-std

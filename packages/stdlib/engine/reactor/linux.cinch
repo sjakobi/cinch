@@ -30,6 +30,7 @@ import data/option
 import data/result hiding (from, map)
 import engine/mem/dma-pool (DmaPool, fill-pbuf-ring)
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 import prim/sys/io/linux hiding (is-err)
 import prim/sys/io/linux as linux

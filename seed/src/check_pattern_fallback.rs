@@ -159,16 +159,19 @@ impl Checker {
         &mut self, mut rows: Vec<Row<'a>>, cols: Vec<ECore>, types: Vec<Ty>,
         expected: &Ty, span: ast::Span, uncovered: &CoveragePath<'_>,
     ) -> Result<ECore> {
-        for row in &rows { check_row_binders(&row.pats)?; }
-        // A suffix can be reached from several constructor branches, but it
-        // must never overtake an intervening explicit source row.
-        let split = (!types.is_empty() && self.param_facts.is_empty()
-            && rows.iter().all(|row| row.proof.is_none() && row.weight.is_none())
-            && !matches!(self.uni.zonk(expected), Ty::Prp(_)))
-            .then(|| rows.iter().rposition(|row| {
-                !matches!(row.pats.first(), Some(ast::Pat::Var(..) | ast::Pat::Wild(_)))
-            })).flatten().map(|last| last + 1);
-        let Some(split) = split.filter(|split| *split < rows.len()) else {
+        for row in &rows {
+            if row.pats.len() != types.len() || cols.len() != types.len() {
+                return Err(Error::at(span, "pattern matrix row has the wrong number of columns"));
+            }
+            check_row_binders(&row.pats)?;
+        }
+        if types.is_empty() || !self.param_facts.is_empty()
+            || rows.iter().any(|row| row.proof.is_some() || row.weight.is_some())
+            || matches!(self.uni.zonk(expected), Ty::Prp(_))
+        {
+            return self.compile_rows_matrix(rows, cols, types, expected, span, uncovered);
+        }
+        let Some(split) = self.matrix_fallback_split(&rows, &cols, &types) else {
             return self.compile_rows_matrix(rows, cols, types, expected, span, uncovered);
         };
         // A genuine guard checks its false continuation, even when its
@@ -223,6 +226,97 @@ impl Checker {
         Ok(ECore::Join {
             id: frame.id, params: Vec::new(), body: Box::new(target.body), rest: Box::new(rest),
         })
+    }
+
+    // A shared suffix is checked once over its original columns. Keep every
+    // row that retests a prefix column in the same decision tree: after a
+    // failed guard on (True, True), (_, False) cannot consume a guard capture,
+    // even if both columns themselves are unrestricted. Extend the prefix
+    // transitively, retaining the earliest independent suffix for sharing.
+    fn matrix_fallback_split(&self, rows: &[Row], cols: &[ECore], types: &[Ty]) -> Option<usize> {
+        let tests = |pat: &ast::Pat| !matches!(pat, ast::Pat::Var(..) | ast::Pat::Wild(_));
+        let mut split = rows.iter().rposition(|row| row.pats.first().is_some_and(tests))? + 1;
+        if split == rows.len() {
+            return None;
+        }
+        let prefix = &rows[..split];
+        let mut last = vec![0; types.len()];
+        for (index, row) in rows.iter().enumerate().skip(split) {
+            for (end, pat) in last.iter_mut().zip(&row.pats).skip(1) {
+                if tests(pat) {
+                    *end = index + 1;
+                }
+            }
+        }
+        for (index, row) in rows.iter().enumerate() {
+            if index == split {
+                break;
+            }
+            for (&end, pat) in last.iter().zip(&row.pats).skip(1) {
+                if tests(pat) {
+                    split = split.max(end);
+                }
+            }
+        }
+        if split != prefix.len() && prefix.iter().all(|row| self.matrix_preserves_ownership(row, cols, types)) {
+            return Some(prefix.len());
+        }
+        (split < rows.len()).then_some(split)
+    }
+
+    // Retain sharing across overlapping columns for simple reads. Only
+    // inspect declared modes of pure top-level predicates. Unknown names,
+    // local calls, nested expressions and payload patterns stay in the
+    // matrix. The ordinary checker still verifies every guard and loan.
+    fn matrix_preserves_ownership(&self, row: &Row, cols: &[ECore], types: &[Ty]) -> bool {
+        let Some(guard) = row.guard else { return false };
+        let unrestricted = |local| self.effective_mult(local) == Some(Mult::Many);
+        if !row.guard_locals.is_empty() || self.record_quote_bindings
+            || !row.consumed.iter().copied().all(unrestricted)
+        {
+            return false;
+        }
+        for ((pat, col), ty) in row.pats.iter().zip(cols).zip(types) {
+            match pat {
+                ast::Pat::Wild(_) | ast::Pat::Var(..) => continue,
+                ast::Pat::Con(_, args, _) if args.is_empty() => {}
+                ast::Pat::Unit(_) | ast::Pat::Int(..) | ast::Pat::Str(..) | ast::Pat::Sym(..) => {}
+                _ => return false,
+            }
+            if ty.has_meta() || !matches!(col, ECore::Var(l) if unrestricted(*l)) { return false; }
+        }
+        let column = |name: &ast::Name| row.pats.iter().position(|pat|
+            matches!(pat, ast::Pat::Var(n, _) if n.text == name.text));
+        let read = |term: &ast::Term, domain: &Ty| {
+            let ast::Term::Var(path) = term else { return false };
+            let name = &path.name;
+            if !path.quals.is_empty() || name.local_binding().is_some() || name.resolved_binding().is_some()
+                || name.scoped_reference().is_some() || name.declaration_binding().is_some() { return false; }
+            let (local, ty) = if let Some(i) = column(name) {
+                let (Some(ECore::Var(local)), Some(ty)) = (cols.get(i), types.get(i)) else { return false };
+                (*local, self.uni.zonk(ty))
+            } else if let Some((local, scheme)) = row.env.lookup_name(name) {
+                (local, self.uni.zonk(&scheme.ty))
+            } else { return false };
+            if ty.has_meta() || matches!(ty, Ty::Ref(..) | Ty::Mut(..)) { return false; }
+            match domain {
+                Ty::Ref(_, inner) => **inner == ty,
+                _ => *domain == ty && unrestricted(local),
+            }
+        };
+        let ast::Term::App(head, args, _) = guard else { return read(guard, &Ty::Bool) };
+        let ast::Term::Var(path) = &**head else { return false };
+        if row.env.lookup_name(&path.name).is_some() || column(&path.name).is_some() { return false; }
+        let Ok(global) = self.resolve_var(path, path.span()) else { return false };
+        if !matches!(global.kind, ValueKind::TopFn) || !global.scheme.ctx.is_empty()
+            || !global.scheme.val_params.is_empty() || !global.scheme.obligs.is_empty() { return false; }
+        let mut ty = &global.scheme.ty;
+        for arg in args {
+            let Ty::Fun(dom, _, effects, result) = ty else { return false };
+            if !effects.is_pure() || !read(arg, dom) { return false; }
+            ty = result;
+        }
+        matches!(ty, Ty::Bool)
     }
 
     fn matrix_fallback_types<'b, 'a: 'b>(

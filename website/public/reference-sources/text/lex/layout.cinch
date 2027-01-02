@@ -6,16 +6,18 @@
 -- scanner owns lexical classes; this module owns only the indentation
 -- discipline, so a change to one never rewrites the other.
 
-import data/list as list
-import text/lex/token as token
-import text/lex/token (Span, span-col, LToken, Token, mk-ltoken, lt-span, lt-token, TVar, TCon, TWord, TPunct, TAttr, TInnerAttr, TColon, TQualSlash, TProjDot, TOpticDot
-  , TEOF, Lexed, Tokens, Fail, ErrorKind, LayoutTooShallow, MismatchedDelimiter
-  , InWithoutLet, InCrossesDelimiter, HeaderWhere)
 import data/bool
-import data/machine (eq-u64, lt-u64, le-u64, ge-u64, wrapping-add-u64, wrapping-sub-u64)
+import data/list as list
+import data/machine (eq-u64, ge-u64, le-u64, lt-u64, wrapping-add-u64, wrapping-sub-u64)
 import data/nat
-import data/option (Option, None, Some)
-import data/string hiding (from-int, from-i64)
+import data/option (None, Option, Some)
+import data/string hiding (from-i64, from-int)
+import text/lex/token (
+  ErrorKind, Fail, HeaderWhere, InCrossesDelimiter, InWithoutLet, LToken, LayoutTooShallow, Lexed,
+  MismatchedDelimiter, Span, TAttr, TColon, TCon, TEOF, TInnerAttr, TOpticDot, TProjDot, TPunct,
+  TQualSlash, TVar, TWord, Token, Tokens, lt-span, lt-token, mk-ltoken, span-col
+)
+import text/lex/token as token
 
 export tokens
 

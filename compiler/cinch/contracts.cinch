@@ -9,8 +9,8 @@ import cinch/builtin (builtin-syntax-metadata)
 import cinch/export-type (export-global)
 import cinch/load
 import cinch/native-mutation (
-  NativePool, native-expansion, native-expansion-partition, native-proof-expansion-partition,
-  native-root-requested
+  NativePool, decl-mutator-roots, native-expansion, native-expansion-partition,
+  native-proof-expansion-partition, native-root-requested, prepared-native-root-requested
 )
 import cinch/nominal (
   global-data-core-cons, global-data-core-err, global-data-core-nil, global-data-core-ok,
@@ -26,6 +26,7 @@ import cinch/nominal (
 )
 import cinch/parse/type (parse-scheme)
 import cinch/report (Diagnostic)
+import data/array as array
 import data/bool as bool
 import data/hash-map as hash-map
 import data/list as list
@@ -34,16 +35,17 @@ import data/string as string
 import algebra/semigroup
 import cinch/document
 import data/hash-map (HashMap, empty)
-import data/list (any, concat-map, elem, filter, filter-map, foldr, length-nat, map, sort-by)
+import data/list (any, concat-map, elem, filter, filter-map, foldr, length-nat, map, reverse, sort-by)
 import data/nat (from-int)
 import text/lex/token (Span)
 import text/parse (Failed, Outcome, Parsed)
+import text/scan (string-starts-with)
 
 export interface-headers, interface-fixity-header, interface-fixity-headers, interface-declarations,
   public-global
 export overload-candidates, overload-references, sequencing-providers, materialize-externals,
-  reference-index, reference-index-from, referenced, declaration-references, param-references,
-  type-references, expr-references, imported-class-references, kernel-references
+  reference-index, reference-index-from, referenced, declaration-references, decls-mention-name,
+  param-references, type-references, expr-references, imported-class-references, kernel-references
 export ImportedClasses (..), imported-classes, imported-class-row
 export prepare-imported-class-methods, imported-class-methods
 export PreparedExternals (..), prepare-externals, extend-externals, prepared-externals-all,
@@ -77,7 +79,7 @@ fixities: list/List (String, String, Nat) -> list/List Decl
 fixities rows = map fixity-decl rows
 
 interface-header: LoadedInterface -> Module
-interface-header i = Module zero (i.name) (decl-spine zero (entries i (i.exports) <> fixities (i.fixities)))
+interface-header i = Module zero (i.name) (entries i (i.exports) <> fixities (i.fixities))
 
 interface-headers: list/List LoadedInterface -> list/List Module
 interface-headers interfaces = map interface-header interfaces
@@ -89,8 +91,7 @@ interface-fixity-headers: list/List LoadedInterface -> list/List Module
 interface-fixity-headers interfaces = map interface-fixity-header interfaces
 
 interface-fixity-header: LoadedInterface -> Module
-interface-fixity-header i = Module zero (i.name) (decl-spine zero
-  (operator-entries i (i.exports) <> fixities (i.fixities)))
+interface-fixity-header i = Module zero (i.name) (operator-entries i (i.exports) <> fixities (i.fixities))
 
 operator-entry: LoadedInterface -> (String, String, String) -> Option Decl
 operator-entry i triple = case triple of
@@ -128,7 +129,7 @@ overloads: LoadedInterface -> list/List String -> list/List Decl
 overloads i names = filter-map (overload-decl i) names
 
 sequencing-providers: list/List String
-sequencing-providers = ["effect/sequencing.DirectSequencing", "effect/sequencing.ResultSequencing", "effect/sequencing.OptionSequencing", "effect/stm.Sequencing"]
+sequencing-providers = ["effect/sequencing.DirectSequencing", "effect/sequencing.ResultSequencing", "effect/sequencing.OptionSequencing", "effect/stm.Sequencing", "data/query.QuerySequencing"]
 
 overload-candidates: Json -> list/List String
 overload-candidates candidates = case candidates of
@@ -149,7 +150,22 @@ candidate-references identities more = case identities of
           map (\owner -> interface-global (string/concat owner ".pure")) sequencing-providers <> tail else tail in
     (interface-global identity) : (interface-global (nominal-owner identity)) : methods
 sequencing-references: list/List String -> list/List String
-sequencing-references providers = foldr (\owner rest -> (interface-global owner) : (interface-global (string/concat owner ".bind")) : rest) [interface-global "effect/sequencing.SeqDirect"] providers
+sequencing-references providers =
+  let qrefs =
+        [ interface-global "effect/sequencing.SeqDirect"
+        , interface-global "data/query.SeqQuery"
+        , interface-global "data/query.singleton"
+        , interface-global "data/query.from-list"
+        , interface-global "data/query.IntoQuery"
+        , interface-global "data/query.IntoQuery.into-query"
+        , interface-global "data/query.IntoQuery_Query"
+        , interface-global "data/query.IntoQuery_List"
+        , interface-global "data/query.IntoQuery_Option"
+        , interface-global "data/query.IntoQuery_Set"
+        , interface-global "data/query.IntoQuery_Table"
+        , interface-global "data/query.IntoQuery_TotalTable"
+        ]
+  in foldr (\owner rest -> (interface-global owner) : (interface-global (string/concat owner ".bind")) : rest) qrefs providers
 
 candidate-json: list/List String -> Json
 candidate-json candidates = foldr (\id rest -> JArr (JStr id) rest) JArrEnd candidates
@@ -172,50 +188,72 @@ field name doc = case doc of
 reference-index: list/List String -> HashMap String Bool
 reference-index names = reference-index-from names empty
 
+-- Repeated references need no new path through the persistent map.
 reference-index-from: list/List String -> HashMap String Bool -> HashMap String Bool
 reference-index-from names index = case names of
   [] -> index
-  name : rest -> reference-index-from rest (hash-map/insert name True index)
+  name : rest -> reference-index-from rest (if referenced name index then index else hash-map/insert-str name True index)
 
 referenced: String -> HashMap String Bool -> Bool
-referenced name index = case hash-map/lookup name index of
+referenced name index = case hash-map/lookup-str name index of
   Some _ -> True
   None -> False
 
 -- Keep every contract and look up external declarations by demand.
 -- Positions preserve first-definition precedence and diagnostic order.
+-- `field0` stores added chunks in reverse order and `field1` stores kept
+-- entries in reverse position order so `extend-externals` is O(|additions|)
+-- instead of copying the growing prefix on every extension.
 data PreparedExternals = {
-  field0: list/List Decl,
+  field0: list/List (list/List Decl),
   field1: list/List (Nat, Decl),
   field2: HashMap String (list/List (Nat, Decl)),
   next-position: Nat,
+  mutator-roots: list/List String,
+  has-sample-instance: Bool,
 }
 prepare-externals: list/List Decl -> PreparedExternals
-prepare-externals declarations = extend-externals (PreparedExternals [] [] empty 0) declarations
+prepare-externals declarations = extend-externals (PreparedExternals [] [] empty 0 [] False) declarations
 
 extend-externals: PreparedExternals -> list/List Decl -> PreparedExternals
 extend-externals prior additions = case additions of
   [] -> prior
   _ -> case prior of
-    PreparedExternals original kept index position ->
-      index-externals (original <> additions) kept additions position [] index
+    PreparedExternals original kept-rev index position roots has-sample ->
+      index-externals (additions : original) additions position kept-rev index roots has-sample
 
-index-externals: list/List Decl -> list/List (Nat, Decl) -> list/List Decl -> Nat -> list/List (Nat, Decl) -> HashMap String (list/List (Nat, Decl)) -> PreparedExternals
-index-externals original prefix declarations position kept index = case declarations of
-  [] -> PreparedExternals original (prefix <> reverse kept) index position
-  declaration : rest -> case declaration of
-    -- An operation can be the sole reference to its declaring effect.
-    -- Keep candidate slot tables until materialization sees the full
-    -- reference index. Retain each table at its original position once.
-    DExternal _ _ "type" _ metadata | (case field "kind" metadata of JStr "effect" -> True; _ -> False) ->
-      index-externals original prefix rest (position + 1) ((position, declaration) : kept) index
-    DExternal sp name category syntax metadata ->
-      let earlier = (case hash-map/lookup name index of Some prior -> prior; None -> []) in
-      index-externals original prefix rest (position + 1) kept (hash-map/insert name ((position, declaration) : earlier) index)
-    other -> index-externals original prefix rest (position + 1) ((position, declaration) : kept) index
+index-externals: list/List (list/List Decl) -> list/List Decl -> Nat -> list/List (Nat, Decl) -> HashMap String (list/List (Nat, Decl)) -> list/List String -> Bool -> PreparedExternals
+index-externals original declarations position kept-rev index roots has-sample = case declarations of
+  [] -> PreparedExternals original kept-rev index position roots has-sample
+  declaration : rest ->
+    let (extra-roots, extra-sample) = decl-mutator-roots declaration
+        next-roots = case extra-roots of [] -> roots; _ -> extra-roots <> roots
+        next-sample = has-sample || extra-sample
+    in case declaration of
+      -- An operation can be the sole reference to its declaring effect.
+      -- Keep candidate slot tables until materialization sees the full
+      -- reference index. Retain each table at its original position once.
+      DExternal _ _ "type" _ metadata | (case field "kind" metadata of JStr "effect" -> True; _ -> False) ->
+        index-externals original rest (position + 1) ((position, declaration) : kept-rev) index next-roots next-sample
+      DExternal sp name category syntax metadata ->
+        let earlier = (case hash-map/lookup-str name index of Some prior -> prior; None -> []) in
+        index-externals original rest (position + 1) kept-rev (hash-map/insert-str name ((position, declaration) : earlier) index) next-roots next-sample
+      other -> index-externals original rest (position + 1) ((position, declaration) : kept-rev) index next-roots next-sample
+
+prepend-rev-decls: list/List Decl -> list/List Decl -> list/List Decl
+prepend-rev-decls rev-xs acc = case rev-xs of
+  [] -> acc
+  x : rest -> prepend-rev-decls rest (x : acc)
+
+flatten-decl-chunks: list/List (list/List Decl) -> list/List Decl -> list/List Decl
+flatten-decl-chunks chunks acc = case chunks of
+  [] -> acc
+  chunk : rest -> case acc of
+    [] -> flatten-decl-chunks rest chunk
+    _ -> flatten-decl-chunks rest (prepend-rev-decls (reverse chunk) acc)
 
 prepared-externals-all: PreparedExternals -> list/List Decl
-prepared-externals-all (PreparedExternals original _ _ _) = original
+prepared-externals-all (PreparedExternals original _ _ _ _ _) = flatten-decl-chunks original []
 
 has-native-proof-roots: list/List Decl -> Bool
 has-native-proof-roots = any (\d -> case d of DSource _ "#native-proof-roots" _ -> True; _ -> False)
@@ -224,24 +262,30 @@ has-native-proof-roots = any (\d -> case d of DSource _ "#native-proof-roots" _ 
 -- once per name, including native roots absent from the external index.
 -- Restore source order before merging so hash iteration cannot break ties.
 select-externals: HashMap String Bool -> PreparedExternals -> list/List Decl
-select-externals refs (PreparedExternals original kept index _) =
-  if native-root-requested (\name -> referenced name refs) original then original else
+select-externals refs (PreparedExternals original kept-rev index _ roots has-sample) =
+  if prepared-native-root-requested (\name -> referenced name refs) roots has-sample then flatten-decl-chunks original [] else
     case foldr (collect-external index) (Some []) (hash-map/keys refs) of
-      None -> original
-      Some reached -> merge-external-positions kept (sort-by compare-external-position reached)
+      None -> flatten-decl-chunks original []
+      Some reached -> merge-external-positions (reverse kept-rev) (sort-by compare-external-position reached)
 
 collect-external: HashMap String (list/List (Nat, Decl)) -> String -> Option (list/List (Nat, Decl)) -> Option (list/List (Nat, Decl))
 collect-external index name found = case found of
   None -> None
   Some reached -> if native-interface-mentioned name then None else
-    case hash-map/lookup name index of
+    case hash-map/lookup-str name index of
       None -> found
       Some declarations -> Some (declarations <> reached)
 
 native-interface-mentioned: String -> Bool
-native-interface-mentioned name = case export-global name of
-  Ok identity -> elem identity ["effect/test/mutate.Ctx", "effect/test/mutate.CoreExpr", "effect/test/mutate.Mutant", "effect/test/mutate.core-value", "effect/test/property.Sample"]
-  Err _ -> False
+native-interface-mentioned name =
+  if string-starts-with "i.effect$2ftest$2f" name
+    || string-starts-with "m.effect$2ftest$2f" name
+    || string-starts-with "effect/test/" name
+    || string-starts-with "#effect." name then
+    case export-global name of
+      Ok identity -> elem identity ["effect/test/mutate.Ctx", "effect/test/mutate.CoreExpr", "effect/test/mutate.Mutant", "effect/test/mutate.core-value", "effect/test/property.Sample"]
+      Err _ -> False
+  else False
 
 #[diverges]
 merge-external-positions: list/List (Nat, Decl) -> list/List (Nat, Decl) -> list/List Decl
@@ -403,36 +447,96 @@ effect-needed refs kind metadata =
     (JStr "effect", JStr identity) -> operation-used refs (nominal-owner identity) (field "fields" metadata)
     _ -> False
 
--- Prefix rows originate in NativeMutation's actual additions. A retained
--- deferred header becomes an extension only at its actual activation below.
-materialize-external-origins: Bool -> HashMap String Bool -> HashMap String (list/List String) -> Nat -> list/List Decl -> (list/List Decl, list/List Decl, list/List Diagnostic)
-materialize-external-origins native references seen fresh ds = case ds of
-  [] -> ([], [], [])
+data MatPlanItem
+  | MatKeep: Bool -> Decl -> MatPlanItem
+  | MatParse: Bool -> Span -> String -> String -> Json -> MatPlanItem
+
+data MatParseItem
+  | MatParseItem: Span -> String -> String -> Json -> MatParseItem
+
+chunk-mat-items: forall a. Nat -> Nat -> list/List a -> list/List a -> list/List (list/List a) -> list/List (list/List a)
+chunk-mat-items width remaining items group acc = case items of
+  [] -> case group of
+    [] -> reverse acc
+    _ -> reverse (reverse group : acc)
+  first : rest ->
+    if remaining <= 1 then chunk-mat-items width width rest [] (reverse (first : group) : acc)
+    else chunk-mat-items width (remaining - 1) rest (first : group) acc
+
+prepend-all-rev: forall a. list/List a -> list/List a -> list/List a
+prepend-all-rev items acc = case items of
+  [] -> acc
+  first : rest -> prepend-all-rev rest (first : acc)
+
+flatten-mat-chunks: forall a. list/List (list/List a) -> list/List a -> list/List a
+flatten-mat-chunks chunks acc = case chunks of
+  [] -> reverse acc
+  first : rest -> flatten-mat-chunks rest (prepend-all-rev first acc)
+
+plan-materialize-externals: Bool -> HashMap String Bool -> HashMap String (list/List String) -> Nat -> list/List Decl -> list/List MatPlanItem -> list/List MatParseItem -> Nat -> (list/List MatPlanItem, list/List MatParseItem, Nat)
+plan-materialize-externals native references seen fresh ds plan-rev parse-rev parse-count = case ds of
+  [] -> (reverse plan-rev, reverse parse-rev, parse-count)
   original : rest ->
     let d = if native then restore-external original else original in
     let next = if fresh == 0 then 0 else fresh - 1 in
+    let is-fresh = fresh /= 0 in
     let restored = case original of DExternal sp name "native-deferred" syntax metadata -> native; other -> False in
     case d of
       DExternal s name kind scheme metadata ->
-        if kind == "native-contract" then native-materialized-output (fresh /= 0) d [] (materialize-external-origins native references seen next rest)
-        else if seen-entry name kind seen then materialize-external-origins native references seen next rest
+        if kind == "native-contract" then
+          plan-materialize-externals native references seen next rest (MatKeep is-fresh d : plan-rev) parse-rev parse-count
+        else if seen-entry name kind seen then
+          plan-materialize-externals native references seen next rest plan-rev parse-rev parse-count
         else if bool/not (referenced name references || effect-needed references kind metadata) then
-          if native then native-materialized-output (fresh /= 0) (defer-external d) [] (materialize-external-origins native references seen next rest)
-          else materialize-external-origins native references seen next rest
+          if native then
+            plan-materialize-externals native references seen next rest (MatKeep is-fresh (defer-external d) : plan-rev) parse-rev parse-count
+          else
+            plan-materialize-externals native references seen next rest plan-rev parse-rev parse-count
         else if kind == "stage-primitive" && (name == global-stage-str-nat || name == global-stage-str-append || name == global-stage-nat-str || name == global-stage-str-len) then
-          native-materialized-output (fresh /= 0 || restored) d [] (materialize-external-origins native references (seen-add name kind seen) next rest)
+          plan-materialize-externals native references (seen-add name kind seen) next rest (MatKeep (is-fresh || restored) d : plan-rev) parse-rev parse-count
         else if kind == "stage-primitive" && (name == global-stage-name-operation || name == global-stage-name-to-sym-operation || name == global-stage-rename-operation || name == global-stage-reify-type-operation || name == global-stage-parse-declarations-operation || name == global-stage-append-declarations-operation || name == global-stage-empty-declarations-operation)
           && (case (scheme, metadata) of (Some syntax, JNull) -> True; other -> False) then
           -- Preserve syntax, not authority: Infer checks the real local
           -- quotation descriptors and the complete closed signature.
-          native-materialized-output (fresh /= 0 || restored) d [] (materialize-external-origins native references (seen-add name kind seen) next rest)
-        else case external-type s name kind metadata of
-          (ty, errors) -> native-materialized-output (fresh /= 0 || restored) (DExternal s name kind ty metadata) errors
-            (materialize-external-origins native references (seen-add name kind seen) next rest)
-      other -> native-materialized-output (fresh /= 0) d [] (materialize-external-origins native references seen next rest)
-native-materialized-output: Bool -> Decl -> list/List Diagnostic -> (list/List Decl, list/List Decl, list/List Diagnostic) -> (list/List Decl, list/List Decl, list/List Diagnostic)
-native-materialized-output fresh declaration errors remaining = case remaining of
-  (rest, extension, more) -> (declaration : rest, if fresh then declaration : extension else extension, errors <> more)
+          plan-materialize-externals native references (seen-add name kind seen) next rest (MatKeep (is-fresh || restored) d : plan-rev) parse-rev parse-count
+        else
+          plan-materialize-externals native references (seen-add name kind seen) next rest
+            (MatParse (is-fresh || restored) s name kind metadata : plan-rev)
+            (MatParseItem s name kind metadata : parse-rev)
+            (parse-count + 1)
+      other ->
+        plan-materialize-externals native references seen next rest (MatKeep is-fresh d : plan-rev) parse-rev parse-count
+
+splice-materialize-plan: list/List MatPlanItem -> list/List (Option TypeExpr, list/List Diagnostic) -> list/List Decl -> list/List Decl -> list/List Diagnostic -> (list/List Decl, list/List Decl, list/List Diagnostic)
+splice-materialize-plan plan parsed mat-rev ext-rev errs-rev = case plan of
+  [] -> (reverse mat-rev, reverse ext-rev, reverse errs-rev)
+  MatKeep is-fresh decl : rest ->
+    splice-materialize-plan rest parsed (decl : mat-rev) (if is-fresh then decl : ext-rev else ext-rev) errs-rev
+  MatParse is-fresh s name kind metadata : rest -> case parsed of
+    (ty, errors) : more-parsed ->
+      let decl = DExternal s name kind ty metadata in
+      splice-materialize-plan rest more-parsed (decl : mat-rev) (if is-fresh then decl : ext-rev else ext-rev) (prepend-all-rev errors errs-rev)
+    [] -> splice-materialize-plan rest [] mat-rev ext-rev errs-rev
+
+parse-one-mat: MatParseItem -> (Option TypeExpr, list/List Diagnostic)
+parse-one-mat item = case item of
+  MatParseItem s name kind metadata -> external-type s name kind metadata
+
+parse-mat-items: Nat -> list/List MatParseItem -> list/List (Option TypeExpr, list/List Diagnostic)
+parse-mat-items parse-count parse-items =
+  if parse-count < 24 then map parse-one-mat parse-items
+  else
+    let width = if parse-count >= 192 then 12 else 8
+        chunks = chunk-mat-items width width parse-items [] []
+        parts = parMap (\batch -> map parse-one-mat batch) chunks
+    in flatten-mat-chunks parts []
+
+-- Prefix rows originate in NativeMutation's actual additions. A retained
+-- deferred header becomes an extension only at its actual activation below.
+materialize-external-origins: Bool -> HashMap String Bool -> HashMap String (list/List String) -> Nat -> list/List Decl -> (list/List Decl, list/List Decl, list/List Diagnostic)
+materialize-external-origins native references seen fresh ds =
+  let (plan, parse-items, parse-count) = plan-materialize-externals native references seen fresh ds [] [] 0
+  in splice-materialize-plan plan (parse-mat-items parse-count parse-items) [] [] []
 
 -- The materialized set is a table by name whose value is the kinds the
 -- name was materialized as: an identity carries one kind, and the pair
@@ -616,6 +720,7 @@ expr-references e = case e of
   ECase s value alts -> expr-references value <> expr-references alts
   EGuarded s guard body -> expr-references guard <> expr-references body
   EForget s atoms body -> type-references atoms <> expr-references body
+  EAttr s _ body -> expr-references body
   ETypeApp _ body ty -> expr-references body <> type-references ty
   EAnn s body ty -> expr-references body <> type-references ty
   EWith s bs body -> expr-references bs <> expr-references body
@@ -906,3 +1011,245 @@ declaration-references: list/List Decl -> list/List String
 declaration-references ds = case ds of
   [] -> []
   d : rest -> declaration-reference d <> declaration-references rest
+
+-- Short-circuiting equivalent of `elem target (declaration-references ds)` that
+-- avoids allocating reference lists or building a HashMap when probing for one name.
+type-mentions: String -> TypeExpr -> Bool
+type-mentions target ty = case ty of
+  TName _ name -> name == target
+  TNegate _ x -> type-mentions target x
+  TIndexLambda _ _ body -> type-mentions target body
+  TProj _ base _ -> type-mentions target base
+  TInfix _ _ a b -> type-mentions target a || type-mentions target b
+  TRefined _ p t -> type-mentions target p || type-mentions target t
+  TNamed _ name fields _ -> name == target || type-mentions target fields
+  TApp _ f args -> type-mentions target f || type-mentions target args
+  TFun _ a b -> type-mentions target a || type-mentions target b
+  TFunEff _ a row b -> type-mentions target a || type-mentions target row || type-mentions target b
+  TUsageArrow _ _ arrow -> type-mentions target arrow
+  TRow _ labels _ -> type-mentions target labels
+  TTuple _ args -> type-mentions target args
+  TList _ args -> target == global-data-core-nil || target == global-data-core-cons || type-mentions target args
+  TStrLit _ _ -> False
+  TSigma _ _ dom body -> type-mentions target dom || type-mentions target body
+  TForall _ binders body -> type-mentions target binders || type-mentions target body
+  TQuantifier _ _ _ kind rest -> type-mentions target kind || type-mentions target rest
+  TUsing _ bounds body -> type-mentions target bounds || type-mentions target body
+  TArg _ x rest -> type-mentions target x || type-mentions target rest
+  TBound _ _ kind rest -> type-mentions target kind || type-mentions target rest
+  TEvidenceField _ _ ty -> type-mentions target ty
+  TUnpackField _ _ ty -> type-mentions target ty
+  TAttrField _ _ ty -> type-mentions target ty
+  TVia _ base inst -> inst == target || type-mentions target base
+  TMultishotOp _ ty -> type-mentions target ty
+  other -> False
+
+pat-mentions: String -> Pat -> Bool
+pat-mentions target p = case p of
+  PFamilyCon _ fallback _ args -> fallback == target || pat-mentions target args
+  PCon _ name args -> name == target || pat-mentions target args
+  PRecord _ name fields -> name == target || pat-mentions target fields
+  PRecordField _ _ value rest -> pat-mentions target value || pat-mentions target rest
+  PTuple _ args -> pat-mentions target args
+  PList _ args -> target == global-data-core-nil || target == global-data-core-cons || pat-mentions target args
+  PCons _ head tail -> target == global-data-core-cons || pat-mentions target head || pat-mentions target tail
+  PAs _ _ inner -> pat-mentions target inner
+  PAnn _ inner ty -> pat-mentions target inner || type-mentions target ty
+  PArg _ x rest -> pat-mentions target x || pat-mentions target rest
+  other -> False
+
+patterns-mention: String -> list/List Pat -> Bool
+patterns-mention target ps = case ps of
+  [] -> False
+  p : rest -> pat-mentions target p || patterns-mention target rest
+
+expr-mentions: String -> Expr -> Bool
+expr-mentions target e = case e of
+  EVar _ name -> name == target
+    || (name == "b.parMap" && string-starts-with "i." target && (target == interface-global "data/array.from-list" || target == interface-global "data/array.to-list"))
+  EClosedMutationQuote _ _ _ operand -> expr-mentions target operand
+  ECon _ name args | (name == "NotNull") -> target == global-data-core-nil || target == global-data-core-cons || expr-mentions target args
+  EFamilyCon _ fallback _ args -> fallback == target || expr-mentions target args
+  ECon _ name args -> name == target || expr-mentions target args
+  ERecord _ name fields -> name == target || expr-mentions target fields
+  ERecordField _ _ value rest -> expr-mentions target value || expr-mentions target rest
+  ERecordInit _ _ opt rest -> (case opt of Some v -> expr-mentions target v; None -> False) || expr-mentions target rest
+  ERecordSpread _ spread rest -> expr-mentions target spread || expr-mentions target rest
+  EProject _ value _ -> expr-mentions target value
+  ETuple _ args -> expr-mentions target args
+  EMap _ args -> target == global-data-core-nil || target == global-data-core-cons
+    || (string-starts-with "i." target && target == interface-global "data/from-map.FromMap.from-map")
+    || expr-mentions target args
+  ERange _ args -> target == global-data-fromlist-fromlist-from-list
+    || (string-starts-with "i." target && target == interface-global (case args of
+      EArg _ _ (EArg _ _ (EArgsEnd _)) -> "data/enum.from-to"
+      other -> "data/enum.from-then-to"))
+    || expr-mentions target args
+  EList _ args -> target == global-data-core-nil || target == global-data-core-cons
+    || target == global-data-fromlist-fromlist-from-list || expr-mentions target args
+  ESupplied _ f a -> expr-mentions target f || expr-mentions target a
+  EApp _ (EApp _ (EVar _ "#try-catch") body) arms ->
+    (string-starts-with "i." target && elem target [interface-global "effect/throw.try-result", interface-global "effect/throw.Trace", interface-global "effect/throw.caught-cause", global-data-core-ok, global-data-core-err])
+    || expr-mentions target body || expr-mentions target arms
+  EApp _ f a -> expr-mentions target f || expr-mentions target a
+  EBin _ _ a b -> expr-mentions target a || expr-mentions target b
+  ENeg _ (ELitInt _ _) -> False
+  ENeg _ x -> (string-starts-with "i." target && target == interface-global "algebra/arithmetic.Neg.negate") || expr-mentions target x
+  ELam _ ps body -> patterns-mention target ps || expr-mentions target body
+  ELet _ bs body -> expr-mentions target bs || expr-mentions target body
+  ELetScope _ body -> expr-mentions target body
+  ELocalGroup _ bindings body -> expr-mentions target bindings || expr-mentions target body
+  ELetRec _ bindings body -> expr-mentions target bindings || expr-mentions target body
+  ELocalStrict _ pattern value rest -> pat-mentions target pattern || expr-mentions target value || expr-mentions target rest
+  ELocalMemo _ _ value rest -> expr-mentions target value || expr-mentions target rest
+  ELocalSignature _ _ ty rest -> type-mentions target ty || expr-mentions target rest
+  EIf _ c a b -> expr-mentions target c || expr-mentions target a || expr-mentions target b
+  ECase _ value alts -> expr-mentions target value || expr-mentions target alts
+  EGuarded _ guard body -> expr-mentions target guard || expr-mentions target body
+  EForget _ atoms body -> type-mentions target atoms || expr-mentions target body
+  ETypeApp _ body ty -> expr-mentions target body || type-mentions target ty
+  EAnn _ body ty -> expr-mentions target body || type-mentions target ty
+  EWith _ bs body -> expr-mentions target bs || expr-mentions target body
+  EWithRepr _ ty inst body -> inst == target || type-mentions target ty || expr-mentions target body
+  EDoLet _ _ bindings -> expr-mentions target bindings
+  EDo _ statements -> (string-starts-with "i." target && elem target (sequencing-references sequencing-providers)) || expr-mentions target statements
+  EBind _ "#meta" rhs -> (string-starts-with "i." target && target == interface-global "effect/throw.metadata-segment") || expr-mentions target rhs
+  EBind _ _ rhs -> expr-mentions target rhs
+  EHandle _ body handled-by -> expr-mentions target body || expr-mentions target handled-by
+  EHandler _ label clauses -> type-mentions target label || expr-mentions target clauses
+  EHandlerClause _ name pats _ body rest -> (name /= "return" && name == target)
+    || patterns-mention target pats || expr-mentions target body || expr-mentions target rest
+  EQuote _ body -> expr-mentions target body
+  EDefinitionName _ _ _ -> False
+  ESyntaxReference _ _ _ -> False
+  ESyntaxCaptureUnder _ _ _ body -> expr-mentions target body
+  ETemplateScope _ _ body -> expr-mentions target body
+  EArgumentScope _ body -> expr-mentions target body
+  EMacroCall _ _ _ -> False
+  EArg _ x rest -> expr-mentions target x || expr-mentions target rest
+  EBinding _ _ rhs rest -> expr-mentions target rhs || expr-mentions target rest
+  EAlt _ pat rhs rest -> pat-mentions target pat || expr-mentions target rhs || expr-mentions target rest
+  other -> False
+
+clauses-mention: String -> list/List (list/List Pat, Expr) -> Bool
+clauses-mention target clauses = case clauses of
+  [] -> False
+  (ps, body) : rest -> patterns-mention target ps || expr-mentions target body || clauses-mention target rest
+
+ctors-mention: String -> list/List (String, TypeExpr) -> Bool
+ctors-mention target ctors = case ctors of
+  [] -> False
+  (_, ty) : rest -> type-mentions target ty || ctors-mention target rest
+
+params-mention: String -> list/List TypeParam -> Bool
+params-mention target params = case params of
+  [] -> False
+  p : rest -> (case (p: TypeParam).kind of None -> False; Some ty -> type-mentions target ty) || params-mention target rest
+
+law-mentions: String -> LawSyntax -> Bool
+law-mentions target syntax = case syntax of
+  LawForall parameters rest -> params-mention target parameters || law-mentions target rest
+  LawUsing bounds rest -> type-mentions target bounds || law-mentions target rest
+  LawArrow domain rest -> type-mentions target domain || law-mentions target rest
+  LawEquation left right -> expr-mentions target left || expr-mentions target right
+  LawProposition ty -> type-mentions target ty
+
+rewrite-proof-mentions: String -> RewriteJustification -> Bool
+rewrite-proof-mentions target evidence = case evidence of
+  RewriteTerm (EVar sp word) ->
+    if word == "verify" || word == "verify-lrat" || word == "verify-compiled-lrat" then False
+    else expr-mentions target (EVar sp word)
+  RewriteTerm expression -> expr-mentions target expression
+  RewriteLaw at owner _ args -> owner == target || expr-mentions target (expr-spine at args)
+
+type-family-eqs-mention: String -> list/List TypeFamilyEq -> Bool
+type-family-eqs-mention target eqs = case eqs of
+  [] -> False
+  TypeFamilyEq _ _ args rhs : rest -> type-mentions target args || type-mentions target rhs || type-family-eqs-mention target rest
+
+contract-clauses-mention: String -> list/List ContractClause -> Bool
+contract-clauses-mention target clauses = case clauses of
+  [] -> False
+  first : rest -> (case first of
+    ContractFormula _ _ body -> expr-mentions target body
+    ContractLeadsTo _ _ lhs rhs -> expr-mentions target lhs || expr-mentions target rhs
+    ContractDeadlockFree _ _ -> False
+    ContractAssume _ body -> expr-mentions target body
+    ContractAssumed _ _ -> False
+    ContractAssumeFair _ _ actions -> elem target actions) || contract-clauses-mention target rest
+
+prim-justification-mentions: String -> RewriteJustification -> Bool
+prim-justification-mentions target evidence = case evidence of
+  RewriteTerm (EVar _ word) ->
+    if word == "verify" || word == "verify-lrat" || word == "verify-compiled-lrat" then False
+    else rewrite-proof-mentions target evidence
+  other -> rewrite-proof-mentions target evidence
+
+prim-bodies-mention: String -> list/List PrimBody -> Bool
+prim-bodies-mention target bodies = case bodies of
+  [] -> False
+  PrimBody _ _ _ _ _ _ justification uses _ : rest ->
+    ctors-mention target uses
+    || (case justification of Some evidence -> prim-justification-mentions target evidence; None -> False)
+    || prim-bodies-mention target rest
+
+#[diverges]
+decl-mentions: String -> Decl -> Bool
+decl-mentions target d = case d of
+  DProof _ body -> decl-mentions target body
+  DSpec _ body -> decl-mentions target body
+  DCorec _ body -> decl-mentions target body
+  DSig _ _ ty -> type-mentions target ty
+  DMethod _ _ _ ty -> type-mentions target ty
+  DLaw _ _ syntax -> law-mentions target syntax
+  DMutateAttr _ _ (Ok attribute) -> case mutate-attr-kind attribute of
+    MutateCheckKind -> case mutate-attr-mutators attribute of
+      [] -> string-starts-with "i." target && target == interface-global "effect/test/mutate.default-mutators"
+      selected -> elem target selected
+    other -> False
+  DRewrite _ _ (RewriteSyntax _ params bounds pattern replacement guard evidence) ->
+    params-mention target params || type-mentions target bounds || expr-mentions target pattern || expr-mentions target replacement
+    || (case guard of Some condition -> expr-mentions target condition; None -> False)
+    || rewrite-proof-mentions target evidence
+  DClass _ _ params members -> params-mention target params || decls-mention-name target (decls-of members)
+  DFun _ _ clauses -> clauses-mention target clauses
+  DOpaque _ _ params kind -> params-mention target params || type-mentions target kind
+  DTypeSlots _ _ params defaults -> params-mention target params || type-mentions target defaults
+  DData _ _ params ctors -> params-mention target params || ctors-mention target ctors
+  DTypeFamily _ _ params rk _ eqs -> params-mention target params || (case rk of None -> False; Some k -> type-mentions target k) || type-family-eqs-mention target eqs
+  DTypeInstance _ fam args rhs -> fam == target || type-mentions target args || type-mentions target rhs
+  DExtend _ owner ctors -> owner == target || ctors-mention target ctors
+  DDataFamily _ _ params -> params-mention target params
+  DDataInstance _ fam args ctors -> fam == target || type-mentions target args || ctors-mention target ctors
+  DRecord _ _ params fields -> params-mention target params || ctors-mention target fields
+  DCodata _ _ params observations -> params-mention target params || ctors-mention target observations
+  DEffect _ _ params ops -> params-mention target params || ctors-mention target ops
+  DInstance _ _ _ params class-app members -> params-mention target params || type-mentions target class-app || decls-mention-name target (decls-of members)
+    || (string-starts-with "i." target
+      && (target == interface-global "effect/test/property.gen-pure" || target == interface-global "effect/test/property.gen-pair" || target == interface-global "effect/test/property.prop-check")
+      && type-mentions (interface-global "effect/test/property.Sample") class-app)
+  DReprBuilder _ _ pats rhs -> patterns-mention target pats || expr-mentions target rhs
+  DReprJustify _ _ pats pf -> patterns-mention target pats || expr-mentions target pf
+  DReprSpecialize _ tgt pats rhs jopt -> tgt == target || patterns-mention target pats || expr-mentions target rhs || (case jopt of Some pf -> expr-mentions target pf; None -> False)
+  DForeign _ direction _ _ name ty -> type-mentions target ty || (direction == "export" && name == target)
+  DStatic _ _ ty _ _ -> type-mentions target ty
+  DPrim _ _ ty spec-opt bodies -> type-mentions target ty || (case spec-opt of Some expr -> expr-mentions target expr; None -> False) || prim-bodies-mention target bodies
+  DContract _ _ _ _ clauses -> contract-clauses-mention target clauses
+  DMachine _ _ (MkMachineSyntax state-ty init-expr actions fair sf sym _ obs) ->
+    type-mentions target state-ty || expr-mentions target init-expr || elem target actions || elem target fair || elem target sf || elem target sym
+    || (case obs of Some e -> expr-mentions target e; None -> False)
+  DRefines _ _ (MkRefinesSyntax _ view-expr measure-opt) ->
+    expr-mentions target view-expr || (case measure-opt of Some e -> expr-mentions target e; None -> False)
+  DUpgrade _ (MkUpgradeSyntax old-n new-n mig-opt rb-opt rel-opt _) ->
+    old-n == target || new-n == target
+    || (case mig-opt of Some e -> expr-mentions target e; None -> False)
+    || (case rb-opt of Some e -> expr-mentions target e; None -> False)
+    || (case rel-opt of Some e -> expr-mentions target e; None -> False)
+  DHotpatch _ _ -> False
+  other -> False
+
+#[diverges]
+decls-mention-name: String -> list/List Decl -> Bool
+decls-mention-name target ds = case ds of
+  [] -> False
+  d : rest -> decl-mentions target d || decls-mention-name target rest

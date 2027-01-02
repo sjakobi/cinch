@@ -970,6 +970,7 @@ fn emit_module_cow(
         crate::slots::DECLARES[5],
         crate::slots::DECLARES[6],
         crate::slots::DECLARES[7],
+        crate::slots::DECLARES[8],
         crate::managed::DECLARES[0],
         crate::managed::DECLARES[1],
         crate::managed::DECLARES[2],
@@ -1128,26 +1129,10 @@ fn emit_module_cow(
         // glue runs the program on a reserved stack larger than the
         // platform's main-thread default.
         "declare i64 @cinch_run_main(ptr)",
-        // Process-wide global allocator policy & proven-bound startup pool.
-        "declare void @cinch_global_allocator_set_system()",
-        "declare void @cinch_global_allocator_install(ptr, ptr, ptr)",
-        "declare void @cinch_startup_pool_configure(i64)",
-        // Scoped explicit allocator capabilities (`Effect.Allocator`).
-        "declare i64 @cinch_alloc_with_global(i64, i64)",
-        "declare i64 @cinch_alloc_with_bump(i64, i64, i64)",
-        "declare i64 @cinch_alloc_with_fixed_buffer(i64, i64, i64, i64, i64, i64)",
-        "declare i64 @cinch_alloc_with_pool(i64, i64, i64, i64, i64, i64)",
-        "declare i64 @cinch_alloc_with_budget(i64, i64, i64, i64, i64)",
-        "declare i64 @cinch_alloc_with_custom(i64, i64, i64, i64, i64)",
-        "declare i64 @cinch_alloc_cap_bytes(i64, i64)",
-        "declare i64 @cinch_alloc_cap_raw(i64, i64, i64)",
-        "declare i64 @cinch_alloc_cap_free_raw(i64, i64, i64, i64)",
-        "declare i64 @cinch_alloc_cap_used(i64)",
-        "declare i64 @cinch_alloc_cap_peak(i64)",
-        "declare i64 @cinch_alloc_cap_count(i64)",
-        "declare i64 @cinch_alloc_cap_reset(i64)",
-        "declare i64 @cinch_alloc_cap_in(i64, i64)",
-        "declare i64 @cinch_alloc_cap_evacuate(i64, i64, i64)",
+        // `KIND_MEMO` birth-heap forcing when scoped heaps are active.
+        "declare i64 @cinch_memo_force(i64, i64)",
+        // `#[global-heap]` startup installation.
+        "declare void @cinch_heap_install_global(i64)",
         // The live piped child (the piped section of
         // `seed/runtime/src/platform.rs`): separately readable
         // stdout and stderr, writable stdin.
@@ -1219,6 +1204,50 @@ fn emit_module_cow(
         out.push_str(f);
         out.push('\n');
     }
+    let ptr_align = reg.pointer_bytes;
+    out.push_str(&format!(
+        "@CINCH_SCOPED_HEAPS_ACTIVE = weak global {size_ty} 0, align {ptr_align}\n\
+         declare ptr @cinch_alloc_ctor_in({size_ty}, {size_ty}, i32)\n\
+         declare ptr @cinch_alloc_ctor_desc_in({size_ty}, {size_ty}, ptr)\n\
+         declare i64 @cinch_rc_unique_in_heap(i64, {size_ty})\n\
+         declare i64 @cinch_heap_promote_in({size_ty}, i64, i64)\n\
+         declare i64 @cinch_slots_grow(i64, {size_ty})\n\
+         declare i64 @cinch_slots_try_grow(i64, {size_ty})\n\
+         declare i64 @cinch_slots_new_like(i64, {size_ty})\n\
+         declare i64 @cinch_bytes_grow(i64, {size_ty}, {size_ty})\n\
+         declare i64 @cinch_bytes_new_aligned({size_ty}, {size_ty})\n\
+         declare i64 @cinch_bytes_try_new({size_ty})\n\
+         declare i64 @cinch_bytes_try_new_aligned({size_ty}, {size_ty})\n\
+         declare {size_ty} @cinch_heap_cache_line_bytes()\n\
+         declare {size_ty} @cinch_heap_global_handle()\n\
+         declare i64 @cinch_slab_from_static(ptr, {size_ty})\n\
+         declare i64 @cinch_slab_from_range(ptr, {size_ty})\n\
+         declare i64 @cinch_slab_from_range_uncached(ptr, {size_ty})\n\
+         declare {size_ty} @cinch_slab_capacity(i64)\n\
+         declare {size_ty} @cinch_slab_load_usize(i64, {size_ty})\n\
+         declare i64 @cinch_slab_store_usize(i64, {size_ty}, {size_ty})\n\
+         declare i64 @cinch_heap_spec_default()\n\
+         declare i64 @cinch_heap_spec_system()\n\
+         declare i64 @cinch_heap_spec_bump_over(i64)\n\
+         declare i64 @cinch_heap_spec_fixed({size_ty})\n\
+         declare i64 @cinch_heap_spec_fixed_on(i64)\n\
+         declare i64 @cinch_heap_spec_pool({size_ty})\n\
+         declare i64 @cinch_heap_spec_pool_on(i64)\n\
+         declare i64 @cinch_heap_spec_limit({size_ty}, i64)\n\
+         declare i64 @cinch_heap_spec_synchronized(i64)\n\
+         declare i64 @cinch_heap_spec_zero_on_free(i64)\n\
+         declare i64 @cinch_heap_spec_from_slab({size_ty}, i64, i64, i64, i64, i64)\n\
+         declare i64 @cinch_heap_spec_from_slab_on(i64, i64, i64, i64, i64, i64)\n\
+         declare i64 @cinch_heap_spec_from_raw(i64, i64, i64, i64)\n\
+         declare i64 @cinch_heap_with(i64, i64, i64)\n\
+         declare i64 @cinch_heap_try_with(i64, i64, i64, i64, i64)\n\
+         declare i64 @cinch_heap_measure(i64, i64, i64, i64)\n\
+         declare i64 @cinch_heap_open(i64, i64, i64, i64)\n\
+         declare i64 @cinch_heap_create(i64)\n\
+         declare i64 @cinch_heap_use(i64, i64, i64, i64)\n\
+         declare i64 @cinch_heap_in({size_ty}, i64, i64)\n\
+         declare i64 @cinch_heap_loop(i64, i64, i64, i64, i64)\n"
+    ));
     out.push_str(&bytes_eq_helper_ir(size_ty));
     if reg.native_typed_alloc {
         out.push_str(&typed_alloc_ctor_helpers_ir(&reg));
@@ -1989,12 +2018,10 @@ fn emit_module_cow(
     // They are `internal`, so the assembler deleted them anyway: this is
     // IR size and the assembler's parse, not code size.
     let rc_helpers_ir = if reg.reclaim && !reg.rc_debug {
-        // Static thread-locality specialization (parity with `cinch/anf/summary` + `post-pass`):
-        // a closed executable with no concurrency primitives, parallel compute arrays,
-        // or C exports never marks any block atomic, so header loads stay plain non-atomic
-        // loads and MT branches are omitted.
-        let concurrent = object || reg.uses_concurrency;
-        Some(rc_helpers(frame, concurrent, reg.has_view_proxies, helper_haystack))
+        // Reversible Biased Perceus: always emit `load atomic monotonic` and the
+        // cold `%mt:` branch in generic RC helpers (zero runtime overhead on ST
+        // blocks; eliminates brittle compile-time concurrency whitelists).
+        Some(rc_helpers(frame, reg.has_view_proxies, reg.pointer_bytes, helper_haystack))
     } else {
         None
     };
@@ -2021,29 +2048,16 @@ fn emit_module_cow(
 
     if let Some(main_exit) = main_exit {
         let main_unit = &main_exit.symbol();
-        let alloc_init = match &program.global_allocator {
-            crate::core::GlobalAllocatorPlan::Default => String::new(),
-            crate::core::GlobalAllocatorPlan::System => {
-                "  call void @cinch_global_allocator_set_system()\n".to_string()
-            }
-            crate::core::GlobalAllocatorPlan::StartupPool { bytes, .. } => {
-                format!("  call void @cinch_startup_pool_configure(i64 {bytes})\n")
-            }
-            crate::core::GlobalAllocatorPlan::Custom { alloc_fn, free_fn, realloc_fn } => {
-                let realloc_arg = match realloc_fn {
-                    Some(rf) => format!("ptr @{}", quote(rf)),
-                    None => "ptr null".to_string(),
-                };
-                format!(
-                    "  call void @cinch_global_allocator_install(ptr @{}, ptr @{}, {realloc_arg})\n",
-                    quote(alloc_fn),
-                    quote(free_fn)
-                )
-            }
+        let alloc_init = match &program.global_heap {
+            None => String::new(),
+            Some(gh) => format!(
+                "  %gh_spec = call i64 @{}()\n  call void @cinch_heap_install_global(i64 %gh_spec)\n  call void @cinch_drop(i64 %gh_spec)\n",
+                quote(&gh.unit),
+            ),
         };
         if cx.native {
             // The native process entry keeps the C signature, installs any
-            // `#[global-allocator]` hook or startup pool first, and hands
+            // `#[global-heap]` binding first, and hands
             // the process's own command line to the runtime BEFORE the
             // program's code runs (`cinch_argv_init`), so a program can
             // read its own arguments through the prelude's `process-args`
@@ -2068,14 +2082,7 @@ fn emit_module_cow(
             // (`__cinch_reclaim_init`). A host that does call
             // `__wasm_call_ctors` enables it twice, which is idempotent.
             let init = if reg.reclaim { "  call void @__cinch_reclaim_init()\n" } else { "" };
-            let run_line = if matches!(
-                program.global_allocator,
-                crate::core::GlobalAllocatorPlan::StartupPool { .. }
-            ) {
-                format!("  %r = call i64 @cinch_run_main(ptr @{})\n", quote(main_unit))
-            } else {
-                format!("  %r = call i64 @{}()\n", quote(main_unit))
-            };
+            let run_line = format!("  %r = call i64 @{}()\n", quote(main_unit));
             out.push_str(&format!(
                 "define i32 @main() {{\nentry:\n{init}{alloc_init}{run_line}  %x = call i64 @cinch_exit_check(i64 %r)\n  %c = trunc i64 %x to i32\n  ret i32 %c\n}}\n",
             ));
@@ -2493,10 +2500,6 @@ struct Registry {
     coop_tasks: bool,
     /// External units imported from `.cpk` package objects without local definitions.
     external_units: HashSet<String>,
-    /// True when the program can reach `cinch_mark_mt`, multi-threaded runtime
-    /// sharing (tasks, `par`, `data/array/compute`, `MVar`, `Channel`, `RwLock`,
-    /// `STM`, `Atomic`, pinned engine threads), or `foreign export` entry points.
-    uses_concurrency: bool,
     /// True when emitting a linkable object file whose callers live outside
     /// this compilation unit.
     object: bool,
@@ -3090,16 +3093,6 @@ impl Registry {
                 reg.ctors.insert(f.id.to_string(), spec);
             }
         }
-        reg.uses_concurrency = p
-            .foreigns
-            .values()
-            .any(|plan| plan.export || is_concurrent_foreign_symbol(&plan.symbol))
-            || reg.prims.iter().any(is_concurrent_prim)
-            || p.fns.iter().any(|f| {
-                f.prim.as_ref().is_some_and(is_concurrent_prim)
-                    || is_concurrent_unit_name(f.id.as_str())
-                    || body_reaches_concurrent_external(&f.body, &p.imported_units)
-            });
         let used: Vec<(String, usize)> = reg
             .prims
             .iter()
@@ -3698,7 +3691,7 @@ pub(crate) fn prim_result_class(op: PrimOp) -> Option<Class> {
         PrimOp::Channel { op, classes } => Some(subst(op.params(), &op.sig().1, &classes)),
         PrimOp::Slots { op, classes } => Some(subst(op.params(), &op.sig().1, &classes)),
         PrimOp::Managed { op, classes } => Some(subst(op.params(), &op.sig().1, &classes)),
-        PrimOp::Alloc { op, classes } => Some(subst(op.params(), &op.sig().1, &classes)),
+        PrimOp::Heap { op, classes } => Some(subst(op.params(), &op.sig().1, &classes)),
         PrimOp::Ev { op, class } => Some(match op {
             crate::core::EvOp::VtableSlot
             | crate::core::EvOp::IdClosure
@@ -3710,6 +3703,8 @@ pub(crate) fn prim_result_class(op: PrimOp) -> Option<Class> {
         PrimOp::ViewProxyNew { .. } => Some(Class::Obj),
         PrimOp::ViewProxyIs => Some(Class::Raw),
         PrimOp::ViewProxyCarrier { carrier_class } => Some(carrier_class),
+        PrimOp::HeapCtorIn { .. } => Some(Class::Obj),
+        PrimOp::HeapPromoteIn { class } => Some(class),
         PrimOp::Bytes(BytesOp::Get) => Some(Class::Raw),
         PrimOp::WordOp { op: crate::core::WordOp::TagOr } => Some(Class::TObj),
         PrimOp::WordOp { op: crate::core::WordOp::Untag } => Some(Class::Obj),
@@ -3768,7 +3763,7 @@ pub(crate) fn prim_param_classes(op: PrimOp) -> Vec<Class> {
                 .map(|t| crate::repr::repr_of(t, &params, &SigTypes, &mut |_| {}).subst(&classes))
                 .collect()
         }
-        PrimOp::Alloc { op, classes } => {
+        PrimOp::Heap { op, classes } => {
             let params = op.params();
             op.sig()
                 .0
@@ -3833,6 +3828,8 @@ pub(crate) fn prim_param_classes(op: PrimOp) -> Vec<Class> {
         PrimOp::ViewProxyNew { carrier_class } => vec![carrier_class, Class::Raw],
         PrimOp::ViewProxyIs => vec![Class::Obj, Class::Raw],
         PrimOp::ViewProxyCarrier { .. } => vec![Class::Obj],
+        PrimOp::HeapCtorIn { arity } => vec![Class::Raw; arity + 2],
+        PrimOp::HeapPromoteIn { class } => vec![Class::Raw, class],
         PrimOp::Conc(operation) => (0..operation.arity()).map(|index| operation.parameter_class(index)).collect(),
         PrimOp::Bytes(BytesOp::Set) => vec![Class::Obj, Class::TObj, Class::Raw],
         PrimOp::WordOp { op: crate::core::WordOp::TagOr } => vec![Class::Obj, Class::Raw],
@@ -3872,10 +3869,13 @@ pub(crate) fn prim_consumes(op: PrimOp, i: usize) -> bool {
             ..
         } => i == 0,
         PrimOp::Platform(crate::core::PlatformOp::BytesEnsureUnique) => i == 0,
+        PrimOp::Bytes(BytesOp::Grow) => i == 0,
         PrimOp::Conc(operation) => operation.consumes(i),
         PrimOp::Ev { op: crate::core::EvOp::Abort | crate::core::EvOp::Capture, .. } => i == 2,
         PrimOp::Ev { op: crate::core::EvOp::YieldExtend | crate::core::EvOp::RestoreTrace | crate::core::EvOp::Attach | crate::core::EvOp::EnterCause, .. } => i == 0,
         PrimOp::ViewProxyNew { .. } => i == 0,
+        PrimOp::HeapCtorIn { .. } => i >= 2,
+        PrimOp::HeapPromoteIn { .. } => i == 1,
         PrimOp::WordOp { op: crate::core::WordOp::TagOr | crate::core::WordOp::Untag } => true,
         _ => false,
     }
@@ -3908,7 +3908,7 @@ fn prim_payload_classes(op: PrimOp) -> Vec<Class> {
     if let PrimOp::Channel { op, classes } = op {
         return if op.returns_option() { vec![classes[0]] } else { vec![] };
     }
-    if matches!(op, PrimOp::Stm { .. } | PrimOp::Slots { .. } | PrimOp::Managed { .. } | PrimOp::Alloc { .. }) {
+    if matches!(op, PrimOp::Stm { .. } | PrimOp::Slots { .. } | PrimOp::Managed { .. } | PrimOp::Heap { .. }) {
         return vec![];
     }
     if op == PrimOp::Conc(ConcOp::IoRead) {
@@ -4387,6 +4387,31 @@ fn ctor_alloc_call(reg: &Registry, dst: &str, bytes: impl std::fmt::Display, des
 
 fn ctor_alloc_call_reg(reg: &Registry, dst: &str, bytes: impl std::fmt::Display, desc: u64) -> String {
     ctor_alloc_call(reg, dst, bytes, desc)
+}
+
+/// Allocate a constructor block directly into an explicit heap handle `handle_word`
+/// via `@cinch_alloc_ctor_in` / `@cinch_alloc_ctor_desc_in`, bypassing `@CINCH_FAST_SOLE_HEAP_V2`.
+fn ctor_alloc_call_in(
+    b: &mut Builder,
+    reg: &Registry,
+    dst: &str,
+    handle_word: &str,
+    bytes: usize,
+    desc: u64,
+) {
+    let h = usize_arg(b, handle_word);
+    let sz_ty = b.size_ty();
+    if desc_escaped(desc) {
+        let sym = desc_symbol_for(&reg.descs.borrow(), desc);
+        b.line(&format!(
+            "{dst} = call ptr @cinch_alloc_ctor_desc_in({h}, {sz_ty} {bytes}, ptr {sym})"
+        ));
+    } else {
+        b.line(&format!(
+            "{dst} = call ptr @cinch_alloc_ctor_in({h}, {sz_ty} {bytes}, i32 {})",
+            desc_field(desc)
+        ));
+    }
 }
 
 /// Allocate a constructor block with descriptor `desc` holding the words
@@ -4983,6 +5008,8 @@ fn classify_callee(sym: &str, units: &HashSet<String>, extra: Option<&str>) -> C
         | "cinch_alloc_ctor_8"
         | "cinch_alloc_ctor_16"
         | "cinch_alloc_ctor_24"
+        | "cinch_alloc_ctor_in"
+        | "cinch_alloc_ctor_desc_in"
         | "cinch_alloc_shaped"
         | "cinch.typed.alloc.ctor"
         | "cinch.typed.alloc.closure"
@@ -4993,13 +5020,13 @@ fn classify_callee(sym: &str, units: &HashSet<String>, extra: Option<&str>) -> C
         "memcpy" => Callee::Copy,
         // A dup writes a header (design/reclamation.md section 11, item 9);
         // the uniqueness test reads one, and its unit also frees.
-        "cinch_dup" | "cinch_dup_mt" | "cinch.rc.dup.obj" | "cinch.rc.dup.tobj" | RC_UNIQUE => Callee::Copy,
+        "cinch_dup" | "cinch_dup_mt" | "cinch.rc.dup.obj" | "cinch.rc.dup.tobj" | RC_UNIQUE | "cinch_rc_unique_in_heap" => Callee::Copy,
         // A drop may free what the caller passed or allocated before the
         // call, and so does the raw release of a unique closure, and the
         // frame release, which drops the block's counted children.
         "cinch_drop" | "cinch_drop_slow" | "cinch_drop_mt" | "cinch_free" | "cinch_frame_release" | "cinch.rc.drop.obj"
         | "cinch.rc.drop.tobj" => Callee::Free,
-        "__apply" | "__cinch_demand" => Callee::Indirect,
+        "__apply" | "__cinch_demand" | "cinch_memo_force" => Callee::Indirect,
         "exit" | "cinch_panic" | "__cinch_blackhole" => Callee::Fault,
         "cinch_scope_close"
         | "cinch_coop_scope_close"
@@ -5340,9 +5367,8 @@ fn scan_body(text: &str, units: &HashSet<String>, extra: Option<&str>) -> UnitSc
 /// happen anywhere" property, so a cycle (or an invisible edge) anywhere
 /// below the unit is what makes it false.
 fn recursive_units(units: &[EmittedUnit]) -> HashSet<String> {
-    // Follow local edges explicitly; opaque external edges seed the
-    // callback-capable set below rather than disappearing from the proof.
-    let defined: HashSet<&str> = units.iter().map(|u| u.name.as_str()).collect();
+    // Keep edges to separately emitted units. Without the body we cannot
+    // rule out a callback into this unit.
     let edges: HashMap<&str, Vec<&str>> = units
         .iter()
         .map(|u| {
@@ -5351,7 +5377,6 @@ fn recursive_units(units: &[EmittedUnit]) -> HashSet<String> {
                 .callees
                 .iter()
                 .map(String::as_str)
-                .filter(|g| defined.contains(g))
                 .collect();
             out.sort_unstable();
             (u.name.as_str(), out)
@@ -5386,9 +5411,11 @@ fn recursive_units(units: &[EmittedUnit]) -> HashSet<String> {
                 recursive = true;
                 break;
             }
-            if let Some(next) = edges.get(n) {
-                stack.extend(next.iter().copied());
-            }
+            let Some(next) = edges.get(n) else {
+                recursive = true;
+                break;
+            };
+            stack.extend(next.iter().copied());
         }
         if recursive || indirect.contains(start) {
             out.insert(u.name.clone());
@@ -5468,7 +5495,16 @@ fn classify_units(units: &[EmittedUnit]) -> HashMap<String, UnitClass> {
             let mut c = out[&u.name];
             for g in &u.scan.callees {
                 let Some(gc) = out.get(g) else {
-                    continue;
+                    // Registry membership proves the symbol exists, but its
+                    // body may live in another object. Treat the call like
+                    // an extern. In particular, LLVM must not coalesce two
+                    // owned results of an allocating imported function.
+                    c.mem = MemClass::ReadWrite;
+                    c.externs = true;
+                    c.speculatable = false;
+                    c.willreturn = false;
+                    c.nofree = false;
+                    break;
                 };
                 c.mem = c.mem.max(gc.mem);
                 c.externs = c.externs || gc.externs;
@@ -5647,14 +5683,8 @@ fn reachable_units<'a>(
     if let Some(main) = main {
         roots.push(main);
     }
-    if let crate::core::GlobalAllocatorPlan::Custom { alloc_fn, free_fn, realloc_fn } =
-        &program.global_allocator
-    {
-        roots.push(alloc_fn.as_str());
-        roots.push(free_fn.as_str());
-        if let Some(rf) = realloc_fn {
-            roots.push(rf.as_str());
-        }
+    if let Some(gh) = &program.global_heap {
+        roots.push(gh.unit.as_str());
     }
     for plan in reg.foreigns.values() {
         if plan.export {
@@ -5863,7 +5893,7 @@ fn tail_units(p: &Program, reg: &Registry, arch: &str) -> HashSet<String> {
     /// The unit's known tail callees that could be guaranteed, and whether
     /// it makes an unknown tail call.
     #[crate::grows_stack]
-    fn walk(e: &Core, unit: &str, reg: &Registry, blocked: &HashSet<&str>, known: &mut Vec<String>, unknown: &mut bool) {
+    fn walk(e: &Core, unit: &str, reg: &Registry, blocked: &HashSet<&str>, known: &mut Vec<&'static str>, unknown: &mut bool) {
         match e {
             Core::App(head, args) => match &**head {
                 Core::Global(g, _) => {
@@ -5874,7 +5904,7 @@ fn tail_units(p: &Program, reg: &Registry, arch: &str) -> HashSet<String> {
                         && reg.fn_units.contains(g.as_str())
                         && result(reg, &g.symbol()) == result(reg, unit)
                     {
-                        known.push(g.to_string());
+                        known.push(g.as_str());
                     }
                 }
                 Core::Ctor(..) | Core::Prim(_) | Core::Foreign(_) => {}
@@ -5905,41 +5935,48 @@ fn tail_units(p: &Program, reg: &Registry, arch: &str) -> HashSet<String> {
             _ => {}
         }
     }
-    let mut edges: HashMap<&str, (Vec<String>, bool)> = HashMap::new();
-    for f in &p.fns {
-        if !reg.fn_units.contains(f.id.as_str()) || blocked.contains(f.id.as_str()) {
+    // Number functions once. A long acyclic chain used to remove one
+    // vertex per full scan. With reverse edges each call is retired once.
+    let indices: HashMap<&str, usize> = p.fns.iter().enumerate()
+        .map(|(i, f)| (f.id.as_str(), i))
+        .collect();
+    let mut callers = vec![Vec::new(); p.fns.len()];
+    let mut live = vec![0usize; p.fns.len()];
+    let mut known = Vec::new();
+    for (i, f) in p.fns.iter().enumerate() {
+        // Value records use the C convention and have no tailcc body.
+        if !reg.fn_units.contains(f.id.as_str())
+            || blocked.contains(f.id.as_str())
+            || reg.val_sigs.contains_key(f.id.as_str())
+        {
             continue;
         }
-        // A unit that passes or returns a value record keeps its own
-        // signature (the record travels by reference under the C
-        // convention), so it has no `tailcc` body and is neither a member
-        // nor a callee a member can reach by a guaranteed tail call. Counting
-        // it as one emitted the unit twice: once with its value signature
-        // and once as a wrapper around a `#cc` body that does not exist.
-        if reg.val_sigs.contains_key(f.id.as_str()) {
-            continue;
-        }
-        let (mut known, mut unknown) = (Vec::new(), false);
-        walk(&f.body, &f.id.symbol(), reg, &blocked, &mut known, &mut unknown);
-        if unknown || !known.is_empty() {
-            edges.insert(f.id.as_str(), (known, unknown));
+        let mut unknown = false;
+        walk(&f.body, f.id.as_str(), reg, &blocked, &mut known, &mut unknown);
+        // An unknown tail call is a permanent edge. Cycles survive as well.
+        live[i] = usize::from(unknown);
+        for callee in known.drain(..) {
+            if let Some(&j) = indices.get(callee) {
+                callers[j].push(i);
+                live[i] += 1;
+            }
         }
     }
-    let mut out: HashSet<String> = edges.keys().map(|u| u.to_string()).collect();
-    loop {
-        let gone: Vec<String> = out
-            .iter()
-            .filter(|u| {
-                let (known, unknown) = &edges[u.as_str()];
-                !unknown && !known.iter().any(|g| out.contains(g))
-            })
-            .cloned()
-            .collect();
-        if gone.is_empty() {
-            return out;
-        }
-        for u in gone {
-            out.remove(&u);
+    retire_terminal_calls(&callers, &mut live);
+    p.fns.iter().zip(live)
+        .filter(|(_, n)| *n != 0)
+        .map(|(f, _)| f.id.to_string())
+        .collect()
+}
+
+fn retire_terminal_calls(callers: &[Vec<usize>], live: &mut [usize]) {
+    let mut pending: Vec<_> = (0..live.len()).filter(|&i| live[i] == 0).collect();
+    while let Some(callee) = pending.pop() {
+        for &caller in &callers[callee] {
+            live[caller] -= 1;
+            if live[caller] == 0 {
+                pending.push(caller);
+            }
         }
     }
 }
@@ -6778,7 +6815,7 @@ fn build_unit(
     };
     match &body {
         UnitBody::Prim(op) => {
-            if matches!(op, PrimOp::MVar { .. } | PrimOp::Atomic(_) | PrimOp::RwLock { .. } | PrimOp::Channel { .. } | PrimOp::Select(_) | PrimOp::Ev { .. }) { lang.pure = false; }
+            if matches!(op, PrimOp::MVar { .. } | PrimOp::Atomic(_) | PrimOp::RwLock { .. } | PrimOp::Channel { .. } | PrimOp::Select(_) | PrimOp::Ev { .. } | PrimOp::Heap { .. } | PrimOp::HeapCtorIn { .. } | PrimOp::HeapPromoteIn { .. }) { lang.pure = false; }
             // Always inline pure single-instruction scalar/wide/float/bit/cmp/
             // conversion primitives and direct Bytes/Nat fast paths so LLVM
             // never hits its inline budget inside large crypto/math kernels.
@@ -9103,13 +9140,19 @@ fn wide_prim_body(b: &mut Builder, cx: &LowerCx, reg: &Registry, name: &str, op:
         return Ok(());
     }
     if let Slots { op: slot_op, classes } = op {
-        slots_codegen::emit(b, reg, slot_op, classes);
+        slots_codegen::emit(b, reg, name, slot_op, classes);
         return Ok(());
     }
     if let Managed { op: managed_op, .. } = op {
         return err(format!(
             "`{}` cannot hold an `I128`/`U128` value (design/wide-scalars.md section 10)",
             managed_op.name()
+        ));
+    }
+    if let Heap { op: heap_op, .. } = op {
+        return err(format!(
+            "`{}` cannot directly carry an `I128`/`U128` value across the runtime word boundary",
+            heap_op.name()
         ));
     }
     if let Array { op: array_op, classes, packed: None } = op {
@@ -9582,6 +9625,58 @@ fn rt_call(b: &mut Builder, f: &str, args: &[String]) -> String {
     let r = b.reg();
     b.line(&format!("{r} = call i64 @{f}({})", args.join(", ")));
     r
+}
+
+fn rt_call_ty(b: &mut Builder, ret_ty: &str, f: &str, args: &[String]) -> String {
+    let r = b.reg();
+    b.line(&format!("{r} = call {ret_ty} @{f}({})", args.join(", ")));
+    r
+}
+
+fn usize_arg(b: &mut Builder, word: &str) -> String {
+    if b.pointer_bytes == 4 {
+        let t = b.reg();
+        b.line(&format!("{t} = trunc i64 {word} to i32"));
+        format!("i32 {t}")
+    } else {
+        format!("i64 {word}")
+    }
+}
+
+fn usize_to_word(b: &mut Builder, val: &str) -> String {
+    if b.pointer_bytes == 4 {
+        let w = b.reg();
+        b.line(&format!("{w} = zext i32 {val} to i64"));
+        w
+    } else {
+        val.to_string()
+    }
+}
+
+/// Unwrap a Cinch `Option a` word into `0` (`None`, tag 0) or its payload word
+/// (`Some x`, tag 1, word 0), matching the nullable-closure FFI convention in `#6`.
+fn unwrap_option_word(b: &mut Builder, opt_word: &str) -> String {
+    let p = b.reg();
+    b.line(&format!("{p} = inttoptr i64 {opt_word} to ptr"));
+    let hp = b.gep_dyn(&p, "-8");
+    let h = header_load(b, &hp);
+    let l = b.reg();
+    b.line(&format!("{l} = lshr i64 {h}, {}", block::LAYOUT_SHIFT));
+    let tag = b.reg();
+    b.line(&format!("{tag} = and i64 {l}, {}", block::SHAPE_TAG_MASK));
+    let is_some = b.reg();
+    b.line(&format!("{is_some} = icmp ne i64 {tag}, 0"));
+    let (lsome, lnone, ljoin) = (b.label(), b.label(), b.label());
+    b.line(&format!("br i1 {is_some}, label %{lsome}, label %{lnone}"));
+    b.start(&lsome);
+    let payload = b.load_at(&p, 0);
+    b.line(&format!("br label %{ljoin}"));
+    b.start(&lnone);
+    b.line(&format!("br label %{ljoin}"));
+    b.start(&ljoin);
+    let out = b.reg();
+    b.line(&format!("{out} = phi i64 [ {payload}, %{lsome} ], [ 0, %{lnone} ]"));
+    out
 }
 
 fn nat_to_i64_word(b: &mut Builder, word: &str) -> String {
@@ -10134,49 +10229,55 @@ fn typed_alloc_ctor_helpers_ir(reg: &Registry) -> String {
     use std::fmt::Write;
     let prof_likely = reg.prof_likely();
     let tbaa_hdr = reg.tbaa_hdr();
+    let ptr_bytes = reg.pointer_bytes;
+    let credit_off = 68 * ptr_bytes;
+    let bump_off = ptr_bytes;
+    let end_off = 2 * ptr_bytes;
+    let used_off = 3 * ptr_bytes;
     let mut out = String::from(
         "@CINCH_FAST_SOLE_HEAP_V2 = weak global ptr null\n\
          @CINCH_FAST_SOLE_DISABLED = weak global i8 0, align 1\n",
     );
-    for &(bytes, pg_off, total) in &[(8usize, 8usize, 16usize), (16, 16, 24), (24, 24, 32)] {
+    for &(bytes, total) in &[(8usize, 16usize), (16, 24), (24, 32)] {
+        let pg_off = (bytes / 8) * ptr_bytes;
         let _ = write!(
             out,
             "define internal noalias nonnull align 8 dereferenceable({bytes}) ptr @cinch.typed.alloc.ctor.{bytes}(i64 %shape) noinline nounwind {{\n\
 entry:\n\
-  %h = load ptr, ptr @CINCH_FAST_SOLE_HEAP_V2, align 8\n\
+  %h = load ptr, ptr @CINCH_FAST_SOLE_HEAP_V2, align {ptr_bytes}\n\
   %hok = icmp ne ptr %h, null\n\
   br i1 %hok, label %has_heap, label %slow, !prof {prof_likely}\n\
 has_heap:\n\
-  %cp = getelementptr inbounds i8, ptr %h, i64 544\n\
+  %cp = getelementptr inbounds i8, ptr %h, i64 {credit_off}\n\
   %cr = load i64, ptr %cp, align 8\n\
   %cok = icmp uge i64 %cr, {total}\n\
   br i1 %cok, label %has_credit, label %slow, !prof {prof_likely}\n\
 has_credit:\n\
   %pgp = getelementptr inbounds i8, ptr %h, i64 {pg_off}\n\
-  %pg = load ptr, ptr %pgp, align 8\n\
-  %blk = load ptr, ptr %pg, align 8\n\
+  %pg = load ptr, ptr %pgp, align {ptr_bytes}\n\
+  %blk = load ptr, ptr %pg, align {ptr_bytes}\n\
   %bok = icmp ne ptr %blk, null\n\
   br i1 %bok, label %pop, label %try_bump\n\
 pop:\n\
-  %nxt = load ptr, ptr %blk, align 8\n\
-  store ptr %nxt, ptr %pg, align 8\n\
+  %nxt = load ptr, ptr %blk, align {ptr_bytes}\n\
+  store ptr %nxt, ptr %pg, align {ptr_bytes}\n\
   br label %commit\n\
 try_bump:\n\
-  %bp = getelementptr inbounds i8, ptr %pg, i64 8\n\
-  %b = load ptr, ptr %bp, align 8\n\
-  %ep = getelementptr inbounds i8, ptr %pg, i64 16\n\
-  %e = load ptr, ptr %ep, align 8\n\
+  %bp = getelementptr inbounds i8, ptr %pg, i64 {bump_off}\n\
+  %b = load ptr, ptr %bp, align {ptr_bytes}\n\
+  %ep = getelementptr inbounds i8, ptr %pg, i64 {end_off}\n\
+  %e = load ptr, ptr %ep, align {ptr_bytes}\n\
   %can_bump = icmp ult ptr %b, %e\n\
   br i1 %can_bump, label %bump, label %slow, !prof {prof_likely}\n\
 bump:\n\
   %bnxt = getelementptr inbounds i8, ptr %b, i64 {total}\n\
-  store ptr %bnxt, ptr %bp, align 8\n\
+  store ptr %bnxt, ptr %bp, align {ptr_bytes}\n\
   br label %commit\n\
 commit:\n\
   %blk_out = phi ptr [ %blk, %pop ], [ %b, %bump ]\n\
   %cr1 = sub i64 %cr, {total}\n\
   store i64 %cr1, ptr %cp, align 8\n\
-  %up = getelementptr inbounds i8, ptr %pg, i64 24\n\
+  %up = getelementptr inbounds i8, ptr %pg, i64 {used_off}\n\
   %u = load i32, ptr %up, align 4\n\
   %u1 = add i32 %u, 1\n\
   store i32 %u1, ptr %up, align 4\n\
@@ -10191,6 +10292,11 @@ slow:\n\
 }}\n"
         );
     }
+    let pg_index_ir = if ptr_bytes == 4 {
+        "  %pg_off = lshr i64 %bytes, 1\n  %pgp = getelementptr inbounds i8, ptr %h, i64 %pg_off\n"
+    } else {
+        "  %pgp = getelementptr inbounds i8, ptr %h, i64 %bytes\n"
+    };
     for &(suffix, hdr_base, fallback) in &[
         ("ctor", 34359738369u64, "@cinch_alloc_ctor(i64 %bytes, i64 %shape)"),
         ("closure", 68719476737u64, "@cinch_alloc_shaped(i64 %bytes, i64 2, i64 %shape)"),
@@ -10200,7 +10306,7 @@ slow:\n\
             out,
             "define internal noalias nonnull align 8 ptr @cinch.typed.alloc.{suffix}(i64 %bytes, i64 %shape) noinline nounwind {{\n\
 entry:\n\
-  %h = load ptr, ptr @CINCH_FAST_SOLE_HEAP_V2, align 8\n\
+  %h = load ptr, ptr @CINCH_FAST_SOLE_HEAP_V2, align {ptr_bytes}\n\
   %hok = icmp ne ptr %h, null\n\
   %b_sub = add i64 %bytes, -8\n\
   %in_range = icmp ult i64 %b_sub, 504\n\
@@ -10211,36 +10317,36 @@ entry:\n\
   br i1 %ok1, label %has_heap, label %slow, !prof {prof_likely}\n\
 has_heap:\n\
   %tot = add nuw nsw i64 %bytes, 8\n\
-  %cp = getelementptr inbounds i8, ptr %h, i64 544\n\
+  %cp = getelementptr inbounds i8, ptr %h, i64 {credit_off}\n\
   %cr = load i64, ptr %cp, align 8\n\
   %cok = icmp uge i64 %cr, %tot\n\
   br i1 %cok, label %has_credit, label %slow, !prof {prof_likely}\n\
 has_credit:\n\
-  %pgp = getelementptr inbounds i8, ptr %h, i64 %bytes\n\
-  %pg = load ptr, ptr %pgp, align 8\n\
-  %blk = load ptr, ptr %pg, align 8\n\
+{pg_index_ir}\
+  %pg = load ptr, ptr %pgp, align {ptr_bytes}\n\
+  %blk = load ptr, ptr %pg, align {ptr_bytes}\n\
   %bok = icmp ne ptr %blk, null\n\
   br i1 %bok, label %pop, label %try_bump\n\
 pop:\n\
-  %nxt = load ptr, ptr %blk, align 8\n\
-  store ptr %nxt, ptr %pg, align 8\n\
+  %nxt = load ptr, ptr %blk, align {ptr_bytes}\n\
+  store ptr %nxt, ptr %pg, align {ptr_bytes}\n\
   br label %commit\n\
 try_bump:\n\
-  %bp = getelementptr inbounds i8, ptr %pg, i64 8\n\
-  %b = load ptr, ptr %bp, align 8\n\
-  %ep = getelementptr inbounds i8, ptr %pg, i64 16\n\
-  %e = load ptr, ptr %ep, align 8\n\
+  %bp = getelementptr inbounds i8, ptr %pg, i64 {bump_off}\n\
+  %b = load ptr, ptr %bp, align {ptr_bytes}\n\
+  %ep = getelementptr inbounds i8, ptr %pg, i64 {end_off}\n\
+  %e = load ptr, ptr %ep, align {ptr_bytes}\n\
   %can_bump = icmp ult ptr %b, %e\n\
   br i1 %can_bump, label %bump, label %slow, !prof {prof_likely}\n\
 bump:\n\
   %bnxt = getelementptr inbounds i8, ptr %b, i64 %tot\n\
-  store ptr %bnxt, ptr %bp, align 8\n\
+  store ptr %bnxt, ptr %bp, align {ptr_bytes}\n\
   br label %commit\n\
 commit:\n\
   %blk_out = phi ptr [ %blk, %pop ], [ %b, %bump ]\n\
   %cr1 = sub i64 %cr, %tot\n\
   store i64 %cr1, ptr %cp, align 8\n\
-  %up = getelementptr inbounds i8, ptr %pg, i64 24\n\
+  %up = getelementptr inbounds i8, ptr %pg, i64 {used_off}\n\
   %u = load i32, ptr %up, align 4\n\
   %u1 = add i32 %u, 1\n\
   store i32 %u1, ptr %up, align 4\n\
@@ -10269,7 +10375,14 @@ fn bytes_access_word(b: &mut Builder, cx: &LowerCx, reg: &Registry, op: BytesOp)
         BytesOp::LoadU128 | BytesOp::LoadU128At | BytesOp::StoreU128 | BytesOp::StoreU128At => 16,
         BytesOp::Get | BytesOp::Set | BytesOp::GetU8 | BytesOp::SetU8 | BytesOp::GetU8At | BytesOp::SetU8At => 1,
         BytesOp::Len | BytesOp::LenI64 | BytesOp::Data => 0,
-        BytesOp::New | BytesOp::Copy | BytesOp::Compare | BytesOp::Eq => unreachable!(),
+        BytesOp::New
+        | BytesOp::Copy
+        | BytesOp::Compare
+        | BytesOp::Eq
+        | BytesOp::Grow
+        | BytesOp::NewAligned
+        | BytesOp::TryNew
+        | BytesOp::TryNewAligned => unreachable!(),
     };
     let is_write = matches!(
         op,
@@ -10617,163 +10730,21 @@ const RC_FRAME_RELEASED_TOP: i64 = block::RC_FRAME_RELEASED << RC_TOP_SHIFT;
 /// `RC_MIN` (`-2^34`) could wrap into `RC_FRAME` (`+2^34 - 1`).
 const RC_ATOMIC_OVERFLOW_TOP: i64 = block::RC_ATOMIC_OVERFLOW << RC_TOP_SHIFT;
 
-fn is_concurrent_prim(op: &PrimOp) -> bool {
-    matches!(
-        op,
-        PrimOp::Conc(_)
-            | PrimOp::Par { .. }
-            | PrimOp::ArrayCompute { .. }
-            | PrimOp::MVar { .. }
-            | PrimOp::RwLock { .. }
-            | PrimOp::Channel { .. }
-            | PrimOp::Select(_)
-            | PrimOp::Stm { .. }
-            | PrimOp::Atomic(_)
-    )
-}
-
-fn is_concurrent_foreign_symbol(sym: &str) -> bool {
-    sym == "cinch_engine_spawn_pinned"
-        || sym == "pthread_create"
-        || sym.starts_with("cinch_mvar_")
-        || sym.starts_with("cinch_channel_")
-        || sym.starts_with("cinch_select_")
-        || sym.starts_with("cinch_rwlock_")
-        || sym.starts_with("cinch_stm_")
-        || sym.starts_with("cinch_atomic_")
-        || sym.starts_with("cinch_task_")
-        || sym.starts_with("cinch_par_")
-        || sym.starts_with("cinch_coop_")
-        || sym.starts_with("cinch_run_blocking")
-        || sym.starts_with("cinch_array_tabulate")
-        || sym.starts_with("cinch_array_map")
-        || sym.starts_with("cinch_array_zip")
-        || sym.starts_with("cinch_array_filter")
-}
-
-fn is_concurrent_unit_name(name: &str) -> bool {
-    name == "engine/types.engine-spawn-pinned"
-        || name == "engine/types.raw-engine-spawn-pinned"
-        || name == "i.engine$2ftypes$2eengine$2dspawn$2dpinned"
-        || name == "i.engine$2ftypes$2eraw$2dengine$2dspawn$2dpinned"
-        || [
-            "data/array/compute.",
-            "i.data$2farray$2fcompute$2e",
-            "data/array/nd.",
-            "i.data$2farray$2fnd$2e",
-            "data/ad.",
-            "i.data$2fad$2e",
-            "data/device.",
-            "i.data$2fdevice$2e",
-            "data/concurrent/",
-            "i.data$2fconcurrent$2f",
-            "data/det/",
-            "i.data$2fdet$2f",
-            "effect/concurrent.",
-            "i.effect$2fconcurrent$2e",
-            "effect/concurrent/",
-            "i.effect$2fconcurrent$2f",
-            "effect/channel.",
-            "i.effect$2fchannel$2e",
-            "effect/channel/",
-            "i.effect$2fchannel$2f",
-            "effect/stm.",
-            "i.effect$2fstm$2e",
-            "effect/stm/",
-            "i.effect$2fstm$2f",
-            "effect/sync.",
-            "i.effect$2fsync$2e",
-            "effect/sync/",
-            "i.effect$2fsync$2f",
-            "effect/det.",
-            "i.effect$2fdet$2e",
-            "effect/parallel.",
-            "i.effect$2fparallel$2e",
-            "effect/uuid.",
-            "i.effect$2fuuid$2e",
-            "effect/sql.",
-            "i.effect$2fsql$2e",
-            "effect/sql/",
-            "i.effect$2fsql$2f",
-            "engine/runtime.",
-            "i.engine$2fruntime$2e",
-            "engine/ring/spsc.",
-            "i.engine$2fring$2fspsc$2e",
-            "net/http/uring.",
-            "i.net$2fhttp$2furing$2e",
-            "text/xml/stream.",
-            "i.text$2fxml$2fstream$2e",
-        ]
-        .iter()
-        .any(|p| name.starts_with(p))
-}
-
-fn is_known_single_thread_stdlib_unit(name: &str) -> bool {
-    !is_concurrent_unit_name(name)
-        && [
-            "prelude.",
-            "algebra/",
-            "category/",
-            "consensus/",
-            "crypto/",
-            "data/",
-            "effect/",
-            "engine/",
-            "foreign/",
-            "function/",
-            "image/",
-            "meta/",
-            "net/",
-            "prim/",
-            "relation/",
-            "store/",
-            "stream/",
-            "text/",
-        ]
-        .iter()
-        .any(|p| name.starts_with(p))
-}
-
-fn body_reaches_concurrent_external(
-    e: &Core,
-    imported_units: &BTreeMap<String, crate::core::ImportedUnitAbi>,
-) -> bool {
-    let check_sym = |sym: &str| {
-        is_concurrent_unit_name(sym)
-            || (imported_units.contains_key(sym) && !is_known_single_thread_stdlib_unit(sym))
-    };
-    match e {
-        Core::Global(g, _) if check_sym(g.as_str()) => return true,
-        Core::ClosureIs { fn_id, .. } if check_sym(fn_id.as_str()) => return true,
-        _ => {}
-    }
-    crate::core::child_slots_imm(e)
-        .into_iter()
-        .any(|c| body_reaches_concurrent_external(c, imported_units))
-}
-
-/// The header bits above the count field, kept when the released marker
-/// replaces it.
+/// The header bits above the count field, kept when the count field is
+/// rewritten (e.g., frame release marker or `-1 -> +1` sole-ownership demotion).
 const HEADER_RC_MASK: u64 = !((1u64 << block::RC_BITS) - 1);
 
-/// Load the header word at `hp` into a fresh register. The load is
-/// atomic (`monotonic`, an ordinary load on every target, measured free
-/// against a plain one): a block shared with other tasks has its count
-/// changed by their atomic read-modify-writes meanwhile, and a plain load
-/// racing with those reads undef in LLVM's memory model. Stores stay
-/// plain: only a positive count is written in place, and no other thread
-/// can reach that block.
+/// Load the header word at `hp` into a fresh register. The load is always
+/// atomic (`monotonic`, an ordinary `mov`/`ldr` on x86-64/ARM64): under
+/// Reversible Biased Perceus, generic RC helpers unconditionally support both
+/// single-threaded (`rc > 0`) and multi-threaded (`rc < 0`) headers with no
+/// compile-time concurrency whitelist. A plain non-atomic load racing with
+/// another thread's atomic RMW would be UB in LLVM's memory model. Plain stores
+/// remain sound because they run only when `rc > 0` (ST) or after observing
+/// sole-owned `rc == -1` on an owned reference + `fence acquire`.
 fn header_load(b: &mut Builder, hp: &str) -> String {
-    header_load_mt(b, hp, true)
-}
-
-fn header_load_mt(b: &mut Builder, hp: &str, concurrent: bool) -> String {
     let h = b.reg();
-    if concurrent {
-        b.line(&format!("{h} = load atomic i64, ptr {hp} monotonic, align 8"));
-    } else {
-        b.line(&format!("{h} = load i64, ptr {hp}, align 8"));
-    }
+    b.line(&format!("{h} = load atomic i64, ptr {hp} monotonic, align 8"));
     h
 }
 
@@ -10810,13 +10781,38 @@ fn rc_helper_name(drop: bool, class: Class) -> &'static str {
     }
 }
 
-/// The definitions of the four count helpers [`rc_op`] calls, private to
-/// each emitted module. `frame` adds the arms a frame block takes: a dup
-/// of one writes nothing, and a drop of one releases its payload once
-/// (`cinch_frame_release`) instead of counting. A module that neither
-/// holds nor receives a frame block keeps the exact helper it always had,
-/// which is what leaves `--no-stack-alloc` byte-identical.
-fn rc_helpers(frame: bool, concurrent: bool, has_view_proxies: bool, units: &str) -> String {
+/// The definitions of the count helpers [`rc_op`] and `Core::Release` call,
+/// private to each emitted module.
+///
+/// # Reversible Biased Perceus
+///
+/// - **Signed-RC state machine:** `rc > 0` single-threaded (ST), `rc == 0`
+///   immortal/static/arena, `rc < 0` multi-threaded (MT) atomic (`-1` =
+///   sole-owned MT), `RC_FRAME`/`RC_FRAME_RELEASED` stack frame blocks.
+/// - **Asymmetric closure invariant (`MT -> ST` forbidden; `ST -> MT` allowed):**
+///   every mortal child of an MT block is MT, while an ST block may point to MT
+///   children. Demoting a sole-owned parent `-1 -> +1` therefore needs zero
+///   reverse graph walk; MT children heal lazily on contact.
+/// - **Owned-vs-borrowed soundness boundary:**
+///   - `@cinch.rc.unique` (`Core::Release`) and `@cinch.rc.drop.*` consume an
+///     *owned* reference (`|-1| - 1 = 0` other owners, parents, or borrows
+///     anywhere). Observing `rc == -1` via `load atomic monotonic` +
+///     `fence acquire` synchronizes with every prior thread's `Release` drop in
+///     the uninterrupted negative-RC RMW release sequence before restoring
+///     `rc = +1` (preserving `kind` and `layout`) for FBIP in-place reuse or
+///     zero-RMW `%slow` deallocation.
+///   - `@cinch.rc.dup.*` MUST stay atomic (`atomicrmw sub 1 monotonic`) for ALL
+///     `rc < 0`, including `-1`, because `dup` may be called on a *borrowed*
+///     projection of a `rc == -1` child held inside an MT-shared `rc == -2`
+///     parent (or `RwLock::read`/`MVar::read`/`CustomWaker::wake`).
+/// - **No concurrency whitelists:** generic helpers unconditionally emit
+///   `load atomic monotonic` and the cold `%mt:` branch.
+fn rc_helpers(
+    frame: bool,
+    has_view_proxies: bool,
+    pointer_bytes: usize,
+    units: &str,
+) -> String {
     let mut out = String::new();
     for class in [Class::Obj, Class::TObj] {
         for drop in [false, true] {
@@ -10828,36 +10824,89 @@ fn rc_helpers(frame: bool, concurrent: bool, has_view_proxies: bool, units: &str
             }
             let mut b = Builder::new();
             b.reclaim = true;
-            rc_inline(&mut b, drop, "%w", class, frame, concurrent);
+            rc_inline(&mut b, drop, "%w", class, frame);
             b.line("ret void");
             out.push_str(&format!("define internal void @{}(i64 %w) inlinehint nounwind {{\n{}}}\n", name, b.code));
         }
     }
-    // A drop specialisation's test (`Core::Release`): a nonzero word whose
-    // block's thread-local count is exactly one (and not a lazy view proxy).
+    // A drop specialisation's uniqueness test (`Core::Release`): caller holds
+    // an OWNED reference to `%w`. Whenever any scoped heap is active, dispatch
+    // to `@cinch_rc_unique_in_heap(w, usize::MAX)` to require ambient heap
+    // ownership as well as uniqueness (with `-1 -> +1` demotion). Otherwise,
+    // fast path tests `rc == +1`; cold path lazily demotes sole-owned MT
+    // `rc == -1` -> `+1` after `fence acquire` (preserving `kind` and `layout`)
+    // so Perceus FBIP in-place reuse recovers after cross-thread sharing ends.
+    // Lazy view proxies (`VIEW_PROXY_TAG = 254`) are never reported unique.
     if !units.contains(&format!("@{RC_UNIQUE}(")) {
         return out;
     }
     let mut b = Builder::new();
-    let (lblock, lno) = (b.label(), b.label());
+    let active_ty = if pointer_bytes == 4 { "i32" } else { "i64" };
+    let (lblock, lscoped, lfast, lcheck_mt, ldemote, lyes, lno) = (
+        b.label(),
+        b.label(),
+        b.label(),
+        b.label(),
+        b.label(),
+        b.label(),
+        b.label(),
+    );
     b.line("%z = icmp eq i64 %w, 0");
     b.line(&format!("br i1 %z, label %{lno}, label %{lblock}"));
     b.start(&lblock);
+    b.line(&format!(
+        "%act = load atomic {active_ty}, ptr @CINCH_SCOPED_HEAPS_ACTIVE monotonic, align {pointer_bytes}"
+    ));
+    b.line(&format!("%has_scoped = icmp ne {active_ty} %act, 0"));
+    b.line(&format!("br i1 %has_scoped, label %{lscoped}, label %{lfast}"));
+    b.start(&lscoped);
+    b.line(&format!(
+        "%sc_ok = call i64 @cinch_rc_unique_in_heap(i64 %w, {active_ty} -1)"
+    ));
+    b.line("%sc_u = icmp ne i64 %sc_ok, 0");
+    if has_view_proxies {
+        b.line("%sp = inttoptr i64 %w to ptr");
+        b.line("%shp = getelementptr inbounds i8, ptr %sp, i64 -8");
+        let sh = header_load(&mut b, "%shp");
+        b.line(&format!("%sl = lshr i64 {sh}, {}", block::LAYOUT_SHIFT));
+        b.line(&format!("%st = and i64 %sl, {}", block::SHAPE_TAG_MASK));
+        b.line(&format!("%snotvp = icmp ne i64 %st, {VIEW_PROXY_TAG}"));
+        b.line("%su = and i1 %sc_u, %snotvp");
+        b.line("ret i1 %su");
+    } else {
+        b.line("ret i1 %sc_u");
+    }
+    b.start(&lfast);
     b.line("%p = inttoptr i64 %w to ptr");
     b.line("%hp = getelementptr inbounds i8, ptr %p, i64 -8");
-    let h = header_load_mt(&mut b, "%hp", concurrent);
+    let h = header_load(&mut b, "%hp");
     b.line(&format!("%top = shl i64 {h}, {RC_TOP_SHIFT}"));
     if has_view_proxies {
-        b.line(&format!("%rc1 = icmp eq i64 %top, {}", 1i64 << RC_TOP_SHIFT));
         b.line(&format!("%l = lshr i64 {h}, {}", block::LAYOUT_SHIFT));
         b.line(&format!("%t = and i64 %l, {}", block::SHAPE_TAG_MASK));
         b.line(&format!("%notvp = icmp ne i64 %t, {VIEW_PROXY_TAG}"));
-        b.line("%u = and i1 %rc1, %notvp");
-        b.line("ret i1 %u");
+        b.line(&format!("%rc1 = icmp eq i64 %top, {}", 1i64 << RC_TOP_SHIFT));
+        b.line("%fast = and i1 %rc1, %notvp");
+        b.line(&format!("br i1 %fast, label %{lyes}, label %{lcheck_mt}"));
+        b.start(&lcheck_mt);
+        b.line(&format!("%sole_mt = icmp eq i64 %top, {}", -(1i64 << RC_TOP_SHIFT)));
+        b.line("%can_demote = and i1 %sole_mt, %notvp");
+        b.line(&format!("br i1 %can_demote, label %{ldemote}, label %{lno}"));
     } else {
-        b.line(&format!("%u = icmp eq i64 %top, {}", 1i64 << RC_TOP_SHIFT));
-        b.line("ret i1 %u");
+        b.line(&format!("%rc1 = icmp eq i64 %top, {}", 1i64 << RC_TOP_SHIFT));
+        b.line(&format!("br i1 %rc1, label %{lyes}, label %{lcheck_mt}"));
+        b.start(&lcheck_mt);
+        b.line(&format!("%sole_mt = icmp eq i64 %top, {}", -(1i64 << RC_TOP_SHIFT)));
+        b.line(&format!("br i1 %sole_mt, label %{ldemote}, label %{lno}"));
     }
+    b.start(&ldemote);
+    b.line("fence acquire");
+    b.line(&format!("%dm_hi = and i64 {h}, {}", HEADER_RC_MASK as i64));
+    b.line(&format!("%dm_fresh = or i64 %dm_hi, {}", block::RC_FRESH));
+    b.line("store i64 %dm_fresh, ptr %hp, align 8");
+    b.line(&format!("br label %{lyes}"));
+    b.start(&lyes);
+    b.line("ret i1 true");
     b.start(&lno);
     b.line("ret i1 false");
     out.push_str(&format!("define internal i1 @{RC_UNIQUE}(i64 %w) alwaysinline nounwind {{\n{}}}\n", b.code));
@@ -10947,21 +10996,27 @@ fn view_force_helper(reclaim: bool, units: &str) -> String {
 /// The helper [`rc_helpers`] defines for a drop specialisation's test.
 const RC_UNIQUE: &str = "cinch.rc.unique";
 
-/// The fast path of one count operation. An `Obj` word may be 0 (the
-/// `Copy` marker dictionary is the unit word), and a `TObj` word tests its
-/// low bit first: an immediate owns no block. A block word then reads its
-/// header at -8, whose low `RC_BITS` are the signed count, and shifts the
-/// count to the top of the word ([`RC_TOP_SHIFT`]): positive is a count
-/// only this thread changes, updated in place; negative is a block shared
-/// with other tasks, whose count only `cinch_dup_mt`/`cinch_drop_mt`
-/// change (atomically); 0 is immortal (statics, interned symbols) and is
-/// never written.
+/// The fast path of one count operation (Reversible Biased Perceus).
 ///
-/// Dup increments a positive count after one compare. Drop decrements a
-/// count above one after one compare, and hands a count of one to
-/// `cinch_drop_slow`, which releases the block and everything only it
-/// kept alive.
-fn rc_inline(b: &mut Builder, drop: bool, w: &str, class: Class, frame: bool, concurrent: bool) {
+/// An `Obj` word may be 0 (the `Copy` marker dictionary is the unit word), and
+/// a `TObj` word tests its low bit first: an immediate owns no block. A block
+/// word reads its header at -8 via `load atomic i64 monotonic` and shifts the
+/// 35-bit signed count to the top of the word ([`RC_TOP_SHIFT`]):
+///
+/// - Positive (`> 0`, excluding `RC_FRAME`/`RC_FRAME_RELEASED`): ST count,
+///   updated in place with plain arithmetic and a plain store.
+/// - Zero (`0`): immortal (statics, interned symbols, arenas); never written.
+/// - Negative (`< 0`): MT atomic count.
+///   - `drop` on `-1` (sole-owned MT): skips `atomicrmw add`, executes
+///     `fence acquire` (synchronizing with prior `Release` decrements in the
+///     negative-RC RMW release sequence), restores `rc = +1` (preserving
+///     `kind` and `layout`), and jumps directly to `cinch_drop_slow`.
+///   - `drop` on `<= -2`: `atomicrmw add 1 release`, acquiring and repairing
+///     the carry out of bit 34 into `kind` if it took the last reference.
+///   - `dup` on all `< 0` (including `-1`): MUST remain atomic (`atomicrmw sub
+///     1 monotonic` + `-2^33` overflow trap) because `dup` may run on a borrowed
+///     projection of a `rc == -1` child inside an MT-shared `rc == -2` parent.
+fn rc_inline(b: &mut Builder, drop: bool, w: &str, class: Class, frame: bool) {
     let lblock = b.label();
     let ldone = b.label();
     let (word, skip) = if class == Class::TObj {
@@ -10989,19 +11044,16 @@ fn rc_inline(b: &mut Builder, drop: bool, w: &str, class: Class, frame: bool, co
     b.line(&format!(
         "{hp} = getelementptr inbounds i8, ptr {p}, i64 -8"
     ));
-    let h = header_load_mt(b, &hp, concurrent);
+    let h = header_load(b, &hp);
     let top = b.reg();
     b.line(&format!("{top} = shl i64 {h}, {RC_TOP_SHIFT}"));
     let one = 1u64 << block::RC_SHIFT;
     let top_one = 1i64 << RC_TOP_SHIFT;
-    let (lplain, lother) = (b.label(), b.label());
-    let lmt = concurrent.then(|| b.label());
+    let top_neg_one = -(1i64 << RC_TOP_SHIFT);
+    let (lplain, lother, lmt) = (b.label(), b.label(), b.label());
     // A frame block's count is `RC_FRAME`, and a released one's is
     // `RC_FRAME_RELEASED` (block_kinds.rs): neither is ever counted, so
-    // neither is a plain or a shared count. One signed compare excludes
-    // both, and the arm is present exactly when this module can hold or
-    // receive a frame block, which keeps every other module's helper
-    // byte-identical to the one it always had.
+    // neither is a plain or a shared count.
     let not_frame = frame.then(|| {
         let nf = b.reg();
         b.line(&format!("{nf} = icmp slt i64 {top}, {RC_FRAME_RELEASED_TOP}"));
@@ -11033,6 +11085,7 @@ fn rc_inline(b: &mut Builder, drop: bool, w: &str, class: Class, frame: bool, co
     b.start(&lother);
     let lslow_lbl = drop.then(|| b.label());
     if let Some(lslow) = &lslow_lbl {
+        let ldemote = b.label();
         let lframe = not_frame.as_ref().map(|_| b.label());
         let frame_arm = match &lframe {
             Some(lf) => format!(
@@ -11040,19 +11093,26 @@ fn rc_inline(b: &mut Builder, drop: bool, w: &str, class: Class, frame: bool, co
             ),
             None => String::new(),
         };
-        let default_label = lmt.as_deref().unwrap_or(&ldone);
         b.line(&format!(
-            "switch i64 {top}, label %{default_label} [\n  i64 0, label %{ldone}\n  i64 {top_one}, label %{lslow}{frame_arm}\n]"
+            "switch i64 {top}, label %{lmt} [\n  i64 0, label %{ldone}\n  i64 {top_one}, label %{lslow}\n  i64 {top_neg_one}, label %{ldemote}{frame_arm}\n]"
         ));
         b.start(lslow);
         b.line(&format!("call void @cinch_drop_slow(i64 {word})"));
         b.line(&format!("br label %{ldone}"));
+        b.start(&ldemote);
+        let dm_hi = b.reg();
+        let dm_fresh = b.reg();
+        b.line("fence acquire");
+        b.line(&format!("{dm_hi} = and i64 {h}, {}", HEADER_RC_MASK as i64));
+        b.line(&format!("{dm_fresh} = or i64 {dm_hi}, {}", block::RC_FRESH));
+        b.line(&format!("store i64 {dm_fresh}, ptr {hp}, align 8"));
+        b.line(&format!("br label %{lslow}"));
         if let Some(lf) = lframe {
             b.start(&lf);
             b.line(&format!("call void @cinch_frame_release(i64 {word})"));
             b.line(&format!("br label %{ldone}"));
         }
-    } else if let Some(lmt) = &lmt {
+    } else {
         let shared = b.reg();
         b.line(&format!("{shared} = icmp ne i64 {top}, 0"));
         let shared = match &not_frame {
@@ -11064,41 +11124,37 @@ fn rc_inline(b: &mut Builder, drop: bool, w: &str, class: Class, frame: bool, co
             None => shared,
         };
         b.line(&format!("br i1 {shared}, label %{lmt}, label %{ldone}"));
-    } else {
-        b.line(&format!("br label %{ldone}"));
     }
-    if let Some(lmt) = lmt {
-        b.start(&lmt);
-        if let Some(lslow) = &lslow_lbl {
-            let lrel = b.label();
-            let mt_old = b.reg();
-            let mt_top = b.reg();
-            let mt_last = b.reg();
-            let mt_hi = b.reg();
-            let mt_fresh = b.reg();
-            b.line(&format!("{mt_old} = atomicrmw add ptr {hp}, i64 {one} release, align 8"));
-            b.line(&format!("{mt_top} = shl i64 {mt_old}, {RC_TOP_SHIFT}"));
-            b.line(&format!("{mt_last} = icmp eq i64 {mt_top}, {}", -(1i64 << RC_TOP_SHIFT)));
-            b.line(&format!("br i1 {mt_last}, label %{lrel}, label %{ldone}"));
-            b.start(&lrel);
-            b.line("fence acquire");
-            b.line(&format!("{mt_hi} = and i64 {mt_old}, {}", HEADER_RC_MASK as i64));
-            b.line(&format!("{mt_fresh} = or i64 {mt_hi}, {}", block::RC_FRESH));
-            b.line(&format!("store i64 {mt_fresh}, ptr {hp}"));
-            b.line(&format!("br label %{lslow}"));
-        } else {
-            let ltrap = b.label();
-            let mt_old = b.reg();
-            let mt_top = b.reg();
-            let mt_ovf = b.reg();
-            b.line(&format!("{mt_old} = atomicrmw sub ptr {hp}, i64 {one} monotonic, align 8"));
-            b.line(&format!("{mt_top} = shl i64 {mt_old}, {RC_TOP_SHIFT}"));
-            b.line(&format!("{mt_ovf} = icmp sle i64 {mt_top}, {RC_ATOMIC_OVERFLOW_TOP}"));
-            b.line(&format!("br i1 {mt_ovf}, label %{ltrap}, label %{ldone}"));
-            b.start(&ltrap);
-            b.line("call void @llvm.trap()");
-            b.line("unreachable");
-        }
+    b.start(&lmt);
+    if let Some(lslow) = &lslow_lbl {
+        let lrel = b.label();
+        let mt_old = b.reg();
+        let mt_top = b.reg();
+        let mt_last = b.reg();
+        let mt_hi = b.reg();
+        let mt_fresh = b.reg();
+        b.line(&format!("{mt_old} = atomicrmw add ptr {hp}, i64 {one} release, align 8"));
+        b.line(&format!("{mt_top} = shl i64 {mt_old}, {RC_TOP_SHIFT}"));
+        b.line(&format!("{mt_last} = icmp eq i64 {mt_top}, {top_neg_one}"));
+        b.line(&format!("br i1 {mt_last}, label %{lrel}, label %{ldone}"));
+        b.start(&lrel);
+        b.line("fence acquire");
+        b.line(&format!("{mt_hi} = and i64 {mt_old}, {}", HEADER_RC_MASK as i64));
+        b.line(&format!("{mt_fresh} = or i64 {mt_hi}, {}", block::RC_FRESH));
+        b.line(&format!("store i64 {mt_fresh}, ptr {hp}"));
+        b.line(&format!("br label %{lslow}"));
+    } else {
+        let ltrap = b.label();
+        let mt_old = b.reg();
+        let mt_top = b.reg();
+        let mt_ovf = b.reg();
+        b.line(&format!("{mt_old} = atomicrmw sub ptr {hp}, i64 {one} monotonic, align 8"));
+        b.line(&format!("{mt_top} = shl i64 {mt_old}, {RC_TOP_SHIFT}"));
+        b.line(&format!("{mt_ovf} = icmp sle i64 {mt_top}, {RC_ATOMIC_OVERFLOW_TOP}"));
+        b.line(&format!("br i1 {mt_ovf}, label %{ltrap}, label %{ldone}"));
+        b.start(&ltrap);
+        b.line("call void @llvm.trap()");
+        b.line("unreachable");
     }
     b.start(&ldone);
 }
@@ -11292,90 +11348,190 @@ fn prim_body(b: &mut Builder, cx: &LowerCx, reg: &Registry, name: &str, op: Prim
         ArrayCompute { op: compute_op, .. } => {
             arrays_codegen::emit_compute(b, reg, name, op, compute_op)
         }
-        Slots { op: slot_op, classes } => slots_codegen::emit(b, reg, slot_op, classes),
+        Slots { op: slot_op, classes } => slots_codegen::emit(b, reg, name, slot_op, classes),
         Managed { op: managed_op, classes } => managed_codegen::emit(b, reg, managed_op, classes),
-        Alloc { op: alloc_op, classes } => {
-            use crate::core::AllocOp::*;
-            let ret_code = scan_code(classes[0]);
-            let r = match alloc_op {
-                WithGlobal => rt_call(
-                    b,
-                    alloc_op.extern_name(),
-                    &["i64 %p0".to_string(), "i64 %p1".to_string()],
-                ),
-                WithBump => rt_call(
-                    b,
-                    alloc_op.extern_name(),
-                    &[format!("i64 {ret_code}"), "i64 %p0".to_string(), "i64 %p1".to_string()],
-                ),
-                WithFixedBuffer | WithPool => rt_call(
-                    b,
-                    alloc_op.extern_name(),
-                    &[
-                        "i64 %p0".to_string(),
-                        format!("i64 {ret_code}"),
-                        "i64 %p1".to_string(),
-                        "i64 %p2".to_string(),
-                        "i64 %p3".to_string(),
-                        "i64 %p4".to_string(),
-                    ],
-                ),
-                WithBudget => rt_call(
-                    b,
-                    alloc_op.extern_name(),
-                    &[
-                        "i64 %p0".to_string(),
-                        "i64 %p1".to_string(),
-                        "i64 %p2".to_string(),
-                        "i64 %p3".to_string(),
-                        "i64 %p4".to_string(),
-                    ],
-                ),
-                WithCustom => rt_call(
-                    b,
-                    alloc_op.extern_name(),
-                    &[
-                        format!("i64 {ret_code}"),
-                        "i64 %p0".to_string(),
-                        "i64 %p1".to_string(),
-                        "i64 %p2".to_string(),
-                        "i64 %p3".to_string(),
-                    ],
-                ),
-                CapBytes | CapIn => rt_call(
-                    b,
-                    alloc_op.extern_name(),
-                    &["i64 %p0".to_string(), "i64 %p1".to_string()],
-                ),
-                CapRaw => rt_call(
-                    b,
-                    alloc_op.extern_name(),
-                    &["i64 %p0".to_string(), "i64 %p1".to_string(), "i64 %p2".to_string()],
-                ),
-                CapFreeRaw => rt_call(
-                    b,
-                    alloc_op.extern_name(),
-                    &[
-                        "i64 %p0".to_string(),
-                        "i64 %p1".to_string(),
-                        "i64 %p2".to_string(),
-                        "i64 %p3".to_string(),
-                    ],
-                ),
-                CapUsed | CapPeak | CapCount | CapReset => {
-                    rt_call(b, alloc_op.extern_name(), &["i64 %p0".to_string()])
+        Heap { op: heap_op, classes } => {
+            use crate::core::HeapOp::*;
+            let c0 = scan_code(frame_class(classes[0]));
+            let c1 = scan_code(frame_class(classes[1]));
+            match heap_op {
+                CacheLineBytes | GlobalHandle => {
+                    let r = rt_call_ty(b, b.size_ty(), heap_op.extern_name(), &[]);
+                    let w = usize_to_word(b, &r);
+                    ret(b, &w);
                 }
-                CapEvacuate => rt_call(
-                    b,
-                    alloc_op.extern_name(),
-                    &[
-                        "i64 %p0".to_string(),
-                        "i64 %p1".to_string(),
-                        format!("i64 {ret_code}"),
-                    ],
-                ),
-            };
-            ret(b, &r);
+                SlabFromStatic | SlabFromRange | SlabFromRangeUncached => {
+                    let p0 = b.reg();
+                    b.line(&format!("{p0} = inttoptr i64 %p0 to ptr"));
+                    let len = usize_arg(b, "%p1");
+                    let r = rt_call(b, heap_op.extern_name(), &[format!("ptr {p0}"), len]);
+                    ret(b, &r);
+                }
+                SlabCapacity => {
+                    let r = rt_call_ty(
+                        b,
+                        b.size_ty(),
+                        heap_op.extern_name(),
+                        &["i64 %p0".to_string()],
+                    );
+                    let w = usize_to_word(b, &r);
+                    ret(b, &w);
+                }
+                SlabLoadUsize => {
+                    let off = usize_arg(b, "%p1");
+                    let r = rt_call_ty(
+                        b,
+                        b.size_ty(),
+                        heap_op.extern_name(),
+                        &["i64 %p0".to_string(), off],
+                    );
+                    let w = usize_to_word(b, &r);
+                    ret(b, &w);
+                }
+                SlabStoreUsize => {
+                    let off = usize_arg(b, "%p1");
+                    let val = usize_arg(b, "%p2");
+                    let _ = rt_call(
+                        b,
+                        heap_op.extern_name(),
+                        &["i64 %p0".to_string(), off, val],
+                    );
+                    ret(b, "0");
+                }
+                SpecDefault | SpecSystem => {
+                    let r = rt_call(b, heap_op.extern_name(), &[]);
+                    ret(b, &r);
+                }
+                SpecBumpOver | SpecFixedOn | SpecPoolOn | SpecSynchronized | SpecZeroOnFree
+                | Create => {
+                    let r = rt_call(b, heap_op.extern_name(), &["i64 %p0".to_string()]);
+                    ret(b, &r);
+                }
+                SpecFixed | SpecPool => {
+                    let cap = usize_arg(b, "%p0");
+                    let r = rt_call(b, heap_op.extern_name(), &[cap]);
+                    ret(b, &r);
+                }
+                SpecLimit => {
+                    let max_bytes = usize_arg(b, "%p0");
+                    let r = rt_call(
+                        b,
+                        heap_op.extern_name(),
+                        &[max_bytes, "i64 %p1".to_string()],
+                    );
+                    ret(b, &r);
+                }
+                SpecFromSlab => {
+                    let cap = usize_arg(b, "%p0");
+                    let resize = unwrap_option_word(b, "%p4");
+                    let r = rt_call(
+                        b,
+                        heap_op.extern_name(),
+                        &[
+                            cap,
+                            "i64 %p1".to_string(),
+                            format!("i64 {c0}"),
+                            "i64 %p2".to_string(),
+                            "i64 %p3".to_string(),
+                            format!("i64 {resize}"),
+                        ],
+                    );
+                    ret(b, &r);
+                }
+                SpecFromSlabOn => {
+                    let resize = unwrap_option_word(b, "%p4");
+                    let r = rt_call(
+                        b,
+                        heap_op.extern_name(),
+                        &[
+                            "i64 %p0".to_string(),
+                            "i64 %p1".to_string(),
+                            format!("i64 {c0}"),
+                            "i64 %p2".to_string(),
+                            "i64 %p3".to_string(),
+                            format!("i64 {resize}"),
+                        ],
+                    );
+                    ret(b, &r);
+                }
+                SpecFromRaw => {
+                    let resize = unwrap_option_word(b, "%p2");
+                    let realloc = unwrap_option_word(b, "%p3");
+                    let r = rt_call(
+                        b,
+                        heap_op.extern_name(),
+                        &[
+                            "i64 %p0".to_string(),
+                            "i64 %p1".to_string(),
+                            format!("i64 {resize}"),
+                            format!("i64 {realloc}"),
+                        ],
+                    );
+                    ret(b, &r);
+                }
+                With => {
+                    let r = rt_call(
+                        b,
+                        heap_op.extern_name(),
+                        &[
+                            "i64 %p0".to_string(),
+                            format!("i64 {c0}"),
+                            "i64 %p1".to_string(),
+                        ],
+                    );
+                    ret(b, &r);
+                }
+                TryWith => {
+                    let r = rt_call(
+                        b,
+                        heap_op.extern_name(),
+                        &[
+                            "i64 %p0".to_string(),
+                            format!("i64 {c0}"),
+                            "i64 %p1".to_string(),
+                            "i64 %p2".to_string(),
+                            "i64 %p3".to_string(),
+                        ],
+                    );
+                    ret(b, &r);
+                }
+                Measure | Open | Use => {
+                    let r = rt_call(
+                        b,
+                        heap_op.extern_name(),
+                        &[
+                            "i64 %p0".to_string(),
+                            format!("i64 {c0}"),
+                            "i64 %p1".to_string(),
+                            "i64 %p2".to_string(),
+                        ],
+                    );
+                    ret(b, &r);
+                }
+                In => {
+                    let handle = usize_arg(b, "%p0");
+                    let r = rt_call(
+                        b,
+                        heap_op.extern_name(),
+                        &[handle, format!("i64 {c0}"), "i64 %p1".to_string()],
+                    );
+                    ret(b, &r);
+                }
+                Loop => {
+                    let r = rt_call(
+                        b,
+                        heap_op.extern_name(),
+                        &[
+                            "i64 %p0".to_string(),
+                            format!("i64 {c0}"),
+                            format!("i64 {c1}"),
+                            "i64 %p1".to_string(),
+                            "i64 %p2".to_string(),
+                        ],
+                    );
+                    ret(b, &r);
+                }
+            }
         }
         Value(_) => unreachable!("inline ValOp is lowered directly in CoreEmitter"),
         MVar { op: mvar_op, classes } => mvar_codegen::emit(b, reg, name, op, mvar_op, classes),
@@ -11590,6 +11746,9 @@ fn prim_body(b: &mut Builder, cx: &LowerCx, reg: &Registry, name: &str, op: Prim
         ViewProxyNew { .. } | ViewProxyIs | ViewProxyCarrier { .. } => {
             unreachable!("view proxy primitives are emitted inline");
         }
+        HeapCtorIn { .. } | HeapPromoteIn { .. } => {
+            unreachable!("heap placement primitives are emitted inline");
+        }
         Bytes(k) => {
             // The `Bytes` externs take machine counts, indices and byte
             // values; immediate `Nat` words convert locally, with runtime
@@ -11688,6 +11847,37 @@ fn prim_body(b: &mut Builder, cx: &LowerCx, reg: &Registry, name: &str, op: Prim
                     let r = rt_call(b, "cinch.typed.bytes.eq", &args);
                     ret(b, &r);
                 }
+                BytesOp::Grow => {
+                    let cap = usize_arg(b, "%p1");
+                    let shift = usize_arg(b, "%p2");
+                    let r = rt_call(
+                        b,
+                        k.extern_name(),
+                        &["i64 %p0".to_string(), cap, shift],
+                    );
+                    ret(b, &r);
+                }
+                BytesOp::NewAligned => {
+                    let len = usize_arg(b, "%p0");
+                    let align = usize_arg(b, "%p1");
+                    let r = rt_call(b, k.extern_name(), &[len, align]);
+                    ret(b, &r);
+                }
+                BytesOp::TryNew => {
+                    let len = usize_arg(b, "%p0");
+                    let r = rt_call(b, k.extern_name(), &[len]);
+                    let is_oom = b.reg();
+                    b.line(&format!("{is_oom} = icmp eq i64 {r}, 0"));
+                    ret_option(b, reg, op, name, &is_oom, |_| r);
+                }
+                BytesOp::TryNewAligned => {
+                    let len = usize_arg(b, "%p0");
+                    let align = usize_arg(b, "%p1");
+                    let r = rt_call(b, k.extern_name(), &[len, align]);
+                    let is_oom = b.reg();
+                    b.line(&format!("{is_oom} = icmp eq i64 {r}, 0"));
+                    ret_option(b, reg, op, name, &is_oom, |_| r);
+                }
                 BytesOp::LoadU128
                 | BytesOp::LoadU128At
                 | BytesOp::StoreU128
@@ -11759,6 +11949,18 @@ fn prim_body(b: &mut Builder, cx: &LowerCx, reg: &Registry, name: &str, op: Prim
                     let n = rt_call(b, "cinch_nat_to_len", &["i64 %p0".to_string()]);
                     let r = rt_call(b, k.extern_name(), &[format!("i64 {n}")]);
                     ret(b, &r);
+                }
+                QueryExhausted => {
+                    let msg = "cinch: exhausted: query iterations (E-QUERY-CONVERGENCE)";
+                    let name = b.dec_name("query.limit");
+                    b.global("declare i32 @dprintf(i32, ptr, ...)".into());
+                    b.global(format!(
+                        "@{} = private constant [{} x i8] c\"{msg}\\0A\\00\"",
+                        quote(&name), msg.len() + 2,
+                    ));
+                    b.line(&format!("call i32 (i32, ptr, ...) @dprintf(i32 2, ptr @{})", quote(&name)));
+                    b.line("call void @exit(i32 73)");
+                    b.line("unreachable");
                 }
                 FsMkdir | FsRemove | SignalSend => {
                     let r = rt_call(
@@ -14657,6 +14859,7 @@ fn core_body(b: &mut Builder, reg: &Registry, f: &FnDef, width: usize) -> Result
         token_ctors: HashMap::new(),
         immortal: f.meta.immortal_params.iter().copied().map(LocalId).collect(),
         deep_unique_lam_locals: HashSet::new(),
+        rodata_lets: HashMap::new(),
         trmc: None,
         val_self_loop: vsig.is_some() && has_self_tail_call(&f.body, f.id.as_str(), f.arity()),
         val_tail_dst: None,
@@ -14874,6 +15077,7 @@ fn collect_prims(e: &Core, out: &mut BTreeSet<PrimOp>, has_view_proxies: &mut bo
             if matches!(op, PrimOp::ViewProxyNew { .. }) {
                 *has_view_proxies = true;
             } else if !matches!(op, PrimOp::Value(_) | PrimOp::ViewProxyIs | PrimOp::ViewProxyCarrier { .. }
+                | PrimOp::HeapCtorIn { .. } | PrimOp::HeapPromoteIn { .. }
                 | PrimOp::Ev { op: crate::core::EvOp::TraceSite | crate::core::EvOp::TraceTail | crate::core::EvOp::CleanupSite, .. }) {
                 out.insert(*op);
             }
@@ -15146,6 +15350,8 @@ struct CoreEmitter<'a, 'b> {
     immortal: HashSet<LocalId>,
     /// Locals bound to a `DeepUnique`-capture `spawn` closure (`Core::Lam`).
     deep_unique_lam_locals: HashSet<LocalId>,
+    /// ANF locals bound to pure `.rodata`-eligible constant `Core` expressions.
+    rodata_lets: HashMap<LocalId, Core>,
     /// Destination-passing Tail Recursion Modulo Cons (TRMC) state:
     /// `(root_slot :: alloca i64, hole_slot :: alloca ptr)`.
     trmc: Option<(String, String)>,
@@ -16465,6 +16671,8 @@ impl CoreEmitter<'_, '_> {
                 PrimOp::ViewProxyNew { .. }
                 | PrimOp::ViewProxyIs
                 | PrimOp::ViewProxyCarrier { .. }
+                | PrimOp::HeapCtorIn { .. }
+                | PrimOp::HeapPromoteIn { .. }
                 | PrimOp::Ev { op: crate::core::EvOp::TraceSite | crate::core::EvOp::TraceTail | crate::core::EvOp::CleanupSite, .. },
             ) => None,
             Core::Prim(op) => Some((op.symbol(), op.arity())),
@@ -16931,6 +17139,9 @@ impl CoreEmitter<'_, '_> {
                 if !self.bound.contains(x) {
                     return err(format!("let binds unknown local {}", x.0));
                 }
+                if self.is_rodata_const_core(e) {
+                    self.rodata_lets.insert(*x, (**e).clone());
+                }
                 if self.virtual_let(*x, e, body)? {
                     return self.emit_expr(body);
                 }
@@ -16964,11 +17175,38 @@ impl CoreEmitter<'_, '_> {
             ),
             Core::Demand(cell, class) => {
                 let v = self.emit_expr(cell)?;
-                let r = self.b.reg();
+                let active_ty = self.b.size_ty();
+                let active_align = self.b.pointer_bytes;
+                let act = self.b.reg();
                 self.b.line(&format!(
-                    "{r} = call i64 @{}(i64 {v}, i1 {})",
+                    "{act} = load atomic {active_ty}, ptr @CINCH_SCOPED_HEAPS_ACTIVE monotonic, align {active_align}"
+                ));
+                let has_scoped = self.b.reg();
+                self.b.line(&format!("{has_scoped} = icmp ne {active_ty} {act}, 0"));
+                let (lslow, lfast, lmerge) = (self.b.label(), self.b.label(), self.b.label());
+                let prof_unlikely = self.reg.prof_unlikely();
+                self.b.line(&format!(
+                    "br i1 {has_scoped}, label %{lslow}, label %{lfast}, !prof {prof_unlikely}"
+                ));
+                self.b.start(&lslow);
+                let r_slow = rt_call(
+                    self.b,
+                    "cinch_memo_force",
+                    &[format!("i64 {v}"), format!("i64 {}", q_counted(*class))],
+                );
+                self.b.line(&format!("br label %{lmerge}"));
+                self.b.start(&lfast);
+                let r_fast = self.b.reg();
+                self.b.line(&format!(
+                    "{r_fast} = call i64 @{}(i64 {v}, i1 {})",
                     quote("__cinch_demand"),
                     q_counted(*class) != 0,
+                ));
+                self.b.line(&format!("br label %{lmerge}"));
+                self.b.start(&lmerge);
+                let r = self.b.reg();
+                self.b.line(&format!(
+                    "{r} = phi i64 [ {r_slow}, %{lslow} ], [ {r_fast}, %{lfast} ]"
                 ));
                 rc_op(self.b, self.reg.rc_debug, false, &r, *class);
                 Ok(r)
@@ -17267,6 +17505,7 @@ impl CoreEmitter<'_, '_> {
         }
         let is_param = block.0 < self.arity;
         let statically_unique = !self.reg.has_view_proxies
+            && token.is_none()
             && !(is_param && (self.reg.object || self.reg.frame_receivers.contains(&self.unit)))
             && self.unique_releases.is_some_and(|s| s.contains(&block.0));
         if statically_unique {
@@ -17624,6 +17863,95 @@ impl CoreEmitter<'_, '_> {
         w
     }
 
+    #[crate::grows_stack]
+    fn emit_heap_placement_op(&mut self, op: PrimOp, args: &[Core]) -> Result<String> {
+        match op {
+            PrimOp::HeapCtorIn { arity } => {
+                if args.len() != arity + 2 {
+                    return err(format!(
+                        "internal error: HeapCtorIn@{arity} expects {} arguments, got {}",
+                        arity + 2,
+                        args.len()
+                    ));
+                }
+                let handle_w = self.emit_expr(&args[0])?;
+                let Core::Ctor(ctor_id, _) = &args[1] else {
+                    return err("internal error: HeapCtorIn constructor argument must be Core::Ctor");
+                };
+                let ctor_name = ctor_id.symbol();
+                if arity == 0 {
+                    // Zero-field constructors live in static `.rodata` (depth 0).
+                    return self.ctor_block(&ctor_name);
+                }
+                let can_direct_alloc = self.reg.ctor_descs.contains_key(ctor_name.as_str())
+                    && self.reg.plan_of(&ctor_name).is_none()
+                    && !self.reg.val_sigs.contains_key(ctor_name.as_str())
+                    && self
+                        .reg
+                        .ctors
+                        .get(ctor_name.as_str())
+                        .is_some_and(|(_, fields)| *fields == arity);
+                if can_direct_alloc {
+                    let mut vals = Vec::with_capacity(arity);
+                    for a in &args[2..] {
+                        vals.push(self.emit_expr(a)?);
+                    }
+                    let wide = self
+                        .reg
+                        .unit_params
+                        .get(ctor_name.as_str())
+                        .is_some_and(|cs| cs.as_slice() == [Class::Wide]);
+                    let bytes = if wide { 16 } else { 8 * arity };
+                    let desc = self.reg.ctor_desc(&ctor_name)?;
+                    let p = self.b.reg();
+                    ctor_alloc_call_in(self.b, self.reg, &p, &handle_w, bytes, desc);
+                    for (i, v) in vals.iter().enumerate() {
+                        if wide {
+                            self.b.line(&format!("store i128 {v}, ptr {p}, align 8"));
+                        } else {
+                            self.b.store_at(&p, 8 * i, v);
+                        }
+                    }
+                    let w = self.b.reg();
+                    self.b.line(&format!("{w} = ptrtoint ptr {p} to i64"));
+                    Ok(w)
+                } else {
+                    let w = self.emit_app(&args[1], &args[2..])?;
+                    if self.reg.plan_of(&ctor_name).is_some() {
+                        let h = usize_arg(self.b, &handle_w);
+                        let code = scan_code(Class::Obj);
+                        Ok(rt_call(
+                            self.b,
+                            "cinch_heap_promote_in",
+                            &[h, format!("i64 {w}"), format!("i64 {code}")],
+                        ))
+                    } else {
+                        Ok(w)
+                    }
+                }
+            }
+            PrimOp::HeapPromoteIn { class } => {
+                if args.len() != 2 {
+                    return err("internal error: HeapPromoteIn expects 2 arguments");
+                }
+                let handle_w = self.emit_expr(&args[0])?;
+                let val_w = self.emit_expr(&args[1])?;
+                let c = concrete(class);
+                if !counted_class(c) {
+                    return Ok(val_w);
+                }
+                let h = usize_arg(self.b, &handle_w);
+                let code = scan_code(c);
+                Ok(rt_call(
+                    self.b,
+                    "cinch_heap_promote_in",
+                    &[h, format!("i64 {val_w}"), format!("i64 {code}")],
+                ))
+            }
+            _ => unreachable!("unexpected heap placement op"),
+        }
+    }
+
     /// Emit an application: a saturated call of a known unit is a direct
     /// `call`; anything else (a dynamic head, a partial application, an
     /// over-application) goes through the `__apply` stub.
@@ -17794,8 +18122,440 @@ impl CoreEmitter<'_, '_> {
         Ok(Some(result))
     }
 
+    fn extract_core_list_items<'c>(&'c self, mut cur: &'c Core) -> Option<Vec<&'c Core>> {
+        let mut items = Vec::new();
+        let mut hops = 0usize;
+        loop {
+            hops += 1;
+            if hops > 65536 {
+                return None;
+            }
+            if let Core::Var(id) = cur {
+                if let Some(rhs) = self.rodata_lets.get(id) {
+                    cur = rhs;
+                    continue;
+                }
+            }
+            match cur {
+                Core::App(f, args) if args.len() == 1 => {
+                    if let Core::Global(gid, _) = &**f {
+                        let s = gid.as_str();
+                        if s.starts_with("data/from-list.FromList_List.from-list")
+                            || s.starts_with("data/list.to-list")
+                        {
+                            cur = &args[0];
+                            continue;
+                        }
+                    }
+                }
+                _ => {}
+            }
+            match cur {
+                Core::Ctor(cid, _) if Self::rodata_base(cid.as_str()) == "data/core.Nil" => {
+                    return Some(items);
+                }
+                Core::App(f, args) if args.is_empty() => {
+                    if let Core::Ctor(cid, _) = &**f {
+                        if Self::rodata_base(cid.as_str()) == "data/core.Nil" {
+                            return Some(items);
+                        }
+                    }
+                    return None;
+                }
+                Core::App(f, args) if args.len() == 2 => {
+                    let is_cons = match &**f {
+                        Core::Ctor(cid, _) => {
+                            Self::rodata_base(cid.as_str()) == "data/core.Cons"
+                        }
+                        Core::Global(gid, _) => gid.as_str().starts_with("data/list.:"),
+                        _ => false,
+                    };
+                    if is_cons {
+                        items.push(&args[0]);
+                        cur = &args[1];
+                    } else {
+                        return None;
+                    }
+                }
+                _ => return None,
+            }
+        }
+    }
+
+    fn extract_const_u8_list(&self, xs: &Core) -> Option<Vec<u8>> {
+        let items = self.extract_core_list_items(xs)?;
+        let mut out = Vec::with_capacity(items.len());
+        for mut it in items {
+            while let Core::Var(id) = it {
+                let Some(rhs) = self.rodata_lets.get(id) else { break };
+                it = rhs;
+            }
+            match it {
+                Core::Int(v) if (0..=255).contains(v) => out.push(*v as u8),
+                Core::ConstBig { nat: true, digits } => {
+                    let v: u8 = digits.parse().ok()?;
+                    out.push(v);
+                }
+                _ => return None,
+            }
+        }
+        Some(out)
+    }
+
+    fn rodata_base(name: &str) -> &str {
+        name.split(['@', '#']).next().unwrap_or(name)
+    }
+
+    fn rodata_table_ctor(name: &str) -> bool {
+        matches!(
+            Self::rodata_base(name),
+            "prim/rel.MkTable" | "prim/rel.MkTotalTable" | "data/table.MkTable" | "data/table.MkTotalTable"
+        )
+    }
+
+    fn rodata_ctor_desc(&self, ctor: &str, arity: usize) -> Option<u64> {
+        let base = Self::rodata_base(ctor);
+        let (_, fields) = self.reg.ctors.get(ctor).or_else(|| self.reg.ctors.get(base)).copied()?;
+        if fields != arity
+            || self.reg.plan_of(ctor).is_some()
+            || self.reg.plan_of(base).is_some()
+            || self.reg.val_sigs.contains_key(ctor)
+            || self.reg.val_sigs.contains_key(base)
+        {
+            return None;
+        }
+        if let Some(classes) = self.reg.unit_params.get(ctor).or_else(|| self.reg.unit_params.get(base)) {
+            if classes.len() == fields && classes.iter().any(|c| *c == Class::Wide || c.is_val()) {
+                return None;
+            }
+        }
+        self.reg
+            .ctor_descs
+            .get(ctor)
+            .or_else(|| self.reg.ctor_descs.get(base))
+            .copied()
+    }
+
+    fn rodata_array_elem_format(&self, f: &Core, items: &[&Core]) -> Option<i64> {
+        match f {
+            Core::Prim(PrimOp::Array { op: crate::arrays::ArrayOp::FromList, classes, packed: None }) => {
+                let code = match classes[0] {
+                    Class::Raw => 0,
+                    Class::Obj => 1,
+                    Class::TObj => 2,
+                    _ => return None,
+                };
+                Some(code)
+            }
+            Core::Global(gid, _) if gid.as_str().starts_with("data/array.from-list") => {
+                let s = gid.as_str();
+                if let Some((_, spec)) = s.rsplit_once('@') {
+                    let clean_spec = spec.split('#').next().unwrap_or(spec);
+                    return match clean_spec {
+                        "R" | "0" => Some(0),
+                        "O" | "1" => Some(1),
+                        "T" | "2" => Some(2),
+                        _ => None,
+                    };
+                }
+                if let Some(mut first) = items.first().copied() {
+                    while let Core::Var(id) = first {
+                        let Some(rhs) = self.rodata_lets.get(id) else { break };
+                        first = rhs;
+                    }
+                    return match first {
+                        Core::Int(_) | Core::Bool(_) | Core::Unit => Some(0),
+                        Core::ConstBig { .. } => Some(2),
+                        _ => Some(1),
+                    };
+                }
+                Some(1)
+            }
+            _ => None,
+        }
+    }
+
+    fn is_rodata_const_core(&self, e: &Core) -> bool {
+        self.rodata_eligible(e, false)
+    }
+
+    // ConstBytes also represents ordinary evaluated buffers. Only a table's
+    // private index field may turn one into a static Bytes object.
+    fn rodata_eligible(&self, e: &Core, table_index: bool) -> bool {
+        if self.b.pointer_bytes != 8 || self.reg.partial_module {
+            return false;
+        }
+        match e {
+            Core::Var(id) => self.rodata_lets.contains_key(id),
+            Core::Int(_) | Core::Bool(_) | Core::Unit | Core::Zero(_) => true,
+            Core::ConstBig { nat, digits } => immediate_word(self.b.pointer_bytes, *nat, digits).is_some(),
+            Core::ConstString { ctor, .. } => {
+                self.reg.ctors.get(ctor.as_str()).map(|(_, f)| *f) == Some(1)
+                    && self.reg.ctor_desc(&ctor.symbol()).is_ok()
+            }
+            Core::ConstBytes(_) => table_index,
+            Core::Ctor(cid, _) => self.rodata_ctor_desc(&cid.symbol(), 0).is_some(),
+            Core::App(f, args) => {
+                if let Core::Global(gid, _) = &**f {
+                    let s = gid.as_str();
+                    if (s.starts_with("data/from-list.FromList_List.from-list")
+                        || s.starts_with("data/list.to-list"))
+                        && args.len() == 1
+                    {
+                        return self.rodata_eligible(&args[0], table_index);
+                    }
+                    if (s.starts_with("prim/rel.from-rodata")
+                        || s.starts_with("prim/rel.total-from-rodata")
+                        || s.starts_with("data/table.from-rodata")
+                        || s.starts_with("data/table.total-from-rodata"))
+                        && args.len() == 2
+                    {
+                        return self.is_rodata_const_core(&args[0])
+                            && self.rodata_eligible(&args[1], true);
+                    }
+                    if s.starts_with("data/list.:") && args.len() == 2 {
+                        return self.rodata_ctor_desc("data/core.Cons@O", 2).is_some()
+                            && args.iter().all(|a| self.rodata_eligible(a, table_index));
+                    }
+                }
+                if args.len() == 1 {
+                    if let Some(items) = self.extract_core_list_items(&args[0]) {
+                        if self.rodata_array_elem_format(f, &items).is_some()
+                            && 2 + items.len() < (block::LAYOUT_BIG as usize)
+                            && items.iter().all(|it| self.is_rodata_const_core(it))
+                        {
+                            return true;
+                        }
+                    }
+                }
+                if let Core::Ctor(cid, _) = &**f {
+                    let table = Self::rodata_table_ctor(cid.as_str());
+                    return self.rodata_ctor_desc(&cid.symbol(), args.len()).is_some()
+                        && !args.iter().any(|a| self.rep_wide(a) || self.expr_val_size_align(a).is_some())
+                        && args.iter().enumerate().all(|(i, a)| {
+                            self.rodata_eligible(a, table_index || (table && i == 1))
+                        });
+                }
+                false
+            }
+            _ => false,
+        }
+    }
+
+    fn emit_rodata_bytes_global(&mut self, bytes: &[u8]) -> String {
+        let unit = self.unit.clone();
+        let name = self.b.dec_name(&format!("{unit}.robytes"));
+        let qname = quote(&name);
+        let len = bytes.len();
+        let shape = format!("{{ i64, i64, ptr, [{len} x i8] }}");
+        let hdr = block::static_header(block::KIND_BYTES_STATIC, 2) as i64;
+        let data = if bytes.is_empty() {
+            "[0 x i8] zeroinitializer".to_string()
+        } else {
+            format!("[{len} x i8] c\"{}\"", c_string_bytes(bytes))
+        };
+        let data_ptr = format!("getelementptr inbounds ({shape}, ptr @{qname}, i64 0, i32 3)");
+        let payload_ptr = format!("getelementptr inbounds ({shape}, ptr @{qname}, i64 0, i32 1)");
+        self.b.global(format!(
+            "@{qname} = private unnamed_addr constant {shape} {{ i64 {hdr}, i64 {len}, ptr {data_ptr}, {data} }}, align 8"
+        ));
+        payload_ptr
+    }
+
+    fn emit_rodata_static_word(&mut self, e: &Core) -> Result<StaticWord> {
+        match e {
+            Core::Var(id) => {
+                let rhs = self
+                    .rodata_lets
+                    .get(id)
+                    .cloned()
+                    .ok_or_else(|| crate::Error::plain("expected rodata local binding"))?;
+                self.emit_rodata_static_word(&rhs)
+            }
+            Core::Int(i) => Ok(StaticWord::Int(*i)),
+            Core::Bool(b) => Ok(StaticWord::Int(i64::from(*b))),
+            Core::Unit | Core::Zero(_) => Ok(StaticWord::Int(0)),
+            Core::ConstBig { nat, digits } => {
+                let w = immediate_word(self.b.pointer_bytes, *nat, digits)
+                    .ok_or_else(|| crate::Error::plain("expected immediate integer in rodata constant"))?;
+                Ok(StaticWord::Int(w))
+            }
+            Core::ConstString { ctor, bytes } => {
+                let addr = self.string_address(ctor, bytes)?;
+                Ok(StaticWord::Ptr(addr))
+            }
+            Core::ConstBytes(buf) => Ok(StaticWord::Ptr(self.emit_rodata_bytes_global(buf))),
+            Core::Ctor(cid, _) => {
+                let sym = cid.symbol();
+                let desc = self.rodata_ctor_desc(&sym, 0)
+                    .ok_or_else(|| crate::Error::plain("missing rodata nullary ctor desc"))?;
+                ensure_static_ctor(self.b, self.reg, &sym, desc);
+                Ok(StaticWord::Ptr(static_payload(&format!("{sym}.blk"), desc)))
+            }
+            Core::App(f, args) => {
+                if let Core::Global(gid, _) = &**f {
+                    let s = gid.as_str();
+                    if (s.starts_with("data/from-list.FromList_List.from-list")
+                        || s.starts_with("data/list.to-list"))
+                        && args.len() == 1
+                    {
+                        return self.emit_rodata_static_word(&args[0]);
+                    }
+                    if (s.starts_with("prim/rel.from-rodata")
+                        || s.starts_with("prim/rel.total-from-rodata")
+                        || s.starts_with("data/table.from-rodata")
+                        || s.starts_with("data/table.total-from-rodata"))
+                        && args.len() == 2
+                    {
+                        let w0 = self.emit_rodata_static_word(&args[0])?;
+                        let w1 = self.emit_rodata_static_word(&args[1])?;
+                        let unit = self.unit.clone();
+                        let sym = self.b.dec_name(&format!("{unit}.rotable"));
+                        let desc = self.reg.shape_desc(&[Class::Obj, Class::Obj], 0);
+                        let blk = static_shaped_block(self.reg, &sym, block::KIND_CTOR, desc, &[w0, w1]);
+                        self.b.global(blk);
+                        return Ok(StaticWord::Ptr(static_payload(&sym, desc)));
+                    }
+                    if s.starts_with("data/list.:") && args.len() == 2 {
+                        let w0 = self.emit_rodata_static_word(&args[0])?;
+                        let w1 = self.emit_rodata_static_word(&args[1])?;
+                        let desc = self.rodata_ctor_desc("data/core.Cons@O", 2).unwrap();
+                        let unit = self.unit.clone();
+                        let sym = self.b.dec_name(&format!("{unit}.roctor"));
+                        let blk = static_shaped_block(self.reg, &sym, block::KIND_CTOR, desc, &[w0, w1]);
+                        self.b.global(blk);
+                        return Ok(StaticWord::Ptr(static_payload(&sym, desc)));
+                    }
+                }
+                if args.len() == 1 {
+                    let extracted = self
+                        .extract_core_list_items(&args[0])
+                        .and_then(|items| {
+                            let fmt_code = self.rodata_array_elem_format(f, &items)?;
+                            let cloned: Vec<Core> = items.into_iter().cloned().collect();
+                            Some((fmt_code, cloned))
+                        });
+                    if let Some((fmt_code, items)) = extracted {
+                        let mut elem_words = Vec::with_capacity(items.len() + 3);
+                        let hdr = block::static_header(block::KIND_ARRAY, (2 + items.len()) as u32) as i64;
+                        elem_words.push(format!("i64 {hdr}"));
+                        elem_words.push(format!("i64 {fmt_code}"));
+                        elem_words.push(format!("i64 {}", items.len()));
+                        for it in &items {
+                            match self.emit_rodata_static_word(it)? {
+                                StaticWord::Int(v) => elem_words.push(format!("i64 {v}")),
+                                StaticWord::Ptr(p) => elem_words.push(format!("i64 ptrtoint (ptr {p} to i64)")),
+                            }
+                        }
+                        let total_words = elem_words.len();
+                        let unit = self.unit.clone();
+                        let name = self.b.dec_name(&format!("{unit}.roarr"));
+                        let qname = quote(&name);
+                        let arr_ty = format!("[{total_words} x i64]");
+                        self.b.global(format!(
+                            "@{qname} = private unnamed_addr constant {arr_ty} [{}], align 8",
+                            elem_words.join(", ")
+                        ));
+                        return Ok(StaticWord::Ptr(format!(
+                            "getelementptr inbounds ({arr_ty}, ptr @{qname}, i64 0, i64 1)"
+                        )));
+                    }
+                }
+                if let Core::Ctor(cid, _) = &**f {
+                    let csym = cid.symbol();
+                    let desc = self.rodata_ctor_desc(&csym, args.len()).unwrap();
+                    if args.is_empty() {
+                        ensure_static_ctor(self.b, self.reg, &csym, desc);
+                        return Ok(StaticWord::Ptr(static_payload(&format!("{csym}.blk"), desc)));
+                    }
+                    let mut field_words = Vec::with_capacity(args.len());
+                    for a in args {
+                        field_words.push(self.emit_rodata_static_word(a)?);
+                    }
+                    let unit = self.unit.clone();
+                    let tag = if Self::rodata_table_ctor(cid.as_str()) { "rotable" } else { "roctor" };
+                    let sym = self.b.dec_name(&format!("{unit}.{tag}"));
+                    let blk = static_shaped_block(self.reg, &sym, block::KIND_CTOR, desc, &field_words);
+                    self.b.global(blk);
+                    return Ok(StaticWord::Ptr(static_payload(&sym, desc)));
+                }
+                err("unexpected term in rodata static emission")
+            }
+            _ => err("unexpected term in rodata static emission"),
+        }
+    }
+
+    fn try_emit_rodata_app(&mut self, f: &Core, args: &[Core]) -> Result<Option<String>> {
+        let is_target_call = match f {
+            Core::Global(gid, _) => {
+                let s = gid.as_str();
+                // Only the initializer is constant. Each evaluation must produce
+                // a fresh buffer, including when nested in a constructor.
+                if matches!(
+                    Self::rodata_base(s),
+                    "data/bytes.from-u8s" | "data/bytes.FromList_Bytes.from-list"
+                ) && self.b.pointer_bytes == 8
+                    && !self.reg.partial_module
+                {
+                    if let [xs] = args {
+                        if let Some(buf) = self.extract_const_u8_list(xs) {
+                            return self.emit_expr(&Core::ConstBytes(buf)).map(Some);
+                        }
+                    }
+                    return Ok(None);
+                }
+                s.starts_with("data/array.from-list")
+                    || s.starts_with("prim/rel.from-rodata")
+                    || s.starts_with("prim/rel.total-from-rodata")
+                    || s.starts_with("data/table.from-rodata")
+                    || s.starts_with("data/table.total-from-rodata")
+            }
+            Core::Prim(PrimOp::Array { op: crate::arrays::ArrayOp::FromList, packed: None, .. }) => true,
+            // RC treats a saturated non-nullary constructor as a fresh,
+            // writable allocation. That fact can flow through calls to an
+            // unchecked release in another unit. The release table records
+            // consumers, not allocation sites, so keep ordinary constructors
+            // writable whenever the program uses this optimization. Explicit
+            // static aggregates can still serialize their nested fields.
+            Core::Ctor(_, _) => !args.is_empty() && self.reg.unique_releases.is_empty(),
+            _ => false,
+        };
+        if !is_target_call {
+            return Ok(None);
+        }
+        let app = Core::App(Box::new(f.clone()), args.to_vec());
+        if !self.is_rodata_const_core(&app) {
+            return Ok(None);
+        }
+        self.emit_rodata_operand(&app).map(Some)
+    }
+
+    // A worker returning a product in registers bypasses emit_app for the
+    // constructor. The same private-index rule applies to its second field.
+    fn emit_product_field(&mut self, ctor: &str, index: usize, field: &Core) -> Result<String> {
+        if index == 1 && Self::rodata_table_ctor(ctor) && self.rodata_eligible(field, true) {
+            self.emit_rodata_operand(field)
+        } else {
+            self.emit_expr(field)
+        }
+    }
+
+    fn emit_rodata_operand(&mut self, e: &Core) -> Result<String> {
+        match self.emit_rodata_static_word(e)? {
+            StaticWord::Int(v) => Ok(v.to_string()),
+            StaticWord::Ptr(p) => {
+                let r = self.b.reg();
+                self.b.line(&format!("{r} = ptrtoint ptr {p} to i64"));
+                Ok(r)
+            }
+        }
+    }
+
     #[crate::grows_stack]
     fn emit_app(&mut self, f: &Core, args: &[Core]) -> Result<String> {
+        if let Some(ro) = self.try_emit_rodata_app(f, args)? {
+            return Ok(ro);
+        }
         if let Some(result) = self.immediate_comparison(f, args)? {
             return Ok(result);
         }
@@ -17829,6 +18589,9 @@ impl CoreEmitter<'_, '_> {
         }
         if let Core::Prim(op @ (PrimOp::ViewProxyNew { .. } | PrimOp::ViewProxyIs | PrimOp::ViewProxyCarrier { .. })) = f {
             return self.emit_view_proxy_op(*op, args);
+        }
+        if let Core::Prim(op @ (PrimOp::HeapCtorIn { .. } | PrimOp::HeapPromoteIn { .. })) = f {
+            return self.emit_heap_placement_op(*op, args);
         }
         let is_spawn_op = matches!(f, Core::Prim(PrimOp::Conc(ConcOp::Spawn)))
             || matches!(f, Core::Global(gid, _) if gid.as_str() == "cinch.runtime.spawn");
@@ -18250,8 +19013,8 @@ impl CoreEmitter<'_, '_> {
                 let mut vals = Vec::with_capacity(args.len());
                 match known {
                     Some((unit, _)) if matches!(&**f, Core::Ctor(..)) && self.reg.products.contains_key(&unit) => {
-                        for a in args {
-                            vals.push(self.emit_expr(a)?);
+                        for (i, field) in args.iter().enumerate() {
+                            vals.push(self.emit_product_field(&unit, i, field)?);
                         }
                     }
                     Some((unit, _)) if self.reg.cpr.contains_key(&unit) => {
@@ -18531,8 +19294,8 @@ impl CoreEmitter<'_, '_> {
                         if matches!(&**f, Core::Ctor(..)) && self.cpr.as_ref().is_some_and(|c| c.ctor == unit) =>
                     {
                         let mut vals = Vec::with_capacity(args.len());
-                        for a in args {
-                            vals.push(self.emit_expr(a)?);
+                        for (i, field) in args.iter().enumerate() {
+                            vals.push(self.emit_product_field(&unit, i, field)?);
                         }
                         self.settle_tokens(dest.base());
                         self.ret_product(&vals);
@@ -20097,6 +20860,15 @@ mod tests {
             nat: true,
             digits: s.to_string(),
         }
+    }
+
+    #[test]
+    fn terminal_tail_chains_preserve_cycles_and_indirect_edges() {
+        // 0 -> 1 -> 2 (twice), 3 <-> 4, 4 -> 1, 5 -> 2 plus an indirect call.
+        let callers = [vec![], vec![0, 4], vec![1, 1, 5], vec![4], vec![3], vec![]];
+        let mut live = [1, 2, 0, 1, 2, 2];
+        retire_terminal_calls(&callers, &mut live);
+        assert_eq!(live, [0, 0, 0, 1, 1, 1]);
     }
 
     fn main_prog(mut fns: Vec<FnDef>, body: Core) -> Program {

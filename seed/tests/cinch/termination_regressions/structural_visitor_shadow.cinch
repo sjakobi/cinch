@@ -1,0 +1,15 @@
+-- expect: refuse "terminat"
+data Tree
+  | Leaf: Tree
+  | Branch: Tree -> Tree -> Tree
+
+all: (Tree -> Bool) -> List Tree -> Bool
+all f xs = let _ = f (Branch Leaf Leaf) in True
+
+visit: Tree -> Bool
+visit t = case t of
+  Leaf -> True
+  Branch x y -> all visit [x, y]
+
+main: Int
+main = 0

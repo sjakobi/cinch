@@ -23,7 +23,7 @@ import directories and imported libraries/symbols, and export directories.
 # Types
 
 <article class="doc-entry" id="t-DataDirectory">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DataDirectory</strong></code><span class="doc-sig-links"><a href="#t-DataDirectory" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L302" title="View source at line 302">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DataDirectory</strong></code><span class="doc-sig-links"><a href="#t-DataDirectory" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L321" title="View source at line 321">Source</a></span></div>
 <div class="doc-body">
 
 One entry in the optional header DataDirectory array.
@@ -33,7 +33,7 @@ One entry in the optional header DataDirectory array.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L46" title="View source at line 46">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L65" title="View source at line 65">Source</a></span></div>
 <div class="doc-body">
 
 Named errors reported when parsing or inspecting a PE or COFF binary.
@@ -43,7 +43,7 @@ Named errors reported when parsing or inspecting a PE or COFF binary.
 </article>
 
 <article class="doc-entry" id="t-Export">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Export</strong></code><span class="doc-sig-links"><a href="#t-Export" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L564" title="View source at line 564">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Export</strong></code><span class="doc-sig-links"><a href="#t-Export" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L583" title="View source at line 583">Source</a></span></div>
 <div class="doc-body">
 
 One named export entry from the PE Export Directory.
@@ -53,7 +53,7 @@ One named export entry from the PE Export Directory.
 </article>
 
 <article class="doc-entry" id="t-ExportDirectory">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ExportDirectory</strong></code><span class="doc-sig-links"><a href="#t-ExportDirectory" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L585" title="View source at line 585">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ExportDirectory</strong></code><span class="doc-sig-links"><a href="#t-ExportDirectory" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L604" title="View source at line 604">Source</a></span></div>
 <div class="doc-body">
 
 Parsed PE Export Directory Table.
@@ -63,7 +63,7 @@ Parsed PE Export Directory Table.
 </article>
 
 <article class="doc-entry" id="t-File">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">File</strong></code><span class="doc-sig-links"><a href="#t-File" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L610" title="View source at line 610">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">File</strong></code><span class="doc-sig-links"><a href="#t-File" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L629" title="View source at line 629">Source</a></span></div>
 <div class="doc-body">
 
 Parsed PE or COFF file holding headers, sections, symbols, string table, and raw bytes.
@@ -73,7 +73,7 @@ Parsed PE or COFF file holding headers, sections, symbols, string table, and raw
 </article>
 
 <article class="doc-entry" id="t-FileHeader">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FileHeader</strong></code><span class="doc-sig-links"><a href="#t-FileHeader" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L269" title="View source at line 269">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FileHeader</strong></code><span class="doc-sig-links"><a href="#t-FileHeader" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L288" title="View source at line 288">Source</a></span></div>
 <div class="doc-body">
 
 COFF file header (20 bytes).
@@ -83,7 +83,7 @@ COFF file header (20 bytes).
 </article>
 
 <article class="doc-entry" id="t-ImportDirectory">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ImportDirectory</strong></code><span class="doc-sig-links"><a href="#t-ImportDirectory" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L510" title="View source at line 510">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ImportDirectory</strong></code><span class="doc-sig-links"><a href="#t-ImportDirectory" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L529" title="View source at line 529">Source</a></span></div>
 <div class="doc-body">
 
 Parsed entry from the PE Import Directory Table.
@@ -93,7 +93,7 @@ Parsed entry from the PE Import Directory Table.
 </article>
 
 <article class="doc-entry" id="t-Machine">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Machine</strong></code><span class="doc-sig-links"><a href="#t-Machine" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L174" title="View source at line 174">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Machine</strong></code><span class="doc-sig-links"><a href="#t-Machine" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L193" title="View source at line 193">Source</a></span></div>
 <div class="doc-body">
 
 COFF target machine architecture.
@@ -103,7 +103,7 @@ COFF target machine architecture.
 </article>
 
 <article class="doc-entry" id="t-OptionalHeader">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">OptionalHeader</strong></code><span class="doc-sig-links"><a href="#t-OptionalHeader" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L335" title="View source at line 335">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">OptionalHeader</strong></code><span class="doc-sig-links"><a href="#t-OptionalHeader" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L354" title="View source at line 354">Source</a></span></div>
 <div class="doc-body">
 
 Optional header present in a PE image, or absent in a COFF object file.
@@ -113,7 +113,7 @@ Optional header present in a PE image, or absent in a COFF object file.
 </article>
 
 <article class="doc-entry" id="t-OptionalHeader32">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">OptionalHeader32</strong></code><span class="doc-sig-links"><a href="#t-OptionalHeader32" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L325" title="View source at line 325">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">OptionalHeader32</strong></code><span class="doc-sig-links"><a href="#t-OptionalHeader32" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L344" title="View source at line 344">Source</a></span></div>
 <div class="doc-body">
 
 Parsed 32-bit PE32 optional header.
@@ -123,7 +123,7 @@ Parsed 32-bit PE32 optional header.
 </article>
 
 <article class="doc-entry" id="t-OptionalHeader64">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">OptionalHeader64</strong></code><span class="doc-sig-links"><a href="#t-OptionalHeader64" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L330" title="View source at line 330">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">OptionalHeader64</strong></code><span class="doc-sig-links"><a href="#t-OptionalHeader64" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L349" title="View source at line 349">Source</a></span></div>
 <div class="doc-body">
 
 Parsed 64-bit PE32+ optional header.
@@ -133,7 +133,7 @@ Parsed 64-bit PE32+ optional header.
 </article>
 
 <article class="doc-entry" id="t-PeImportSymbol">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PeImportSymbol</strong></code><span class="doc-sig-links"><a href="#t-PeImportSymbol" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L539" title="View source at line 539">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PeImportSymbol</strong></code><span class="doc-sig-links"><a href="#t-PeImportSymbol" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L558" title="View source at line 558">Source</a></span></div>
 <div class="doc-body">
 
 Structured imported function entry from a PE Import Lookup Table.
@@ -143,7 +143,7 @@ Structured imported function entry from a PE Import Lookup Table.
 </article>
 
 <article class="doc-entry" id="t-PeSymbol">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PeSymbol</strong></code><span class="doc-sig-links"><a href="#t-PeSymbol" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L485" title="View source at line 485">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PeSymbol</strong></code><span class="doc-sig-links"><a href="#t-PeSymbol" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L504" title="View source at line 504">Source</a></span></div>
 <div class="doc-body">
 
 Parsed COFF symbol with auxiliary symbol records already skipped.
@@ -153,7 +153,7 @@ Parsed COFF symbol with auxiliary symbol records already skipped.
 </article>
 
 <article class="doc-entry" id="t-Section">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Section</strong></code><span class="doc-sig-links"><a href="#t-Section" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L440" title="View source at line 440">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Section</strong></code><span class="doc-sig-links"><a href="#t-Section" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L459" title="View source at line 459">Source</a></span></div>
 <div class="doc-body">
 
 Parsed PE/COFF section header with resolved section name.
@@ -163,7 +163,7 @@ Parsed PE/COFF section header with resolved section name.
 </article>
 
 <article class="doc-entry" id="t-Subsystem">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Subsystem</strong></code><span class="doc-sig-links"><a href="#t-Subsystem" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L226" title="View source at line 226">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Subsystem</strong></code><span class="doc-sig-links"><a href="#t-Subsystem" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L245" title="View source at line 245">Source</a></span></div>
 <div class="doc-body">
 
 Windows subsystem required to run a PE image.
@@ -175,7 +175,7 @@ Windows subsystem required to run a PE image.
 # Values
 
 <article class="doc-entry" id="v-data-directory">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">data-directory</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-DataDirectory" title="data/pe.DataDirectory">DataDirectory</a></code><span class="doc-sig-links"><a href="#v-data-directory" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1085" title="View source at line 1085">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">data-directory</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-DataDirectory" title="data/pe.DataDirectory">DataDirectory</a></code><span class="doc-sig-links"><a href="#v-data-directory" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1104" title="View source at line 1104">Source</a></span></div>
 <div class="doc-body">
 
 Return the DataDirectory entry at index (e.g. pe-dir-export or pe-dir-import), if present.
@@ -184,7 +184,7 @@ Return the DataDirectory entry at index (e.g. pe-dir-export or pe-dir-import), i
 </article>
 
 <article class="doc-entry" id="v-dd-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dd-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-DataDirectory" title="data/pe.DataDirectory">DataDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dd-size" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L311" title="View source at line 311">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dd-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-DataDirectory" title="data/pe.DataDirectory">DataDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dd-size" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L330" title="View source at line 330">Source</a></span></div>
 <div class="doc-body">
 
 Byte size of the table.
@@ -193,7 +193,7 @@ Byte size of the table.
 </article>
 
 <article class="doc-entry" id="v-dd-virtual-address">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dd-virtual-address</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-DataDirectory" title="data/pe.DataDirectory">DataDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dd-virtual-address" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L307" title="View source at line 307">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dd-virtual-address</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-DataDirectory" title="data/pe.DataDirectory">DataDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dd-virtual-address" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L326" title="View source at line 326">Source</a></span></div>
 <div class="doc-body">
 
 Relative virtual address (RVA) of the table.
@@ -202,7 +202,7 @@ Relative virtual address (RVA) of the table.
 </article>
 
 <article class="doc-entry" id="v-dir-basereloc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-basereloc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-basereloc" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L106" title="View source at line 106">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-basereloc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-basereloc" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L125" title="View source at line 125">Source</a></span></div>
 <div class="doc-body">
 
 Base relocation table data directory index (5).
@@ -211,7 +211,7 @@ Base relocation table data directory index (5).
 </article>
 
 <article class="doc-entry" id="v-dir-clr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-clr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-clr" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L122" title="View source at line 122">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-clr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-clr" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L141" title="View source at line 141">Source</a></span></div>
 <div class="doc-body">
 
 CLR runtime header data directory index (14).
@@ -220,7 +220,7 @@ CLR runtime header data directory index (14).
 </article>
 
 <article class="doc-entry" id="v-dir-debug">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-debug</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-debug" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L110" title="View source at line 110">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-debug</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-debug" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L129" title="View source at line 129">Source</a></span></div>
 <div class="doc-body">
 
 Debug data directory index (6).
@@ -229,7 +229,7 @@ Debug data directory index (6).
 </article>
 
 <article class="doc-entry" id="v-dir-exception">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-exception</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-exception" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L98" title="View source at line 98">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-exception</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-exception" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L117" title="View source at line 117">Source</a></span></div>
 <div class="doc-body">
 
 Exception table data directory index (3).
@@ -238,7 +238,7 @@ Exception table data directory index (3).
 </article>
 
 <article class="doc-entry" id="v-dir-export">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-export</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-export" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L86" title="View source at line 86">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-export</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-export" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L105" title="View source at line 105">Source</a></span></div>
 <div class="doc-body">
 
 Export table data directory index (0).
@@ -247,7 +247,7 @@ Export table data directory index (0).
 </article>
 
 <article class="doc-entry" id="v-dir-iat">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-iat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-iat" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-iat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-iat" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L137" title="View source at line 137">Source</a></span></div>
 <div class="doc-body">
 
 Import address table data directory index (12).
@@ -256,7 +256,7 @@ Import address table data directory index (12).
 </article>
 
 <article class="doc-entry" id="v-dir-import">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-import</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-import" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L90" title="View source at line 90">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-import</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-import" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L109" title="View source at line 109">Source</a></span></div>
 <div class="doc-body">
 
 Import table data directory index (1).
@@ -265,7 +265,7 @@ Import table data directory index (1).
 </article>
 
 <article class="doc-entry" id="v-dir-resource">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-resource</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-resource" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L94" title="View source at line 94">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-resource</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-resource" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L113" title="View source at line 113">Source</a></span></div>
 <div class="doc-body">
 
 Resource table data directory index (2).
@@ -274,7 +274,7 @@ Resource table data directory index (2).
 </article>
 
 <article class="doc-entry" id="v-dir-security">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-security</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-security" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L102" title="View source at line 102">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-security</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-security" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L121" title="View source at line 121">Source</a></span></div>
 <div class="doc-body">
 
 Certificate/security table data directory index (4).
@@ -283,7 +283,7 @@ Certificate/security table data directory index (4).
 </article>
 
 <article class="doc-entry" id="v-dir-tls">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-tls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-tls" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L114" title="View source at line 114">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dir-tls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dir-tls" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L133" title="View source at line 133">Source</a></span></div>
 <div class="doc-body">
 
 Thread-local storage data directory index (9).
@@ -292,7 +292,7 @@ Thread-local storage data directory index (9).
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L63" title="View source at line 63">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L82" title="View source at line 82">Source</a></span></div>
 <div class="doc-body">
 
 Render a human-readable diagnostic for a PE error.
@@ -301,7 +301,7 @@ Render a human-readable diagnostic for a PE error.
 </article>
 
 <article class="doc-entry" id="v-expdir-base">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expdir-base</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-expdir-base" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L594" title="View source at line 594">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expdir-base</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-expdir-base" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L613" title="View source at line 613">Source</a></span></div>
 <div class="doc-body">
 
 Starting ordinal number (Base).
@@ -310,7 +310,7 @@ Starting ordinal number (Base).
 </article>
 
 <article class="doc-entry" id="v-expdir-entries">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expdir-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Export" title="data/pe.Export">Export</a></code><span class="doc-sig-links"><a href="#v-expdir-entries" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L606" title="View source at line 606">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expdir-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Export" title="data/pe.Export">Export</a></code><span class="doc-sig-links"><a href="#v-expdir-entries" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L625" title="View source at line 625">Source</a></span></div>
 <div class="doc-body">
 
 Named export entries in Export Name Pointer Table order.
@@ -319,7 +319,7 @@ Named export entries in Export Name Pointer Table order.
 </article>
 
 <article class="doc-entry" id="v-expdir-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expdir-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-expdir-name" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L590" title="View source at line 590">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expdir-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-expdir-name" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L609" title="View source at line 609">Source</a></span></div>
 <div class="doc-body">
 
 Internal DLL name stored in the export directory.
@@ -328,7 +328,7 @@ Internal DLL name stored in the export directory.
 </article>
 
 <article class="doc-entry" id="v-expdir-num-functions">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expdir-num-functions</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-expdir-num-functions" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L598" title="View source at line 598">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expdir-num-functions</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-expdir-num-functions" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L617" title="View source at line 617">Source</a></span></div>
 <div class="doc-body">
 
 Total number of entries in the Export Address Table.
@@ -337,7 +337,7 @@ Total number of entries in the Export Address Table.
 </article>
 
 <article class="doc-entry" id="v-expdir-num-names">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expdir-num-names</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-expdir-num-names" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L602" title="View source at line 602">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expdir-num-names</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-expdir-num-names" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L621" title="View source at line 621">Source</a></span></div>
 <div class="doc-body">
 
 Number of named exports in the Export Name Pointer Table.
@@ -346,7 +346,7 @@ Number of named exports in the Export Name Pointer Table.
 </article>
 
 <article class="doc-entry" id="v-export-forwarder">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">export-forwarder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Export" title="data/pe.Export">Export</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-export-forwarder" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L581" title="View source at line 581">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">export-forwarder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Export" title="data/pe.Export">Export</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-export-forwarder" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L600" title="View source at line 600">Source</a></span></div>
 <div class="doc-body">
 
 Forwarder string when the export forwards to another DLL, or None.
@@ -355,7 +355,7 @@ Forwarder string when the export forwards to another DLL, or None.
 </article>
 
 <article class="doc-entry" id="v-export-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">export-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Export" title="data/pe.Export">Export</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-export-name" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L569" title="View source at line 569">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">export-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Export" title="data/pe.Export">Export</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-export-name" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L588" title="View source at line 588">Source</a></span></div>
 <div class="doc-body">
 
 Exported symbol name.
@@ -364,7 +364,7 @@ Exported symbol name.
 </article>
 
 <article class="doc-entry" id="v-export-ordinal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">export-ordinal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Export" title="data/pe.Export">Export</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-export-ordinal" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L573" title="View source at line 573">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">export-ordinal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Export" title="data/pe.Export">Export</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-export-ordinal" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L592" title="View source at line 592">Source</a></span></div>
 <div class="doc-body">
 
 Exported ordinal (ordinal base + unbiased ordinal).
@@ -373,7 +373,7 @@ Exported ordinal (ordinal base + unbiased ordinal).
 </article>
 
 <article class="doc-entry" id="v-export-rva">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">export-rva</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Export" title="data/pe.Export">Export</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-export-rva" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L577" title="View source at line 577">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">export-rva</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Export" title="data/pe.Export">Export</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-export-rva" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L596" title="View source at line 596">Source</a></span></div>
 <div class="doc-body">
 
 Relative virtual address of the exported function or data.
@@ -382,7 +382,7 @@ Relative virtual address of the exported function or data.
 </article>
 
 <article class="doc-entry" id="v-exports">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">exports</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a>)</code><span class="doc-sig-links"><a href="#v-exports" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1313" title="View source at line 1313">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">exports</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ExportDirectory" title="data/pe.ExportDirectory">ExportDirectory</a>)</code><span class="doc-sig-links"><a href="#v-exports" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1332" title="View source at line 1332">Source</a></span></div>
 <div class="doc-body">
 
 Parse the PE Export Directory Table (IMAGE_DIRECTORY_ENTRY_EXPORT), or None when absent.
@@ -391,7 +391,7 @@ Parse the PE Export Directory Table (IMAGE_DIRECTORY_ENTRY_EXPORT), or None when
 </article>
 
 <article class="doc-entry" id="v-fh-characteristics">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-characteristics</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-fh-characteristics" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L298" title="View source at line 298">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-characteristics</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-fh-characteristics" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L317" title="View source at line 317">Source</a></span></div>
 <div class="doc-body">
 
 Image characteristics bitmask.
@@ -400,7 +400,7 @@ Image characteristics bitmask.
 </article>
 
 <article class="doc-entry" id="v-fh-machine">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-machine</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Machine" title="data/pe.Machine">Machine</a></code><span class="doc-sig-links"><a href="#v-fh-machine" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L274" title="View source at line 274">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-machine</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Machine" title="data/pe.Machine">Machine</a></code><span class="doc-sig-links"><a href="#v-fh-machine" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L293" title="View source at line 293">Source</a></span></div>
 <div class="doc-body">
 
 Target machine architecture.
@@ -409,7 +409,7 @@ Target machine architecture.
 </article>
 
 <article class="doc-entry" id="v-fh-num-sections">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-num-sections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-fh-num-sections" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L278" title="View source at line 278">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-num-sections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-fh-num-sections" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L297" title="View source at line 297">Source</a></span></div>
 <div class="doc-body">
 
 Number of section headers.
@@ -418,7 +418,7 @@ Number of section headers.
 </article>
 
 <article class="doc-entry" id="v-fh-num-symbols">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-num-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fh-num-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L290" title="View source at line 290">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-num-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fh-num-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L309" title="View source at line 309">Source</a></span></div>
 <div class="doc-body">
 
 Number of entries in the COFF symbol table.
@@ -427,7 +427,7 @@ Number of entries in the COFF symbol table.
 </article>
 
 <article class="doc-entry" id="v-fh-optional-header-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-optional-header-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-fh-optional-header-size" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L294" title="View source at line 294">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-optional-header-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-fh-optional-header-size" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L313" title="View source at line 313">Source</a></span></div>
 <div class="doc-body">
 
 Byte size of the optional header (0 for COFF object files).
@@ -436,7 +436,7 @@ Byte size of the optional header (0 for COFF object files).
 </article>
 
 <article class="doc-entry" id="v-fh-symbol-table-ptr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-symbol-table-ptr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fh-symbol-table-ptr" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L286" title="View source at line 286">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-symbol-table-ptr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fh-symbol-table-ptr" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L305" title="View source at line 305">Source</a></span></div>
 <div class="doc-body">
 
 File offset of the COFF symbol table, or 0 if absent.
@@ -445,7 +445,7 @@ File offset of the COFF symbol table, or 0 if absent.
 </article>
 
 <article class="doc-entry" id="v-fh-timestamp">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-timestamp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fh-timestamp" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L282" title="View source at line 282">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fh-timestamp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fh-timestamp" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L301" title="View source at line 301">Source</a></span></div>
 <div class="doc-body">
 
 Low 32 bits of the file creation Unix timestamp.
@@ -454,7 +454,7 @@ Low 32 bits of the file creation Unix timestamp.
 </article>
 
 <article class="doc-entry" id="v-file-dll">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-dll</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-file-dll" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L142" title="View source at line 142">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-dll</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-file-dll" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L161" title="View source at line 161">Source</a></span></div>
 <div class="doc-body">
 
 File characteristic: image is a dynamic-link library (0x2000).
@@ -463,7 +463,7 @@ File characteristic: image is a dynamic-link library (0x2000).
 </article>
 
 <article class="doc-entry" id="v-file-executable-image">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-executable-image</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-file-executable-image" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L130" title="View source at line 130">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-executable-image</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-file-executable-image" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L149" title="View source at line 149">Source</a></span></div>
 <div class="doc-body">
 
 File characteristic: image is executable (0x0002).
@@ -472,7 +472,7 @@ File characteristic: image is executable (0x0002).
 </article>
 
 <article class="doc-entry" id="v-file-header">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-header</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a></code><span class="doc-sig-links"><a href="#v-file-header" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L615" title="View source at line 615">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-header</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-FileHeader" title="data/pe.FileHeader">FileHeader</a></code><span class="doc-sig-links"><a href="#v-file-header" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L634" title="View source at line 634">Source</a></span></div>
 <div class="doc-body">
 
 COFF file header of a parsed PE binary.
@@ -481,7 +481,7 @@ COFF file header of a parsed PE binary.
 </article>
 
 <article class="doc-entry" id="v-file-large-address-aware">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-large-address-aware</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-file-large-address-aware" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L134" title="View source at line 134">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-large-address-aware</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-file-large-address-aware" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L153" title="View source at line 153">Source</a></span></div>
 <div class="doc-body">
 
 File characteristic: application handles addresses above 2 GiB (0x0020).
@@ -490,7 +490,7 @@ File characteristic: application handles addresses above 2 GiB (0x0020).
 </article>
 
 <article class="doc-entry" id="v-file-machine32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-machine32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-file-machine32" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L138" title="View source at line 138">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-machine32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-file-machine32" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L157" title="View source at line 157">Source</a></span></div>
 <div class="doc-body">
 
 File characteristic: 32-bit word architecture (0x0100).
@@ -499,7 +499,7 @@ File characteristic: 32-bit word architecture (0x0100).
 </article>
 
 <article class="doc-entry" id="v-file-relocs-stripped">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-relocs-stripped</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-file-relocs-stripped" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L126" title="View source at line 126">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-relocs-stripped</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-file-relocs-stripped" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L145" title="View source at line 145">Source</a></span></div>
 <div class="doc-body">
 
 File characteristic: base relocations stripped (0x0001).
@@ -508,7 +508,7 @@ File characteristic: base relocations stripped (0x0001).
 </article>
 
 <article class="doc-entry" id="v-imp-dll">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-dll</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-imp-dll" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L535" title="View source at line 535">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-dll</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-imp-dll" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L554" title="View source at line 554">Source</a></span></div>
 <div class="doc-body">
 
 Resolved imported DLL name.
@@ -517,7 +517,7 @@ Resolved imported DLL name.
 </article>
 
 <article class="doc-entry" id="v-imp-first-thunk">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-first-thunk</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-imp-first-thunk" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L531" title="View source at line 531">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-first-thunk</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-imp-first-thunk" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L550" title="View source at line 550">Source</a></span></div>
 <div class="doc-body">
 
 RVA of the Import Address Table (FirstThunk).
@@ -526,7 +526,7 @@ RVA of the Import Address Table (FirstThunk).
 </article>
 
 <article class="doc-entry" id="v-imp-forwarder-chain">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-forwarder-chain</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-imp-forwarder-chain" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L523" title="View source at line 523">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-forwarder-chain</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-imp-forwarder-chain" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L542" title="View source at line 542">Source</a></span></div>
 <div class="doc-body">
 
 Index of first forwarder reference.
@@ -535,7 +535,7 @@ Index of first forwarder reference.
 </article>
 
 <article class="doc-entry" id="v-imp-name-rva">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-name-rva</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-imp-name-rva" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L527" title="View source at line 527">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-name-rva</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-imp-name-rva" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L546" title="View source at line 546">Source</a></span></div>
 <div class="doc-body">
 
 RVA of the imported DLL name string.
@@ -544,7 +544,7 @@ RVA of the imported DLL name string.
 </article>
 
 <article class="doc-entry" id="v-imp-orig-first-thunk">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-orig-first-thunk</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-imp-orig-first-thunk" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L515" title="View source at line 515">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-orig-first-thunk</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-imp-orig-first-thunk" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L534" title="View source at line 534">Source</a></span></div>
 <div class="doc-body">
 
 RVA of the Import Lookup Table (OriginalFirstThunk).
@@ -553,7 +553,7 @@ RVA of the Import Lookup Table (OriginalFirstThunk).
 </article>
 
 <article class="doc-entry" id="v-imp-timestamp">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-timestamp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-imp-timestamp" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L519" title="View source at line 519">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imp-timestamp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-imp-timestamp" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L538" title="View source at line 538">Source</a></span></div>
 <div class="doc-body">
 
 Binding timestamp.
@@ -562,7 +562,7 @@ Binding timestamp.
 </article>
 
 <article class="doc-entry" id="v-import-directories">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">import-directories</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a>)</code><span class="doc-sig-links"><a href="#v-import-directories" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1168" title="View source at line 1168">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">import-directories</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-ImportDirectory" title="data/pe.ImportDirectory">ImportDirectory</a>)</code><span class="doc-sig-links"><a href="#v-import-directories" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1187" title="View source at line 1187">Source</a></span></div>
 <div class="doc-body">
 
 Parse all entries in the PE Import Directory Table (IMAGE_DIRECTORY_ENTRY_IMPORT).
@@ -571,7 +571,7 @@ Parse all entries in the PE Import Directory Table (IMAGE_DIRECTORY_ENTRY_IMPORT
 </article>
 
 <article class="doc-entry" id="v-imported-libraries">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-libraries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-imported-libraries" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1192" title="View source at line 1192">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-libraries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-imported-libraries" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1211" title="View source at line 1211">Source</a></span></div>
 <div class="doc-body">
 
 Return the names of all DLLs referenced in the PE Import Directory.
@@ -580,7 +580,7 @@ Return the names of all DLLs referenced in the PE Import Directory.
 </article>
 
 <article class="doc-entry" id="v-imported-symbol-entries">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-symbol-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a>)</code><span class="doc-sig-links"><a href="#v-imported-symbol-entries" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1263" title="View source at line 1263">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-symbol-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a>)</code><span class="doc-sig-links"><a href="#v-imported-symbol-entries" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1282" title="View source at line 1282">Source</a></span></div>
 <div class="doc-body">
 
 Return structured imported symbol entries across all imported DLLs (including ordinal imports).
@@ -589,7 +589,7 @@ Return structured imported symbol entries across all imported DLLs (including or
 </article>
 
 <article class="doc-entry" id="v-imported-symbols">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-imported-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1280" title="View source at line 1280">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-imported-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1299" title="View source at line 1299">Source</a></span></div>
 <div class="doc-body">
 
 Return all named imported symbols formatted as "symbol:dll".
@@ -598,7 +598,7 @@ Return all named imported symbols formatted as "symbol:dll".
 </article>
 
 <article class="doc-entry" id="v-impsym-by-ordinal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">impsym-by-ordinal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-impsym-by-ordinal" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L560" title="View source at line 560">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">impsym-by-ordinal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-impsym-by-ordinal" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L579" title="View source at line 579">Source</a></span></div>
 <div class="doc-body">
 
 True when imported by ordinal rather than by name.
@@ -607,7 +607,7 @@ True when imported by ordinal rather than by name.
 </article>
 
 <article class="doc-entry" id="v-impsym-dll">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">impsym-dll</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-impsym-dll" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L544" title="View source at line 544">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">impsym-dll</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-impsym-dll" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L563" title="View source at line 563">Source</a></span></div>
 <div class="doc-body">
 
 Name of the imported DLL.
@@ -616,7 +616,7 @@ Name of the imported DLL.
 </article>
 
 <article class="doc-entry" id="v-impsym-hint">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">impsym-hint</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-impsym-hint" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L552" title="View source at line 552">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">impsym-hint</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-impsym-hint" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L571" title="View source at line 571">Source</a></span></div>
 <div class="doc-body">
 
 Hint index into the DLL's export name pointer table (0 when imported by ordinal).
@@ -625,7 +625,7 @@ Hint index into the DLL's export name pointer table (0 when imported by ordinal)
 </article>
 
 <article class="doc-entry" id="v-impsym-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">impsym-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-impsym-name" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L548" title="View source at line 548">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">impsym-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-impsym-name" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L567" title="View source at line 567">Source</a></span></div>
 <div class="doc-body">
 
 Imported function name, or empty string when imported by ordinal.
@@ -634,7 +634,7 @@ Imported function name, or empty string when imported by ordinal.
 </article>
 
 <article class="doc-entry" id="v-impsym-ordinal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">impsym-ordinal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-impsym-ordinal" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L556" title="View source at line 556">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">impsym-ordinal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeImportSymbol" title="data/pe.PeImportSymbol">PeImportSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-impsym-ordinal" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L575" title="View source at line 575">Source</a></span></div>
 <div class="doc-body">
 
 Imported ordinal number (0 when imported by name).
@@ -643,7 +643,7 @@ Imported ordinal number (0 when imported by name).
 </article>
 
 <article class="doc-entry" id="v-machine-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">machine-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Machine" title="data/pe.Machine">Machine</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-machine-code" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L213" title="View source at line 213">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">machine-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Machine" title="data/pe.Machine">Machine</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-machine-code" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L232" title="View source at line 232">Source</a></span></div>
 <div class="doc-body">
 
 Numeric COFF machine code for a PeMachine.
@@ -652,7 +652,7 @@ Numeric COFF machine code for a PeMachine.
 </article>
 
 <article class="doc-entry" id="v-magic-pe32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">magic-pe32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-magic-pe32" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L78" title="View source at line 78">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">magic-pe32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-magic-pe32" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L97" title="View source at line 97">Source</a></span></div>
 <div class="doc-body">
 
 Optional header magic for 32-bit PE32 images (0x10b).
@@ -661,7 +661,7 @@ Optional header magic for 32-bit PE32 images (0x10b).
 </article>
 
 <article class="doc-entry" id="v-magic-pe64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">magic-pe64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-magic-pe64" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L82" title="View source at line 82">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">magic-pe64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-magic-pe64" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L101" title="View source at line 101">Source</a></span></div>
 <div class="doc-body">
 
 Optional header magic for 64-bit PE32+ images (0x20b).
@@ -670,7 +670,7 @@ Optional header magic for 64-bit PE32+ images (0x20b).
 </article>
 
 <article class="doc-entry" id="v-opt32-checksum">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-checksum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-checksum" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L372" title="View source at line 372">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-checksum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-checksum" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L391" title="View source at line 391">Source</a></span></div>
 <div class="doc-body">
 
 Image checksum for PE32.
@@ -679,7 +679,7 @@ Image checksum for PE32.
 </article>
 
 <article class="doc-entry" id="v-opt32-data-directories">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-data-directories</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-DataDirectory" title="data/pe.DataDirectory">DataDirectory</a></code><span class="doc-sig-links"><a href="#v-opt32-data-directories" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L388" title="View source at line 388">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-data-directories</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-DataDirectory" title="data/pe.DataDirectory">DataDirectory</a></code><span class="doc-sig-links"><a href="#v-opt32-data-directories" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L407" title="View source at line 407">Source</a></span></div>
 <div class="doc-body">
 
 Parsed data directory entries for PE32.
@@ -688,7 +688,7 @@ Parsed data directory entries for PE32.
 </article>
 
 <article class="doc-entry" id="v-opt32-dll-characteristics">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-dll-characteristics</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-opt32-dll-characteristics" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L380" title="View source at line 380">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-dll-characteristics</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-opt32-dll-characteristics" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L399" title="View source at line 399">Source</a></span></div>
 <div class="doc-body">
 
 DLL characteristics bitmask for PE32.
@@ -697,7 +697,7 @@ DLL characteristics bitmask for PE32.
 </article>
 
 <article class="doc-entry" id="v-opt32-entry-point">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-entry-point</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-entry-point" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L348" title="View source at line 348">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-entry-point</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-entry-point" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L367" title="View source at line 367">Source</a></span></div>
 <div class="doc-body">
 
 Entry point RVA for PE32.
@@ -706,7 +706,7 @@ Entry point RVA for PE32.
 </article>
 
 <article class="doc-entry" id="v-opt32-file-alignment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-file-alignment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-file-alignment" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L360" title="View source at line 360">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-file-alignment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-file-alignment" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L379" title="View source at line 379">Source</a></span></div>
 <div class="doc-body">
 
 Section alignment in the file for PE32.
@@ -715,7 +715,7 @@ Section alignment in the file for PE32.
 </article>
 
 <article class="doc-entry" id="v-opt32-image-base">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-image-base</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-image-base" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L352" title="View source at line 352">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-image-base</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-image-base" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L371" title="View source at line 371">Source</a></span></div>
 <div class="doc-body">
 
 Preferred 32-bit image load address for PE32.
@@ -724,7 +724,7 @@ Preferred 32-bit image load address for PE32.
 </article>
 
 <article class="doc-entry" id="v-opt32-magic">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-magic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-opt32-magic" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L344" title="View source at line 344">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-magic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-opt32-magic" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L363" title="View source at line 363">Source</a></span></div>
 <div class="doc-body">
 
 Optional header magic for PE32 (0x10b).
@@ -733,7 +733,7 @@ Optional header magic for PE32 (0x10b).
 </article>
 
 <article class="doc-entry" id="v-opt32-num-rva-and-sizes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-num-rva-and-sizes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-num-rva-and-sizes" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L384" title="View source at line 384">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-num-rva-and-sizes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-num-rva-and-sizes" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L403" title="View source at line 403">Source</a></span></div>
 <div class="doc-body">
 
 Declared count of data directory entries for PE32.
@@ -742,7 +742,7 @@ Declared count of data directory entries for PE32.
 </article>
 
 <article class="doc-entry" id="v-opt32-section-alignment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-section-alignment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-section-alignment" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L356" title="View source at line 356">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-section-alignment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-section-alignment" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L375" title="View source at line 375">Source</a></span></div>
 <div class="doc-body">
 
 Section alignment in memory for PE32.
@@ -751,7 +751,7 @@ Section alignment in memory for PE32.
 </article>
 
 <article class="doc-entry" id="v-opt32-size-of-headers">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-size-of-headers</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-size-of-headers" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L368" title="View source at line 368">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-size-of-headers</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-size-of-headers" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L387" title="View source at line 387">Source</a></span></div>
 <div class="doc-body">
 
 Combined header size for PE32.
@@ -760,7 +760,7 @@ Combined header size for PE32.
 </article>
 
 <article class="doc-entry" id="v-opt32-size-of-image">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-size-of-image</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-size-of-image" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L364" title="View source at line 364">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-size-of-image</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt32-size-of-image" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L383" title="View source at line 383">Source</a></span></div>
 <div class="doc-body">
 
 Total image size in memory for PE32.
@@ -769,7 +769,7 @@ Total image size in memory for PE32.
 </article>
 
 <article class="doc-entry" id="v-opt32-subsystem">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-subsystem</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Subsystem" title="data/pe.Subsystem">Subsystem</a></code><span class="doc-sig-links"><a href="#v-opt32-subsystem" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L376" title="View source at line 376">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt32-subsystem</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader32" title="data/pe.OptionalHeader32">OptionalHeader32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Subsystem" title="data/pe.Subsystem">Subsystem</a></code><span class="doc-sig-links"><a href="#v-opt32-subsystem" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L395" title="View source at line 395">Source</a></span></div>
 <div class="doc-body">
 
 Required subsystem for PE32.
@@ -778,7 +778,7 @@ Required subsystem for PE32.
 </article>
 
 <article class="doc-entry" id="v-opt64-checksum">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-checksum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-checksum" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L420" title="View source at line 420">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-checksum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-checksum" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L439" title="View source at line 439">Source</a></span></div>
 <div class="doc-body">
 
 Image checksum for PE32+.
@@ -787,7 +787,7 @@ Image checksum for PE32+.
 </article>
 
 <article class="doc-entry" id="v-opt64-data-directories">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-data-directories</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-DataDirectory" title="data/pe.DataDirectory">DataDirectory</a></code><span class="doc-sig-links"><a href="#v-opt64-data-directories" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L436" title="View source at line 436">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-data-directories</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-DataDirectory" title="data/pe.DataDirectory">DataDirectory</a></code><span class="doc-sig-links"><a href="#v-opt64-data-directories" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L455" title="View source at line 455">Source</a></span></div>
 <div class="doc-body">
 
 Parsed data directory entries for PE32+.
@@ -796,7 +796,7 @@ Parsed data directory entries for PE32+.
 </article>
 
 <article class="doc-entry" id="v-opt64-dll-characteristics">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-dll-characteristics</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-opt64-dll-characteristics" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L428" title="View source at line 428">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-dll-characteristics</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-opt64-dll-characteristics" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L447" title="View source at line 447">Source</a></span></div>
 <div class="doc-body">
 
 DLL characteristics bitmask for PE32+.
@@ -805,7 +805,7 @@ DLL characteristics bitmask for PE32+.
 </article>
 
 <article class="doc-entry" id="v-opt64-entry-point">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-entry-point</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-entry-point" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L396" title="View source at line 396">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-entry-point</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-entry-point" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L415" title="View source at line 415">Source</a></span></div>
 <div class="doc-body">
 
 Entry point RVA for PE32+.
@@ -814,7 +814,7 @@ Entry point RVA for PE32+.
 </article>
 
 <article class="doc-entry" id="v-opt64-file-alignment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-file-alignment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-file-alignment" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L408" title="View source at line 408">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-file-alignment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-file-alignment" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L427" title="View source at line 427">Source</a></span></div>
 <div class="doc-body">
 
 Section alignment in the file for PE32+.
@@ -823,7 +823,7 @@ Section alignment in the file for PE32+.
 </article>
 
 <article class="doc-entry" id="v-opt64-image-base">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-image-base</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-opt64-image-base" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L400" title="View source at line 400">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-image-base</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-opt64-image-base" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L419" title="View source at line 419">Source</a></span></div>
 <div class="doc-body">
 
 Preferred 64-bit image load address for PE32+.
@@ -832,7 +832,7 @@ Preferred 64-bit image load address for PE32+.
 </article>
 
 <article class="doc-entry" id="v-opt64-magic">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-magic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-opt64-magic" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L392" title="View source at line 392">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-magic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-opt64-magic" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L411" title="View source at line 411">Source</a></span></div>
 <div class="doc-body">
 
 Optional header magic for PE32+ (0x20b).
@@ -841,7 +841,7 @@ Optional header magic for PE32+ (0x20b).
 </article>
 
 <article class="doc-entry" id="v-opt64-num-rva-and-sizes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-num-rva-and-sizes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-num-rva-and-sizes" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L432" title="View source at line 432">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-num-rva-and-sizes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-num-rva-and-sizes" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L451" title="View source at line 451">Source</a></span></div>
 <div class="doc-body">
 
 Declared count of data directory entries for PE32+.
@@ -850,7 +850,7 @@ Declared count of data directory entries for PE32+.
 </article>
 
 <article class="doc-entry" id="v-opt64-section-alignment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-section-alignment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-section-alignment" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L404" title="View source at line 404">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-section-alignment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-section-alignment" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L423" title="View source at line 423">Source</a></span></div>
 <div class="doc-body">
 
 Section alignment in memory for PE32+.
@@ -859,7 +859,7 @@ Section alignment in memory for PE32+.
 </article>
 
 <article class="doc-entry" id="v-opt64-size-of-headers">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-size-of-headers</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-size-of-headers" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L416" title="View source at line 416">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-size-of-headers</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-size-of-headers" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L435" title="View source at line 435">Source</a></span></div>
 <div class="doc-body">
 
 Combined header size for PE32+.
@@ -868,7 +868,7 @@ Combined header size for PE32+.
 </article>
 
 <article class="doc-entry" id="v-opt64-size-of-image">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-size-of-image</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-size-of-image" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L412" title="View source at line 412">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-size-of-image</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-opt64-size-of-image" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L431" title="View source at line 431">Source</a></span></div>
 <div class="doc-body">
 
 Total image size in memory for PE32+.
@@ -877,7 +877,7 @@ Total image size in memory for PE32+.
 </article>
 
 <article class="doc-entry" id="v-opt64-subsystem">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-subsystem</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Subsystem" title="data/pe.Subsystem">Subsystem</a></code><span class="doc-sig-links"><a href="#v-opt64-subsystem" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L424" title="View source at line 424">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt64-subsystem</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader64" title="data/pe.OptionalHeader64">OptionalHeader64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Subsystem" title="data/pe.Subsystem">Subsystem</a></code><span class="doc-sig-links"><a href="#v-opt64-subsystem" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L443" title="View source at line 443">Source</a></span></div>
 <div class="doc-body">
 
 Required subsystem for PE32+.
@@ -886,7 +886,7 @@ Required subsystem for PE32+.
 </article>
 
 <article class="doc-entry" id="v-optional-header">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">optional-header</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader" title="data/pe.OptionalHeader">OptionalHeader</a></code><span class="doc-sig-links"><a href="#v-optional-header" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L619" title="View source at line 619">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">optional-header</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-OptionalHeader" title="data/pe.OptionalHeader">OptionalHeader</a></code><span class="doc-sig-links"><a href="#v-optional-header" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L638" title="View source at line 638">Source</a></span></div>
 <div class="doc-body">
 
 Optional header of a parsed PE binary (PeOptNone for COFF object files).
@@ -895,7 +895,7 @@ Optional header of a parsed PE binary (PeOptNone for COFF object files).
 </article>
 
 <article class="doc-entry" id="v-parse">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a></code><span class="doc-sig-links"><a href="#v-parse" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1018" title="View source at line 1018">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a></code><span class="doc-sig-links"><a href="#v-parse" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1037" title="View source at line 1037">Source</a></span></div>
 <div class="doc-body">
 
 Parse a PE32, PE32+, or COFF binary from raw bytes.
@@ -904,7 +904,7 @@ Parse a PE32, PE32+, or COFF binary from raw bytes.
 </article>
 
 <article class="doc-entry" id="v-pe-section-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pe-section-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-pe-section-data" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1077" title="View source at line 1077">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pe-section-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Error" title="data/pe.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-pe-section-data" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1096" title="View source at line 1096">Source</a></span></div>
 <div class="doc-body">
 
 Read the raw bytes of a PE section.
@@ -913,7 +913,7 @@ Read the raw bytes of a PE section.
 </article>
 
 <article class="doc-entry" id="v-scn-cnt-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-cnt-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-cnt-code" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L146" title="View source at line 146">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-cnt-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-cnt-code" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L165" title="View source at line 165">Source</a></span></div>
 <div class="doc-body">
 
 Section characteristic: contains executable code (0x00000020).
@@ -922,7 +922,7 @@ Section characteristic: contains executable code (0x00000020).
 </article>
 
 <article class="doc-entry" id="v-scn-cnt-initialized-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-cnt-initialized-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-cnt-initialized-data" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L150" title="View source at line 150">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-cnt-initialized-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-cnt-initialized-data" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L169" title="View source at line 169">Source</a></span></div>
 <div class="doc-body">
 
 Section characteristic: contains initialized data (0x00000040).
@@ -931,7 +931,7 @@ Section characteristic: contains initialized data (0x00000040).
 </article>
 
 <article class="doc-entry" id="v-scn-cnt-uninitialized-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-cnt-uninitialized-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-cnt-uninitialized-data" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L154" title="View source at line 154">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-cnt-uninitialized-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-cnt-uninitialized-data" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L173" title="View source at line 173">Source</a></span></div>
 <div class="doc-body">
 
 Section characteristic: contains uninitialized data (0x00000080).
@@ -940,7 +940,7 @@ Section characteristic: contains uninitialized data (0x00000080).
 </article>
 
 <article class="doc-entry" id="v-scn-mem-discardable">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-mem-discardable</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-mem-discardable" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L158" title="View source at line 158">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-mem-discardable</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-mem-discardable" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L177" title="View source at line 177">Source</a></span></div>
 <div class="doc-body">
 
 Section characteristic: section can be discarded (0x02000000).
@@ -949,7 +949,7 @@ Section characteristic: section can be discarded (0x02000000).
 </article>
 
 <article class="doc-entry" id="v-scn-mem-execute">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-mem-execute</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-mem-execute" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L162" title="View source at line 162">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-mem-execute</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-mem-execute" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L181" title="View source at line 181">Source</a></span></div>
 <div class="doc-body">
 
 Section characteristic: section can be executed as code (0x20000000).
@@ -958,7 +958,7 @@ Section characteristic: section can be executed as code (0x20000000).
 </article>
 
 <article class="doc-entry" id="v-scn-mem-read">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-mem-read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-mem-read" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L166" title="View source at line 166">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-mem-read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-mem-read" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L185" title="View source at line 185">Source</a></span></div>
 <div class="doc-body">
 
 Section characteristic: section can be read (0x40000000).
@@ -967,7 +967,7 @@ Section characteristic: section can be read (0x40000000).
 </article>
 
 <article class="doc-entry" id="v-scn-mem-write">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-mem-write</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-mem-write" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L170" title="View source at line 170">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">scn-mem-write</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-scn-mem-write" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L189" title="View source at line 189">Source</a></span></div>
 <div class="doc-body">
 
 Section characteristic: section can be written (0x80000000).
@@ -976,7 +976,7 @@ Section characteristic: section can be written (0x80000000).
 </article>
 
 <article class="doc-entry" id="v-sec-characteristics">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-characteristics</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-characteristics" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L481" title="View source at line 481">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-characteristics</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-characteristics" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L500" title="View source at line 500">Source</a></span></div>
 <div class="doc-body">
 
 Section characteristics bitmask.
@@ -985,7 +985,7 @@ Section characteristics bitmask.
 </article>
 
 <article class="doc-entry" id="v-sec-line-ptr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-line-ptr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-line-ptr" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L469" title="View source at line 469">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-line-ptr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-line-ptr" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L488" title="View source at line 488">Source</a></span></div>
 <div class="doc-body">
 
 File offset of COFF line numbers.
@@ -994,7 +994,7 @@ File offset of COFF line numbers.
 </article>
 
 <article class="doc-entry" id="v-sec-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sec-name" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L445" title="View source at line 445">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sec-name" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L464" title="View source at line 464">Source</a></span></div>
 <div class="doc-body">
 
 Resolved section name (including /offset COFF string table lookup).
@@ -1003,7 +1003,7 @@ Resolved section name (including /offset COFF string table lookup).
 </article>
 
 <article class="doc-entry" id="v-sec-num-lines">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-num-lines</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-sec-num-lines" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L477" title="View source at line 477">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-num-lines</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-sec-num-lines" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L496" title="View source at line 496">Source</a></span></div>
 <div class="doc-body">
 
 Number of line number entries.
@@ -1012,7 +1012,7 @@ Number of line number entries.
 </article>
 
 <article class="doc-entry" id="v-sec-num-relocs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-num-relocs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-sec-num-relocs" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L473" title="View source at line 473">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-num-relocs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-sec-num-relocs" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L492" title="View source at line 492">Source</a></span></div>
 <div class="doc-body">
 
 Number of relocation entries.
@@ -1021,7 +1021,7 @@ Number of relocation entries.
 </article>
 
 <article class="doc-entry" id="v-sec-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-offset" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L461" title="View source at line 461">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-offset" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L480" title="View source at line 480">Source</a></span></div>
 <div class="doc-body">
 
 File byte offset of the section data (PointerToRawData).
@@ -1030,7 +1030,7 @@ File byte offset of the section data (PointerToRawData).
 </article>
 
 <article class="doc-entry" id="v-sec-reloc-ptr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-reloc-ptr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-reloc-ptr" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L465" title="View source at line 465">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-reloc-ptr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-reloc-ptr" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L484" title="View source at line 484">Source</a></span></div>
 <div class="doc-body">
 
 File offset of relocation entries.
@@ -1039,7 +1039,7 @@ File offset of relocation entries.
 </article>
 
 <article class="doc-entry" id="v-sec-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-size" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L457" title="View source at line 457">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-size" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L476" title="View source at line 476">Source</a></span></div>
 <div class="doc-body">
 
 Size of the initialized section data on disk (SizeOfRawData).
@@ -1048,7 +1048,7 @@ Size of the initialized section data on disk (SizeOfRawData).
 </article>
 
 <article class="doc-entry" id="v-sec-virtual-address">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-virtual-address</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-virtual-address" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L453" title="View source at line 453">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-virtual-address</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-virtual-address" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L472" title="View source at line 472">Source</a></span></div>
 <div class="doc-body">
 
 Relative virtual address of the section.
@@ -1057,7 +1057,7 @@ Relative virtual address of the section.
 </article>
 
 <article class="doc-entry" id="v-sec-virtual-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-virtual-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-virtual-size" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L449" title="View source at line 449">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-virtual-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-virtual-size" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L468" title="View source at line 468">Source</a></span></div>
 <div class="doc-body">
 
 Total size of the section when loaded into memory.
@@ -1066,7 +1066,7 @@ Total size of the section when loaded into memory.
 </article>
 
 <article class="doc-entry" id="v-section">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a></code><span class="doc-sig-links"><a href="#v-section" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1065" title="View source at line 1065">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a></code><span class="doc-sig-links"><a href="#v-section" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L1084" title="View source at line 1084">Source</a></span></div>
 <div class="doc-body">
 
 Find the first section with the given name.
@@ -1075,7 +1075,7 @@ Find the first section with the given name.
 </article>
 
 <article class="doc-entry" id="v-sections">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a></code><span class="doc-sig-links"><a href="#v-sections" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L623" title="View source at line 623">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Section" title="data/pe.Section">Section</a></code><span class="doc-sig-links"><a href="#v-sections" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L642" title="View source at line 642">Source</a></span></div>
 <div class="doc-body">
 
 Section headers of a parsed PE binary.
@@ -1084,7 +1084,7 @@ Section headers of a parsed PE binary.
 </article>
 
 <article class="doc-entry" id="v-subsystem-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">subsystem-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Subsystem" title="data/pe.Subsystem">Subsystem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-subsystem-code" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L254" title="View source at line 254">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">subsystem-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-Subsystem" title="data/pe.Subsystem">Subsystem</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-subsystem-code" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L273" title="View source at line 273">Source</a></span></div>
 <div class="doc-body">
 
 Numeric subsystem code for a PeSubsystem.
@@ -1093,7 +1093,7 @@ Numeric subsystem code for a PeSubsystem.
 </article>
 
 <article class="doc-entry" id="v-sym-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sym-name" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L490" title="View source at line 490">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sym-name" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L509" title="View source at line 509">Source</a></span></div>
 <div class="doc-body">
 
 Resolved COFF symbol name.
@@ -1102,7 +1102,7 @@ Resolved COFF symbol name.
 </article>
 
 <article class="doc-entry" id="v-sym-section-number">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-section-number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I16">I16</a></code><span class="doc-sig-links"><a href="#v-sym-section-number" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L498" title="View source at line 498">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-section-number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I16">I16</a></code><span class="doc-sig-links"><a href="#v-sym-section-number" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L517" title="View source at line 517">Source</a></span></div>
 <div class="doc-body">
 
 Signed 1-based section number (0 = undefined, -1 = absolute, -2 = debug).
@@ -1111,7 +1111,7 @@ Signed 1-based section number (0 = undefined, -1 = absolute, -2 = debug).
 </article>
 
 <article class="doc-entry" id="v-sym-storage-class">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-storage-class</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-storage-class" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L506" title="View source at line 506">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-storage-class</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-storage-class" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L525" title="View source at line 525">Source</a></span></div>
 <div class="doc-body">
 
 COFF symbol storage class byte.
@@ -1120,7 +1120,7 @@ COFF symbol storage class byte.
 </article>
 
 <article class="doc-entry" id="v-sym-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-sym-type" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L502" title="View source at line 502">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-sym-type" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L521" title="View source at line 521">Source</a></span></div>
 <div class="doc-body">
 
 COFF symbol type word.
@@ -1129,7 +1129,7 @@ COFF symbol type word.
 </article>
 
 <article class="doc-entry" id="v-sym-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sym-value" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L494" title="View source at line 494">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sym-value" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L513" title="View source at line 513">Source</a></span></div>
 <div class="doc-body">
 
 Symbol value.
@@ -1138,7 +1138,7 @@ Symbol value.
 </article>
 
 <article class="doc-entry" id="v-symbols">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a></code><span class="doc-sig-links"><a href="#v-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L627" title="View source at line 627">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-File" title="data/pe.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/pe/#t-PeSymbol" title="data/pe.PeSymbol">PeSymbol</a></code><span class="doc-sig-links"><a href="#v-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/pe/source/#L646" title="View source at line 646">Source</a></span></div>
 <div class="doc-body">
 
 COFF symbols with auxiliary records omitted.

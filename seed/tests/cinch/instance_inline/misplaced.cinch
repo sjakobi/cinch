@@ -1,0 +1,6 @@
+-- expect: refuse "only inline hints"
+signature Value a
+  score: a -> Int
+instance Value_Int: Value Int
+  #[cold]
+  score x = x

@@ -5,9 +5,9 @@
 -- `-38` (`-ENOSYS`), matching the zero-allocation `-errno` convention of
 -- `Prim.Sys.Io.Linux` and `Prim.Sys.Io.Darwin`.
 
-import data/bytes as bytes
 import algebra/arithmetic
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/machine
 import data/nat
 
@@ -33,7 +33,6 @@ export set-nonblocking, sockaddr-in-loopback, sockaddr-in-port, held
 data Iovec = {
   base: U64,
   len: U64,
-
 }
 #[repr(C)]
 data SockAddrIn = {
@@ -42,13 +41,11 @@ data SockAddrIn = {
   sin-addr: U32,
   sin-zero-lo: U32,
   sin-zero-hi: U32,
-
 }
 #[repr(C)]
 data Timespec = {
   tv-sec: I64,
   tv-nsec: I64,
-
 }
 af-inet: I64
 af-inet = 2

@@ -153,42 +153,48 @@
 --     the rule is for is kept: an anchor that is the second occurrence
 --     of a repeated reading is not resolved again to the first.
 
-import data/time/span as span
-import data/time/zone as zone
-import data/time/timestamp as timestamp
-import data/time/unit as unit
+import algebra/arithmetic
 import data/bool as bool
 import data/machine
-import data/wide
 import data/option
-import data/result hiding (from, map)
 import data/ordering
+import data/result hiding (from, map)
 import data/string hiding (sb-len)
-import algebra/arithmetic
-import relation/eq
-import relation/ord
-import data/time/unit (
-  TimeUnit, Year, Month, Week, Day, Hour, Minute, Second, Millisecond, Microsecond, Nanosecond, rank,
-  larger-of, is-calendar, next-larger, RoundMode, Ceil, Floor, Expand, Trunc, HalfCeil, HalfFloor,
-  HalfExpand, HalfTrunc, HalfEven, round-mode-negate, round-i128, span-increment-ok,
-  round-increment-ok, LargestOption, RoundingOptions, with-increment, with-mode)
-import data/time/duration (Duration)
-import data/time/timestamp (Timestamp, from-unix-seconds, from-unix-nanos-i128, to-unix-seconds, to-unix-nanos)
-import data/time/weekday (Weekday)
+import data/time/arithmetic (datetime-round, round-to)
 import data/time/date (Date)
 import data/time/date as D
-import data/time/time-of-day (TimeOfDay)
-import data/time/time-of-day as T
 import data/time/date-time (DateTime)
 import data/time/date-time as DT
+import data/time/duration (Duration)
 import data/time/offset (Offset, datetime-to-timestamp)
-import data/time/zone hiding (OutOfRange, utc)
-import data/time/zoned (Zoned, from-timestamp, timestamp, time-zone, offset, datetime, date, time-of-day)
 import data/time/span (
-  Span, Class, Clock, Calendar, SignConflict, NeedsAnchor, from-units, years, weeks, milliseconds,
-  microseconds, nanoseconds, fieldwise-eq, largest-unit, is-clock, to-calendar, time-nanos,
-  round-largest, round-smallest, round-increment, round-mode, difference-civil, difference-nanos)
-import data/time/arithmetic (round-to, datetime-round)
+  Calendar, Class, Clock, NeedsAnchor, SignConflict, Span, difference-civil, difference-nanos,
+  fieldwise-eq, from-units, is-clock, largest-unit, microseconds, milliseconds, nanoseconds,
+  round-increment, round-largest, round-mode, round-smallest, time-nanos, to-calendar, weeks, years
+)
+import data/time/span as span
+import data/time/time-of-day (TimeOfDay)
+import data/time/time-of-day as T
+import data/time/timestamp (
+  Timestamp, from-unix-nanos-i128, from-unix-seconds, to-unix-nanos, to-unix-seconds
+)
+import data/time/timestamp as timestamp
+import data/time/unit (
+  Ceil, Day, Expand, Floor, HalfCeil, HalfEven, HalfExpand, HalfFloor, HalfTrunc, Hour,
+  LargestOption, Microsecond, Millisecond, Minute, Month, Nanosecond, RoundMode, RoundingOptions,
+  Second, TimeUnit, Trunc, Week, Year, is-calendar, larger-of, next-larger, rank, round-i128,
+  round-increment-ok, round-mode-negate, span-increment-ok, with-increment, with-mode
+)
+import data/time/unit as unit
+import data/time/weekday (Weekday)
+import data/time/zone hiding (OutOfRange, utc)
+import data/time/zone as zone
+import data/time/zoned (
+  Zoned, date, datetime, from-timestamp, offset, time-of-day, time-zone, timestamp
+)
+import data/wide
+import relation/eq
+import relation/ord
 
 export Error, OutOfRange, RejectedGap, RejectedFold
 export ZonesDiffer, BadUnits, BadIncrement, UnitLimit
@@ -211,7 +217,6 @@ export with-datetime-resolving
 export span-round-zoned, span-balance-zoned
 export span-total-zoned, span-compare-zoned
 export span-checked-add-zoned, span-checked-sub-zoned
-
 
 -- The refusals of this module.
 data Error

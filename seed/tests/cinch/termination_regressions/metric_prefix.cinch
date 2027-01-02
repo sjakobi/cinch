@@ -1,0 +1,15 @@
+-- expect: check
+import data/bytes (len-i64)
+import data/machine
+
+repeat-prefix: Bytes -> U64 -> Unit
+repeat-prefix out filled =
+  let total = wrapping-i64-to-u64 (len-i64 out) in
+  if gt-u64 filled 0 && lt-u64 filled total then
+    let left = wrapping-sub-u64 total filled in
+    let count = if lt-u64 filled left then filled else left in
+    repeat-prefix out (wrapping-add-u64 filled count)
+  else ()
+
+main: Int
+main = 0

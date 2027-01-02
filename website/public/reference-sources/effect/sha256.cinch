@@ -3,12 +3,14 @@
 -- never retain input buffers. Copying returns the advanced reader and the last
 -- valid digest on failure, and never closes a borrowed source.
 
-import effect/stream (ByteReader, ByteWriter, StreamError, InvalidCount, InvalidChunkSize, writer, read)
-import text/sha256 (State, state-update)
 import data/bytes
 import data/machine (checked-add-u64, eq-u64, max-bound-u64, wrapping-i64-to-u64)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
+import effect/stream (
+  ByteReader, ByteWriter, InvalidChunkSize, InvalidCount, StreamError, read, writer
+)
+import text/sha256 (State, state-update)
 
 export write, hashing-writer, copy
 

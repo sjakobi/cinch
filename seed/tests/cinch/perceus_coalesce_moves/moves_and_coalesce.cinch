@@ -49,6 +49,7 @@ flip-tree t = case t of
   Leaf n -> Leaf (n + 1)
   Node l r -> Node (flip-tree r) (flip-tree l)
 
+#[noinline]
 pass-through: Tree -> Tree -> Tree
 pass-through a b =
   let c = flip-tree a
@@ -59,6 +60,7 @@ wrap-pair xs ys =
   let zs = list/map (\x -> x + 1) xs
   in (zs, ys)
 
+#[noinline]
 triple-let: Int -> TripleTree
 triple-let n =
   let a = build-tree n
@@ -72,6 +74,7 @@ sum-triple tr = case tr of
 
 -- Mixed borrowed (#b) + nested constructor move: `s` moves into `Leaf s`
 -- inside `Node (Leaf s) owned-t` with 0 total RC ops.
+#[noinline]
 borrow-then-move: Tree -> Tree -> Tree
 borrow-then-move borrowed-t owned-t =
   let s = sum-tree borrowed-t

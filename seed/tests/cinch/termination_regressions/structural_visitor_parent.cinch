@@ -1,0 +1,17 @@
+-- expect: refuse "terminat"
+import data/list as list
+
+data Tree
+  | Leaf: Tree
+  | Branch: Tree -> Tree -> Tree
+
+children: Tree -> List Tree
+children t = case t of
+  Leaf -> []
+  Branch x y -> [x, t]
+
+visit: Tree -> Bool
+visit t = list/all visit (children t)
+
+main: Int
+main = 0

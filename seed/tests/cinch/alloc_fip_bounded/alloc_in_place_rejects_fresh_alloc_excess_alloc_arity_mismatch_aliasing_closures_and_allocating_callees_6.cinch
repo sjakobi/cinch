@@ -1,10 +1,10 @@
 -- expect: refuse "in-place" "wrap"
 import data/list as list
-#[alloc("once")]
+import mem/heap (in-place)
 wrap: Int -> list/List Int -> list/List Int
 wrap x xs = list/Cons x xs
 
-#[alloc("in-place")]
+#[in-place]
 badCall: Int -> list/List Int
 badCall x = wrap x list/Nil
 

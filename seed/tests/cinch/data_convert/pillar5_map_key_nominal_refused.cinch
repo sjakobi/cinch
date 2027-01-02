@@ -1,0 +1,17 @@
+-- expect: refuse "ReprInto"
+import data/convert (Convert, retype)
+import data/map (Map)
+
+#[repr(unboxed)]
+data KeyId
+  | MkKeyId I64
+  deriving (Convert)
+
+-- `Map` carries `#[role(_, representational)]`: its key parameter `k` is
+-- nominal (preventing tree-ordering corruption across distinct `Ord` instances),
+-- even when `KeyId <-> I64` is `#[repr(unboxed)]`!
+bad-rekey: Map KeyId Int -> Map I64 Int
+bad-rekey m = retype m
+
+main: Int
+main = 0

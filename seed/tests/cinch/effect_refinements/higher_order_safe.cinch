@@ -1,0 +1,8 @@
+let inline = (\b -> if b then b else spin b) True in
+  let named = guarded True in
+  let once = apply (\b -> if b then b else spin b) True in
+  let direct = twice guarded True in
+  let repeated = twice (\b -> if b then b else spin b) True in
+  let choose = relay x spin (\b -> False) in
+  let alias = \b -> if b then True else spin b in
+  twice alias True

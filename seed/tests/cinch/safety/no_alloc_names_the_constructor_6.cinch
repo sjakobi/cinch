@@ -1,4 +1,5 @@
 
+import mem/heap (no-alloc)
 #[no-alloc]
 buf: Bytes
 buf = [1, 2]

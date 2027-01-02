@@ -1,0 +1,9 @@
+-- expect: refuse "terminat"
+saturating-sub: Nat -> Nat -> Nat
+saturating-sub a b = a
+
+spin: Nat -> Nat
+spin n = if n == 0 then 0 else spin (saturating-sub n 1)
+
+main: Int
+main = 0

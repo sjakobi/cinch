@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -142,8 +143,20 @@ function main() {
   });
 
   if (opts.writeBaseline) {
+    // Keep independently measured performance references when refreshing the
+    // canonical ladder. A new measurement on the same setup supersedes them.
+    const profiles = fs.existsSync(opts.baseline)
+      ? JSON.parse(fs.readFileSync(opts.baseline, 'utf8')).performance_profiles ?? []
+      : [];
+    const retained = profiles.filter(({ stage, host, config }) => {
+      const current = baselinePayload[`stage${stage}`];
+      return !isDeepStrictEqual(host, current?.host) || !isDeepStrictEqual(config, current?.config);
+    });
+    const reference = retained.length
+      ? sortKeys({ ...baselinePayload, performance_profiles: retained })
+      : baselinePayload;
     fs.mkdirSync(path.dirname(opts.baseline), { recursive: true });
-    fs.writeFileSync(opts.baseline, JSON.stringify(baselinePayload, null, 2) + '\n');
+    fs.writeFileSync(opts.baseline, JSON.stringify(reference, null, 2) + '\n');
   }
 
   const historyEntry = opts.label

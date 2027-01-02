@@ -1,0 +1,144 @@
+-- | Managed single-word coordination for targets with lock-free 64-bit
+-- atomics. Each attempt makes at most one strong CAS. The caller chooses
+-- when to retry, yield or cancel after contention.
+import data/array as array
+import data/list (List)
+import data/machine
+import effect/concurrent/atomic (
+  Acquire, AtomicU64, Relaxed, Release, u64-cas, u64-fetch-or,
+  u64-load, u64-new, u64-swap)
+
+export zeroed-cells
+export Attempt, Applied, AtLimit, Contended
+export Counter, counter, count, try-add, try-subtract
+export ReadySet, ready-set, signal, try-take, drain
+export SlotPool, slots, try-acquire, release-slot
+export Mailbox, mailbox, try-send, receive
+
+-- | Allocate distinct zeroed cells. Replicating one handle would silently
+-- alias every slot. Slot order is immaterial before publication.
+zeroed-cells: Nat -> [MVar] (Array AtomicU64)
+zeroed-cells n = storage n []
+
+#[decreases(n)]
+storage: Nat -> List AtomicU64 -> [MVar] (Array AtomicU64)
+storage n acc =
+  if n == 0 then array/from-list acc
+  else do
+    cell <- u64-new 0
+    storage (n - 1) (cell : acc)
+
+-- | AtLimit means the operation could not succeed at the observed state.
+-- Contended means another operation changed the state before our CAS.
+-- Neither outcome changes the word on behalf of this caller.
+data Attempt a
+  | Applied a
+  | AtLimit
+  | Contended
+
+data Counter | MkCounter U64 AtomicU64
+
+-- | Start at zero. The bound is inclusive and may be the largest U64.
+-- Relaxed operations order the count only. They publish no other data.
+counter: U64 -> [MVar] Counter
+counter limit = MkCounter limit (u64-new 0)
+
+count: Counter -> [MVar] U64
+count (MkCounter _ cell) = u64-load cell Relaxed
+
+-- | Return the previous count on success. Compare before adding so
+-- wrapping at the machine limit cannot admit an oversized request.
+try-add: Counter -> U64 -> [MVar] (Attempt U64)
+try-add (MkCounter limit cell) amount = do
+  old <- u64-load cell Relaxed
+  if amount > wrapping-sub-u64 limit old then AtLimit
+    else replace-count cell old (wrapping-add-u64 old amount)
+
+-- | Return the previous count on success, without unsigned underflow.
+try-subtract: Counter -> U64 -> [MVar] (Attempt U64)
+try-subtract (MkCounter _ cell) amount = do
+  old <- u64-load cell Relaxed
+  if amount > old then AtLimit
+    else replace-count cell old (wrapping-sub-u64 old amount)
+
+replace-count: AtomicU64 -> U64 -> U64 -> [MVar] (Attempt U64)
+replace-count cell old next = do
+  won <- u64-cas cell old next Relaxed Relaxed
+  if won then Applied old else Contended
+
+-- A bit represents one pending notification or one free slot. Release
+-- publishes preceding writes and the successful acquire consumes them.
+-- Intervening read-modify-writes preserve the release sequence.
+publish: AtomicU64 -> U32 -> [MVar] Bool
+publish cell index = do
+  let bit = wrapping-shl-u64 1 index
+  old <- u64-fetch-or cell bit Release
+  bit-and-u64 old bit == 0
+
+take-lowest: AtomicU64 -> [MVar] (Attempt U32)
+take-lowest cell = do
+  old <- u64-load cell Relaxed
+  if old == 0 then AtLimit
+    else do
+      let remaining = bit-and-u64 old (wrapping-sub-u64 old 1)
+      won <- u64-cas cell old remaining Acquire Relaxed
+      if won then Applied (trailing-zeros-u64 old) else Contended
+
+data ReadySet | MkReadySet AtomicU64
+
+ready-set: Unit -> [MVar] ReadySet
+ready-set () = MkReadySet (u64-new 0)
+
+-- | Coalesce notifications by index. True only for a newly set bit.
+-- Out-of-range indices return False and never wrap modulo 64.
+signal: ReadySet -> U32 -> [MVar] Bool
+signal (MkReadySet cell) index =
+  if index >= 64 then False else publish cell index
+
+-- | Take the lowest pending index. No fairness among indices is implied.
+try-take: ReadySet -> [MVar] (Attempt U32)
+try-take (MkReadySet cell) = take-lowest cell
+
+-- | Atomically claim every pending index as a bit mask.
+drain: ReadySet -> [MVar] U64
+drain (MkReadySet cell) = u64-swap cell 0 Acquire
+
+data SlotPool | MkSlotPool U32 AtomicU64
+
+-- | Create zero to 64 available slots. Reject larger capacities.
+slots: U32 -> [MVar] (Option SlotPool)
+slots capacity = if capacity > 64 then None else do
+  let mask = if capacity == 64 then bit-not-u64 0
+             else wrapping-sub-u64 (wrapping-shl-u64 1 capacity) 1
+  cell <- u64-new mask
+  Some (MkSlotPool capacity cell)
+
+try-acquire: SlotPool -> [MVar] (Attempt U32)
+try-acquire (MkSlotPool _ cell) = take-lowest cell
+
+-- | Only the current owner may release a slot, exactly once. A duplicate
+-- while still free returns False. An index is not a generation token and
+-- must never be reused after release.
+release-slot: SlotPool -> U32 -> [MVar] Bool
+release-slot (MkSlotPool capacity cell) index =
+  if index >= capacity then False else publish cell index
+
+-- | A single-slot channel for U32 messages. Multiple senders and receivers
+-- may share it. A zero cell is empty. Widening before the increment leaves
+-- all 2^32 payloads available, including zero and the maximum value.
+data Mailbox | MkMailbox AtomicU64
+
+mailbox: Unit -> [MVar] Mailbox
+mailbox () = MkMailbox (u64-new 0)
+
+-- | Publish only into an empty mailbox. False leaves the message in place.
+try-send: Mailbox -> U32 -> [MVar] Bool
+try-send (MkMailbox cell) message =
+  u64-cas cell 0 (wrapping-add-u64 (u32-to-u64 message) 1) Release Relaxed
+
+-- | Claim the current message and empty the slot in one atomic exchange.
+-- Acquire observes the writes preceding the corresponding successful send.
+receive: Mailbox -> [MVar] (Option U32)
+receive (MkMailbox cell) = do
+  word <- u64-swap cell 0 Acquire
+  if word == 0 then None else Some (wrapping-u64-to-u32 (wrapping-sub-u64 word 1))

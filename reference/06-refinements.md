@@ -269,7 +269,7 @@ Specifically, the checker extracts facts from:
 - **List patterns:** `Cons` branches add `NotNull x`; `Nil` branches add `not (NotNull x)`.
 - **Guards:** the guarded body assumes the guard holds; subsequent rows with matching bindings assume the guard failed.
 - **Short-circuit connectives:** `p && q` checks `q` assuming `p` and asserts both when true; `p || q` checks `q` assuming `not p` and refutes both when false. Opaque `Bool` expressions contribute no facts.
-- **Aborting guards:** in `let _ = if cond then abort else () in rest`, when one branch cannot return (for example, calling `effect/throw/throw` or `effect/arena/abort`), the surviving branch's condition fact (`not cond` or `cond`) flows into `rest` and is verified identically in the independent proof kernel.
+- **Aborting guards:** in `let _ = if cond then abort else () in rest`, when one branch cannot return (for example, calling `effect/throw/throw`), the surviving branch's condition fact (`not cond` or `cond`) flows into `rest` and is verified identically in the independent proof kernel.
 
 In-scope facts combine via difference logic, so `i < n` automatically entails `i + 1 <= n`:
 

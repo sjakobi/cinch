@@ -43,11 +43,13 @@ import algebra/semigroup
 import cinch/ast
 import cinch/ast as ast
 import cinch/document
-import cinch/elaboration (CheckedProgram, Elaboration)
+import cinch/elaboration (CheckedProgram, Elaboration, SpeculativeLowerInputs)
 import cinch/infer (
-  elaborate-with-admitted-interfaces, elaborate-with-admitted-interfaces-tuned,
-  elaborate-with-interfaces, elaborate-with-interfaces-tuned, infer-program,
-  prepare-admitted-elaboration, prepare-admitted-elaboration-cached,
+  PendingModuleElaboration, elaborate-with-admitted-interfaces,
+  elaborate-with-admitted-interfaces-tuned, elaborate-with-interfaces,
+  elaborate-with-interfaces-tuned, finish-pending-elaboration, infer-program,
+  pending-elaboration-speculative-inputs, prepare-admitted-elaboration,
+  prepare-admitted-elaboration-cached, prepare-admitted-elaboration-split-cached,
   prepare-admitted-elaboration-tuned
 )
 import cinch/infer/body (ContractCache, empty-contract-cache)
@@ -67,7 +69,31 @@ export check-program, check-and-retain, check-and-retain-with-interfaces,
   check-and-retain-with-admitted-interfaces
 export check-and-retain-with-interfaces-tuned, check-and-retain-with-admitted-interfaces-tuned
 export prepare-admitted-check, prepare-admitted-check-tuned, prepare-admitted-check-cached,
-  prepare-admitted-check-dynamic
+  prepare-admitted-check-dynamic, prepare-admitted-check-split-cached
+export PendingCheck, pending-check-ready, pending-speculative-inputs, finish-pending-check
+
+-- Opaque Stage-1 check state (all Share algebraic data). Only `finish-pending-check`
+-- inside `cinch/check` can seal a verified `CheckedProgram`.
+data PendingCheck
+  | PendingCheckSingle: Program -> PendingModuleElaboration -> PendingCheck
+  | PendingCheckReady: Result (list/List Diagnostic) CheckedProgram -> PendingCheck
+
+pending-check-ready: Result (list/List Diagnostic) CheckedProgram -> PendingCheck
+pending-check-ready res = PendingCheckReady res
+
+pending-speculative-inputs: PendingCheck -> Option SpeculativeLowerInputs
+pending-speculative-inputs pending = case pending of
+  PendingCheckSingle program pme -> pending-elaboration-speculative-inputs (program.modules) pme
+  PendingCheckReady _ -> None
+
+finish-pending-check: PendingCheck -> Result (list/List Diagnostic) CheckedProgram
+finish-pending-check pending = case pending of
+  PendingCheckReady res -> res
+  PendingCheckSingle program pme ->
+    let typed = finish-pending-elaboration pme in
+    case typed.errors of
+      [] -> Ok (CheckedProgram program typed [])
+      found -> Err found
 
 check-and-retain: Program -> Result (list/List Diagnostic) CheckedProgram
 check-and-retain program = check-and-retain-with-interfaces [] program
@@ -91,6 +117,20 @@ prepare-admitted-check-cached: ContractCache -> ValidatedInterfaces -> (CompileT
 prepare-admitted-check-cached cache admitted =
   let elaborate = prepare-admitted-elaboration-cached cache admitted rung in
   \tuning retained program -> check-and-retain-using (elaborate tuning retained) program
+prepare-admitted-check-split-cached: ContractCache -> ValidatedInterfaces ->
+  (CompileTuning -> Bool -> Program -> Result (list/List Diagnostic) CheckedProgram,
+   CompileTuning -> Bool -> Program -> PendingCheck)
+prepare-admitted-check-split-cached cache admitted =
+  let (elaborate, stage1) = prepare-admitted-elaboration-split-cached cache admitted rung
+      full = \tuning retained program -> check-and-retain-using (elaborate tuning retained) program
+      start = \tuning retained program ->
+        let legacy = if needs-inference program then [] else case program of Program s modules -> check-modules modules in
+        case legacy of
+          first : rest -> PendingCheckReady (Err legacy)
+          [] -> case program of
+            Program _ [single] -> PendingCheckSingle program (stage1 tuning retained single)
+            other -> PendingCheckReady (check-and-retain-using (elaborate tuning retained) program)
+  in (full, start)
 check-and-retain-using: (Program -> Elaboration) -> Program -> Result (list/List Diagnostic) CheckedProgram
 check-and-retain-using elaborate program =
   let legacy = if needs-inference program then [] else case program of Program s modules -> check-modules modules in
@@ -455,6 +495,7 @@ infer-expr env e = case e of
   EProject s value name -> (TyHole, fail s "field projection requires typed record elaboration")
   ELitInt s text -> (TyInt, [])
   ELitStr s text -> (TyStr, [])
+  ELitBytes s _ -> (TyCon "Bytes" (TyArgsEnd s), [])
   ELitSym s text -> (TyCon "Symbol" (TyArgsEnd s), [])
   ELitChar s text -> (TyChr, [])
   EUnit s -> (TyUnit, [])
@@ -512,6 +553,7 @@ infer-expr env e = case e of
   EArgumentScope s body -> (TyHole, fail s "unresolved macro scope reached type checking")
   EMacroCall s path tokens -> (TyHole, fail s "a macro invocation requires compile-time expansion")
   EForget s atoms x -> (TyHole, fail s "named conjunct weakening needs the refinement checker")
+  EAttr s _ x -> infer-expr env x
   EUnmodeled s text -> (TyHole, fail s (string/concat "unmodeled expression: " text))
 
 infer-tuple-fields: Environment -> list/List Expr -> (Ty, list/List Diagnostic)

@@ -1,11 +1,12 @@
 import algebra/semigroup
-import cinch/alloc-hint (potential-hint, potential-pair)
 import cinch/ast
 import cinch/ast as ast
 import cinch/parse/token (
   LocalFunction, LocalMemo, LocalSignature, LocalStrict, LocalSyntax, con-name-p
 )
-import cinch/parse/token (is-word-t, list-end-span, parse-check-mutations-body, strip-attr-parens)
+import cinch/parse/token (
+  is-retired-alloc-lint-arg, is-word-t, list-end-span, parse-check-mutations-body, strip-attr-parens
+)
 import cinch/parse/token (strip-attr-quotes)
 import cinch/parse/type (
   PBad, POk, Ps, bytes-to-string, is-colon-t, is-punct-t, is-qual-slash-t, join-dots, op-name-of,
@@ -40,7 +41,7 @@ import text/scan (
 import text/show (char-string, nat-to-string)
 
 export ByBuiltIn, ByMacro, ByTacticStep, ByTerm, ByTodo, after-have-assert-body, apply-by-args
-export attach-bad-target-hints, attach-compile-fail-attrs, attach-hints-for-decl,
+export attach-bad-target-hints, attach-compile-fail-attrs, hints-for-decl,
   attach-mutate-attrs
 export expect-colon-t, expect-punct-t, expect-word-t, finish-app, fold-by-terms, forget-atom-types,
   forget-token-groups
@@ -82,18 +83,6 @@ inline-attribute text =
     Some ("simp", if open == end then Ok "simp" else Err ("`#[" <> family <> "]` takes no arguments"))
   else if family == "rewrite" then
     Some ("rewrite", if open == end then Ok "rewrite" else Err "`#[rewrite]` takes no arguments")
-  else if family == "no-alloc" then
-    Some (family, if open == end then Ok "no-alloc" else Err "`#[no-alloc]` takes no arguments")
-  else if family == "alloc" then
-    Some (family, parsed-alloc-attr arg)
-  else if string-starts-with "alloc " (string-strip text) then
-    Some ("alloc", parsed-alloc-attr (string-strip (string-drop 6 (string-strip text))))
-  else if family == "fip" then
-    Some ("fip", Err "unknown attribute `fip`: use `#[alloc(\"in-place\")]` instead")
-  else if family == "global-allocator" then
-    Some ("global-allocator", parsed-global-alloc-hook-attr arg)
-  else if string-starts-with "global-allocator " (string-strip text) then
-    Some ("global-allocator", parsed-global-alloc-hook-attr (string-strip (string-drop 17 (string-strip text))))
   else if family == "no-raw-ptr" then
     Some (family, if open == end then Ok "no-raw-ptr" else Err "`#[no-raw-ptr]` takes no arguments")
   else if family == "deny-warnings" then
@@ -115,13 +104,21 @@ inline-attribute text =
       if open < end && string-ends-with ")" (string-strip text) && string/length arg > 0 then Ok ("decreases:" <> arg)
       else Err "`#[decreases(...)]` takes a non-empty termination measure")
   else if family == "allow" then
-    Some (family,
-      if open < end && string-ends-with ")" (string-strip text) && string/length arg > 0 then Ok ("allow:" <> arg)
-      else Err "`#[allow(...)]` takes one or more lint codes")
+    if open < end && string-ends-with ")" (string-strip text) && string/length arg > 0 then
+      if is-retired-alloc-lint-arg "allow" arg then None else Some (family, Ok ("allow:" <> arg))
+    else Some (family, Err "`#[allow(...)]` takes one or more lint codes")
+  else if family == "warn" then
+    if open < end && string-ends-with ")" (string-strip text) && string/length arg > 0 then
+      if is-retired-alloc-lint-arg "warn" arg then None else Some (family, Ok ("warn:" <> arg))
+    else Some (family, Err "`#[warn(...)]` takes one or more lint codes")
   else if family == "deny" then
+    if open < end && string-ends-with ")" (string-strip text) && string/length arg > 0 then
+      if is-retired-alloc-lint-arg "deny" arg then None else Some (family, Ok ("deny:" <> arg))
+    else Some (family, Err "`#[deny(...)]` takes one or more lint codes")
+  else if family == "role" then
     Some (family,
-      if open < end && string-ends-with ")" (string-strip text) && string/length arg > 0 then Ok ("deny:" <> arg)
-      else Err "`#[deny(...)]` takes one or more lint codes")
+      if open < end && string-ends-with ")" (string-strip text) && string/length arg > 0 then Ok ("role:" <> arg)
+      else Err "`#[role(...)]` takes one or more parameter role annotations")
   else if family == "recurrence" then
     Some (family,
       if open < end && string-ends-with ")" (string-strip text) && string/length arg > 0 then
@@ -179,50 +176,6 @@ parsed-specialize arg =
     Ok depth ->
       if 1 <= depth && depth <= 4 then Ok ("specialize=" <> nat-to-string depth)
       else Err ("`" <> s <> "` is not a valid `#[specialize]` depth: expected an integer in `1..=4`")
-alloc-bound-digits: List Char -> Nat -> Result String String
-alloc-bound-digits digits n = case digits of
-  [] -> Ok (nat-to-string n)
-  ch : rest -> let code = code ch in
-    if code < 48 || code > 57 then Err "expected a non-negative integer literal `n` in `bounded(n)`"
-    else alloc-bound-digits rest (n * 10 + (code - 48))
-
-parsed-alloc-attr: String -> Result String String
-parsed-alloc-attr raw = case strip-attr-quotes raw of
-  None -> Err "`#[alloc]` takes one string argument in quotes (`\"once\"`, `\"in-place\"`, `\"bounded(n)\"`, `\"potential(rate,base)\"`, `\"no-alloc-on-ok\"`, or `\"bounded-on-ok(n)\"`)"
-  Some inner ->
-    if inner == "once" then Ok "alloc=once"
-    else if inner == "in-place" then Ok "alloc=in-place"
-    else if inner == "no-alloc-on-ok" then Ok "alloc=no-alloc-on-ok"
-    else if string-starts-with "potential" inner then
-      case potential-pair inner of
-        Some (rate, base) -> Ok (potential-hint rate base)
-        None -> Err "expected potential(rate,base) with two non-negative decimal integers"
-    else if string-starts-with "bounded(" inner && string-ends-with ")" inner then
-      let nlen = string/length inner
-          body = if nlen >= 9 then string-strip (string-take (nat-to-u64-clamped (nlen - 9)) (string-drop 8 inner)) else ""
-      in if string/length body == 0 then
-        Err ("`" <> inner <> "` is not an allocation bound: `#[alloc \"bounded(n)\"]` takes a non-negative integer literal `n`")
-      else case alloc-bound-digits (unpack body) 0 of
-        Ok digits -> Ok ("alloc=bounded(" <> digits <> ")")
-        Err reason -> Err ("`" <> inner <> "` is not an allocation bound: " <> reason)
-    else if string-starts-with "bounded-on-ok(" inner && string-ends-with ")" inner then
-      let nlen = string/length inner
-          body = if nlen >= 15 then string-strip (string-take (nat-to-u64-clamped (nlen - 15)) (string-drop 14 inner)) else ""
-      in if string/length body == 0 then
-        Err ("`" <> inner <> "` is not an allocation bound: `#[alloc \"bounded-on-ok(n)\"]` takes a non-negative integer literal `n`")
-      else case alloc-bound-digits (unpack body) 0 of
-        Ok digits -> Ok ("alloc=bounded-on-ok(" <> digits <> ")")
-        Err reason -> Err ("`" <> inner <> "` is not an allocation bound: " <> reason)
-    else Err ("`" <> inner <> "` is not an allocation assertion: `#[alloc]` takes `\"once\"`, `\"in-place\"`, `\"bounded(n)\"`, `\"potential(rate,base)\"`, `\"no-alloc-on-ok\"`, or `\"bounded-on-ok(n)\"`")
-
-parsed-global-alloc-hook-attr: String -> Result String String
-parsed-global-alloc-hook-attr raw = case strip-attr-quotes raw of
-  None -> Err "`#[global-allocator]` takes one string argument in quotes (`\"alloc\"`, `\"free\"`, or `\"realloc\"`)"
-  Some inner ->
-    if inner == "alloc" then Ok "global-allocator=alloc"
-    else if inner == "free" then Ok "global-allocator=free"
-    else if inner == "realloc" then Ok "global-allocator=realloc"
-    else Err ("`" <> inner <> "` is not a global allocator hook: on a function or `foreign import`, `#[global-allocator]` takes `\"alloc\"`, `\"free\"`, or `\"realloc\"`")
 
 parsed-trust-contract-attr: String -> Result String String
 parsed-trust-contract-attr raw =
@@ -244,15 +197,15 @@ prior-function-hint-matches name family d = case d of
   DUnrollHint sp owner hint -> name == owner && family == "unroll"
   DInlineHint sp owner hint ->
     let category = (case hint of
-      Ok value | (value == "cold" || value == "multiversion" || value == "simp" || value == "rewrite" || value == "no-alloc" || value == "no-raw-ptr" || value == "byval" || value == "sret" || value == "trust-contract" || value == "diverges") -> value
+      Ok value | (value == "cold" || value == "multiversion" || value == "simp" || value == "rewrite" || value == "no-alloc" || value == "in-place" || value == "global-heap" || value == "no-raw-ptr" || value == "byval" || value == "sret" || value == "trust-contract" || value == "diverges") -> value
       Ok value | string-starts-with "trust-contract:" value -> "trust-contract"
       Ok value | string-starts-with "decreases:" value -> "decreases"
       Ok value | string-starts-with "recurrence:" value -> "recurrence"
-      Ok value | string-starts-with "alloc=" value -> "alloc"
-      Ok value | string-starts-with "global-allocator=" value -> "global-allocator"
       Ok value | string-starts-with "specialize=" value -> "specialize"
       Ok value | string-starts-with "allow:" value -> "allow"
+      Ok value | string-starts-with "warn:" value -> "warn"
       Ok value | string-starts-with "deny:" value -> "deny"
+      Ok value | string-starts-with "role:" value -> "role"
       other -> "inline") in
     name == owner && family == category
   other -> False
@@ -260,9 +213,12 @@ repeated-hint: String -> List (Span, String, Result String String) -> Option Str
 repeated-hint name hints = case find (\(sp, prior, hint) -> hint-family name == hint-family prior) hints of
   Some (sp, prior, hint) -> Some prior
   None -> None
-attach-hints-for-decl: Decl -> String -> List (Span, String, Result String String) -> List Decl -> List Decl
-attach-hints-for-decl decl name hints prior = case hints of
-  [] -> prior
+
+-- Check the stack against earlier hints for this owner. The caller adds
+-- the resulting group to the block only after the whole stack is checked.
+hints-for-decl: Decl -> String -> List (Span, String, Result String String) -> List Decl -> List Decl
+hints-for-decl decl name hints prior = case hints of
+  [] -> []
   (sp, family, value) : rest ->
     if family == "simp" || family == "rewrite" then
       let checked = case decl of
@@ -273,7 +229,7 @@ attach-hints-for-decl decl name hints prior = case hints of
                   Err ("two `" <> family <> "` attributes on one construct")
                   else value)
             other -> Err ("`#[" <> family <> "]` attaches only to a `proof` declaration") in
-      (DInlineHint sp name checked) : (attach-hints-for-decl decl name rest prior)
+      (DInlineHint sp name checked) : (hints-for-decl decl name rest prior)
     else if family == "trust-contract" then
       let checked = case decl of
             DForeign _ direction _ _ _ _ ->
@@ -285,28 +241,18 @@ attach-hints-for-decl decl name hints prior = case hints of
                     else value)
               else Err "`#[trust-contract]` attaches to a `foreign import` declaration, not `foreign export`"
             other -> Err "`#[trust-contract]` attaches only to a `foreign import` declaration" in
-      (DInlineHint sp name checked) : (attach-hints-for-decl decl name rest prior)
-    else if family == "global-allocator" then
+      (DInlineHint sp name checked) : (hints-for-decl decl name rest prior)
+    else if family == "allow" || family == "warn" || family == "deny" then
+      (DInlineHint sp name value) : (hints-for-decl decl name rest prior)
+    else if family == "role" then
       let checked = case decl of
-            DForeign _ direction _ _ _ _ ->
-              if direction == "import" then
-                (case repeated-hint family rest of
-                  Some _ -> Err "two `global-allocator` attributes on one construct"
-                  None -> if prior-function-hint name "global-allocator" prior then
-                    Err "two `global-allocator` attributes on one construct"
-                    else value)
-              else Err "`#[global-allocator]` attaches to a `foreign import` or function definition, not `foreign export`"
-            other ->
-              (case repeated-hint family rest of
-                Some _ -> Err "two `global-allocator` attributes on one construct"
-                None -> if prior-function-hint name "global-allocator" prior then
-                  Err "two `global-allocator` attributes on one construct"
-                  else value) in
-      (DInlineHint sp name checked) : (attach-hints-for-decl decl name rest prior)
-    else if family == "allow" || family == "deny" then
-      (DInlineHint sp name value) : (attach-hints-for-decl decl name rest prior)
+            DData _ _ _ _ -> value
+            DRecord _ _ _ _ -> value
+            DOpaque _ _ _ _ -> value
+            _ -> Err "`#[role(...)]` attaches only to a `data`, `record`, or `opaque` type declaration" in
+      (DInlineHint sp name checked) : (hints-for-decl decl name rest prior)
     else if family == "diverges" && (case decl of DProof _ _ -> True; DSpec _ _ -> True; DCorec _ _ -> True; _ -> False) then
-      (DInlineHint sp name (Err "`#[diverges]` cannot attach to `spec`, `proof`, or `corec` definitions")) : (attach-hints-for-decl decl name rest prior)
+      (DInlineHint sp name (Err "`#[diverges]` cannot attach to `spec`, `proof`, or `corec` definitions")) : (hints-for-decl decl name rest prior)
     else let category = hint-family family in
     let hint = (case repeated-hint family rest of
       Some earlier -> if earlier == family then Err ("two `" <> family <> "` attributes on one construct") else Err "one function carries one inline hint"
@@ -315,19 +261,19 @@ attach-hints-for-decl decl name hints prior = case hints of
          else if category == "cold" then Err "two `cold` attributes on one construct"
          else if category == "multiversion" then Err "two `multiversion` attributes on one construct"
          else if category == "specialize" then Err "two `specialize` attributes on one construct"
-         else if category == "alloc" || category == "no-alloc" then Err ("two `" <> category <> "` attributes on one construct")
          else if category == "diverges" || category == "decreases" || category == "recurrence" then Err ("two `" <> category <> "` attributes on one construct")
          else Err "one function carries one inline hint")
         else value) in
-    (if family == "unroll" then DUnrollHint sp name hint else DInlineHint sp name hint) : (attach-hints-for-decl decl name rest prior)
+    (if family == "unroll" then DUnrollHint sp name hint else DInlineHint sp name hint) : (hints-for-decl decl name rest prior)
 attach-bad-target-hints: List (Span, String, Result String String) -> List Decl -> List Decl
 attach-bad-target-hints hints prior = case hints of
   [] -> prior
   (sp, family, value) : rest ->
-    if family == "allow" || family == "deny" then
+    if family == "allow" || family == "warn" || family == "deny" then
       (DInlineHint sp "" value) : (attach-bad-target-hints rest prior)
     else
       let msg = if family == "simp" then "`#[simp]` attaches only to a `proof` declaration"
+            else if family == "role" then "`#[role(...)]` attaches only to a `data`, `record`, or `opaque` type declaration"
             else if family == "trust-contract" then "`#[trust-contract]` attaches only to a `foreign import` declaration"
             else "expected a function declaration after a function hint" in
       (DInlineHint sp "" (Err msg)) : (attach-bad-target-hints rest prior)

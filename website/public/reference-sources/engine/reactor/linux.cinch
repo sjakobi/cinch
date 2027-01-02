@@ -23,7 +23,6 @@
 --     helpers so every byte offset, flag, and instruction is verified live on
 --     non-Linux hosts and assembled cleanly for Linux `x86_64` and `aarch64`.
 
-import prim/sys/io/linux as linux
 import data/bool
 import data/core
 import data/machine
@@ -33,6 +32,7 @@ import engine/mem/dma-pool (DmaPool, fill-pbuf-ring)
 import engine/types
 import prim/atomic
 import prim/sys/io/linux hiding (is-err)
+import prim/sys/io/linux as linux
 
 -- Reactor handle & lifecycle
 export Reactor (..), new, destroy
@@ -43,8 +43,10 @@ export register-files, register-pbuf-ring, unregister-pbuf-ring
 export pbuf-ring-recycle
 
 -- ABI flags & constants
-export iosqe-fixed-file, iosqe-io-drain, iosqe-io-link, iosqe-async, iosqe-buffer-select, iosqe-cqe-skip-success
-export ioring-accept-multishot, ioring-recv-multishot, ioring-recvsend-poll-first, ioring-recvsend-fixed-buf
+export iosqe-fixed-file, iosqe-io-drain, iosqe-io-link, iosqe-async, iosqe-buffer-select,
+  iosqe-cqe-skip-success
+export ioring-accept-multishot, ioring-recv-multishot, ioring-recvsend-poll-first,
+  ioring-recvsend-fixed-buf
 export ioring-fsync-datasync, ioring-feat-single-mmap
 export ioring-cqe-f-buffer, ioring-cqe-f-more, ioring-cqe-f-sock-nonempty, ioring-cqe-f-notif
 export ioring-cqe-buffer-id
@@ -259,7 +261,6 @@ data Reactor = {
   cq-ring-size: U64,
   sqes-size: U64,
   state-ptr: I64,
-
 }
 #[inline(always)]
 #[no-alloc]

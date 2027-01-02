@@ -1,0 +1,21 @@
+-- expect: refuse "multiplicity %1"
+data %1 Token
+  | Token: Bool -> Token
+
+consume: Token %1 -> Bool
+consume (Token flag) = flag
+
+effect Event
+  poke: Int -> [Event] Int
+
+ask: Int -> [Event] Bool
+ask n = poke n > 0
+
+test: Bool -> Token %1 -> [Event] Bool
+test b t = case b of
+  True | ask 1 -> consume t
+  False -> consume t
+  True -> consume t
+
+main: Int
+main = 0

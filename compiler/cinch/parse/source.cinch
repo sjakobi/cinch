@@ -1,0 +1,105 @@
+-- Byte cursors for source preparation before lexing.
+import cinch/parse/boundary (scan-quoted, skip-block-comment, skip-line-comment)
+import cinch/parse/token (slice-src)
+import cinch/soa/index (nat-to-u64-clamped, u64-to-nat-clamped)
+import data/bool
+import data/bytes
+import data/char as char
+import data/list
+import data/machine (
+  bit-and-u32, bit-or-u32, bit-and-u64, bit-or-u64, eq-u64, trailing-zeros-u32, u32-to-u64
+)
+import data/nat
+import data/option (None, Option, Some)
+import data/string (concat-all, to-bytes)
+import prim/wide (simd-u8x16-cmpeq, simd-u8x16-movemask, simd-u8x16-splat)
+import text/lex/token (Span)
+
+export unicode-rewrite-from, source-candidate
+
+-- The two passes have different quote and recovery rules. Only skip bytes
+-- that cannot start a token of interest. The overlapping load checks the
+-- second dash of -- and the dash of {- even at the last lane.
+#[decreases(len src - i)]
+source-candidate: Bytes -> Nat -> Bool -> Bool -> Nat
+source-candidate src i islands unicode =
+  if i + 17 <= len src then
+    let x = load-u128 src i
+        y = load-u128 src (i + 1)
+        quotes = bit-or-u32 (simd-u8x16-movemask (simd-u8x16-cmpeq x (simd-u8x16-splat 34)))
+          (simd-u8x16-movemask (simd-u8x16-cmpeq x (simd-u8x16-splat 39)))
+        starts = bit-or-u32 (simd-u8x16-movemask (simd-u8x16-cmpeq x (simd-u8x16-splat 45)))
+          (simd-u8x16-movemask (simd-u8x16-cmpeq x (simd-u8x16-splat 123)))
+        comments = bit-and-u32 starts (simd-u8x16-movemask (simd-u8x16-cmpeq y (simd-u8x16-splat 45)))
+        special = if islands then bit-or-u32 (simd-u8x16-movemask (simd-u8x16-cmpeq x (simd-u8x16-splat 96)))
+          (simd-u8x16-movemask (simd-u8x16-cmpeq x (simd-u8x16-splat 33)))
+          else 0
+        markers = if unicode then bit-or-u32 special (simd-u8x16-movemask x) else special
+        hits = bit-or-u32 quotes (bit-or-u32 comments markers)
+    in if hits == 0 then source-candidate src (i + 16) islands unicode
+       else i + u64-to-nat-clamped (u32-to-u64 (trailing-zeros-u32 hits))
+  else i
+
+unicode-math-alias: Nat -> Option String
+unicode-math-alias code = case code of
+  8704 -> Some "forall " -- ∀
+  8707 -> Some "exists " -- ∃
+  8594 -> Some "->" -- →
+  8658 -> Some "==>" -- ⇒
+  8596 -> Some "<->" -- ↔
+  8804 -> Some "<=" -- ≤
+  8805 -> Some ">=" -- ≥
+  8800 -> Some "/=" -- ≠
+  8743 -> Some "&&" -- ∧
+  8744 -> Some "||" -- ∨
+  172 -> Some "Not " -- ¬
+  8592 -> Some "<-" -- ←
+  8739 -> Some "%|" -- ∣
+  215 -> Some "*" -- ×
+  _ -> None
+
+-- Keep the input slab intact unless an operator actually changes.
+-- Only materialize the runs between replacements, never individual chars.
+source-run: Bytes -> Nat -> Nat -> String
+source-run src start end = slice-src src (Span (nat-to-u64-clamped start) (nat-to-u64-clamped end) 1 1)
+
+#[diverges]
+normalize-runs: Bytes -> Nat -> Nat -> List String -> Option Bytes
+normalize-runs src start pos acc =
+  let i = source-candidate src pos False True
+      end = len src in
+  if i >= end then case acc of
+    [] -> None
+    _ -> Some (to-bytes (concat-all (reverse (source-run src start end : acc))))
+  else
+    let c = get src i in
+    if c == 34 || c == 39 then
+      normalize-runs src start (scan-quoted src (i + 1) end (get-u8 src i)) acc
+    else if (c == 45 || c == 123) && i + 1 < end && get src (i + 1) == 45 then
+      let next = if c == 45 then skip-line-comment src (i + 2) end else skip-block-comment src (i + 2) end 1 in
+      normalize-runs src start next acc
+    else if c < 128 then normalize-runs src start (i + 1) acc
+    else case utf8-at src i of
+      None -> None
+      Some (ch, width) -> case unicode-math-alias (char/code ch) of
+        None -> normalize-runs src start (i + width) acc
+        Some ascii -> normalize-runs src (i + width) (i + width) (ascii : source-run src start i : acc)
+
+-- An ASCII file cannot contain a math alias. Check four words at once
+-- before paying for the quote- and comment-aware normalization pass.
+#[decreases(len src - pos)]
+ascii-source: Bytes -> Nat -> Bool
+ascii-source src pos =
+  if pos + 32 <= len src then
+    let a = bit-or-u64 (load-le64 src pos) (load-le64 src (pos + 8))
+        b = bit-or-u64 (load-le64 src (pos + 16)) (load-le64 src (pos + 24))
+    in eq-u64 (bit-and-u64 (bit-or-u64 a b) 0x8080808080808080) 0 && ascii-source src (pos + 32)
+  else if pos < len src then get-u8 src pos < 128 && ascii-source src (pos + 1)
+  else True
+
+-- The caller has already checked the prefix through a shared token
+-- boundary. Keep byte zero as the start of the first unchanged run so
+-- an actual replacement still copies the prefix into the new buffer.
+unicode-rewrite-from: Bytes -> Nat -> Option Bytes
+unicode-rewrite-from src pos =
+  if ascii-source src pos then None else normalize-runs src 0 pos []

@@ -5,6 +5,7 @@ import engine/types
 import net/http/types (method-code-connect)
 import net/http/web-socket/frame
 import net/http/web-socket/hub
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-ws-hot-path: Hub -> I64 -> I64 -> I64 -> [MVar] U32

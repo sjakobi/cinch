@@ -10,11 +10,11 @@ By default, Cinch pairs a per-thread slab allocator for small blocks with the op
 
 | Aspect | Behaviour |
 | --- | --- |
-| Backing allocator | The `Counting` wrapper delegates to the active global allocator: by default, a per-thread small-object slab allocator (`<= 256` bytes) backed by the OS allocator, or a program-selected `#![global-allocator]` policy or custom hook set. |
-| Accounting | Always active with minimal overhead: tracks cumulative blocks and bytes, live bytes, peak live bytes, and Cinch value blocks separately from runtime-internal allocations. |
-| Reclamation | Automatic reference counting with in-place reuse (`#[alloc("in-place")]`), inserted by the compiler during code generation. |
+| Backing allocator | The `Counting` wrapper delegates to the active global heap: by default, a per-thread small-object slab allocator (`<= 256` bytes) backed by the OS allocator, or a program-selected `#[global-heap]` `Heap` binding. |
+| Accounting | Always active with minimal overhead: tracks cumulative blocks and bytes, live bytes, peak live bytes, and Cinch value blocks separately from runtime-internal allocations (single-layer accounting on backing chunks/slabs with `AtomicUsize` counters for 32-bit hardware portability). |
+| Reclamation | Automatic Perceus reference counting with in-place reuse (`#[in-place]`), inserted by the compiler during code generation and guarded against cross-depth reuse when scoped heaps are active. |
 | Default limits | **8 GiB** live heap cap (`CINCH_HEAP_LIMIT`) and **1 GiB** program thread stack reservation (`CINCH_STACK_SIZE`). |
-| Custom and scoped allocators | Program-wide `#![global-allocator]` policies, declaration-level allocator hooks, proven-bound startup pools, region-delimited `effect/arena` scopes, and explicit `Allocator r` capabilities in `effect/allocator`. |
+| Custom and scoped allocators | Composable `Heap` values in `mem/heap` (and `mem/slab`), destination-typed `In (r: Region) a` + `place`, rank-2 `Handle r` and struct-storable `Instance`, and sealed `meta/attr` Datalog tables (`#[global-heap]`, `#[no-alloc]`, `#[allow-alloc]`, `#[in-place]`, `#[heap-promote Allow\|Warn\|Deny]`). |
 
 # Environment variables
 
@@ -26,7 +26,7 @@ Any **compiled Cinch executable** reads the five runtime variables below at star
 | `CINCH_STACK_SIZE` | `<digits>[K\|M\|G]` (binary multiples) | `1G` (1 GiB) | Reserves stack for the program thread. Values below `256K` clamp up to `256K`; `0` or unparsable values keep `1G`. Overflowing into the guard band exits **73**. |
 | `CINCH_ALLOC_STATS` | Exact byte `1` | off | Registers an `atexit` handler that writes one `cinch-alloc: ...` summary line to stderr. |
 | `CINCH_LEAK_CHECK` | Exact byte `1` | off | After `main` returns, writes `cinch-leak: ...` to stderr and exits **74** if any mortal value blocks remain live. |
-| `CINCH_RC_DEBUG` | Exact byte `1` | off | Poisons and quarantines freed blocks instead of returning them to the allocator, and checks block headers on every retain and release. |
+| `CINCH_RC_DEBUG` | Exact byte `1` | off | Poisons (`0xDD`) and quarantines freed blocks instead of returning them to the allocator, and checks block headers on every retain and release. |
 
 Boolean switches require the exact value `1`; strings such as `true` or `on` have no effect.
 
@@ -35,7 +35,7 @@ The **compiler** reads two additional variables when building an executable:
 - `CINCH_RECLAIM=0` (or the CLI flag `--no-reclaim`) skips emitting `cinch_dup` and `cinch_drop` calls during code generation so every allocation stays live until exit. Use it to measure reclamation savings; compile-time ownership checks still run.
 - `CINCH_RC_TRACE` (any value, debug compiler builds only) dumps the ownership verifier's input and output to stderr before aborting on an internal verifier bug.
 
-For compile-time allocation assertions (`#[no-alloc]` and `#[alloc("once")]`), see [safety assertions](22-safety-assertions-and-llvm.md).
+For compile-time allocation contracts (`#[no-alloc]`, `#![no-alloc]`, `#[allow-alloc]`, `#[in-place]`, `#[heap-promote Warn|Deny]`), see [safety assertions](22-safety-assertions-and-llvm.md).
 
 # Allocation statistics (`CINCH_ALLOC_STATS`)
 
@@ -104,7 +104,7 @@ Exit code **74** is strictly a leak-check status, distinct from runtime faults: 
 
 # Reference-count debugging (`CINCH_RC_DEBUG`)
 
-When diagnosing a suspected runtime or codegen corruption bug, `CINCH_RC_DEBUG=1` turns every `cinch_free` into a poison-and-quarantine step and validates block headers on every retain and release. A valid program produces the same output and exit code, while `peak` grows because quarantined blocks are never reused:
+When diagnosing a suspected runtime or codegen corruption bug, `CINCH_RC_DEBUG=1` turns every `cinch_free` into a `0xDD` poison-and-quarantine step and validates block headers on every retain and release. A valid program produces the same output and exit code, while `peak` grows because quarantined blocks are never reused:
 
 ```text
 $ CINCH_RC_DEBUG=1 CINCH_ALLOC_STATS=1 ./example
@@ -164,23 +164,71 @@ Every allocated value block carries an 8-byte runtime header at offset `-8` cont
 
 Because the 35-bit count can represent more references than the heap cap can hold live pointer words, reference counts cannot overflow in valid programs and require no overflow branch on retain. Changing the count width alters the runtime ABI and heap-cap invariant together; changing the backing allocator does not.
 
-# Region-delimited arenas and budgets (`effect/arena`)
+# Composable heaps and slabs (`mem/heap` & `mem/slab`)
 
-Batch computations such as request parsers or AST passes often create many short-lived nodes that you want to reclaim all at once, or bound by a strict byte budget so an oversized input fails cleanly instead of terminating the process. The standard library module [`effect/arena`](../library/effect/arena.md) provides a region-delimited bump arena with `O(1)` prompt escape and an optional byte cap:
+Memory allocation strategies in Cinch live in [`mem/heap`](../packages/stdlib/mem/heap.cinch) (with the companion [`mem/slab`](../packages/stdlib/mem/slab.cinch) facade), **outside the effect system**. Switching how a computation allocates does not pollute function effect rows, and every capacity, offset, alignment, and counter uses target-word **`Usize`** (64-bit on 64-bit targets, 32-bit on 32-bit targets, with zero bignum `Nat` conversions).
+
+## Built-in and composable `Heap` strategies
+
+A `Heap` is an ordinary value with zero type parameters that composes freely:
+
+| Strategy | Type | Behaviour |
+| --- | --- | --- |
+| `heap/default` | `Heap` | Default per-thread small-object slab allocator backed by the OS allocator. |
+| `heap/system` | `Heap` | Direct OS / libc allocator (`malloc`/`free`). |
+| `heap/bump` | `Heap` | Shorthand for `heap/bump-over heap/default` (zero-RC bump arena reusing a warm 64 KiB thread-local chunk). |
+| `heap/bump-over` | `Heap -> Heap` | Layers a zero-RC bump arena over any backing `Heap`. |
+| `heap/fixed` | `Usize -> Heap` | Non-growing fixed-capacity bump buffer (lowered to stack `alloca` when small and stack-bounded). |
+| `heap/fixed-on` | `Slab -> Heap` | Non-growing fixed bump buffer over a static `.bss` or physical SRAM `Slab`. |
+| `heap/pool` | `Usize -> Heap` | $O(1)$ coalescing TLSF Perceus-recycling pool of `cap` bytes. |
+| `heap/pool-on` | `Slab -> Heap` | $O(1)$ coalescing TLSF pool over a static `.bss` or physical SRAM `Slab`. |
+| `heap/limit` | `Usize -> Heap -> Heap` | Hard live-byte ceiling over any backing `Heap`. |
+| `heap/synchronized` | `Heap -> Heap` | Lock wrapper with lock-free `remote_free` (applied automatically on `#[global-heap]`). |
+| `heap/zero-on-free` | `Heap -> Heap` | Volatile-scrubs freed blocks and reset arenas on teardown (cryptography / bare-metal SRAM). |
+
+## Custom allocators and bare-metal `Slab` sources
+
+You can build custom heaps over either a safe relative-offset `Slab` (`SlabOps s`, zero raw pointers) or provenance-preserving `RawPtr U8` callbacks (`RawOps`, automatically rejected under `#[no-raw-ptr]`):
 
 ```cinch
-with-arena: (forall (r: Region). arena/Token r e -> [] a) -> Result e a
-with-arena-budget: I64 -> (forall (r: Region). arena/Token r BudgetError -> [] a) -> Result BudgetError a
-arena/abort: forall (r: Region) e a. arena/Token r e -> e -> a
+import mem/heap (Heap, Slab, StaticRegion, SlabOps (..), RawOps (..))
+import mem/heap as heap
+import mem/slab as slab
+
+heap/from-slab    : forall s. Usize -> s -> SlabOps s -> Heap
+heap/from-slab-on : forall s. Slab -> s -> SlabOps s -> Heap
+heap/from-raw     : RawOps -> Heap
+
+slab/from-static         : StaticRegion -> Slab          -- 8-aligned `.bss` static bytes (passes #[no-raw-ptr])
+slab/from-range          : RawPtr U8 -> Usize -> Slab    -- FFI / linker SRAM (rejected under #[no-raw-ptr])
+slab/from-range-uncached : RawPtr U8 -> Usize -> Slab    -- non-cacheable DMA / Device SRAM (word-aligned, no DC ZVA)
+slab/capacity            : Slab -> Usize
+slab/load-usize          : Slab -> Usize -> Usize
+slab/store-usize         : Slab -> Usize -> Usize -> Unit
+heap/cache-line-bytes    : Usize                         -- 128 Apple/POWER, 64 x86/ARM/RV, 32 Cortex-M7
 ```
 
-Allocations inside the pure callback run in a dedicated bump arena scoped to the fresh region `r`. Calling `arena/abort tok err` or exceeding the byte budget in `with-arena-budget` jumps back to the prompt in `O(1)`, reclaiming every arena chunk and returning `Err err` or `Err Exhausted` instead of exiting the process with code `73`:
+`SlabOps` operates on `Usize` byte offsets (`alloc`, `free`, and optional `resize`), preserving LLVM strict provenance and CHERI 128-bit capabilities while storing metadata inline in the slab (zero OS syscalls or `getrandom`). `RawOps` passes `RawPtr U8` / `MaybeNull (RawPtr U8)` directly and verifies its callbacks are `#[no-alloc]`.
 
-<!-- cinch:run exit=42 -->
+## Single-heap scopes, budgets, telemetry, and loops
+
 ```cinch
-import effect/arena as arena
-import data/result
-import effect/arena
+with-heap     : forall a (e: Row). Heap -> ([..e] a) %1 -> [..e] a
+try-with-heap : forall a. Heap -> ([] a) -> Result Exhausted a
+heap/measure  : forall a (e: Row). Heap -> ([..e] a) %1 -> [..e] (a, HeapStats)
+heap/loop     : forall s a (e: Row). Heap -> s -> (s -> [..e] Step s a) -> [..e] a
+```
+
+- **`with-heap`:** Executes the thunk with `Heap` as the ambient allocator and automatically promotes surviving returned values into the enclosing heap before teardown.
+- **`try-with-heap`:** Runs a pure `([] a)` computation inside a bounded or fixed heap (such as `heap/fixed 4096`, `heap/pool 8192`, or `heap/limit 65536 heap/bump`) and catches out-of-memory in $O(1)$, reclaiming the entire scope and returning `Err Exhausted` instead of exiting with code **73**. Because the callback is unrestricted pure `([] a)`, an $O(1)$ OOM jump can never skip consuming a `%1` resource or orphan `[Async]` fibers.
+- **`heap/measure`:** Referentially transparent telemetry returning `(result, HeapStats { used, peak, blocks, promoted })` (a `#[repr(value)]` struct).
+- **`heap/loop`:** Runs a scratch-per-iteration loop (`Continue s` resets the scratch heap and evacuates `s` into the next iteration; `Done a` evacuates `a` out), keeping memory flat across long-running loops without monotonic bump leaks.
+
+<!-- cinch:run exit=0 -->
+```cinch
+import data/result (Err, Ok)
+import mem/heap (Exhausted (..), with-heap, try-with-heap)
+import mem/heap as heap
 
 data Chain
   | End
@@ -194,113 +242,113 @@ alloc-many n acc =
       Link h _ -> h
   else alloc-many (n - 1) (Link n acc)
 
-deep-abort: forall (r: Region). arena/Token r Int -> Int -> Int
-deep-abort tok depth =
-  if depth <= 0 then arena/abort tok 40
-  else deep-abort tok (depth - 1) + 1
-
 main: Int
 main =
   let
-    ok-small = with-arena-budget 65536 (\tok -> alloc-many 20 End)
-    hit-cap  = with-arena-budget 4096 (\tok -> alloc-many 50000 End)
-    escaped  = with-arena (\tok -> deep-abort tok 50)
-    a = case ok-small of
+    a = with-heap heap/bump (alloc-many 20 End)
+    b = case try-with-heap (heap/fixed 65536) (alloc-many 20 End) of
       Ok v -> v
       Err Exhausted -> 0
-    b = case hit-cap of
+    c = case try-with-heap (heap/fixed 256) (alloc-many 5000 End) of
       Ok _ -> 0
       Err Exhausted -> 1
-    c = case escaped of
-      Ok _ -> 0
-      Err code -> code
-  in a + b + c
+  in if a == 20 && b == 20 && c == 1 then 0 else 1
 ```
 
-Four static checks keep `O(1)` escape sound without stack unwinding:
+## Aligned and fallible containers
 
-1. **Rank-2 region isolation.** The region `r` on `arena/Token r e` is universally quantified inside the callback argument, so the token can never escape its scope or be forged outside.
-2. **Escape-safe return and error types.** Both the normal return type `a` and the abort error type `e` must be arena-escape-safe (scalars such as `Bool`, `Int`, `Nat`, `Unit`, or nullary enums) so no pointer into the reclaimed arena can outlive the scope:
+For `[IO]` code that wants explicit OOM recovery without `try-with-heap` escape jumps, or DMA/SIMD cache-line alignment:
 
-<!-- cinch:reject contains="cannot escape" -->
+- `bytes/new-aligned : Usize -> Usize -> Bytes` aligns payload `data` to `align.max(8)` and pads the physical grant tail to `align` for DMA cache-line isolation.
+- `bytes/try-new : Usize -> Result Exhausted Bytes` and `bytes/try-new-aligned : Usize -> Usize -> Result Exhausted Bytes` return `Err Exhausted` without jumping.
+- `vec/try-reserve : Vec r a -> Usize -> [Mut r] Result Exhausted Unit` and `vec/try-push : Vec r a -> a -> [Mut r] Result Exhausted Unit` grow a `Vec` fallibly.
+- All mutable containers (`Vec`, `Deque`, `HashTable`, `BTree`, `Ring`, `IndexMap`) and `%1`-linear `BytesBuilder` / `String.Builder` route growth through runtime `slotsGrow`/`slotsNewLike`/`bytesGrow` intrinsics, preserving the container's birth `owner` + `horizon` and extending in place at the tip of `Bump`, `Fixed`, and `TLSF` pools when unique.
+
+# Destination-typed allocation (`In r a`, `Handle r`, `place`, & `Instance`)
+
+When code works with more than one heap at once — such as parsing scratch in a bump arena while emitting AST nodes directly into an outer pool or the root process heap — `mem/heap` combines **rank-2 region handles** with **destination-typed allocation (`In r a`)**:
+
 ```cinch
-import data/list (List, Nil, Cons)
-import data/result
-import effect/arena
+-- Ambient compiler-known builtins (like Ref and Mut):
+--   Global : Region
+--   In     : Region -> Type -> Type
 
-bad: Result Int (List Int)
-bad = with-arena (\tok -> Cons 1 Nil)
-
-main: Int
-main = 0
+heap/global : heap/Handle Global
+heap/open   : forall a (e: Row). Heap -> (forall (r: Region). heap/Handle r -> [..e] a) %1 -> [..e] a
+heap/create : Heap -> [IO] heap/Instance
+heap/use    : forall a (e: Row). heap/Instance -> (forall (r: Region). heap/Handle r -> [..e] a) %1 -> [..e] a
+place       : forall (r: Region) a. heap/Handle r -> In r a -> In r a
+heap/in-heap: forall (r: Region) a (e: Row). heap/Handle r -> ([..e] a) %1 -> [..e] (In r a)
 ```
 
-3. **No linear (`%1`) captures.** The compiler rejects any callback closure that captures a `%1` binding so an `O(1)` jump can never skip consuming a linear resource.
-4. **Pure callback row.** The callback uses the empty effect row `[]`, forbidding `[IO r]`, `[Throw e]`, `Async`, or user effects inside the `O(1)` jump extent. For effectful or heap-returning short-circuiting, use [`effect/throw`](../library/effect/throw.md).
+- **1-to-1 region-to-heap identity:** `Global : Region` names the unique root heap (`heap/global : Handle Global`, depth 0). Every `heap/open` and `heap/use` binds a fresh rigid `r : Region` for one physical heap activation, so `r1 == r2` statically guarantees the exact same runtime heap.
+- **Downward bidirectional constructor steering (`place`):** `place h expr` steers `In r T` downward through constructors (`[...]`, `:`, `Ctor`, records, tuples, and tail positions of `let`/`if`/`case`). Those constructors emit directly into `h` via `@cinch_alloc_ctor_in(h, ...)` (keeping `h` explicit in Core/ANF so CSE and LICM never hoist or merge constructors across distinct heaps), while non-tail scratch stays in the ambient heap.
+- **Boundary `CForget` erasure (`In r a ~> a`):** At top-level values, tuple elements, and function return positions, `In r a` forgets to `a` automatically (just like comparison refinements). Because unification stays equality-based under type constructors and function domains, mutable cells (`Var s (In r a)`, `Vec s (In r a)`, `MVar (In r a)`) are automatically invariant and callbacks `(In r a -> b)` never coerce to `(a -> b)`.
+- **Rank-2 skolem escape safety:** At `heap/open` / `heap/use` exit, plain returned values decay `In r a ~> a` (promoting if `r` is tearing down), while any escaping `Handle r`, `(In r a -> b)`, or `Var s (In r a)` is rejected statically by the region-escape check.
+- **In-place pattern matching:** Matching on `xs : In r (List a)` binds `x : In r a` and `rest : In r (List a)`, allowing Perceus reuse directly inside `r` with zero promotion checks.
+- **Struct-storable `Instance`:** `heap/create` allocates a region-free refcounted `Instance` (depth 0) that can live in `Shard`, `Table`, or `Bank` fields and be borrowed via `heap/use`. Its backing slab stays mapped until **`handle_rc == 0 && live_blocks == 0`**, so values allocated inside an `Instance` can safely outlive the struct that created them.
 
-# Replaceable program allocators (`#[global-allocator]`)
+# Replaceable program heap (`#[global-heap]`)
 
-Embedded targets, latency-sensitive services, and deterministic test binaries often need to swap out the default slab allocator without rewriting application code. Every program can select a module-level global allocator policy with `#![global-allocator(...)]` at the top of its entry file, or register custom low-level hooks on declarations. Runtime accounting and `CINCH_HEAP_LIMIT` wrap whichever policy you install.
+To swap the binary's startup heap without changing application code, import `global-heap` from `mem/heap` (or write `#[heap/global-heap]`) on one top-level `Heap` binding:
 
-## Module-level policies
+```cinch
+import mem/heap (Heap, global-heap)
+import mem/heap as heap
 
-Inner attributes (`#![...]`) sit at the top of the root module before imports and declarations:
+#[global-heap]
+app-heap: Heap
+app-heap = heap/pool 1048576
+```
 
-| Attribute | Behaviour |
-| --- | --- |
-| `#![global-allocator("default")]` | Default per-thread small-object slab allocator (`<= 256` bytes) with OS fallback. |
-| `#![global-allocator("system")]` | Bypasses the small-object slab allocator and routes every block directly to OS `malloc`/`free`. |
-| `#![global-allocator("pool(N)")]` | Pre-claims one fixed-capacity `FixedPool` of `N` bytes (accepts `B`, `K`, `M`, `G` suffixes, such as `"pool(128K)"`) before `main` starts. During `main`, allocations use the pool with zero OS `malloc`/`mmap` calls; overflowing exits deterministically with code **73**. |
-| `#![global-allocator("pool")]` | Proven-bound startup pool: reads `main`'s verified allocation bound (`#[no-alloc]`, `#[alloc(...)]`, or `#![profile("jpl")]`) and pre-claims a fixed-capacity pool before `main` runs. Rejected at compile time if `main` lacks a verified bound. |
+The compiler verifies that the `#[global-heap]` binding has type `Heap`, is statically initializable with zero heap allocations (so startup installs it before `main` runs), and automatically wraps it in `heap/synchronized` while disabling the default small-slab fast path (`@CINCH_FAST_SOLE_HEAP_V2`). Runtime accounting and `CINCH_HEAP_LIMIT` wrap whichever `Heap` you install.
 
-## Custom allocator hooks
+# Memory safety invariants across scoped heaps
 
-When a preset is not enough, attach outer `#[global-allocator(...)]` attributes to Cinch functions or `foreign import` declarations:
+Cinch guarantees **zero use-after-free** across all 25 runtime block kinds, concurrency primitives, algebraic effects, and inline LLVM codegen via one master invariant:
 
-| Attribute | Required signature | Notes |
+> Every live scoped heap activation on a fiber carries a lexical stack depth $d \in \{1, \dots, D\}$, while root `heap/global`, `.rodata` constants, and refcounted `heap/Instance` heaps have depth $d = 0$.
+>
+> 1. **Immutable blocks:** No immutable block at depth $d_p$ ever holds a pointer to a block at depth $d_c > d_p$.
+> 2. **Mutable cells (`Slots` / `Var`):** Each mutable cell carries `horizon(c)` (initialized to the active scope depth). Counted inline `slotsWrite` gates `@cinch_slots_write_barrier` behind one predicted-zero `@CINCH_SCOPED_HEAPS_ACTIVE` load (0 instructions for scalar slots), promoting any written child with $d_c > \text{horizon}(c)$; if the cell itself escapes to depth $h < \text{horizon}(c)$, its horizon lowers and its elements promote in place.
+> 3. **Inline Perceus reuse & thunks:** Inline `reset-reuse` checks `@CINCH_SCOPED_HEAPS_ACTIVE == 0` (or static `In r` equality / `@cinch_rc_unique_in_heap`) so a depth-0 cell is never overwritten with depth-1 children. `KIND_MEMO` (`delay`) thunks force inside their birth heap (`cinch_memo_force`), `KIND_SYM` interns at depth 0, synchronization cells (`TVar`, `MVar`, `Atomic`, `RwLock`, `Channel`, `Select`) and `KIND_FINALIZED` carriers stay at counted depth 0, and `KIND_BYTES_VIEW` either dups its owner or compacts `len` bytes into a fresh `KIND_BYTES`.
+> 4. **Effects, fibers, and parallelism:** Algebraic effect handlers save/restore `handler_alloc` and promote `YIELD_ABORT` / `YIELD_CAPTURE` payloads (re-entering a fresh `Heap` activation per continuation resumption); fiber switches swap `CURRENT_ALLOC` + `chain_id`; `parMap`/`parBoth` call `mark_mt_all_active()` before work-stealing publication and fall back to sequential execution inside `try-with-heap` escape prompts.
+
+# Allocation contracts, typed `meta/attr` tables, and `meta/alloc-sites`
+
+All five allocator attributes in `mem/heap` are **normal sealed `meta/attr` Datalog tables** (`Table Closed (Attached a)`) taking standard Cinch data types—never magic global names. Import them directly (`import mem/heap (no-alloc, in-place, allow-alloc, global-heap, heap-promote, Allow, Warn, Deny)`) or qualify them (`import mem/heap as heap`, `#[heap/no-alloc]`, `#[heap/heap-promote heap/Deny]`); every attachment is typechecked, populated into its sealed table for `data/query` comprehensions and `meta insert` rules, and verified by the compiler:
+
+```cinch
+data LintLevel
+  | Allow: LintLevel
+  | Warn: LintLevel
+  | Deny: LintLevel
+
+no-alloc     : Table Closed (Attached Unit)       -- attr [OnFunction, OnModule]
+in-place     : Table Closed (Attached Unit)       -- attr [OnFunction]
+allow-alloc  : Table Closed (Attached Unit)       -- attr [OnFunction, OnBranch]
+global-heap  : Table Closed (Attached Unit)       -- attr [OnFunction]
+heap-promote : Table Closed (Attached LintLevel)  -- attr [OnFunction, OnModule]
+```
+
+See [safety assertions](22-safety-assertions-and-llvm.md) and [attributes](23-attributes-and-pragmas.md) for complete syntax, including space-applied `#[name Expr]` / `#![name Expr]` and `OnBranch` attachment:
+
+| Construct | Target (`AttrTarget`) | Meaning |
 | --- | --- | --- |
-| `#[global-allocator("alloc")]` | `U64 -> U64 -> U64` (`size -> align -> ptr`) | Required for custom global allocators. |
-| `#[global-allocator("free")]` | `U64 -> U64 -> U64 -> Unit` (`ptr -> size -> align -> Unit`) | Required alongside `"alloc"`. |
-| `#[global-allocator("realloc")]` | `U64 -> U64 -> U64 -> U64 -> U64` (`ptr -> old-size -> align -> new-size -> ptr`) | Optional. |
+| `#[no-alloc]` / `#![no-alloc]` | `OnFunction`, `OnModule` | **0 bytes** on the caller's heap across all unexempted paths (unannotated zero-alloc helpers and non-escaping `heap/fixed` stack scratch pass automatically). |
+| `#[allow-alloc]` | `OnFunction`, `OnBranch` | Exempts a setup function inside `#![no-alloc]` or a cold fallback/error branch (`if` branch, `case` arm, guard, or clause) inside `#[no-alloc]` on any ADT or effect. |
+| `#[in-place]` | `OnFunction` | Perceus functional-in-place reuse: every constructor matches a uniquely destructured input cell and every consuming container update (`array/set`, `vector/set`) receives an unaliased container. |
+| `#[global-heap]` | `OnFunction` (top-level `Heap` binding) | Installs an ordinary typechecked `Heap` value as the binary's startup heap. |
+| `#[heap-promote Allow\|Warn\|Deny]` / `#![heap-promote ...]` | `OnFunction`, `OnModule` | Typed `LintLevel` attribute controlling diagnostics when a value or closure return/mutable store triggers a runtime promotion copy. |
+| `W-BUMP-DIVERGES` | Automatic warning | Warns when monotonic `with-heap heap/bump` directly wraps a `#[diverges]` loop (use `heap/loop` instead). |
+| `meta/alloc-sites` | Built-in `meta` table & LSP | Post-Perceus / post-`RC_FRAME` backend placement per constructor (`Static`, `Unboxed`, `Stack`, `Reused sym`, `Direct h`, `Ambient`), surfaced in LSP hovers and inlay hints alongside `meta/fn-allocs`. |
 
-Cinch-defined hooks must carry `#[no-alloc]` (or live in a `#![profile("jpl")]` module) to prevent recursive allocator re-entrancy. Mixing custom hooks with a non-default module preset fails compilation.
+# Retired modules and attributes
 
-# Explicit allocator capabilities (`effect/allocator`)
+The previous experimental allocator surface has been retired in favour of `mem/heap` and its typed `meta/attr` tables:
 
-Sometimes different subsystems in the same program need different allocation strategies, such as a scratch bump buffer for parsing alongside a fixed pool for network frames. The `effect/allocator` module provides Zig-style explicit allocator capabilities through a region-indexed token:
-
-```cinch
-#[capability]
-data Allocator (r: Region)
-```
-
-Because `r: Region` is Rank-2 universally quantified in every `with-*-allocator` combinator, an `Allocator r` handle cannot escape its scope. Functions accept `Allocator r` explicitly (`Allocator r -> ...`) or as a constraint (`Allocator r => ...`, or named `(alloc: Allocator r) => ...`).
-
-## Scoped allocator combinators
-
-| Combinator | Behaviour |
-| --- | --- |
-| `with-global-allocator` | Delegates to the ambient global allocator while recording per-capability telemetry (`used`, `peak`, `count`). |
-| `with-bump-allocator` | Growable bump arena serving shaped blocks with zero per-block RC traffic, $O(1)$ `alloc-reset`, and wholesale teardown. |
-| `with-fixed-buffer-allocator cap` | Non-growing fixed buffer (`cap` bytes) with $O(1)$ `alloc-reset` and `Err Exhausted` on overflow. |
-| `with-pool-allocator cap` | Counted fixed-capacity `FixedPool` (`cap` bytes) that recycles freed blocks on RC drop and returns `Err Exhausted` on overflow. |
-| `with-budget-allocator budget` | Wraps global allocations with a hard byte budget, returning `Err Exhausted` in $O(1)$ on overflow. |
-| `with-custom-allocator alloc-fn free-fn` | Scoped allocator backed by user-supplied `alloc: U64 -> U64 -> U64` and `free: U64 -> U64 -> U64 -> Unit` closures. |
-
-## Operations and graph evacuation
-
-- **Explicit allocation:** `alloc-bytes`, `alloc-raw`, `free-raw`, and `in-allocator` (temporarily binds a chosen `Allocator r` as the ambient allocator for a thunk).
-- **Telemetry and reset:** `alloc-used-bytes`, `alloc-peak-bytes`, `alloc-count`, and `alloc-reset`.
-- **Cross-allocator evacuation:** `evacuate dst val` and `evacuate-global val` deep-copy a heap value graph into `dst` (or the global heap) while preserving DAG sharing and skipping static constants. Normal returns from scoped bump, fixed-buffer, pool, and custom allocators evacuate surviving heap values into the enclosing allocator automatically before teardown.
-
-# Proven allocation bounds
-
-When you put an allocation budget on a hot path or a real-time loop, you need to know how many allocations the compiler proved for each function and its callees. The compiler enforces allocation attributes during checking and records every function's analyzed allocation count and bound in the `meta/fn-allocs` relational table. Editors display those converged bounds inline as `[alloc: N]` inlay hints, and project `meta lint` or `meta rule` policies can query `meta/fn-allocs` directly to enforce module-wide budgets.
-
-| Assertion | Status |
-| --- | --- |
-| `#[no-alloc]` | **Implemented.** Rejects any allocation site inside the definition. |
-| `#[alloc("once")]` | **Implemented.** Bounds the definition to at most one allocation site per call. |
-| `#[alloc("bounded(n)")]` | **Implemented.** Verifies that every execution path performs at most `n` allocations. |
-| `#[alloc("in-place")]` | **Implemented.** Functional-in-place reuse check: requires every constructor allocation to match a destructured input cell of compatible size, and every consuming copy-on-write container update (such as `array/set` or `vector/set`) to receive a uniquely owned container, forbidding fresh allocations and unverified callees. |
-| Proven-bound startup pool | **Implemented.** `#![global-allocator("pool")]` pre-claims a fixed-capacity pool sized from `main`'s verified allocation bound. |
+- `effect/arena` (`with-arena`, `with-arena-budget`, `arena/abort`) -> use `mem/heap` (`with-heap`, `try-with-heap`, `heap/fixed`, `heap/limit`, and `effect/throw` for typed aborts).
+- `effect/allocator` (`Allocator r`, `with-bump-allocator`, `evacuate`, `in-allocator`) -> use `mem/heap` (`Heap`, `Handle r`, `In r a`, `place`, `heap/in-heap`, `heap/open`, `heap/create`, `heap/use`).
+- `#[alloc("once"|"in-place"|"bounded(n)"|"potential(rate,base)"|"no-alloc-on-ok"|"bounded-on-ok(n)")]` -> use `mem/heap`'s `#[no-alloc]`, `#![no-alloc]`, `#[allow-alloc]`, and `#[in-place]`.
+- `#[allow(alloc)]`, `#[warn(heap-promote)]`, and `#[deny(heap-promote)]` -> use `mem/heap`'s typed `meta/attr` tables `#[allow-alloc]`, `#[heap-promote Warn]`, `#[heap-promote Deny]`, and `#![heap-promote Deny]`.
+- `#[global-allocator("default"|"system"|"pool"|"pool(N)"|"alloc"|"free"|"realloc")]` -> use `mem/heap`'s `#[global-heap]` on a top-level `Heap` binding (with `heap/default`, `heap/system`, `heap/pool`, `heap/from-slab`, or `heap/from-raw`).

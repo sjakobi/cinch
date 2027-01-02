@@ -1,4 +1,4 @@
--- expect: refuse "bounded(2)" "helper"
+-- expect: refuse "alloc"
 import data/list as list
 helper: Int -> list/List Int
 helper x = list/Cons x list/Nil

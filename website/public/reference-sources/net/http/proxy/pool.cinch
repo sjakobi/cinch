@@ -15,12 +15,12 @@
 --     with Power-of-Two-Choices (P2C) load/EWMA comparison and deterministic
 --     healthy failover.
 
-import net/http/proxy/maglev as maglev
 import data/bool
 import data/core
 import data/machine
 import engine/types
-import net/http/proxy/maglev (empty-slot, hash1, hash2, Table, table-valid, backend-set-health)
+import net/http/proxy/maglev (Table, backend-set-health, empty-slot, hash1, hash2, table-valid)
+import net/http/proxy/maglev as maglev
 import prim/atomic
 
 -- Constants & auto-niched CircuitState enum
@@ -204,7 +204,6 @@ data Config = {
   pad0: U32,
   cb-cooldown-ns: U64,
   cb-latency-ceiling-ns: U64,
-
 }
 -- | Default production pool configuration:
 -- 30s idle TTL, 16-request error window, 50% error threshold, 4 min samples,
@@ -222,7 +221,6 @@ data UpstreamPool = {
   slab-bytes: U64,
   max-backends: U32,
   max-conns: U32,
-
 }
 -- | 16-byte register-fit POD returned by `pool-acquire`.
 #[repr(C, value)]
@@ -235,7 +233,6 @@ data AcquireResult = {
   pad1: U16,
   fd: I32,
   slot: U32,
-
 }
 -- | Snapshot of a backend's live pool & circuit-breaker counters (POD).
 #[repr(C, value)]
@@ -251,7 +248,6 @@ data BackendMetrics = {
   ewma-ns: U64,
   total-reqs: U64,
   total-errs: U64,
-
 }
 #[inline(always)]
 #[no-alloc]

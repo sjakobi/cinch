@@ -6,10 +6,10 @@
 -- top-level `encode`/`decode`/`either-decode`/`from-json`, flat `Generic`/`DatatypeInfo`
 -- reflection, and `Options`/`SumEncoding`/label-modifier utilities.
 
-import data/generic (Proxy, FieldInfo, CtorInfo, DatatypeInfo, Generic, datatype-info)
+import data/generic (CtorInfo, DatatypeInfo, FieldInfo, Generic, Proxy, datatype-info)
 import data/scientific
-import text/json/types
 import text/json/generic
+import text/json/types
 
 export module data/scientific
 export module text/json/types

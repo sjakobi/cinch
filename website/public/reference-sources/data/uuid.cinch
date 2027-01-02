@@ -3,18 +3,21 @@
 -- forms; version and variant bits are set only by generation functions. Values
 -- contain two network-order words and never retain a mutable byte-buffer alias.
 import data/bool as bool
-import data/core
-import data/nat
-import data/machine
-import data/wide (div-u128, rem-u128, lt-u128, wrapping-mul-u128, wrapping-u128-to-u64)
 import data/bytes
 import data/bytes/word
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, length)
-import data/ordering
+import data/core
 import data/hash
+import data/machine
+import data/nat
+import data/ordering
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
+import data/wide (div-u128, lt-u128, rem-u128, wrapping-mul-u128, wrapping-u128-to-u64)
 import relation/eq
 import relation/ord
-import text/hex (encode-bytes, decode-prefix)
+import text/hex (decode-prefix, encode-bytes)
 
 export Uuid, Error, InvalidLength, InvalidText, OutputTooLarge, ClockOutOfRange, ClockExhausted
 export ParsedUuid, validate-text, required

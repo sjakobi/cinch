@@ -5,12 +5,16 @@ import cinch/runtime-ir/plan (
   Writer, fresh, insn-parts, insn2, insn3, insn4, insn5, insn6, line-label,
   program-wasm32, writer-program
 )
+import data/bool (not)
 import text/show (nat-to-string)
 
-export bytes-fast-path
+export bytes-fast-path, bytes-fast-path-with-storage
 
 bytes-fast-path: Writer -> String -> String -> String -> String -> String -> (Writer, String)
-bytes-fast-path w1 op buffer idx-word val-word slow-l =
+bytes-fast-path w op buffer idx val slow = bytes-fast-path-with-storage False w op buffer idx val slow
+
+bytes-fast-path-with-storage: Bool -> Writer -> String -> String -> String -> String -> String -> (Writer, String)
+bytes-fast-path-with-storage writable w1 op buffer idx-word val-word slow-l =
   let is-len = op == "len" || op == "lenI64" in
   let is-write = (op == "set" || op == "setU8" || op == "setU8At"
     || op == "storeLe32" || op == "storeLe32At"
@@ -21,7 +25,7 @@ bytes-fast-path w1 op buffer idx-word val-word slow-l =
     else if op == "loadLe64" || op == "loadLe64At" || op == "storeLe64" || op == "storeLe64At" then 8
     else if op == "loadU128" || op == "loadU128At" || op == "storeU128" || op == "storeU128At" then 16
     else 1) in
-  let check-kind = is-write || op == "len" || op == "get" in
+  let check-kind = (is-write && not writable) || op == "len" || op == "get" in
   let (w2, payload-l) = fresh w1 "bpay" in
   let (w4, is-null) = fresh w2 "%v" in
   let (w5, payload) = (if check-kind then

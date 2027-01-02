@@ -10,16 +10,21 @@ import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice-bytes)
-import effect/stream (ByteWriter, StreamError, InvalidCount, write-all)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice-bytes
+)
+import effect/stream (ByteWriter, InvalidCount, StreamError, write-all)
 import effect/stream/section (ByteReaderAt, stream-read-at)
 import text/zip (
-  Entry, File, Error, NotFound, BadEntry, Truncated, error-message, entry-method, entry-crc32,
-  entry-compressed-size, entry-size, entry-local-offset, encode-entry, encode-end-record,
-  parse-directory, decompress-payload)
+  BadEntry, Entry, Error, File, NotFound, Truncated, decompress-payload, encode-end-record,
+  encode-entry, entry-compressed-size, entry-crc32, entry-local-offset, entry-method, entry-size,
+  error-message, parse-directory
+)
 
 export StreamError, ZipStreamIo, ZipStreamFormat, ZipStreamClosed, stream-error-message
-export StreamWriter (..), stream-writer, stream-writer-sink, stream-set-comment, stream-write-file, stream-close
+export StreamWriter (..), stream-writer, stream-writer-sink, stream-set-comment, stream-write-file,
+  stream-close
 export StreamReader (..), stream-open, stream-entries, stream-comment, stream-open-entry
 
 -- | Errors produced by streaming zip reading or writing.

@@ -1,0 +1,219 @@
+-- An application can use the same formal several times with different
+-- inputs. Interpret the small portable language also for local Core.
+-- A value records the actual it came from and a normal-return fact.
+-- Position -1 has no provenance. Only crossing the boundary with the
+-- tracked actual still live counts as an escape.
+import cinch/core/ops (CoreClause, CoreDefinition)
+import cinch/core/syntax (
+  CAlternative, CAlternativesEnd, CApply, CApplyEff, CCase, CPConstructor, CIf, CInt, CLet, CLocal, CPVar, CPWild, CQualifiedUse, CUnit, CUse, CorePattern, CoreTerm
+)
+import cinch/document (JArr, JArrEnd, JNull, JNum, JStr, Json)
+import cinch/export-type (defining-name)
+import cinch/logical/results (spec-ctor-head-symbol)
+import cinch/nominal (GlobalSymbol, interface-global, interface-identity)
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list as list
+import data/nat (from-int, to-int)
+
+export summary-use
+
+data Answer
+  | Opaque: Answer
+  | Used: Answer
+  | Value: Int -> String -> Answer
+
+data Memo = {
+  entries: HashMap String (List (List (Int, String), Answer)),
+}
+
+data Inputs = {
+  tracked: Int,
+  fallback: CoreDefinition -> Nat -> List String -> Bool,
+  apply: Nat -> List String -> (Bool, String),
+}
+
+data Frame = {
+  inputs: Inputs,
+  args: List (Int, String),
+  invoke: String -> List (Int, String) -> Memo -> (Answer, Memo),
+}
+
+position: Nat -> List (Option Nat) -> Int -> Int
+position id pats index = case pats of
+  [] -> -1
+  Some key : rest | id == key -> index
+  _ : rest -> position id rest (index + 1)
+
+-- Flatten an application while descending its left spine, once. Never
+-- discard an unsupported expression or project a partially checked head.
+project: List (Option Nat) -> CoreTerm -> Json -> Json
+project pats term args =
+  let name = \symbol -> JArr (JStr "local") (JArr (JStr symbol) (JArr args JArrEnd)) in
+  case (term, args) of
+    (CApply _ _ f x, _) -> project pats f (JArr (project pats x JArrEnd) args)
+    (CApplyEff _ _ _ f x, _) -> project pats f (JArr (project pats x JArrEnd) args)
+    (CLet _ _ id _ _ rhs body, JArrEnd) ->
+      let pat = Some id in
+      JArr (JStr "let") (JArr (project pats rhs JArrEnd) (JArr (project (pat : pats) body JArrEnd) JArrEnd))
+    (CIf _ _ test yes no, JArrEnd) ->
+      JArr (JStr "if") (JArr (project pats test JArrEnd) (JArr (project pats yes JArrEnd) (JArr (project pats no JArrEnd) JArrEnd)))
+    (CCase _ _ test (CAlternative _ (CPConstructor _ _ a _ _ _) x (CAlternative _ (CPConstructor _ _ b _ _ _) y (CAlternativesEnd _))), JArrEnd) ->
+      let choose = \yes no -> JArr (JStr "if") (JArr (project pats test JArrEnd) (JArr yes (JArr no JArrEnd)))
+          first = project pats x JArrEnd
+          second = project pats y JArrEnd
+      in case (defining-name a, defining-name b) of
+        ("True", "False") -> choose first second
+        ("False", "True") -> choose second first
+        _ -> JNull
+    (CInt _ _ _, JArrEnd) -> JArr (JStr "int") JArrEnd
+    (CUnit _ _, JArrEnd) -> JArr (JStr "int") JArrEnd
+    (CLocal _ _ id _ _, _) ->
+      let index = position id pats 0 in
+      if index < 0 then JNull else case args of
+        JArrEnd -> JArr (JStr "arg") (JArr (JNum index) JArrEnd)
+        _ -> JArr (JStr "call") (JArr (JNum index) (JArr args JArrEnd))
+    (_, JArrEnd) -> case spec-ctor-head-symbol term of
+      Some symbol -> JArr (JStr "ctor") (JArr (JStr (defining-name symbol)) JArrEnd)
+      None -> JNull
+    (CUse _ _ (GlobalSymbol symbol) _ _, _) -> name symbol
+    (CQualifiedUse _ _ (GlobalSymbol symbol) _ _ _, _) -> name symbol
+    _ -> JNull
+
+binder-id: CorePattern -> Option Nat
+binder-id pat = case pat of
+  CPVar _ _ id _ -> Some id
+  _ -> None
+
+plain: CorePattern -> Bool
+plain pat = case pat of
+  CPVar _ _ _ _ -> True
+  CPWild _ _ -> True
+  _ -> False
+
+summary-body: HashMap String Json -> HashMap String CoreDefinition -> String -> Nat -> Json
+summary-body rules defs name arity = case hash-map/lookup name defs of
+  Some d -> case d.clauses of
+    [CoreClause _ pats body] | list/length-nat pats == arity && list/all plain pats -> project (list/map binder-id pats) body JArrEnd
+    _ -> JNull
+  None -> case hash-map/lookup name rules of
+    Some (JArr (JNum count) (JArr expr JArrEnd)) | count == to-int arity -> expr
+    _ -> JNull
+
+-- An unknown branch must cover both alternatives. A possible escape
+-- cannot disappear when the other branch has a different result.
+merge: Int -> Answer -> Answer -> Answer
+merge tracked a b = case (a, b) of
+  (Used, _) -> Used
+  (_, Used) -> Used
+  (Value i x, Value j y) ->
+    if i == j then Value i (if x == y then x else "")
+    else if i == tracked || j == tracked then Used else Value (-1) ""
+  _ -> Opaque
+
+at-position: Int -> List (Int, String) -> Answer
+at-position i args =
+  if i < 0 then Opaque else case list/nth (from-int i) args of
+    Some (source, tag) -> Value source tag
+    _ -> Opaque
+
+-- An uninferred callee can consume or return any supplied value.
+unknown: Inputs -> List (Int, String) -> Answer
+unknown inputs args =
+  if list/any (\pair -> case pair of (i, _) -> i == inputs.tracked) args then Opaque
+  else Value (-1) ""
+
+callback: Frame -> Int -> List (Int, String) -> Answer
+callback frame index args = case (at-position index frame.args, unknown frame.inputs args) of
+  (Value source _, Value _ _) | source >= 0 ->
+    let tags = list/map (\pair -> case pair of (_, tag) -> tag) args in
+    case frame.inputs.apply (from-int source) tags of
+      (True, _) -> Used
+      (False, tag) -> Value (-1) tag
+  _ -> Opaque
+
+evaluate: Frame -> Json -> Memo -> (Answer, Memo)
+evaluate frame expr memo = case expr of
+  JArr (JStr "arg") (JArr (JNum i) JArrEnd) -> (at-position i frame.args, memo)
+  JArr (JStr "ctor") (JArr (JStr tag) JArrEnd) -> (Value (-1) tag, memo)
+  JArr (JStr "int") _ -> (Value (-1) "", memo)
+  JArr (JStr "let") (JArr rhs (JArr body JArrEnd)) ->
+    case evaluate frame rhs memo of
+      (Value i tag, after) -> evaluate (Frame frame.inputs ((i, tag) : frame.args) frame.invoke) body after
+      pair -> pair
+  JArr (JStr "if") (JArr test (JArr yes (JArr no JArrEnd))) ->
+    case evaluate frame test memo of
+      (Value i tag, after) ->
+        if i == frame.inputs.tracked then (Used, after)
+        else if tag == "True" then evaluate frame yes after
+        else if tag == "False" then evaluate frame no after
+        else case evaluate frame yes after of
+          (Used, done) -> (Used, done)
+          (left, next) -> case evaluate frame no next of
+            (right, done) -> (merge frame.inputs.tracked left right, done)
+      pair -> pair
+  JArr (JStr op) (JArr callee (JArr args JArrEnd)) -> evaluate-args frame op callee args [] memo
+  _ -> (Opaque, memo)
+
+evaluate-args: Frame -> String -> Json -> Json -> List (Int, String) -> Memo -> (Answer, Memo)
+evaluate-args frame op callee args acc memo = case args of
+  JArr arg rest -> case evaluate frame arg memo of
+    (Value i tag, next) -> evaluate-args frame op callee rest ((i, tag) : acc) next
+    other -> other
+  JArrEnd -> case (op, callee) of
+    ("call", JNum index) -> (callback frame index (list/reverse acc), memo)
+    ("local", JStr name) -> frame.invoke name (list/reverse acc) memo
+    ("global", JStr name) -> frame.invoke (interface-global name) (list/reverse acc) memo
+    _ -> (Opaque, memo)
+  _ -> (Opaque, memo)
+
+-- The cache is private to one query, so the callback meanings are
+-- constant. Neither a binding name alone nor a source span is a key.
+-- After 32 contexts forget constructor tags, never provenance. If
+-- permutations alone fill 64 rows, retain the obligation. This bounds
+-- fanout independently of the size of the Cartesian product of facts.
+widen: List (Int, String) -> List (Int, String)
+widen = list/map (\pair -> case pair of (i, _) -> (i, ""))
+
+-- Resolve an unsupported local body inside its memo entry. Restarting
+-- the caller after an opaque leaf would enumerate every path again.
+resolve-answer: Inputs -> HashMap String CoreDefinition -> String -> List (Int, String) -> Answer -> Answer
+resolve-answer inputs defs name args result = case result of
+  Opaque -> case hash-map/lookup name defs of
+    Some d ->
+      let tags = list/map (\pair -> case pair of (_, tag) -> tag) args
+          used = \pair -> case pair of
+            (pos, (i, _)) -> i == inputs.tracked && inputs.fallback d pos tags
+      in if list/any used (list/indexed args) then Used else Value (-1) ""
+    None -> unknown inputs args
+  _ -> result
+
+run: HashMap String Json -> HashMap String CoreDefinition -> Inputs -> List String -> Nat -> String -> List (Int, String) -> Memo -> (Answer, Memo)
+run rules defs inputs active remaining name given memo =
+  if remaining == 0 then (Opaque, memo)
+  else if list/elem name active then (Opaque, memo)
+  else
+    let rows = case hash-map/lookup name memo.entries of Some xs -> xs; None -> []
+        count = list/length-nat rows
+        args = if count >= 32 then widen given else given
+    in case list/lookup args rows of
+      Some answer -> (answer, memo)
+      None | count >= 64 -> (Used, memo)
+      None ->
+        let expr = summary-body rules defs name (list/length-nat args)
+            invoke = \key xs state -> run rules defs inputs (name : active) (remaining - 1) key xs state
+            (result, next) = case (interface-identity name, args) of
+              ("data/list.foldl", [_, (i, tag), (_, "data/core.Nil")]) -> (Value i tag, memo)
+              _ -> case expr of
+                JNull -> (unknown inputs args, memo)
+                _ -> evaluate (Frame inputs args invoke) expr memo
+            answer = resolve-answer inputs defs name args result
+        in (answer, Memo (hash-map/insert name ((args, answer) : rows) next.entries))
+
+summary-use: HashMap String Json -> HashMap String CoreDefinition -> String -> Nat -> List String -> (Nat -> List String -> (Bool, String)) -> (CoreDefinition -> Nat -> List String -> Bool) -> Bool
+summary-use rules defs name tracked tags apply fallback =
+  let inputs = Inputs (to-int tracked) fallback apply
+      args = list/map (\pair -> case pair of (i, tag) -> (to-int i, tag)) (list/indexed tags)
+  in case run rules defs inputs [] (hash-map/size rules + hash-map/size defs) name args (Memo hash-map/empty) of
+    (Value i _, _) -> i == inputs.tracked
+    _ -> True

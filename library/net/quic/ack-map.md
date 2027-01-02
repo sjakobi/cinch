@@ -47,7 +47,7 @@ packets outside the window are never falsely accepted.
 </article>
 
 <article class="doc-entry" id="t-RecvResult">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RecvResult</strong></code><span class="doc-sig-links"><a href="#t-RecvResult" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L89" title="View source at line 89">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RecvResult</strong></code><span class="doc-sig-links"><a href="#t-RecvResult" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L88" title="View source at line 88">Source</a></span></div>
 <div class="doc-body">
 
 Combined result of `ack-map-on-recv-checked` avoiding tuple boxing.
@@ -62,7 +62,7 @@ was a duplicate or too old (`pn + 256 <= largest`).
 # Values
 
 <article class="doc-entry" id="v-ack-delay-ns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ack-delay-ns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ack-delay-ns" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L134" title="View source at line 134">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ack-delay-ns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ack-delay-ns" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L132" title="View source at line 132">Source</a></span></div>
 <div class="doc-body">
 
 Compute the ACK delay (`now-ns - largest-recv-ns`) in nanoseconds.
@@ -71,11 +71,11 @@ Compute the ACK delay (`now-ns - largest-recv-ns`) in nanoseconds.
 </article>
 
 <article class="doc-entry" id="v-ack-eliciting-pending">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ack-eliciting-pending</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-ack-eliciting-pending" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L120" title="View source at line 120">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ack-eliciting-pending</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-ack-eliciting-pending" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L118" title="View source at line 118">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-empty">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">empty</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a></code><span class="doc-sig-links"><a href="#v-empty" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L100" title="View source at line 100">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">empty</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a></code><span class="doc-sig-links"><a href="#v-empty" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L98" title="View source at line 98">Source</a></span></div>
 <div class="doc-body">
 
 Create an empty `AckMap` with no packets received.
@@ -84,7 +84,7 @@ Create an empty `AckMap` with no packets received.
 </article>
 
 <article class="doc-entry" id="v-extract-ranges-raw">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">extract-ranges-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-extract-ranges-raw" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L374" title="View source at line 374">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">extract-ranges-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-extract-ranges-raw" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L372" title="View source at line 372">Source</a></span></div>
 <div class="doc-body">
 
 Extract additional RFC 9000 ACK ranges (after `First ACK Range`) into a
@@ -101,7 +101,7 @@ Zero heap allocation (`#[no-alloc]`).
 </article>
 
 <article class="doc-entry" id="v-first-range">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">first-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-first-range" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L331" title="View source at line 331">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">first-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-first-range" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L329" title="View source at line 329">Source</a></span></div>
 <div class="doc-body">
 
 Compute the RFC 9000 Section 19.3.1 `First ACK Range` value: the number
@@ -112,11 +112,11 @@ only `largest` itself, `k` means `[largest - k .. largest]`).
 </article>
 
 <article class="doc-entry" id="v-has-any">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">has-any</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-has-any" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L105" title="View source at line 105">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">has-any</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-has-any" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L103" title="View source at line 103">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-has-pn">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">has-pn</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-has-pn" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L196" title="View source at line 196">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">has-pn</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-has-pn" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L194" title="View source at line 194">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` iff packet `pn` is explicitly recorded in the current
@@ -126,7 +126,7 @@ Return `True` iff packet `pn` is explicitly recorded in the current
 </article>
 
 <article class="doc-entry" id="v-is-duplicate">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-duplicate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-duplicate" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L183" title="View source at line 183">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-duplicate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-duplicate" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L181" title="View source at line 181">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` if packet `pn` is already recorded in `m` OR is strictly
@@ -137,15 +137,15 @@ false replay acceptance.
 </article>
 
 <article class="doc-entry" id="v-largest">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">largest</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-largest" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L110" title="View source at line 110">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">largest</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-largest" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L108" title="View source at line 108">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-largest-recv-ns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">largest-recv-ns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-largest-recv-ns" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L115" title="View source at line 115">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">largest-recv-ns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-largest-recv-ns" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L113" title="View source at line 113">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-mark-acked">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mark-acked</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a></code><span class="doc-sig-links"><a href="#v-mark-acked" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L142" title="View source at line 142">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mark-acked</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a></code><span class="doc-sig-links"><a href="#v-mark-acked" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L140" title="View source at line 140">Source</a></span></div>
 <div class="doc-body">
 
 Clear `ack-eliciting-pending` after emitting an ACK frame.
@@ -154,7 +154,7 @@ Clear `ack-eliciting-pending` after emitting an ACK frame.
 </article>
 
 <article class="doc-entry" id="v-needs-ack">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">needs-ack</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-needs-ack" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L128" title="View source at line 128">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">needs-ack</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-needs-ack" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L126" title="View source at line 126">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` when at least one ack-eliciting packet awaits acknowledgment
@@ -165,7 +165,7 @@ Return `True` when at least one ack-eliciting packet awaits acknowledgment
 </article>
 
 <article class="doc-entry" id="v-on-recv">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">on-recv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a></code><span class="doc-sig-links"><a href="#v-on-recv" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L270" title="View source at line 270">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">on-recv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a></code><span class="doc-sig-links"><a href="#v-on-recv" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L268" title="View source at line 268">Source</a></span></div>
 <div class="doc-body">
 
 Record receipt of packet `pn` at `recv-ns` (`ack-eliciting` non-zero if
@@ -176,7 +176,7 @@ outside the 256-packet window). O(1), `#[no-alloc]`.
 </article>
 
 <article class="doc-entry" id="v-on-recv-checked">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">on-recv-checked</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-RecvResult" title="net/quic/ack-map.RecvResult">RecvResult</a></code><span class="doc-sig-links"><a href="#v-on-recv-checked" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L232" title="View source at line 232">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">on-recv-checked</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-RecvResult" title="net/quic/ack-map.RecvResult">RecvResult</a></code><span class="doc-sig-links"><a href="#v-on-recv-checked" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L230" title="View source at line 230">Source</a></span></div>
 <div class="doc-body">
 
 Record receipt of packet `pn` at timestamp `recv-ns` (`ack-eliciting`:
@@ -188,9 +188,9 @@ rejected as duplicate/too-old (`0`). O(1), `#[no-alloc]`.
 </article>
 
 <article class="doc-entry" id="v-recv-accepted">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">recv-accepted</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-RecvResult" title="net/quic/ack-map.RecvResult">RecvResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-recv-accepted" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L148" title="View source at line 148">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">recv-accepted</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-RecvResult" title="net/quic/ack-map.RecvResult">RecvResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-recv-accepted" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L146" title="View source at line 146">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-recv-map">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">recv-map</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-RecvResult" title="net/quic/ack-map.RecvResult">RecvResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a></code><span class="doc-sig-links"><a href="#v-recv-map" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L153" title="View source at line 153">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">recv-map</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-RecvResult" title="net/quic/ack-map.RecvResult">RecvResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/quic/ack-map/#t-AckMap" title="net/quic/ack-map.AckMap">AckMap</a></code><span class="doc-sig-links"><a href="#v-recv-map" title="Permalink">#</a><a href="/packages/stdlib/net/quic/ack-map/source/#L151" title="View source at line 151">Source</a></span></div>
 </article>

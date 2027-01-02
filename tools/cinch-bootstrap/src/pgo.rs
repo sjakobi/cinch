@@ -40,12 +40,46 @@ pub fn file_digest(path: &Path) -> Result<String, String> {
 /// Keep the training manifest lane-local but make its identity independent
 /// of the checkout path (including Nix's randomized build directory).
 pub fn workload_source(root: &Path) -> Result<(Vec<u8>, String), String> {
+    training_sources(root, None)
+}
+
+// The pinned provider's interfaces are still authoritative. The self-hosted
+// checker proves these loops total, so train on copies without their obsolete
+// annotations. Never edit the snapshot or suppress a training diagnostic.
+fn legacy_input(path: &Path, module: &str, dir: &Path) -> Result<PathBuf, String> {
+    let names: &[&str] = match module {
+        "text/lex" => &[
+            "skip-spaces-simd", "skip-line-comment-simd", "skip-block-comment-simd",
+            "scan-ident-simd", "scan-str-simd", "scan-frag-simd",
+        ],
+        "text/scan" => &["scan-ws-right", "chop-back", "case-loop16-lin"],
+        "text/string-builder" => &["fd-write-all-span"],
+        _ => return Ok(path.to_owned()),
+    };
+    let mut source = fs::read_to_string(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    for name in names {
+        let marker = format!("\n#[diverges]\n{name}:");
+        if !source.contains(&marker) {
+            return Err(format!("missing pinned declaration for {module}.{name}"));
+        }
+        source = source.replace(&marker, &format!("\n{name}:"));
+    }
+    let copy = dir.join(format!("{module}.cinch"));
+    crate::pack_interfaces::publish(&copy, source.as_bytes())?;
+    Ok(copy)
+}
+
+pub(crate) fn training_sources(root: &Path, migration: Option<&Path>) -> Result<(Vec<u8>, String), String> {
     let mut manifest = String::from("# cinch-pgo-paths\n");
     let mut identity = String::from("# cinch-pgo-paths\n");
     let library = crate::bootstrap::base_library_root(root);
     for &name in TOOLKIT {
         let relative = format!("packages/stdlib/{name}.cinch");
         let p = library.join(format!("{name}.cinch"));
+        let p = match migration {
+            Some(dir) => legacy_input(&p, name, dir)?,
+            None => p,
+        };
         let digest = file_digest(&p)?;
         manifest.push_str(&format!("{}\t{digest}\n", p.display()));
         identity.push_str(&format!("{relative}\t{digest}\n"));

@@ -1,0 +1,118 @@
+-- expect: run 0
+-- Exercises stdlib adoption of `data/convert`:
+--   1. Higher-kinded reflexive closure `AsK` / `into-k` + `IntoQuery` unified over `FromK`
+--   2. Standard domain conversions (`Nat`/`Int` + refined `Int -> Nat`, `U128`/`I128`,
+--      `Char`/`U32`, UTF-8 `String`/`Bytes`, and `From_Result`)
+--   3. Container `#[role(...)]` annotations (`List`, `Option`, `Result`, `Vector`,
+--      `ArrayList`, `HashMap` values, `Identity`, and `Const` phantom second param)
+
+module email
+  import data/convert
+
+  export Email (..), mk-email, raw
+
+  #[repr(unboxed)]
+  data Email = { raw: String }
+    deriving (Convert)
+
+  mk-email: String -> Email
+  mk-email s = Email { raw = s }
+
+  raw: Email -> String
+  raw e = e.raw
+
+import data/array as array
+import data/array-list as array-list
+import data/bytes as bytes
+import data/const as cnst
+import data/convert
+import data/hash-map as hash-map
+import data/identity as ident
+import data/list as list
+import data/query as query
+import data/vector as vector
+import data/wide as wide
+import email (Email, mk-email)
+
+nat-from-guarded-int: Int -> Nat
+nat-from-guarded-int n = if n >= 0 then into n else 0
+
+main: Int
+main =
+  let
+    -- 1. `AsK` / `into-k` (reflexive on `Query` and non-reflexive from `Array` / `List`)
+    arr = ((array/from-list [10, 20, 30]): Array Int)
+    q-arr = ((into-k arr): query/Query Int)
+    q-same = ((into-k q-arr): query/Query Int)
+    q-count-ok = query/count q-same == 3 && query/count arr == 3
+
+    -- 2. `Nat`/`Int` + refined total narrowing
+    n0 = (42: Nat)
+    i0 = ((into n0): Int)
+    n-ok = case try-into @Nat i0 of
+      Ok n1 -> n1 == 42
+      Err _ -> False
+    n-neg-ok = case try-into @Nat (-5: Int) of
+      Err OutOfRange -> True
+      _ -> False
+    n-ref-ok = nat-from-guarded-int 17 == 17
+
+    -- 3. `U128` / `I128`
+    u128-val = ((into (99: U64)): U128)
+    u64-ok = case try-into @U64 u128-val of
+      Ok v -> v == 99
+      Err _ -> False
+    i128-val = ((into (-7: I64)): I128)
+    i64-ok = case try-into @I64 i128-val of
+      Ok v -> v == -7
+      Err _ -> False
+    i128-neg-u128-ok = case try-into @U128 i128-val of
+      Err OutOfRange -> True
+      _ -> False
+
+    -- 4. `Char` / `U32`
+    code-a = ((into 'A'): U32)
+    char-ok = code-a == 65 && (case try-into @Char (65: U32) of
+      Ok c -> c == 'A'
+      Err _ -> False)
+    surrogate-ok = case try-into @Char (55296: U32) of
+      Err InvalidChar -> True
+      _ -> False
+
+    -- 5. UTF-8 `String` / `Bytes` + `From_Result`
+    bs = ((into "cinch"): Bytes)
+    str-ok = case try-into @String bs of
+      Ok s -> s == "cinch"
+      Err _ -> False
+    bad-utf8 = bytes/from-u8s [255, 254]
+    bad-utf8-ok = case try-into @String bad-utf8 of
+      Err Utf8Error -> True
+      _ -> False
+    res-widen = ((into ((Ok (7: U8)): Result String U8)): Result String U64)
+    res-ok = case res-widen of
+      Ok v -> v == 7
+      Err _ -> False
+
+    -- 6. Container `#[role(...)]` zero-cost `retype`
+    em = mk-email "a@b.c"
+    xs-str = ((retype (([em]): List Email)): List String)
+    opt-str = ((retype ((Some em): Option Email)): Option String)
+    res-str = ((retype ((Ok em): Result Email Email)): Result String String)
+    vec-str = ((retype (vector/singleton em)): vector/Vector String)
+    al-str = ((retype (array-list/arraylist-singleton em)): array-list/ArrayList String)
+    hm-str = ((retype (hash-map/insert-str "k" em hash-map/empty)): hash-map/HashMap String String)
+    id-str = ((retype (ident/Identity em)): ident/Identity String)
+    c-str = ((retype ((cnst/Const em): cnst/Const Email Bool)): cnst/Const String Int)
+    roles-ok =
+      xs-str == ["a@b.c"]
+      && opt-str == Some "a@b.c"
+      && res-str == Ok "a@b.c"
+      && vector/length vec-str == 1
+      && array-list/arraylist-length al-str == 1
+      && hash-map/lookup-str "k" hm-str == Some "a@b.c"
+      && ident/run id-str == "a@b.c"
+      && cnst/get c-str == "a@b.c"
+  in
+    if q-count-ok && n-ok && n-neg-ok && n-ref-ok && u64-ok && i64-ok && i128-neg-u128-ok
+       && char-ok && surrogate-ok && str-ok && bad-utf8-ok && res-ok && roles-ok
+    then 0 else 1

@@ -1,0 +1,67 @@
+-- expect: refuse "derivation step"
+import data/query as query
+import data/reflect (Span)
+import data/table (Closed, Open, Table, open)
+import meta/attr (Attached, OnFunction, attr, attr-defaults)
+import meta/compiler (diag)
+import meta/tables as compiler
+
+data CallAttr = {
+  caller: String,
+  callee: String,
+} deriving (Eq)
+
+default-call-attr: CallAttr
+default-call-attr = CallAttr { caller = "", callee = "" }
+
+flow-edge: Table Closed (Attached CallAttr)
+flow-edge = attr-defaults default-call-attr [OnFunction]
+
+taint-source: Table Closed (Attached String)
+taint-source = attr [OnFunction]
+
+sql-sink: Table Closed (Attached String)
+sql-sink = attr [OnFunction]
+
+data FlowFact = {
+  origin: String,
+  curr: String,
+  span: Span,
+} deriving (Eq)
+
+tainted-flow: Table Open FlowFact
+tainted-flow = open
+
+meta insert tainted-flow $ do
+  src <- taint-source
+  e <- flow-edge
+  query/guard (e.value.caller == src.value)
+  pure (FlowFact { origin = src.value, curr = e.value.callee, span = e.span })
+
+meta insert tainted-flow $ do
+  tf <- tainted-flow
+  e <- flow-edge
+  query/guard (e.value.caller == tf.curr)
+  pure (FlowFact { origin = tf.origin, curr = e.value.callee, span = e.span })
+
+meta insert compiler/diagnostics $ do
+  tf <- tainted-flow
+  sk <- sql-sink
+  query/guard (tf.curr == sk.value)
+  pure (diag/error "E-TAINT-FLOW" sk.span "tainted data reaches SQL sink")
+
+#[sql-sink("exec-raw-sql")]
+exec-raw-sql: Int -> Int
+exec-raw-sql x = x + 1
+
+#[flow-edge(caller = "sanitize-bypass", callee = "exec-raw-sql")]
+sanitize-bypass: Int -> Int
+sanitize-bypass x = exec-raw-sql x
+
+#[taint-source("handle-request")]
+#[flow-edge(caller = "handle-request", callee = "sanitize-bypass")]
+handle-request: Int -> Int
+handle-request x = sanitize-bypass x
+
+main: Int
+main = handle-request 7

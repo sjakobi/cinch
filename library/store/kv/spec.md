@@ -52,7 +52,7 @@ Exhaustively verified at compile time under `CINCH_MODEL_FAIL_ON_CAPPED=1`
 # Types
 
 <article class="doc-entry" id="t-AbsKvState">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AbsKvState</strong></code><span class="doc-sig-links"><a href="#t-AbsKvState" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L499" title="View source at line 499">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AbsKvState</strong></code><span class="doc-sig-links"><a href="#t-AbsKvState" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L498" title="View source at line 498">Source</a></span></div>
 <div class="doc-body">
 
 Pure atomic single-key linearizable KV specification (`AbstractAtomicKv`).
@@ -136,7 +136,7 @@ Linearized operation reply returned to a client (or `RepNone` when none/empty).
 # Values
 
 <article class="doc-entry" id="v-abs-kv-init">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-kv-init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a></code><span class="doc-sig-links"><a href="#v-abs-kv-init" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L517" title="View source at line 517">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-kv-init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a></code><span class="doc-sig-links"><a href="#v-abs-kv-init" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L515" title="View source at line 515">Source</a></span></div>
 <div class="doc-body">
 
 Initial state of `AbstractAtomicKv`.
@@ -145,7 +145,7 @@ Initial state of `AbstractAtomicKv`.
 </article>
 
 <article class="doc-entry" id="v-abs-kv-invoke">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-kv-invoke</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Op" title="store/kv/spec.Op">Op</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a></code><span class="doc-sig-links"><a href="#v-abs-kv-invoke" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L529" title="View source at line 529">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-kv-invoke</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Op" title="store/kv/spec.Op">Op</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a></code><span class="doc-sig-links"><a href="#v-abs-kv-invoke" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L527" title="View source at line 527">Source</a></span></div>
 <div class="doc-body">
 
 Abstract invoke: client on `core` submits `op` (`AbsIdle -> AbsPending`).
@@ -154,7 +154,7 @@ Abstract invoke: client on `core` submits `op` (`AbsIdle -> AbsPending`).
 </article>
 
 <article class="doc-entry" id="v-abs-kv-linearize">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-kv-linearize</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a></code><span class="doc-sig-links"><a href="#v-abs-kv-linearize" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L542" title="View source at line 542">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-kv-linearize</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a></code><span class="doc-sig-links"><a href="#v-abs-kv-linearize" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L540" title="View source at line 540">Source</a></span></div>
 <div class="doc-body">
 
 Abstract linearization point: atomically applies `core`'s pending op to
@@ -164,7 +164,7 @@ Abstract linearization point: atomically applies `core`'s pending op to
 </article>
 
 <article class="doc-entry" id="v-abs-kv-return">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-kv-return</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a></code><span class="doc-sig-links"><a href="#v-abs-kv-return" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L570" title="View source at line 570">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-kv-return</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a></code><span class="doc-sig-links"><a href="#v-abs-kv-return" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L568" title="View source at line 568">Source</a></span></div>
 <div class="doc-body">
 
 Abstract return: caller observes reply and returns to `AbsIdle`.
@@ -173,7 +173,7 @@ Abstract return: caller observes reply and returns to `AbsIdle`.
 </article>
 
 <article class="doc-entry" id="v-mesh-init">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-mesh-init" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L234" title="View source at line 234">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-mesh-init" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L233" title="View source at line 233">Source</a></span></div>
 <div class="doc-body">
 
 Initial idle state of `KvMeshMachine`.
@@ -182,7 +182,7 @@ Initial idle state of `KvMeshMachine`.
 </article>
 
 <article class="doc-entry" id="v-mesh-invariants">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-invariants</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-mesh-invariants" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L485" title="View source at line 485">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-invariants</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-mesh-invariants" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L484" title="View source at line 484">Source</a></span></div>
 <div class="doc-body">
 
 Complete M11 safety invariant verified across every reachable state:
@@ -196,7 +196,7 @@ Complete M11 safety invariant verified across every reachable state:
 </article>
 
 <article class="doc-entry" id="v-mesh-measure">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-measure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mesh-measure" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L622" title="View source at line 622">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-measure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mesh-measure" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L620" title="View source at line 620">Source</a></span></div>
 <div class="doc-body">
 
 Strictly decreasing stuttering measure for SPSC transport steps:
@@ -207,7 +207,7 @@ Strictly decreasing stuttering measure for SPSC transport steps:
 </article>
 
 <article class="doc-entry" id="v-mesh-view">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a></code><span class="doc-sig-links"><a href="#v-mesh-view" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L608" title="View source at line 608">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mesh-view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-AbsKvState" title="store/kv/spec.AbsKvState">AbsKvState</a></code><span class="doc-sig-links"><a href="#v-mesh-view" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L606" title="View source at line 606">Source</a></span></div>
 <div class="doc-body">
 
 Abstraction map from concrete 2-core SPSC mesh state onto `AbstractAtomicKv`.
@@ -216,7 +216,7 @@ Abstraction map from concrete 2-core SPSC mesh state onto `AbstractAtomicKv`.
 </article>
 
 <article class="doc-entry" id="v-step-deliver">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-deliver</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-step-deliver" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L407" title="View source at line 407">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-deliver</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-step-deliver" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L406" title="View source at line 406">Source</a></span></div>
 <div class="doc-body">
 
 Deliver the completed reply to the calling client on `core`, returning
@@ -226,7 +226,7 @@ Deliver the completed reply to the calling client on `core`, returning
 </article>
 
 <article class="doc-entry" id="v-step-forward-req">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-forward-req</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-step-forward-req" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L302" title="View source at line 302">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-forward-req</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-step-forward-req" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L301" title="View source at line 301">Source</a></span></div>
 <div class="doc-body">
 
 `Core1` packs its pending remote-key request into a `MsgEnvelope` and
@@ -236,7 +236,7 @@ pushes it onto the `Core1 -> Core0` SPSC ring (does NOT touch `owner-val`).
 </article>
 
 <article class="doc-entry" id="v-step-owner-exec">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-owner-exec</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-step-owner-exec" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L330" title="View source at line 330">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-owner-exec</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-step-owner-exec" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L329" title="View source at line 329">Source</a></span></div>
 <div class="doc-body">
 
 **Owner Core (`Core0`) Exclusive Execution Point** (linearization point):
@@ -248,7 +248,7 @@ pushes it onto the `Core1 -> Core0` SPSC ring (does NOT touch `owner-val`).
 </article>
 
 <article class="doc-entry" id="v-step-recv-reply">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-recv-reply</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-step-recv-reply" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L380" title="View source at line 380">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-recv-reply</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-step-recv-reply" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L379" title="View source at line 379">Source</a></span></div>
 <div class="doc-body">
 
 `Core1` pops the completed reply `MsgEnvelope` from the `Core0 -> Core1`
@@ -258,7 +258,7 @@ SPSC reply ring (`C1RepInRing -> C1RepReady`).
 </article>
 
 <article class="doc-entry" id="v-step-submit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-submit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Op" title="store/kv/spec.Op">Op</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-step-submit" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L255" title="View source at line 255">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-submit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Core" title="store/kv/spec.Core">Core</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-Op" title="store/kv/spec.Op">Op</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/kv/spec/#t-MeshState" title="store/kv/spec.MeshState">MeshState</a></code><span class="doc-sig-links"><a href="#v-step-submit" title="Permalink">#</a><a href="/packages/stdlib/store/kv/spec/source/#L254" title="View source at line 254">Source</a></span></div>
 <div class="doc-body">
 
 Submit a new client request `op` (`OpGet`/`OpSet0`/`OpSet1`) on `core`

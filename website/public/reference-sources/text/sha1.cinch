@@ -7,15 +7,18 @@
 -- pending tails into private storage. Retaining a state branches the computation.
 -- Digest and checkpoint words use network order; byte counts wrap at 64 bits.
 
-import data/bytes as bytes
 import algebra/arithmetic
 import algebra/bits
-import data/bytes hiding (set, len)
+import data/bytes hiding (len, set)
+import data/bytes as bytes
 import data/machine hiding (BigEndian, LittleEndian)
 import data/nat
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, join)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, join, load-le64-at,
+  load-u128-at, sb-clear, sb-len, sb-new
+)
 import data/wide
 import text/binary
 

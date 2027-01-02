@@ -22,7 +22,8 @@ import data/list
 import data/machine
 import data/nat
 
-export Config, config, filter-html, strip-escape, align-right, discard-empty-columns, indent, debug, escape
+export Config, config, filter-html, strip-escape, align-right, discard-empty-columns, indent, debug,
+  escape
 export TabWriter, writer, write, flush, tab-format
 
 -- | Treat HTML tags as zero width and entities as width one; both are copied unchanged.

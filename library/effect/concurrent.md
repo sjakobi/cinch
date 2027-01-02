@@ -27,7 +27,7 @@ compiler-known schemes, never foreign imports.
 # Types
 
 <article class="doc-entry" id="t-LoadError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LoadError</strong></code><span class="doc-sig-links"><a href="#t-LoadError" title="Permalink">#</a><a href="/packages/stdlib/effect/concurrent/source/#L41" title="View source at line 41">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LoadError</strong></code><span class="doc-sig-links"><a href="#t-LoadError" title="Permalink">#</a><a href="/packages/stdlib/effect/concurrent/source/#L42" title="View source at line 42">Source</a></span></div>
 <div class="doc-body">
 <div class="doc-children"><h4>Constructors</h4><ul><li id="k-LoadError"><code><strong class="tok-constructor">LoadError</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/#t-LoadError" title="effect/concurrent.LoadError">LoadError</a></code></li></ul></div>
 <details class="doc-instances"><summary>Instances (1)</summary><ul><li><code><a class="doc-type-link tok-constructor" href="/packages/stdlib/relation/eq/#c-Eq" title="relation/eq.Eq">Eq</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/#t-LoadError" title="effect/concurrent.LoadError">LoadError</a></code> <span class="doc-inst-meta">implicit · <a href="/packages/stdlib/effect/concurrent/#instances">effect/concurrent</a></span></li></ul></details>
@@ -35,7 +35,7 @@ compiler-known schemes, never foreign imports.
 </article>
 
 <article class="doc-entry" id="t-Request">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Request</strong></code><span class="doc-sig-links"><a href="#t-Request" title="Permalink">#</a><a href="/packages/stdlib/effect/concurrent/source/#L38" title="View source at line 38">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Request</strong></code><span class="doc-sig-links"><a href="#t-Request" title="Permalink">#</a><a href="/packages/stdlib/effect/concurrent/source/#L39" title="View source at line 39">Source</a></span></div>
 <div class="doc-body">
 
 Structured concurrency (concurrency specification, section 2): the

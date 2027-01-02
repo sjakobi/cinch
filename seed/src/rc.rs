@@ -556,14 +556,8 @@ fn borrow_modes(
     if let Some(main) = &program.main {
         excluded.insert(main.to_string());
     }
-    if let crate::core::GlobalAllocatorPlan::Custom { alloc_fn, free_fn, realloc_fn } =
-        &program.global_allocator
-    {
-        excluded.insert(alloc_fn.clone());
-        excluded.insert(free_fn.clone());
-        if let Some(rf) = realloc_fn {
-            excluded.insert(rf.clone());
-        }
+    if let Some(gh) = &program.global_heap {
+        excluded.insert(gh.unit.clone());
     }
     for plan in program.foreigns.values() {
         if plan.export {
@@ -735,6 +729,7 @@ fn callee_modes<'m>(modes: &'m Modes, head: &Core, args: usize) -> Option<&'m [b
     static VIEW_NEW_MODES: [bool; 2] = [false, true];
     static VIEW_IS_MODES: [bool; 2] = [true, true];
     static VIEW_CARRIER_MODES: [bool; 1] = [true];
+    static HEAP_PROMOTE_MODES: [bool; 2] = [true, false];
     match head {
         Core::Global(g, _) => modes.get(g.as_str()).map(Vec::as_slice),
         Core::Prim(crate::core::PrimOp::WordCmp { .. }) if args == 2 => Some(&WORD_CMP_MODES[..]),
@@ -742,6 +737,7 @@ fn callee_modes<'m>(modes: &'m Modes, head: &Core, args: usize) -> Option<&'m [b
         Core::Prim(crate::core::PrimOp::ViewProxyNew { .. }) if args == 2 => Some(&VIEW_NEW_MODES[..]),
         Core::Prim(crate::core::PrimOp::ViewProxyIs) if args == 2 => Some(&VIEW_IS_MODES[..]),
         Core::Prim(crate::core::PrimOp::ViewProxyCarrier { .. }) if args == 1 => Some(&VIEW_CARRIER_MODES[..]),
+        Core::Prim(crate::core::PrimOp::HeapPromoteIn { .. }) if args == 2 => Some(&HEAP_PROMOTE_MODES[..]),
         Core::Prim(crate::core::PrimOp::Value(
             crate::core::ValOp::StackBorrowMut
             | crate::core::ValOp::RawCellBorrowMut
@@ -3424,9 +3420,8 @@ fn expr_class_in(e: &Core, classes: &HashMap<usize, Class>) -> Option<Class> {
 /// Interprocedural static uniqueness analysis over post-RC Core:
 /// computes `returns_unique` (units whose every exit produces a fresh
 /// uniquely-owned non-nullary heap block) and `unique_params` (owned `Obj`
-/// parameters guaranteed unique either by non-duplicable linearity metadata
-/// or because every closed-program call site passes a statically-unique
-/// value), then marks `Core::Release` sites whose `block` is statically
+/// parameters proven unique at every closed-program call site), then
+/// marks `Core::Release` sites whose `block` is statically
 /// unique in `program.unique_releases`.
 #[crate::grows_stack]
 fn prove_uniqueness(program: &mut Program, closed: bool) {
@@ -3622,32 +3617,28 @@ fn prove_uniqueness(program: &mut Program, closed: bool) {
     let fixed_returns_unique: HashSet<String> = program.type_returns_unique.iter().cloned().collect();
 
     let mut unique_params: HashMap<String, Vec<bool>> = HashMap::new();
-    let mut fixed_unique_params: HashMap<String, Vec<bool>> = HashMap::new();
     for f in &program.fns {
         if !body_available(f) {
             continue;
         }
         let borrowed = program.borrowed.get(f.id.as_str());
-        let internal = is_internal(f);
+        // A linear source value can have temporary aliases after lowering.
+        // For example, projecting a builder from a tuple retains it while
+        // later projections still need the tuple. Releasing the builder as
+        // unique at the callee would free the tuple's live reference.
+        // Require the same post-RC call-site proof for linear parameters.
+        if !is_internal(f) {
+            continue;
+        }
         let mut mask = vec![false; f.arity()];
-        let mut fixed = vec![false; f.arity()];
-        for i in 0..f.arity() {
+        for (i, unique) in mask.iter_mut().enumerate() {
             let cls = f.repr.params.get(i).copied();
             let is_bor = borrowed.and_then(|m| m.get(i)).copied().unwrap_or(false);
-            if !is_bor {
-                if f.meta.unique_params.contains(&i) && matches!(cls, Some(Class::Obj | Class::TObj)) {
-                    mask[i] = true;
-                    fixed[i] = true;
-                } else if internal && cls == Some(Class::Obj) {
-                    mask[i] = true;
-                }
-            }
+            *unique = !is_bor && (cls == Some(Class::Obj)
+                || (cls == Some(Class::TObj) && f.meta.unique_params.contains(&i)));
         }
         if mask.iter().any(|&b| b) {
             unique_params.insert(f.id.to_string(), mask);
-        }
-        if fixed.iter().any(|&b| b) {
-            fixed_unique_params.insert(f.id.to_string(), fixed);
         }
     }
 
@@ -3720,7 +3711,6 @@ fn prove_uniqueness(program: &mut Program, closed: bool) {
         non_nullary_ctors: &HashSet<&str>,
         arities: &HashMap<&str, usize>,
         unique_params: &mut HashMap<String, Vec<bool>>,
-        fixed_unique_params: &HashMap<String, Vec<bool>>,
         changed: &mut bool,
         mut record_release: Option<&mut BTreeSet<usize>>,
     ) {
@@ -3728,7 +3718,7 @@ fn prove_uniqueness(program: &mut Program, closed: bool) {
             Core::Let(x, c, v, body) => {
                 walk_calls_and_releases(
                     v, unique_locals, aliased, returns_unique, non_nullary_ctors, arities,
-                    unique_params, fixed_unique_params, changed, record_release.as_deref_mut(),
+                    unique_params, changed, record_release.as_deref_mut(),
                 );
                 let inserted = *c == Class::Obj
                     && !aliased.contains(&x.0)
@@ -3736,7 +3726,7 @@ fn prove_uniqueness(program: &mut Program, closed: bool) {
                     && unique_locals.insert(x.0);
                 walk_calls_and_releases(
                     body, unique_locals, aliased, returns_unique, non_nullary_ctors, arities,
-                    unique_params, fixed_unique_params, changed, record_release,
+                    unique_params, changed, record_release,
                 );
                 if inserted {
                     unique_locals.remove(&x.0);
@@ -3751,13 +3741,13 @@ fn prove_uniqueness(program: &mut Program, closed: bool) {
                 }
                 walk_calls_and_releases(
                     body, unique_locals, aliased, returns_unique, non_nullary_ctors, arities,
-                    unique_params, fixed_unique_params, changed, record_release,
+                    unique_params, changed, record_release,
                 );
             }
             Core::Case { scrut, alts } => {
                 walk_calls_and_releases(
                     scrut, unique_locals, aliased, returns_unique, non_nullary_ctors, arities,
-                    unique_params, fixed_unique_params, changed, record_release.as_deref_mut(),
+                    unique_params, changed, record_release.as_deref_mut(),
                 );
                 let scrut_unique = matches!(&**scrut, Core::Var(s) if unique_locals.contains(&s.0));
                 for a in alts {
@@ -3767,7 +3757,7 @@ fn prove_uniqueness(program: &mut Program, closed: bool) {
                     };
                     walk_calls_and_releases(
                         &a.body, unique_locals, aliased, returns_unique, non_nullary_ctors, arities,
-                        unique_params, fixed_unique_params, changed, record_release.as_deref_mut(),
+                        unique_params, changed, record_release.as_deref_mut(),
                     );
                     if inserted {
                         if let CPat::Var(v, _) = a.pat {
@@ -3780,10 +3770,8 @@ fn prove_uniqueness(program: &mut Program, closed: bool) {
                 if let Core::Global(g, _) = &**h {
                     if arities.get(g.as_str()) == Some(&args.len()) {
                         if let Some(mask) = unique_params.get_mut(g.as_str()) {
-                            let fixed = fixed_unique_params.get(g.as_str());
                             for (i, a) in args.iter().enumerate() {
                                 if mask.get(i).copied().unwrap_or(false)
-                                    && !fixed.and_then(|f| f.get(i)).copied().unwrap_or(false)
                                     && !is_unique_expr(a, unique_locals, aliased, returns_unique, non_nullary_ctors, arities)
                                 {
                                     mask[i] = false;
@@ -3795,13 +3783,13 @@ fn prove_uniqueness(program: &mut Program, closed: bool) {
                 } else {
                     walk_calls_and_releases(
                         h, unique_locals, aliased, returns_unique, non_nullary_ctors, arities,
-                        unique_params, fixed_unique_params, changed, record_release.as_deref_mut(),
+                        unique_params, changed, record_release.as_deref_mut(),
                     );
                 }
                 for a in args {
                     walk_calls_and_releases(
                         a, unique_locals, aliased, returns_unique, non_nullary_ctors, arities,
-                        unique_params, fixed_unique_params, changed, record_release.as_deref_mut(),
+                        unique_params, changed, record_release.as_deref_mut(),
                     );
                 }
             }
@@ -3809,7 +3797,7 @@ fn prove_uniqueness(program: &mut Program, closed: bool) {
                 for child in crate::core::child_slots_imm(e) {
                     walk_calls_and_releases(
                         child, unique_locals, aliased, returns_unique, non_nullary_ctors, arities,
-                        unique_params, fixed_unique_params, changed, record_release.as_deref_mut(),
+                        unique_params, changed, record_release.as_deref_mut(),
                     );
                 }
             }
@@ -3845,7 +3833,7 @@ fn prove_uniqueness(program: &mut Program, closed: bool) {
             }
             walk_calls_and_releases(
                 &f.body, &mut locals, aliased, &returns_unique, &non_nullary_ctors, &arities,
-                &mut unique_params, &fixed_unique_params, &mut changed, None,
+                &mut unique_params, &mut changed, None,
             );
         }
         if !changed {
@@ -3935,7 +3923,7 @@ fn prove_uniqueness(program: &mut Program, closed: bool) {
         let mut rec = BTreeSet::new();
         walk_calls_and_releases(
             &f.body, &mut locals, aliased, &returns_unique, &non_nullary_ctors, &arities,
-            &mut unique_params, &fixed_unique_params, &mut dummy_changed, Some(&mut rec),
+            &mut unique_params, &mut dummy_changed, Some(&mut rec),
         );
         if !rec.is_empty() {
             program.unique_releases.insert(f.id.to_string(), rec);

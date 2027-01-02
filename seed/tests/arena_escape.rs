@@ -1,4 +1,5 @@
-//! Arena-delimited O(1) fast escape and typed heap budget boundary (`Effect.Arena`).
+//! Scoped heap escape, O(1) budget exhaustion, and static variance / skolem /
+//! linearity / purity boundaries (`Mem.Heap`).
 //!
 //! Routed through `common::build_executable` / `common::check` so the same
 //! suite runs against both the Rust seed and the Stage 3 self-hosted compiler.
@@ -20,7 +21,7 @@ fn run_leak_checked(tag: &str, source: &str) {
     assert_eq!(out.status.code(), Some(42), "{tag}: exit status; stderr:\n{stderr}");
     assert!(
         stderr.contains("cinch-leak: live=0 immortal=0 leaked=0"),
-        "{tag}: every block must be released cleanly on O(1) escape; stderr:\n{stderr}"
+        "{tag}: every block must be released cleanly on exit/abort; stderr:\n{stderr}"
     );
     common::cleanup(&dir);
 }
@@ -53,37 +54,37 @@ fn arena_budget_catches_heap_exhaustion_with_zero_leaks() {
 
 #[test]
 fn arena_refuses_unsafe_escapes_linear_captures_and_effects() {
-    // 1. Non-scalar/Copy return type (List / heap ADT) cannot escape arena.
+    // 1. `Var s (In r a)` is invariant and never coerces to `Var s a`.
     refused_any(
-        "arena-refuse-list-escape",
+        "in-var-invariant",
         common::cinch_corpus::source("arena_escape", "arena_refuses_unsafe_escapes_linear_captures_and_effects"),
-        &["scalar/Copy", "cannot escape"],
+        &["cannot", "unify", "mismatch", "In"],
     );
 
-    // 2. String return type (heap constructor wrapper) cannot escape arena.
+    // 2. `(In r a -> b)` is contravariant in its domain and never coerces to `(a -> b)`.
     refused_any(
-        "arena-refuse-string-escape",
+        "in-arrow-contravariant",
         common::cinch_corpus::source("arena_escape", "arena_refuses_unsafe_escapes_linear_captures_and_effects_2"),
-        &["scalar/Copy", "cannot escape"],
+        &["cannot", "unify", "mismatch", "In"],
     );
 
-    // 3. ArenaToken r e cannot escape region r.
+    // 3. `Handle r` cannot escape `heap/open`.
     refused_any(
-        "arena-refuse-token-escape",
+        "heap-handle-escape",
         common::cinch_corpus::source("arena_escape", "arena_refuses_unsafe_escapes_linear_captures_and_effects_3"),
-        &["region", "escape", "scalar/Copy", "cannot"],
+        &["region", "escape", "skolem", "rigid", "cannot"],
     );
 
-    // 4. Linear (%1) binder cannot be captured across an O(1) arena escape jump.
+    // 4. Linear (%1) binder cannot be captured across `try-with-heap`'s O(1) jump extent.
     refused_any(
-        "arena-refuse-linear-capture",
+        "try-with-heap-linear-capture",
         common::cinch_corpus::source("arena_escape", "arena_refuses_unsafe_escapes_linear_captures_and_effects_4"),
         &["%1", "linear", "capture", "multiplicity", "once"],
     );
 
-    // 5. Effectful / Async / IO operations are forbidden inside the pure arena jump extent.
+    // 5. Effectful / Async / IO operations are forbidden inside pure `try-with-heap`.
     refused_any(
-        "arena-refuse-effect-in-arena",
+        "try-with-heap-effect",
         common::cinch_corpus::source("arena_escape", "arena_refuses_unsafe_escapes_linear_captures_and_effects_5"),
         &["effect", "Ping", "pure", "row"],
     );

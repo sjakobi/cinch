@@ -1,10 +1,10 @@
+-- expect: refuse "alloc"
 import data/result (Result, Ok, Err)
 import data/int
 
 data Failure
   | Failure: Int -> Failure
 
-#[diverges]
 #[alloc("no-alloc-on-ok")]
 reentrant-step: Int -> Result Failure Int
 reentrant-step n =

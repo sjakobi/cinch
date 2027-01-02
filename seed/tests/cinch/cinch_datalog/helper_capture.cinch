@@ -1,0 +1,11 @@
+-- expect: refuse "E-META-STRATIFY"
+import data/query as q
+import data/table (Open, Table, open)
+
+entries: Table Open Int
+entries = open
+
+missing: Int -> Bool
+missing n = q/none? entries
+
+meta insert entries (if missing 0 then [1] else [])

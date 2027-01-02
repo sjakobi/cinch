@@ -25,7 +25,7 @@ SIMD and SWAR; custom lookup tables are private, immutable copies of caller byte
 # Types
 
 <article class="doc-entry" id="t-Alphabet">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Alphabet</strong></code><span class="doc-sig-links"><a href="#t-Alphabet" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L34" title="View source at line 34">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Alphabet</strong></code><span class="doc-sig-links"><a href="#t-Alphabet" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L39" title="View source at line 39">Source</a></span></div>
 <div class="doc-body">
 
 The fixed 32-symbol alphabet for a Base32 encoding.
@@ -35,7 +35,7 @@ The fixed 32-symbol alphabet for a Base32 encoding.
 </article>
 
 <article class="doc-entry" id="t-ConfigError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ConfigError</strong></code><span class="doc-sig-links"><a href="#t-ConfigError" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L415" title="View source at line 415">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ConfigError</strong></code><span class="doc-sig-links"><a href="#t-ConfigError" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L420" title="View source at line 420">Source</a></span></div>
 <div class="doc-body">
 
 Invalid alphabet or padding configuration; construction never changes caller storage.
@@ -45,7 +45,7 @@ Invalid alphabet or padding configuration; construction never changes caller sto
 </article>
 
 <article class="doc-entry" id="t-Decoder">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Decoder</strong></code><span class="doc-sig-links"><a href="#t-Decoder" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L684" title="View source at line 684">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Decoder</strong></code><span class="doc-sig-links"><a href="#t-Decoder" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L689" title="View source at line 689">Source</a></span></div>
 <div class="doc-body">
 
 Persistent decoding continuation with a packed unfinished quantum and sticky failure.
@@ -54,7 +54,7 @@ Persistent decoding continuation with a packed unfinished quantum and sticky fai
 </article>
 
 <article class="doc-entry" id="t-Encoder">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoder</strong></code><span class="doc-sig-links"><a href="#t-Encoder" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L660" title="View source at line 660">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoder</strong></code><span class="doc-sig-links"><a href="#t-Encoder" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L665" title="View source at line 665">Source</a></span></div>
 <div class="doc-body">
 
 Persistent encoding continuation owning fewer than five pending input bytes.
@@ -63,7 +63,7 @@ Persistent encoding continuation owning fewer than five pending input bytes.
 </article>
 
 <article class="doc-entry" id="t-Encoding">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoding</strong></code><span class="doc-sig-links"><a href="#t-Encoding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L410" title="View source at line 410">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoding</strong></code><span class="doc-sig-links"><a href="#t-Encoding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L415" title="View source at line 415">Source</a></span></div>
 <div class="doc-body">
 
 An immutable byte alphabet, inverse lookup and optional one-byte padding policy.
@@ -74,7 +74,7 @@ Custom alphabets are copied. Fixed configurations use the existing SIMD classifi
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L41" title="View source at line 41">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L46" title="View source at line 46">Source</a></span></div>
 <div class="doc-body">
 
 Malformed input for the fixed-alphabet text conveniences; errors carry no partial output.
@@ -84,7 +84,7 @@ Malformed input for the fixed-alphabet text conveniences; errors carry no partia
 </article>
 
 <article class="doc-entry" id="t-InputError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">InputError</strong></code><span class="doc-sig-links"><a href="#t-InputError" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L627" title="View source at line 627">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">InputError</strong></code><span class="doc-sig-links"><a href="#t-InputError" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L632" title="View source at line 632">Source</a></span></div>
 <div class="doc-body">
 
 Invalid encoded bytes, an incomplete final quantum, or insufficient destination capacity.
@@ -97,7 +97,7 @@ Input positions count original bytes, including ignored CR and LF.
 # Values
 
 <article class="doc-entry" id="v-base32-encode-into">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">base32-encode-into</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-base32-encode-into" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L651" title="View source at line 651">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">base32-encode-into</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-base32-encode-into" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L656" title="View source at line 656">Source</a></span></div>
 <div class="doc-body">
 
 Encode into a complete checked destination interval, returning the written byte count.
@@ -107,7 +107,7 @@ Capacity is checked before mutation; a source snapshot makes overlap safe.
 </article>
 
 <article class="doc-entry" id="v-config-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-ConfigError" title="text/base32.ConfigError">ConfigError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-config-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L428" title="View source at line 428">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-ConfigError" title="text/base32.ConfigError">ConfigError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-config-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L433" title="View source at line 433">Source</a></span></div>
 <div class="doc-body">
 
 Describe the precise alphabet offset or rejected padding value.
@@ -116,7 +116,7 @@ Describe the precise alphabet offset or rejected padding value.
 </article>
 
 <article class="doc-entry" id="v-decode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Alphabet" title="text/base32.Alphabet">Alphabet</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Error" title="text/base32.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decode" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L200" title="View source at line 200">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Alphabet" title="text/base32.Alphabet">Alphabet</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Error" title="text/base32.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decode" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L205" title="View source at line 205">Source</a></span></div>
 <div class="doc-body">
 
 Decode padded Base32, ignoring CR/LF. Incomplete quanta, misplaced padding, lowercase and unknown symbols return named errors.
@@ -125,7 +125,7 @@ Decode padded Base32, ignoring CR/LF. Incomplete quanta, misplaced padding, lowe
 </article>
 
 <article class="doc-entry" id="v-decode-append">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a>)</code><span class="doc-sig-links"><a href="#v-decode-append" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L822" title="View source at line 822">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a>)</code><span class="doc-sig-links"><a href="#v-decode-append" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L827" title="View source at line 827">Source</a></span></div>
 <div class="doc-body">
 
 Append completed decoded bytes to a copied prefix, retaining a later malformed-input error.
@@ -134,7 +134,7 @@ Append completed decoded bytes to a copied prefix, retaining a later malformed-i
 </article>
 
 <article class="doc-entry" id="v-decode-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decode-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L812" title="View source at line 812">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decode-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L817" title="View source at line 817">Source</a></span></div>
 <div class="doc-body">
 
 Decode complete bytes atomically; use the prefix API when malformed-input progress is needed.
@@ -143,7 +143,7 @@ Decode complete bytes atomically; use the prefix API when malformed-input progre
 </article>
 
 <article class="doc-entry" id="v-decode-into">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-into</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a>)</code><span class="doc-sig-links"><a href="#v-decode-into" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L829" title="View source at line 829">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-into</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a>)</code><span class="doc-sig-links"><a href="#v-decode-into" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L834" title="View source at line 834">Source</a></span></div>
 <div class="doc-body">
 
 Decode into a checked destination and return progress plus a possible input error.
@@ -154,7 +154,7 @@ copying, so overlap is safe and valid padding never requires excess capacity.
 </article>
 
 <article class="doc-entry" id="v-decode-prefix">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a>)</code><span class="doc-sig-links"><a href="#v-decode-prefix" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L806" title="View source at line 806">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a>)</code><span class="doc-sig-links"><a href="#v-decode-prefix" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L811" title="View source at line 811">Source</a></span></div>
 <div class="doc-body">
 
 Decode bytes with precise original offsets and retain all preceding complete output on error.
@@ -163,7 +163,7 @@ Decode bytes with precise original offsets and retain all preceding complete out
 </article>
 
 <article class="doc-entry" id="v-decode-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a>)</code><span class="doc-sig-links"><a href="#v-decode-text" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L818" title="View source at line 818">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a>)</code><span class="doc-sig-links"><a href="#v-decode-text" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L823" title="View source at line 823">Source</a></span></div>
 <div class="doc-body">
 
 Decode UTF-8 text while preserving complete output and counting original UTF-8 byte offsets.
@@ -172,7 +172,7 @@ Decode UTF-8 text while preserving complete output and counting original UTF-8 b
 </article>
 
 <article class="doc-entry" id="v-decoded-length">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoded-length</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-decoded-length" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L528" title="View source at line 528">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoded-length</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-decoded-length" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L533" title="View source at line 533">Source</a></span></div>
 <div class="doc-body">
 
 Maximum decoded byte count from an encoded byte count; this does not validate input.
@@ -182,7 +182,7 @@ Newlines and padding can make the actual result shorter than this capacity bound
 </article>
 
 <article class="doc-entry" id="v-decoder">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Decoder" title="text/base32.Decoder">Decoder</a></code><span class="doc-sig-links"><a href="#v-decoder" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L689" title="View source at line 689">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Decoder" title="text/base32.Decoder">Decoder</a></code><span class="doc-sig-links"><a href="#v-decoder" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L694" title="View source at line 694">Source</a></span></div>
 <div class="doc-body">
 
 Begin a strict byte decoder. CR/LF are ignored; padding and final lengths are validated.
@@ -191,7 +191,7 @@ Begin a strict byte decoder. CR/LF are ignored; padding and final lengths are va
 </article>
 
 <article class="doc-entry" id="v-decoder-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Decoder" title="text/base32.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a></code><span class="doc-sig-links"><a href="#v-decoder-error" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L693" title="View source at line 693">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Decoder" title="text/base32.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a></code><span class="doc-sig-links"><a href="#v-decoder-error" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L698" title="View source at line 698">Source</a></span></div>
 <div class="doc-body">
 
 Observe a sticky feed failure while retaining any output returned with that feed.
@@ -200,7 +200,7 @@ Observe a sticky feed failure while retaining any output returned with that feed
 </article>
 
 <article class="doc-entry" id="v-decoder-feed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Decoder" title="text/base32.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Decoder" title="text/base32.Decoder">Decoder</a>)</code><span class="doc-sig-links"><a href="#v-decoder-feed" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L698" title="View source at line 698">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Decoder" title="text/base32.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Decoder" title="text/base32.Decoder">Decoder</a>)</code><span class="doc-sig-links"><a href="#v-decoder-feed" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L703" title="View source at line 703">Source</a></span></div>
 <div class="doc-body">
 
 Emit complete quanta, preserving their output alongside a later sticky decoding failure.
@@ -210,7 +210,7 @@ An incomplete padded quantum is held until every required pad is validated.
 </article>
 
 <article class="doc-entry" id="v-decoder-finish">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-finish</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Decoder" title="text/base32.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a>)</code><span class="doc-sig-links"><a href="#v-decoder-finish" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L792" title="View source at line 792">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-finish</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Decoder" title="text/base32.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a>)</code><span class="doc-sig-links"><a href="#v-decoder-finish" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L797" title="View source at line 797">Source</a></span></div>
 <div class="doc-body">
 
 Validate EOF and render an allowed unpadded tail. Lengths 1, 3 and 6 are rejected.
@@ -220,7 +220,7 @@ Padded input requires every final pad; any data after a padded final quantum is 
 </article>
 
 <article class="doc-entry" id="v-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Alphabet" title="text/base32.Alphabet">Alphabet</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L112" title="View source at line 112">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Alphabet" title="text/base32.Alphabet">Alphabet</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L117" title="View source at line 117">Source</a></span></div>
 <div class="doc-body">
 
 Encode with the selected alphabet and enough equals signs to complete an eight-character quantum. Empty input stays empty.
@@ -229,7 +229,7 @@ Encode with the selected alphabet and enough equals signs to complete an eight-c
 </article>
 
 <article class="doc-entry" id="v-encode-append">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-append" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L617" title="View source at line 617">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-append" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L622" title="View source at line 622">Source</a></span></div>
 <div class="doc-body">
 
 Append encoded bytes to a copied prefix without mutating or retaining either caller buffer.
@@ -238,7 +238,7 @@ Append encoded bytes to a copied prefix without mutating or retaining either cal
 </article>
 
 <article class="doc-entry" id="v-encode-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L607" title="View source at line 607">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L612" title="View source at line 612">Source</a></span></div>
 <div class="doc-body">
 
 Encode directly into fresh byte storage; arbitrary alphabet and padding bytes are preserved.
@@ -247,7 +247,7 @@ Encode directly into fresh byte storage; arbitrary alphabet and padding bytes ar
 </article>
 
 <article class="doc-entry" id="v-encode-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-encode-text" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L613" title="View source at line 613">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-encode-text" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L618" title="View source at line 618">Source</a></span></div>
 <div class="doc-body">
 
 Encode as text only when the exact encoded bytes form valid UTF-8.
@@ -256,7 +256,7 @@ Encode as text only when the exact encoded bytes form valid UTF-8.
 </article>
 
 <article class="doc-entry" id="v-encoded-length">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoded-length</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-encoded-length" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L521" title="View source at line 521">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoded-length</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-encoded-length" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L526" title="View source at line 526">Source</a></span></div>
 <div class="doc-body">
 
 Exact encoded byte count for an input length, including the selected padding policy.
@@ -265,7 +265,7 @@ Exact encoded byte count for an input length, including the selected padding pol
 </article>
 
 <article class="doc-entry" id="v-encoder">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoder" title="text/base32.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encoder" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L665" title="View source at line 665">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoder" title="text/base32.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encoder" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L670" title="View source at line 670">Source</a></span></div>
 <div class="doc-body">
 
 Begin an independent encoding; finish explicitly to emit its final short quantum.
@@ -274,7 +274,7 @@ Begin an independent encoding; finish explicitly to emit its final short quantum
 </article>
 
 <article class="doc-entry" id="v-encoder-feed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoder" title="text/base32.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoder" title="text/base32.Encoder">Encoder</a>)</code><span class="doc-sig-links"><a href="#v-encoder-feed" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L669" title="View source at line 669">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoder" title="text/base32.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoder" title="text/base32.Encoder">Encoder</a>)</code><span class="doc-sig-links"><a href="#v-encoder-feed" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L674" title="View source at line 674">Source</a></span></div>
 <div class="doc-body">
 
 Emit all complete five-byte quanta, retaining only a copied tail of at most four bytes.
@@ -283,7 +283,7 @@ Emit all complete five-byte quanta, retaining only a copied tail of at most four
 </article>
 
 <article class="doc-entry" id="v-encoder-finish">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-finish</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoder" title="text/base32.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encoder-finish" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L680" title="View source at line 680">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-finish</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoder" title="text/base32.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encoder-finish" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L685" title="View source at line 685">Source</a></span></div>
 <div class="doc-body">
 
 Render the final short quantum and selected padding without changing the retained state.
@@ -292,7 +292,7 @@ Render the final short quantum and selected padding without changing the retaine
 </article>
 
 <article class="doc-entry" id="v-encoding">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-ConfigError" title="text/base32.ConfigError">ConfigError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a></code><span class="doc-sig-links"><a href="#v-encoding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L460" title="View source at line 460">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-ConfigError" title="text/base32.ConfigError">ConfigError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a></code><span class="doc-sig-links"><a href="#v-encoding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L465" title="View source at line 465">Source</a></span></div>
 <div class="doc-body">
 
 Validate 32 distinct non-newline bytes and create an independent padded encoding.
@@ -303,7 +303,7 @@ select another padding byte or no padding before requiring an invertible tail.
 </article>
 
 <article class="doc-entry" id="v-encoding-alphabet">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoding-alphabet</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encoding-alphabet" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L480" title="View source at line 480">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoding-alphabet</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encoding-alphabet" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L485" title="View source at line 485">Source</a></span></div>
 <div class="doc-body">
 
 Return a fresh complete alphabet buffer, including for custom non-UTF-8 alphabets.
@@ -312,7 +312,7 @@ Return a fresh complete alphabet buffer, including for custom non-UTF-8 alphabet
 </article>
 
 <article class="doc-entry" id="v-encoding-padding">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoding-padding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-encoding-padding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L488" title="View source at line 488">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoding-padding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-encoding-padding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L493" title="View source at line 493">Source</a></span></div>
 <div class="doc-body">
 
 Observe the optional padding byte; None selects an unpadded encoding.
@@ -321,7 +321,7 @@ Observe the optional padding byte; None selects an unpadded encoding.
 </article>
 
 <article class="doc-entry" id="v-hex-encoding">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hex-encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a></code><span class="doc-sig-links"><a href="#v-hex-encoding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L441" title="View source at line 441">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hex-encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a></code><span class="doc-sig-links"><a href="#v-hex-encoding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L446" title="View source at line 446">Source</a></span></div>
 <div class="doc-body">
 
 The extended-hex uppercase byte alphabet with equals-sign padding.
@@ -330,7 +330,7 @@ The extended-hex uppercase byte alphabet with equals-sign padding.
 </article>
 
 <article class="doc-entry" id="v-input-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">input-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-input-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L643" title="View source at line 643">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">input-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-input-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L648" title="View source at line 648">Source</a></span></div>
 <div class="doc-body">
 
 Describe original-byte decoding failures or the complete required destination capacity.
@@ -339,7 +339,7 @@ Describe original-byte decoding failures or the complete required destination ca
 </article>
 
 <article class="doc-entry" id="v-input-error-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">input-error-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-input-error-offset" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L636" title="View source at line 636">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">input-error-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-InputError" title="text/base32.InputError">InputError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-input-error-offset" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L641" title="View source at line 641">Source</a></span></div>
 <div class="doc-body">
 
 Original input position associated with a malformed quantum; capacity errors return zero.
@@ -348,7 +348,7 @@ Original input position associated with a malformed quantum; capacity errors ret
 </article>
 
 <article class="doc-entry" id="v-raw-decode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Alphabet" title="text/base32.Alphabet">Alphabet</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Error" title="text/base32.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-raw-decode" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L204" title="View source at line 204">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Alphabet" title="text/base32.Alphabet">Alphabet</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Error" title="text/base32.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-raw-decode" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L209" title="View source at line 209">Source</a></span></div>
 <div class="doc-body">
 
 Decode unpadded Base32, ignoring CR/LF. Padding and impossible final-quantum lengths are errors.
@@ -357,7 +357,7 @@ Decode unpadded Base32, ignoring CR/LF. Padding and impossible final-quantum len
 </article>
 
 <article class="doc-entry" id="v-raw-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Alphabet" title="text/base32.Alphabet">Alphabet</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-raw-encode" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L103" title="View source at line 103">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Alphabet" title="text/base32.Alphabet">Alphabet</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-raw-encode" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L108" title="View source at line 108">Source</a></span></div>
 <div class="doc-body">
 
 Encode with the selected alphabet and no padding. The output length is ceil(8 * byte-count / 5).
@@ -366,7 +366,7 @@ Encode with the selected alphabet and no padding. The output length is ceil(8 * 
 </article>
 
 <article class="doc-entry" id="v-standard-encoding">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">standard-encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a></code><span class="doc-sig-links"><a href="#v-standard-encoding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L437" title="View source at line 437">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">standard-encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a></code><span class="doc-sig-links"><a href="#v-standard-encoding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L442" title="View source at line 442">Source</a></span></div>
 <div class="doc-body">
 
 The standard uppercase byte alphabet with equals-sign padding.
@@ -375,7 +375,7 @@ The standard uppercase byte alphabet with equals-sign padding.
 </article>
 
 <article class="doc-entry" id="v-with-padding">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">with-padding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-ConfigError" title="text/base32.ConfigError">ConfigError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a></code><span class="doc-sig-links"><a href="#v-with-padding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L507" title="View source at line 507">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">with-padding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-ConfigError" title="text/base32.ConfigError">ConfigError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/base32/#t-Encoding" title="text/base32.Encoding">Encoding</a></code><span class="doc-sig-links"><a href="#v-with-padding" title="Permalink">#</a><a href="/packages/stdlib/text/base32/source/#L512" title="View source at line 512">Source</a></span></div>
 <div class="doc-body">
 
 Copy an encoding with validated one-byte padding, or disable padding with None.

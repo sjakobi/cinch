@@ -129,6 +129,25 @@ fn non_terminating_multi_arg_and_swapped_and_mutual_cycles_are_rejected() {
 }
 
 #[test]
+fn a_constructor_named_nonzero_is_not_the_number() {
+    // A program's own `NonZero` is a constructor like any other.
+    for name in [
+        "a_constructor_named_nonzero_is_not_the_number",
+        "a_constructor_named_nonzero_is_not_the_number_2",
+        "a_constructor_named_nonzero_is_not_the_number_3",
+    ] {
+        refuses("a program's own `NonZero`", common::cinch_corpus::source("sct_termination", name), "terminat");
+    }
+}
+
+// A control: these calls do get smaller, and must still be accepted.
+#[test]
+fn a_constructor_named_nonzero_still_descends() {
+    let source = common::cinch_corpus::source("sct_termination", "a_constructor_named_nonzero_still_descends");
+    assert_eq!(run_source(source).unwrap(), 42);
+}
+
+#[test]
 fn temporal_recurrence_accepts_lexicographic_permuted_and_nat_sct() {
     let source = common::cinch_corpus::source("sct_termination", "temporal_recurrence_accepts_lexicographic_permuted_and_nat_sct");
     check_sources(source, "sct-temporal-recurrence-ok.cinch")
@@ -173,6 +192,49 @@ fn only_unreachable_calls_can_skip_the_decrease_check() {
     refuses(
         "reachable self call",
         common::cinch_corpus::source("sct_termination", "reachable_non_decreasing_call"),
+        "decreases",
+    );
+}
+
+#[test]
+fn explicit_mutual_descent() {
+    // At the batch threshold, check a successful cycle, then leave
+    // individual edges unchanged in different parts of the same cycle.
+    let member = common::cinch_corpus::source("sct_termination", "explicit_mutual_descent");
+    let cycle = |unchanged: &[usize]| {
+        (0..16)
+            .map(|index| {
+                common::cinch_corpus::fill(
+                    member,
+                    &[
+                        ("index", &index.to_string()),
+                        ("next", &((index + 1) % 16).to_string()),
+                        ("drop", if unchanged.contains(&index) { "0" } else { "1" }),
+                    ],
+                )
+            })
+            .collect::<String>()
+    };
+    check_sources(&cycle(&[]), "sct-test.cinch").expect("all 16 edges decrease");
+    refuses_all("one failure", &cycle(&[3]), &["decreases", "step3"]);
+    refuses_all("several failures", &cycle(&[0, 7, 10]), &["decreases", "step0"]);
+}
+
+#[test]
+fn structural_evidence_belongs_to_the_selected_branch_and_parameter() {
+    check_sources(
+        common::cinch_corpus::source("sct_termination", "fold_elements"),
+        "sct-test.cinch",
+    )
+    .expect("a left fold visits children in its second callback argument");
+    refuses(
+        "fold accumulator can be the parent",
+        common::cinch_corpus::source("sct_termination", "fold_accumulator"),
+        "terminat",
+    );
+    refuses(
+        "a guarded zero can fall through",
+        common::cinch_corpus::source("sct_termination", "guarded_zero_fallthrough"),
         "decreases",
     );
 }

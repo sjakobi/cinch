@@ -1,0 +1,10 @@
+-- expect: refuse "escape"
+import mem/heap (place)
+import mem/heap as heap
+
+-- Escaping a contravariant callback `(In r a -> Int)` that captures the rank-2
+-- region `r` via `place h` must be rejected by `scope-region-closed`.
+main: Int
+main =
+  let _leaked = heap/open heap/bump (\h -> (\x -> case place h x of _ -> 0)) in
+  0

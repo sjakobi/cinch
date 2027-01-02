@@ -1,0 +1,193 @@
+-- | Pluggable execution schedulers and universal cross-scheduler `Waker`
+-- (`effect/scheduler`).
+--
+-- Decouples concurrency primitives (`effect/concurrent`, `effect/concurrent/mvar`,
+-- `effect/stm`, `effect/channel`, `effect/net`, `effect/file`) from any single
+-- threading runtime:
+--
+--   * `direct`: zero-overhead sequential execution (`CINCH_RUNTIME_ACTIVE == 0`).
+--   * `os-threads`: 1:1 OS threads with instant `eventfd`/`pipe` cancellation.
+--   * `work-stealing`: built-in M:N work-stealing fiber scheduler with lazy
+--     `EPOLLET`/`kqueue` readiness reactor and `io_uring`/pool async FS.
+--   * Custom pure-Cinch schedulers (e.g. `engine/scheduler/local`,
+--     `engine/sim/runtime`) built over `prim/fiber` and `Waker`.
+
+import data/bool
+import data/machine
+import data/nat
+import data/option (None, Option, Some)
+import foreign/managed (new, with-alive)
+
+export Waker (..), ParkDecision (..), CancelMode (..), SleepOutcome (..), BackendKind (..)
+export make-waker, current-waker, arm, wake, is-woken
+export Scheduler (..), LocalScheduler (..)
+export direct, os-threads, work-stealing, custom, backend-code
+export is-runtime-active, current-backend, with-scheduler
+
+-- | Outcome of attempting `Waker` transition `EMPTY -> ARMED`.
+data ParkDecision
+  | ParkNow: ParkDecision
+  | SkipPark: ParkDecision
+
+-- | Whether a blocking wait observes task cancellation.
+data CancelMode
+  | HonorCancel: CancelMode
+  | Uninterruptible: CancelMode
+
+-- | Outcome of a cancellable sleep operation.
+data SleepOutcome
+  | Slept: SleepOutcome
+  | Cancelled: SleepOutcome
+
+-- | Runtime backend discriminant matching `seed/runtime/src/waker.rs`.
+data BackendKind
+  | DirectBackend: BackendKind
+  | OsThreadsBackend: BackendKind
+  | WorkStealingBackend: BackendKind
+  | CustomBackend: BackendKind
+
+backend-code: BackendKind -> I64
+backend-code b = case b of
+  DirectBackend -> 0
+  OsThreadsBackend -> 1
+  WorkStealingBackend -> 2
+  CustomBackend -> 3
+
+foreign import ccall "cinch.runtime.stmCellNew" sched-cell-new: forall a. a -> TVar a
+foreign import ccall "cinch.runtime.stmCellAddr" sched-cell-addr: forall a. TVar a -> I64
+
+foreign import ccall "cinch_runtime_is_active" raw-runtime-is-active: [IO] I64
+foreign import ccall "cinch_runtime_get_backend" raw-runtime-get-backend: [IO] I64
+foreign import ccall "cinch_runtime_push_custom" raw-runtime-push-custom: I64 -> I64 -> I64 -> [IO] I64
+foreign import ccall "cinch_runtime_pop_custom" raw-runtime-pop-custom: I64 -> [IO] I64
+
+foreign import ccall "cinch_waker_new_closure" raw-waker-new-closure: I64 -> I64 -> [IO] I64
+foreign import ccall "cinch_waker_current" raw-waker-current: [IO] I64
+foreign import ccall "cinch_waker_arm" raw-waker-arm: I64 -> [IO] I64
+foreign import ccall "cinch_waker_wake" raw-waker-wake: I64 -> [IO] I64
+foreign import ccall "cinch_waker_is_woken" raw-waker-is-woken: I64 -> [IO] I64
+prim raw-waker-drop: I64 -> I64
+  unsafe llvm {
+    %r = call i64 @cinch_waker_drop(i64 %0)
+    ret i64 %r
+  } uses (cinch_waker_drop: I64 -> I64)
+
+-- | Thread-safe one-shot cross-scheduler wakeup token.
+data Waker
+  | MkWaker: Managed I64 -> I64 -> Waker
+
+-- | Construct a `Waker` that invokes `callback` at most once when woken.
+make-waker: (Unit -> [IO] Unit) -> [IO] Waker
+make-waker callback = do
+  let cell = sched-cell-new callback
+  h <- with-alive cell (raw-waker-new-closure (sched-cell-addr cell) 0)
+  MkWaker (new h (\raw -> case raw-waker-drop raw of _ -> ())) h
+
+-- | Capture a `Waker` for the calling execution context.
+current-waker: [IO] Waker
+current-waker = do
+  h <- raw-waker-current
+  MkWaker (new h (\raw -> case raw-waker-drop raw of _ -> ())) h
+
+-- | Transition `EMPTY -> ARMED`. Returns `ParkNow` iff the caller must suspend.
+arm: Waker -> [IO] ParkDecision
+arm (MkWaker m h) =
+  with-alive m (
+    case raw-waker-arm h of
+      1 -> ParkNow
+      _ -> SkipPark)
+
+-- | Publish a wake token (`-> WOKEN`). Safe to call multiple times from any thread.
+wake: Waker -> [IO] Unit
+wake (MkWaker m h) =
+  with-alive m (case raw-waker-wake h of _ -> ())
+
+-- | Query whether `wake` has already fired on this token.
+is-woken: Waker -> [IO] Bool
+is-woken (MkWaker m h) =
+  with-alive m (
+    case raw-waker-is-woken h of
+      0 -> False
+      _ -> True)
+
+-- | Shared scheduler capability record (monomorphic fields for Stage 0 compatibility).
+#[capability]
+data Scheduler = {
+  backend: BackendKind,
+  label: String,
+  on-yield: Unit -> [IO] Unit,
+  on-sleep-ns: I64 -> [IO] SleepOutcome,
+}
+
+-- | Thread-local (`!Share`) scheduler capability descriptor.
+#[capability]
+data LocalScheduler = {
+  local-label: String,
+  local-yield: Unit -> [IO] Unit,
+}
+
+direct: Scheduler
+direct = Scheduler {
+  backend = DirectBackend,
+  label = "direct",
+  on-yield = \_ -> (),
+  on-sleep-ns = \_ -> Slept,
+}
+
+os-threads: Scheduler
+os-threads = Scheduler {
+  backend = OsThreadsBackend,
+  label = "os-threads",
+  on-yield = \_ -> (),
+  on-sleep-ns = \_ -> Slept,
+}
+
+work-stealing: Scheduler
+work-stealing = Scheduler {
+  backend = WorkStealingBackend,
+  label = "work-stealing",
+  on-yield = \_ -> (),
+  on-sleep-ns = \_ -> Slept,
+}
+
+custom: String -> (Unit -> [IO] Unit) -> (I64 -> [IO] SleepOutcome) -> Scheduler
+custom name yield-fn sleep-fn = Scheduler {
+  backend = CustomBackend,
+  label = name,
+  on-yield = yield-fn,
+  on-sleep-ns = sleep-fn,
+}
+
+is-runtime-active: [IO] Bool
+is-runtime-active =
+  case raw-runtime-is-active of
+    0 -> False
+    _ -> True
+
+current-backend: [IO] BackendKind
+current-backend =
+  case raw-runtime-get-backend of
+    1 -> OsThreadsBackend
+    2 -> WorkStealingBackend
+    3 -> CustomBackend
+    _ -> DirectBackend
+
+-- | Scope guard restoring the previous `ActiveRuntime` on exit or abort.
+data %1 RuntimeGuard
+  | MkRuntimeGuard: I64 -> RuntimeGuard
+
+release-runtime-guard: forall (r: Region). RuntimeGuard %1 -> [IO r] Unit
+release-runtime-guard (MkRuntimeGuard tok) = do
+  _ <- raw-runtime-pop-custom tok
+  ()
+
+-- | Run `body` with `sched` installed as the active backend for its dynamic extent.
+with-scheduler: forall (r: Region) (e: Row) a. Scheduler -> ([IO r, ..e] a) -> [IO r, ..e] a
+with-scheduler sched body = do
+  let code = backend-code sched.backend
+  let cell = sched-cell-new sched
+  tok <- with-alive cell (raw-runtime-push-custom code (sched-cell-addr cell) 0)
+  using guard <- MkRuntimeGuard tok with release-runtime-guard
+  res <- body
+  release-runtime-guard guard
+  with-alive cell res

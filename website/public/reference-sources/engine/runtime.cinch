@@ -27,16 +27,17 @@
 --     `runtime-destroy`) backed by `engine-spawn-pinned` / `engine-join`,
 --     `CoreMesh`, atomic ready/shutdown flags, and graceful drain shutdown.
 
-import engine/mem/dma-pool as dma-pool
 import data/bool
 import data/core
 import data/machine
 import data/option
 import engine/mem/arena
 import engine/mem/dma-pool (DmaPool)
+import engine/mem/dma-pool as dma-pool
 import engine/ring/spsc (
-  PopEnvelope, CoreMesh, pop-envelope-empty, pop-envelope-is-some, pop-envelope-msg, off-head,
-  off-cached-tail, off-tail, off-cached-head, off-slots, core-mesh-new, core-mesh-destroy)
+  CoreMesh, PopEnvelope, core-mesh-destroy, core-mesh-new, off-cached-head, off-cached-tail,
+  off-head, off-slots, off-tail, pop-envelope-empty, pop-envelope-is-some, pop-envelope-msg
+)
 import engine/timer
 import engine/types
 import prim/atomic
@@ -501,7 +502,6 @@ data WorkerConfig = {
   cfg-wait-timeout-ns: U64,
   -- | Opaque user context word forwarded to every spawned worker.
   cfg-user-ctx: I64,
-
 }
 -- | Construct a sensible multi-core `WorkerConfig` for `worker-count` cores.
 worker-config-default: U32 -> WorkerConfig
@@ -533,7 +533,6 @@ data CoreMeshSlice = {
   slice-ring-stride: I64,
   -- | Total byte length of the `CoreMesh` DMA slab.
   slice-mesh-bytes: U64,
-
 }
 -- | Construct an empty single-core `CoreMeshSlice` (no peer SPSC rings).
 #[inline(always)]
@@ -737,7 +736,6 @@ data WorkerMetrics = {
   arena-resets: U64,
   -- | Peak per-tick `BumpArena` byte usage observed before reset.
   arena-peak-bytes: U64,
-
 }
 -- | Construct a zero-initialized `WorkerMetrics` value.
 #[inline(always)]
@@ -785,7 +783,6 @@ data WorkerState = {
   drain-ticks: U32,
   -- | Pre-bound zero-alloc collector closure writing expired `IoToken`s into `ws-slab`.
   timer-collector: IoToken -> [MVar] Unit,
-
 }
 -- | Stage one expired `IoToken` into `ws-slab`'s expired-token buffer during
 -- `timer-wheel-advance`. Zero heap allocation (`#[no-alloc]`).
@@ -1107,7 +1104,6 @@ data TickHandler (r: Region) = {
   tick-on-timer: IoToken -> [IO, Mut r, MVar] Unit,
   -- | Phase 4 pre-flush hook invoked before flushing outbound SPSC batches and SQEs.
   tick-on-flush: [IO, Mut r, MVar] Unit,
-
 }
 -- | No-op message callback for `tick-handler-noop`.
 noop-msg-r: forall (r: Region). MsgEnvelope -> [IO, Mut r, MVar] Unit
@@ -1145,7 +1141,6 @@ data RawTickHandler = {
   raw-mono-ns: [IO, MVar] TimeNs,
   -- | Wall clock read for Phase 3 `CoarseClockCache` refresh.
   raw-wall-ns: [IO, MVar] TimeNs,
-
 }
 -- | No-op raw message callback.
 noop-raw-msg: MsgEnvelope -> [IO, MVar] Unit
@@ -1559,7 +1554,6 @@ data Handle = {
   rt-worker-count: U32,
   -- | Shared `CoreMesh` SPSC topology (base `0` for single-worker runtimes).
   rt-mesh: CoreMesh,
-
 }
 -- | Compute the byte address of `WorkerBootSlot[idx]` inside `ctrl`.
 #[inline(always)]

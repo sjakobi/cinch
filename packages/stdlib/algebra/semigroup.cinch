@@ -71,7 +71,6 @@ instance Semigroup_Pair t u: (sa: Semigroup t, sb: Semigroup u) => Semigroup (t,
 -- with the same n - 1 combinations; for a `<>` that copies its
 -- operands (String) the right fold re-copies the accumulated suffix at
 -- every step, O(n^2) bytes, where the rounds copy O(n log n).
-#[diverges]
 sconcat: forall a. (s: Semigroup a) => List a -> Option a
 sconcat xs = case xs of
   Nil -> None

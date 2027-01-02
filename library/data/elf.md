@@ -23,7 +23,7 @@ decompression of SHF_COMPRESSED sections.
 # Types
 
 <article class="doc-entry" id="t-Class">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Class</strong></code><span class="doc-sig-links"><a href="#t-Class" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L177" title="View source at line 177">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Class</strong></code><span class="doc-sig-links"><a href="#t-Class" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L201" title="View source at line 201">Source</a></span></div>
 <div class="doc-body">
 
 ELF address-width class (EI_CLASS).
@@ -33,7 +33,7 @@ ELF address-width class (EI_CLASS).
 </article>
 
 <article class="doc-entry" id="t-Data">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Data</strong></code><span class="doc-sig-links"><a href="#t-Data" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L193" title="View source at line 193">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Data</strong></code><span class="doc-sig-links"><a href="#t-Data" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L217" title="View source at line 217">Source</a></span></div>
 <div class="doc-body">
 
 ELF data encoding (EI_DATA).
@@ -43,7 +43,7 @@ ELF data encoding (EI_DATA).
 </article>
 
 <article class="doc-entry" id="t-DynEntry">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DynEntry</strong></code><span class="doc-sig-links"><a href="#t-DynEntry" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1044" title="View source at line 1044">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DynEntry</strong></code><span class="doc-sig-links"><a href="#t-DynEntry" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1068" title="View source at line 1068">Source</a></span></div>
 <div class="doc-body">
 
 One entry from the SHT_DYNAMIC section.
@@ -53,7 +53,7 @@ One entry from the SHT_DYNAMIC section.
 </article>
 
 <article class="doc-entry" id="t-DynTag">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DynTag</strong></code><span class="doc-sig-links"><a href="#t-DynTag" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L621" title="View source at line 621">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DynTag</strong></code><span class="doc-sig-links"><a href="#t-DynTag" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L645" title="View source at line 645">Source</a></span></div>
 <div class="doc-body">
 
 Dynamic section tag (d_tag).
@@ -63,7 +63,7 @@ Dynamic section tag (d_tag).
 </article>
 
 <article class="doc-entry" id="t-ElfProgType">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ElfProgType</strong></code><span class="doc-sig-links"><a href="#t-ElfProgType" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L354" title="View source at line 354">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ElfProgType</strong></code><span class="doc-sig-links"><a href="#t-ElfProgType" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L378" title="View source at line 378">Source</a></span></div>
 <div class="doc-body">
 
 ELF program header segment type (p_type).
@@ -73,7 +73,7 @@ ELF program header segment type (p_type).
 </article>
 
 <article class="doc-entry" id="t-ElfSectionType">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ElfSectionType</strong></code><span class="doc-sig-links"><a href="#t-ElfSectionType" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L417" title="View source at line 417">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ElfSectionType</strong></code><span class="doc-sig-links"><a href="#t-ElfSectionType" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L441" title="View source at line 441">Source</a></span></div>
 <div class="doc-body">
 
 ELF section header type (sh_type).
@@ -83,7 +83,7 @@ ELF section header type (sh_type).
 </article>
 
 <article class="doc-entry" id="t-ElfSymType">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ElfSymType</strong></code><span class="doc-sig-links"><a href="#t-ElfSymType" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L535" title="View source at line 535">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ElfSymType</strong></code><span class="doc-sig-links"><a href="#t-ElfSymType" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L559" title="View source at line 559">Source</a></span></div>
 <div class="doc-body">
 
 Symbol type extracted from the lower nibble of st_info.
@@ -93,7 +93,7 @@ Symbol type extracted from the lower nibble of st_info.
 </article>
 
 <article class="doc-entry" id="t-ElfSymbol">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ElfSymbol</strong></code><span class="doc-sig-links"><a href="#t-ElfSymbol" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L940" title="View source at line 940">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ElfSymbol</strong></code><span class="doc-sig-links"><a href="#t-ElfSymbol" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L964" title="View source at line 964">Source</a></span></div>
 <div class="doc-body">
 
 Parsed entry from a SHT_SYMTAB or SHT_DYNSYM section.
@@ -103,7 +103,7 @@ Parsed entry from a SHT_SYMTAB or SHT_DYNSYM section.
 </article>
 
 <article class="doc-entry" id="t-ElfType">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ElfType</strong></code><span class="doc-sig-links"><a href="#t-ElfType" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L209" title="View source at line 209">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ElfType</strong></code><span class="doc-sig-links"><a href="#t-ElfType" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L233" title="View source at line 233">Source</a></span></div>
 <div class="doc-body">
 
 ELF object file type (e_type).
@@ -113,7 +113,7 @@ ELF object file type (e_type).
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L55" title="View source at line 55">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L79" title="View source at line 79">Source</a></span></div>
 <div class="doc-body">
 
 Named errors reported when parsing or inspecting an ELF binary.
@@ -123,7 +123,7 @@ Named errors reported when parsing or inspecting an ELF binary.
 </article>
 
 <article class="doc-entry" id="t-File">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">File</strong></code><span class="doc-sig-links"><a href="#t-File" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1061" title="View source at line 1061">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">File</strong></code><span class="doc-sig-links"><a href="#t-File" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1085" title="View source at line 1085">Source</a></span></div>
 <div class="doc-body">
 
 Parsed ELF object or executable holding headers and backing bytes.
@@ -133,7 +133,7 @@ Parsed ELF object or executable holding headers and backing bytes.
 </article>
 
 <article class="doc-entry" id="t-Header">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Header</strong></code><span class="doc-sig-links"><a href="#t-Header" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L788" title="View source at line 788">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Header</strong></code><span class="doc-sig-links"><a href="#t-Header" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L812" title="View source at line 812">Source</a></span></div>
 <div class="doc-body">
 
 Parsed ELF file header normalized across 32-bit and 64-bit formats.
@@ -143,7 +143,7 @@ Parsed ELF file header normalized across 32-bit and 64-bit formats.
 </article>
 
 <article class="doc-entry" id="t-ImportedSymbol">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ImportedSymbol</strong></code><span class="doc-sig-links"><a href="#t-ImportedSymbol" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L981" title="View source at line 981">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ImportedSymbol</strong></code><span class="doc-sig-links"><a href="#t-ImportedSymbol" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1005" title="View source at line 1005">Source</a></span></div>
 <div class="doc-body">
 
 Dynamically imported symbol (STB_GLOBAL with SHN_UNDEF in SHT_DYNSYM).
@@ -153,7 +153,7 @@ Dynamically imported symbol (STB_GLOBAL with SHN_UNDEF in SHT_DYNSYM).
 </article>
 
 <article class="doc-entry" id="t-Machine">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Machine</strong></code><span class="doc-sig-links"><a href="#t-Machine" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L244" title="View source at line 244">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Machine</strong></code><span class="doc-sig-links"><a href="#t-Machine" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L268" title="View source at line 268">Source</a></span></div>
 <div class="doc-body">
 
 ELF machine architecture (e_machine).
@@ -163,7 +163,7 @@ ELF machine architecture (e_machine).
 </article>
 
 <article class="doc-entry" id="t-OsAbi">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">OsAbi</strong></code><span class="doc-sig-links"><a href="#t-OsAbi" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L307" title="View source at line 307">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">OsAbi</strong></code><span class="doc-sig-links"><a href="#t-OsAbi" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L331" title="View source at line 331">Source</a></span></div>
 <div class="doc-body">
 
 ELF OS/ABI identification (EI_OSABI).
@@ -173,7 +173,7 @@ ELF OS/ABI identification (EI_OSABI).
 </article>
 
 <article class="doc-entry" id="t-ProgHeader">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ProgHeader</strong></code><span class="doc-sig-links"><a href="#t-ProgHeader" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L833" title="View source at line 833">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ProgHeader</strong></code><span class="doc-sig-links"><a href="#t-ProgHeader" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L857" title="View source at line 857">Source</a></span></div>
 <div class="doc-body">
 
 Parsed ELF program header entry (segment).
@@ -183,7 +183,7 @@ Parsed ELF program header entry (segment).
 </article>
 
 <article class="doc-entry" id="t-Rel">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rel</strong></code><span class="doc-sig-links"><a href="#t-Rel" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L998" title="View source at line 998">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rel</strong></code><span class="doc-sig-links"><a href="#t-Rel" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1022" title="View source at line 1022">Source</a></span></div>
 <div class="doc-body">
 
 Relocation entry without explicit addend (SHT_REL).
@@ -193,7 +193,7 @@ Relocation entry without explicit addend (SHT_REL).
 </article>
 
 <article class="doc-entry" id="t-Rela">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rela</strong></code><span class="doc-sig-links"><a href="#t-Rela" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1019" title="View source at line 1019">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rela</strong></code><span class="doc-sig-links"><a href="#t-Rela" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1043" title="View source at line 1043">Source</a></span></div>
 <div class="doc-body">
 
 Relocation entry with explicit signed addend (SHT_RELA).
@@ -203,7 +203,7 @@ Relocation entry with explicit signed addend (SHT_RELA).
 </article>
 
 <article class="doc-entry" id="t-SectionHeader">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SectionHeader</strong></code><span class="doc-sig-links"><a href="#t-SectionHeader" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L877" title="View source at line 877">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SectionHeader</strong></code><span class="doc-sig-links"><a href="#t-SectionHeader" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L901" title="View source at line 901">Source</a></span></div>
 <div class="doc-body">
 
 Parsed ELF section header with resolved section name and compression metadata.
@@ -213,7 +213,7 @@ Parsed ELF section header with resolved section name and compression metadata.
 </article>
 
 <article class="doc-entry" id="t-SymBind">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SymBind</strong></code><span class="doc-sig-links"><a href="#t-SymBind" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L516" title="View source at line 516">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SymBind</strong></code><span class="doc-sig-links"><a href="#t-SymBind" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L540" title="View source at line 540">Source</a></span></div>
 <div class="doc-body">
 
 Symbol binding extracted from the upper nibble of st_info.
@@ -223,7 +223,7 @@ Symbol binding extracted from the upper nibble of st_info.
 </article>
 
 <article class="doc-entry" id="t-SymVis">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SymVis</strong></code><span class="doc-sig-links"><a href="#t-SymVis" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L566" title="View source at line 566">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SymVis</strong></code><span class="doc-sig-links"><a href="#t-SymVis" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L590" title="View source at line 590">Source</a></span></div>
 <div class="doc-body">
 
 Symbol visibility extracted from the low two bits of st_other.
@@ -235,7 +235,7 @@ Symbol visibility extracted from the low two bits of st_other.
 # Values
 
 <article class="doc-entry" id="v-abi-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abi-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-abi-version" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L809" title="View source at line 809">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abi-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-abi-version" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L833" title="View source at line 833">Source</a></span></div>
 <div class="doc-body">
 
 ELF ABI version byte.
@@ -244,7 +244,7 @@ ELF ABI version byte.
 </article>
 
 <article class="doc-entry" id="v-byte-order">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-order</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/binary/#t-ByteOrder" title="text/binary.ByteOrder">ByteOrder</a></code><span class="doc-sig-links"><a href="#v-byte-order" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L813" title="View source at line 813">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-order</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/binary/#t-ByteOrder" title="text/binary.ByteOrder">ByteOrder</a></code><span class="doc-sig-links"><a href="#v-byte-order" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L837" title="View source at line 837">Source</a></span></div>
 <div class="doc-body">
 
 Byte order used to decode multi-byte integers in this ELF file.
@@ -253,7 +253,7 @@ Byte order used to decode multi-byte integers in this ELF file.
 </article>
 
 <article class="doc-entry" id="v-class-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">class-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Class" title="data/elf.Class">Class</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-class-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L186" title="View source at line 186">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">class-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Class" title="data/elf.Class">Class</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-class-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L210" title="View source at line 210">Source</a></span></div>
 <div class="doc-body">
 
 Numeric EI_CLASS value for an ElfClass.
@@ -262,7 +262,7 @@ Numeric EI_CLASS value for an ElfClass.
 </article>
 
 <article class="doc-entry" id="v-compress-zlib">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">compress-zlib</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-compress-zlib" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L173" title="View source at line 173">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">compress-zlib</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-compress-zlib" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L197" title="View source at line 197">Source</a></span></div>
 <div class="doc-body">
 
 Zlib compression identifier (ELFCOMPRESS_ZLIB).
@@ -271,7 +271,7 @@ Zlib compression identifier (ELFCOMPRESS_ZLIB).
 </article>
 
 <article class="doc-entry" id="v-data-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">data-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Data" title="data/elf.Data">Data</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-data-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L202" title="View source at line 202">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">data-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Data" title="data/elf.Data">Data</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-data-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L226" title="View source at line 226">Source</a></span></div>
 <div class="doc-body">
 
 Numeric EI_DATA value for an ElfData.
@@ -280,7 +280,7 @@ Numeric EI_DATA value for an ElfData.
 </article>
 
 <article class="doc-entry" id="v-dyn-raw-tag">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-raw-tag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynEntry" title="data/elf.DynEntry">DynEntry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dyn-raw-tag" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1053" title="View source at line 1053">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-raw-tag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynEntry" title="data/elf.DynEntry">DynEntry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dyn-raw-tag" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1077" title="View source at line 1077">Source</a></span></div>
 <div class="doc-body">
 
 Raw numeric d_tag value.
@@ -289,7 +289,7 @@ Raw numeric d_tag value.
 </article>
 
 <article class="doc-entry" id="v-dyn-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynTag" title="data/elf.DynTag">DynTag</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-dyn-string" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1954" title="View source at line 1954">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynTag" title="data/elf.DynTag">DynTag</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-dyn-string" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1978" title="View source at line 1978">Source</a></span></div>
 <div class="doc-body">
 
 Return the strings listed for a string-valued dynamic tag (DtNeeded, DtSoname, DtRpath, DtRunpath).
@@ -298,7 +298,7 @@ Return the strings listed for a string-valued dynamic tag (DtNeeded, DtSoname, D
 </article>
 
 <article class="doc-entry" id="v-dyn-tag">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-tag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynEntry" title="data/elf.DynEntry">DynEntry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynTag" title="data/elf.DynTag">DynTag</a></code><span class="doc-sig-links"><a href="#v-dyn-tag" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1049" title="View source at line 1049">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-tag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynEntry" title="data/elf.DynEntry">DynEntry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynTag" title="data/elf.DynTag">DynTag</a></code><span class="doc-sig-links"><a href="#v-dyn-tag" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1073" title="View source at line 1073">Source</a></span></div>
 <div class="doc-body">
 
 Decoded dynamic tag.
@@ -307,7 +307,7 @@ Decoded dynamic tag.
 </article>
 
 <article class="doc-entry" id="v-dyn-tag-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-tag-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynTag" title="data/elf.DynTag">DynTag</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dyn-tag-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L730" title="View source at line 730">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-tag-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynTag" title="data/elf.DynTag">DynTag</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dyn-tag-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L754" title="View source at line 754">Source</a></span></div>
 <div class="doc-body">
 
 Numeric d_tag code for an ElfDynTag.
@@ -316,7 +316,7 @@ Numeric d_tag code for an ElfDynTag.
 </article>
 
 <article class="doc-entry" id="v-dyn-val">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-val</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynEntry" title="data/elf.DynEntry">DynEntry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dyn-val" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1057" title="View source at line 1057">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-val</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynEntry" title="data/elf.DynEntry">DynEntry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-dyn-val" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1081" title="View source at line 1081">Source</a></span></div>
 <div class="doc-body">
 
 Entry value or virtual address (d_val / d_ptr).
@@ -325,7 +325,7 @@ Entry value or virtual address (d_val / d_ptr).
 </article>
 
 <article class="doc-entry" id="v-dyn-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynTag" title="data/elf.DynTag">DynTag</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>)</code><span class="doc-sig-links"><a href="#v-dyn-value" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1931" title="View source at line 1931">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dyn-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynTag" title="data/elf.DynTag">DynTag</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>)</code><span class="doc-sig-links"><a href="#v-dyn-value" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1955" title="View source at line 1955">Source</a></span></div>
 <div class="doc-body">
 
 Return all values listed for the given tag in the SHT_DYNAMIC section.
@@ -334,7 +334,7 @@ Return all values listed for the given tag in the SHT_DYNAMIC section.
 </article>
 
 <article class="doc-entry" id="v-dynamic-entries">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dynamic-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynEntry" title="data/elf.DynEntry">DynEntry</a>)</code><span class="doc-sig-links"><a href="#v-dynamic-entries" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1909" title="View source at line 1909">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dynamic-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-DynEntry" title="data/elf.DynEntry">DynEntry</a>)</code><span class="doc-sig-links"><a href="#v-dynamic-entries" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1933" title="View source at line 1933">Source</a></span></div>
 <div class="doc-body">
 
 Return all dynamic entries from the SHT_DYNAMIC section, or empty list if none exists.
@@ -343,7 +343,7 @@ Return all dynamic entries from the SHT_DYNAMIC section, or empty list if none e
 </article>
 
 <article class="doc-entry" id="v-dynamic-symbols">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dynamic-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a>)</code><span class="doc-sig-links"><a href="#v-dynamic-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1797" title="View source at line 1797">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dynamic-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a>)</code><span class="doc-sig-links"><a href="#v-dynamic-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1821" title="View source at line 1821">Source</a></span></div>
 <div class="doc-body">
 
 Return all symbols from the SHT_DYNSYM section, omitting the dummy symbol at index 0.
@@ -352,7 +352,7 @@ Return all symbols from the SHT_DYNSYM section, omitting the dummy symbol at ind
 </article>
 
 <article class="doc-entry" id="v-elf-class">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-class</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Class" title="data/elf.Class">Class</a></code><span class="doc-sig-links"><a href="#v-elf-class" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L793" title="View source at line 793">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-class</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Class" title="data/elf.Class">Class</a></code><span class="doc-sig-links"><a href="#v-elf-class" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L817" title="View source at line 817">Source</a></span></div>
 <div class="doc-body">
 
 ELF class (32-bit or 64-bit).
@@ -361,7 +361,7 @@ ELF class (32-bit or 64-bit).
 </article>
 
 <article class="doc-entry" id="v-elf-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Data" title="data/elf.Data">Data</a></code><span class="doc-sig-links"><a href="#v-elf-data" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L797" title="View source at line 797">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Data" title="data/elf.Data">Data</a></code><span class="doc-sig-links"><a href="#v-elf-data" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L821" title="View source at line 821">Source</a></span></div>
 <div class="doc-body">
 
 ELF data encoding (LSB or MSB).
@@ -370,7 +370,7 @@ ELF data encoding (LSB or MSB).
 </article>
 
 <article class="doc-entry" id="v-elf-rel-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-rel-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rel" title="data/elf.Rel">Rel</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-elf-rel-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1015" title="View source at line 1015">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-rel-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rel" title="data/elf.Rel">Rel</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-elf-rel-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1039" title="View source at line 1039">Source</a></span></div>
 <div class="doc-body">
 
 Architecture-specific relocation type code.
@@ -379,7 +379,7 @@ Architecture-specific relocation type code.
 </article>
 
 <article class="doc-entry" id="v-elf-rela-addend">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-rela-addend</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-elf-rela-addend" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1032" title="View source at line 1032">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-rela-addend</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-elf-rela-addend" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1056" title="View source at line 1056">Source</a></span></div>
 <div class="doc-body">
 
 Signed constant addend.
@@ -388,7 +388,7 @@ Signed constant addend.
 </article>
 
 <article class="doc-entry" id="v-elf-rela-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-rela-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-elf-rela-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1040" title="View source at line 1040">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-rela-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-elf-rela-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1064" title="View source at line 1064">Source</a></span></div>
 <div class="doc-body">
 
 Architecture-specific relocation type code.
@@ -397,7 +397,7 @@ Architecture-specific relocation type code.
 </article>
 
 <article class="doc-entry" id="v-elf-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfType" title="data/elf.ElfType">ElfType</a></code><span class="doc-sig-links"><a href="#v-elf-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L817" title="View source at line 817">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfType" title="data/elf.ElfType">ElfType</a></code><span class="doc-sig-links"><a href="#v-elf-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L841" title="View source at line 841">Source</a></span></div>
 <div class="doc-body">
 
 Object file type (relocatable, executable, shared object, core).
@@ -406,7 +406,7 @@ Object file type (relocatable, executable, shared object, core).
 </article>
 
 <article class="doc-entry" id="v-entry">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-entry" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L825" title="View source at line 825">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-entry" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L849" title="View source at line 849">Source</a></span></div>
 <div class="doc-body">
 
 Virtual address of the program entry point.
@@ -415,7 +415,7 @@ Virtual address of the program entry point.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L84" title="View source at line 84">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L108" title="View source at line 108">Source</a></span></div>
 <div class="doc-body">
 
 Render a human-readable diagnostic for an ELF error.
@@ -424,7 +424,7 @@ Render a human-readable diagnostic for an ELF error.
 </article>
 
 <article class="doc-entry" id="v-file-header">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-header</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a></code><span class="doc-sig-links"><a href="#v-file-header" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1066" title="View source at line 1066">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-header</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a></code><span class="doc-sig-links"><a href="#v-file-header" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1090" title="View source at line 1090">Source</a></span></div>
 <div class="doc-body">
 
 File header of a parsed ELF binary.
@@ -433,7 +433,7 @@ File header of a parsed ELF binary.
 </article>
 
 <article class="doc-entry" id="v-flags">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flags" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L829" title="View source at line 829">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flags" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L853" title="View source at line 853">Source</a></span></div>
 <div class="doc-body">
 
 Processor-specific header flags.
@@ -442,7 +442,7 @@ Processor-specific header flags.
 </article>
 
 <article class="doc-entry" id="v-imported-libraries">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-libraries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-imported-libraries" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1968" title="View source at line 1968">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-libraries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-imported-libraries" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1992" title="View source at line 1992">Source</a></span></div>
 <div class="doc-body">
 
 Return the shared library names listed by DT_NEEDED entries.
@@ -451,7 +451,7 @@ Return the shared library names listed by DT_NEEDED entries.
 </article>
 
 <article class="doc-entry" id="v-imported-library">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-library</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ImportedSymbol" title="data/elf.ImportedSymbol">ImportedSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-imported-library" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L994" title="View source at line 994">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-library</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ImportedSymbol" title="data/elf.ImportedSymbol">ImportedSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-imported-library" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1018" title="View source at line 1018">Source</a></span></div>
 <div class="doc-body">
 
 Associated defining library name, or empty when unversioned.
@@ -460,7 +460,7 @@ Associated defining library name, or empty when unversioned.
 </article>
 
 <article class="doc-entry" id="v-imported-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ImportedSymbol" title="data/elf.ImportedSymbol">ImportedSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-imported-name" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L986" title="View source at line 986">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ImportedSymbol" title="data/elf.ImportedSymbol">ImportedSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-imported-name" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1010" title="View source at line 1010">Source</a></span></div>
 <div class="doc-body">
 
 Imported symbol name.
@@ -469,7 +469,7 @@ Imported symbol name.
 </article>
 
 <article class="doc-entry" id="v-imported-symbols">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ImportedSymbol" title="data/elf.ImportedSymbol">ImportedSymbol</a>)</code><span class="doc-sig-links"><a href="#v-imported-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1981" title="View source at line 1981">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ImportedSymbol" title="data/elf.ImportedSymbol">ImportedSymbol</a>)</code><span class="doc-sig-links"><a href="#v-imported-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L2005" title="View source at line 2005">Source</a></span></div>
 <div class="doc-body">
 
 Return all global undefined symbols from SHT_DYNSYM expected to be resolved at dynamic load time.
@@ -478,7 +478,7 @@ Return all global undefined symbols from SHT_DYNSYM expected to be resolved at d
 </article>
 
 <article class="doc-entry" id="v-imported-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ImportedSymbol" title="data/elf.ImportedSymbol">ImportedSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-imported-version" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L990" title="View source at line 990">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">imported-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ImportedSymbol" title="data/elf.ImportedSymbol">ImportedSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-imported-version" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1014" title="View source at line 1014">Source</a></span></div>
 <div class="doc-body">
 
 Associated symbol version string, or empty when unversioned.
@@ -487,7 +487,7 @@ Associated symbol version string, or empty when unversioned.
 </article>
 
 <article class="doc-entry" id="v-machine">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">machine</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Machine" title="data/elf.Machine">Machine</a></code><span class="doc-sig-links"><a href="#v-machine" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L821" title="View source at line 821">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">machine</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Machine" title="data/elf.Machine">Machine</a></code><span class="doc-sig-links"><a href="#v-machine" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L845" title="View source at line 845">Source</a></span></div>
 <div class="doc-body">
 
 Machine architecture.
@@ -496,7 +496,7 @@ Machine architecture.
 </article>
 
 <article class="doc-entry" id="v-machine-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">machine-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Machine" title="data/elf.Machine">Machine</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-machine-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L290" title="View source at line 290">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">machine-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Machine" title="data/elf.Machine">Machine</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-machine-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L314" title="View source at line 314">Source</a></span></div>
 <div class="doc-body">
 
 Numeric e_machine code for an ElfMachine.
@@ -505,7 +505,7 @@ Numeric e_machine code for an ElfMachine.
 </article>
 
 <article class="doc-entry" id="v-osabi">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">osabi</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-OsAbi" title="data/elf.OsAbi">OsAbi</a></code><span class="doc-sig-links"><a href="#v-osabi" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L805" title="View source at line 805">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">osabi</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-OsAbi" title="data/elf.OsAbi">OsAbi</a></code><span class="doc-sig-links"><a href="#v-osabi" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L829" title="View source at line 829">Source</a></span></div>
 <div class="doc-body">
 
 ELF OS/ABI identification.
@@ -514,7 +514,7 @@ ELF OS/ABI identification.
 </article>
 
 <article class="doc-entry" id="v-osabi-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">osabi-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-OsAbi" title="data/elf.OsAbi">OsAbi</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-osabi-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L341" title="View source at line 341">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">osabi-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-OsAbi" title="data/elf.OsAbi">OsAbi</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-osabi-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L365" title="View source at line 365">Source</a></span></div>
 <div class="doc-body">
 
 Numeric EI_OSABI code for an ElfOsAbi.
@@ -523,7 +523,7 @@ Numeric EI_OSABI code for an ElfOsAbi.
 </article>
 
 <article class="doc-entry" id="v-parse">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a></code><span class="doc-sig-links"><a href="#v-parse" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1591" title="View source at line 1591">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a></code><span class="doc-sig-links"><a href="#v-parse" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1615" title="View source at line 1615">Source</a></span></div>
 <div class="doc-body">
 
 Parse an ELF32 or ELF64 binary from raw bytes.
@@ -532,7 +532,7 @@ Parse an ELF32 or ELF64 binary from raw bytes.
 </article>
 
 <article class="doc-entry" id="v-pf-r">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pf-r</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-pf-r" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L113" title="View source at line 113">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pf-r</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-pf-r" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L137" title="View source at line 137">Source</a></span></div>
 <div class="doc-body">
 
 Readable permission flag on a program header (PF_R).
@@ -541,7 +541,7 @@ Readable permission flag on a program header (PF_R).
 </article>
 
 <article class="doc-entry" id="v-pf-w">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pf-w</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-pf-w" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L109" title="View source at line 109">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pf-w</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-pf-w" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L133" title="View source at line 133">Source</a></span></div>
 <div class="doc-body">
 
 Writable permission flag on a program header (PF_W).
@@ -550,7 +550,7 @@ Writable permission flag on a program header (PF_W).
 </article>
 
 <article class="doc-entry" id="v-pf-x">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pf-x</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-pf-x" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L105" title="View source at line 105">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pf-x</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-pf-x" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L129" title="View source at line 129">Source</a></span></div>
 <div class="doc-body">
 
 Executable permission flag on a program header (PF_X).
@@ -559,7 +559,7 @@ Executable permission flag on a program header (PF_X).
 </article>
 
 <article class="doc-entry" id="v-prog-align">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-align</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-align" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L866" title="View source at line 866">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-align</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-align" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L890" title="View source at line 890">Source</a></span></div>
 <div class="doc-body">
 
 Segment alignment in bytes.
@@ -568,7 +568,7 @@ Segment alignment in bytes.
 </article>
 
 <article class="doc-entry" id="v-prog-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-prog-data" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1693" title="View source at line 1693">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-prog-data" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1717" title="View source at line 1717">Source</a></span></div>
 <div class="doc-body">
 
 Read the file-backed bytes of a program header segment.
@@ -577,7 +577,7 @@ Read the file-backed bytes of a program header segment.
 </article>
 
 <article class="doc-entry" id="v-prog-filesz">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-filesz</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-filesz" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L858" title="View source at line 858">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-filesz</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-filesz" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L882" title="View source at line 882">Source</a></span></div>
 <div class="doc-body">
 
 Segment size in the file in bytes.
@@ -586,7 +586,7 @@ Segment size in the file in bytes.
 </article>
 
 <article class="doc-entry" id="v-prog-flags">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-prog-flags" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L842" title="View source at line 842">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-prog-flags" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L866" title="View source at line 866">Source</a></span></div>
 <div class="doc-body">
 
 Segment permission flags bitmask (pf-r, pf-w, pf-x).
@@ -595,7 +595,7 @@ Segment permission flags bitmask (pf-r, pf-w, pf-x).
 </article>
 
 <article class="doc-entry" id="v-prog-memsz">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-memsz</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-memsz" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L862" title="View source at line 862">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-memsz</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-memsz" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L886" title="View source at line 886">Source</a></span></div>
 <div class="doc-body">
 
 Segment size in memory in bytes.
@@ -604,7 +604,7 @@ Segment size in memory in bytes.
 </article>
 
 <article class="doc-entry" id="v-prog-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-offset" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L846" title="View source at line 846">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-offset" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L870" title="View source at line 870">Source</a></span></div>
 <div class="doc-body">
 
 File byte offset of the segment data.
@@ -613,7 +613,7 @@ File byte offset of the segment data.
 </article>
 
 <article class="doc-entry" id="v-prog-paddr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-paddr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-paddr" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L854" title="View source at line 854">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-paddr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-paddr" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L878" title="View source at line 878">Source</a></span></div>
 <div class="doc-body">
 
 Physical memory address of the segment.
@@ -622,7 +622,7 @@ Physical memory address of the segment.
 </article>
 
 <article class="doc-entry" id="v-prog-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfProgType" title="data/elf.ElfProgType">ElfProgType</a></code><span class="doc-sig-links"><a href="#v-prog-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L838" title="View source at line 838">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfProgType" title="data/elf.ElfProgType">ElfProgType</a></code><span class="doc-sig-links"><a href="#v-prog-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L862" title="View source at line 862">Source</a></span></div>
 <div class="doc-body">
 
 Segment type.
@@ -631,7 +631,7 @@ Segment type.
 </article>
 
 <article class="doc-entry" id="v-prog-type-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-type-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfProgType" title="data/elf.ElfProgType">ElfProgType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-prog-type-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L400" title="View source at line 400">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-type-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfProgType" title="data/elf.ElfProgType">ElfProgType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-prog-type-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L424" title="View source at line 424">Source</a></span></div>
 <div class="doc-body">
 
 Numeric p_type code for an ElfProgType.
@@ -640,7 +640,7 @@ Numeric p_type code for an ElfProgType.
 </article>
 
 <article class="doc-entry" id="v-prog-vaddr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-vaddr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-vaddr" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L850" title="View source at line 850">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prog-vaddr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prog-vaddr" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L874" title="View source at line 874">Source</a></span></div>
 <div class="doc-body">
 
 Virtual memory address of the segment.
@@ -649,7 +649,7 @@ Virtual memory address of the segment.
 </article>
 
 <article class="doc-entry" id="v-progs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">progs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a></code><span class="doc-sig-links"><a href="#v-progs" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1070" title="View source at line 1070">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">progs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ProgHeader" title="data/elf.ProgHeader">ProgHeader</a></code><span class="doc-sig-links"><a href="#v-progs" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1094" title="View source at line 1094">Source</a></span></div>
 <div class="doc-body">
 
 Program headers (segments) of a parsed ELF binary.
@@ -658,7 +658,7 @@ Program headers (segments) of a parsed ELF binary.
 </article>
 
 <article class="doc-entry" id="v-r-sym32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">r-sym32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-r-sym32" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L768" title="View source at line 768">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">r-sym32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-r-sym32" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L792" title="View source at line 792">Source</a></span></div>
 <div class="doc-body">
 
 Extract the symbol index from a 32-bit relocation r_info word.
@@ -667,7 +667,7 @@ Extract the symbol index from a 32-bit relocation r_info word.
 </article>
 
 <article class="doc-entry" id="v-r-sym64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">r-sym64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-r-sym64" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L776" title="View source at line 776">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">r-sym64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-r-sym64" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L800" title="View source at line 800">Source</a></span></div>
 <div class="doc-body">
 
 Extract the symbol index from a 64-bit relocation r_info word.
@@ -676,7 +676,7 @@ Extract the symbol index from a 64-bit relocation r_info word.
 </article>
 
 <article class="doc-entry" id="v-r-type32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">r-type32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-r-type32" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L772" title="View source at line 772">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">r-type32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-r-type32" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L796" title="View source at line 796">Source</a></span></div>
 <div class="doc-body">
 
 Extract the relocation type from a 32-bit relocation r_info word.
@@ -685,7 +685,7 @@ Extract the relocation type from a 32-bit relocation r_info word.
 </article>
 
 <article class="doc-entry" id="v-r-type64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">r-type64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-r-type64" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L780" title="View source at line 780">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">r-type64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-r-type64" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L804" title="View source at line 804">Source</a></span></div>
 <div class="doc-body">
 
 Extract the relocation type from a 64-bit relocation r_info word.
@@ -694,7 +694,7 @@ Extract the relocation type from a 64-bit relocation r_info word.
 </article>
 
 <article class="doc-entry" id="v-rel-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rel-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rel" title="data/elf.Rel">Rel</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rel-info" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1007" title="View source at line 1007">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rel-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rel" title="data/elf.Rel">Rel</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rel-info" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1031" title="View source at line 1031">Source</a></span></div>
 <div class="doc-body">
 
 Raw r_info word.
@@ -703,7 +703,7 @@ Raw r_info word.
 </article>
 
 <article class="doc-entry" id="v-rel-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rel-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rel" title="data/elf.Rel">Rel</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rel-offset" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1003" title="View source at line 1003">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rel-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rel" title="data/elf.Rel">Rel</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rel-offset" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1027" title="View source at line 1027">Source</a></span></div>
 <div class="doc-body">
 
 Offset to apply the relocation.
@@ -712,7 +712,7 @@ Offset to apply the relocation.
 </article>
 
 <article class="doc-entry" id="v-rel-sym">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rel-sym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rel" title="data/elf.Rel">Rel</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-rel-sym" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1011" title="View source at line 1011">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rel-sym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rel" title="data/elf.Rel">Rel</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-rel-sym" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1035" title="View source at line 1035">Source</a></span></div>
 <div class="doc-body">
 
 Symbol table index referenced by the relocation.
@@ -721,7 +721,7 @@ Symbol table index referenced by the relocation.
 </article>
 
 <article class="doc-entry" id="v-rela-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rela-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rela-info" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1028" title="View source at line 1028">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rela-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rela-info" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1052" title="View source at line 1052">Source</a></span></div>
 <div class="doc-body">
 
 Raw r_info word.
@@ -730,7 +730,7 @@ Raw r_info word.
 </article>
 
 <article class="doc-entry" id="v-rela-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rela-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rela-offset" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1024" title="View source at line 1024">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rela-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-rela-offset" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1048" title="View source at line 1048">Source</a></span></div>
 <div class="doc-body">
 
 Offset to apply the relocation.
@@ -739,7 +739,7 @@ Offset to apply the relocation.
 </article>
 
 <article class="doc-entry" id="v-rela-sym">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rela-sym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-rela-sym" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1036" title="View source at line 1036">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rela-sym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-rela-sym" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1060" title="View source at line 1060">Source</a></span></div>
 <div class="doc-body">
 
 Symbol table index referenced by the relocation.
@@ -748,7 +748,7 @@ Symbol table index referenced by the relocation.
 </article>
 
 <article class="doc-entry" id="v-relocations-rel">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">relocations-rel</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rel" title="data/elf.Rel">Rel</a>)</code><span class="doc-sig-links"><a href="#v-relocations-rel" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1828" title="View source at line 1828">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">relocations-rel</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rel" title="data/elf.Rel">Rel</a>)</code><span class="doc-sig-links"><a href="#v-relocations-rel" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1852" title="View source at line 1852">Source</a></span></div>
 <div class="doc-body">
 
 Parse all SHT_REL entries from a relocation section.
@@ -757,7 +757,7 @@ Parse all SHT_REL entries from a relocation section.
 </article>
 
 <article class="doc-entry" id="v-relocations-rela">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">relocations-rela</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a>)</code><span class="doc-sig-links"><a href="#v-relocations-rela" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1869" title="View source at line 1869">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">relocations-rela</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Rela" title="data/elf.Rela">Rela</a>)</code><span class="doc-sig-links"><a href="#v-relocations-rela" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1893" title="View source at line 1893">Source</a></span></div>
 <div class="doc-body">
 
 Parse all SHT_RELA entries from a relocation section.
@@ -766,7 +766,7 @@ Parse all SHT_RELA entries from a relocation section.
 </article>
 
 <article class="doc-entry" id="v-section">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a></code><span class="doc-sig-links"><a href="#v-section" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1638" title="View source at line 1638">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a></code><span class="doc-sig-links"><a href="#v-section" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1662" title="View source at line 1662">Source</a></span></div>
 <div class="doc-body">
 
 Find the first section with the given name.
@@ -775,7 +775,7 @@ Find the first section with the given name.
 </article>
 
 <article class="doc-entry" id="v-section-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-addr" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L894" title="View source at line 894">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-addr" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L918" title="View source at line 918">Source</a></span></div>
 <div class="doc-body">
 
 Virtual address of the section in memory.
@@ -784,7 +784,7 @@ Virtual address of the section in memory.
 </article>
 
 <article class="doc-entry" id="v-section-addralign">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-addralign</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-addralign" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L914" title="View source at line 914">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-addralign</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-addralign" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L938" title="View source at line 938">Source</a></span></div>
 <div class="doc-body">
 
 Required alignment in bytes (uncompressed alignment when compressed).
@@ -793,7 +793,7 @@ Required alignment in bytes (uncompressed alignment when compressed).
 </article>
 
 <article class="doc-entry" id="v-section-by-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-by-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSectionType" title="data/elf.ElfSectionType">ElfSectionType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a></code><span class="doc-sig-links"><a href="#v-section-by-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1650" title="View source at line 1650">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-by-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSectionType" title="data/elf.ElfSectionType">ElfSectionType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a></code><span class="doc-sig-links"><a href="#v-section-by-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1674" title="View source at line 1674">Source</a></span></div>
 <div class="doc-body">
 
 Find the first section matching the given section type.
@@ -802,7 +802,7 @@ Find the first section matching the given section type.
 </article>
 
 <article class="doc-entry" id="v-section-compressed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-compressed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-section-compressed" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L926" title="View source at line 926">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-compressed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-section-compressed" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L950" title="View source at line 950">Source</a></span></div>
 <div class="doc-body">
 
 Whether the section carries SHF_COMPRESSED.
@@ -811,7 +811,7 @@ Whether the section carries SHF_COMPRESSED.
 </article>
 
 <article class="doc-entry" id="v-section-compression-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-compression-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-section-compression-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L933" title="View source at line 933">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-compression-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-section-compression-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L957" title="View source at line 957">Source</a></span></div>
 <div class="doc-body">
 
 Compression type code (0 when uncompressed, 1 for zlib).
@@ -820,7 +820,7 @@ Compression type code (0 when uncompressed, 1 for zlib).
 </article>
 
 <article class="doc-entry" id="v-section-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-section-data" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1662" title="View source at line 1662">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-section-data" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1686" title="View source at line 1686">Source</a></span></div>
 <div class="doc-body">
 
 Read the contents of an ELF section, automatically decompressing zlib SHF_COMPRESSED sections.
@@ -829,7 +829,7 @@ Read the contents of an ELF section, automatically decompressing zlib SHF_COMPRE
 </article>
 
 <article class="doc-entry" id="v-section-entsize">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-entsize</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-entsize" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L918" title="View source at line 918">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-entsize</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-entsize" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L942" title="View source at line 942">Source</a></span></div>
 <div class="doc-body">
 
 Entry size in bytes for fixed-size tables.
@@ -838,7 +838,7 @@ Entry size in bytes for fixed-size tables.
 </article>
 
 <article class="doc-entry" id="v-section-file-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-file-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-file-size" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L922" title="View source at line 922">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-file-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-file-size" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L946" title="View source at line 946">Source</a></span></div>
 <div class="doc-body">
 
 Number of bytes occupied by the section in the file.
@@ -847,7 +847,7 @@ Number of bytes occupied by the section in the file.
 </article>
 
 <article class="doc-entry" id="v-section-flags">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-flags" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L890" title="View source at line 890">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-flags" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L914" title="View source at line 914">Source</a></span></div>
 <div class="doc-body">
 
 Section flags bitmask.
@@ -856,7 +856,7 @@ Section flags bitmask.
 </article>
 
 <article class="doc-entry" id="v-section-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-section-info" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L910" title="View source at line 910">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-section-info" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L934" title="View source at line 934">Source</a></span></div>
 <div class="doc-body">
 
 Extra section-specific information (sh_info).
@@ -865,7 +865,7 @@ Extra section-specific information (sh_info).
 </article>
 
 <article class="doc-entry" id="v-section-link">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-link</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-section-link" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L906" title="View source at line 906">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-link</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-section-link" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L930" title="View source at line 930">Source</a></span></div>
 <div class="doc-body">
 
 Linked section header index (sh_link).
@@ -874,7 +874,7 @@ Linked section header index (sh_link).
 </article>
 
 <article class="doc-entry" id="v-section-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-section-name" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L882" title="View source at line 882">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-section-name" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L906" title="View source at line 906">Source</a></span></div>
 <div class="doc-body">
 
 Resolved section name from the section header string table.
@@ -883,7 +883,7 @@ Resolved section name from the section header string table.
 </article>
 
 <article class="doc-entry" id="v-section-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-offset" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L898" title="View source at line 898">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-offset" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L922" title="View source at line 922">Source</a></span></div>
 <div class="doc-body">
 
 File byte offset of the section.
@@ -892,7 +892,7 @@ File byte offset of the section.
 </article>
 
 <article class="doc-entry" id="v-section-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-size" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L902" title="View source at line 902">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-section-size" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L926" title="View source at line 926">Source</a></span></div>
 <div class="doc-body">
 
 Logical section size in bytes (uncompressed size when SHF_COMPRESSED is set).
@@ -901,7 +901,7 @@ Logical section size in bytes (uncompressed size when SHF_COMPRESSED is set).
 </article>
 
 <article class="doc-entry" id="v-section-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSectionType" title="data/elf.ElfSectionType">ElfSectionType</a></code><span class="doc-sig-links"><a href="#v-section-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L886" title="View source at line 886">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSectionType" title="data/elf.ElfSectionType">ElfSectionType</a></code><span class="doc-sig-links"><a href="#v-section-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L910" title="View source at line 910">Source</a></span></div>
 <div class="doc-body">
 
 Section type.
@@ -910,7 +910,7 @@ Section type.
 </article>
 
 <article class="doc-entry" id="v-section-type-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-type-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSectionType" title="data/elf.ElfSectionType">ElfSectionType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-section-type-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L490" title="View source at line 490">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">section-type-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSectionType" title="data/elf.ElfSectionType">ElfSectionType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-section-type-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L514" title="View source at line 514">Source</a></span></div>
 <div class="doc-body">
 
 Numeric sh_type code for an ElfSectionType.
@@ -919,7 +919,7 @@ Numeric sh_type code for an ElfSectionType.
 </article>
 
 <article class="doc-entry" id="v-sections">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a></code><span class="doc-sig-links"><a href="#v-sections" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1074" title="View source at line 1074">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SectionHeader" title="data/elf.SectionHeader">SectionHeader</a></code><span class="doc-sig-links"><a href="#v-sections" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1098" title="View source at line 1098">Source</a></span></div>
 <div class="doc-body">
 
 Section headers of a parsed ELF binary.
@@ -928,7 +928,7 @@ Section headers of a parsed ELF binary.
 </article>
 
 <article class="doc-entry" id="v-shf-alloc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-alloc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-alloc" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L121" title="View source at line 121">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-alloc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-alloc" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L145" title="View source at line 145">Source</a></span></div>
 <div class="doc-body">
 
 Section occupies memory during execution (SHF_ALLOC).
@@ -937,7 +937,7 @@ Section occupies memory during execution (SHF_ALLOC).
 </article>
 
 <article class="doc-entry" id="v-shf-compressed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-compressed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-compressed" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L153" title="View source at line 153">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-compressed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-compressed" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L177" title="View source at line 177">Source</a></span></div>
 <div class="doc-body">
 
 Section data is compressed with a Chdr prefix (SHF_COMPRESSED).
@@ -946,7 +946,7 @@ Section data is compressed with a Chdr prefix (SHF_COMPRESSED).
 </article>
 
 <article class="doc-entry" id="v-shf-execinstr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-execinstr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-execinstr" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L125" title="View source at line 125">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-execinstr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-execinstr" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L149" title="View source at line 149">Source</a></span></div>
 <div class="doc-body">
 
 Section contains executable instructions (SHF_EXECINSTR).
@@ -955,7 +955,7 @@ Section contains executable instructions (SHF_EXECINSTR).
 </article>
 
 <article class="doc-entry" id="v-shf-group">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-group</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-group" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L145" title="View source at line 145">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-group</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-group" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L169" title="View source at line 169">Source</a></span></div>
 <div class="doc-body">
 
 Section is a member of a section group (SHF_GROUP).
@@ -964,7 +964,7 @@ Section is a member of a section group (SHF_GROUP).
 </article>
 
 <article class="doc-entry" id="v-shf-info-link">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-info-link</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-info-link" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L137" title="View source at line 137">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-info-link</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-info-link" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L161" title="View source at line 161">Source</a></span></div>
 <div class="doc-body">
 
 Section sh_info holds a section header index (SHF_INFO_LINK).
@@ -973,7 +973,7 @@ Section sh_info holds a section header index (SHF_INFO_LINK).
 </article>
 
 <article class="doc-entry" id="v-shf-link-order">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-link-order</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-link-order" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L141" title="View source at line 141">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-link-order</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-link-order" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L165" title="View source at line 165">Source</a></span></div>
 <div class="doc-body">
 
 Section preserves special ordering requirements (SHF_LINK_ORDER).
@@ -982,7 +982,7 @@ Section preserves special ordering requirements (SHF_LINK_ORDER).
 </article>
 
 <article class="doc-entry" id="v-shf-merge">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-merge</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-merge" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L129" title="View source at line 129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-merge</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-merge" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L153" title="View source at line 153">Source</a></span></div>
 <div class="doc-body">
 
 Section elements may be merged (SHF_MERGE).
@@ -991,7 +991,7 @@ Section elements may be merged (SHF_MERGE).
 </article>
 
 <article class="doc-entry" id="v-shf-strings">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-strings</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-strings" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L133" title="View source at line 133">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-strings</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-strings" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L157" title="View source at line 157">Source</a></span></div>
 <div class="doc-body">
 
 Section contains NUL-terminated strings (SHF_STRINGS).
@@ -1000,7 +1000,7 @@ Section contains NUL-terminated strings (SHF_STRINGS).
 </article>
 
 <article class="doc-entry" id="v-shf-tls">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-tls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-tls" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L149" title="View source at line 149">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-tls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-tls" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L173" title="View source at line 173">Source</a></span></div>
 <div class="doc-body">
 
 Section holds thread-local storage (SHF_TLS).
@@ -1009,7 +1009,7 @@ Section holds thread-local storage (SHF_TLS).
 </article>
 
 <article class="doc-entry" id="v-shf-write">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-write</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-write" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L117" title="View source at line 117">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shf-write</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-shf-write" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L141" title="View source at line 141">Source</a></span></div>
 <div class="doc-body">
 
 Section contains writable data (SHF_WRITE).
@@ -1018,7 +1018,7 @@ Section contains writable data (SHF_WRITE).
 </article>
 
 <article class="doc-entry" id="v-shn-abs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shn-abs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-shn-abs" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L161" title="View source at line 161">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shn-abs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-shn-abs" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L185" title="View source at line 185">Source</a></span></div>
 <div class="doc-body">
 
 Absolute symbol section index (SHN_ABS).
@@ -1027,7 +1027,7 @@ Absolute symbol section index (SHN_ABS).
 </article>
 
 <article class="doc-entry" id="v-shn-common">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shn-common</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-shn-common" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L165" title="View source at line 165">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shn-common</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-shn-common" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L189" title="View source at line 189">Source</a></span></div>
 <div class="doc-body">
 
 Common symbol section index (SHN_COMMON).
@@ -1036,7 +1036,7 @@ Common symbol section index (SHN_COMMON).
 </article>
 
 <article class="doc-entry" id="v-shn-undef">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shn-undef</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-shn-undef" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L157" title="View source at line 157">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shn-undef</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-shn-undef" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L181" title="View source at line 181">Source</a></span></div>
 <div class="doc-body">
 
 Undefined section index (SHN_UNDEF).
@@ -1045,7 +1045,7 @@ Undefined section index (SHN_UNDEF).
 </article>
 
 <article class="doc-entry" id="v-shn-xindex">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shn-xindex</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-shn-xindex" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L169" title="View source at line 169">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">shn-xindex</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-shn-xindex" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L193" title="View source at line 193">Source</a></span></div>
 <div class="doc-body">
 
 Extended section index escape value (SHN_XINDEX).
@@ -1054,7 +1054,7 @@ Extended section index escape value (SHN_XINDEX).
 </article>
 
 <article class="doc-entry" id="v-st-bind">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">st-bind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymBind" title="data/elf.SymBind">SymBind</a></code><span class="doc-sig-links"><a href="#v-st-bind" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L585" title="View source at line 585">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">st-bind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymBind" title="data/elf.SymBind">SymBind</a></code><span class="doc-sig-links"><a href="#v-st-bind" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L609" title="View source at line 609">Source</a></span></div>
 <div class="doc-body">
 
 Extract the symbol binding from st_info (ST_BIND).
@@ -1063,7 +1063,7 @@ Extract the symbol binding from st_info (ST_BIND).
 </article>
 
 <article class="doc-entry" id="v-st-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">st-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymBind" title="data/elf.SymBind">SymBind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymType" title="data/elf.ElfSymType">ElfSymType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-st-info" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L616" title="View source at line 616">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">st-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymBind" title="data/elf.SymBind">SymBind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymType" title="data/elf.ElfSymType">ElfSymType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-st-info" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L640" title="View source at line 640">Source</a></span></div>
 <div class="doc-body">
 
 Combine a symbol binding and symbol type into st_info (ST_INFO).
@@ -1072,7 +1072,7 @@ Combine a symbol binding and symbol type into st_info (ST_INFO).
 </article>
 
 <article class="doc-entry" id="v-st-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">st-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymType" title="data/elf.ElfSymType">ElfSymType</a></code><span class="doc-sig-links"><a href="#v-st-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L594" title="View source at line 594">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">st-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymType" title="data/elf.ElfSymType">ElfSymType</a></code><span class="doc-sig-links"><a href="#v-st-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L618" title="View source at line 618">Source</a></span></div>
 <div class="doc-body">
 
 Extract the symbol type from st_info (ST_TYPE).
@@ -1081,7 +1081,7 @@ Extract the symbol type from st_info (ST_TYPE).
 </article>
 
 <article class="doc-entry" id="v-st-visibility">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">st-visibility</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymVis" title="data/elf.SymVis">SymVis</a></code><span class="doc-sig-links"><a href="#v-st-visibility" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L607" title="View source at line 607">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">st-visibility</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymVis" title="data/elf.SymVis">SymVis</a></code><span class="doc-sig-links"><a href="#v-st-visibility" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L631" title="View source at line 631">Source</a></span></div>
 <div class="doc-body">
 
 Extract the symbol visibility from st_other (ST_VISIBILITY).
@@ -1090,7 +1090,7 @@ Extract the symbol visibility from st_other (ST_VISIBILITY).
 </article>
 
 <article class="doc-entry" id="v-sym-bind">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-bind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymBind" title="data/elf.SymBind">SymBind</a></code><span class="doc-sig-links"><a href="#v-sym-bind" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L969" title="View source at line 969">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-bind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymBind" title="data/elf.SymBind">SymBind</a></code><span class="doc-sig-links"><a href="#v-sym-bind" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L993" title="View source at line 993">Source</a></span></div>
 <div class="doc-body">
 
 Decoded symbol binding.
@@ -1099,7 +1099,7 @@ Decoded symbol binding.
 </article>
 
 <article class="doc-entry" id="v-sym-bind-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-bind-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymBind" title="data/elf.SymBind">SymBind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-bind-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L527" title="View source at line 527">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-bind-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymBind" title="data/elf.SymBind">SymBind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-bind-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L551" title="View source at line 551">Source</a></span></div>
 <div class="doc-body">
 
 Numeric binding value for an ElfSymBind.
@@ -1108,7 +1108,7 @@ Numeric binding value for an ElfSymBind.
 </article>
 
 <article class="doc-entry" id="v-sym-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-info" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L949" title="View source at line 949">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-info" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L973" title="View source at line 973">Source</a></span></div>
 <div class="doc-body">
 
 Raw st_info byte encoding binding and type.
@@ -1117,7 +1117,7 @@ Raw st_info byte encoding binding and type.
 </article>
 
 <article class="doc-entry" id="v-sym-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sym-name" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L945" title="View source at line 945">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sym-name" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L969" title="View source at line 969">Source</a></span></div>
 <div class="doc-body">
 
 Symbol name from the linked string table.
@@ -1126,7 +1126,7 @@ Symbol name from the linked string table.
 </article>
 
 <article class="doc-entry" id="v-sym-other">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-other</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-other" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L953" title="View source at line 953">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-other</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-other" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L977" title="View source at line 977">Source</a></span></div>
 <div class="doc-body">
 
 Raw st_other byte encoding symbol visibility.
@@ -1135,7 +1135,7 @@ Raw st_other byte encoding symbol visibility.
 </article>
 
 <article class="doc-entry" id="v-sym-section">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-section</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sym-section" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L957" title="View source at line 957">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-section</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sym-section" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L981" title="View source at line 981">Source</a></span></div>
 <div class="doc-body">
 
 Section header index (or special index such as shn-undef or shn-abs).
@@ -1144,7 +1144,7 @@ Section header index (or special index such as shn-undef or shn-abs).
 </article>
 
 <article class="doc-entry" id="v-sym-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-sym-size" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L965" title="View source at line 965">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-sym-size" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L989" title="View source at line 989">Source</a></span></div>
 <div class="doc-body">
 
 Symbol size in bytes.
@@ -1153,7 +1153,7 @@ Symbol size in bytes.
 </article>
 
 <article class="doc-entry" id="v-sym-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymType" title="data/elf.ElfSymType">ElfSymType</a></code><span class="doc-sig-links"><a href="#v-sym-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L973" title="View source at line 973">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymType" title="data/elf.ElfSymType">ElfSymType</a></code><span class="doc-sig-links"><a href="#v-sym-type" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L997" title="View source at line 997">Source</a></span></div>
 <div class="doc-body">
 
 Decoded symbol type.
@@ -1162,7 +1162,7 @@ Decoded symbol type.
 </article>
 
 <article class="doc-entry" id="v-sym-type-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-type-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymType" title="data/elf.ElfSymType">ElfSymType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-type-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L554" title="View source at line 554">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-type-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymType" title="data/elf.ElfSymType">ElfSymType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-type-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L578" title="View source at line 578">Source</a></span></div>
 <div class="doc-body">
 
 Numeric type value for an ElfSymType.
@@ -1171,7 +1171,7 @@ Numeric type value for an ElfSymType.
 </article>
 
 <article class="doc-entry" id="v-sym-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-sym-value" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L961" title="View source at line 961">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-sym-value" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L985" title="View source at line 985">Source</a></span></div>
 <div class="doc-body">
 
 Symbol value (address or offset).
@@ -1180,7 +1180,7 @@ Symbol value (address or offset).
 </article>
 
 <article class="doc-entry" id="v-sym-vis-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-vis-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymVis" title="data/elf.SymVis">SymVis</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-vis-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L577" title="View source at line 577">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-vis-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymVis" title="data/elf.SymVis">SymVis</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-sym-vis-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L601" title="View source at line 601">Source</a></span></div>
 <div class="doc-body">
 
 Numeric visibility code for an ElfSymVis.
@@ -1189,7 +1189,7 @@ Numeric visibility code for an ElfSymVis.
 </article>
 
 <article class="doc-entry" id="v-sym-visibility">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-visibility</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymVis" title="data/elf.SymVis">SymVis</a></code><span class="doc-sig-links"><a href="#v-sym-visibility" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L977" title="View source at line 977">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sym-visibility</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-SymVis" title="data/elf.SymVis">SymVis</a></code><span class="doc-sig-links"><a href="#v-sym-visibility" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1001" title="View source at line 1001">Source</a></span></div>
 <div class="doc-body">
 
 Decoded symbol visibility.
@@ -1198,7 +1198,7 @@ Decoded symbol visibility.
 </article>
 
 <article class="doc-entry" id="v-symbols">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a>)</code><span class="doc-sig-links"><a href="#v-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1793" title="View source at line 1793">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-File" title="data/elf.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Error" title="data/elf.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfSymbol" title="data/elf.ElfSymbol">ElfSymbol</a>)</code><span class="doc-sig-links"><a href="#v-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L1817" title="View source at line 1817">Source</a></span></div>
 <div class="doc-body">
 
 Return all symbols from the SHT_SYMTAB section, omitting the dummy symbol at index 0.
@@ -1207,7 +1207,7 @@ Return all symbols from the SHT_SYMTAB section, omitting the dummy symbol at ind
 </article>
 
 <article class="doc-entry" id="v-type-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfType" title="data/elf.ElfType">ElfType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-type-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L234" title="View source at line 234">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-ElfType" title="data/elf.ElfType">ElfType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-type-code" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L258" title="View source at line 258">Source</a></span></div>
 <div class="doc-body">
 
 Numeric e_type code for an ElfType.
@@ -1216,7 +1216,7 @@ Numeric e_type code for an ElfType.
 </article>
 
 <article class="doc-entry" id="v-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L801" title="View source at line 801">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/elf/#t-Header" title="data/elf.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version" title="Permalink">#</a><a href="/packages/stdlib/data/elf/source/#L825" title="View source at line 825">Source</a></span></div>
 <div class="doc-body">
 
 ELF identification version byte.

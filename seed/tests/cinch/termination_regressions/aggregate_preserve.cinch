@@ -1,0 +1,18 @@
+-- expect: refuse "terminat"
+import algebra/semigroup
+sconcat: forall a. (s: Semigroup a) => List a -> Option a
+sconcat xs = case xs of
+  Nil -> None
+  Cons y ys -> case ys of
+    Nil -> Some y
+    Cons _ _ -> sconcat (combine-pairs xs)
+
+combine-pairs: forall a. (sa: Semigroup a) => List a -> List a
+combine-pairs xs = case xs of
+  Nil -> Nil
+  Cons x rest -> case rest of
+    Nil -> Cons x Nil
+    Cons y more -> Cons x (Cons y (combine-pairs more))
+
+main: Int
+main = 0

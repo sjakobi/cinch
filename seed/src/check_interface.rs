@@ -604,6 +604,11 @@ impl Checker {
                 let argument = self.resolved_source_type(&arguments[0], scheme, vars, references, false)?;
                 return Some(format!("{} {argument}", class.name));
             }
+            if matches!(class.name.as_str(), "Apart" | "ReprInto") && arguments.len() == 2 {
+                let a0 = self.resolved_source_type(&arguments[0], scheme, vars, references, false)?;
+                let a1 = self.resolved_source_type(&arguments[1], scheme, vars, references, false)?;
+                return Some(format!("{} {a0} {a1}", class.name));
+            }
             return None;
         }
         if class.param_kinds.iter()
@@ -705,9 +710,9 @@ impl Checker {
                 let name = parts.join("/");
                 if parts.len() == 1 && vars.contains(&name) { name }
                 else if parts.as_slice() == ["->"] { "(->)".to_string() }
-                else if matches!(parts.as_slice(), ["Runtime"] | ["Ref"] | ["Mut"]) { name }
+                else if matches!(parts.as_slice(), ["Runtime"] | ["Ref"] | ["Mut"] | ["In"] | ["Global"]) { name }
                 else if parts.len() == 1 && (Scalar::parse(&name).is_some()
-                    || matches!(name.as_str(), "Int" | "Nat" | "Bool" | "Unit" | "Bytes" | "Symbol" | "Array" | "Tensor" | "Columnar" | "TVar" | "MVarCell" | "AtomicCell" | "RwLockCell" | "ChannelCell" | "SelectCell" | "Managed" | "LocalManaged" | "Owned" | "Later" | "%1" | "%aff")) { name }
+                    || matches!(name.as_str(), "Int" | "Nat" | "Bool" | "Unit" | "Bytes" | "Symbol" | "Array" | "Tensor" | "Columnar" | "TVar" | "MVarCell" | "AtomicCell" | "RwLockCell" | "ChannelCell" | "SelectCell" | "Managed" | "LocalManaged" | "Owned" | "Later" | "RawPtr" | "Borrowed" | "Retained" | "Out" | "MaybeNull" | "CVoid" | "%1" | "%aff")) { name }
                 else {
                     let Ok(info) = self.lookup_type_path(path) else {
                         // A promoted constructor is not a nominal type.
@@ -717,12 +722,12 @@ impl Checker {
                         references.insert((parent.module.clone(), parent.name.clone()));
                         return Some(format!("{}.{}", ctor.module, ctor.name));
                     };
-                    // Scope and Task are owned kernel type constructors,
+                    // Scope, Task, and In are owned kernel type constructors,
                     // not nominal declarations in a fabricated module. Resolve
                     // the actual declaration before recognizing them, so a
                     // source type with the same spelling retains its owner.
                     if info.module == "<builtin>" {
-                        if matches!(info.name.as_str(), "Scope" | "Task" | "Dec" | "Vec" | "Fin") { info.name.clone() }
+                        if matches!(info.name.as_str(), "Scope" | "Task" | "Dec" | "Vec" | "Fin" | "In") { info.name.clone() }
                         else { return None }
                     } else {
                         references.insert((info.module.clone(), info.name.clone()));
@@ -1452,7 +1457,9 @@ impl Checker {
                     match pk {
                         ParamKind::Type => rendered.push(self.interface_usage_field_refs(arg, parameters, allow_nominals, refs)?),
                         ParamKind::Region => match arg {
-                            Ty::Region(r) if region(r.as_str()) => rendered.push(r.to_string()),
+                            Ty::Region(r) if r.as_str() == "Global" || region(r.as_str()) => {
+                                rendered.push(r.to_string())
+                            }
                             _ => return None,
                         },
                         _ => return None,
@@ -1465,9 +1472,24 @@ impl Checker {
                     Some(format!("({name} {})", rendered.join(" ")))
                 }
             }
+            Ty::Adt(name, arguments) if name.as_str() == "In" && arguments.len() == 2 => {
+                if let Ty::Region(r) = &arguments[0] {
+                    if r.as_str() == "Global" || region(r.as_str()) {
+                        return Some(format!(
+                            "(In {r} {})",
+                            self.interface_usage_field_refs(&arguments[1], parameters, allow_nominals, refs)?
+                        ));
+                    }
+                }
+                None
+            }
             Ty::Ref(name, carrier) | Ty::Mut(name, carrier) if region(name.as_str()) =>
                 Some(format!("({} {name} {})", if matches!(ty, Ty::Ref(..)) { "Ref" } else { "Mut" },
                     self.interface_usage_field_refs(carrier, parameters, allow_nominals, refs)?)),
+            Ty::Ptr { role, pointee } => Some(format!(
+                "({role} {})",
+                self.interface_usage_field_refs(pointee, parameters, allow_nominals, refs)?
+            )),
             _ => None,
         }
     }

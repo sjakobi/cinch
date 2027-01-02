@@ -29,7 +29,7 @@ export PBad, POk, Ps, bytes-to-string, is-colon-t, is-deriving-arg-start, is-pro
 export is-qual-slash-t, join-dots, op-name-of, parens-followed-by-darrow
 export effect-row-items-f, parse-bounds, parse-enclosed-param, parse-params, parse-path,
   parse-scheme, parse-type
-export parse-type-app, parse-type-atom, parse-type-infix, sp-of, starts-type-atom
+export parse-type-app, parse-type-atom, parse-type-infix, sp-of, starts-type-atom, starts-type-atom-toks
 
 data Ps a
   | POk: a -> List LToken -> Ps a
@@ -814,6 +814,12 @@ starts-type-atom k = case k of
     p == "(" || p == "[" || p == "\\"
   _ -> False
 
+starts-type-atom-toks: List LToken -> Bool
+starts-type-atom-toks toks = case toks of
+  t : rest -> starts-type-atom (lt-token t)
+    || (is-punct-t (lt-token t) "{" && not (lt-virtual t) && starts-brace-refinement rest)
+  [] -> False
+
 parse-type-app: List LToken -> Bytes -> Ps TypeExpr
 parse-type-app toks src = parse-type-app-f toks src (type-fuel toks src)
 
@@ -1065,7 +1071,11 @@ parse-type-atom-base-f toks src fuel =
             PBad -> PBad)
           _ -> PBad)
         "(" -> parse-paren-type-f (sp-of t) rest src (fuel - 1)
-        "[" -> parse-list-type-f (sp-of t) rest src (fuel - 1)
+        "[" -> if has-row-tail-in-brackets rest 1 then
+          (case effect-row-items-f rest src [] [] (fuel - 1) of
+            POk row (close : tail) | is-punct-t (lt-token close) "]" -> POk row tail
+            other -> PBad)
+          else parse-list-type-f (sp-of t) rest src (fuel - 1)
         "\\" -> parse-index-lambda-f (sp-of t) rest src [] (fuel - 1)
         "{" -> if not (lt-virtual t) then parse-brace-refinement-f (sp-of t) rest src (fuel - 1) else PBad
         _ -> PBad
@@ -1101,7 +1111,7 @@ type-op-precedence op =
   else if op == "==>" then 2
   else if op == "||" then 3
   else if op == "&&" then 4
-  else if op == "==" || op == "/=" || op == "<" || op == "<=" || op == ">" || op == ">=" || op == "%|" then 5
+  else if op == "==" || op == "/=" || op == "<" || op == "<=" || op == ">" || op == ">=" || op == "%|" || op == "#" then 5
   else if op == "+" || op == "-" then 6
   else if op == "*" || op == "/" || op == "%" then 7
   else if op == "^" then 8
@@ -1130,6 +1140,8 @@ build-type-infix sp op lhs rhs =
     other -> TInfix sp op lhs rhs
   else if op == "%|" then
     TExists sp "_k" (TName sp "Int") (TInfix sp "==" rhs (TInfix sp "*" lhs (TName sp "_k")))
+  else if op == "#" then
+    TApp sp (TName sp "Apart") (TArg sp lhs (TArg sp rhs (TArgsEnd sp)))
   else TInfix sp op lhs rhs
 
 parse-type-infix: List LToken -> Bytes -> Nat -> Ps TypeExpr

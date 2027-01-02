@@ -1,0 +1,43 @@
+-- Data.Distinct.NatBits: internal dense bitset + sparse bignum seen-set for
+-- `Nat` keys, isolating `data/mutable/bit-set` (`BitSet r`) from
+-- `data/distinct`'s zero-argument `BitSet` strategy type.
+
+import data/machine (lt-u64, wrapping-i64-to-u64)
+import data/mutable/bit-set (BitSet, bitset-new, bitset-set, bitset-test)
+import data/mutable/hash-set (HashSet)
+import data/mutable/hash-set as hash-set
+import data/nat (checked-to-i64)
+import data/option (None, Some)
+
+export NatSeen, nat-seen-new, nat-seen-insert
+
+-- Dense word bitset up to 2^24 (2 MiB max bit array), with an automatic sparse
+-- hash-set overflow for arbitrarily large / bignum `Nat` keys so `bitset` is
+-- total and O(1) across the entire `Nat` domain.
+max-dense-bit: U64
+max-dense-bit = 16777216
+
+data NatSeen (r: Region)
+  | MkNatSeen: BitSet r -> HashSet r Nat -> NatSeen r
+
+nat-seen-new: forall r. U64 -> [Mut r] NatSeen r
+nat-seen-new initial-bits = do
+  bits <- bitset-new initial-bits
+  overflow <- hash-set/with-capacity 0
+  MkNatSeen bits overflow
+
+nat-seen-insert: forall r. NatSeen r -> Nat -> [Mut r] Bool
+nat-seen-insert seen key = case seen of
+  MkNatSeen bits overflow -> case checked-to-i64 key of
+    Some ki ->
+      if 0 <= ki then
+        let ix = wrapping-i64-to-u64 ki in
+        if lt-u64 ix max-dense-bit then do
+          already <- bitset-test bits ix
+          if already then False
+            else do
+              bitset-set bits ix
+              True
+        else hash-set/insert overflow key
+      else hash-set/insert overflow key
+    None -> hash-set/insert overflow key

@@ -11,6 +11,10 @@
 --      `ret-targets` or static `ret-params`) produces a function that is
 --      applied or passed to a higher-order consumer in the client.
 --
+-- A concrete dictionary can also justify a private worker. A known tag
+-- in an effectful call exposes the corresponding branch in the provider
+-- without duplicating or reordering the operation.
+--
 -- Rechecking an interface body here leaves the published ABI and the original
 -- checked program untouched, and falls back cleanly when optional bodies are
 -- absent or unprofitable.
@@ -32,7 +36,7 @@ import cinch/object (
   LssTarget, LssUnitSummary, RuntimeObject, object-lss-summaries, object-unit
 )
 import cinch/parallel (CompileTuning, tuning-lowering-scope)
-import cinch/partial-eval/domain (pe-spine, pe-type-mentions-region, pe-types-rep-closed)
+import cinch/partial-eval/domain (pe-method-op, pe-spine, pe-types-rep-closed)
 import cinch/partial-eval/online (pe-ev-is-instance, pe-ev-is-static)
 import cinch/report (Diagnostic)
 import cinch/type/syntax (UFun, UFunEff, UType)
@@ -131,7 +135,6 @@ import-head term = case term of
   CQualifiedUse _ _ (GlobalSymbol name) "external" actuals _ | pe-types-rep-closed actuals -> [name]
   _ -> []
 
-#[diverges]
 ev-instance-factories: CoreEvidence -> list/List String
 ev-instance-factories ev = case ev of
   CEInstance _ _ factory _ sub ->
@@ -139,19 +142,39 @@ ev-instance-factories ev = case ev of
     self-fac <> ev-spine-factories sub
   _ -> []
 
-#[diverges]
 ev-spine-factories: CoreEvidence -> list/List String
 ev-spine-factories ev = case ev of
   CEArgument _ first rest -> ev-instance-factories first <> ev-spine-factories rest
   _ -> []
 
-region-dict-head: CoreTerm -> list/List String
-region-dict-head term = case term of
-  CQualifiedUse _ _ (GlobalSymbol name) role actuals evs
-    | pe-types-rep-closed actuals && any pe-ev-is-instance evs && all pe-ev-is-static evs ->
-    let callee = if role == "external" && any pe-type-mentions-region actuals then [name] else [] in
-    callee <> concat-map ev-instance-factories evs
-  _ -> []
+static-dict-head: CoreTerm -> list/List String
+static-dict-head term = case pe-method-op term of
+  Some _ -> []
+  None -> case term of
+    CQualifiedUse _ _ (GlobalSymbol name) role actuals evs
+      | pe-types-rep-closed actuals && any pe-ev-is-instance evs && all pe-ev-is-static evs ->
+      let callee = if role == "external" then [name] else [] in
+      callee <> concat-map ev-instance-factories evs
+    CMethod _ _ _ _ _ actuals evs
+      | pe-types-rep-closed actuals && any pe-ev-is-instance evs && all pe-ev-is-static evs ->
+      concat-map ev-instance-factories evs
+    _ -> []
+
+-- A saturated call with a constant nullary constructor can eliminate
+-- provider control flow. Leave partial applications at their published ABI.
+has-static-tag: CoreTerm -> list/List CoreTerm -> Bool
+has-static-tag head args = effectful-call (core-type head) args && any constant-tag args
+
+effectful-call: UType -> list/List CoreTerm -> Bool
+effectful-call ty args = case (ty, args) of
+  (UFun _ rest, _ : more) -> effectful-call rest more
+  (UFunEff _ _ _, [_]) -> True
+  _ -> False
+
+constant-tag: CoreTerm -> Bool
+constant-tag term = case term of
+  CUse _ ty _ "constructor" [] -> bool/not (is-fun-type ty)
+  _ -> False
 
 arg-at-is-static:
   Option RuntimeObject ->
@@ -312,14 +335,14 @@ requests provider env term = case term of
       (CHandle _ _ _ _ body h, []) ->
         (case pe-spine body [] of
           (f, _) -> import-head f <> requests provider env body <> requests provider env h)
-      (_, []) -> region-dict-head term <> concat-map (requests provider env) (core-term-children term)
+      (_, []) -> static-dict-head term <> concat-map (requests provider env) (core-term-children term)
       (head, args) ->
         let nested = concat-map (requests provider env) args in
         case head of
           CLocal _ _ _ lname _ -> lookup-env lname env <> nested
           CUse _ _ (GlobalSymbol gname) "value" _ -> lookup-env gname env <> nested
           CQualifiedUse _ _ (GlobalSymbol gname) "value" _ _ ->
-            region-dict-head head <> lookup-env gname env <> nested
+            static-dict-head head <> lookup-env gname env <> nested
           _ ->
             case import-head head of
               [name] ->
@@ -335,11 +358,11 @@ requests provider env term = case term of
                             None -> False
                         else False
                       None -> False
-                in if ho-hit || over-applied then
-                     name : (region-dict-head head <> profitable-arg-roots provider env sum-opt 0 args <> nested)
-                   else region-dict-head head <> nested
+                in if ho-hit || over-applied || has-static-tag head args then
+                     name : (static-dict-head head <> profitable-arg-roots provider env sum-opt 0 args <> nested)
+                   else static-dict-head head <> nested
               _ ->
-                region-dict-head head
+                static-dict-head head
                   <> factory-call-roots provider env head
                   <> requests provider env head
                   <> nested
@@ -409,7 +432,7 @@ emit-specialized-client tuning provider view recheck emit checked =
     in case merge-instantiation-roots [] (concat-map (definition-requests provider top-env wrappers) defs) of
       -- Bound the number of requested entries and recheck at most once.
       (roots, True) ->
-        let expanded = attach-specialization-roots (take 32 roots) view in
+        let expanded = attach-specialization-roots (take 64 roots) view in
         case recheck expanded of
           Err _ -> ordinary ()
           Ok candidate -> case emit-with-on-demand-instantiation expanded recheck emit candidate of

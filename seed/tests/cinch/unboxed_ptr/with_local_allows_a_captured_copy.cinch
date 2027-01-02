@@ -1,0 +1,16 @@
+-- expect: run 42
+
+#[repr(value)]
+data Box = {
+  bit: Bool,
+}
+
+apply: (Bool -> Bool) -> Bool
+apply f = f True
+
+main: Int
+main =
+  if withLocal (Box True) (\slot ->
+       let value = slot.bit
+       in apply (\b -> if b then value else False))
+  then 42 else 0

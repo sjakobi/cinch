@@ -1,0 +1,13 @@
+module First
+  #[diverges]
+  loop: Nat -> Nat
+  loop n = loop n
+
+module Second
+  loop: Nat -> Nat
+  loop n = loop n
+
+module Main
+  main: Int
+  main = 0
+-- expect: refuse "is not proved terminating"

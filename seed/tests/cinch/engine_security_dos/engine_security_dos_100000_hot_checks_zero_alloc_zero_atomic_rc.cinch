@@ -4,6 +4,7 @@ import data/machine
 import data/option
 import engine/security/dos
 import engine/types
+import mem/heap (no-alloc)
 
 #[no-alloc]
 hot-loop: Guard -> Policy -> I64 -> U32 -> U32 -> U64 -> U32 -> [MVar] U32

@@ -537,4 +537,12 @@ export const DESCRIPTIONS = {
 'meta/trace-registry':"A rule that builds a typed trace registry from the codec instances a module declares.",
 'net/http/uring':"A share-nothing HTTP/1.1 server worker over Linux io_uring.",
 'stream/fold':"Consume a list, producer or state machine one item at a time, with early exit.",
+'prim/rel':"Compiler-internal relational representations, static index probes, and fixed-point solver primitives backing data/table, data/query, and meta/attr.",
+'data/table':"Phantom-moded relational tables (`Table Open a`, `Table Closed a`, `Table Equiv (a, a)`) and exhaustive finite lookup tables (`TotalTable k a`) with compile-time completeness checks and `O(1)` indexed lookups.",
+'data/query':"Relational `Query a` comprehensions, `IntoQuery` input sources, indexed `by` filters, monotone `Semilattice` summaries, stratified groupings, and derivation provenance (`labeled`, `explain`, `ProofTrace`).",
+'meta/attr':"Zero-keyword typed attributes as sealed `Table Closed (Attached a)` values with target validation (`AttrTarget`) and optional record defaults (`attr-defaults`).",
+'meta/tables':"First-class `Table Closed` compiler reflection tables (`modules`, `types`, `fields`, `ctors`, `functions`, `calls`), `Table Open` compiler sinks (`diagnostics`, `value-decls`, `instance-decls`), and declarative `foreign-key` referential integrity checks.",
+'meta/derive/finite':"The deriver behind `deriving (Finite)`.",
+'data/convert':"Coherent lossless (`From`), reflexive (`As`, `into`, `via`), fallible (`TryFrom`, `try-into`), higher-kinded (`FromK`), and zero-cost representation (`ReprInto`, `retype`) conversions backed by apartness (`#`), `Prism`/`Iso` bitvector proofs, refinement upgrades, and thin-category coherence.",
+'meta/derive/convert':"The visibility- and refinement-aware deriver behind `#[derive(Convert)]` and `deriving (Convert)`.",
 };

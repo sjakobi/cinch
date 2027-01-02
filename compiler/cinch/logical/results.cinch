@@ -1,0 +1,311 @@
+-- Finite structural result refinements for the size-change checker.
+import algebra/semigroup
+import cinch/core/ops (CoreClause, CoreDefinition)
+import cinch/core/syntax (
+  CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast,
+  CDischarge, CEInstance, CErasedApply, CForget, CIf, CLet, CLocal, CMethod, CPAs,
+  CPConstructor, CPDone, CPField, CPTuple, CPVar, CPolyElim, CProved, CQualElim,
+  CQualifiedUse, CRefine, CRefineProof, CTuple, CUse, CorePattern, CoreTerm
+)
+import cinch/nominal (
+  GlobalSymbol, global-data-core-cons, global-data-core-nil, global-data-fromlist-fromlist-from-list,
+  interface-global, interface-identity
+)
+import cinch/type (scheme-body)
+import cinch/type/syntax (UEnd, UFun, UFunEff, UPi, URow, UType, UUsageArrow)
+import data/hash-map as hash-map
+import data/list (length-nat, lookup)
+import data/list as list
+import data/option (from)
+
+export ResultIndex, index-result, no-results,
+  SpecScrutSlot, SpecScrutTuple, SpecScrutCtor, SpecElements, SpecNullary,
+  logical-strictify, spec-lookup-origin, spec-remember, spec-parameters, spec-unwind-apply-mode,
+  spec-unwind-apply, spec-ctor-head-symbol, spec-remember-slot, pure-signature,
+  literal-elements, helper-result
+
+logical-strictify: list/List (Nat, Bool) -> list/List (Nat, Bool)
+logical-strictify xs = case xs of
+  [] -> []
+  (col, _) : rest -> (col, True) : logical-strictify rest
+
+spec-lookup-origin: Nat -> list/List (Nat, list/List (Nat, Bool)) -> list/List (Nat, Bool)
+spec-lookup-origin id locals = from [] (lookup id locals)
+
+spec-remember: CorePattern -> list/List (Nat, Bool) -> list/List (Nat, list/List (Nat, Bool)) -> list/List (Nat, list/List (Nat, Bool))
+spec-remember pattern base locals = case pattern of
+  CPVar sp ty id name -> (id, base) : locals
+  CPAs sp ty id name body -> (id, base) : (spec-remember body base locals)
+  CPConstructor sp ty symbol args result fields -> spec-remember fields (logical-strictify base) locals
+  CPTuple sp ty fields -> spec-remember fields (logical-strictify base) locals
+  CPField sp field rest -> spec-remember field base (spec-remember rest base locals)
+  other -> locals
+
+spec-parameters: list/List CorePattern -> Nat -> list/List (Nat, list/List (Nat, Bool))
+spec-parameters patterns pos = case patterns of
+  [] -> []
+  pattern : rest -> spec-remember pattern [(pos, False)] (spec-parameters rest (pos + 1))
+
+spec-unwind-apply-mode: Bool -> CoreTerm -> list/List CoreTerm -> (CoreTerm, list/List CoreTerm)
+spec-unwind-apply-mode allow-eff term args = case term of
+  CApply _ _ f x -> spec-unwind-apply-mode allow-eff f (x : args)
+  CApplyEff _ _ _ f x -> if allow-eff then spec-unwind-apply-mode allow-eff f (x : args) else (term, args)
+  CErasedApply _ _ _ f x -> spec-unwind-apply-mode allow-eff f (x : args)
+  CPolyElim _ _ f _ -> spec-unwind-apply-mode allow-eff f args
+  CQualElim _ _ f _ -> spec-unwind-apply-mode allow-eff f args
+  CForget _ _ inner -> spec-unwind-apply-mode allow-eff inner args
+  CCast _ _ inner -> spec-unwind-apply-mode allow-eff inner args
+  CProved _ _ _ inner -> spec-unwind-apply-mode allow-eff inner args
+  CRefine _ _ _ inner -> spec-unwind-apply-mode allow-eff inner args
+  CRefineProof _ _ _ inner -> spec-unwind-apply-mode allow-eff inner args
+  CDischarge _ _ _ _ inner -> spec-unwind-apply-mode allow-eff inner args
+  other -> (term, args)
+
+spec-unwind-apply: CoreTerm -> list/List CoreTerm -> (CoreTerm, list/List CoreTerm)
+spec-unwind-apply term args = spec-unwind-apply-mode False term args
+
+spec-ctor-head-symbol: CoreTerm -> Option String
+spec-ctor-head-symbol hd = case hd of
+  CUse _ _ (GlobalSymbol symbol) role _ ->
+    if role == "constructor" then Some symbol
+    else if symbol == "data/list.:" || symbol == interface-global "data/list.:" then Some global-data-core-cons
+    else None
+  CQualifiedUse _ _ (GlobalSymbol symbol) role _ _ ->
+    if role == "constructor" then Some symbol
+    else if symbol == "data/list.:" || symbol == interface-global "data/list.:" then Some global-data-core-cons
+    else None
+  other -> None
+
+pure-signature: UType -> Bool
+pure-signature ty = case ty of
+  UFun domain result -> pure-signature result
+  UPi id name domain (URow UEnd) result -> pure-signature result
+  UPi id name domain row result -> False
+  UFunEff domain row result -> False
+  UUsageArrow usage arrow -> pure-signature arrow
+  other -> True
+
+data SpecScrutSlot
+  | SpecScrutTuple: list/List (list/List (Nat, Bool)) -> SpecScrutSlot
+  | SpecScrutCtor: String -> list/List (list/List (Nat, Bool)) -> SpecScrutSlot
+  | SpecElements: list/List (Nat, Bool) -> SpecScrutSlot
+  | SpecNullary: SpecScrutSlot
+
+-- A result summary names a formal argument until it is instantiated at a call.
+-- Empty origin sets mean unknown. A nullary return has no field obligations.
+data ResultIndex = {
+  results: hash-map/HashMap String (Nat, SpecScrutSlot),
+}
+no-results: ResultIndex
+no-results = ResultIndex hash-map/empty
+
+-- Meet in the finite set of weak and strict subterm qualifiers. A strict
+-- summary also implies the weak one. Each branch can only weaken the result.
+common-origins: list/List (Nat, Bool) -> list/List (Nat, Bool) -> list/List (Nat, Bool)
+common-origins left right = case left of
+  [] -> []
+  (col, strict) : rest -> case lookup col right of
+    Some other -> (col, strict && other) : common-origins rest right
+    None -> common-origins rest right
+
+common-fields: list/List (list/List (Nat, Bool)) -> list/List (list/List (Nat, Bool)) -> list/List (list/List (Nat, Bool))
+common-fields left right = case (left, right) of
+  (a : xs, b : ys) -> common-origins a b : common-fields xs ys
+  other -> []
+
+common-result: Option SpecScrutSlot -> Option SpecScrutSlot -> Option SpecScrutSlot
+common-result left right = case (left, right) of
+  (Some SpecNullary, other) -> other
+  (other, Some SpecNullary) -> other
+  (Some (SpecScrutTuple xs), Some (SpecScrutTuple ys)) -> Some (SpecScrutTuple (common-fields xs ys))
+  (Some (SpecScrutCtor a xs), Some (SpecScrutCtor b ys)) | a == b ->
+    Some (SpecScrutCtor a (common-fields xs ys))
+  (Some (SpecElements xs), Some (SpecElements ys)) -> Some (SpecElements (common-origins xs ys))
+  other -> None
+
+-- Only a binder or a known alias contributes structural evidence. In
+-- particular rebuilding a constructor does not prove a proper subterm.
+bound-origins: list/List (Nat, list/List (Nat, Bool)) -> CoreTerm -> list/List (Nat, Bool)
+bound-origins locals term = case term of
+  CLocal _ _ id _ _ -> spec-lookup-origin id locals
+  other -> []
+
+-- For a freshly built list the relation is to each element directly.
+-- Requiring it for the tail as well rules out [smaller, original].
+#[diverges]
+literal-elements: list/List (Nat, list/List (Nat, Bool)) -> CoreTerm -> Option SpecScrutSlot
+literal-elements locals term = case spec-unwind-apply term [] of
+  (CMethod _ _ name _ 0 _ [CEInstance _ _ dict _ _], [raw]) ->
+    if name == global-data-fromlist-fromlist-from-list &&
+       elem (interface-identity dict) ["data/list.FromList_List", "data/from-list.FromList_List"] then
+      literal-elements locals raw
+    else None
+  (head, args) -> case (spec-ctor-head-symbol head, args) of
+    (Some name, []) | name == global-data-core-nil -> Some SpecNullary
+    (Some name, [x, xs]) | name == global-data-core-cons ->
+      common-result (Some (SpecElements (bound-origins locals x))) (literal-elements locals xs)
+    other -> None
+
+instantiate-origins: list/List (list/List (Nat, Bool)) -> list/List (Nat, Bool) -> list/List (Nat, Bool)
+instantiate-origins actuals facts = case facts of
+  [] -> []
+  (col, strict) : rest ->
+    let origins = from [] (lookup-column col actuals) in
+    (if strict then logical-strictify origins else origins) <> instantiate-origins actuals rest
+
+lookup-column: Nat -> list/List (list/List (Nat, Bool)) -> Option (list/List (Nat, Bool))
+lookup-column col actuals = case actuals of
+  [] -> None
+  x : xs -> if col == 0 then Some x else lookup-column (col - 1) xs
+
+helper-result: ResultIndex -> list/List (Nat, list/List (Nat, Bool)) -> CoreTerm -> list/List CoreTerm -> Option SpecScrutSlot
+helper-result index locals head args = case head of
+  CUse _ _ (GlobalSymbol name) _ _ -> (case hash-map/lookup name (index.results) of
+    Some (arity, summary) | arity == length-nat args ->
+      let instantiate = instantiate-origins (list/map (bound-origins locals) args) in
+      case summary of
+        SpecScrutTuple fields -> Some (SpecScrutTuple (list/map instantiate fields))
+        SpecScrutCtor symbol fields -> Some (SpecScrutCtor symbol (list/map instantiate fields))
+        SpecElements elements -> Some (SpecElements (instantiate elements))
+        other -> None
+    other -> None)
+  other -> None
+
+spec-remember-slot-fields: CorePattern -> list/List (list/List (Nat, Bool)) -> list/List (Nat, list/List (Nat, Bool)) -> list/List (Nat, list/List (Nat, Bool))
+spec-remember-slot-fields fields slot-os locals = case (fields, slot-os) of
+  (CPField _ field rest, so : more-os) ->
+    let l1 = case so of [] -> locals; _ : _ -> spec-remember field so locals in
+    spec-remember-slot-fields rest more-os l1
+  _ -> locals
+
+spec-remember-slot: CorePattern -> SpecScrutSlot -> list/List (Nat, list/List (Nat, Bool)) -> list/List (Nat, list/List (Nat, Bool))
+spec-remember-slot pat sl locals = case (pat, sl) of
+  (CPAs _ _ _ _ inner, _) -> spec-remember-slot inner sl locals
+  (CPTuple _ _ fields, SpecScrutTuple slot-os) -> spec-remember-slot-fields fields slot-os locals
+  (CPConstructor _ _ csym _ _ fields, SpecScrutCtor sym slot-os) | csym == sym ->
+    spec-remember-slot-fields fields slot-os locals
+  _ -> locals
+
+-- Local evidence is scoped to one return path. A nullary value is identical
+-- to the constructor scrutinized on that path (in particular Nil in span).
+data Evidence = {
+  origins: list/List (Nat, list/List (Nat, Bool)),
+  aliases: list/List (Nat, SpecScrutSlot),
+  constants: list/List (String, list/List (Nat, Bool)),
+  assumptions: ResultIndex,
+}
+
+origin: Evidence -> CoreTerm -> list/List (Nat, Bool)
+origin env term = case spec-unwind-apply term [] of
+  (head, []) -> (case spec-ctor-head-symbol head of
+    Some symbol -> from [] (lookup symbol (env.constants))
+    None -> bound-origins (env.origins) head)
+  other -> []
+
+tuple-fields: Evidence -> CoreTerm -> list/List (list/List (Nat, Bool))
+tuple-fields env fields = case fields of
+  CArgument _ x rest -> origin env x : tuple-fields env rest
+  other -> []
+
+slot: Evidence -> CoreTerm -> Option SpecScrutSlot
+slot env term = case term of
+  CLocal _ _ id _ _ -> lookup id (env.aliases)
+  CTuple _ _ fields -> Some (SpecScrutTuple (tuple-fields env fields))
+  other -> case spec-unwind-apply term [] of
+    (head, args) -> helper-result (env.assumptions) (env.origins) head args
+
+extend-evidence: Evidence -> CorePattern -> list/List (Nat, Bool) -> Option SpecScrutSlot -> Evidence
+extend-evidence env pat base result =
+  let locals = spec-remember pat base (env.origins)
+      next = case result of
+        None -> locals
+        Some facts -> spec-remember-slot pat facts locals
+      constants = case pat of
+        CPConstructor _ _ name _ _ (CPDone _) -> (name, base) : env.constants
+        other -> env.constants
+  in Evidence next (env.aliases) constants (env.assumptions)
+
+result-facts: Evidence -> CoreTerm -> Option SpecScrutSlot
+result-facts env term = case term of
+  CIf _ _ _ yes no -> common-result (result-facts env yes) (result-facts env no)
+  CCase _ _ value arms -> result-arms env (origin env value) (slot env value) arms
+  CLet _ _ id _ _ value body ->
+    let aliases = case slot env value of
+          None -> env.aliases
+          Some facts -> (id, facts) : env.aliases
+        next = Evidence ((id, origin env value) : env.origins) aliases (env.constants) (env.assumptions)
+    in result-facts next body
+  other -> case slot env term of
+    Some facts -> Some facts
+    None -> case spec-unwind-apply term [] of
+      (head, args) -> case spec-ctor-head-symbol head of
+        None -> literal-elements (env.origins) term
+        Some name -> if name == global-data-core-cons then literal-elements (env.origins) term
+          else case args of
+            [] -> Some SpecNullary
+            _ : _ -> Some (SpecScrutCtor name (list/map (origin env) args))
+
+result-arms: Evidence -> list/List (Nat, Bool) -> Option SpecScrutSlot -> CoreTerm -> Option SpecScrutSlot
+result-arms env base result arms = case arms of
+  CAlternativesEnd _ -> Some SpecNullary
+  CAlternative _ pat body rest ->
+    common-result (result-facts (extend-evidence env pat base result) body) (result-arms env base result rest)
+  other -> None
+
+-- Each strict fact implies a weak one. The meet always keeps the order
+-- and keys of the left operand, so equal weight after meet means equality.
+weight: SpecScrutSlot -> Nat
+weight summary =
+  let count = \facts -> list/foldl (\n (_, strict) -> if strict then n + 2 else n + 1) 0 facts
+  in case summary of
+    SpecScrutTuple fields -> list/sum 0 (list/map count fields)
+    SpecScrutCtor _ fields -> list/sum 0 (list/map count fields)
+    SpecElements facts -> count facts
+    SpecNullary -> 0
+
+-- Induction on finite evaluation derivations, independent of the totality
+-- check. The temporary assumption never escapes an iteration. A strict
+-- decrease loses at least one qualifier. No unfinished guess is published.
+descend: (SpecScrutSlot -> Option SpecScrutSlot) -> Nat -> SpecScrutSlot -> Option SpecScrutSlot
+descend transfer current candidate =
+  case common-result (Some candidate) (transfer candidate) of
+    None -> None
+    Some next ->
+      let size = weight next in
+      if size == 0 then None
+      else if size == current then Some next
+      else if size < current then descend transfer size next
+      else None
+
+solve: (SpecScrutSlot -> Option SpecScrutSlot) -> SpecScrutSlot -> Option SpecScrutSlot
+solve transfer candidate = descend transfer (weight candidate) candidate
+
+insert: String -> Nat -> SpecScrutSlot -> ResultIndex -> ResultIndex
+insert name arity summary index =
+  ResultIndex (hash-map/insert name (arity, summary) (index.results))
+
+infer-result: Bool -> String -> list/List CorePattern -> CoreTerm -> Option SpecScrutSlot
+infer-result recursive name pats body =
+  let locals = spec-parameters pats 0
+      infer = \index -> result-facts (Evidence locals [] [] index) body
+      initial = infer no-results
+      columns = logical-strictify (list/concat-map (\(_, facts) -> facts) locals)
+      top = \fields -> list/map (\_ -> columns) fields
+      transfer = \candidate -> infer (insert name (length-nat pats) candidate no-results)
+  in if recursive then case initial of
+    Some (SpecScrutTuple fields) -> solve transfer (SpecScrutTuple (top fields))
+    Some (SpecScrutCtor symbol fields) -> solve transfer (SpecScrutCtor symbol (top fields))
+    other -> initial
+  else initial
+
+-- Type openings and private type parameters are erased. Only value
+-- patterns count towards the telescope. Keep implicit dictionaries opaque.
+index-result: Bool -> CoreDefinition -> ResultIndex -> ResultIndex
+index-result recursive d index = case d of
+  CoreDefinition _ name sc _ [] _ [CoreClause _ pats body] ->
+    if pure-signature (scheme-body sc) && list/all (\p -> case p of CPVar _ _ _ _ -> True; _ -> False) pats then
+      (case infer-result recursive name pats body of
+        Some summary | weight summary > 0 -> insert name (length-nat pats) summary index
+        other -> index)
+    else index
+  other -> index

@@ -1,0 +1,16 @@
+-- expect: refuse "E-META-CONVERGENCE"
+import algebra/semigroup ((<>))
+import data/query as query
+import data/table (Open, Table, open)
+
+query successors: query/Query Int
+successors = pure 0 <> do
+  n <- successors
+  pure (n + 1)
+
+nums: Table Open Int
+nums = open
+meta insert nums successors
+
+main: Int
+main = 0

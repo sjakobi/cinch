@@ -300,11 +300,11 @@ Inspect live proof goals and active hypotheses at any line from the CLI:
 
 ```sh
 # Human-readable goal view for every proof site in a file
-cinch verify proof-state examples/proofs/MathAlgebra.cinch
+cinch verify proof-state examples/proofs/math-algebra.cinch
 
 # Filter to a specific line number or emit structured JSON
-cinch verify proof-state examples/proofs/MathAlgebra.cinch --line 49 && \
-  cinch verify proof-state examples/proofs/MathAlgebra.cinch --json
+cinch verify proof-state examples/proofs/math-algebra.cinch --line 49 && \
+  cinch verify proof-state examples/proofs/math-algebra.cinch --json
 ```
 
 When using `cinch lsp`, hovering inside any `by ...` block displays the same live goals, local hypotheses, and fired rewrites directly from `meta/elab-info`.
@@ -358,10 +358,10 @@ main = 0
 ```
 
 See the complete runnable showcase files in the repository:
-- [`examples/proofs/MathAlgebra.cinch`](../examples/proofs/MathAlgebra.cinch): polynomial identities, AM-GM, Cauchy-Schwarz, `prop Dvd`, `data ... : Prop`, `axiom`.
-- [`examples/proofs/PhysicsMechanics.cinch`](../examples/proofs/PhysicsMechanics.cinch): Torricelli kinematics, kinetic/spring energy non-negativity, Koenig's two-body theorem.
-- [`examples/proofs/SystemsVerifiedLease.cinch`](../examples/proofs/SystemsVerifiedLease.cinch): verified lease kernel with `assert ... by`, `have ... by`, and refinements.
-- [`examples/proofs/VerifiedMutableBuffer.cinch`](../examples/proofs/VerifiedMutableBuffer.cinch): proofs across `refSet` mutations, disjoint region framing, and `#[simp]` refinements.
+- [`examples/proofs/math-algebra.cinch`](../examples/proofs/math-algebra.cinch): polynomial identities, AM-GM, Cauchy-Schwarz, `prop Dvd`, `data ... : Prop`, `axiom`.
+- [`examples/proofs/physics-mechanics.cinch`](../examples/proofs/physics-mechanics.cinch): Torricelli kinematics, kinetic/spring energy non-negativity, Koenig's two-body theorem.
+- [`examples/proofs/systems-verified-lease.cinch`](../examples/proofs/systems-verified-lease.cinch): verified lease kernel with `assert ... by`, `have ... by`, and refinements.
+- [`examples/proofs/verified-mutable-buffer.cinch`](../examples/proofs/verified-mutable-buffer.cinch): proofs across `refSet` mutations, disjoint region framing, and `#[simp]` refinements.
 
 ---
 

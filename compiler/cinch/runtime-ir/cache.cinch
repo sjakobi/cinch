@@ -20,11 +20,11 @@ export DeferredConstructor, LoopCapture, LoopMarker, IsaScope, EvScope, EvFuncti
 export RecursiveWorker (..), TailContext, LocalTail, GlobalTail, ValueTail, UnboxedAccTail, TrmcTail
 export Demand (..), SourceDemand, ConstructorDemand, LambdaDemand, RecursiveDemand, StubDemand,
   ApplyShapeDemand, DictionaryDemand
-export ArrayDemand, MVarDemand, BuiltinDemand, SymbolEquality, MemoWorker
+export ArrayDemand, MVarDemand, AtomicAccessDemand, BuiltinDemand, SymbolEquality, MemoWorker
 export ExternalDemand, ExternalWordDemand, ExternalPackedDemand, ExternalDictDemand, ForeignDemand,
   ForeignNullFault
 export PrimitiveIntrinsicDemand, PrimitiveUseDemand
-export CprDemand, CprWwDemand, CsrDemand, WwDemand, BorrowDemand, BuiltinBorrowDemand
+export CprDemand, CprWwDemand, CsrDemand, WwDemand, BorrowDemand, BuiltinBorrowDemand, WritableBytesDemand
 export EvDemand, EvDispatchDemand, EvCatchDispatchDemand, ArenaHelperDemand, MemcpyDemand,
   MemsetDemand
 export MethodVersion (..), MethodSlot (..), FunctionHints (..)
@@ -88,6 +88,7 @@ data Demand
   | ApplyShapeDemand: String -> list/List Nat -> Nat -> Demand
   | DictionaryDemand: String -> list/List Nat -> Demand
   | ArrayDemand: String -> list/List Nat -> Demand
+  | AtomicAccessDemand: String -> Nat -> Demand
   | MVarDemand: String -> list/List Nat -> Demand
   | BuiltinDemand: String -> Demand
   | SymbolEquality: Demand
@@ -106,6 +107,7 @@ data Demand
   | WwDemand: String -> list/List Nat -> Demand
   | BorrowDemand: String -> list/List Nat -> Demand
   | BuiltinBorrowDemand: String -> Demand
+  | WritableBytesDemand: String -> Bool -> Demand
   | EvDemand: String -> list/List Nat -> list/List UType -> Demand
   | EvDispatchDemand: String -> list/List (Nat, Nat) -> list/List (Nat, Nat) -> UType -> UType -> CoreTerm -> Demand
   | EvCatchDispatchDemand: String -> Nat -> Nat -> Demand
@@ -130,6 +132,7 @@ data FunctionHints = {
   multiversion: Bool,
 }
 data OwnershipPlan = {
+  byte-readers: HashMap String (list/List Bool),
   borrows: HashMap String (list/List Bool),
   frame-borrows: HashMap String (list/List Bool),
   consumed: HashMap String (list/List Bool),
@@ -143,7 +146,7 @@ data OwnershipPlan = {
 }
 empty-ownership-plan: OwnershipPlan
 empty-ownership-plan = OwnershipPlan {
-  borrows = empty, frame-borrows = empty, consumed = empty, arenas = empty,
+  byte-readers = empty, borrows = empty, frame-borrows = empty, consumed = empty, arenas = empty,
   concurrent = True, returns-unique = empty, local-lowering = False, allow-cross-module = False, has-view-proxies = False
 }
 

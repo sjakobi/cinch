@@ -38,12 +38,14 @@ export step-recv, step-send, step-zero-rtt, step-fault, step-close, step-termina
 export AbsChanPhase, AbsHandshaking, AbsOpen, AbsFailed, AbsClosed
 export AbsChannelState (..), abs-connect, abs-fail, abs-close, abs-stutter-terminal
 export view, measure
-export ClientHsPhase, CliStart, CliSentCH1, CliGotHRR, CliSentCH2, CliEstablished, CliAlert, CliClosed
+export ClientHsPhase, CliStart, CliSentCH1, CliGotHRR, CliSentCH2, CliEstablished, CliAlert,
+  CliClosed
 export ProtoState (..), proto-init, proto-safety-ok
 export proto-client-hello, proto-server-hrr, proto-client-ch2, proto-server-flight
 export proto-client-finish, proto-app-record, proto-key-update, proto-downgrade-attack
 export proto-close, proto-terminal
-export AbsBidiState (..), abs-bidi-connect, abs-bidi-io, abs-bidi-fail, abs-bidi-close, abs-bidi-terminal
+export AbsBidiState (..), abs-bidi-connect, abs-bidi-io, abs-bidi-fail, abs-bidi-close,
+  abs-bidi-terminal
 export proto-view, proto-measure
 
 -- =========================================================================
@@ -102,13 +104,12 @@ data State = {
   hs-state: HsState,
   key-level: KeyLevel,
   prev-key-level: KeyLevel,
-  nonce-seen: Nat,          -- 3-bit bitmask of seen 0-RTT nonces in `Fin 3` (0..7)
-  hrr-sent:Bool,           -- at most one HelloRetryRequest per RFC 8446 §4.1.4
-  honest-peer: Bool,        -- True while peer has not triggered an adversarial fault
-  alert-entered: Bool,      -- Ghost monitor: True once HsAlert has ever been entered
+  nonce-seen: Nat, -- 3-bit bitmask of seen 0-RTT nonces in `Fin 3` (0..7)
+  hrr-sent: Bool, -- at most one HelloRetryRequest per RFC 8446 §4.1.4
+  honest-peer: Bool, -- True while peer has not triggered an adversarial fault
+  alert-entered: Bool, -- Ghost monitor: True once HsAlert has ever been entered
   app-data-before-fin: Bool,
   replay-accepted: Bool,
-
 }
 init: State
 init = State {
@@ -413,7 +414,6 @@ data AbsChanPhase
 
 data AbsChannelState = {
   abs-phase: AbsChanPhase,
-
 }
 abs-connect: AbsChannelState -> Option AbsChannelState
 abs-connect s = case s.abs-phase of
@@ -534,14 +534,13 @@ data ProtoState = {
   cli-level: KeyLevel,
   srv-level: KeyLevel,
   hrr-used: Bool,
-  key-epoch: Nat,           -- KeyUpdate generation (0..2)
-  tx-seq: Nat,              -- Bounded record sequence in current epoch (0..3; max=3)
-  honest-net: Bool,         -- False once MITM injects downgrade or bad record
-  downgrade-seen:Bool,     -- True if RFC 8446 §4.1.3 downgrade sentinel was observed
-  alert-sticky: Bool,       -- Ghost monitor: True once either side alerts
-  nonce-reused: Bool,       -- Ghost monitor: True iff a (key-epoch, tx-seq) pair repeats
-  auth-bypass: Bool,        -- Ghost monitor: True iff app data accepted before mutual 1-RTT
-
+  key-epoch: Nat, -- KeyUpdate generation (0..2)
+  tx-seq: Nat, -- Bounded record sequence in current epoch (0..3; max=3)
+  honest-net: Bool, -- False once MITM injects downgrade or bad record
+  downgrade-seen: Bool, -- True if RFC 8446 §4.1.3 downgrade sentinel was observed
+  alert-sticky: Bool, -- Ghost monitor: True once either side alerts
+  nonce-reused: Bool, -- Ghost monitor: True iff a (key-epoch, tx-seq) pair repeats
+  auth-bypass: Bool, -- Ghost monitor: True iff app data accepted before mutual 1-RTT
 }
 proto-init: ProtoState
 proto-init = ProtoState {
@@ -794,7 +793,6 @@ proto-safety-ok s =
 
 data AbsBidiState = {
   bidi-phase: AbsChanPhase,
-
 }
 abs-bidi-connect: AbsBidiState -> Option AbsBidiState
 abs-bidi-connect s = case s.bidi-phase of

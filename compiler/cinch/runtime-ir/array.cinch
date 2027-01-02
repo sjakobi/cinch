@@ -1,6 +1,9 @@
 import algebra/semigroup
 import cinch/body-contract (ForeignParameter)
-import cinch/builtin (mvar-consumes)
+import cinch/builtin (
+  SlotClear, SlotCopy, SlotEnsureUnique, SlotGrow, SlotLen, SlotMove, SlotNew, SlotNewLike,
+  SlotOp, SlotPrefetch, SlotRead, SlotTake, SlotWrite, mvar-consumes
+)
 import cinch/core/grind/simplex (erased-pattern)
 import cinch/core/ops (
   CoreClause, CoreDefinition, map-pattern-types, map-term-types, opening-value-types
@@ -10,7 +13,7 @@ import cinch/core/syntax (
   CForget, CGuard, CIf, CInt, CLambda, CLet, CLocal, CPAs, CPConstructor, CPDone, CPField, CPProof,
   CPTuple, CPVar, CPWild, CPrimitive, CProofComb, CProofRef, CProofRefl, CProved, CRecursiveBinding,
   CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire,
-  CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreConstructor, CoreData, CoreGiven, CorePattern,
+  CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreConstructor, CoreData, CoreGiven, CorePattern,
   CoreTerm, NicheCtor, UnboxedData, UniformData, any-term-child, core-constructor-fields,
   core-data-constructors, core-data-layout, core-data-name, core-data-params, core-type,
   recursive-functions
@@ -26,22 +29,23 @@ import cinch/ownership (term-uses-id)
 import cinch/report
 import cinch/runtime-ir/cache
 import cinch/runtime-ir/discovery
-import cinch/runtime-ir/byte-access (bytes-fast-path)
+import cinch/runtime-ir/byte-access (bytes-fast-path-with-storage)
 import cinch/runtime-ir/family-spec (type-is-closed)
+import cinch/runtime-ir/intrinsics (fast-bytes-builtin)
 import cinch/runtime-ir/llvm (
   StaticAddress, StaticBits, StaticWord, all-i64-llvms, class-vector, constructor-tag, count-op,
-  description-escaped, description-field, descriptor-symbol, final-result, id-present, load-word,
+  description-escaped, description-field, descriptor-symbol, id-present, load-word,
   local-in-recursive-functions, machine-integer-builtin, method-own-quants, nat-arithmetic-builtin,
-  niche-ctor-lookup, pattern-binds, program-concurrent, regular-constructor, repr-param-count,
+  niche-ctor-lookup, pattern-binds, program-concurrent, program-ptr-bytes, regular-constructor, repr-param-count,
   runtime-source-pair-captures, runtime-type-equal, shape-description, store-fields, term-uses,
   unsupported, val-code, wide-code, with-descriptor
 )
 import cinch/runtime-ir/ownership (
-  apply-words, array-argument-classes, array-head-class, clause-pattern-irrefutable,
+  apply-words, clause-pattern-irrefutable,
   constructor-call-context, count-line, erased-constructor-call,
-  fast-bytes-builtin, foreign-marshal-one, foreign-null-message, knot-local, knot-pointer,
-  knot-read, lookup-hints, name-listed, term-fields, term-types, typed-arguments, unwrap-let-var,
-  val-refusal, wide-refusal
+  foreign-marshal-one, foreign-null-message, knot-local, knot-pointer,
+  knot-read, lookup-hints, name-listed, term-fields, term-types, typed-arguments, typed-call,
+  unwrap-let-var, val-refusal, wide-refusal
 )
 import cinch/runtime-ir/plan (
   BindingIndex, ForeignBindings, GlobalOutput, InlinePlan, NoInline, ProgramInfo, RuntimeContext,
@@ -72,7 +76,7 @@ import data/hash-map (HashMap)
 import data/hash-map as hash-map
 import data/list (all, filter, filter-map, find, lookup, map, take)
 import data/list as list
-import data/option (is-some)
+import data/option (from, is-some)
 import data/string (compare)
 import data/string as string
 import function/combinators (snd)
@@ -83,15 +87,15 @@ import text/show (nat-to-string)
 
 export TrmcStep (..), all-clause-patterns-irrefutable, all-i64-types, allocate-knots,
   allocate-trmc-slots, allocate-typed-loop-args, any-val-term, args-have-frame-borrowed,
-  array-binder-field, array-drop-arguments, array-drop-classes, array-element-class, array-list-abi,
+  array-binder-field, array-drop-arguments, array-element-class, array-list-abi,
   atomic-runtime-extern, borrowed-parameter-roots, builtin-inline-attr, builtin-result-attr,
-  bytes-access-worker, bytes-access-worker-ex, call-fastcc, capture-pairs, capture-roots,
+  bytes-access-worker, bytes-access-worker-ex, bytes-access-with-storage, call-fastcc, capture-pairs, capture-roots,
   capture-types, capture-values, captured-bindings, class-llvm, class-method-slots, clear-knots,
   copy-closure-bytes, copy-givens, count-call, cpr-agg-type, cpr-borrow-mask, cpr-emit-insert,
   cpr-plan, csr-borrow-mask, def-isa-mask, default-own, definition-has-non-word, analyze-worker,
   worker-binding-for, non-word-signature,
-  quant-has-type-or-effect-kind, definition-result-llvm, definition-self-values,
-  definition-sret-result, definition-wide-result, description-word, dictionary-map, ev-apply-words,
+  quant-has-type-or-effect-kind, definition-result-class, definition-result-llvm,
+  definition-self-values, definition-sret-result, description-word, dictionary-map, ev-apply-words,
   ev-bound-pairs, ev-opening-rigid-pairs, ev-root-pairs, ev-subst-clauses, ev-unpack-args,
   external-param-types, factory-bindings, float-compare-word, foreign-null-declarations,
   function-hints, function-is-multiversion, given-word, inline-admitted, inline-depth,
@@ -112,7 +116,7 @@ export TrmcStep (..), all-clause-patterns-irrefutable, all-i64-types, allocate-k
   value-types, wide-knot, worker-open-isa, worker-uses-arena, wrapping-word-worker, ww-bind-params,
   ww-param-llvms, zeros
 
-export value-signature, same-planned-class-slots
+export value-signature, same-planned-class-slots, to-usize-arg, call-ret-usize
 
 program-consumed-params: ProgramInfo -> HashMap String (list/List Bool)
 program-consumed-params info = (program-ownership info).consumed
@@ -398,38 +402,69 @@ array-list-abi w = case (data-declaration (global-data-core-list) (writer-progra
       [element, UApp (UCon owner (KFun KType KType)) tail] -> owner == nil-owner && array-binder-field d element && array-binder-field d tail
       other -> False)
   other -> False
-array-drop-classes: Nat -> list/List Nat -> list/List Nat
-array-drop-classes operation classes = let element = array-head-class classes in
-  if operation == 107 || operation == 108 || operation == 109 || operation == 113 then [0, 0]
-  else if operation == 110 || operation == 111 || operation == 112 || operation == 114 then [0]
-  else if operation == 4 || operation == 105 then [0, 2, element]
-  else if operation == 23 then [1, 0, 0]
-  else if operation == 28 then [0, 0, 0, 0]
-  else if operation == 103 then [0]
-  else array-argument-classes operation classes
+to-usize-arg: Writer -> String -> (Writer, String, String)
+to-usize-arg w word =
+  if program-ptr-bytes (writer-program w) == 4 then
+    let (w1, u32v) = fresh w "%u32" in
+    (insn-parts w1 ["  ", u32v, " = trunc i64 ", word, " to i32"], "i32", u32v)
+  else (w, "i64", word)
+
+call-ret-usize: Writer -> String -> list/List (String, String) -> (Writer, String)
+call-ret-usize w fn-sym args =
+  if program-ptr-bytes (writer-program w) == 4 then
+    case typed-call w "i32" fn-sym args of
+      (w1, u32v) ->
+        let (w2, res) = fresh w1 "%u64" in
+        (insn-parts w2 ["  ", res, " = zext i32 ", u32v, " to i64"], res)
+  else typed-call w "i64" fn-sym args
+
 array-drop-arguments: list/List Nat -> Nat -> Writer -> Writer
 array-drop-arguments classes index w = case classes of
   [] -> w
   first : rest -> array-drop-arguments rest (index + 1) (if first == 0 then w else count-line False (cat ["%arg", nat-to-string index]) w)
-slot-lower: Writer -> Nat -> Nat -> (Writer, String)
-slot-lower w operation element =
-  if operation == 20 then call w "@cinch_slots_new" ["%arg0", nat-to-string element]
-  else if operation == 21 then slot-length w
-  else if operation == 25 then call w "@cinch_slots_move" ["%arg0", "%arg1", "%arg2", "%arg3", "%arg4"]
-  else if operation == 26 then call w "@cinch_slots_clear" ["%arg0", "%arg1", "%arg2"]
-  else if operation == 27 then slot-prefetch w
-  else if operation == 28 then slot-ensure-unique w
-  else if operation == 29 then call w "@cinch_slots_copy" ["%arg0", "%arg1", "%arg2", "%arg3", "%arg4"]
-  else case slot-address w of
+slot-lower: Writer -> SlotOp -> Nat -> (Writer, String)
+slot-lower w operation element = case operation of
+  SlotNew -> call w "@cinch_slots_new" ["%arg0", nat-to-string element]
+  SlotLen -> slot-length w
+  SlotMove -> call w "@cinch_slots_move" ["%arg0", "%arg1", "%arg2", "%arg3", "%arg4"]
+  SlotClear -> call w "@cinch_slots_clear" ["%arg0", "%arg1", "%arg2"]
+  SlotPrefetch -> slot-prefetch w
+  SlotEnsureUnique -> slot-ensure-unique w
+  SlotCopy -> call w "@cinch_slots_copy" ["%arg0", "%arg1", "%arg2", "%arg3", "%arg4"]
+  SlotGrow ->
+    let (w1, uty, cap) = to-usize-arg w "%arg1" in
+    typed-call w1 "i64" "@cinch_slots_grow" [("i64", "%arg0"), (uty, cap)]
+  SlotNewLike ->
+    let (w1, uty, cap) = to-usize-arg w "%arg1" in
+    typed-call w1 "i64" "@cinch_slots_new_like" [("i64", "%arg0"), (uty, cap)]
+  SlotRead -> case slot-address w of
+    (ready, address) -> case slot-load ready address element of
+      (loaded, value) -> (if element == 0 then loaded else line loaded (count-call True value), value)
+  SlotTake -> case slot-address w of
+    (ready, address) -> case slot-load ready address element of
+      (loaded, value) -> (if element == 0 then loaded else insn3 loaded "  store i64 0, ptr " address ", align 8", value)
+  SlotWrite -> case slot-address w of
     (ready, address) ->
-      if operation == 22 then (case slot-load ready address element of
-        (loaded, value) -> (if element == 0 then loaded else line loaded (count-call True value), value))
-      else if operation == 24 then (case slot-load ready address element of
-        (loaded, value) -> (if element == 0 then loaded else insn3 loaded "  store i64 0, ptr " address ", align 8", value))
+      let (one, old) = fresh ready "%v" in
+      if element == 0 then
+        (insn3 (insn5 one "  " old " = load i64, ptr " address ", align 8") "  store i64 %arg2, ptr " address ", align 8", "0")
       else
-        let (one, old) = fresh ready "%v" in
-        let stored = insn3 (insn5 one "  " old " = load i64, ptr " address ", align 8") "  store i64 %arg2, ptr " address ", align 8" in
-        (if element == 0 then stored else line stored (count-call False old), "0")
+        let (w2, scoped) = fresh one "%scoped"
+            (w3, wb-slow) = fresh w2 "slotwb"
+            (w4, wb-join) = fresh w3 "slotstore"
+            (w5, promoted) = fresh w4 "%wbv"
+            (w6, val-phi) = fresh w5 "%wval"
+            w7 = insn5 w6 "  " old " = load i64, ptr " address ", align 8"
+            w8 = insn-parts w7 ["  ", scoped, " = call i1 @cinch.typed.scoped.heaps.active()"]
+            w9 = insn-parts w8 ["  br i1 ", scoped, ", label %", wb-slow, ", label %", wb-join, ", !prof !7"]
+            pred-fast = w9.block
+            w10 = line-label w9 wb-slow
+            w11 = insn-parts w10 ["  ", promoted, " = call i64 @cinch_slots_write_barrier(i64 %arg0, i64 %arg2)"]
+            w12 = insn2 w11 "  br label %" wb-join
+            w13 = line-label w12 wb-join
+            w14 = insn-parts w13 ["  ", val-phi, " = phi i64 [ %arg2, %", pred-fast, " ], [ ", promoted, ", %", wb-slow, " ]"]
+            w15 = insn-parts w14 ["  store i64 ", val-phi, ", ptr ", address, ", align 8"]
+        in (line w15 (count-call False old), "0")
 slot-length: Writer -> (Writer, String)
 slot-length w =
   let (one, base) = fresh w "%v" in let (two, at) = fresh one "%v" in let (three, count) = fresh two "%v" in
@@ -570,7 +605,9 @@ nat-from-i64-fast w value small-only =
 bytes-access-worker: Writer -> String -> (Writer, String)
 bytes-access-worker w op = bytes-access-worker-ex w op True
 bytes-access-worker-ex: Writer -> String -> Bool -> (Writer, String)
-bytes-access-worker-ex w op drop-buf =
+bytes-access-worker-ex w op drop-buf = bytes-access-with-storage False w op drop-buf
+bytes-access-with-storage: Bool -> Writer -> String -> Bool -> (Writer, String)
+bytes-access-with-storage writable w op drop-buf =
   let is-len = op == "len" || op == "lenI64" in
   let is-write = (op == "set" || op == "setU8" || op == "setU8At"
     || op == "storeLe32" || op == "storeLe32At"
@@ -588,7 +625,7 @@ bytes-access-worker-ex w op drop-buf =
   let (w0, idx-word) = if is-len then (w, "") else if nat-idx then nat-to-i64-fast w "%arg1" else (w, "%arg1") in
   let (w1, val-word) = if op == "set" then nat-to-i64-fast w0 "%arg2" else (w0, "%arg2") in
   let (w2, slow-l) = fresh w1 "bslow" in
-  let (w9, result) = bytes-fast-path w2 op "%arg0" idx-word val-word slow-l in
+  let (w9, result) = bytes-fast-path-with-storage writable w2 op "%arg0" idx-word val-word slow-l in
   let (w10, done-l) = fresh w9 "bdone" in
   let (w11, slow-r) = fresh w10 "%v" in
   let slow-call = (if is-len then cat ["  ", slow-r, " = call i64 @cinch_bytes_len(i64 %arg0) cold"]
@@ -634,7 +671,7 @@ prelude-declared-use: String -> Bool
 prelude-declared-use sym =
   sym == "memcpy"
     || sym == "cinch_dup" || sym == "cinch_dup_mt" || sym == "cinch_drop_mt" || sym == "cinch_drop_slow"
-    || sym == "cinch_stm_state" || sym == "cinch_stm_publish" || sym == "cinch_stm_wait_begin"
+    || sym == "cinch_stm_cell_new" || sym == "cinch_stm_state" || sym == "cinch_stm_publish" || sym == "cinch_stm_wait_begin"
     || sym == "cinch_stm_wait_park" || sym == "cinch_stm_wait_cancel" || sym == "cinch_stm_wake" || sym == "cinch_stm_yield"
     || sym == "cinch_alloc" || sym == "cinch_blackhole" || sym == "cinch_cpu_features"
 starts-with-dot-range: String -> String -> String -> Bool
@@ -695,7 +732,6 @@ class-llvm code =
     if size > 16 || val-class-align code > 16 then "ptr"
     else if size > 8 then "{ i64, i64 }" else "i64"
   else if code == 3 then "i128" else "i64"
-#[diverges]
 repeat-word-types: Nat -> list/List String
 repeat-word-types n = if n == 0 then [] else "i64" : (repeat-word-types (n - 1))
 value-types: list/List (Nat, UType) -> list/List UType
@@ -709,10 +745,13 @@ definition-result-llvm context d = case d.clauses of
     [count] -> value-llvm context (core-type body)
     other -> "i64")
   [] -> "i64"
-definition-wide-result: Writer -> CoreDefinition -> list/List Nat -> Bool
-definition-wide-result w d classes = case definition-context d classes w of
-  Some context -> wide-type context (final-result (scheme-body (d.scheme)))
-  None -> False
+-- The apply stub returns the result of this stage. A later stage can
+-- produce a wide value even when this one returns a closure.
+definition-result-class: RuntimeContext -> CoreDefinition -> Nat
+definition-result-class context d = case d.clauses of
+  (CoreClause _ pats body) : _ | list-is-singleton (proof-stage-arities pats 0) ->
+    from 0 (word-class context (core-type body))
+  _ -> 0
 local-given-match: String -> Local -> Option (UType, String)
 local-given-match symbol l = case l of
   GivenLocal name ty word -> if name == symbol then Some (ty, word) else None
@@ -750,8 +789,8 @@ definition-self-values: CoreDefinition -> list/List Local -> Writer -> (Writer, 
 definition-self-values d locals w = case field-owner (d.name) ((writer-program w).instances) of
   Some owner -> copy-self-values (owner.name) (definition-value-dependencies w d) locals w
   None -> (w, [])
-strict-fields: Writer -> CoreInstance -> list/List CoreDictionaryField -> list/List CoreDictionaryField
-strict-fields w owner fields = filter (strict-value-field w owner) fields
+strict-fields: CoreInstance -> list/List CoreDictionaryField -> list/List CoreDictionaryField
+strict-fields owner fields = filter (strict-value-field owner) fields
 values-ready: String -> list/List CoreDictionaryField -> list/List Local -> Bool
 values-ready owner fields locals = all (\first -> is-some (self-value-word owner (first.field-slot) locals)) fields
 ready-value: Writer -> CoreInstance -> list/List Local -> list/List CoreDictionaryField -> list/List CoreDictionaryField -> Option (CoreDictionaryField, list/List CoreDictionaryField)
@@ -776,7 +815,7 @@ dictionary-map owner fields w = case fields of
   (MethodSlot logical physical own-codes) : rest -> case field-at logical (owner.fields) of
     Some field -> let d = field.field-definition in
       (case dictionary-map owner rest w of
-        Some more -> if strict-value-field w owner field then
+        Some more -> if strict-value-field owner field then
           if length-nat own-codes > 0 then None else (case word-class (w.context) (scheme-body (d.scheme)) of Some code -> Some (code : more); None -> None)
           else Some (1 : more)
         None -> None)
@@ -786,7 +825,6 @@ factory-bindings requirements index = case requirements of [] -> []; first : res
 store-one: Writer -> String -> Nat -> String -> Writer
 store-one w pointer index value = let (ready, slot) = fresh w "%ptr" in
   insn4 (insn6 ready "  " slot " = getelementptr i64, ptr " pointer ", i64 " (nat-to-string index)) "  store i64 " value ", ptr " slot
-#[diverges]
 zeros: Nat -> list/List String
 zeros count = if count == 0 then [] else "0" : (zeros (count - 1))
 static-method: Writer -> CoreDefinition -> list/List Nat -> Option (list/List Nat, Nat)
@@ -795,14 +833,9 @@ static-method w d classes = case definition-context d classes w of
     let parameters = definition-parameters d
         required = runtime-givens w d
         quiet = list-null (definition-value-dependencies w d) && list-null (opening-value-types (d.openings))
-    in if quiet && (length-nat required > 0 || length-nat parameters > 0) && not (wide-type context (final-result (scheme-body (d.scheme)))) then
-      let ret-class = (case d.clauses of
-        (CoreClause _ pats body) : _ -> (case proof-stage-arities pats 0 of
-          [_] -> (case word-class context (core-type body) of Some c -> c; None -> 0)
-          other -> 0)
-        [] -> 0) in
+    in if quiet && (length-nat required > 0 || length-nat parameters > 0) then
       (case class-vector context (given-types required <> pattern-types parameters) of
-        Some pcs -> Some (pcs, ret-class)
+        Some pcs -> Some (pcs, definition-result-class context d)
         None -> None)
     else None
   None -> None
@@ -929,7 +962,6 @@ saved-dups classes index filled merged w = case classes of
 -- the filled count, the matching argv word otherwise. The argv address is
 -- a non-inbounds byte GEP: a slot that selects a saved word still computes
 -- the pointer it does not load.
-#[diverges]
 merged-arguments: Writer -> list/List Nat -> Nat -> String -> String -> (Writer, list/List String)
 merged-arguments w classes index filled saved-bytes = case classes of
   [] -> (w, [])
@@ -1116,7 +1148,9 @@ memo-worker w = global-parts w [
   "define internal i64 @cinch.typed.memo.demand(i64 %cell, i64 %counted)", worker-open w, "\nentry:\n",
   "  %p = inttoptr i64 %cell to ptr\n  %owned = getelementptr i64, ptr %p, i64 1\n  %cache = getelementptr i64, ptr %p, i64 2\n",
   "  %state = load i64, ptr %p\n  switch i64 %state, label %bad [ i64 0, label %eval i64 2, label %done ]\n",
-  "eval:\n  %thunk = load i64, ptr %owned\n  %empty = icmp eq i64 %thunk, 0\n  br i1 %empty, label %bad, label %force\n",
+  "eval:\n  %scoped = call i1 @cinch.typed.scoped.heaps.active()\n  br i1 %scoped, label %scoped_force, label %eval_local, !prof !7\n",
+  "scoped_force:\n  %sval = call i64 @cinch_memo_force(i64 %cell, i64 %counted)\n  ret i64 %sval\n",
+  "eval_local:\n  %thunk = load i64, ptr %owned\n  %empty = icmp eq i64 %thunk, 0\n  br i1 %empty, label %bad, label %force\n",
   "force:\n  store i64 1, ptr %p\n  store i64 0, ptr %owned\n  %argv = alloca i64\n  store i64 0, ptr %argv\n",
   "  %value = call i64 @__apply(i64 %thunk, i64 1, ptr %argv)\n",
   "  %tag = and i64 %value, 1\n  %even = icmp eq i64 %tag, 0\n  %heap = icmp ne i64 %counted, 0\n",
@@ -1469,6 +1503,7 @@ trmc-pure-arg w term = case term of
   CLocal _ _ _ _ [] -> True
   CInt _ _ _ -> True
   CString _ _ _ -> True
+  CBytes _ _ _ -> True
   CSymbol _ _ _ -> True
   CChar _ _ _ -> True
   CUnit _ _ -> True

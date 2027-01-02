@@ -542,7 +542,6 @@ shrink-delete-span test-fail span pos cur steps =
       None -> shrink-delete-span test-fail span (wrapping-add-u64 pos 1) cur steps
 
 -- Shrink one choice position toward `0` via binary search.
-#[diverges]
 shrink-value-bsearch: (List U64 -> Option (List U64)) -> U64 -> U64 -> U64 -> List U64 -> U64 -> (List U64, U64, Bool)
 shrink-value-bsearch test-fail idx lo hi cur steps =
   if ge-u64 lo hi then (cur, steps, False)

@@ -7,8 +7,8 @@
 -- Data.Set).
 
 import data/core
-export FromList, from-list
 
+export FromList, from-list
 
 -- Collection literals (surface grammar local amendments, section 10):
 -- `[a, b, c]` desugars to `from-list` at the expected type's `FromList

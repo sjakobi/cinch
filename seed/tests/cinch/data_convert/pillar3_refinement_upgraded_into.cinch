@@ -1,0 +1,42 @@
+-- expect: run 0
+import data/convert (into)
+import relation/eq ((==))
+import relation/ord ((<=), (>=))
+
+narrow-u64-to-u8: U64 -> U8
+narrow-u64-to-u8 n =
+  if n <= 255 then into n else 255
+
+narrow-u64-to-u16: U64 -> U16
+narrow-u64-to-u16 n =
+  if n <= 65535 then into n else 65535
+
+narrow-i64-to-u64: I64 -> U64
+narrow-i64-to-u64 k =
+  if k >= 0 then into k else 0
+
+narrow-i64-to-u8: I64 -> U8
+narrow-i64-to-u8 k =
+  if k >= 0 && k <= 255 then into k else 0
+
+narrow-i32-to-u8: I32 -> U8
+narrow-i32-to-u8 k =
+  if k >= 0 && k <= 255 then into k else 0
+
+main: Int
+main =
+  let
+    ok =
+      narrow-u64-to-u8 0 == 0
+        && narrow-u64-to-u8 200 == 200
+        && narrow-u64-to-u8 999 == 255
+        && narrow-u64-to-u16 40000 == 40000
+        && narrow-u64-to-u16 99999 == 65535
+        && narrow-i64-to-u64 12345 == 12345
+        && narrow-i64-to-u64 -5 == 0
+        && narrow-i64-to-u8 128 == 128
+        && narrow-i64-to-u8 -1 == 0
+        && narrow-i64-to-u8 500 == 0
+        && narrow-i32-to-u8 42 == 42
+        && narrow-i32-to-u8 -7 == 0
+  in if ok then 0 else 1

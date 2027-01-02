@@ -33,44 +33,51 @@
 -- Nothing on the request path allocates. Connection state lives in one slab
 -- mapped when the worker is made; only a handshake in progress is a heap value.
 
-import crypto/tls as tls
-import effect/concurrent/mvar as mvar
-import engine/mem/dma-pool as dma-pool
-import engine/reactor/linux as reactor-linux
-import data/bytes as bytes
-import data/nat as nat
-import data/list as list
 import crypto/tls (BadRecordMac, config-with-now)
+import crypto/tls as tls
 import data/array as array
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/bytes/word
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/machine
+import data/nat as nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import effect/concurrent/mvar (MVar)
+import effect/concurrent/mvar as mvar
 import effect/random (bytes)
 import engine/mem/dma-pool (DmaPool, base-addr)
+import engine/mem/dma-pool as dma-pool
 import engine/reactor/linux (
-  Reactor, register-pbuf-ring, pbuf-ring-recycle, ioring-cqe-f-buffer, ioring-cqe-f-more,
-  ioring-cqe-buffer-id, read-cqe-slot, sqe-prep-accept-multishot, sqe-prep-recv-multishot,
-  sqe-prep-send, sqe-prep-cancel, sqe-prep-close, tick, tcp-listen-reuseport)
+  Reactor, ioring-cqe-buffer-id, ioring-cqe-f-buffer, ioring-cqe-f-more, pbuf-ring-recycle,
+  read-cqe-slot, register-pbuf-ring, sqe-prep-accept-multishot, sqe-prep-cancel, sqe-prep-close,
+  sqe-prep-recv-multishot, sqe-prep-send, tcp-listen-reuseport, tick
+)
+import engine/reactor/linux as reactor-linux
 import engine/timer
 import engine/types
 import net/http/router (
-  route-method-patch, route-method-options, route-method-connect, route-method-trace, route-matched,
-  route-method-not-allowed, RouteMatch, Frozen, match-dma)
+  Frozen, RouteMatch, match-dma, route-matched, route-method-connect, route-method-not-allowed,
+  route-method-options, route-method-patch, route-method-trace
+)
 import net/http/types (
-  method-code-connect, method-code-options, method-code-trace, method-code-patch, status-of)
+  method-code-connect, method-code-options, method-code-patch, method-code-trace, status-of
+)
 import net/http/v1/conn
 import net/http/v1/parser as parser
 import net/tls/fast (
-  record-ok, record-addr, record-len, tls-fast-record-type, Conn, fast-conn-destroy,
-  fast-conn-is-valid, fast-conn-seal-in-place, conn-seal-from, fast-conn-open-in-place, Handshake,
-  fast-server-new, fast-server-feed, fast-server-handshake-complete, fast-server-handoff-at)
+  Conn, Handshake, conn-seal-from, fast-conn-destroy, fast-conn-is-valid, fast-conn-open-in-place,
+  fast-conn-seal-in-place, fast-server-feed, fast-server-handoff-at, fast-server-handshake-complete,
+  fast-server-new, record-addr, record-len, record-ok, tls-fast-record-type
+)
 import prim/atomic
 import prim/sys/io/linux hiding (is-err)
 
@@ -267,7 +274,6 @@ data Worker = {
   pool: DmaPool,
   ring: I64,
   listen: Fd,
-
 }
 
 #[inline(always)]

@@ -29,7 +29,6 @@
 --     bootstrapped percentage-change confidence intervals against a
 --     configurable noise threshold.
 
-import data/string as string
 import algebra/semigroup
 import data/bool
 import data/list
@@ -38,7 +37,8 @@ import data/nat (checked-to-i64)
 import data/option hiding (map)
 import data/ordering
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, length, concat, sb-len)
+import data/string hiding (concat, length, sb-is-empty, sb-len)
+import data/string as string
 import effect/clock
 import effect/io
 
@@ -57,7 +57,8 @@ export bench-config-warmup-ms, bench-config-measurement-ms, bench-config-sample-
 export bench-config-nresamples, bench-config-noise-threshold-bps, bench-config-significance-bps
 export bench-config-quick
 export bench-config-with-warmup, bench-config-with-measurement, bench-config-with-samples
-export bench-config-with-resamples, bench-config-with-noise-threshold, bench-config-with-significance
+export bench-config-with-resamples, bench-config-with-noise-threshold,
+  bench-config-with-significance
 
 -- Samples, estimates, outliers, statistics, outcomes, and comparisons
 export BenchSample, MkBenchSample, sample-iterations, sample-elapsed-ns, sample-ns-per-iter
@@ -110,14 +111,14 @@ elapsed-ns: Report -> U64
 elapsed-ns r = case r of
   Report _ n -> n
 
-measure: forall a. String -> ( [IO] a) -> [IO] (Report, a)
+measure: forall a. String -> ([IO] a) -> [IO] (Report, a)
 measure label work = do
   t0 <- monotonic-ns
   x <- work
   t1 <- monotonic-ns
   (Report label (saturating-sub-u64 t1 t0), x)
 
-realtime: forall a. ( [IO] a) -> [IO] Duration
+realtime: forall a. ([IO] a) -> [IO] Duration
 realtime work = do
   t0 <- monotonic-ns
   _ <- work
@@ -314,18 +315,18 @@ outliers-total-count o = case o of
 
 -- Complete Criterion statistical summary for a benchmark.
 data BenchStats
-  | MkBenchStats: ConfidenceInterval  -- slope (OLS through origin, ns/iter)
-    -> F64                 -- R^2 goodness of fit
-    -> ConfidenceInterval  -- mean (ns/iter)
-    -> ConfidenceInterval  -- median (ns/iter)
-    -> ConfidenceInterval  -- std. dev. (ns/iter)
-    -> ConfidenceInterval  -- MAD scaled by 1.4826 (ns/iter)
-    -> F64                 -- min (ns/iter)
-    -> F64                 -- max (ns/iter)
-    -> OutlierSummary      -- Tukey's fences outlier counts
-    -> U64                 -- total iterations executed
-    -> U64                 -- total measurement time (ns)
-    -> U64                 -- sample count
+  | MkBenchStats: ConfidenceInterval -- slope (OLS through origin, ns/iter)
+    -> F64 -- R^2 goodness of fit
+    -> ConfidenceInterval -- mean (ns/iter)
+    -> ConfidenceInterval -- median (ns/iter)
+    -> ConfidenceInterval -- std. dev. (ns/iter)
+    -> ConfidenceInterval -- MAD scaled by 1.4826 (ns/iter)
+    -> F64 -- min (ns/iter)
+    -> F64 -- max (ns/iter)
+    -> OutlierSummary -- Tukey's fences outlier counts
+    -> U64 -- total iterations executed
+    -> U64 -- total measurement time (ns)
+    -> U64 -- sample count
     -> BenchStats
 
 stats-slope: BenchStats -> ConfidenceInterval
@@ -1223,7 +1224,7 @@ render-outliers out =
   else
     let pct = if eq-u64 n 0 then f64-zero else div-f64 (mul-f64 (u64-to-f64 total-out) (i64-to-f64 100)) (u64-to-f64 n) in
     concat-all
-      [ "Found ", from-u64 total-out, " outliers among ", from-u64 n, " measurements (", format-f64-fixed 2 pct, "%)\n"
+      ["Found ", from-u64 total-out, " outliers among ", from-u64 n, " measurements (", format-f64-fixed 2 pct, "%)\n"
       , render-outlier-detail (outliers-low-severe out) n "low severe"
       , render-outlier-detail (outliers-low-mild out) n "low mild"
       , render-outlier-detail (outliers-high-mild out) n "high mild"

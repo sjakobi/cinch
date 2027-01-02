@@ -1,0 +1,71 @@
+-- expect: run 0
+import data/query as query
+import data/table (Closed, Open, Table, from-list, open)
+
+data EndpointSpec = {
+  method: String,
+  path: String,
+  tier: String,
+  handler: String,
+  rate-limit: Int,
+} deriving (Eq)
+
+data GridCell = {
+  gx: Int,
+  gy: Int,
+  weight: Int,
+} deriving (Eq)
+
+endpoints: Table Open EndpointSpec
+endpoints = open
+
+meta insert endpoints
+  [ EndpointSpec { method = "GET", path = "/users", tier = "public", handler = "list_users", rate-limit = 120 }
+  , EndpointSpec { method = "POST", path = "/users", tier = "write", handler = "create_user", rate-limit = 30 }
+  , EndpointSpec { method = "DELETE", path = "/users", tier = "write", handler = "delete_user", rate-limit = 10 }
+  , EndpointSpec { method = "GET", path = "/health", tier = "public", handler = "health_ok", rate-limit = 600 }
+  ]
+
+grid-cells: Table Closed GridCell
+grid-cells = from-list
+  [ GridCell { gx = 0, gy = 0, weight = 11 }
+  , GridCell { gx = 2, gy = 3, weight = 42 }
+  , GridCell { gx = -1, gy = 5, weight = 77 }
+  ]
+
+-- Fused scalar 2-column `.rodata` CSR probe (`one-by-csr2`).
+handler-for: String -> String -> Option String
+handler-for m p = query/one $ do
+  e <- query/by (\r -> (r.method, r.path)) (m, p) endpoints
+  pure e.handler
+
+-- Multi-row 2-column `.rodata` CSR probe (`by-csr2`).
+handlers-for-method-tier: String -> String -> query/Query String
+handlers-for-method-tier m t = do
+  e <- query/by (\r -> (r.method, r.tier)) (m, t) endpoints
+  pure e.handler
+
+-- A paired equality guard remains a filter in source order.
+cell-weight: Int -> Int -> Option Int
+cell-weight x y = query/one $ do
+  c <- grid-cells
+  query/guard (c.gx == x && c.gy == y)
+  pure c.weight
+
+main: Int
+main =
+  let get-users = handler-for "GET" "/users"
+      post-users = handler-for "POST" "/users"
+      missing-ep = handler-for "PUT" "/users"
+      public-gets = query/count (handlers-for-method-tier "GET" "public")
+      write-posts = query/count (handlers-for-method-tier "POST" "write")
+  in if get-users == Some "list_users"
+        && post-users == Some "create_user"
+        && missing-ep == None
+        && public-gets == 2
+        && write-posts == 1
+        && cell-weight 2 3 == Some 42
+        && cell-weight (-1) 5 == Some 77
+        && cell-weight 2 99 == None
+     then 0
+     else 1

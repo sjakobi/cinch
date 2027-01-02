@@ -1,0 +1,43 @@
+-- expect: run 0
+import data/bytes as bytes
+
+-- A caller may retain another name for either argument. A write proves
+-- writability of that object, not uniqueness or anything about the other.
+#[noinline]
+edit: Bytes -> Bytes -> Unit
+edit a b =
+  if bytes/len a == 3 then
+    if bytes/len b == 3 then
+      -- A zero-byte copy may return without checking either operand.
+      let empty = bytes/copy-range a b 0 0 0 in
+      let first = bytes/set a 0 11 in
+      let second = bytes/set-u8 a 1 12 in
+      let other = bytes/set b 0 21 in
+      bytes/set a 2 13
+    else ()
+  else ()
+
+#[noinline]
+choose: Bool -> Bytes -> Unit
+choose yes b =
+  if bytes/len b == 3 then
+    let _ = if yes then bytes/set b 0 1 else ()
+    in bytes/set b 1 20
+  else ()
+
+main: Int
+main =
+  let a = bytes/new 3 in
+  let b = bytes/from-u8s [7, 8, 9] in
+  let _ = bytes/set a 0 1 in
+  let alias = a in
+  let _ = bytes/set alias 1 2 in
+  let _ = edit alias b in
+  let _ = choose False b
+  in if bytes/len a == 3 then
+    if bytes/get a 0 == 11 && bytes/get a 1 == 12 && bytes/get a 2 == 13 then
+      if bytes/len b == 3 then
+        if bytes/get b 0 == 21 && bytes/get b 1 == 20 && bytes/get b 2 == 9 then 0 else 1
+      else 2
+    else 3
+  else 4

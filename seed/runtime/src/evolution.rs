@@ -797,9 +797,9 @@ pub fn activate(update: i64) -> Result<i64> {
         let old = m.current;
         if u.strategy == ActivationStrategy::Drain && old >= 0 {
             if let Some(v) = m.versions.get(&old) {
-                if v.live > 0 {
+                if v.live > 0 || crate::allocator::has_active_scoped_heaps() {
                     m.last_error = format!(
-                        "activation refused: drain strategy requires 0 live frames on version {old} (currently {})",
+                        "activation refused: drain strategy requires 0 live frames and 0 active scoped heaps on version {old} (live={})",
                         v.live
                     );
                     return Err(EvoError::QuiescenceRequired);
@@ -1177,7 +1177,7 @@ pub fn version_try_drop(module: i64, version: i64) -> Result<bool> {
         match m.versions.get(&version) {
             None => Ok(0usize),
             Some(v) => {
-                if v.live > 0 {
+                if v.live > 0 || crate::allocator::has_active_scoped_heaps() {
                     Err(EvoError::RetainedCode)
                 } else {
                     let removed = m.versions.remove(&version);
@@ -1198,6 +1198,9 @@ pub fn version_try_drop(module: i64, version: i64) -> Result<bool> {
 pub fn drain_retired(module: i64) -> Result<i64> {
     let (dropped, handles) = with_arena(|a| {
         let m = a.modules.get_mut(&module).ok_or(EvoError::NoHandle)?;
+        if crate::allocator::has_active_scoped_heaps() {
+            return Ok((0i64, Vec::new()));
+        }
         let protected: BTreeSet<i64> = m
             .history
             .iter()
@@ -2348,5 +2351,74 @@ mod tests {
         assert_eq!(json_get_i64(doc, "state_repr"), Some(2));
         assert_eq!(json_get_i64(doc, "from_repr"), Some(1));
         assert_eq!(json_get_string(doc, "strategy").as_deref(), Some("drain"));
+    }
+
+    #[test]
+    fn active_scoped_heap_retains_retired_code_epoch_until_teardown() {
+        let _heavy = crate::heap::TEST_HEAVY.lock().unwrap_or_else(|e| e.into_inner());
+        let m = module_new("scoped-heap-retention");
+        let v1 = version_new(m, 0, &[]).unwrap();
+        let boot = update_begin(m, v1).unwrap();
+        update_add_replacement(boot, 0, v1).unwrap();
+        update_mark_complete(boot, 1, 0).unwrap();
+        activate(boot).unwrap();
+
+        let v2 = version_new(m, 0, &[]).unwrap();
+        let u = update_begin(m, v2).unwrap();
+        update_add_replacement(u, 1, v2).unwrap();
+        update_mark_complete(u, 1, 0).unwrap();
+        activate(u).unwrap();
+        assert!(version_retired(v1));
+        assert_eq!(version_live(v1), 0);
+
+        // Enter a scoped bump heap via `cinch_heap_with` and verify retired
+        // code epochs cannot be dropped or drained while the heap is active.
+        unsafe extern "C" fn check_retained_inside_heap(
+            self_clo: i64,
+            _argc: i64,
+            _argv: *mut i64,
+        ) -> i64 {
+            let p = self_clo as usize as *const i64;
+            let m = unsafe { p.add(3).read() };
+            let v1 = unsafe { p.add(4).read() };
+            assert!(crate::allocator::has_active_scoped_heaps());
+            assert_eq!(version_try_drop(m, v1), Err(EvoError::RetainedCode));
+            assert_eq!(drain_retired(m), Ok(0));
+            assert!(version_resident(v1));
+            unsafe { crate::rc::cinch_drop(self_clo) };
+            1
+        }
+
+        let thunk = unsafe {
+            let p = crate::block::allocate_shaped(
+                5 * 8,
+                crate::block::KIND_CLOSURE,
+                crate::block::shape_field(0, 0),
+                false,
+            )
+            .cast::<i64>();
+            p.add(0).write(check_retained_inside_heap as *const () as usize as i64);
+            p.add(1).write(1);
+            p.add(2).write(2);
+            p.add(3).write(m);
+            p.add(4).write(v1);
+            p as usize as i64
+        };
+        let default_spec = crate::allocator::cinch_heap_spec_default();
+        let bump_spec = unsafe { crate::allocator::cinch_heap_spec_bump_over(default_spec) };
+        let res = unsafe {
+            crate::allocator::cinch_heap_with(bump_spec, crate::block::SCAN_RAW as i64, thunk)
+        };
+        assert_eq!(res, 1);
+        unsafe {
+            crate::rc::cinch_drop(thunk);
+            crate::rc::cinch_drop(bump_spec);
+            crate::rc::cinch_drop(default_spec);
+        }
+
+        // After scoped heap teardown, the retired epoch can be dropped cleanly.
+        assert!(!crate::allocator::has_active_scoped_heaps());
+        assert_eq!(version_try_drop(m, v1), Ok(true));
+        assert!(!version_resident(v1));
     }
 }

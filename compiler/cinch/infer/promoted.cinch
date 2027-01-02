@@ -346,7 +346,8 @@ convert external kinds locals ty st = case ty of
     None -> if name == "(->)" then (UCon name arrow-constructor-kind, st)
       else if name == "Io" || name == "b.Io" then (UCon "b.Io" (KFun KRegion KType), st)
       else if name == "Dec" || name == "b.Dec" then (case context-kind name kinds of Some kind -> (UCon name kind, st); None -> (UCon "b.Dec" (KFun KProp KType), st))
-      else if cell-type-name name || elem name ["Ref", "Mut", "Thunk", "Lazy", "Later"] then
+      else if name == "Global" then (UCon "Global" KRegion, st)
+      else if cell-type-name name || elem name ["Ref", "Mut", "In", "Thunk", "Lazy", "Later"] then
         (case context-kind name primitive-kinds of Some kind -> (UCon name kind, st); None -> bad s "unknown kernel ownership type" st)
       else if external && name == "String" then bad s (string/concat "imported nominal scheme needs defining-module type identities: " name) st
       else if primitive name then (literal-type kinds name, st)
@@ -1131,7 +1132,6 @@ quant-param-names ps = case ps of
   TQuantifier _ name _ _ rest -> name : quant-param-names rest
   _ -> []
 
-#[diverges]
 collect-all-binder-names: TypeExpr -> list/List String -> list/List String
 collect-all-binder-names ty acc = case ty of
   TBound _ name carrier rest ->
@@ -1223,7 +1223,6 @@ merge-bound-spines first second = case first of
   TBoundsEnd _ -> second
   _ -> second
 
-#[diverges]
 flatten-leading-usings: TypeExpr -> (Span, TypeExpr, TypeExpr)
 flatten-leading-usings ty = case ty of
   TUsing s bounds body -> case body of
@@ -1472,17 +1471,13 @@ imported-scheme sp classes kinds fallback metadata st = case resolved-text metad
             (qualified, []) -> make-scheme False classes kinds [] qualified st
             errors -> (mono UError, add-error sp "invalid resolved imported scheme" st))
           None -> (mono UError, add-error sp "invalid resolved imported scheme syntax" st)))
-#[diverges]
 constructor-parameter-member: Nat -> list/List Quant -> Bool
 constructor-parameter-member id parameters = any (\q -> case q of Quant qid qname qkind qonly -> id == qid) parameters
-#[diverges]
 constructor-kind-ids: list/List Quant -> list/List Nat
 constructor-kind-ids parameters = concat-map (\q -> case q of Quant qid qname qkind qonly -> kind-free-bound qkind) parameters
-#[diverges]
 constructor-used-parameters: list/List Quant -> list/List Nat -> list/List Quant -> list/List Quant
 constructor-used-parameters inherited used all = filter (\q -> case q of
     Quant qid qname qkind qonly -> not (constructor-parameter-member qid inherited && not (elem qid used))) all
-#[diverges]
 constructor-scheme: list/List Quant -> Scheme -> Scheme
 constructor-scheme inherited sc = qualified (constructor-used-parameters inherited (type-free-bound (scheme-body sc) <> requirement-free-parameters (scheme-requirements sc) <> constructor-kind-ids (scheme-params sc)) (scheme-params sc)) (scheme-requirements sc) (scheme-body sc)
 #[diverges]

@@ -61,6 +61,16 @@ mod c {
         pub(super) fn recv(fd: i32, buf: *mut u8, len: usize, flags: i32) -> isize;
         pub(super) fn send(fd: i32, buf: *const u8, len: usize, flags: i32) -> isize;
         pub(super) fn poll(fds: *mut super::super::PollFd, count: u32, timeout_ms: i32) -> i32;
+        pub(super) fn pipe(fds: *mut i32) -> i32;
+        pub(super) fn kqueue() -> i32;
+        pub(super) fn kevent(
+            kq: i32,
+            changelist: *const super::Kevent,
+            nchanges: i32,
+            eventlist: *mut super::Kevent,
+            nevents: i32,
+            timeout: *const super::Timespec,
+        ) -> i32;
         pub(super) fn getsockopt(fd: i32, level: i32, name: i32, value: *mut i32, len: *mut u32) -> i32;
         pub(super) fn setsockopt(fd: i32, level: i32, name: i32, value: *const i32, len: u32) -> i32;
         pub(super) fn fcntl(fd: i32, command: i32, ...) -> i32;
@@ -227,6 +237,99 @@ pub(super) fn tcp_wait(fd: i64, write: bool, timeout_ns: i64) -> (i64, i64) {
     }
 }
 
+#[repr(C)]
+#[derive(Copy, Clone, Default)]
+pub(crate) struct Kevent {
+    pub ident: usize,
+    pub filter: i16,
+    pub flags: u16,
+    pub fflags: u32,
+    pub data: isize,
+    pub udata: usize,
+}
+
+#[repr(C)]
+#[derive(Copy, Clone, Default)]
+pub(crate) struct Timespec {
+    pub tv_sec: isize,
+    pub tv_nsec: isize,
+}
+
+pub(super) fn poll_wait_interruptible(
+    fd: i64,
+    write: bool,
+    cancel_fd: i64,
+    timeout_ns: i64,
+) -> (i64, i64) {
+    let mut polls = [
+        super::PollFd { fd: fd as i32, events: if write { 4 } else { 1 }, revents: 0 },
+        super::PollFd { fd: cancel_fd as i32, events: 1, revents: 0 },
+    ];
+    let ms = if timeout_ns < 0 { -1 } else {
+        ((timeout_ns + 999_999) / 1_000_000).min(i64::from(i32::MAX)) as i32
+    };
+    let result = pair(i64::from(unsafe { c::poll(polls.as_mut_ptr(), 2, ms) }));
+    if result.0 <= 0 {
+        return result;
+    }
+    if polls[0].revents & 0x20 != 0 {
+        return (-1, 9);
+    }
+    if polls[1].revents & 1 != 0 {
+        return (2, 0);
+    }
+    if polls[0].revents != 0 {
+        return (1, 0);
+    }
+    (0, 0)
+}
+
+pub(crate) fn pipe_nonblock() -> Result<(i32, i32), i64> {
+    let mut fds = [0i32; 2];
+    let r = pair(i64::from(unsafe { c::pipe(fds.as_mut_ptr()) }));
+    if r.0 < 0 {
+        return Err(r.1);
+    }
+    for &fd in &fds {
+        let fl = pair(i64::from(unsafe { c::fcntl(fd, 3, 0i32) }));
+        if fl.0 >= 0 {
+            let _ = unsafe { c::fcntl(fd, 4, fl.0 as i32 | 4) };
+        }
+        let _ = unsafe { c::fcntl(fd, 2, 1i32) };
+    }
+    Ok((fds[0], fds[1]))
+}
+
+pub(crate) fn kqueue_create() -> (i64, i64) {
+    pair(i64::from(unsafe { c::kqueue() }))
+}
+
+pub(crate) fn kevent_call(
+    kq: i64,
+    changes: &[Kevent],
+    events: &mut [Kevent],
+    timeout_ns: Option<i64>,
+) -> (i64, i64) {
+    let ts = timeout_ns.map(|ns| {
+        let clamped = ns.max(0);
+        Timespec {
+            tv_sec: (clamped / 1_000_000_000) as isize,
+            tv_nsec: (clamped % 1_000_000_000) as isize,
+        }
+    });
+    let ts_ptr = ts.as_ref().map_or(std::ptr::null(), |t| t as *const Timespec);
+    pair(i64::from(unsafe {
+        c::kevent(
+            kq as i32,
+            changes.as_ptr(),
+            changes.len() as i32,
+            events.as_mut_ptr(),
+            events.len() as i32,
+            ts_ptr,
+        )
+    }))
+}
+
 pub(super) fn tcp_error(fd: i64) -> (i64, i64) {
     let mut error = 0i32;
     let mut len = size_of::<i32>() as u32;
@@ -329,7 +432,8 @@ pub(crate) fn mprotect(addr: i64, size: usize, prot: i32) -> (i64, i64) {
 }
 
 pub(crate) fn getpagesize() -> usize {
-    (unsafe { c::getpagesize() }).max(1) as usize
+    let p = unsafe { c::getpagesize() };
+    if p > 0 { p as usize } else { 4096 }
 }
 
 // ---------------------------------------------------------------------------

@@ -5,7 +5,7 @@
 -- input order; the recurrence stays sequential. These non-cryptographic hashes
 -- are separate from the collection hashing vocabulary in Data.Hash.
 
-import algebra/bits hiding (not, xor, or, and)
+import algebra/bits hiding (and, not, or, xor)
 import data/bool
 import data/bytes hiding (set)
 import data/machine

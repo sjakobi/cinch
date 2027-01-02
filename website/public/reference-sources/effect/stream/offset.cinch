@@ -1,11 +1,11 @@
--- | Positional writers and sequential views beginning at an arbitrary byte offset.
--- A positional callback returns its advanced sink even when a write fails.
-import effect/stream as stream
 import data/bytes
 import data/machine
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import effect/stream (ByteWriter, StreamError, InvalidCount)
+import effect/stream (ByteWriter, InvalidCount, StreamError)
+-- | Positional writers and sequential views beginning at an arbitrary byte offset.
+-- A positional callback returns its advanced sink even when a write fails.
+import effect/stream as stream
 
 export ByteWriterAt, writer-at, stream-write-at
 export Writer, writer, position, outer

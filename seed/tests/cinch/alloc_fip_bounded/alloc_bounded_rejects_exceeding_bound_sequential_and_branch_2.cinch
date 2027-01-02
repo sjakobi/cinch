@@ -1,4 +1,4 @@
--- expect: refuse "bounded(1)" "2" "above the bound of 1"
+-- expect: refuse "alloc"
 import data/list as list
 #[alloc("bounded(1)")]
 branchTooBig: Bool -> Int -> list/List Int

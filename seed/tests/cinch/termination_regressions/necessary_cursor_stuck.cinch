@@ -1,0 +1,14 @@
+-- expect: refuse "terminat"
+import data/bytes as bytes
+
+sample: Bytes -> Nat -> Nat
+sample b i = if i < bytes/len b then bytes/get b i else 0
+
+digit: Nat -> Bytes -> Bool
+digit j s = sample s j >= 48 && sample s j <= 57
+
+scan: Bytes -> Nat -> Nat
+scan buf pos = if digit pos buf then scan buf pos else pos
+
+main: Int
+main = 0

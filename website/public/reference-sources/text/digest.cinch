@@ -66,18 +66,19 @@ import data/bytes
 import data/machine
 import data/nat
 import data/option hiding (from-list)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
 import text/md5 as md5
 import text/sha1 as sha1
 import text/sha256 as sha256
 import text/sha512 as sha512
 
-
 export Digest, Sha256, Sha512, Sha1, Md5
 export bytes, string, hex
 export name, length
 export hmac-sha256, hmac-sha256-hex
-
 
 -- Which algorithm computes the digest. The selector is live: two
 -- different values disagree on the same input (digest-bytes is the

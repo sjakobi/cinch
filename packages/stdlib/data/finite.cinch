@@ -17,13 +17,17 @@ import data/nat
 import data/option hiding (map)
 import data/result hiding (from, map)
 
-export Finite, enumerate
+export Finite, enumerate, elements
 export map, product, product3, sum, range, count
 
 -- | Exhaustive finite list of every value of type `a`.
 signature Finite a
   -- | Produce all inhabitants of `a` on demand in a finite list.
   enumerate: Unit -> List a
+
+-- | Every inhabitant of `a` in canonical `Finite` order (`enumerate ()`).
+elements: forall a. (fa: Finite a) => List a
+elements = enumerate ()
 
 append-list: forall a. List a -> List a -> List a
 append-list xs ys = case xs of

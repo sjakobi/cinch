@@ -22,7 +22,7 @@ symbol tables, imported libraries and symbols, and multi-architecture fat archiv
 # Types
 
 <article class="doc-entry" id="t-Cpu">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Cpu</strong></code><span class="doc-sig-links"><a href="#t-Cpu" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L143" title="View source at line 143">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Cpu</strong></code><span class="doc-sig-links"><a href="#t-Cpu" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L158" title="View source at line 158">Source</a></span></div>
 <div class="doc-body">
 
 Mach-O target CPU architecture.
@@ -32,7 +32,7 @@ Mach-O target CPU architecture.
 </article>
 
 <article class="doc-entry" id="t-Dylib">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Dylib</strong></code><span class="doc-sig-links"><a href="#t-Dylib" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L435" title="View source at line 435">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Dylib</strong></code><span class="doc-sig-links"><a href="#t-Dylib" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L450" title="View source at line 450">Source</a></span></div>
 <div class="doc-body">
 
 Parsed dynamic library load command (LC_LOAD_DYLIB, LC_ID_DYLIB, etc.).
@@ -42,7 +42,7 @@ Parsed dynamic library load command (LC_LOAD_DYLIB, LC_ID_DYLIB, etc.).
 </article>
 
 <article class="doc-entry" id="t-Dylinker">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Dylinker</strong></code><span class="doc-sig-links"><a href="#t-Dylinker" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L460" title="View source at line 460">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Dylinker</strong></code><span class="doc-sig-links"><a href="#t-Dylinker" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L475" title="View source at line 475">Source</a></span></div>
 <div class="doc-body">
 
 Parsed LC_LOAD_DYLINKER or LC_ID_DYLINKER command.
@@ -52,7 +52,7 @@ Parsed LC_LOAD_DYLINKER or LC_ID_DYLINKER command.
 </article>
 
 <article class="doc-entry" id="t-Dysymtab">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Dysymtab</strong></code><span class="doc-sig-links"><a href="#t-Dysymtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L398" title="View source at line 398">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Dysymtab</strong></code><span class="doc-sig-links"><a href="#t-Dysymtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L413" title="View source at line 413">Source</a></span></div>
 <div class="doc-body">
 
 Parsed LC_DYSYMTAB dynamic symbol table index ranges.
@@ -62,7 +62,7 @@ Parsed LC_DYSYMTAB dynamic symbol table index ranges.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L43" title="View source at line 43">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L58" title="View source at line 58">Source</a></span></div>
 <div class="doc-body">
 
 Named errors reported when parsing or inspecting a Mach-O or fat binary.
@@ -72,7 +72,7 @@ Named errors reported when parsing or inspecting a Mach-O or fat binary.
 </article>
 
 <article class="doc-entry" id="t-FatArch">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FatArch</strong></code><span class="doc-sig-links"><a href="#t-FatArch" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L521" title="View source at line 521">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FatArch</strong></code><span class="doc-sig-links"><a href="#t-FatArch" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L536" title="View source at line 536">Source</a></span></div>
 <div class="doc-body">
 
 One architecture slice inside a universal (fat) Mach-O archive.
@@ -82,7 +82,7 @@ One architecture slice inside a universal (fat) Mach-O archive.
 </article>
 
 <article class="doc-entry" id="t-FatFile">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FatFile</strong></code><span class="doc-sig-links"><a href="#t-FatFile" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L550" title="View source at line 550">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FatFile</strong></code><span class="doc-sig-links"><a href="#t-FatFile" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L565" title="View source at line 565">Source</a></span></div>
 <div class="doc-body">
 
 Parsed universal (fat) Mach-O archive containing one or more architectures.
@@ -92,7 +92,7 @@ Parsed universal (fat) Mach-O archive containing one or more architectures.
 </article>
 
 <article class="doc-entry" id="t-File">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">File</strong></code><span class="doc-sig-links"><a href="#t-File" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L492" title="View source at line 492">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">File</strong></code><span class="doc-sig-links"><a href="#t-File" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L507" title="View source at line 507">Source</a></span></div>
 <div class="doc-body">
 
 Parsed single-architecture Mach-O binary.
@@ -102,7 +102,7 @@ Parsed single-architecture Mach-O binary.
 </article>
 
 <article class="doc-entry" id="t-Header">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Header</strong></code><span class="doc-sig-links"><a href="#t-Header" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L217" title="View source at line 217">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Header</strong></code><span class="doc-sig-links"><a href="#t-Header" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L232" title="View source at line 232">Source</a></span></div>
 <div class="doc-body">
 
 Parsed Mach-O file header normalized across 32-bit and 64-bit formats.
@@ -112,7 +112,7 @@ Parsed Mach-O file header normalized across 32-bit and 64-bit formats.
 </article>
 
 <article class="doc-entry" id="t-LoadCmd">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LoadCmd</strong></code><span class="doc-sig-links"><a href="#t-LoadCmd" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L473" title="View source at line 473">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LoadCmd</strong></code><span class="doc-sig-links"><a href="#t-LoadCmd" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L488" title="View source at line 488">Source</a></span></div>
 <div class="doc-body">
 
 Decoded Mach-O load command.
@@ -122,7 +122,7 @@ Decoded Mach-O load command.
 </article>
 
 <article class="doc-entry" id="t-MachOSymbol">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">MachOSymbol</strong></code><span class="doc-sig-links"><a href="#t-MachOSymbol" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L348" title="View source at line 348">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">MachOSymbol</strong></code><span class="doc-sig-links"><a href="#t-MachOSymbol" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L363" title="View source at line 363">Source</a></span></div>
 <div class="doc-body">
 
 Parsed Mach-O nlist / nlist_64 symbol entry.
@@ -132,7 +132,7 @@ Parsed Mach-O nlist / nlist_64 symbol entry.
 </article>
 
 <article class="doc-entry" id="t-MachOType">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">MachOType</strong></code><span class="doc-sig-links"><a href="#t-MachOType" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L182" title="View source at line 182">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">MachOType</strong></code><span class="doc-sig-links"><a href="#t-MachOType" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L197" title="View source at line 197">Source</a></span></div>
 <div class="doc-body">
 
 Mach-O object file type.
@@ -142,7 +142,7 @@ Mach-O object file type.
 </article>
 
 <article class="doc-entry" id="t-Section">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Section</strong></code><span class="doc-sig-links"><a href="#t-Section" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L307" title="View source at line 307">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Section</strong></code><span class="doc-sig-links"><a href="#t-Section" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L322" title="View source at line 322">Source</a></span></div>
 <div class="doc-body">
 
 Parsed Mach-O section header normalized across 32-bit and 64-bit segments.
@@ -152,7 +152,7 @@ Parsed Mach-O section header normalized across 32-bit and 64-bit segments.
 </article>
 
 <article class="doc-entry" id="t-Segment">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Segment</strong></code><span class="doc-sig-links"><a href="#t-Segment" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L258" title="View source at line 258">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Segment</strong></code><span class="doc-sig-links"><a href="#t-Segment" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L273" title="View source at line 273">Source</a></span></div>
 <div class="doc-body">
 
 Parsed LC_SEGMENT or LC_SEGMENT_64 header normalized to 64-bit fields.
@@ -162,7 +162,7 @@ Parsed LC_SEGMENT or LC_SEGMENT_64 header normalized to 64-bit fields.
 </article>
 
 <article class="doc-entry" id="t-Symtab">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Symtab</strong></code><span class="doc-sig-links"><a href="#t-Symtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L373" title="View source at line 373">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Symtab</strong></code><span class="doc-sig-links"><a href="#t-Symtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L388" title="View source at line 388">Source</a></span></div>
 <div class="doc-body">
 
 Parsed LC_SYMTAB command with decoded symbols.
@@ -174,7 +174,7 @@ Parsed LC_SYMTAB command with decoded symbols.
 # Values
 
 <article class="doc-entry" id="v-dylib-cmd">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylib-cmd</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dylib-cmd" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L440" title="View source at line 440">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylib-cmd</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dylib-cmd" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L455" title="View source at line 455">Source</a></span></div>
 <div class="doc-body">
 
 Load command type code.
@@ -183,7 +183,7 @@ Load command type code.
 </article>
 
 <article class="doc-entry" id="v-dylib-compat-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylib-compat-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dylib-compat-version" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L456" title="View source at line 456">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylib-compat-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dylib-compat-version" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L471" title="View source at line 471">Source</a></span></div>
 <div class="doc-body">
 
 Compatibility version packed as major.minor.patch.
@@ -192,7 +192,7 @@ Compatibility version packed as major.minor.patch.
 </article>
 
 <article class="doc-entry" id="v-dylib-current-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylib-current-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dylib-current-version" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L452" title="View source at line 452">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylib-current-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dylib-current-version" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L467" title="View source at line 467">Source</a></span></div>
 <div class="doc-body">
 
 Current library version packed as major.minor.patch.
@@ -201,7 +201,7 @@ Current library version packed as major.minor.patch.
 </article>
 
 <article class="doc-entry" id="v-dylib-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylib-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-dylib-name" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L444" title="View source at line 444">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylib-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-dylib-name" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L459" title="View source at line 459">Source</a></span></div>
 <div class="doc-body">
 
 Library path name.
@@ -210,7 +210,7 @@ Library path name.
 </article>
 
 <article class="doc-entry" id="v-dylib-time">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylib-time</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dylib-time" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L448" title="View source at line 448">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylib-time</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dylib-time" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L463" title="View source at line 463">Source</a></span></div>
 <div class="doc-body">
 
 Build timestamp.
@@ -219,7 +219,7 @@ Build timestamp.
 </article>
 
 <article class="doc-entry" id="v-dylinker-cmd">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylinker-cmd</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylinker" title="data/mach-o.Dylinker">Dylinker</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dylinker-cmd" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L465" title="View source at line 465">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylinker-cmd</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylinker" title="data/mach-o.Dylinker">Dylinker</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dylinker-cmd" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L480" title="View source at line 480">Source</a></span></div>
 <div class="doc-body">
 
 Load command type code.
@@ -228,7 +228,7 @@ Load command type code.
 </article>
 
 <article class="doc-entry" id="v-dylinker-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylinker-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylinker" title="data/mach-o.Dylinker">Dylinker</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-dylinker-name" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L469" title="View source at line 469">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dylinker-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylinker" title="data/mach-o.Dylinker">Dylinker</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-dylinker-name" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L484" title="View source at line 484">Source</a></span></div>
 <div class="doc-body">
 
 Dynamic linker path name.
@@ -237,7 +237,7 @@ Dynamic linker path name.
 </article>
 
 <article class="doc-entry" id="v-dysym-iextdefsym">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-iextdefsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-iextdefsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L411" title="View source at line 411">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-iextdefsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-iextdefsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L426" title="View source at line 426">Source</a></span></div>
 <div class="doc-body">
 
 Start index of externally defined symbols.
@@ -246,7 +246,7 @@ Start index of externally defined symbols.
 </article>
 
 <article class="doc-entry" id="v-dysym-ilocalsym">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-ilocalsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-ilocalsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L403" title="View source at line 403">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-ilocalsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-ilocalsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L418" title="View source at line 418">Source</a></span></div>
 <div class="doc-body">
 
 Start index of local symbols.
@@ -255,7 +255,7 @@ Start index of local symbols.
 </article>
 
 <article class="doc-entry" id="v-dysym-indirectoff">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-indirectoff</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-indirectoff" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L427" title="View source at line 427">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-indirectoff</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-indirectoff" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L442" title="View source at line 442">Source</a></span></div>
 <div class="doc-body">
 
 File offset of indirect symbol table.
@@ -264,7 +264,7 @@ File offset of indirect symbol table.
 </article>
 
 <article class="doc-entry" id="v-dysym-iundefsym">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-iundefsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-iundefsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L419" title="View source at line 419">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-iundefsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-iundefsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L434" title="View source at line 434">Source</a></span></div>
 <div class="doc-body">
 
 Start index of undefined symbols.
@@ -273,7 +273,7 @@ Start index of undefined symbols.
 </article>
 
 <article class="doc-entry" id="v-dysym-nextdefsym">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-nextdefsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-nextdefsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L415" title="View source at line 415">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-nextdefsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-nextdefsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L430" title="View source at line 430">Source</a></span></div>
 <div class="doc-body">
 
 Number of externally defined symbols.
@@ -282,7 +282,7 @@ Number of externally defined symbols.
 </article>
 
 <article class="doc-entry" id="v-dysym-nindirectsyms">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-nindirectsyms</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-nindirectsyms" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L431" title="View source at line 431">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-nindirectsyms</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-nindirectsyms" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L446" title="View source at line 446">Source</a></span></div>
 <div class="doc-body">
 
 Number of indirect symbol table entries.
@@ -291,7 +291,7 @@ Number of indirect symbol table entries.
 </article>
 
 <article class="doc-entry" id="v-dysym-nlocalsym">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-nlocalsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-nlocalsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L407" title="View source at line 407">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-nlocalsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-nlocalsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L422" title="View source at line 422">Source</a></span></div>
 <div class="doc-body">
 
 Number of local symbols.
@@ -300,7 +300,7 @@ Number of local symbols.
 </article>
 
 <article class="doc-entry" id="v-dysym-nundefsym">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-nundefsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-nundefsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L423" title="View source at line 423">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dysym-nundefsym</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-dysym-nundefsym" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L438" title="View source at line 438">Source</a></span></div>
 <div class="doc-body">
 
 Number of undefined symbols.
@@ -309,7 +309,7 @@ Number of undefined symbols.
 </article>
 
 <article class="doc-entry" id="v-fat-arch-align">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-align</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fat-arch-align" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L542" title="View source at line 542">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-align</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fat-arch-align" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L557" title="View source at line 557">Source</a></span></div>
 <div class="doc-body">
 
 Alignment power of two of the slice.
@@ -318,7 +318,7 @@ Alignment power of two of the slice.
 </article>
 
 <article class="doc-entry" id="v-fat-arch-cpu">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-cpu</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Cpu" title="data/mach-o.Cpu">Cpu</a></code><span class="doc-sig-links"><a href="#v-fat-arch-cpu" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L526" title="View source at line 526">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-cpu</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Cpu" title="data/mach-o.Cpu">Cpu</a></code><span class="doc-sig-links"><a href="#v-fat-arch-cpu" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L541" title="View source at line 541">Source</a></span></div>
 <div class="doc-body">
 
 Architecture CPU type.
@@ -327,7 +327,7 @@ Architecture CPU type.
 </article>
 
 <article class="doc-entry" id="v-fat-arch-file">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-file</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a></code><span class="doc-sig-links"><a href="#v-fat-arch-file" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L546" title="View source at line 546">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-file</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a></code><span class="doc-sig-links"><a href="#v-fat-arch-file" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L561" title="View source at line 561">Source</a></span></div>
 <div class="doc-body">
 
 Parsed Mach-O binary for this architecture slice.
@@ -336,7 +336,7 @@ Parsed Mach-O binary for this architecture slice.
 </article>
 
 <article class="doc-entry" id="v-fat-arch-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fat-arch-offset" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L534" title="View source at line 534">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fat-arch-offset" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L549" title="View source at line 549">Source</a></span></div>
 <div class="doc-body">
 
 Byte offset of the slice in the fat archive.
@@ -345,7 +345,7 @@ Byte offset of the slice in the fat archive.
 </article>
 
 <article class="doc-entry" id="v-fat-arch-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fat-arch-size" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L538" title="View source at line 538">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fat-arch-size" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L553" title="View source at line 553">Source</a></span></div>
 <div class="doc-body">
 
 Byte size of the slice in the fat archive.
@@ -354,7 +354,7 @@ Byte size of the slice in the fat archive.
 </article>
 
 <article class="doc-entry" id="v-fat-arch-subcpu">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-subcpu</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fat-arch-subcpu" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L530" title="View source at line 530">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fat-arch-subcpu</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-fat-arch-subcpu" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L545" title="View source at line 545">Source</a></span></div>
 <div class="doc-body">
 
 Architecture CPU subtype.
@@ -363,7 +363,7 @@ Architecture CPU subtype.
 </article>
 
 <article class="doc-entry" id="v-lc-dysymtab">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-dysymtab</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-dysymtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L103" title="View source at line 103">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-dysymtab</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-dysymtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L118" title="View source at line 118">Source</a></span></div>
 <div class="doc-body">
 
 LC_DYSYMTAB load command code (0xb).
@@ -372,7 +372,7 @@ LC_DYSYMTAB load command code (0xb).
 </article>
 
 <article class="doc-entry" id="v-lc-id-dylib">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-id-dylib</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-id-dylib" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L111" title="View source at line 111">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-id-dylib</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-id-dylib" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L126" title="View source at line 126">Source</a></span></div>
 <div class="doc-body">
 
 LC_ID_DYLIB load command code (0xd).
@@ -381,7 +381,7 @@ LC_ID_DYLIB load command code (0xd).
 </article>
 
 <article class="doc-entry" id="v-lc-id-dylinker">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-id-dylinker</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-id-dylinker" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L119" title="View source at line 119">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-id-dylinker</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-id-dylinker" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L134" title="View source at line 134">Source</a></span></div>
 <div class="doc-body">
 
 LC_ID_DYLINKER load command code (0xf).
@@ -390,7 +390,7 @@ LC_ID_DYLINKER load command code (0xf).
 </article>
 
 <article class="doc-entry" id="v-lc-load-dylib">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-load-dylib</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-load-dylib" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L107" title="View source at line 107">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-load-dylib</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-load-dylib" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L122" title="View source at line 122">Source</a></span></div>
 <div class="doc-body">
 
 LC_LOAD_DYLIB load command code (0xc).
@@ -399,7 +399,7 @@ LC_LOAD_DYLIB load command code (0xc).
 </article>
 
 <article class="doc-entry" id="v-lc-load-dylinker">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-load-dylinker</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-load-dylinker" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L115" title="View source at line 115">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-load-dylinker</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-load-dylinker" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L130" title="View source at line 130">Source</a></span></div>
 <div class="doc-body">
 
 LC_LOAD_DYLINKER load command code (0xe).
@@ -408,7 +408,7 @@ LC_LOAD_DYLINKER load command code (0xe).
 </article>
 
 <article class="doc-entry" id="v-lc-load-weak-dylib">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-load-weak-dylib</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-load-weak-dylib" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L131" title="View source at line 131">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-load-weak-dylib</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-load-weak-dylib" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L146" title="View source at line 146">Source</a></span></div>
 <div class="doc-body">
 
 LC_LOAD_WEAK_DYLIB load command code (0x80000018).
@@ -417,7 +417,7 @@ LC_LOAD_WEAK_DYLIB load command code (0x80000018).
 </article>
 
 <article class="doc-entry" id="v-lc-reexport-dylib">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-reexport-dylib</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-reexport-dylib" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L139" title="View source at line 139">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-reexport-dylib</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-reexport-dylib" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L154" title="View source at line 154">Source</a></span></div>
 <div class="doc-body">
 
 LC_REEXPORT_DYLIB load command code (0x8000001f).
@@ -426,7 +426,7 @@ LC_REEXPORT_DYLIB load command code (0x8000001f).
 </article>
 
 <article class="doc-entry" id="v-lc-rpath">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-rpath</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-rpath" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L135" title="View source at line 135">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-rpath</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-rpath" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L150" title="View source at line 150">Source</a></span></div>
 <div class="doc-body">
 
 LC_RPATH load command code (0x8000001c).
@@ -435,7 +435,7 @@ LC_RPATH load command code (0x8000001c).
 </article>
 
 <article class="doc-entry" id="v-lc-segment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-segment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-segment" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L87" title="View source at line 87">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-segment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-segment" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L102" title="View source at line 102">Source</a></span></div>
 <div class="doc-body">
 
 LC_SEGMENT load command code (0x1).
@@ -444,7 +444,7 @@ LC_SEGMENT load command code (0x1).
 </article>
 
 <article class="doc-entry" id="v-lc-segment64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-segment64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-segment64" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L123" title="View source at line 123">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-segment64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-segment64" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L138" title="View source at line 138">Source</a></span></div>
 <div class="doc-body">
 
 LC_SEGMENT_64 load command code (0x19).
@@ -453,7 +453,7 @@ LC_SEGMENT_64 load command code (0x19).
 </article>
 
 <article class="doc-entry" id="v-lc-symtab">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-symtab</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-symtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L91" title="View source at line 91">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-symtab</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-symtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L106" title="View source at line 106">Source</a></span></div>
 <div class="doc-body">
 
 LC_SYMTAB load command code (0x2).
@@ -462,7 +462,7 @@ LC_SYMTAB load command code (0x2).
 </article>
 
 <article class="doc-entry" id="v-lc-thread">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-thread</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-thread" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L95" title="View source at line 95">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-thread</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-thread" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L110" title="View source at line 110">Source</a></span></div>
 <div class="doc-body">
 
 LC_THREAD load command code (0x4).
@@ -471,7 +471,7 @@ LC_THREAD load command code (0x4).
 </article>
 
 <article class="doc-entry" id="v-lc-unix-thread">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-unix-thread</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-unix-thread" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L99" title="View source at line 99">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-unix-thread</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-unix-thread" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L114" title="View source at line 114">Source</a></span></div>
 <div class="doc-body">
 
 LC_UNIXTHREAD load command code (0x5).
@@ -480,7 +480,7 @@ LC_UNIXTHREAD load command code (0x5).
 </article>
 
 <article class="doc-entry" id="v-lc-uuid">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-uuid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-uuid" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L127" title="View source at line 127">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lc-uuid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-lc-uuid" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L142" title="View source at line 142">Source</a></span></div>
 <div class="doc-body">
 
 LC_UUID load command code (0x1b).
@@ -489,7 +489,7 @@ LC_UUID load command code (0x1b).
 </article>
 
 <article class="doc-entry" id="v-macho-byte-order">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-byte-order</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/binary/#t-ByteOrder" title="text/binary.ByteOrder">ByteOrder</a></code><span class="doc-sig-links"><a href="#v-macho-byte-order" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L226" title="View source at line 226">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-byte-order</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/binary/#t-ByteOrder" title="text/binary.ByteOrder">ByteOrder</a></code><span class="doc-sig-links"><a href="#v-macho-byte-order" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L241" title="View source at line 241">Source</a></span></div>
 <div class="doc-body">
 
 Byte order used by this Mach-O binary.
@@ -498,7 +498,7 @@ Byte order used by this Mach-O binary.
 </article>
 
 <article class="doc-entry" id="v-macho-cmdsz">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-cmdsz</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-cmdsz" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L250" title="View source at line 250">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-cmdsz</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-cmdsz" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L265" title="View source at line 265">Source</a></span></div>
 <div class="doc-body">
 
 Total byte size of all load commands.
@@ -507,7 +507,7 @@ Total byte size of all load commands.
 </article>
 
 <article class="doc-entry" id="v-macho-cpu">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-cpu</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Cpu" title="data/mach-o.Cpu">Cpu</a></code><span class="doc-sig-links"><a href="#v-macho-cpu" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L234" title="View source at line 234">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-cpu</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Cpu" title="data/mach-o.Cpu">Cpu</a></code><span class="doc-sig-links"><a href="#v-macho-cpu" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L249" title="View source at line 249">Source</a></span></div>
 <div class="doc-body">
 
 Target CPU architecture.
@@ -516,7 +516,7 @@ Target CPU architecture.
 </article>
 
 <article class="doc-entry" id="v-macho-cpu-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-cpu-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Cpu" title="data/mach-o.Cpu">Cpu</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-cpu-code" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L171" title="View source at line 171">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-cpu-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Cpu" title="data/mach-o.Cpu">Cpu</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-cpu-code" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L186" title="View source at line 186">Source</a></span></div>
 <div class="doc-body">
 
 Numeric CPU type code for a MachOCpu.
@@ -525,7 +525,7 @@ Numeric CPU type code for a MachOCpu.
 </article>
 
 <article class="doc-entry" id="v-macho-dylibs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-dylibs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a></code><span class="doc-sig-links"><a href="#v-macho-dylibs" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1146" title="View source at line 1146">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-dylibs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dylib" title="data/mach-o.Dylib">Dylib</a></code><span class="doc-sig-links"><a href="#v-macho-dylibs" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1161" title="View source at line 1161">Source</a></span></div>
 <div class="doc-body">
 
 Return all dynamic library load commands (LC_LOAD_DYLIB, LC_ID_DYLIB, weak, reexport).
@@ -534,7 +534,7 @@ Return all dynamic library load commands (LC_LOAD_DYLIB, LC_ID_DYLIB, weak, reex
 </article>
 
 <article class="doc-entry" id="v-macho-dylinker">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-dylinker</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-macho-dylinker" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1215" title="View source at line 1215">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-dylinker</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-macho-dylinker" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1230" title="View source at line 1230">Source</a></span></div>
 <div class="doc-body">
 
 Return the dynamic linker path from LC_LOAD_DYLINKER or LC_ID_DYLINKER, if present.
@@ -543,7 +543,7 @@ Return the dynamic linker path from LC_LOAD_DYLINKER or LC_ID_DYLINKER, if prese
 </article>
 
 <article class="doc-entry" id="v-macho-dysymtab">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-dysymtab</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a></code><span class="doc-sig-links"><a href="#v-macho-dysymtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L517" title="View source at line 517">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-dysymtab</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Dysymtab" title="data/mach-o.Dysymtab">Dysymtab</a></code><span class="doc-sig-links"><a href="#v-macho-dysymtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L532" title="View source at line 532">Source</a></span></div>
 <div class="doc-body">
 
 Parsed LC_DYSYMTAB, if present.
@@ -552,7 +552,7 @@ Parsed LC_DYSYMTAB, if present.
 </article>
 
 <article class="doc-entry" id="v-macho-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-macho-error-message" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L60" title="View source at line 60">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-macho-error-message" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L75" title="View source at line 75">Source</a></span></div>
 <div class="doc-body">
 
 Render a human-readable diagnostic for a Mach-O error.
@@ -561,7 +561,7 @@ Render a human-readable diagnostic for a Mach-O error.
 </article>
 
 <article class="doc-entry" id="v-macho-fat-arches">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-fat-arches</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatFile" title="data/mach-o.FatFile">FatFile</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a></code><span class="doc-sig-links"><a href="#v-macho-fat-arches" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L559" title="View source at line 559">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-fat-arches</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatFile" title="data/mach-o.FatFile">FatFile</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatArch" title="data/mach-o.FatArch">FatArch</a></code><span class="doc-sig-links"><a href="#v-macho-fat-arches" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L574" title="View source at line 574">Source</a></span></div>
 <div class="doc-body">
 
 Architecture slices contained in the fat archive.
@@ -570,7 +570,7 @@ Architecture slices contained in the fat archive.
 </article>
 
 <article class="doc-entry" id="v-macho-fat-magic">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-fat-magic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatFile" title="data/mach-o.FatFile">FatFile</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-fat-magic" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L555" title="View source at line 555">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-fat-magic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatFile" title="data/mach-o.FatFile">FatFile</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-fat-magic" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L570" title="View source at line 570">Source</a></span></div>
 <div class="doc-body">
 
 Magic word of the fat archive (macho-magic-fat).
@@ -579,7 +579,7 @@ Magic word of the fat archive (macho-magic-fat).
 </article>
 
 <article class="doc-entry" id="v-macho-file-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-file-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOType" title="data/mach-o.MachOType">MachOType</a></code><span class="doc-sig-links"><a href="#v-macho-file-type" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L242" title="View source at line 242">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-file-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOType" title="data/mach-o.MachOType">MachOType</a></code><span class="doc-sig-links"><a href="#v-macho-file-type" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L257" title="View source at line 257">Source</a></span></div>
 <div class="doc-body">
 
 Mach-O file type.
@@ -588,7 +588,7 @@ Mach-O file type.
 </article>
 
 <article class="doc-entry" id="v-macho-flags">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-flags" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L254" title="View source at line 254">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-flags" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L269" title="View source at line 269">Source</a></span></div>
 <div class="doc-body">
 
 Header flags bitmask.
@@ -597,7 +597,7 @@ Header flags bitmask.
 </article>
 
 <article class="doc-entry" id="v-macho-header">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-header</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a></code><span class="doc-sig-links"><a href="#v-macho-header" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L497" title="View source at line 497">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-header</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a></code><span class="doc-sig-links"><a href="#v-macho-header" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L512" title="View source at line 512">Source</a></span></div>
 <div class="doc-body">
 
 File header of a parsed Mach-O binary.
@@ -606,7 +606,7 @@ File header of a parsed Mach-O binary.
 </article>
 
 <article class="doc-entry" id="v-macho-imported-libraries">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-imported-libraries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-macho-imported-libraries" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1160" title="View source at line 1160">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-imported-libraries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-macho-imported-libraries" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1175" title="View source at line 1175">Source</a></span></div>
 <div class="doc-body">
 
 Return the paths of all libraries referenced by LC_LOAD_DYLIB commands.
@@ -615,7 +615,7 @@ Return the paths of all libraries referenced by LC_LOAD_DYLIB commands.
 </article>
 
 <article class="doc-entry" id="v-macho-imported-symbols">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-imported-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-macho-imported-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1170" title="View source at line 1170">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-imported-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-macho-imported-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1185" title="View source at line 1185">Source</a></span></div>
 <div class="doc-body">
 
 Return the names of all undefined symbols referenced by LC_DYSYMTAB.
@@ -624,7 +624,7 @@ Return the names of all undefined symbols referenced by LC_DYSYMTAB.
 </article>
 
 <article class="doc-entry" id="v-macho-is64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-is64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-macho-is64" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L230" title="View source at line 230">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-is64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-macho-is64" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L245" title="View source at line 245">Source</a></span></div>
 <div class="doc-body">
 
 True for 64-bit Mach-O files, False for 32-bit.
@@ -633,7 +633,7 @@ True for 64-bit Mach-O files, False for 32-bit.
 </article>
 
 <article class="doc-entry" id="v-macho-loads">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-loads</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-LoadCmd" title="data/mach-o.LoadCmd">LoadCmd</a></code><span class="doc-sig-links"><a href="#v-macho-loads" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L501" title="View source at line 501">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-loads</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-LoadCmd" title="data/mach-o.LoadCmd">LoadCmd</a></code><span class="doc-sig-links"><a href="#v-macho-loads" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L516" title="View source at line 516">Source</a></span></div>
 <div class="doc-body">
 
 All load commands in file order.
@@ -642,7 +642,7 @@ All load commands in file order.
 </article>
 
 <article class="doc-entry" id="v-macho-magic">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-magic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-magic" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L222" title="View source at line 222">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-magic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-magic" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L237" title="View source at line 237">Source</a></span></div>
 <div class="doc-body">
 
 Normalized magic number (macho-magic32 or macho-magic64).
@@ -651,7 +651,7 @@ Normalized magic number (macho-magic32 or macho-magic64).
 </article>
 
 <article class="doc-entry" id="v-macho-magic-fat">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-magic-fat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-magic-fat" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L83" title="View source at line 83">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-magic-fat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-magic-fat" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L98" title="View source at line 98">Source</a></span></div>
 <div class="doc-body">
 
 Universal (fat) Mach-O magic number (0xcafebabe).
@@ -660,7 +660,7 @@ Universal (fat) Mach-O magic number (0xcafebabe).
 </article>
 
 <article class="doc-entry" id="v-macho-magic32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-magic32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-magic32" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L75" title="View source at line 75">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-magic32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-magic32" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L90" title="View source at line 90">Source</a></span></div>
 <div class="doc-body">
 
 32-bit Mach-O magic number (0xfeedface).
@@ -669,7 +669,7 @@ Universal (fat) Mach-O magic number (0xcafebabe).
 </article>
 
 <article class="doc-entry" id="v-macho-magic64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-magic64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-magic64" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L79" title="View source at line 79">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-magic64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-magic64" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L94" title="View source at line 94">Source</a></span></div>
 <div class="doc-body">
 
 64-bit Mach-O magic number (0xfeedfacf).
@@ -678,7 +678,7 @@ Universal (fat) Mach-O magic number (0xcafebabe).
 </article>
 
 <article class="doc-entry" id="v-macho-ncmd">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-ncmd</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-ncmd" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L246" title="View source at line 246">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-ncmd</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-ncmd" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L261" title="View source at line 261">Source</a></span></div>
 <div class="doc-body">
 
 Number of load commands.
@@ -687,7 +687,7 @@ Number of load commands.
 </article>
 
 <article class="doc-entry" id="v-macho-parse">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a></code><span class="doc-sig-links"><a href="#v-macho-parse" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1046" title="View source at line 1046">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a></code><span class="doc-sig-links"><a href="#v-macho-parse" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1061" title="View source at line 1061">Source</a></span></div>
 <div class="doc-body">
 
 Parse a single-architecture 32-bit or 64-bit Mach-O binary from raw bytes.
@@ -696,7 +696,7 @@ Parse a single-architecture 32-bit or 64-bit Mach-O binary from raw bytes.
 </article>
 
 <article class="doc-entry" id="v-macho-parse-fat">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-parse-fat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatFile" title="data/mach-o.FatFile">FatFile</a></code><span class="doc-sig-links"><a href="#v-macho-parse-fat" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1263" title="View source at line 1263">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-parse-fat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-FatFile" title="data/mach-o.FatFile">FatFile</a></code><span class="doc-sig-links"><a href="#v-macho-parse-fat" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1278" title="View source at line 1278">Source</a></span></div>
 <div class="doc-body">
 
 Parse a universal (fat) Mach-O binary from raw bytes.
@@ -705,7 +705,7 @@ Parse a universal (fat) Mach-O binary from raw bytes.
 </article>
 
 <article class="doc-entry" id="v-macho-rpaths">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-rpaths</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-macho-rpaths" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1191" title="View source at line 1191">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-rpaths</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-macho-rpaths" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1206" title="View source at line 1206">Source</a></span></div>
 <div class="doc-body">
 
 Return all runtime library search paths from LC_RPATH load commands.
@@ -714,7 +714,7 @@ Return all runtime library search paths from LC_RPATH load commands.
 </article>
 
 <article class="doc-entry" id="v-macho-section">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-section</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a></code><span class="doc-sig-links"><a href="#v-macho-section" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1099" title="View source at line 1099">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-section</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a></code><span class="doc-sig-links"><a href="#v-macho-section" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1114" title="View source at line 1114">Source</a></span></div>
 <div class="doc-body">
 
 Find the first section with the given name.
@@ -723,7 +723,7 @@ Find the first section with the given name.
 </article>
 
 <article class="doc-entry" id="v-macho-section-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-section-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-macho-section-data" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1111" title="View source at line 1111">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-section-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-macho-section-data" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1126" title="View source at line 1126">Source</a></span></div>
 <div class="doc-body">
 
 Read the raw bytes of a Mach-O section.
@@ -732,7 +732,7 @@ Read the raw bytes of a Mach-O section.
 </article>
 
 <article class="doc-entry" id="v-macho-sections">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-sections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a></code><span class="doc-sig-links"><a href="#v-macho-sections" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L509" title="View source at line 509">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-sections</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a></code><span class="doc-sig-links"><a href="#v-macho-sections" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L524" title="View source at line 524">Source</a></span></div>
 <div class="doc-body">
 
 All parsed sections across all segments in file order.
@@ -741,7 +741,7 @@ All parsed sections across all segments in file order.
 </article>
 
 <article class="doc-entry" id="v-macho-segment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-segment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a></code><span class="doc-sig-links"><a href="#v-macho-segment" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1087" title="View source at line 1087">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-segment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a></code><span class="doc-sig-links"><a href="#v-macho-segment" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1102" title="View source at line 1102">Source</a></span></div>
 <div class="doc-body">
 
 Find the first segment with the given name.
@@ -750,7 +750,7 @@ Find the first segment with the given name.
 </article>
 
 <article class="doc-entry" id="v-macho-segment-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-segment-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-macho-segment-data" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1120" title="View source at line 1120">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-segment-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Error" title="data/mach-o.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-macho-segment-data" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1135" title="View source at line 1135">Source</a></span></div>
 <div class="doc-body">
 
 Read the file-backed bytes of a Mach-O segment.
@@ -759,7 +759,7 @@ Read the file-backed bytes of a Mach-O segment.
 </article>
 
 <article class="doc-entry" id="v-macho-segments">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-segments</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a></code><span class="doc-sig-links"><a href="#v-macho-segments" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L505" title="View source at line 505">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-segments</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a></code><span class="doc-sig-links"><a href="#v-macho-segments" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L520" title="View source at line 520">Source</a></span></div>
 <div class="doc-body">
 
 All parsed segments in file order.
@@ -768,7 +768,7 @@ All parsed segments in file order.
 </article>
 
 <article class="doc-entry" id="v-macho-subcpu">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-subcpu</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-subcpu" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L238" title="View source at line 238">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-subcpu</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Header" title="data/mach-o.Header">Header</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-subcpu" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L253" title="View source at line 253">Source</a></span></div>
 <div class="doc-body">
 
 Target CPU subtype.
@@ -777,7 +777,7 @@ Target CPU subtype.
 </article>
 
 <article class="doc-entry" id="v-macho-symbols">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a></code><span class="doc-sig-links"><a href="#v-macho-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1132" title="View source at line 1132">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a></code><span class="doc-sig-links"><a href="#v-macho-symbols" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1147" title="View source at line 1147">Source</a></span></div>
 <div class="doc-body">
 
 Return all symbols from LC_SYMTAB, or Nil when no symbol table is present.
@@ -786,7 +786,7 @@ Return all symbols from LC_SYMTAB, or Nil when no symbol table is present.
 </article>
 
 <article class="doc-entry" id="v-macho-symtab">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-symtab</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a></code><span class="doc-sig-links"><a href="#v-macho-symtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L513" title="View source at line 513">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-symtab</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a></code><span class="doc-sig-links"><a href="#v-macho-symtab" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L528" title="View source at line 528">Source</a></span></div>
 <div class="doc-body">
 
 Parsed LC_SYMTAB, if present.
@@ -795,7 +795,7 @@ Parsed LC_SYMTAB, if present.
 </article>
 
 <article class="doc-entry" id="v-macho-type-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-type-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOType" title="data/mach-o.MachOType">MachOType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-type-code" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L204" title="View source at line 204">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-type-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOType" title="data/mach-o.MachOType">MachOType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-macho-type-code" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L219" title="View source at line 219">Source</a></span></div>
 <div class="doc-body">
 
 Numeric file type code for a MachOType.
@@ -804,7 +804,7 @@ Numeric file type code for a MachOType.
 </article>
 
 <article class="doc-entry" id="v-macho-uuid">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-uuid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-macho-uuid" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1203" title="View source at line 1203">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-uuid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-File" title="data/mach-o.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-macho-uuid" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L1218" title="View source at line 1218">Source</a></span></div>
 <div class="doc-body">
 
 Return the 16-byte UUID from LC_UUID, if present.
@@ -813,7 +813,7 @@ Return the 16-byte UUID from LC_UUID, if present.
 </article>
 
 <article class="doc-entry" id="v-msym-desc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msym-desc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-msym-desc" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L365" title="View source at line 365">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msym-desc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-msym-desc" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L380" title="View source at line 380">Source</a></span></div>
 <div class="doc-body">
 
 Symbol description flags (n_desc).
@@ -822,7 +822,7 @@ Symbol description flags (n_desc).
 </article>
 
 <article class="doc-entry" id="v-msym-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msym-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-msym-name" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L353" title="View source at line 353">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msym-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-msym-name" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L368" title="View source at line 368">Source</a></span></div>
 <div class="doc-body">
 
 Symbol name from the Mach-O string table.
@@ -831,7 +831,7 @@ Symbol name from the Mach-O string table.
 </article>
 
 <article class="doc-entry" id="v-msym-sect">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msym-sect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-msym-sect" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L361" title="View source at line 361">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msym-sect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-msym-sect" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L376" title="View source at line 376">Source</a></span></div>
 <div class="doc-body">
 
 1-based section index (or 0 for NO_SECT).
@@ -840,7 +840,7 @@ Symbol name from the Mach-O string table.
 </article>
 
 <article class="doc-entry" id="v-msym-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msym-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-msym-type" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L357" title="View source at line 357">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msym-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-msym-type" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L372" title="View source at line 372">Source</a></span></div>
 <div class="doc-body">
 
 Raw n_type byte.
@@ -849,7 +849,7 @@ Raw n_type byte.
 </article>
 
 <article class="doc-entry" id="v-msym-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msym-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-msym-value" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L369" title="View source at line 369">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">msym-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-msym-value" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L384" title="View source at line 384">Source</a></span></div>
 <div class="doc-body">
 
 Symbol value (address or offset).
@@ -858,7 +858,7 @@ Symbol value (address or offset).
 </article>
 
 <article class="doc-entry" id="v-sec-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-sec-addr" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L320" title="View source at line 320">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-sec-addr" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L335" title="View source at line 335">Source</a></span></div>
 <div class="doc-body">
 
 Virtual memory address of the section.
@@ -867,7 +867,7 @@ Virtual memory address of the section.
 </article>
 
 <article class="doc-entry" id="v-sec-align">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-align</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-align" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L332" title="View source at line 332">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-align</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-align" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L347" title="View source at line 347">Source</a></span></div>
 <div class="doc-body">
 
 Section alignment power of two.
@@ -876,7 +876,7 @@ Section alignment power of two.
 </article>
 
 <article class="doc-entry" id="v-sec-flags">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-flags" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L344" title="View source at line 344">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-flags" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L359" title="View source at line 359">Source</a></span></div>
 <div class="doc-body">
 
 Section type and attribute flags.
@@ -885,7 +885,7 @@ Section type and attribute flags.
 </article>
 
 <article class="doc-entry" id="v-sec-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sec-name" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L312" title="View source at line 312">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sec-name" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L327" title="View source at line 327">Source</a></span></div>
 <div class="doc-body">
 
 Section name (up to 16 bytes, NUL-trimmed).
@@ -894,7 +894,7 @@ Section name (up to 16 bytes, NUL-trimmed).
 </article>
 
 <article class="doc-entry" id="v-sec-nreloc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-nreloc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-nreloc" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L340" title="View source at line 340">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-nreloc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-nreloc" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L355" title="View source at line 355">Source</a></span></div>
 <div class="doc-body">
 
 Number of relocation entries.
@@ -903,7 +903,7 @@ Number of relocation entries.
 </article>
 
 <article class="doc-entry" id="v-sec-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-offset" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L328" title="View source at line 328">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-offset" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L343" title="View source at line 343">Source</a></span></div>
 <div class="doc-body">
 
 File byte offset of the section data.
@@ -912,7 +912,7 @@ File byte offset of the section data.
 </article>
 
 <article class="doc-entry" id="v-sec-reloff">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-reloff</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-reloff" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L336" title="View source at line 336">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-reloff</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sec-reloff" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L351" title="View source at line 351">Source</a></span></div>
 <div class="doc-body">
 
 File offset of relocation entries.
@@ -921,7 +921,7 @@ File offset of relocation entries.
 </article>
 
 <article class="doc-entry" id="v-sec-seg">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-seg</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sec-seg" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L316" title="View source at line 316">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-seg</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-sec-seg" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L331" title="View source at line 331">Source</a></span></div>
 <div class="doc-body">
 
 Containing segment name.
@@ -930,7 +930,7 @@ Containing segment name.
 </article>
 
 <article class="doc-entry" id="v-sec-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-sec-size" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L324" title="View source at line 324">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sec-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Section" title="data/mach-o.Section">Section</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-sec-size" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L339" title="View source at line 339">Source</a></span></div>
 <div class="doc-body">
 
 Section size in bytes.
@@ -939,7 +939,7 @@ Section size in bytes.
 </article>
 
 <article class="doc-entry" id="v-seg-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-seg-addr" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L275" title="View source at line 275">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-seg-addr" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L290" title="View source at line 290">Source</a></span></div>
 <div class="doc-body">
 
 Virtual memory address of the segment.
@@ -948,7 +948,7 @@ Virtual memory address of the segment.
 </article>
 
 <article class="doc-entry" id="v-seg-cmd">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-cmd</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-cmd" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L263" title="View source at line 263">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-cmd</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-cmd" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L278" title="View source at line 278">Source</a></span></div>
 <div class="doc-body">
 
 Load command type (lc-segment or lc-segment64).
@@ -957,7 +957,7 @@ Load command type (lc-segment or lc-segment64).
 </article>
 
 <article class="doc-entry" id="v-seg-filesz">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-filesz</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-seg-filesz" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L287" title="View source at line 287">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-filesz</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-seg-filesz" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L302" title="View source at line 302">Source</a></span></div>
 <div class="doc-body">
 
 File byte size of the segment data.
@@ -966,7 +966,7 @@ File byte size of the segment data.
 </article>
 
 <article class="doc-entry" id="v-seg-flag">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-flag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-flag" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L303" title="View source at line 303">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-flag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-flag" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L318" title="View source at line 318">Source</a></span></div>
 <div class="doc-body">
 
 Segment flags bitmask.
@@ -975,7 +975,7 @@ Segment flags bitmask.
 </article>
 
 <article class="doc-entry" id="v-seg-len">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-len" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L267" title="View source at line 267">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-len" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L282" title="View source at line 282">Source</a></span></div>
 <div class="doc-body">
 
 Byte length of the load command including its section headers.
@@ -984,7 +984,7 @@ Byte length of the load command including its section headers.
 </article>
 
 <article class="doc-entry" id="v-seg-maxprot">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-maxprot</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-maxprot" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L291" title="View source at line 291">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-maxprot</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-maxprot" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L306" title="View source at line 306">Source</a></span></div>
 <div class="doc-body">
 
 Maximum VM protection flags.
@@ -993,7 +993,7 @@ Maximum VM protection flags.
 </article>
 
 <article class="doc-entry" id="v-seg-memsz">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-memsz</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-seg-memsz" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L279" title="View source at line 279">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-memsz</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-seg-memsz" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L294" title="View source at line 294">Source</a></span></div>
 <div class="doc-body">
 
 Virtual memory size of the segment.
@@ -1002,7 +1002,7 @@ Virtual memory size of the segment.
 </article>
 
 <article class="doc-entry" id="v-seg-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-seg-name" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L271" title="View source at line 271">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-seg-name" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L286" title="View source at line 286">Source</a></span></div>
 <div class="doc-body">
 
 Segment name (up to 16 bytes, NUL-trimmed).
@@ -1011,7 +1011,7 @@ Segment name (up to 16 bytes, NUL-trimmed).
 </article>
 
 <article class="doc-entry" id="v-seg-nsect">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-nsect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-nsect" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L299" title="View source at line 299">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-nsect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-nsect" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L314" title="View source at line 314">Source</a></span></div>
 <div class="doc-body">
 
 Number of sections contained in this segment.
@@ -1020,7 +1020,7 @@ Number of sections contained in this segment.
 </article>
 
 <article class="doc-entry" id="v-seg-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-seg-offset" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L283" title="View source at line 283">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-seg-offset" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L298" title="View source at line 298">Source</a></span></div>
 <div class="doc-body">
 
 File byte offset of the segment data.
@@ -1029,7 +1029,7 @@ File byte offset of the segment data.
 </article>
 
 <article class="doc-entry" id="v-seg-prot">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-prot</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-prot" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L295" title="View source at line 295">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seg-prot</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Segment" title="data/mach-o.Segment">Segment</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-seg-prot" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L310" title="View source at line 310">Source</a></span></div>
 <div class="doc-body">
 
 Initial VM protection flags.
@@ -1038,7 +1038,7 @@ Initial VM protection flags.
 </article>
 
 <article class="doc-entry" id="v-symtab-nsyms">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symtab-nsyms</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-symtab-nsyms" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L382" title="View source at line 382">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symtab-nsyms</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-symtab-nsyms" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L397" title="View source at line 397">Source</a></span></div>
 <div class="doc-body">
 
 Number of symbol table entries.
@@ -1047,7 +1047,7 @@ Number of symbol table entries.
 </article>
 
 <article class="doc-entry" id="v-symtab-stroff">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symtab-stroff</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-symtab-stroff" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L386" title="View source at line 386">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symtab-stroff</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-symtab-stroff" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L401" title="View source at line 401">Source</a></span></div>
 <div class="doc-body">
 
 File byte offset of the string table.
@@ -1056,7 +1056,7 @@ File byte offset of the string table.
 </article>
 
 <article class="doc-entry" id="v-symtab-strsize">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symtab-strsize</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-symtab-strsize" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L390" title="View source at line 390">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symtab-strsize</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-symtab-strsize" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L405" title="View source at line 405">Source</a></span></div>
 <div class="doc-body">
 
 Byte length of the string table.
@@ -1065,7 +1065,7 @@ Byte length of the string table.
 </article>
 
 <article class="doc-entry" id="v-symtab-symoff">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symtab-symoff</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-symtab-symoff" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L378" title="View source at line 378">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symtab-symoff</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-symtab-symoff" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L393" title="View source at line 393">Source</a></span></div>
 <div class="doc-body">
 
 File byte offset of the symbol table.
@@ -1074,7 +1074,7 @@ File byte offset of the symbol table.
 </article>
 
 <article class="doc-entry" id="v-symtab-syms">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symtab-syms</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a></code><span class="doc-sig-links"><a href="#v-symtab-syms" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L394" title="View source at line 394">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symtab-syms</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-Symtab" title="data/mach-o.Symtab">Symtab</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/mach-o/#t-MachOSymbol" title="data/mach-o.MachOSymbol">MachOSymbol</a></code><span class="doc-sig-links"><a href="#v-symtab-syms" title="Permalink">#</a><a href="/packages/stdlib/data/mach-o/source/#L409" title="View source at line 409">Source</a></span></div>
 <div class="doc-body">
 
 Decoded symbol entries in table order.

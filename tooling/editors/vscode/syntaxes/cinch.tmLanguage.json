@@ -146,7 +146,15 @@
         },
         {
           "name": "keyword.other.meta.cinch",
+          "match": "(?<=\\bmeta\\s+)insert\\b(?![A-Za-z0-9_'!?-])"
+        },
+        {
+          "name": "keyword.other.meta.cinch",
           "match": "\\b(table|lattice|attr|rule|lint|test|on)\\b(?![A-Za-z0-9_\\'!?-])"
+        },
+        {
+          "name": "storage.type.declaration.cinch",
+          "match": "(?<=^|\\s)query\\b(?![A-Za-z0-9_'!?-/])(?=\\s+[a-z_][A-Za-z0-9_'!?-]*(?:\\s*:(?!=)|[^=\\n]*(?<![=!<>])=(?!=)))"
         },
         {
           "name": "storage.type.declaration.cinch",

@@ -92,6 +92,7 @@ import data/string as string
 import text/fnv (fnv64a, fnv64a-update)
 import text/json (digest-hex)
 import text/parse (Failed, Outcome, Parsed)
+import text/sha256 as sha256
 import text/show (int-to-string, nat-to-string)
 
 export iface-schema-version
@@ -308,15 +309,21 @@ u64-decimal h = from-u64 h
 -- The FNV-1a 64 spelling the interface's `source_hash` must carry for these
 -- source bytes (`interface::content_hash`).
 fnv-source-hash: Bytes -> String
-fnv-source-hash src = u64-decimal (hash-source-blocks src 0 0xCBF29CE484222325)
+fnv-source-hash src =
+  let n = len src
+      rem = len-i64 src
+  in if 8 <= n then
+    let lim8-n = n - 8 in
+    let lim8 = nat/to-i64 lim8-n in
+    u64-decimal (hash-source-blocks src lim8-n lim8 0 rem 0xCBF29CE484222325)
+  else u64-decimal (hash-source-tail src 0 rem 0xCBF29CE484222325)
 
 -- Object files and source slabs can be tens of MiB. Load eight bytes at
 -- once, in wire order, keeping the FNV dependency chain in registers.
-#[decreases(len src - i)]
-hash-source-blocks: Bytes -> Nat -> U64 -> U64
-hash-source-blocks src i h =
-  if i + 8 <= len src then
-    let word = load-le64 src i
+hash-source-blocks: (lim8-n + 8 <= len src) => (src: Bytes) -> (lim8-n: Nat) -> (lim8: { r: I64 | r == lim8-n }) -> I64 -> I64 -> U64 -> U64
+hash-source-blocks src lim8-n lim8 i rem h =
+  if ge-i64 rem 8 && 0 <= i && i <= lim8 then
+    let word = load-le64-at src i
         a = fnv-byte h (bit-and-u64 word 255)
         b = fnv-byte a (bit-and-u64 (wrapping-shr-u64 word 8) 255)
         c = fnv-byte b (bit-and-u64 (wrapping-shr-u64 word 16) 255)
@@ -324,8 +331,14 @@ hash-source-blocks src i h =
         e = fnv-byte d (bit-and-u64 (wrapping-shr-u64 word 32) 255)
         f = fnv-byte e (bit-and-u64 (wrapping-shr-u64 word 40) 255)
         g = fnv-byte f (bit-and-u64 (wrapping-shr-u64 word 48) 255)
-    in hash-source-blocks src (i + 8) (fnv-byte g (wrapping-shr-u64 word 56))
-  else if i < len src then hash-source-blocks src (i + 1) (fnv-byte h (u8-to-u64 (get-u8 src i)))
+    in hash-source-blocks src lim8-n lim8 (wrapping-add-i64 i 8) (wrapping-sub-i64 rem 8) (fnv-byte g (wrapping-shr-u64 word 56))
+  else hash-source-tail src i rem h
+
+hash-source-tail: Bytes -> I64 -> I64 -> U64 -> U64
+hash-source-tail src i rem h =
+  if le-i64 rem 0 then h
+  else if 0 <= i && i < len-i64 src then
+    hash-source-tail src (wrapping-add-i64 i 1) (wrapping-sub-i64 rem 1) (fnv-byte h (u8-to-u64 (get-u8-at src i)))
   else h
 
 -- Hash the same byte stream as ordered-json-bytes without assembling the
@@ -411,7 +424,7 @@ prim json-word-unescaped: I64 -> I64 -> Bool
 -- the header): this is the digest the package identity uses, exposed where a
 -- consumer wants a cryptographic one.
 sha256-hex: Bytes -> String
-sha256-hex src = digest-hex (sha256-bytes src)
+sha256-hex src = digest-hex (sha256/sum src)
 
 -- ------------------------------------------------------------- json walk
 

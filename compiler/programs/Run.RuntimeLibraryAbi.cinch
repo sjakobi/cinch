@@ -66,6 +66,6 @@ batch count = if count == 0 then 0 else
             code -> code
         other -> 2
 main: [IO, Diverge] Int
-main u = case read (from-string "batch.count") of
+main = case read (from-string "batch.count") of
   Err error -> 2
   Ok count -> batch (bytes/len count)

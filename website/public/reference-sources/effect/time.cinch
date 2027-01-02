@@ -57,16 +57,16 @@
 -- Module scheme (design/base-library.md): `Effect.*` is the effect
 -- system's vocabulary.
 
-import data/time/monotonic as monotonic
 import data/machine
 import data/nat
 import data/option
+import data/time/duration (Duration, from-millis, saturating-to-millis)
+import data/time/monotonic (Monotonic, elapsed-between, from-raw-nanos, to-raw-nanos)
+import data/time/monotonic as monotonic
+import data/time/timestamp (Timestamp, from-unix-nanos)
+import effect/clock as Clock
 import relation/eq
 import relation/ord
-import effect/clock as Clock
-import data/time/duration (Duration, from-millis, saturating-to-millis)
-import data/time/monotonic (Monotonic, from-raw-nanos, to-raw-nanos, elapsed-between)
-import data/time/timestamp (Timestamp, from-unix-nanos)
 
 export now, monotonic-now, elapsed-since
 export sleep-for, sleep-until
@@ -75,7 +75,6 @@ export deadline-remaining, deadline-expired
 export to-clock-duration, from-clock-duration
 export timeout-after
 export Clock/Timeout, Clock/TimedOut, Clock/Finished
-
 
 -- A clock word as an `I64`. `Effect.Clock`'s readers are the
 -- runtime's `0..=i64::MAX` words as `U64`, so the checked
@@ -194,5 +193,5 @@ sleep-until dl = sleep-for (deadline-remaining dl)
 -- from this module so a caller needs no `Effect.Clock` import. The
 -- computation runs on another task, so what it captures must be
 -- shareable across tasks: the `Concurrent` tail of its row says so.
-timeout-after: forall r a e. Concurrent e => Duration -> ( [IO, Cancel r, ..e] a) %1 -> [Async r, IO, Cancel r, ..e] Clock/Timeout a
+timeout-after: forall r a e. Concurrent e => Duration -> ([IO, Cancel r, ..e] a) %1 -> [Async r, IO, Cancel r, ..e] Clock/Timeout a
 timeout-after d work = Clock/timeout (to-clock-duration d) work

@@ -6,44 +6,51 @@
 -- directly with socket listeners. The cookie-aware client threads an immutable CookieJar across requests
 -- and redirect chains without ambient mutable state.
 
-import effect/net as net
-import text/http as text-http
-import effect/tls as effect-tls
-import crypto/tls as crypto-tls
-import effect/http as effect-http
-import text/url as url
-import data/string as string
 import crypto/tls (config-default)
+import crypto/tls as crypto-tls
 import data/bool
 import data/bytes
+import data/bytes-builder (BytesBuilder, with-capacity, push-bytes, finish)
 import data/bytes/build as build
-import data/cookie-jar (CookieJar, set-cookies-url, cookies-url)
+import data/cookie-jar (CookieJar, cookies-url, set-cookies-url)
 import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice-bytes)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice-bytes
+)
+import data/string as string
 import effect/clock
 import effect/http (
-  BadUrl, NoTls, UnsupportedScheme, render-error, MkHttpRequest, Response, status, reason, request-max,
-  request-tls-max, max-response-bytes)
+  BadUrl, MkHttpRequest, NoTls, Response, UnsupportedScheme, max-response-bytes, reason,
+  render-error, request-max, request-tls-max, status
+)
+import effect/http as effect-http
 import effect/net (
-  NotFound, PermissionDenied, InvalidArgument, Cancelled, Socket, Listener, listen, listener-close)
-import effect/tls (io-error-message, Conn, server)
-import text/cookie (Cookie, name, value, quoted)
+  Cancelled, InvalidArgument, Listener, NotFound, PermissionDenied, Socket, listen, listener-close
+)
+import effect/net as net
+import effect/tls (Conn, io-error-message, server)
+import effect/tls as effect-tls
+import text/cookie (Cookie, name, quoted, value)
 import text/http (
-  status-moved-permanently, status-found, status-see-other, status-temporary-redirect,
-  status-permanent-redirect, status-bad-request, status-not-found, status-method-not-allowed,
-  status-request-entity-too-large, method-get, method-head, method-post, ProtoIncomplete,
-  ProtoTooLarge, proto-error-message, header-del, header-from-pairs, header-to-pairs, WireRequest,
-  new-request, req-method, req-request-uri, req-host, req-headers, req-body, req-close,
-  req-with-header, req-with-headers, req-with-path-values, WireResponse, response-new, response-error,
-  response-redirect, resp-status, resp-header, resp-cookies, resp-with-reason, resp-with-header,
-  parse-request-limit, render-response, render-response-for, ServeMux, MuxMatched, MuxRedirect,
-  MuxMethodNotAllowed, MuxNotFound, mux-handler, mux-allow-header)
+  MuxMatched, MuxMethodNotAllowed, MuxNotFound, MuxRedirect, ProtoIncomplete, ProtoTooLarge,
+  ServeMux, WireRequest, WireResponse, header-del, header-from-pairs, header-to-pairs, method-get,
+  method-head, method-post, mux-allow-header, mux-handler, new-request, parse-request-limit,
+  proto-error-message, render-response, render-response-for, req-body, req-close, req-headers,
+  req-host, req-method, req-request-uri, req-with-header, req-with-headers, req-with-path-values,
+  resp-cookies, resp-header, resp-status, resp-with-header, resp-with-reason, response-error,
+  response-new, response-redirect, status-bad-request, status-found, status-method-not-allowed,
+  status-moved-permanently, status-not-found, status-permanent-redirect,
+  status-request-entity-too-large, status-see-other, status-temporary-redirect
+)
+import text/http as text-http
 import text/show (nat-to-string)
-import text/url (Url, to-text, hostname, request-uri, parse-text, resolve-reference)
+import text/url (Url, hostname, parse-text, request-uri, resolve-reference, to-text)
+import text/url as url
 
 export Error, NetError, ProtoError, MaxRequestsReached, TlsError, server-error-message
 export Config (..), Config (..), server-config-default, config-with-limits
@@ -52,8 +59,10 @@ export Handler (..), Handler (..), handler-func, handler-pure, run-handler
 export mux-handler, not-found-handler, redirect-handler
 export serve-socket, serve-socket-with, serve-socket-once, serve-accept, serve-bytes
 export serve-listener, serve-listener-n, listen-and-serve, listen-and-serve-with
-export serve-tls, serve-tls-with, serve-tls-listener-n, listen-and-serve-tls, listen-and-serve-tls-with
-export ClientError, ClientHttpError, ClientTooManyRedirects, ClientBadRedirectLocation, client-error-message
+export serve-tls, serve-tls-with, serve-tls-listener-n, listen-and-serve-tls,
+  listen-and-serve-tls-with
+export ClientError, ClientHttpError, ClientTooManyRedirects, ClientBadRedirectLocation,
+  client-error-message
 export Client (..), Client (..), client-default, client-with-jar, client-with-max-redirects
 export client-with-max-bytes, client-with-time, client-with-tls, client-jar
 export http-client-do, client-get, client-post
@@ -317,12 +326,12 @@ serve-socket-once sock hdl =
 
 -- | Repeatedly accept sockets from a listener callback until Ok None signals graceful shutdown,
 -- serving each connection with the given configuration and closing it afterwards.
-serve-accept: Config -> ( [IO] Result net/Error (Option Socket)) %many -> Handler -> [IO] Result Error Nat
+serve-accept: Config -> ([IO] Result net/Error (Option Socket)) %many -> Handler -> [IO] Result Error Nat
 serve-accept cfg accept-fn hdl = accept-loop cfg accept-fn hdl 0
 
 -- | Tail-recursive accept loop counting total served requests.
 #[diverges]
-accept-loop: Config -> ( [IO] Result net/Error (Option Socket)) %many -> Handler -> Nat -> [IO] Result Error Nat
+accept-loop: Config -> ([IO] Result net/Error (Option Socket)) %many -> Handler -> Nat -> [IO] Result Error Nat
 accept-loop cfg accept-fn hdl total = case accept-fn of
   Err ne -> Err (NetError ne)
   Ok None -> Ok total
@@ -336,19 +345,18 @@ accept-loop cfg accept-fn hdl total = case accept-fn of
 -- | Serve one or more HTTP/1.1 requests directly from an in-memory wire byte buffer,
 -- returning the concatenated wire response bytes and total requests served.
 serve-bytes: Config -> Bytes -> Handler -> [IO] Result Error (Bytes, Nat)
-serve-bytes cfg input hdl = serve-bytes-loop cfg input hdl Nil 0
+serve-bytes cfg input hdl = serve-bytes-loop (len input + 1) cfg input hdl (with-capacity 256) 0
 
--- | Tail-recursive in-memory wire buffer serving loop.
-#[diverges]
-serve-bytes-loop: Config -> Bytes -> Handler -> List Bytes -> Nat -> [IO] Result Error (Bytes, Nat)
-serve-bytes-loop cfg buf hdl out-acc served =
+-- | Tail-recursive in-memory wire buffer serving loop writing responses into a `%1`-linear `BytesBuilder`.
+serve-bytes-loop: Nat -> Config -> Bytes -> Handler -> BytesBuilder %1 -> Nat -> [IO] Result Error (Bytes, Nat)
+serve-bytes-loop fuel cfg buf hdl out-bb served =
   let max-req = cfg-max-requests cfg in
-  if len buf == 0 || (max-req > 0 && served >= max-req) then
-    Ok (build/concat (reverse out-acc), served)
+  if fuel == 0 || len buf == 0 || (max-req > 0 && served >= max-req) then
+    Ok (finish out-bb, served)
   else case parse-request-limit (cfg-max-head cfg) (cfg-max-body cfg) buf of
     Err pe ->
       let err-resp = resp-with-header (proto-error-response pe) "Connection" "close" in
-      Ok (build/concat (reverse (Cons (render-response err-resp) out-acc)), served)
+      Ok (finish (push-bytes out-bb (render-response err-resp)), served)
     Ok (req, used) -> do
       resp0 <- run-handler hdl req
       let next-served = served + 1
@@ -358,9 +366,10 @@ serve-bytes-loop cfg buf hdl out-acc served =
             || (max-req > 0 && next-served >= max-req))
       let resp1 = finalize-response req resp0 closing
       let wire = render-response-for (req-method req) resp1
+      let next-bb = push-bytes out-bb wire
       let rest = slice-bytes buf used (len buf)
-      if closing then Ok (build/concat (reverse (Cons wire out-acc)), next-served)
-        else serve-bytes-loop cfg rest hdl (Cons wire out-acc) next-served
+      if closing then Ok (finish next-bb, next-served)
+        else serve-bytes-loop (fuel - 1) cfg rest hdl next-bb next-served
 
 -- ---------------------------------------------------------------------
 -- TCP Listener serving over Effect.Net.

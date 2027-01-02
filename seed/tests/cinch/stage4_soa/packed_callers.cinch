@@ -1,0 +1,69 @@
+import cinch/anf/callers (build-reverse-callers-col, build-sym-to-def-col, callers-of)
+import cinch/anf/slab (
+  AnfDefRow, AnfSlab, DefId, anf-gflag-foreign, anf-gflag-method,
+  anf-gflag-qualified, anf-slab-empty, anf-tag-global
+)
+import cinch/soa/index (MkNodeHeader, NodeHeader)
+import cinch/soa/storable (
+  ColBuilder, FrozenCol, Storable, cbuild-empty, cbuild-push-only, freeze-col
+)
+import cinch/soa/sym-pool (
+  SymPool, freeze-symbols, sflag-main-entry, sym-builder-intern-u32, sym-builder-with-capacity,
+  sym-pool-has-flag-u32, sym-pool-resolve-u32, sym-raw-true
+)
+import data/list (Cons, List, Nil)
+import data/machine (eq-u32)
+
+row: U32 -> U32 -> U32 -> AnfDefRow
+row sym first last = AnfDefRow {
+  adef-name-sym = sym,
+  adef-start-node = first,
+  adef-root-node = last,
+  adef-arity-max-local = 0,
+  adef-clause-start = 0,
+  adef-clause-len-flags = 0,
+}
+
+global: U8 -> NodeHeader
+global flags = MkNodeHeader anf-tag-global flags 0 0
+
+column: forall idx a. Storable a => (ColBuilder idx a) %1 -> List a -> FrozenCol idx a
+column acc rows = case rows of
+  Nil -> freeze-col acc
+  Cons x rest -> column (cbuild-push-only acc x) rest
+
+main: Int
+main =
+  case sym-builder-intern-u32 (sym-builder-with-capacity 1) "main" of
+    (s1, a) -> case sym-builder-intern-u32 s1 "b" of
+      (s2, b) -> case sym-builder-intern-u32 s2 "c" of
+        (s3, c) -> case sym-builder-intern-u32 s3 "d" of
+          (s4, d) -> case sym-builder-intern-u32 s4 "b" of
+            (s5, again) -> case sym-builder-intern-u32 s5 "True" of
+              (s6, builtin) -> check (freeze-symbols s6) a b c d again builtin
+
+check: SymPool -> U32 -> U32 -> U32 -> U32 -> U32 -> U32 -> Int
+check syms a b c d again builtin =
+  let
+    -- A references B twice with C between. B references itself and
+    -- uses D only via excluded global forms. C and D both call B.
+    slab = AnfSlab {
+      ..anf-slab-empty,
+      anf-headers = column cbuild-empty [
+        global 0, global 0, global 0, global 0, global anf-gflag-foreign,
+        global anf-gflag-qualified, global anf-gflag-method, global 0, global 0
+      ],
+      anf-a = column cbuild-empty [b, c, again, b, d, d, d, b, b],
+      anf-defs = column cbuild-empty [row a 0 2, row b 3 6, row c 7 7, row d 8 8],
+    }
+    graph = build-reverse-callers-col slab (build-sym-to-def-col slab syms)
+    order = case callers-of graph (DefId 1) of
+      Cons x (Cons y (Cons z Nil)) -> eq-u32 x 3 && eq-u32 y 2 && eq-u32 z 0
+      _ -> False
+    once = case callers-of graph (DefId 2) of
+      Cons x Nil -> eq-u32 x 0
+      _ -> False
+    skipped = case callers-of graph (DefId 3) of Nil -> True; _ -> False
+  in if eq-u32 b again && eq-u32 builtin sym-raw-true && sym-pool-resolve-u32 syms c == "c"
+    && sym-pool-has-flag-u32 syms a sflag-main-entry && order && once && skipped
+    then 42 else 1

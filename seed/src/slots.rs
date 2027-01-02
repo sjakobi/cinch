@@ -66,10 +66,13 @@ pub enum SlotOp {
     EnsureUnique,
     Copy,
     RunMut,
+    Grow,
+    TryGrow,
+    NewLike,
 }
 
 impl SlotOp {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 15] = [
         Self::New,
         Self::Len,
         Self::Read,
@@ -82,6 +85,9 @@ impl SlotOp {
         Self::EnsureUnique,
         Self::Copy,
         Self::RunMut,
+        Self::Grow,
+        Self::TryGrow,
+        Self::NewLike,
     ];
 
     /// The operation part of the intrinsic symbol (`cinch.runtime.<name>`).
@@ -99,6 +105,9 @@ impl SlotOp {
             Self::EnsureUnique => "slotsEnsureUnique",
             Self::Copy => "slotsCopy",
             Self::RunMut => "runMut",
+            Self::Grow => "slotsGrow",
+            Self::TryGrow => "slotsTryGrow",
+            Self::NewLike => "slotsNewLike",
         }
     }
 
@@ -114,6 +123,8 @@ impl SlotOp {
         let a = Ty::Param("a".into());
         let slots = || Ty::Adt("Array".into(), vec![Ty::Param("a".into())]);
         let word = || Ty::Prim(Scalar::U64);
+        let usize_ty = || Ty::Prim(Scalar::Usize);
+        let opt = |t: Ty| Ty::Adt(crate::known::OPTION.into(), vec![t]);
         match self {
             Self::New => (vec![word()], slots()),
             Self::Len => (vec![slots()], word()),
@@ -128,18 +139,23 @@ impl SlotOp {
                 let row = crate::types::EffRow::closed(vec![crate::types::EffLabel::with_arg("Mut", "r")]);
                 (vec![Ty::fun_eff(Ty::Unit, row, a.clone())], a)
             }
+            Self::Grow => (vec![slots(), usize_ty()], slots()),
+            Self::TryGrow => (vec![slots(), usize_ty()], opt(slots())),
+            Self::NewLike => (vec![slots(), usize_ty()], slots()),
         }
     }
 
     /// Whether the unit takes over parameter `i`'s reference: the value a
-    /// write stores, or the backing block `slotsEnsureUnique` reuses/replaces.
+    /// write stores, or the backing block `slotsEnsureUnique`/`slotsGrow`
+    /// reuses/replaces.
     pub fn consumes(self, i: usize) -> bool {
-        (self == Self::Write && i == 2) || (self == Self::EnsureUnique && i == 0)
+        (self == Self::Write && i == 2)
+            || ((self == Self::EnsureUnique || self == Self::Grow) && i == 0)
     }
 }
 
 /// The runtime entries the emitted units call, as module declarations.
-pub const DECLARES: [&str; 8] = [
+pub const DECLARES: [&str; 9] = [
     "declare void @llvm.prefetch.p0(ptr, i32, i32, i32)",
     "declare i64 @cinch_slots_new(i64, i64)",
     "declare i64 @cinch_slots_move(i64, i64, i64, i64, i64)",
@@ -148,6 +164,7 @@ pub const DECLARES: [&str; 8] = [
     "declare i64 @cinch_slots_clear(i64, i64, i64)",
     "declare i64 @cinch_slots_fault(i64)",
     "declare i64 @cinch_nat_low_word(i64)",
+    "declare i64 @cinch_slots_write_barrier(i64, i64)",
 ];
 
 /// Whether words of `class` carry a count, so a zero word is a hole.

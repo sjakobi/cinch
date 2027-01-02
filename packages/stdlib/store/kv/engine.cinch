@@ -33,6 +33,7 @@ import data/wide
 import engine/simd/scan
 import engine/timer
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 import store/wal/engine (DiskOps, Engine, RecoveryReport, append-dma, recover-with)
 import store/wal/format

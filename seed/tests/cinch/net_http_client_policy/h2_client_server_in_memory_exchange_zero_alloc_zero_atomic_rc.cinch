@@ -15,6 +15,7 @@ import net/http/v2/conn (
   refill-budgets, last-data-off, last-data-len, write-initial-settings, write-client-preface,
   next-client-stream-id, send-request, send-request-data, feed, send-response)
 import prim/atomic
+import mem/heap (no-alloc)
 
 copy-str-to-dma: String -> I64 -> [MVar] U32
 copy-str-to-dma s dst =

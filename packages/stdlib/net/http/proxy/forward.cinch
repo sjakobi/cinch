@@ -35,6 +35,7 @@ import engine/reactor/linux (iosqe-io-link)
 import engine/reactor/linux as linux
 import engine/simd/scan
 import engine/types
+import mem/heap (no-alloc)
 import net/http/proxy/maglev as maglev
 import net/http/proxy/pool as pool
 import net/http/types (

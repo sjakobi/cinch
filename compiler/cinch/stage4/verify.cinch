@@ -1,6 +1,6 @@
 -- | Self-hosted Cinch Stage 4 Formal Verification Engine:
 --   * 64-bit Known-Bits bitvector prover (`bv_decide` mask invariants + counterexamples)
---   * `#[fip]`, `#[no-alloc]`, and `#[alloc(N)]` allocation-budget verifier on `IrSlab`
+--   * `#[in-place]` and `#[no-alloc]` allocation verifier on `IrSlab`
 --   * Structural/measure totality checker
 --   * Uncapped BFS `machine` + `refines` state-space model checker executing live Cinch functions!
 --
@@ -107,7 +107,7 @@ prove-bv-eq-zero term =
   in if eq-u64 unknown-or-one 0 then BvProved else BvCounterexample unknown-or-one
 
 -- ------------------------------------------------------------------
--- 2. `#[fip]`, `#[no-alloc]`, `#[alloc(N)]`, and Totality Verification
+-- 2. `#[in-place]`, `#[no-alloc]`, and Totality Verification
 -- ------------------------------------------------------------------
 
 data AllocConstraint

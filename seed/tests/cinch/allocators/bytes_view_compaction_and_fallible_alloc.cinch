@@ -1,0 +1,62 @@
+-- expect: run 42
+import data/bytes as bytes
+import data/bytes/view as view
+import data/machine (eq-u8)
+import data/mutable (run-mut)
+import data/mutable/vec as vec
+import data/option (None, Option, Some)
+import data/result (Err, Ok, Result)
+import mem/heap (Exhausted, with-heap)
+import mem/heap as heap
+
+check-view: view/View -> Bool
+check-view v =
+  if view/byte-length v == 2 then
+    case view/get v 0 of
+      Some b -> eq-u8 b 30
+      None -> False
+  else False
+
+check-bytes-len: Nat -> Result Exhausted Bytes -> Bool
+check-bytes-len want r = case r of
+  Ok b -> bytes/len b == want
+  Err Exhausted -> False
+
+is-exhausted-bytes: Result Exhausted Bytes -> Bool
+is-exhausted-bytes r = case r of
+  Err Exhausted -> True
+  Ok _ -> False
+
+test-vec-fallible: Unit -> Bool
+test-vec-fallible _ = run-mut (do
+  v <- vec/new
+  r1 <- vec/try-reserve v (4: Usize)
+  r2 <- vec/try-push v 42
+  r3 <- with-heap (heap/limit (256: Usize) heap/default) (do
+    v2 <- vec/new
+    vec/try-reserve v2 (100000: Usize))
+  first <- vec/get v 0
+  case (r1, r2, r3, first) of
+    (Ok (), Ok (), Err Exhausted, Some 42) -> True
+    _ -> False)
+
+-- Verifies:
+-- 1. `BytesView` escaping `with-heap heap/bump` compacts cleanly with zero UAF.
+-- 2. `bytes/new-aligned`, `bytes/try-new`, `bytes/try-new-aligned` succeed and return `Err Exhausted` under `heap/limit`.
+-- 3. `vec/try-reserve` and `vec/try-push` succeed and return `Err Exhausted` under `heap/limit`.
+main: Int
+main =
+  let escaped-view = with-heap heap/bump (
+    let raw = bytes/from-u8s [10, 20, 30, 40, 50, 60] in
+    case view/view-range raw 2 4 of
+      Ok v -> v
+      Err _ -> view/view (bytes/new 0)) in
+  let view-ok = check-view escaped-view in
+  let aligned = bytes/new-aligned (128: Usize) (64: Usize) in
+  let aligned-ok = bytes/len aligned == 128 in
+  let try-ok = check-bytes-len 32 (bytes/try-new (32: Usize)) in
+  let try-al-ok = check-bytes-len 64 (bytes/try-new-aligned (64: Usize) (64: Usize)) in
+  let try-oom = with-heap (heap/limit (128: Usize) heap/default) (
+    is-exhausted-bytes (bytes/try-new (65536: Usize))) in
+  let vec-ok = test-vec-fallible () in
+  if view-ok && aligned-ok && try-ok && try-al-ok && try-oom && vec-ok then 42 else 1

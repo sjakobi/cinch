@@ -1,7 +1,8 @@
 
 import data/mutable (run-mut)
 import data/result (Result, Ok, Err)
-import effect/allocator (with-bump-allocator)
+import mem/heap (with-heap)
+import mem/heap as heap
 import effect/concurrent
 
 #[diverges]

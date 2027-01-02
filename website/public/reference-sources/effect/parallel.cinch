@@ -1,0 +1,40 @@
+-- | Ordered rounds of pure work. A caller supplies the join so that each
+-- parBoth lambda captures concrete values at the checked launch site.
+-- Use effect/concurrent for tasks that need IO or asynchronous cancellation.
+import data/result (Result, Ok, Err)
+
+export Command (..), Outcome (..), rounds
+
+-- | Decide before launching the next pair of actions.
+data Command
+  | Finish: Command
+  | Cancel: Command
+  | Run: Command
+
+-- | The state is always the most recent committed checkpoint. A failure
+-- also carries the selected error from the attempted round.
+data Outcome s err
+  | Finished: s -> Outcome s err
+  | Cancelled: s -> Outcome s err
+  | Failed: s -> err -> Outcome s err
+
+-- | Run until decide returns Finish or Cancel, or a joined action fails.
+-- Both actions see the same state. The left error wins if both fail,
+-- independent of completion order. Only two successes call advance,
+-- in argument order. Cancellation is a decision between rounds and
+-- cannot interrupt an action already running.
+--
+-- Example with two independent computations returning Result values:
+--   work state = parBoth (\() -> left state) (\() -> right state)
+--   result = rounds decide work advance initial
+--
+-- A decision that always returns Run can run forever.
+#[diverges]
+rounds: forall s err a b. (s -> Command) -> (s -> (Result err a, Result err b)) -> (s -> a -> b -> s) -> s -> Outcome s err
+rounds decide work advance state = case decide state of
+  Finish -> Finished state
+  Cancel -> Cancelled state
+  Run -> case work state of
+    (Err problem, _) -> Failed state problem
+    (Ok _, Err problem) -> Failed state problem
+    (Ok x, Ok y) -> rounds decide work advance (advance state x y)

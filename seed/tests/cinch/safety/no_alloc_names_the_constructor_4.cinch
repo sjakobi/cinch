@@ -1,4 +1,5 @@
 
+import mem/heap (no-alloc)
 #[no-alloc]
 memo: Int -> Int
 memo x = y

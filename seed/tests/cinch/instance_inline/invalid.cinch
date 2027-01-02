@@ -1,0 +1,6 @@
+-- expect: refuse "always"
+signature Value a
+  score: a -> Int
+instance Value_Int: Value Int
+  #[inline(sometimes)]
+  score x = x

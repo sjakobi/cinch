@@ -20,6 +20,7 @@ import store/lsm/engine (
   ok, status-found, status-not-found, StorageOps, darwin-storage-ops, Engine, destroy-with, put-raw,
   delete-raw, get-cached-raw, get-raw, flush, compact, recover)
 import text/show
+import mem/heap (no-alloc)
 
 foreign import ccall "write" c-write: I32 -> I64 -> I64 -> [IO] I64
 

@@ -1,0 +1,13 @@
+-- expect: run 42
+signature Choose a
+  seed-value: a -> Int
+  keep-value: a -> a
+  keep-value x = x
+
+#[noinline]
+instance Choose_Int: Choose Int
+  #[inline(always)]
+  seed-value n = n + 2
+
+main: Int
+main = seed-value (keep-value (40: Int))

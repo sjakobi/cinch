@@ -1,0 +1,12 @@
+-- expect: refuse "terminat"
+data Pattern
+  | Leaf: Nat -> Pattern
+  | Wrap: Pattern -> Pattern
+
+walk: Pattern -> Nat
+walk pat = case pat of
+  Leaf x -> x
+  Wrap child -> walk (Wrap child)
+
+main: Int
+main = 0

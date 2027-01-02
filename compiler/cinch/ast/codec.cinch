@@ -1,6 +1,7 @@
 import algebra/semigroup
 import cinch/ast
 import cinch/ast as ast
+import cinch/binary as binary
 import cinch/document (JArr, JArrEnd, JBool, JNull, JStr, Json)
 import data/bool as bool
 import data/bytes (get, len)
@@ -129,6 +130,7 @@ expr-unmodeled-count e = case e of
   ELitInt s text -> 0
   ELitFloat s text -> 0
   ELitStr s text -> 0
+  ELitBytes _ _ -> 0
   ELitChar s text -> 0
   ELitSym s text -> 0
   EUnit s -> 0
@@ -152,6 +154,7 @@ expr-unmodeled-count e = case e of
   ECase s scrut alts -> expr-unmodeled-count scrut + alts-unmodeled alts
   EGuarded s guard body -> expr-unmodeled-count guard + expr-unmodeled-count body
   EForget s atoms x -> type-unmodeled-count atoms + expr-unmodeled-count x
+  EAttr s _ x -> expr-unmodeled-count x
   EAnn s x t -> expr-unmodeled-count x + type-unmodeled-count t
   EForall s vs body -> expr-unmodeled-count body
   EUsing s bounds body -> bounds-unmodeled bounds + expr-unmodeled-count body
@@ -353,8 +356,7 @@ decls-unmodeled ds = case ds of
   other -> 0
 
 module-unmodeled-count: Module -> Nat
-module-unmodeled-count m = case m of
-  Module s name decls -> decl-unmodeled-count decls
+module-unmodeled-count m = sum 0 (list/map decl-unmodeled-count (module-decls m))
 
 program-unmodeled-count: Program -> Nat
 program-unmodeled-count p = case p of
@@ -487,6 +489,7 @@ source-identity-expr value = case value of
   ELitInt part0 part1 -> JArr (JStr "ELitInt") (JArr (JStr part1) (JArrEnd))
   ELitFloat part0 part1 -> JArr (JStr "ELitFloat") (JArr (JStr part1) (JArrEnd))
   ELitStr part0 part1 -> JArr (JStr "ELitStr") (JArr (JStr part1) (JArrEnd))
+  ELitBytes _ buf -> JArr (JStr "ELitBytes") (JArr (JStr (binary/encode buf)) JArrEnd)
   ELitChar part0 part1 -> JArr (JStr "ELitChar") (JArr (JStr part1) (JArrEnd))
   ELitSym part0 part1 -> JArr (JStr "ELitSym") (JArr (JStr part1) (JArrEnd))
   EUnit part0 -> JArr (JStr "EUnit") (JArrEnd)
@@ -510,6 +513,7 @@ source-identity-expr value = case value of
   ECase part0 part1 part2 -> JArr (JStr "ECase") (JArr (source-identity-expr part1) (JArr (source-identity-expr part2) (JArrEnd)))
   EGuarded part0 part1 part2 -> JArr (JStr "EGuarded") (JArr (source-identity-expr part1) (JArr (source-identity-expr part2) (JArrEnd)))
   EForget s atoms x -> JArr (JStr "EForget") (JArr (source-identity-type atoms) (JArr (source-identity-expr x) JArrEnd))
+  EAttr s attr x -> JArr (JStr "EAttr") (JArr (JStr attr) (JArr (source-identity-expr x) JArrEnd))
   EAnn part0 part1 part2 -> JArr (JStr "EAnn") (JArr (source-identity-expr part1) (JArr (source-identity-type part2) (JArrEnd)))
   EForall part0 part1 part2 -> JArr (JStr "EForall") (JArr (source-identity-names part1) (JArr (source-identity-expr part2) (JArrEnd)))
   EUsing part0 part1 part2 -> JArr (JStr "EUsing") (JArr (source-identity-type part1) (JArr (source-identity-expr part2) (JArrEnd)))
@@ -625,7 +629,6 @@ default-global-tag tag =
 
 -- The interface body is syntax, never checked Core. Decode only the
 -- portable forms and rebuild their lexical scopes before elaboration.
-#[diverges]
 default-row-names: Json -> Option (list/List String)
 default-row-names names = case names of
   JArrEnd -> Some []
@@ -1069,6 +1072,10 @@ default-expression sp globals bound syntax = case syntax of
       (case (default-type sp globals first, default-expression sp globals bound second) of
         (Some atoms, Some body) -> Some (EForget sp atoms body)
         other -> None)
+    "EAttr" ->
+      (case (first, default-expression sp globals bound second) of
+        (JStr attr, Some body) -> Some (EAttr sp attr body)
+        other -> None)
     "EForall" ->
       (case (default-name-list first, default-expression sp globals bound second) of
         (Some names, Some body) -> Some (EForall sp names body)
@@ -1365,7 +1372,7 @@ source-expression-children expression = case expression of
   EForall sp vs b -> [b]; EUsing sp ty b -> [b]; EBind sp n x -> [x]; EDoLet sp simple x -> [x]; EDo sp xs -> [xs]
   EHandle sp b h -> [b, h]; EHandler sp ty cs -> [cs]; EHandlerClause sp n ps k b r -> [b, r]
   ESupplied sp bs b -> [bs, b]; EWith sp bs b -> [bs, b]; EArg sp x r -> [x, r]; EBinding sp n x r -> [x, r]; EAlt sp p b r -> [b, r]
-  EForget sp ty x -> [x]; ETemplateScope sp n b -> [b]; EArgumentScope sp b -> [b]; ESyntaxCaptureUnder sp k n b -> [b]
+  EForget sp ty x -> [x]; EAttr sp _ x -> [x]; ETemplateScope sp n b -> [b]; EArgumentScope sp b -> [b]; ESyntaxCaptureUnder sp k n b -> [b]
   EQuote sp body -> [body]; ESplice sp body -> [body]
   -- Closed mutation quotations carry a citation, not a source child.
   other -> []
@@ -1401,6 +1408,7 @@ meta-unmodeled d = case d of
   MetaSnapshot s n options table source -> case source of
     Some e -> expr-unmodeled-count e
     None -> 0
+  MetaInsert s scoped tbl-expr rows-expr -> expr-unmodeled-count tbl-expr + expr-unmodeled-count rows-expr
 
 fact-payload-unmodeled: FactPayload -> Nat
 fact-payload-unmodeled p = case p of

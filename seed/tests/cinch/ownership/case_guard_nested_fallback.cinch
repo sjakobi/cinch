@@ -1,0 +1,16 @@
+-- expect: check
+-- Repeated guards over the same nested fields should visit each path once per row.
+data %1 Box a
+  | Box: a -> Box a
+
+test: Bool -> Bool -> Bool -> Bool -> Bool -> Box (Box (Box (Box (Box (Box (Box (Box (Box Bool)))))))) %1 -> Bool
+test a b c d e t = case t of
+  Box (Box (Box (Box (Box (Box (Box (Box (Box gate)))))))) | a -> gate
+  Box (Box (Box (Box (Box (Box (Box (Box (Box gate)))))))) | b -> gate
+  Box (Box (Box (Box (Box (Box (Box (Box (Box gate)))))))) | c -> gate
+  Box (Box (Box (Box (Box (Box (Box (Box (Box gate)))))))) | d -> gate
+  Box (Box (Box (Box (Box (Box (Box (Box (Box gate)))))))) | e -> gate
+  _ -> True
+
+main: Int
+main = 0

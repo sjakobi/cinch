@@ -1,0 +1,19 @@
+-- source: src/first.cinch
+keep-first = "throw @{Ignored} #[invariant(Ignored)]"
+-- source: src/middle.cinch
+capture n = throw @{Retryable} n
+-- source: src/checked.cinch
+next: Bool -> Option Bool
+next _ = Some True
+
+machine M
+  state = Bool
+  init = False
+  actions = [next]
+
+#[hotpatch]
+#[invariant(M)]
+unset: Bool -> Bool
+unset b = b == False
+-- source: src/last.cinch
+keep-last = 1

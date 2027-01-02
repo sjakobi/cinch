@@ -62,7 +62,7 @@ NAMED REFUSALS:
 # Types
 
 <article class="doc-entry" id="t-SystemZone">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SystemZone</strong></code><span class="doc-sig-links"><a href="#t-SystemZone" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L103" title="View source at line 103">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SystemZone</strong></code><span class="doc-sig-links"><a href="#t-SystemZone" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L106" title="View source at line 106">Source</a></span></div>
 <div class="doc-body">
 
 The system zone and where it came from.
@@ -71,7 +71,7 @@ The system zone and where it came from.
 </article>
 
 <article class="doc-entry" id="t-SystemZoneSource">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SystemZoneSource</strong></code><span class="doc-sig-links"><a href="#t-SystemZoneSource" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L94" title="View source at line 94">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SystemZoneSource</strong></code><span class="doc-sig-links"><a href="#t-SystemZoneSource" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L97" title="View source at line 97">Source</a></span></div>
 <div class="doc-body">
 
 Where `system-time-zone` found its answer.
@@ -81,7 +81,7 @@ Where `system-time-zone` found its answer.
 </article>
 
 <article class="doc-entry" id="t-TzDb">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TzDb</strong></code><span class="doc-sig-links"><a href="#t-TzDb" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L78" title="View source at line 78">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TzDb</strong></code><span class="doc-sig-links"><a href="#t-TzDb" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L81" title="View source at line 81">Source</a></span></div>
 <div class="doc-body">
 
 A zoneinfo directory. Abstract; `tzdb-at` makes one.
@@ -90,7 +90,7 @@ A zoneinfo directory. Abstract; `tzdb-at` makes one.
 </article>
 
 <article class="doc-entry" id="t-TzLookupError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TzLookupError</strong></code><span class="doc-sig-links"><a href="#t-TzLookupError" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L82" title="View source at line 82">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TzLookupError</strong></code><span class="doc-sig-links"><a href="#t-TzLookupError" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L85" title="View source at line 85">Source</a></span></div>
 <div class="doc-body">
 
 Why a lookup failed.
@@ -102,7 +102,7 @@ Why a lookup failed.
 # Values
 
 <article class="doc-entry" id="v-system-time">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">system-time</strong>: [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zone/#t-Zone" title="data/time/zone.Zone">Zone</a></code><span class="doc-sig-links"><a href="#v-system-time" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L265" title="View source at line 265">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">system-time</strong>: [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zone/#t-Zone" title="data/time/zone.Zone">Zone</a></code><span class="doc-sig-links"><a href="#v-system-time" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L268" title="View source at line 268">Source</a></span></div>
 <div class="doc-body">
 
 The system's zone.
@@ -111,7 +111,7 @@ The system's zone.
 </article>
 
 <article class="doc-entry" id="v-system-time-zone-source">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">system-time-zone-source</strong>: [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-SystemZone" title="effect/time/zone.SystemZone">SystemZone</a></code><span class="doc-sig-links"><a href="#v-system-time-zone-source" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L257" title="View source at line 257">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">system-time-zone-source</strong>: [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-SystemZone" title="effect/time/zone.SystemZone">SystemZone</a></code><span class="doc-sig-links"><a href="#v-system-time-zone-source" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L260" title="View source at line 260">Source</a></span></div>
 <div class="doc-body">
 
 The system's zone and where it was found: /etc/timezone's name
@@ -123,15 +123,15 @@ REFUSALS.)
 </article>
 
 <article class="doc-entry" id="v-system-zone-source">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">system-zone-source</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-SystemZone" title="effect/time/zone.SystemZone">SystemZone</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-SystemZoneSource" title="effect/time/zone.SystemZoneSource">SystemZoneSource</a></code><span class="doc-sig-links"><a href="#v-system-zone-source" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L110" title="View source at line 110">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">system-zone-source</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-SystemZone" title="effect/time/zone.SystemZone">SystemZone</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-SystemZoneSource" title="effect/time/zone.SystemZoneSource">SystemZoneSource</a></code><span class="doc-sig-links"><a href="#v-system-zone-source" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L113" title="View source at line 113">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-system-zone-time">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">system-zone-time</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-SystemZone" title="effect/time/zone.SystemZone">SystemZone</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zone/#t-Zone" title="data/time/zone.Zone">Zone</a></code><span class="doc-sig-links"><a href="#v-system-zone-time" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L106" title="View source at line 106">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">system-zone-time</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-SystemZone" title="effect/time/zone.SystemZone">SystemZone</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zone/#t-Zone" title="data/time/zone.Zone">Zone</a></code><span class="doc-sig-links"><a href="#v-system-zone-time" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L109" title="View source at line 109">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-tzdb-at">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tzdb-at</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-TzDb" title="effect/time/zone.TzDb">TzDb</a></code><span class="doc-sig-links"><a href="#v-tzdb-at" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L125" title="View source at line 125">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tzdb-at</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-TzDb" title="effect/time/zone.TzDb">TzDb</a></code><span class="doc-sig-links"><a href="#v-tzdb-at" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L128" title="View source at line 128">Source</a></span></div>
 <div class="doc-body">
 
 The database rooted at a directory (absolute, or relative to the
@@ -141,11 +141,11 @@ process's working directory).
 </article>
 
 <article class="doc-entry" id="v-tzdb-directory">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tzdb-directory</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-TzDb" title="effect/time/zone.TzDb">TzDb</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-tzdb-directory" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L128" title="View source at line 128">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tzdb-directory</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-TzDb" title="effect/time/zone.TzDb">TzDb</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-tzdb-directory" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L131" title="View source at line 131">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-tzdb-lookup">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tzdb-lookup</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-TzDb" title="effect/time/zone.TzDb">TzDb</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-TzLookupError" title="effect/time/zone.TzLookupError">TzLookupError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zone/#t-Zone" title="data/time/zone.Zone">Zone</a></code><span class="doc-sig-links"><a href="#v-tzdb-lookup" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L185" title="View source at line 185">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tzdb-lookup</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-TzDb" title="effect/time/zone.TzDb">TzDb</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-TzLookupError" title="effect/time/zone.TzLookupError">TzLookupError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zone/#t-Zone" title="data/time/zone.Zone">Zone</a></code><span class="doc-sig-links"><a href="#v-tzdb-lookup" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L188" title="View source at line 188">Source</a></span></div>
 <div class="doc-body">
 
 The zone called `name` in the database. The path's kind is asked
@@ -159,7 +159,7 @@ length and exhaust the heap).
 </article>
 
 <article class="doc-entry" id="v-tzdb-system">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tzdb-system</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-TzDb" title="effect/time/zone.TzDb">TzDb</a></code><span class="doc-sig-links"><a href="#v-tzdb-system" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L120" title="View source at line 120">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tzdb-system</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/time/zone/#t-TzDb" title="effect/time/zone.TzDb">TzDb</a></code><span class="doc-sig-links"><a href="#v-tzdb-system" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L123" title="View source at line 123">Source</a></span></div>
 <div class="doc-body">
 
 The system database, /usr/share/zoneinfo (see NAMED REFUSALS for
@@ -169,7 +169,7 @@ The system database, /usr/share/zoneinfo (see NAMED REFUSALS for
 </article>
 
 <article class="doc-entry" id="v-tzdb-valid-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tzdb-valid-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-tzdb-valid-name" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L172" title="View source at line 172">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tzdb-valid-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-tzdb-valid-name" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L175" title="View source at line 175">Source</a></span></div>
 <div class="doc-body">
 
 Whether a string is a zone name (the header's grammar). Pure.
@@ -178,7 +178,7 @@ Whether a string is a zone name (the header's grammar). Pure.
 </article>
 
 <article class="doc-entry" id="v-zoned-now">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">zoned-now</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zone/#t-Zone" title="data/time/zone.Zone">Zone</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zoned/#t-Zoned" title="data/time/zoned.Zoned">Zoned</a></code><span class="doc-sig-links"><a href="#v-zoned-now" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L273" title="View source at line 273">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">zoned-now</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zone/#t-Zone" title="data/time/zone.Zone">Zone</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zoned/#t-Zoned" title="data/time/zoned.Zoned">Zoned</a></code><span class="doc-sig-links"><a href="#v-zoned-now" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L276" title="View source at line 276">Source</a></span></div>
 <div class="doc-body">
 
 The current instant read in a zone.
@@ -187,7 +187,7 @@ The current instant read in a zone.
 </article>
 
 <article class="doc-entry" id="v-zoned-now-system">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">zoned-now-system</strong>: [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zoned/#t-Zoned" title="data/time/zoned.Zoned">Zoned</a></code><span class="doc-sig-links"><a href="#v-zoned-now-system" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L277" title="View source at line 277">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">zoned-now-system</strong>: [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/time/zoned/#t-Zoned" title="data/time/zoned.Zoned">Zoned</a></code><span class="doc-sig-links"><a href="#v-zoned-now-system" title="Permalink">#</a><a href="/packages/stdlib/effect/time/zone/source/#L280" title="View source at line 280">Source</a></span></div>
 <div class="doc-body">
 
 The current instant read in the system's zone.

@@ -13,8 +13,6 @@ import cinch/builtin/names (
   portable-builtin-bindings, primitive-type-names
 )
 import cinch/document
-import cinch/parse (parse-program)
-import cinch/parse/type (parse-scheme)
 import cinch/runtime-abi (runtime-abi-int)
 import cinch/runtime-artifact (
   runtime-builtin-operation, runtime-builtin-operation-runtime-symbol,
@@ -25,7 +23,6 @@ import data/bool as bool
 import data/list as list
 import data/string as string
 import text/lex/token (Span)
-import text/parse (Failed, Outcome, Parsed)
 import text/scan (string-drop, string-starts-with)
 
 export builtin-bindings, builtin-declarations, builtin-syntax-metadata, finite-index-declaration,
@@ -33,12 +30,15 @@ export builtin-bindings, builtin-declarations, builtin-syntax-metadata, finite-i
   intrinsic-contract, array-plan, ad-plan, array-type-name, nat-arithmetic-extern,
   u32-wrapping-operation, fast-bytes-intrinsic, platform-intrinsic, total-primitive
 export mvar-plan, mvar-type-name, cell-type-name, cell-effect-name, mvar-arity, mvar-consumes,
-  mvar-optional
+  mvar-optional, atomic-access, atomic-borrow-mask, mvar-monomorphic
 export par-lowering-name
 export exact-runtime-intrinsic
 export ScalarShape, ScalarOperation (..)
 export scalar-operation-scheme, scalar-intrinsic
 export primitive-type-names
+export ArrayIntrinsic (..), IntrinsicParam (..), LowerExtra (..), LowerResult (..),
+  SlotOp (..), IntrinsicLowering (..), array-intrinsic, array-param-borrow-mask,
+  array-param-classes, array-param-drop-classes, bytes-write-intrinsic, runtime-intrinsic-opaque-write
 
 -- | Retain a closed pure scalar operation from the compiler's intrinsic vocabulary.
 data ScalarOperation = {
@@ -219,14 +219,38 @@ numeric-intrinsic-contract symbol =
   "cinch.runtime.bytesLen" -> Some ("Bytes -> Nat", "cinch_bytes_len")
   "cinch.runtime.bytesGet" -> Some ("Bytes -> Nat -> refined (0 <= out && out <= 255) Nat", "cinch_bytes_get")
   "cinch.runtime.bytesNew" -> Some ("Nat -> Bytes", "cinch_bytes_new")
+  "cinch.runtime.bytesGrow" -> Some ("Bytes -> Usize -> Usize -> Bytes", "cinch_bytes_grow")
+  "cinch.runtime.bytesNewAligned" -> Some ("Usize -> Usize -> Bytes", "cinch_bytes_new_aligned")
+  "cinch.runtime.bytesTryNew" -> Some ("Usize -> Option Bytes", "cinch_bytes_try_new")
+  "cinch.runtime.bytesTryNewAligned" -> Some ("Usize -> Usize -> Option Bytes", "cinch_bytes_try_new_aligned")
+  "cinch.runtime.heapCacheLineBytes" -> Some ("Unit -> Usize", "cinch_heap_cache_line_bytes")
+  "cinch.runtime.heapGlobalHandle" -> Some ("Unit -> Usize", "cinch_heap_global_handle")
+  "cinch.runtime.slabFromStatic" -> Some ("RawPtr U8 -> Usize -> Slab", "cinch_slab_from_static")
+  "cinch.runtime.slabFromRange" -> Some ("RawPtr U8 -> Usize -> Slab", "cinch_slab_from_range")
+  "cinch.runtime.slabFromRangeUncached" -> Some ("RawPtr U8 -> Usize -> Slab", "cinch_slab_from_range_uncached")
+  "cinch.runtime.slabCapacity" -> Some ("Slab -> Usize", "cinch_slab_capacity")
+  "cinch.runtime.slabLoadUsize" -> Some ("Slab -> Usize -> Usize", "cinch_slab_load_usize")
+  "cinch.runtime.slabStoreUsize" -> Some ("Slab -> Usize -> Usize -> Unit", "cinch_slab_store_usize")
+  "cinch.runtime.heapSpecDefault" -> Some ("Unit -> Heap", "cinch_heap_spec_default")
+  "cinch.runtime.heapSpecSystem" -> Some ("Unit -> Heap", "cinch_heap_spec_system")
+  "cinch.runtime.heapSpecBumpOver" -> Some ("Heap -> Heap", "cinch_heap_spec_bump_over")
+  "cinch.runtime.heapSpecFixed" -> Some ("Usize -> Heap", "cinch_heap_spec_fixed")
+  "cinch.runtime.heapSpecFixedOn" -> Some ("Slab -> Heap", "cinch_heap_spec_fixed_on")
+  "cinch.runtime.heapSpecPool" -> Some ("Usize -> Heap", "cinch_heap_spec_pool")
+  "cinch.runtime.heapSpecPoolOn" -> Some ("Slab -> Heap", "cinch_heap_spec_pool_on")
+  "cinch.runtime.heapSpecLimit" -> Some ("Usize -> Heap -> Heap", "cinch_heap_spec_limit")
+  "cinch.runtime.heapSpecSynchronized" -> Some ("Heap -> Heap", "cinch_heap_spec_synchronized")
+  "cinch.runtime.heapSpecZeroOnFree" -> Some ("Heap -> Heap", "cinch_heap_spec_zero_on_free")
+  "cinch.runtime.heapSpecFromRaw" -> Some ("(Usize -> Usize -> MaybeNull (RawPtr U8)) -> (RawPtr U8 -> Usize -> Usize -> Unit) -> Option (RawPtr U8 -> Usize -> Usize -> Usize -> Bool) -> Option (RawPtr U8 -> Usize -> Usize -> Usize -> MaybeNull (RawPtr U8)) -> Heap", "cinch_heap_spec_from_raw")
+  "cinch.runtime.heapCreate" -> Some ("Heap -> [IO] Instance", "cinch_heap_create")
   "cinch.runtime.natFromI64" -> Some ("(0 <= x) => (x: I64) -> refined (n == x) Nat", "cinch_nat_from_i64")
   "cinch.runtime.slotsFoldNat" -> Some ("Nat -> U64", "cinch_nat_low_word")
   _ -> case nat-arithmetic-extern symbol of
     Some external -> Some ("Nat -> Nat -> Nat", external)
     None -> case mvar-plan symbol of
       Some (operation, scheme) -> Some (scheme, if operation < 2 then "cinch_mvar_new" else "cinch_mvar_access")
-      None -> case array-plan symbol of
-        Some (operation, format, scheme) -> Some (scheme, if operation == 115 then symbol else array-extern operation)
+      None -> case array-intrinsic symbol of
+        Some desc -> Some (desc.scheme, array-intrinsic-contract-target symbol desc)
         None -> case ad-plan symbol of
           Some (operation, scheme) -> Some (scheme, symbol)
           None -> case runtime-builtin-operation symbol of
@@ -252,10 +276,19 @@ ad-plan symbol =
 -- Nat count for 3, as a fresh counted value for 4, or Unit for 5).
 platform-intrinsic: String -> Option (String, String, list/List Nat, Nat)
 platform-intrinsic symbol = case symbol of
+  "cinch.runtime.bytesData" -> Some ("Bytes -> I64", "cinch_bytes_data", [1], 0)
   "cinch.runtime.bytesCopy" -> Some ("(di + n <= len dst, si + n <= len src) => (dst: Bytes) -> (src: Bytes) -> (di: Nat) -> (si: Nat) -> (n: Nat) -> Unit", "cinch_bytes_copy", [1, 1, 2, 2, 2], 0)
   "cinch.runtime.bytesCompare" -> Some ("Bytes -> Bytes -> I64", "cinch_bytes_compare", [1, 1], 0)
   "cinch.runtime.bytesEq" -> Some ("Bytes -> Bytes -> Bool", "cinch_bytes_eq", [1, 1], 0)
+  "cinch.runtime.natDiv" -> Some ("Nat -> Nat -> Nat", "cinch_nat_div", [4, 4], 0)
+  "cinch.runtime.natCmp" -> Some ("Nat -> Nat -> I64", "cinch_nat_cmp", [4, 4], 0)
+  "cinch.runtime.intAdd" -> Some ("Int -> Int -> Int", "cinch_int_add", [4, 4], 0)
+  "cinch.runtime.intSub" -> Some ("Int -> Int -> Int", "cinch_int_sub", [4, 4], 0)
+  "cinch.runtime.intMul" -> Some ("Int -> Int -> Int", "cinch_int_mul", [4, 4], 0)
+  "cinch.runtime.intDiv" -> Some ("Int -> Int -> Int", "cinch_int_div", [4, 4], 0)
+  "cinch.runtime.intRem" -> Some ("Int -> Int -> Int", "cinch_int_rem", [4, 4], 0)
   "cinch.runtime.intNeg" -> Some ("Int -> Int", "cinch_int_neg", [4], 0)
+  "cinch.runtime.intCmp" -> Some ("Int -> Int -> I64", "cinch_int_cmp", [4, 4], 0)
   "cinch.runtime.natWordCount" -> Some ("Nat -> I64", "cinch_nat_word_count", [4], 0)
   "cinch.runtime.natWordAt" -> Some ("Nat -> I64 -> U64", "cinch_nat_word_at", [4, 0], 0)
   "cinch.runtime.intWordCount" -> Some ("Int -> I64", "cinch_int_word_count", [4], 0)
@@ -264,6 +297,7 @@ platform-intrinsic symbol = case symbol of
   "cinch.runtime.randomBytes" -> Some ("Nat -> Bytes", "cinch_random_bytes", [2], 0)
   "cinch.runtime.fsMkdir" -> Some ("Bytes -> Bool -> I64", "cinch_fs_mkdir", [1, 0], 0)
   "cinch.runtime.fsRemove" -> Some ("Bytes -> Bool -> I64", "cinch_fs_remove", [1, 0], 0)
+  "cinch.runtime.queryExhausted" -> Some ("forall a. Unit -> List a", "cinch_query_exhausted", [3], 0)
   "cinch.runtime.fsTempDir" -> Some ("Unit -> Bytes", "cinch_fs_temp_dir", [3], 0)
   "cinch.runtime.envGet" -> Some ("Bytes -> Result I64 Bytes", "cinch_env_get", [1], 4)
   "cinch.runtime.envSet" -> Some ("Bytes -> Bytes -> Result I64 Unit", "cinch_env_set", [1, 1], 5)
@@ -661,6 +695,23 @@ mvar-plan symbol = if runtime-abi-int < 10 then None else
   "cinch.runtime.selectTryWait" -> Some (44, "SelectCell -> [Channel] I64")
   _ -> None
 
+-- Atomic allocation returns a new owner. Saturated accesses borrow the
+-- first operand except for a fence, which only takes an order.
+atomic-cell-access: Nat -> Bool
+atomic-cell-access operation = operation >= 21 && operation <= 29
+
+atomic-access: Nat -> Bool
+atomic-access operation = atomic-cell-access operation || operation == 30
+
+mvar-monomorphic: Nat -> Bool
+mvar-monomorphic operation = operation == 20 || atomic-access operation || operation >= 42
+
+atomic-borrow-mask: Nat -> list/List Bool
+atomic-borrow-mask operation =
+  let arity = mvar-arity operation in
+  if atomic-cell-access operation && arity > 0 then True : (list/replicate (arity - 1) False)
+  else []
+
 -- | Count value arguments without changing the ownership of captured partial arguments.
 mvar-arity: Nat -> Nat
 mvar-arity operation =
@@ -687,239 +738,352 @@ mvar-optional operation =
   operation == 6 || operation == 8 || operation == 10 || operation == 12 || operation == 13 || operation == 18
     || operation == 35 || operation == 36 || operation == 39 || operation == 40
 
--- Array, Tensor and Columnar are primitive starting with ABI 6.
--- Operation, packed format (zero means the actual element class), canonical scheme.
--- Packed widths are the supported 64-bit bootstrap target's physical scalar widths.
+-- | Ownership and marshaling role of one value parameter of a runtime intrinsic.
+data IntrinsicParam
+  | ParamRaw: IntrinsicParam
+  | ParamUnit: IntrinsicParam
+  | ParamObj: IntrinsicParam
+  | ParamObjOwned: IntrinsicParam
+  | ParamNat: IntrinsicParam
+  | ParamNatLen: IntrinsicParam
+  | ParamElem: IntrinsicParam
+  | ParamElemOwned: IntrinsicParam
+  | ParamElemBorrow: IntrinsicParam
+
+-- | Optional trailing argument appended when lowering a direct C runtime call.
+data LowerExtra
+  | ExtraNone: LowerExtra
+  | ExtraStorage: LowerExtra
+  | ExtraElement: LowerExtra
+  | ExtraElementBool: LowerExtra
+  | ExtraConst: String -> LowerExtra
+
+-- | How a direct C runtime call wraps its returned i64 word.
+data LowerResult
+  | ResWord: LowerResult
+  | ResNatFromI64: LowerResult
+  | ResNullOption: LowerResult
+  | ResNonnegOption: LowerResult
+
+-- | Mutable slot array operations (`cinch.runtime.slots*`).
+data SlotOp
+  | SlotNew: SlotOp
+  | SlotLen: SlotOp
+  | SlotRead: SlotOp
+  | SlotWrite: SlotOp
+  | SlotTake: SlotOp
+  | SlotMove: SlotOp
+  | SlotClear: SlotOp
+  | SlotPrefetch: SlotOp
+  | SlotEnsureUnique: SlotOp
+  | SlotCopy: SlotOp
+  | SlotGrow: SlotOp
+  | SlotNewLike: SlotOp
+
+-- | Typed lowering strategy for an array/slot/managed/STM/compute/device runtime intrinsic.
+data IntrinsicLowering
+  | LowerDirect: String -> LowerExtra -> LowerResult -> IntrinsicLowering
+  | LowerFromList: IntrinsicLowering
+  | LowerArrayGet: IntrinsicLowering
+  | LowerArrayTakeSlot: IntrinsicLowering
+  | LowerColumnarGet: IntrinsicLowering
+  | LowerColumnarZip: IntrinsicLowering
+  | LowerTensorGet: IntrinsicLowering
+  | LowerTensorSet: IntrinsicLowering
+  | LowerSlot: SlotOp -> IntrinsicLowering
+  | LowerSlotsTryGrow: IntrinsicLowering
+  | LowerRunMut: IntrinsicLowering
+  | LowerFinalizedNew: IntrinsicLowering
+  | LowerKeepAlive: IntrinsicLowering
+  | LowerIdentityArg: Nat -> IntrinsicLowering
+  | LowerEvDirect: IntrinsicLowering
+
+-- | Single source of truth for an array, tensor, columnar, slot, finalized-resource,
+-- STM cell, compute, or device runtime intrinsic (ABI >= 6).
+data ArrayIntrinsic = {
+  scheme: String,
+  packed-format: Nat,
+  skip-actuals: Nat,
+  type-param-count: Nat,
+  params: list/List IntrinsicParam,
+  opaque-write: Bool,
+  contract-extern: Option String,
+  lowering: IntrinsicLowering,
+}
+
+direct-poly: String -> Nat -> list/List IntrinsicParam -> String -> LowerExtra -> LowerResult -> ArrayIntrinsic
+direct-poly sc tp ps ext extra res =
+  ArrayIntrinsic sc 0 0 tp ps False (Some ext) (LowerDirect (string/concat "@" ext) extra res)
+
+direct-packed: String -> Nat -> list/List IntrinsicParam -> String -> LowerExtra -> LowerResult -> ArrayIntrinsic
+direct-packed sc fmt ps ext extra res =
+  ArrayIntrinsic sc fmt 0 0 ps False (Some ext) (LowerDirect (string/concat "@" ext) extra res)
+
+from-list-packed: String -> Nat -> ArrayIntrinsic
+from-list-packed sc fmt =
+  ArrayIntrinsic sc fmt 0 0 [ParamObj] False (Some "cinch_array_from_list") LowerFromList
+
+slot-entry: String -> list/List IntrinsicParam -> Bool -> String -> SlotOp -> ArrayIntrinsic
+slot-entry sc ps ow ext op =
+  ArrayIntrinsic sc 0 0 1 ps ow (Some ext) (LowerSlot op)
+
+stm-self: String -> Nat -> list/List IntrinsicParam -> IntrinsicLowering -> ArrayIntrinsic
+stm-self sc tp ps low =
+  ArrayIntrinsic sc 0 0 tp ps True None low
+
+ev-poly: String -> String -> ArrayIntrinsic
+ev-poly sc ext =
+  ArrayIntrinsic sc 0 0 0 [] False (Some ext) LowerEvDirect
+
+array-intrinsic-contract-target: String -> ArrayIntrinsic -> String
+array-intrinsic-contract-target symbol desc = case desc.contract-extern of
+  Some ext -> ext
+  None -> symbol
+
+-- | Backward-compatible projection for callers that only check membership or canonical scheme.
 array-plan: String -> Option (Nat, Nat, String)
-array-plan symbol = if runtime-abi-int < 6 then None else
-  case symbol of
-  "cinch.runtime.arrayFromList" -> Some (0, 0, "forall a. List a -> Array a")
-  "cinch.runtime.arrayReplicate" -> Some (1, 0, "forall a. Nat -> a -> Array a")
-  "cinch.runtime.arrayLen" -> Some (2, 0, "forall a. Array a -> Nat")
-  "cinch.runtime.arrayGet" -> Some (3, 0, "forall a. Array a -> Nat -> Option a")
-  "cinch.runtime.arraySet" -> Some (4, 0, "forall a. Array a -> Nat -> a -> Option (Array a)")
-  "cinch.runtime.arraySlice" -> Some (5, 0, "forall a. Array a -> Nat -> Nat -> Option (Array a)")
-  "cinch.runtime.arrayAppend" -> Some (6, 0, "forall a. Array a -> Array a -> Array a")
-  "cinch.runtime.tensorReshape" -> Some (7, 0, "forall a. Array Nat -> Array a -> Option (Tensor a)")
-  "cinch.runtime.tensorShape" -> Some (8, 0, "forall a. Tensor a -> Array Nat")
-  "cinch.runtime.tensorData" -> Some (9, 0, "forall a. Tensor a -> Array a")
-  "cinch.runtime.tensorGet" -> Some (10, 0, "forall a. Tensor a -> Array Nat -> Option a")
-  "cinch.runtime.tensorSet" -> Some (11, 0, "forall a. Tensor a -> Array Nat -> a -> Option (Tensor a)")
-  "cinch.runtime.columnarColumn" -> Some (12, 0, "forall a. Array a -> Columnar a")
-  "cinch.runtime.columnarZip" -> Some (13, 0, "forall a b. Columnar a -> Columnar b -> Option (Columnar (a, b))")
-  "cinch.runtime.columnarRows" -> Some (14, 0, "forall a. Columnar a -> Nat")
-  "cinch.runtime.slotsNew" -> Some (20, 0, "forall a. U64 -> Array a")
-  "cinch.runtime.slotsLen" -> Some (21, 0, "forall a. Array a -> U64")
-  "cinch.runtime.slotsRead" -> Some (22, 0, "forall a. Array a -> U64 -> a")
-  "cinch.runtime.slotsWrite" -> Some (23, 0, "forall a. Array a -> U64 -> a -> Unit")
-  "cinch.runtime.slotsTake" -> Some (24, 0, "forall a. Array a -> U64 -> a")
-  "cinch.runtime.slotsMove" -> Some (25, 0, "forall a. Array a -> U64 -> Array a -> U64 -> U64 -> Unit")
-  "cinch.runtime.slotsClear" -> Some (26, 0, "forall a. Array a -> U64 -> U64 -> Unit")
-  "cinch.runtime.slotsPrefetch" -> Some (27, 0, "forall a. Array a -> U64 -> Unit")
-  "cinch.runtime.slotsEnsureUnique" -> Some (28, 0, "forall a. Array a -> U64 -> U64 -> U64 -> Array a")
-  "cinch.runtime.slotsCopy" -> Some (29, 0, "forall a. Array a -> U64 -> Array a -> U64 -> U64 -> Unit")
-  "cinch.runtime.columnarColumns" -> Some (15, 0, "forall a. Columnar a -> Nat")
-  "cinch.runtime.columnarGet" -> Some (16, 0, "forall a. Columnar a -> Nat -> Option a")
-  "cinch.runtime.columnarLeft" -> Some (17, 0, "forall a b. Columnar (a, b) -> Option (Columnar a)")
-  "cinch.runtime.columnarRight" -> Some (18, 0, "forall a b. Columnar (a, b) -> Option (Columnar b)")
-  "cinch.runtime.columnarArray" -> Some (19, 0, "forall a. Columnar a -> Option (Array a)")
-  "cinch.runtime.arrayFromListI8" -> Some (0, 385, "List I8 -> Array I8")
-  "cinch.runtime.arrayFromListI16" -> Some (0, 386, "List I16 -> Array I16")
-  "cinch.runtime.arrayFromListI32" -> Some (0, 388, "List I32 -> Array I32")
-  "cinch.runtime.arrayFromListI64" -> Some (0, 392, "List I64 -> Array I64")
-  "cinch.runtime.arrayFromListU8" -> Some (0, 257, "List U8 -> Array U8")
-  "cinch.runtime.arrayFromListU16" -> Some (0, 258, "List U16 -> Array U16")
-  "cinch.runtime.arrayFromListU32" -> Some (0, 260, "List U32 -> Array U32")
-  "cinch.runtime.arrayFromListU64" -> Some (0, 264, "List U64 -> Array U64")
-  "cinch.runtime.arrayFromListF32" -> Some (0, 260, "List F32 -> Array F32")
-  "cinch.runtime.arrayFromListF64" -> Some (0, 264, "List F64 -> Array F64")
-  "cinch.runtime.arrayFromListChar" -> Some (0, 260, "List Char -> Array Char")
-  "cinch.runtime.arrayFromListUsize" -> Some (0, 264, "List Usize -> Array Usize")
-  "cinch.runtime.arrayFromListIsize" -> Some (0, 392, "List Isize -> Array Isize")
-  "cinch.runtime.arrayTabulateF32" -> Some (30, 260, "Nat -> (Nat -> F32) -> Array F32")
-  "cinch.runtime.arrayTabulateU8" -> Some (31, 257, "Nat -> (Nat -> U8) -> Array U8")
-  "cinch.runtime.arrayTabulateI32" -> Some (32, 388, "Nat -> (Nat -> I32) -> Array I32")
-  "cinch.runtime.arrayTabulateU32" -> Some (33, 260, "Nat -> (Nat -> U32) -> Array U32")
-  "cinch.runtime.arrayZipBinopF32" -> Some (34, 260, "Array F32 -> Array F32 -> I64 -> Option (Array F32)")
-  "cinch.runtime.arrayZipBinopI32" -> Some (35, 388, "Array I32 -> Array I32 -> I64 -> Option (Array I32)")
-  "cinch.runtime.arrayReduceF32" -> Some (36, 260, "Array F32 -> I64 -> F32")
-  "cinch.runtime.arrayReduceI32" -> Some (37, 388, "Array I32 -> I64 -> I32")
-  "cinch.runtime.arrayDotF32" -> Some (38, 260, "Array F32 -> Array F32 -> I64 -> F32")
-  "cinch.runtime.arrayDotI32" -> Some (39, 388, "Array I32 -> Array I32 -> I32")
-  "cinch.runtime.arrayRowReduceF32" -> Some (40, 260, "Array F32 -> Nat -> Nat -> I64 -> Option (Array F32)")
-  "cinch.runtime.arrayScanI32" -> Some (41, 388, "Array I32 -> I64 -> Bool -> Array I32")
-  "cinch.runtime.arrayFilterI32Gt" -> Some (42, 388, "Array I32 -> I32 -> Array I32")
-  "cinch.runtime.arrayHistogramU8" -> Some (43, 257, "Array U8 -> Nat -> Array U32")
-  "cinch.runtime.arrayStencil2DU8" -> Some (44, 257, "Array U8 -> Nat -> Nat -> Nat -> Array I32 -> I32 -> I64 -> Nat -> Option (Array U8)")
-  "cinch.runtime.arraySpmvCsrF32" -> Some (45, 260, "Array F32 -> Array U32 -> Array U32 -> Array F32 -> I64 -> Array F32")
-  "cinch.runtime.arraySetExecMode" -> Some (46, 264, "I64 -> Unit")
-  "cinch.runtime.arrayHistogramBatchU8" -> Some (47, 257, "Array U8 -> Nat -> Nat -> Nat -> Nat -> Option (Array U32)")
-  "cinch.runtime.arrayMapUnaryF32" -> Some (48, 260, "Array F32 -> I64 -> F32 -> Array F32")
-  "cinch.runtime.arrayFusedMapReduceF32" -> Some (49, 260, "Array F32 -> I64 -> F32 -> I64 -> F32")
-  "cinch.runtime.arrayTabulateF64" -> Some (50, 264, "Nat -> (Nat -> F64) -> Array F64")
-  "cinch.runtime.arrayMapU8" -> Some (51, 257, "(U8 -> U8) -> Array U8 -> Array U8")
-  "cinch.runtime.arrayMapI32" -> Some (52, 388, "(I32 -> I32) -> Array I32 -> Array I32")
-  "cinch.runtime.arrayMapU32" -> Some (53, 260, "(U32 -> U32) -> Array U32 -> Array U32")
-  "cinch.runtime.arrayMapF32" -> Some (54, 260, "(F32 -> F32) -> Array F32 -> Array F32")
-  "cinch.runtime.arrayMapF64" -> Some (55, 264, "(F64 -> F64) -> Array F64 -> Array F64")
-  "cinch.runtime.arrayZipWithI32" -> Some (56, 388, "(I32 -> I32 -> I32) -> Array I32 -> Array I32 -> Option (Array I32)")
-  "cinch.runtime.arrayZipWithF32" -> Some (57, 260, "(F32 -> F32 -> F32) -> Array F32 -> Array F32 -> Option (Array F32)")
-  "cinch.runtime.arrayFoldlI32" -> Some (58, 388, "(I32 -> I32 -> I32) -> I32 -> Array I32 -> I32")
-  "cinch.runtime.arrayFoldlF32" -> Some (59, 260, "(F32 -> F32 -> F32) -> F32 -> Array F32 -> F32")
-  "cinch.runtime.arrayReduceU32" -> Some (60, 260, "Array U32 -> I64 -> U32")
-  "cinch.runtime.arrayReduceI64" -> Some (61, 392, "Array I64 -> I64 -> I64")
-  "cinch.runtime.arrayReduceF64" -> Some (62, 264, "Array F64 -> I64 -> F64")
-  "cinch.runtime.arrayDotF64" -> Some (63, 264, "Array F64 -> Array F64 -> I64 -> F64")
-  "cinch.runtime.arrayStridedDotF32" -> Some (64, 260, "Array F32 -> Nat -> Nat -> Array F32 -> Nat -> Nat -> Nat -> I64 -> F32")
-  "cinch.runtime.arrayRowReduceI32" -> Some (65, 388, "Array I32 -> Nat -> Nat -> I64 -> Option (Array I32)")
-  "cinch.runtime.arrayScanU32" -> Some (66, 260, "Array U32 -> I64 -> Bool -> Array U32")
-  "cinch.runtime.arrayFilterI32" -> Some (67, 388, "(I32 -> Bool) -> Array I32 -> Array I32")
-  "cinch.runtime.arrayGatherF32" -> Some (68, 260, "Array F32 -> Array I32 -> I64 -> Array F32")
-  "cinch.runtime.arrayGatherI32" -> Some (69, 388, "Array I32 -> Array I32 -> I64 -> Array I32")
-  "cinch.runtime.arrayScatterUniqueU32" -> Some (70, 260, "Array U32 -> Array U32 -> Array U32 -> Array U32")
-  "cinch.runtime.arrayScatterCombineI32" -> Some (71, 388, "Array I32 -> Array I32 -> Array I32 -> I64 -> Array I32")
-  "cinch.runtime.arrayHistogramU32" -> Some (72, 260, "Array U32 -> Nat -> Array U32")
-  "cinch.runtime.arrayStencil2DF32" -> Some (73, 260, "Array F32 -> Nat -> Nat -> Nat -> Array F32 -> I64 -> Nat -> Option (Array F32)")
-  "cinch.runtime.arraySegmentedReduceF32" -> Some (74, 260, "Array F32 -> Array U32 -> I64 -> Array F32")
-  "cinch.runtime.arrayPackStrided1D" -> Some (75, 0, "forall a. Array a -> Nat -> Nat -> Nat -> Option (Array a)")
-  "cinch.runtime.arrayPackStrided2D" -> Some (76, 0, "forall a. Array a -> Nat -> Nat -> Nat -> Nat -> Nat -> Option (Array a)")
-  "cinch.runtime.arrayLastReportBytes" -> Some (77, 264, "Unit -> Bytes")
-  "cinch.runtime.deviceOpen" -> Some (78, 264, "I64 -> I64")
-  "cinch.runtime.deviceClose" -> Some (79, 264, "I64 -> I64")
-  "cinch.runtime.deviceResetTelemetry" -> Some (80, 264, "I64 -> I64")
-  "cinch.runtime.deviceUploadArray" -> Some (81, 0, "forall a. I64 -> Array a -> I64")
-  "cinch.runtime.deviceDownloadU8" -> Some (82, 257, "I64 -> I64 -> Option (Array U8)")
-  "cinch.runtime.deviceDownloadU32" -> Some (83, 260, "I64 -> I64 -> Option (Array U32)")
-  "cinch.runtime.deviceDownloadI32" -> Some (84, 388, "I64 -> I64 -> Option (Array I32)")
-  "cinch.runtime.deviceDownloadF32" -> Some (85, 260, "I64 -> I64 -> Option (Array F32)")
-  "cinch.runtime.deviceBufferFree" -> Some (86, 264, "I64 -> I64")
-  "cinch.runtime.deviceBufferBytes" -> Some (87, 264, "I64 -> I64")
-  "cinch.runtime.deviceDotF32" -> Some (88, 260, "I64 -> I64 -> I64 -> Nat -> I64 -> Option F32")
-  "cinch.runtime.deviceScanI32" -> Some (89, 388, "I64 -> I64 -> Nat -> Bool -> I64")
-  "cinch.runtime.deviceFilterI32Gt" -> Some (90, 388, "I64 -> I64 -> Nat -> I32 -> I64")
-  "cinch.runtime.deviceRowReduceF32" -> Some (91, 260, "I64 -> I64 -> Nat -> Nat -> I64")
-  "cinch.runtime.deviceStencilHistogramU8" -> Some (92, 257, "I64 -> I64 -> Nat -> Nat -> Nat -> Array I32 -> I32 -> I64 -> Nat -> Nat -> I64")
-  "cinch.runtime.deviceStencil2DF32" -> Some (93, 260, "I64 -> I64 -> Nat -> Nat -> Nat -> Array F32 -> I64 -> Nat -> I64")
-  "cinch.runtime.deviceSpmvCsrF32" -> Some (94, 260, "I64 -> I64 -> I64 -> I64 -> I64 -> Nat -> Nat -> I64 -> I64")
-  "cinch.runtime.deviceReportBytes" -> Some (95, 264, "I64 -> Bytes")
-  "cinch.runtime.arrayFillF32" -> Some (96, 260, "Nat -> F32 -> Array F32")
-  "cinch.runtime.arrayFillF64" -> Some (97, 264, "Nat -> F64 -> Array F64")
-  "cinch.runtime.arrayZipBinopF64" -> Some (98, 264, "Array F64 -> Array F64 -> I64 -> Option (Array F64)")
-  "cinch.runtime.arrayScaleF64" -> Some (99, 264, "Array F64 -> F64 -> Array F64")
-  "cinch.runtime.arrayRowBroadcastF32" -> Some (100, 260, "Array F32 -> Nat -> Nat -> Array F32")
-  "cinch.runtime.arrayScatterAddF32" -> Some (101, 260, "Nat -> Array I32 -> Array F32 -> I64 -> Array F32")
-  "cinch.runtime.arrayStencil2DAdjointF32" -> Some (102, 260, "Array F32 -> Nat -> Nat -> Nat -> Array F32 -> I64 -> Nat -> Option (Array F32)")
-  "cinch.runtime.arrayEnsureUnique" -> Some (103, 0, "forall a. Array a -> Array a")
-  "cinch.runtime.arrayTakeSlot" -> Some (104, 0, "forall a. Array a -> Nat -> Option a")
-  "cinch.runtime.arrayPutSlot" -> Some (105, 0, "forall a. Array a -> Nat -> a -> Option (Array a)")
-  "cinch.runtime.runMut" -> Some (106, 0, "forall (r: Region) a. (Unit -> [Mut r] a) -> a")
-  "cinch.runtime.managedNew" -> Some (107, 0, "forall a. a -> (a -> Unit) -> Managed a")
-  "cinch.runtime.localManagedNew" -> Some (108, 0, "forall a. a -> (a -> Unit) -> LocalManaged a")
-  "cinch.runtime.ownedNew" -> Some (109, 0, "forall a. a %1 -> (a -> Unit) -> Owned a")
-  "cinch.runtime.managedBorrow" -> Some (110, 0, "forall (r: Region) a. Ref r (Managed a) -> Ref r a")
-  "cinch.runtime.localManagedBorrow" -> Some (111, 0, "forall (r: Region) a. Ref r (LocalManaged a) -> Ref r a")
-  "cinch.runtime.ownedBorrow" -> Some (112, 0, "forall (r: Region) a. Ref r (Owned a) -> Ref r a")
-  "cinch.runtime.ownedWithMut" -> Some (113, 0, "forall (r: Region) (s: Region) (e: Row) a b. Mut r (Owned a) -> (Mut s a -> [..e] b) -> [..e] b")
-  "cinch.runtime.ownedIntoRaw" -> Some (114, 0, "forall a. Owned a %1 -> a")
-  "cinch.runtime.keepAlive" -> Some (115, 0, "forall a. a -> Unit")
+array-plan symbol = case array-intrinsic symbol of
+  Some desc -> Some (0, desc.packed-format, desc.scheme)
+  None -> None
+
+param-arg-class: Nat -> IntrinsicParam -> Nat
+param-arg-class element param = case param of
+  ParamRaw -> 0
+  ParamUnit -> 0
+  ParamObj -> 1
+  ParamObjOwned -> 1
+  ParamNat -> 2
+  ParamNatLen -> 2
+  ParamElem -> element
+  ParamElemOwned -> element
+  ParamElemBorrow -> element
+
+param-drop-class: Nat -> IntrinsicParam -> Nat
+param-drop-class element param = case param of
+  ParamRaw -> 0
+  ParamUnit -> 0
+  ParamObj -> 1
+  ParamObjOwned -> 0
+  ParamNat -> 2
+  ParamNatLen -> 2
+  ParamElem -> element
+  ParamElemOwned -> 0
+  ParamElemBorrow -> element
+
+param-is-borrowed: IntrinsicParam -> Bool
+param-is-borrowed param = case param of
+  ParamElemBorrow -> True
+  _ -> False
+
+-- | Value-parameter ownership classes derived from the unified `ArrayIntrinsic` descriptor.
+array-param-classes: ArrayIntrinsic -> Nat -> list/List Nat
+array-param-classes desc element = list/map (param-arg-class element) (desc.params)
+
+-- | Worker-exit drop classes derived from the unified `ArrayIntrinsic` descriptor.
+array-param-drop-classes: ArrayIntrinsic -> Nat -> list/List Nat
+array-param-drop-classes desc element = list/map (param-drop-class element) (desc.params)
+
+-- | Saturated call-site borrow mask derived from the unified `ArrayIntrinsic` descriptor.
+array-param-borrow-mask: ArrayIntrinsic -> list/List Bool
+array-param-borrow-mask desc =
+  if list/any param-is-borrowed (desc.params) then list/map param-is-borrowed (desc.params)
+  else []
+
+-- | Single source of truth for opaque/mutating runtime intrinsics (used by `cinch/core/ops`).
+runtime-intrinsic-opaque-write: String -> Bool
+runtime-intrinsic-opaque-write symbol = case array-intrinsic symbol of
+  Some desc -> desc.opaque-write
+  None -> symbol == "cinch.runtime.bytesNew"
+    || symbol == "cinch.runtime.bytesGrow"
+    || symbol == "cinch.runtime.bytesNewAligned"
+    || symbol == "cinch.runtime.bytesTryNew"
+    || symbol == "cinch.runtime.bytesTryNewAligned"
+    || bytes-write-intrinsic symbol
+
+-- Each of these operations writes its first argument. In particular,
+-- bytesCopy may read an immutable source but needs a writable destination.
+bytes-write-intrinsic: String -> Bool
+bytes-write-intrinsic symbol =
+  symbol == "cinch.runtime.bytesCopy"
+  || case fast-bytes-intrinsic symbol of
+    Some (_, op) -> op == "set" || op == "setU8" || op == "setU8At"
+      || op == "storeLe32" || op == "storeLe32At"
+      || op == "storeLe64" || op == "storeLe64At"
+      || op == "storeU128" || op == "storeU128At"
+    None -> False
+
+-- | Unified lookup across all ABI >= 6 array, slot, finalized-resource, STM, compute, and device intrinsics.
+array-intrinsic: String -> Option ArrayIntrinsic
+array-intrinsic symbol = if runtime-abi-int < 6 then None else
+  case array-core-intrinsic symbol of
+    Some desc -> Some desc
+    None -> case array-packed-from-list-intrinsic symbol of
+      Some desc -> Some desc
+      None -> case array-compute-intrinsic symbol of
+        Some desc -> Some desc
+        None -> device-intrinsic symbol
+
+array-core-intrinsic: String -> Option ArrayIntrinsic
+array-core-intrinsic symbol = case symbol of
+  "cinch.runtime.arrayFromList" -> Some (ArrayIntrinsic "forall a. List a -> Array a" 0 0 1 [ParamObj] False (Some "cinch_array_from_list") LowerFromList)
+  "cinch.runtime.arrayReplicate" -> Some (direct-poly "forall a. Nat -> a -> Array a" 1 [ParamNatLen, ParamElem] "cinch_array_replicate" ExtraStorage ResWord)
+  "cinch.runtime.arrayLen" -> Some (direct-poly "forall a. Array a -> Nat" 1 [ParamObj] "cinch_array_len" ExtraNone ResNatFromI64)
+  "cinch.runtime.arrayGet" -> Some (ArrayIntrinsic "forall a. Array a -> Nat -> Option a" 0 0 1 [ParamObj, ParamNatLen] False (Some "cinch_array_get") LowerArrayGet)
+  "cinch.runtime.arraySet" -> Some (ArrayIntrinsic "forall a. Array a -> Nat -> a -> Option (Array a)" 0 0 1 [ParamObjOwned, ParamNatLen, ParamElem] False (Some "cinch_array_set") (LowerDirect "@cinch_array_set_cow" ExtraNone ResNullOption))
+  "cinch.runtime.arraySlice" -> Some (direct-poly "forall a. Array a -> Nat -> Nat -> Option (Array a)" 1 [ParamObj, ParamNatLen, ParamNatLen] "cinch_array_slice" ExtraNone ResNullOption)
+  "cinch.runtime.arrayAppend" -> Some (direct-poly "forall a. Array a -> Array a -> Array a" 1 [ParamObj, ParamObj] "cinch_array_append" ExtraNone ResWord)
+  "cinch.runtime.arrayEnsureUnique" -> Some (ArrayIntrinsic "forall a. Array a -> Array a" 0 0 1 [ParamObjOwned] True (Some "cinch_array_ensure_unique") (LowerDirect "@cinch_array_ensure_unique" ExtraNone ResWord))
+  "cinch.runtime.arrayTakeSlot" -> Some (ArrayIntrinsic "forall a. Array a -> Nat -> Option a" 0 0 1 [ParamObj, ParamNatLen] True (Some "cinch_array_take_slot") LowerArrayTakeSlot)
+  "cinch.runtime.arrayPutSlot" -> Some (ArrayIntrinsic "forall a. Array a -> Nat -> a -> Option (Array a)" 0 0 1 [ParamObjOwned, ParamNatLen, ParamElem] True (Some "cinch_array_put_slot") (LowerDirect "@cinch_array_put_slot" ExtraNone ResNullOption))
+  "cinch.runtime.tensorReshape" -> Some (direct-poly "forall a. Array Nat -> Array a -> Option (Tensor a)" 1 [ParamObj, ParamObj] "cinch_tensor_reshape" ExtraNone ResNullOption)
+  "cinch.runtime.tensorShape" -> Some (direct-poly "forall a. Tensor a -> Array Nat" 1 [ParamObj] "cinch_tensor_shape" ExtraNone ResWord)
+  "cinch.runtime.tensorData" -> Some (direct-poly "forall a. Tensor a -> Array a" 1 [ParamObj] "cinch_tensor_data" ExtraNone ResWord)
+  "cinch.runtime.tensorGet" -> Some (ArrayIntrinsic "forall a. Tensor a -> Array Nat -> Option a" 0 0 1 [ParamObj, ParamObj] False (Some "cinch_tensor_get") LowerTensorGet)
+  "cinch.runtime.tensorSet" -> Some (ArrayIntrinsic "forall a. Tensor a -> Array Nat -> a -> Option (Tensor a)" 0 0 1 [ParamObj, ParamObj, ParamElem] False (Some "cinch_tensor_set") LowerTensorSet)
+  "cinch.runtime.columnarColumn" -> Some (direct-poly "forall a. Array a -> Columnar a" 1 [ParamObj] "cinch_columnar_column" ExtraNone ResWord)
+  "cinch.runtime.columnarZip" -> Some (ArrayIntrinsic "forall a b. Columnar a -> Columnar b -> Option (Columnar (a, b))" 0 0 2 [ParamObj, ParamObj] False (Some "cinch_columnar_zip") LowerColumnarZip)
+  "cinch.runtime.columnarRows" -> Some (direct-poly "forall a. Columnar a -> Nat" 1 [ParamObj] "cinch_columnar_rows" ExtraNone ResNatFromI64)
+  "cinch.runtime.columnarColumns" -> Some (direct-poly "forall a. Columnar a -> Nat" 1 [ParamObj] "cinch_columnar_columns" ExtraNone ResNatFromI64)
+  "cinch.runtime.columnarGet" -> Some (ArrayIntrinsic "forall a. Columnar a -> Nat -> Option a" 0 0 1 [ParamObj, ParamNatLen] False (Some "cinch_columnar_get") LowerColumnarGet)
+  "cinch.runtime.columnarLeft" -> Some (direct-poly "forall a b. Columnar (a, b) -> Option (Columnar a)" 2 [ParamObj] "cinch_columnar_child" (ExtraConst "0") ResNullOption)
+  "cinch.runtime.columnarRight" -> Some (direct-poly "forall a b. Columnar (a, b) -> Option (Columnar b)" 2 [ParamObj] "cinch_columnar_child" (ExtraConst "1") ResNullOption)
+  "cinch.runtime.columnarArray" -> Some (direct-poly "forall a. Columnar a -> Option (Array a)" 1 [ParamObj] "cinch_columnar_array" ExtraNone ResNullOption)
+  "cinch.runtime.slotsNew" -> Some (slot-entry "forall a. U64 -> Array a" [ParamRaw] True "cinch_slots_new" SlotNew)
+  "cinch.runtime.slotsLen" -> Some (slot-entry "forall a. Array a -> U64" [ParamObj] False "" SlotLen)
+  "cinch.runtime.slotsRead" -> Some (slot-entry "forall a. Array a -> U64 -> a" [ParamObj, ParamRaw] False "" SlotRead)
+  "cinch.runtime.slotsWrite" -> Some (slot-entry "forall a. Array a -> U64 -> a -> Unit" [ParamObj, ParamRaw, ParamElemOwned] True "" SlotWrite)
+  "cinch.runtime.slotsTake" -> Some (slot-entry "forall a. Array a -> U64 -> a" [ParamObj, ParamRaw] True "" SlotTake)
+  "cinch.runtime.slotsMove" -> Some (slot-entry "forall a. Array a -> U64 -> Array a -> U64 -> U64 -> Unit" [ParamObj, ParamRaw, ParamObj, ParamRaw, ParamRaw] True "cinch_slots_move" SlotMove)
+  "cinch.runtime.slotsClear" -> Some (slot-entry "forall a. Array a -> U64 -> U64 -> Unit" [ParamObj, ParamRaw, ParamRaw] True "cinch_slots_clear" SlotClear)
+  "cinch.runtime.slotsPrefetch" -> Some (slot-entry "forall a. Array a -> U64 -> Unit" [ParamObj, ParamRaw] False "" SlotPrefetch)
+  "cinch.runtime.slotsEnsureUnique" -> Some (slot-entry "forall a. Array a -> U64 -> U64 -> U64 -> Array a" [ParamObjOwned, ParamRaw, ParamRaw, ParamRaw] True "cinch_slots_ensure_unique" SlotEnsureUnique)
+  "cinch.runtime.slotsCopy" -> Some (slot-entry "forall a. Array a -> U64 -> Array a -> U64 -> U64 -> Unit" [ParamObj, ParamRaw, ParamObj, ParamRaw, ParamRaw] True "cinch_slots_copy" SlotCopy)
+  "cinch.runtime.slotsGrow" -> Some (slot-entry "forall a. Array a -> Usize -> Array a" [ParamObjOwned, ParamRaw] True "cinch_slots_grow" SlotGrow)
+  "cinch.runtime.slotsTryGrow" -> Some (ArrayIntrinsic "forall a. Array a -> Usize -> Option (Array a)" 0 0 1 [ParamObjOwned, ParamRaw] True (Some "cinch_slots_try_grow") LowerSlotsTryGrow)
+  "cinch.runtime.slotsNewLike" -> Some (slot-entry "forall a. Array a -> Usize -> Array a" [ParamObj, ParamRaw] True "cinch_slots_new_like" SlotNewLike)
+  "cinch.runtime.runMut" -> Some (ArrayIntrinsic "forall (r: Region) a. (Unit -> [Mut r] a) -> a" 0 1 1 [ParamObj] False (Some "cinch_run_mut") LowerRunMut)
+  "cinch.runtime.managedNew" -> Some (ArrayIntrinsic "forall a. a -> (a -> Unit) -> Managed a" 0 0 1 [ParamElemOwned, ParamObjOwned] True (Some "cinch_finalized_new") LowerFinalizedNew)
+  "cinch.runtime.localManagedNew" -> Some (ArrayIntrinsic "forall a. a -> (a -> Unit) -> LocalManaged a" 0 0 1 [ParamElemOwned, ParamObjOwned] True (Some "cinch_finalized_new") LowerFinalizedNew)
+  "cinch.runtime.ownedNew" -> Some (ArrayIntrinsic "forall a. a %1 -> (a -> Unit) -> Owned a" 0 0 1 [ParamElemOwned, ParamObjOwned] True (Some "cinch_finalized_new") LowerFinalizedNew)
+  "cinch.runtime.managedBorrow" -> Some (ArrayIntrinsic "forall (r: Region) a. Ref r (Managed a) -> Ref r a" 0 1 1 [ParamObjOwned] True (Some "cinch_finalized_borrow") (LowerDirect "@cinch_finalized_borrow" ExtraElementBool ResWord))
+  "cinch.runtime.localManagedBorrow" -> Some (ArrayIntrinsic "forall (r: Region) a. Ref r (LocalManaged a) -> Ref r a" 0 1 1 [ParamObjOwned] True (Some "cinch_finalized_borrow") (LowerDirect "@cinch_finalized_borrow" ExtraElementBool ResWord))
+  "cinch.runtime.ownedBorrow" -> Some (ArrayIntrinsic "forall (r: Region) a. Ref r (Owned a) -> Ref r a" 0 1 1 [ParamObjOwned] True (Some "cinch_finalized_borrow") (LowerDirect "@cinch_finalized_borrow" ExtraElementBool ResWord))
+  "cinch.runtime.ownedWithMut" -> Some (ArrayIntrinsic "forall (r: Region) (s: Region) (e: Row) a b. Mut r (Owned a) -> (Mut s a -> [..e] b) -> [..e] b" 0 3 2 [ParamObjOwned, ParamObjOwned] True (Some "cinch_finalized_owned_with_mut") (LowerDirect "@cinch_finalized_owned_with_mut" ExtraElementBool ResWord))
+  "cinch.runtime.ownedIntoRaw" -> Some (ArrayIntrinsic "forall a. Owned a %1 -> a" 0 0 1 [ParamObjOwned] True (Some "cinch_finalized_into_raw") (LowerDirect "@cinch_finalized_into_raw" ExtraNone ResWord))
+  "cinch.runtime.keepAlive" -> Some (ArrayIntrinsic "forall a. a -> Unit" 0 0 1 [ParamElemBorrow] False None LowerKeepAlive)
+  "cinch.runtime.stmCellNew" -> Some (ArrayIntrinsic "forall a. a -> TVar a" 0 0 1 [ParamElemOwned] True (Some "cinch_stm_cell_new") (LowerDirect "@cinch_stm_cell_new" ExtraElement ResWord))
+  "cinch.runtime.stmCellAddr" -> Some (stm-self "forall a. TVar a -> I64" 1 [ParamObj] (LowerIdentityArg 0))
+  "cinch.runtime.stmCellHold" -> Some (stm-self "forall a. TVar a -> I64 -> I64" 1 [ParamObj, ParamRaw] (LowerIdentityArg 1))
+  "cinch.runtime.stmCellOpen" -> Some (stm-self "forall a. TVar a -> I64 -> a" 1 [ParamObj, ParamRaw] (LowerIdentityArg 1))
+  "cinch.runtime.stmCellCast" -> Some (stm-self "forall a b. TVar a -> TVar b" 2 [ParamObjOwned] (LowerIdentityArg 0))
+  "cinch.runtime.heapSpecFromSlab" -> Some (ev-poly "forall s. Usize -> s -> (s -> Slab -> Usize -> Usize -> (s, Option Usize)) -> (s -> Slab -> Usize -> Usize -> Usize -> s) -> Option (s -> Slab -> Usize -> Usize -> Usize -> Usize -> (s, Bool)) -> Heap" "cinch_heap_spec_from_slab")
+  "cinch.runtime.heapSpecFromSlabOn" -> Some (ev-poly "forall s. Slab -> s -> (s -> Slab -> Usize -> Usize -> (s, Option Usize)) -> (s -> Slab -> Usize -> Usize -> Usize -> s) -> Option (s -> Slab -> Usize -> Usize -> Usize -> Usize -> (s, Bool)) -> Heap" "cinch_heap_spec_from_slab_on")
+  "cinch.runtime.heapWith" -> Some (ev-poly "forall a (e: Row). Heap -> ([..e] a) %1 -> [..e] a" "cinch_heap_with")
+  "cinch.runtime.heapTryWith" -> Some (ev-poly "forall a r. Heap -> ([] a) -> (a -> r) -> (Unit -> r) -> r" "cinch_heap_try_with")
+  "cinch.runtime.heapMeasure" -> Some (ev-poly "forall a (e: Row) r. Heap -> ([..e] a) %1 -> (a -> Usize -> Usize -> Usize -> Usize -> r) -> [..e] r" "cinch_heap_measure")
+  "cinch.runtime.heapOpen" -> Some (ev-poly "forall a (e: Row) h. Heap -> (Usize -> h) -> (h -> [..e] a) %1 -> [..e] a" "cinch_heap_open")
+  "cinch.runtime.heapUse" -> Some (ev-poly "forall a (e: Row) h. Instance -> (Usize -> h) -> (h -> [..e] a) %1 -> [..e] a" "cinch_heap_use")
+  "cinch.runtime.heapIn" -> Some (ev-poly "forall (r: Region) a (e: Row). Usize -> ([..e] a) %1 -> [..e] (In r a)" "cinch_heap_in")
+  "cinch.runtime.heapLoop" -> Some (ev-poly "forall s a (e: Row). Heap -> s -> (s -> [..e] Step s a) -> [..e] a" "cinch_heap_loop")
   _ -> None
-array-extern: Nat -> String
-array-extern operation =
-  if operation == 0 then "cinch_array_from_list"
-  else if operation == 1 then "cinch_array_replicate"
-  else if operation == 2 then "cinch_array_len"
-  else if operation == 3 then "cinch_array_get"
-  else if operation == 4 then "cinch_array_set"
-  else if operation == 5 then "cinch_array_slice"
-  else if operation == 6 then "cinch_array_append"
-  else if operation == 7 then "cinch_tensor_reshape"
-  else if operation == 8 then "cinch_tensor_shape"
-  else if operation == 9 then "cinch_tensor_data"
-  else if operation == 10 then "cinch_tensor_get"
-  else if operation == 11 then "cinch_tensor_set"
-  else if operation == 12 then "cinch_columnar_column"
-  else if operation == 13 then "cinch_columnar_zip"
-  else if operation == 14 then "cinch_columnar_rows"
-  else if operation == 15 then "cinch_columnar_columns"
-  else if operation == 16 then "cinch_columnar_get"
-  else if operation == 17 then "cinch_columnar_child"
-  else if operation == 18 then "cinch_columnar_child"
-  else if operation == 19 then "cinch_columnar_array"
-  else if operation == 20 then "cinch_slots_new"
-  else if operation == 25 then "cinch_slots_move"
-  else if operation == 26 then "cinch_slots_clear"
-  else if operation == 28 then "cinch_slots_ensure_unique"
-  else if operation == 29 then "cinch_slots_copy"
-  else if operation == 30 || operation == 31 || operation == 32 || operation == 33 then "cinch_array_tabulate_packed"
-  else if operation == 34 then "cinch_array_zip_binop_f32"
-  else if operation == 35 then "cinch_array_zip_binop_i32"
-  else if operation == 36 then "cinch_array_reduce_f32"
-  else if operation == 37 then "cinch_array_reduce_i32"
-  else if operation == 38 then "cinch_array_dot_f32"
-  else if operation == 39 then "cinch_array_dot_i32"
-  else if operation == 40 then "cinch_array_row_reduce_f32"
-  else if operation == 41 then "cinch_array_scan_i32"
-  else if operation == 42 then "cinch_array_filter_i32_gt"
-  else if operation == 43 then "cinch_array_histogram_u8"
-  else if operation == 44 then "cinch_array_stencil2d_u8"
-  else if operation == 45 then "cinch_array_spmv_csr_f32"
-  else if operation == 46 then "cinch_array_set_exec_mode"
-  else if operation == 47 then "cinch_array_histogram_batch_u8"
-  else if operation == 48 then "cinch_array_map_unary_f32"
-  else if operation == 49 then "cinch_array_fused_map_reduce_f32"
-  else if operation == 50 then "cinch_array_tabulate_packed"
-  else if operation >= 51 && operation <= 55 then "cinch_array_map_packed"
-  else if operation == 56 || operation == 57 then "cinch_array_zip_with_packed"
-  else if operation == 58 || operation == 59 then "cinch_array_foldl_packed"
-  else if operation == 60 then "cinch_array_reduce_u32"
-  else if operation == 61 then "cinch_array_reduce_i64"
-  else if operation == 62 then "cinch_array_reduce_f64"
-  else if operation == 63 then "cinch_array_dot_f64"
-  else if operation == 64 then "cinch_array_strided_dot_f32"
-  else if operation == 65 then "cinch_array_row_reduce_i32"
-  else if operation == 66 then "cinch_array_scan_u32"
-  else if operation == 67 then "cinch_array_filter_packed"
-  else if operation == 68 then "cinch_array_gather_f32"
-  else if operation == 69 then "cinch_array_gather_i32"
-  else if operation == 70 then "cinch_array_scatter_unique_u32"
-  else if operation == 71 then "cinch_array_scatter_combine_i32"
-  else if operation == 72 then "cinch_array_histogram_u32"
-  else if operation == 73 then "cinch_array_stencil2d_f32"
-  else if operation == 74 then "cinch_array_segmented_reduce_f32"
-  else if operation == 75 then "cinch_array_pack_strided_1d"
-  else if operation == 76 then "cinch_array_pack_strided_2d"
-  else if operation == 77 then "cinch_array_last_report_bytes"
-  else if operation == 78 then "cinch_device_open"
-  else if operation == 79 then "cinch_device_close"
-  else if operation == 80 then "cinch_device_reset_telemetry"
-  else if operation == 81 then "cinch_device_upload_array"
-  else if operation >= 82 && operation <= 85 then "cinch_device_download_array"
-  else if operation == 86 then "cinch_device_buffer_free"
-  else if operation == 87 then "cinch_device_buffer_bytes"
-  else if operation == 88 then "cinch_device_dot_f32_bits"
-  else if operation == 89 then "cinch_device_scan_i32"
-  else if operation == 90 then "cinch_device_filter_i32_gt_handle"
-  else if operation == 91 then "cinch_device_row_reduce_f32"
-  else if operation == 92 then "cinch_device_stencil_histogram_u8_arr"
-  else if operation == 93 then "cinch_device_stencil2d_f32_arr"
-  else if operation == 94 then "cinch_device_spmv_csr_f32"
-  else if operation == 95 then "cinch_device_report_bytes"
-  else if operation == 96 then "cinch_array_fill_f32"
-  else if operation == 97 then "cinch_array_fill_f64"
-  else if operation == 98 then "cinch_array_zip_binop_f64"
-  else if operation == 99 then "cinch_array_scale_f64"
-  else if operation == 100 then "cinch_array_row_broadcast_f32"
-  else if operation == 101 then "cinch_array_scatter_add_f32"
-  else if operation == 102 then "cinch_array_stencil2d_adjoint_f32"
-  else if operation == 103 then "cinch_array_ensure_unique"
-  else if operation == 104 then "cinch_array_take_slot"
-  else if operation == 105 then "cinch_array_put_slot"
-  else if operation == 106 then "cinch_run_mut"
-  else if operation == 107 || operation == 108 || operation == 109 then "cinch_finalized_new"
-  else if operation == 110 || operation == 111 || operation == 112 then "cinch_finalized_borrow"
-  else if operation == 113 then "cinch_finalized_owned_with_mut"
-  else if operation == 114 then "cinch_finalized_into_raw"
-  else ""
+
+array-packed-from-list-intrinsic: String -> Option ArrayIntrinsic
+array-packed-from-list-intrinsic symbol = case symbol of
+  "cinch.runtime.arrayFromListI8" -> Some (from-list-packed "List I8 -> Array I8" 385)
+  "cinch.runtime.arrayFromListI16" -> Some (from-list-packed "List I16 -> Array I16" 386)
+  "cinch.runtime.arrayFromListI32" -> Some (from-list-packed "List I32 -> Array I32" 388)
+  "cinch.runtime.arrayFromListI64" -> Some (from-list-packed "List I64 -> Array I64" 392)
+  "cinch.runtime.arrayFromListU8" -> Some (from-list-packed "List U8 -> Array U8" 257)
+  "cinch.runtime.arrayFromListU16" -> Some (from-list-packed "List U16 -> Array U16" 258)
+  "cinch.runtime.arrayFromListU32" -> Some (from-list-packed "List U32 -> Array U32" 260)
+  "cinch.runtime.arrayFromListU64" -> Some (from-list-packed "List U64 -> Array U64" 264)
+  "cinch.runtime.arrayFromListF32" -> Some (from-list-packed "List F32 -> Array F32" 260)
+  "cinch.runtime.arrayFromListF64" -> Some (from-list-packed "List F64 -> Array F64" 264)
+  "cinch.runtime.arrayFromListChar" -> Some (from-list-packed "List Char -> Array Char" 260)
+  "cinch.runtime.arrayFromListUsize" -> Some (from-list-packed "List Usize -> Array Usize" 264)
+  "cinch.runtime.arrayFromListIsize" -> Some (from-list-packed "List Isize -> Array Isize" 392)
+  _ -> None
+
+array-compute-intrinsic: String -> Option ArrayIntrinsic
+array-compute-intrinsic symbol = case symbol of
+  "cinch.runtime.arrayTabulateF32" -> Some (direct-packed "Nat -> (Nat -> F32) -> Array F32" 260 [ParamNatLen, ParamObj] "cinch_array_tabulate_packed" ExtraStorage ResWord)
+  "cinch.runtime.arrayTabulateU8" -> Some (direct-packed "Nat -> (Nat -> U8) -> Array U8" 257 [ParamNatLen, ParamObj] "cinch_array_tabulate_packed" ExtraStorage ResWord)
+  "cinch.runtime.arrayTabulateI32" -> Some (direct-packed "Nat -> (Nat -> I32) -> Array I32" 388 [ParamNatLen, ParamObj] "cinch_array_tabulate_packed" ExtraStorage ResWord)
+  "cinch.runtime.arrayTabulateU32" -> Some (direct-packed "Nat -> (Nat -> U32) -> Array U32" 260 [ParamNatLen, ParamObj] "cinch_array_tabulate_packed" ExtraStorage ResWord)
+  "cinch.runtime.arrayTabulateF64" -> Some (direct-packed "Nat -> (Nat -> F64) -> Array F64" 264 [ParamNatLen, ParamObj] "cinch_array_tabulate_packed" ExtraStorage ResWord)
+  "cinch.runtime.arrayZipBinopF32" -> Some (direct-packed "Array F32 -> Array F32 -> I64 -> Option (Array F32)" 260 [ParamObj, ParamObj, ParamRaw] "cinch_array_zip_binop_f32" ExtraNone ResNullOption)
+  "cinch.runtime.arrayZipBinopI32" -> Some (direct-packed "Array I32 -> Array I32 -> I64 -> Option (Array I32)" 388 [ParamObj, ParamObj, ParamRaw] "cinch_array_zip_binop_i32" ExtraNone ResNullOption)
+  "cinch.runtime.arrayZipBinopF64" -> Some (direct-packed "Array F64 -> Array F64 -> I64 -> Option (Array F64)" 264 [ParamObj, ParamObj, ParamRaw] "cinch_array_zip_binop_f64" ExtraNone ResNullOption)
+  "cinch.runtime.arrayReduceF32" -> Some (direct-packed "Array F32 -> I64 -> F32" 260 [ParamObj, ParamRaw] "cinch_array_reduce_f32" ExtraNone ResWord)
+  "cinch.runtime.arrayReduceI32" -> Some (direct-packed "Array I32 -> I64 -> I32" 388 [ParamObj, ParamRaw] "cinch_array_reduce_i32" ExtraNone ResWord)
+  "cinch.runtime.arrayReduceU32" -> Some (direct-packed "Array U32 -> I64 -> U32" 260 [ParamObj, ParamRaw] "cinch_array_reduce_u32" ExtraNone ResWord)
+  "cinch.runtime.arrayReduceI64" -> Some (direct-packed "Array I64 -> I64 -> I64" 392 [ParamObj, ParamRaw] "cinch_array_reduce_i64" ExtraNone ResWord)
+  "cinch.runtime.arrayReduceF64" -> Some (direct-packed "Array F64 -> I64 -> F64" 264 [ParamObj, ParamRaw] "cinch_array_reduce_f64" ExtraNone ResWord)
+  "cinch.runtime.arrayDotF32" -> Some (direct-packed "Array F32 -> Array F32 -> I64 -> F32" 260 [ParamObj, ParamObj, ParamRaw] "cinch_array_dot_f32" ExtraNone ResWord)
+  "cinch.runtime.arrayDotI32" -> Some (direct-packed "Array I32 -> Array I32 -> I32" 388 [ParamObj, ParamObj] "cinch_array_dot_i32" ExtraNone ResWord)
+  "cinch.runtime.arrayDotF64" -> Some (direct-packed "Array F64 -> Array F64 -> I64 -> F64" 264 [ParamObj, ParamObj, ParamRaw] "cinch_array_dot_f64" ExtraNone ResWord)
+  "cinch.runtime.arrayStridedDotF32" -> Some (direct-packed "Array F32 -> Nat -> Nat -> Array F32 -> Nat -> Nat -> Nat -> I64 -> F32" 260 [ParamObj, ParamNatLen, ParamNatLen, ParamObj, ParamNatLen, ParamNatLen, ParamNatLen, ParamRaw] "cinch_array_strided_dot_f32" ExtraNone ResWord)
+  "cinch.runtime.arrayRowReduceF32" -> Some (direct-packed "Array F32 -> Nat -> Nat -> I64 -> Option (Array F32)" 260 [ParamObj, ParamNatLen, ParamNatLen, ParamRaw] "cinch_array_row_reduce_f32" ExtraNone ResNullOption)
+  "cinch.runtime.arrayRowReduceI32" -> Some (direct-packed "Array I32 -> Nat -> Nat -> I64 -> Option (Array I32)" 388 [ParamObj, ParamNatLen, ParamNatLen, ParamRaw] "cinch_array_row_reduce_i32" ExtraNone ResNullOption)
+  "cinch.runtime.arrayScanI32" -> Some (direct-packed "Array I32 -> I64 -> Bool -> Array I32" 388 [ParamObj, ParamRaw, ParamRaw] "cinch_array_scan_i32" ExtraNone ResWord)
+  "cinch.runtime.arrayScanU32" -> Some (direct-packed "Array U32 -> I64 -> Bool -> Array U32" 260 [ParamObj, ParamRaw, ParamRaw] "cinch_array_scan_u32" ExtraNone ResWord)
+  "cinch.runtime.arrayFilterI32Gt" -> Some (direct-packed "Array I32 -> I32 -> Array I32" 388 [ParamObj, ParamRaw] "cinch_array_filter_i32_gt" ExtraNone ResWord)
+  "cinch.runtime.arrayFilterI32" -> Some (direct-packed "(I32 -> Bool) -> Array I32 -> Array I32" 388 [ParamObj, ParamObj] "cinch_array_filter_packed" ExtraNone ResWord)
+  "cinch.runtime.arrayHistogramU8" -> Some (direct-packed "Array U8 -> Nat -> Array U32" 257 [ParamObj, ParamNatLen] "cinch_array_histogram_u8" ExtraNone ResWord)
+  "cinch.runtime.arrayHistogramU32" -> Some (direct-packed "Array U32 -> Nat -> Array U32" 260 [ParamObj, ParamNatLen] "cinch_array_histogram_u32" ExtraNone ResWord)
+  "cinch.runtime.arrayHistogramBatchU8" -> Some (direct-packed "Array U8 -> Nat -> Nat -> Nat -> Nat -> Option (Array U32)" 257 [ParamObj, ParamNatLen, ParamNatLen, ParamNatLen, ParamNatLen] "cinch_array_histogram_batch_u8" ExtraNone ResNullOption)
+  "cinch.runtime.arrayStencil2DU8" -> Some (direct-packed "Array U8 -> Nat -> Nat -> Nat -> Array I32 -> I32 -> I64 -> Nat -> Option (Array U8)" 257 [ParamObj, ParamNatLen, ParamNatLen, ParamNatLen, ParamObj, ParamRaw, ParamRaw, ParamNatLen] "cinch_array_stencil2d_u8" ExtraNone ResNullOption)
+  "cinch.runtime.arrayStencil2DF32" -> Some (direct-packed "Array F32 -> Nat -> Nat -> Nat -> Array F32 -> I64 -> Nat -> Option (Array F32)" 260 [ParamObj, ParamNatLen, ParamNatLen, ParamNatLen, ParamObj, ParamRaw, ParamNatLen] "cinch_array_stencil2d_f32" ExtraNone ResNullOption)
+  "cinch.runtime.arrayStencil2DAdjointF32" -> Some (direct-packed "Array F32 -> Nat -> Nat -> Nat -> Array F32 -> I64 -> Nat -> Option (Array F32)" 260 [ParamObj, ParamNatLen, ParamNatLen, ParamNatLen, ParamObj, ParamRaw, ParamNatLen] "cinch_array_stencil2d_adjoint_f32" ExtraNone ResNullOption)
+  "cinch.runtime.arraySpmvCsrF32" -> Some (direct-packed "Array F32 -> Array U32 -> Array U32 -> Array F32 -> I64 -> Array F32" 260 [ParamObj, ParamObj, ParamObj, ParamObj, ParamRaw] "cinch_array_spmv_csr_f32" ExtraNone ResWord)
+  "cinch.runtime.arraySetExecMode" -> Some (direct-packed "I64 -> Unit" 264 [ParamRaw] "cinch_array_set_exec_mode" ExtraNone ResWord)
+  "cinch.runtime.arrayMapUnaryF32" -> Some (direct-packed "Array F32 -> I64 -> F32 -> Array F32" 260 [ParamObj, ParamRaw, ParamRaw] "cinch_array_map_unary_f32" ExtraNone ResWord)
+  "cinch.runtime.arrayFusedMapReduceF32" -> Some (direct-packed "Array F32 -> I64 -> F32 -> I64 -> F32" 260 [ParamObj, ParamRaw, ParamRaw, ParamRaw] "cinch_array_fused_map_reduce_f32" ExtraNone ResWord)
+  "cinch.runtime.arrayMapU8" -> Some (direct-packed "(U8 -> U8) -> Array U8 -> Array U8" 257 [ParamObj, ParamObj] "cinch_array_map_packed" ExtraStorage ResWord)
+  "cinch.runtime.arrayMapI32" -> Some (direct-packed "(I32 -> I32) -> Array I32 -> Array I32" 388 [ParamObj, ParamObj] "cinch_array_map_packed" ExtraStorage ResWord)
+  "cinch.runtime.arrayMapU32" -> Some (direct-packed "(U32 -> U32) -> Array U32 -> Array U32" 260 [ParamObj, ParamObj] "cinch_array_map_packed" ExtraStorage ResWord)
+  "cinch.runtime.arrayMapF32" -> Some (direct-packed "(F32 -> F32) -> Array F32 -> Array F32" 260 [ParamObj, ParamObj] "cinch_array_map_packed" ExtraStorage ResWord)
+  "cinch.runtime.arrayMapF64" -> Some (direct-packed "(F64 -> F64) -> Array F64 -> Array F64" 264 [ParamObj, ParamObj] "cinch_array_map_packed" ExtraStorage ResWord)
+  "cinch.runtime.arrayZipWithI32" -> Some (direct-packed "(I32 -> I32 -> I32) -> Array I32 -> Array I32 -> Option (Array I32)" 388 [ParamObj, ParamObj, ParamObj] "cinch_array_zip_with_packed" ExtraStorage ResNullOption)
+  "cinch.runtime.arrayZipWithF32" -> Some (direct-packed "(F32 -> F32 -> F32) -> Array F32 -> Array F32 -> Option (Array F32)" 260 [ParamObj, ParamObj, ParamObj] "cinch_array_zip_with_packed" ExtraStorage ResNullOption)
+  "cinch.runtime.arrayFoldlI32" -> Some (direct-packed "(I32 -> I32 -> I32) -> I32 -> Array I32 -> I32" 388 [ParamObj, ParamRaw, ParamObj] "cinch_array_foldl_packed" ExtraNone ResWord)
+  "cinch.runtime.arrayFoldlF32" -> Some (direct-packed "(F32 -> F32 -> F32) -> F32 -> Array F32 -> F32" 260 [ParamObj, ParamRaw, ParamObj] "cinch_array_foldl_packed" ExtraNone ResWord)
+  "cinch.runtime.arrayGatherF32" -> Some (direct-packed "Array F32 -> Array I32 -> I64 -> Array F32" 260 [ParamObj, ParamObj, ParamRaw] "cinch_array_gather_f32" ExtraNone ResWord)
+  "cinch.runtime.arrayGatherI32" -> Some (direct-packed "Array I32 -> Array I32 -> I64 -> Array I32" 388 [ParamObj, ParamObj, ParamRaw] "cinch_array_gather_i32" ExtraNone ResWord)
+  "cinch.runtime.arrayScatterUniqueU32" -> Some (direct-packed "Array U32 -> Array U32 -> Array U32 -> Array U32" 260 [ParamObj, ParamObj, ParamObj] "cinch_array_scatter_unique_u32" ExtraNone ResWord)
+  "cinch.runtime.arrayScatterCombineI32" -> Some (direct-packed "Array I32 -> Array I32 -> Array I32 -> I64 -> Array I32" 388 [ParamObj, ParamObj, ParamObj, ParamRaw] "cinch_array_scatter_combine_i32" ExtraNone ResWord)
+  "cinch.runtime.arraySegmentedReduceF32" -> Some (direct-packed "Array F32 -> Array U32 -> I64 -> Array F32" 260 [ParamObj, ParamObj, ParamRaw] "cinch_array_segmented_reduce_f32" ExtraNone ResWord)
+  "cinch.runtime.arrayPackStrided1D" -> Some (direct-poly "forall a. Array a -> Nat -> Nat -> Nat -> Option (Array a)" 1 [ParamObj, ParamNatLen, ParamNatLen, ParamNatLen] "cinch_array_pack_strided_1d" ExtraNone ResNullOption)
+  "cinch.runtime.arrayPackStrided2D" -> Some (direct-poly "forall a. Array a -> Nat -> Nat -> Nat -> Nat -> Nat -> Option (Array a)" 1 [ParamObj, ParamNatLen, ParamNatLen, ParamNatLen, ParamNatLen, ParamNatLen] "cinch_array_pack_strided_2d" ExtraNone ResNullOption)
+  "cinch.runtime.arrayLastReportBytes" -> Some (direct-packed "Unit -> Bytes" 264 [ParamUnit] "cinch_array_last_report_bytes" ExtraNone ResWord)
+  "cinch.runtime.arrayFillF32" -> Some (direct-packed "Nat -> F32 -> Array F32" 260 [ParamNatLen, ParamRaw] "cinch_array_fill_f32" ExtraNone ResWord)
+  "cinch.runtime.arrayFillF64" -> Some (direct-packed "Nat -> F64 -> Array F64" 264 [ParamNatLen, ParamRaw] "cinch_array_fill_f64" ExtraNone ResWord)
+  "cinch.runtime.arrayScaleF64" -> Some (direct-packed "Array F64 -> F64 -> Array F64" 264 [ParamObj, ParamRaw] "cinch_array_scale_f64" ExtraNone ResWord)
+  "cinch.runtime.arrayRowBroadcastF32" -> Some (direct-packed "Array F32 -> Nat -> Nat -> Array F32" 260 [ParamObj, ParamNatLen, ParamNatLen] "cinch_array_row_broadcast_f32" ExtraNone ResWord)
+  "cinch.runtime.arrayScatterAddF32" -> Some (direct-packed "Nat -> Array I32 -> Array F32 -> I64 -> Array F32" 260 [ParamNatLen, ParamObj, ParamObj, ParamRaw] "cinch_array_scatter_add_f32" ExtraNone ResWord)
+  _ -> None
+
+device-intrinsic: String -> Option ArrayIntrinsic
+device-intrinsic symbol = case symbol of
+  "cinch.runtime.deviceOpen" -> Some (direct-packed "I64 -> I64" 264 [ParamRaw] "cinch_device_open" ExtraNone ResWord)
+  "cinch.runtime.deviceClose" -> Some (direct-packed "I64 -> I64" 264 [ParamRaw] "cinch_device_close" ExtraNone ResWord)
+  "cinch.runtime.deviceResetTelemetry" -> Some (direct-packed "I64 -> I64" 264 [ParamRaw] "cinch_device_reset_telemetry" ExtraNone ResWord)
+  "cinch.runtime.deviceUploadArray" -> Some (direct-poly "forall a. I64 -> Array a -> I64" 1 [ParamRaw, ParamObj] "cinch_device_upload_array" ExtraNone ResWord)
+  "cinch.runtime.deviceDownloadU8" -> Some (direct-packed "I64 -> I64 -> Option (Array U8)" 257 [ParamRaw, ParamRaw] "cinch_device_download_array" ExtraStorage ResNullOption)
+  "cinch.runtime.deviceDownloadU32" -> Some (direct-packed "I64 -> I64 -> Option (Array U32)" 260 [ParamRaw, ParamRaw] "cinch_device_download_array" ExtraStorage ResNullOption)
+  "cinch.runtime.deviceDownloadI32" -> Some (direct-packed "I64 -> I64 -> Option (Array I32)" 388 [ParamRaw, ParamRaw] "cinch_device_download_array" ExtraStorage ResNullOption)
+  "cinch.runtime.deviceDownloadF32" -> Some (direct-packed "I64 -> I64 -> Option (Array F32)" 260 [ParamRaw, ParamRaw] "cinch_device_download_array" ExtraStorage ResNullOption)
+  "cinch.runtime.deviceBufferFree" -> Some (direct-packed "I64 -> I64" 264 [ParamRaw] "cinch_device_buffer_free" ExtraNone ResWord)
+  "cinch.runtime.deviceBufferBytes" -> Some (direct-packed "I64 -> I64" 264 [ParamRaw] "cinch_device_buffer_bytes" ExtraNone ResWord)
+  "cinch.runtime.deviceDotF32" -> Some (direct-packed "I64 -> I64 -> I64 -> Nat -> I64 -> Option F32" 260 [ParamRaw, ParamRaw, ParamRaw, ParamNatLen, ParamRaw] "cinch_device_dot_f32_bits" ExtraNone ResNonnegOption)
+  "cinch.runtime.deviceScanI32" -> Some (direct-packed "I64 -> I64 -> Nat -> Bool -> I64" 388 [ParamRaw, ParamRaw, ParamNatLen, ParamRaw] "cinch_device_scan_i32" ExtraNone ResWord)
+  "cinch.runtime.deviceFilterI32Gt" -> Some (direct-packed "I64 -> I64 -> Nat -> I32 -> I64" 388 [ParamRaw, ParamRaw, ParamNatLen, ParamRaw] "cinch_device_filter_i32_gt_handle" ExtraNone ResWord)
+  "cinch.runtime.deviceRowReduceF32" -> Some (direct-packed "I64 -> I64 -> Nat -> Nat -> I64" 260 [ParamRaw, ParamRaw, ParamNatLen, ParamNatLen] "cinch_device_row_reduce_f32" ExtraNone ResWord)
+  "cinch.runtime.deviceStencilHistogramU8" -> Some (direct-packed "I64 -> I64 -> Nat -> Nat -> Nat -> Array I32 -> I32 -> I64 -> Nat -> Nat -> I64" 257 [ParamRaw, ParamRaw, ParamNatLen, ParamNatLen, ParamNatLen, ParamObj, ParamRaw, ParamRaw, ParamNatLen, ParamNatLen] "cinch_device_stencil_histogram_u8_arr" ExtraNone ResWord)
+  "cinch.runtime.deviceStencil2DF32" -> Some (direct-packed "I64 -> I64 -> Nat -> Nat -> Nat -> Array F32 -> I64 -> Nat -> I64" 260 [ParamRaw, ParamRaw, ParamNatLen, ParamNatLen, ParamNatLen, ParamObj, ParamRaw, ParamNatLen] "cinch_device_stencil2d_f32_arr" ExtraNone ResWord)
+  "cinch.runtime.deviceSpmvCsrF32" -> Some (direct-packed "I64 -> I64 -> I64 -> I64 -> I64 -> Nat -> Nat -> I64 -> I64" 260 [ParamRaw, ParamRaw, ParamRaw, ParamRaw, ParamRaw, ParamNatLen, ParamNatLen, ParamRaw] "cinch_device_spmv_csr_f32" ExtraNone ResWord)
+  "cinch.runtime.deviceReportBytes" -> Some (direct-packed "I64 -> Bytes" 264 [ParamRaw] "cinch_device_report_bytes" ExtraNone ResWord)
+  _ -> None
 
 builtin-syntax-metadata: String -> Option Json
 builtin-syntax-metadata name = find-builtin-syntax name builtin-declarations

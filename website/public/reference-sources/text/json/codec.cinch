@@ -1,67 +1,94 @@
--- | Typed JSON descriptors, explicit application record capabilities and immutable conversion policies.
--- Descriptors make type metadata and custom conversion callbacks explicit. Decoding
--- can retain a partially updated value together with its first structured error.
-import text/json/value as value
-import data/string as string
-import data/nat as nat
-import data/bytes as bytes
-import text/json/binary32
-import text/json/value (
-  SyntacticError, Error, SyntaxError, TypeError, ValueError, InvalidValueError, NumericSyntax,
-  numeric-error-info, NumberError, number-bytes, number-check, UnknownField, CustomError, PathError,
-  EncodingError, TypeCause, UnsupportedType, TypeInfoError, type-info, type-info-with-record-field,
-  error-type-info, type-error-field, ReturnedError, error-returned, preserve-error-context,
-  error-preserved-context, write-info, write-written-bytes, write-logical-prefix, WrittenError,
-  SemanticError, SemanticInfo, semantic-info, error-semantic, semantic-offset, semantic-pointer,
-  semantic-info-with-value, semantic-type-option, semantic-with-type, semantic-with-field-path,
-  semantic-kind-byte, semantic-reported-bytes, semantic-with-pointer, semantic-with-offset, error-path,
-  Number, empty-number, number-text, number-int64, number-float64, number-float32, RawMessage,
-  raw-null, raw-from-bytes, raw-bytes, Kind, NullKind, BooleanKind, NumberKind, StringKind, ArrayKind,
-  ObjectKind, InvalidKind, scan-document, scan-value, scan-error, complete, refusal, container-refusal,
-  Value, document-value, value-kind, value-start, value-end, value-number, value-string, array-length,
-  array-get, ObjectCursor, object-cursor, next-member, Member, member-name, member-value, member-key,
-  indent-prefix, prefix-next-offset, indent, html-escape, quote, quote-bytes)
-import text/base64/encoding (
-  standard-encoding, InputError, input-error-offset, input-error-message, encode-bytes, decode-prefix)
 import data/array as array
 import data/bool
 import data/bytes hiding (compare)
+import data/bytes as bytes
 import data/bytes/word
 import data/char
 import data/int
 import data/list
 import data/machine
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/nat as nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, empty)
+import data/string hiding (
+  compare, concat, empty, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at,
+  length, load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import data/unicode/kernel (equal-fold)
 import data/wide
+import text/base64/encoding (
+  InputError, decode-prefix, encode-bytes, input-error-message, input-error-offset,
+  standard-encoding
+)
+import text/json/binary32
+import text/json/value (
+  ArrayKind, BooleanKind, CustomError, EncodingError, Error, InvalidKind, InvalidValueError, Kind,
+  Member, NullKind, Number, NumberError, NumberKind, NumericSyntax, ObjectCursor, ObjectKind,
+  PathError, RawMessage, ReturnedError, SemanticError, SemanticInfo, StringKind, SyntacticError,
+  SyntaxError, TypeCause, TypeError, TypeInfoError, UnknownField, UnsupportedType, Value,
+  ValueError, WrittenError, array-get, array-length, complete, container-refusal, document-value,
+  empty-number, error-path, error-preserved-context, error-returned, error-semantic,
+  error-type-info, html-escape, indent, indent-prefix, member-key, member-name, member-value,
+  next-member, number-bytes, number-check, number-float32, number-float64, number-int64,
+  number-text, numeric-error-info, object-cursor, prefix-next-offset, preserve-error-context, quote,
+  quote-bytes, raw-bytes, raw-from-bytes, raw-null, refusal, scan-document, scan-error, scan-value,
+  semantic-info, semantic-info-with-value, semantic-kind-byte, semantic-offset, semantic-pointer,
+  semantic-reported-bytes, semantic-type-option, semantic-with-field-path, semantic-with-offset,
+  semantic-with-pointer, semantic-with-type, type-error-field, type-info,
+  type-info-with-record-field, value-end, value-kind, value-number, value-start, value-string,
+  write-info, write-logical-prefix, write-written-bytes
+)
+-- | Typed JSON descriptors, explicit application record capabilities and immutable conversion policies.
+-- Descriptors make type metadata and custom conversion callbacks explicit. Decoding
+-- can retain a partially updated value together with its first structured error.
+import text/json/value as value
 
 export bytes-type, byte-slice-type, fixed-bytes-type
-export uint64-type, int8-type, int16-type, int32-type, isize-type, uint8-type, uint16-type, uint32-type, usize-type
-export Key, json-json-key, key, byte-key, unsupported-key, key-label, string-key, int64-key, uint64-key
-export Map, map-null, json-map-empty, map-is-null, map-size, map-lookup, map-set, map-entries, map-from-list, json-map-type
-export Policy, Policies, PolicyOption, default-policies, empty-policies, policies, policy-enabled, configure-policies
-export AddressableMethodsOnly, ByteArrayNumbers, NamedBytesAsBinary, DurationNanoseconds, PreserveNameDelimiters, PreserveScalarNull, OmitEmptyApplicationValues, LooseBase64Padding, LooseTimestamps, ContinueAfterTypeErrors, QuoteScalarFields, AllowArrayLengthMismatch
-export addressable-methods-only, byte-array-numbers, named-bytes-as-binary, duration-nanoseconds, preserve-name-delimiters, preserve-scalar-null, omit-empty-application-values, loose-base64-padding, loose-timestamps, continue-after-type-errors, quote-scalar-fields, allow-array-length-mismatch
-export write-stringify-numbers, write-with-stringify-numbers, read-stringify-numbers, read-with-stringify-numbers
+export uint64-type, int8-type, int16-type, int32-type, isize-type, uint8-type, uint16-type,
+  uint32-type, usize-type
+export Key, json-json-key, key, byte-key, unsupported-key, key-label, string-key, int64-key,
+  uint64-key
+export Map, map-null, json-map-empty, map-is-null, map-size, map-lookup, map-set, map-entries,
+  map-from-list, json-map-type
+export Policy, Policies, PolicyOption, default-policies, empty-policies, policies, policy-enabled,
+  configure-policies
+export AddressableMethodsOnly, ByteArrayNumbers, NamedBytesAsBinary, DurationNanoseconds,
+  PreserveNameDelimiters, PreserveScalarNull, OmitEmptyApplicationValues, LooseBase64Padding,
+  LooseTimestamps, ContinueAfterTypeErrors, QuoteScalarFields, AllowArrayLengthMismatch
+export addressable-methods-only, byte-array-numbers, named-bytes-as-binary, duration-nanoseconds,
+  preserve-name-delimiters, preserve-scalar-null, omit-empty-application-values,
+  loose-base64-padding, loose-timestamps, continue-after-type-errors, quote-scalar-fields,
+  allow-array-length-mismatch
+export write-stringify-numbers, write-with-stringify-numbers, read-stringify-numbers,
+  read-with-stringify-numbers
 export write-addressable, write-with-addressability, type-write-kind-with
 export type-with-addressable-encoder, type-with-addressable-text-encoder
-export WriteOptions, write-options, default-write-options, write-html, write-pretty, write-prefix, write-step, write-policies
-export ReadOptions, read-options, default-read-options, read-use-number, read-reject-unknown, read-policies
+export WriteOptions, write-options, default-write-options, write-html, write-pretty, write-prefix,
+  write-step, write-policies
+export ReadOptions, read-options, default-read-options, read-use-number, read-reject-unknown,
+  read-policies
 export type-read-name, type-with-read-identity
-export JsonType, type-kind, type-label, type-default, type-is-zero, type-is-empty, custom-type, structural-type, type-write-kind, type-read-kind
+export JsonType, type-kind, type-label, type-default, type-is-zero, type-is-empty, custom-type,
+  structural-type, type-write-kind, type-read-kind
 export type-with-encoder, type-with-decoder, type-with-text-encoder, type-with-text-decoder
 export Methods, methods, no-methods, methods-with-receiver-types, type-with-methods
 export Decoded, decoded-value, decoded-error, decoded-fatal, decoded-result
 export Encoded, encoded-bytes, encoded-error, encoded-result, marshal-attempt
 export decoded-ok, decoded-failure, decoded-with-error
-export marshal, marshal-with, marshal-indent, unmarshal, unmarshal-with, update, update-with, update-value, marshal-value
+export marshal, marshal-with, marshal-indent, unmarshal, unmarshal-with, update, update-with,
+  update-value, marshal-value
 export FieldMatch, FieldDefaultMatch, FieldExactMatch, FieldFoldMatch
-export FieldOptions, field-options, default-field-options, JsonField, field, json-field-with, field-name, record-type
+export FieldOptions, field-options, default-field-options, JsonField, field, json-field-with,
+  field-name, record-type
 export list-type, slice-type, fixed-array-type
-export float32-type, float64-type, bool-type, string-type, int64-type, number-type, raw-type, nullable-type
+export float32-type, float64-type, bool-type, string-type, int64-type, number-type, raw-type,
+  nullable-type
 
 -- | Independently selectable typed conversion semantics.
 data Policy
@@ -874,7 +901,6 @@ number-encode options number =
     Ok checked -> Ok (numeric-encoded options (number-text checked))
     Err error -> Err (CustomError "JsonNumber" (NumberError (numeric-error-info "MarshalJSONTo" input NumericSyntax)))
 
-
 -- | Decode exact numeric text or preserve its prior spelling for null.
 number-update: ReadOptions -> Value -> Number -> Decoded Number
 number-update options source prior = case value-kind source of
@@ -1561,7 +1587,6 @@ record-encode-from fields options value count pieces = case fields of
 -- | Begin encoding an explicitly described application record as one JSON object.
 record-encode: forall a. List (JsonField a) -> WriteOptions -> a -> Result Error Bytes
 record-encode fields options value = record-encode-from fields options value 0 (Cons (to-bytes "{") Nil)
-
 
 -- | Compare sixteen ASCII name bytes after simple case folding; zero requests scalar Unicode/delimiter handling.
 folded-ascii16: U128 -> U128 -> Bool -> U8
@@ -2262,7 +2287,7 @@ map-empty value = map-size value == 0
 
 -- | Construct a precise native map type label from its explicit key/value capabilities.
 map-type-label: forall k v. Key k -> JsonType v -> String
-map-type-label key descriptor = concat-all ["JsonMap ",key-label key," ",type-label descriptor]
+map-type-label key descriptor = concat-all ["JsonMap ", key-label key, " ", type-label descriptor]
 
 -- | Compose a map descriptor with explicit key capabilities, sorted encoding and logarithmic updates.
 -- The same application ordering must be used to construct prior map values.

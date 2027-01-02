@@ -6,7 +6,7 @@
 
 import algebra/semigroup ((<>))
 import cinch/ast (
-  DGeneratedGroup, DImport, DMeta, Decl, Module, Program, decl-spine, module-decls,
+  DGeneratedGroup, DImport, DMeta, Decl, Module, Program, module-decls,
   module-name-index
 )
 import cinch/check (check-and-retain)
@@ -154,7 +154,7 @@ filter-non-meta ds = case ds of
 strip-meta-program: Program -> Program
 strip-meta-program prog =
   Program (prog: Program).span (map (\m ->
-    Module (m: Module).span (m: Module).name (decl-spine (m: Module).span (filter-non-meta (module-decls m)))) (prog: Program).modules)
+    Module (m: Module).span (m: Module).name (filter-non-meta (module-decls m))) (prog: Program).modules)
 
 strip-open-data-lines: String -> String
 strip-open-data-lines text =

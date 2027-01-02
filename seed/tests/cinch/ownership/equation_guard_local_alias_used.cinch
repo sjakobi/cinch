@@ -1,0 +1,8 @@
+-- expect: check
+test: Int %1 -> Bool -> Int
+test x b | y > 0 = 1
+  where y = x
+test _ _ = 0
+
+main: Int
+main = 0

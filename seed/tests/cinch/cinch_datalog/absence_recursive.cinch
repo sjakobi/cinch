@@ -1,0 +1,18 @@
+-- expect: refuse "E-META-STRATIFY"
+import data/bool (not)
+import data/query (any? as exists)
+import data/table (Open, Table, open)
+
+entries: Table Open Int
+entries = open
+
+left: Bool -> Table Open Int -> Table Open Int -> Bool
+left flag a b = if flag then exists a else right True a b
+
+right: Bool -> Table Open Int -> Table Open Int -> Bool
+right flag a b = left flag b a
+
+lower: Table Open Int
+lower = open
+
+meta insert entries (if not (left False lower entries) then [1] else [])

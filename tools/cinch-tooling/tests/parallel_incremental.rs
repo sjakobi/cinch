@@ -539,7 +539,17 @@ fn ownership(concurrent: bool) {
             for marker in ["#b\"(", "resetuniq", "reusehit"] {
                 assert!(emitted.contains(marker), "single-threaded ownership IR lost {marker:?}");
             }
-            assert!(!emitted.contains("load atomic i64"), "single-threaded ownership introduced atomic reference-count loads");
+            // Reversible Biased Perceus unconditionally emits `load atomic i64 ... monotonic`
+            // (a plain mov/ldr on x86-64/ARM64) plus cold `%mt:` / `-1 -> +1` demotion in
+            // generic RC helpers rather than relying on compile-time concurrency whitelists,
+            // while single-threaded code never invokes `cinch_mark_mt`.
+            assert!(!emitted.contains("call void @cinch_mark_mt("), "single-threaded ownership must not mark blocks multi-threaded");
+            if !rc_debug {
+                assert!(
+                    emitted.contains("load atomic i64, ptr") && emitted.contains("monotonic"),
+                    "generic RC helpers must emit monotonic header loads without concurrency whitelists"
+                );
+            }
         }
         let mut link = Command::new(clang());
         link.current_dir(root).args([if rc_debug { "-O0" } else { "-O2" }]);

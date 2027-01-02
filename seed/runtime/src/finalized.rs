@@ -14,7 +14,20 @@
 //! words again. The reclaimer never receives the dying block itself, so
 //! object resurrection is impossible by construction.
 
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+
 use crate::block::{self, KIND_FINALIZED};
+
+/// Set once the process allocates any `KIND_FINALIZED` block. While false,
+/// no observable finalizer order (D390) can exist, so `rc::release_graph` can
+/// traverse inline shaped blocks low-to-high and fire tail-free on list spines.
+static HAS_FINALIZERS: AtomicBool = AtomicBool::new(false);
+
+/// Whether any `KIND_FINALIZED` block has been created in this process.
+#[inline(always)]
+pub(crate) fn has_finalizers() -> bool {
+    HAS_FINALIZERS.load(Relaxed)
+}
 
 type ApplyStub = unsafe extern "C" fn(i64, i64, *mut i64) -> i64;
 
@@ -44,6 +57,7 @@ pub unsafe extern "C" fn cinch_finalized_new(
     payload: i64,
     payload_counted: i64,
 ) -> i64 {
+    HAS_FINALIZERS.store(true, Relaxed);
     let mask = 1u64 | (u64::from(payload_counted != 0) << 1);
     let field = block::shape_field(0, mask);
     let p = unsafe { block::allocate_shaped(16, KIND_FINALIZED, field, false) };

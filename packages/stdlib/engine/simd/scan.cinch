@@ -13,6 +13,7 @@ import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list)
 import data/wide
+import mem/heap (no-alloc)
 import prim/atomic
 import prim/simd-ext
 

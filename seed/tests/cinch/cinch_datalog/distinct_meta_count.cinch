@@ -1,0 +1,13 @@
+-- expect: run 0
+import data/query as query
+import data/table (Open, Table, open)
+
+counts: Table Open Nat
+counts = open
+
+meta insert counts [query/count ["a", "a"]]
+
+main: Int
+main = case query/one counts of
+  None -> 1
+  Some n -> if n == 1 && n == query/count ["a", "a"] then 0 else 2

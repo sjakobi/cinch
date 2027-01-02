@@ -1,0 +1,20 @@
+-- expect: check
+data %1 Token
+  | Token: Bool -> Token
+
+consume: Token %1 -> Bool
+consume (Token flag) = flag
+
+peek: Ref Token -> Bool
+peek r = case r of
+  Token flag -> copyOut flag
+
+test: Bool -> Token %1 -> Bool
+test b t = case b of
+  True | consume t -> True
+  False | peek t -> consume t
+  False -> consume t
+  True -> False
+
+main: Int
+main = 0

@@ -16,6 +16,7 @@ import engine/types
 import net/http/types (method-code-get)
 import net/http/static
 import prim/atomic
+import mem/heap (no-alloc)
 
 copy-str-to-dma: String -> I64 -> [MVar] U32
 copy-str-to-dma s dst =

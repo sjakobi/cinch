@@ -1,0 +1,20 @@
+-- expect: run 42
+-- Each path through the diamond visits the same polymorphic helper.
+data Boxed a
+  | Wrap: a -> Boxed a
+
+keep: forall a. a -> a
+keep x = x
+
+left: Boxed (Boxed Int) -> Boxed (Boxed Int)
+left x = keep x
+
+right: Boxed (Boxed Int) -> Boxed (Boxed Int)
+right x = keep x
+
+both: Boxed (Boxed Int) -> Boxed (Boxed Int)
+both x = left (right x)
+
+main: Int
+main = case both (Wrap (Wrap 42)) of
+  Wrap (Wrap n) -> n

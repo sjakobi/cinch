@@ -1,0 +1,22 @@
+-- expect: check
+
+data %aff Coin
+  | Coin: Bool -> Coin
+
+peek: Ref Coin -> Bool
+peek _ = True
+
+touch: Mut Coin -> Bool
+touch r = False
+
+id-ref: forall {r: Region}. Ref r Coin -> Ref r Coin
+id-ref r = r
+
+test: Coin %aff -> Bool
+test a | peek watched = True
+  where watched = id-ref a
+test b | touch b = True
+test _ = False
+
+main: Int
+main = 0

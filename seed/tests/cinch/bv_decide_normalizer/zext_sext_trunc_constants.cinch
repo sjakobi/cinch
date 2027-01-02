@@ -1,0 +1,48 @@
+-- expect: check
+
+import data/bool
+import data/machine
+
+-- Constant folding of zero-extension, sign-extension, and truncation.
+proof zext-const-folding:
+  Eq (u8-to-u64 255) 255
+  && Eq (u16-to-u64 65535) 65535
+  && Eq (u32-to-u64 0xDEADBEEF) 0xDEADBEEF
+  && Eq (u8-to-u32 0xAB) 0xAB
+zext-const-folding = by bv_decide
+
+proof sext-const-folding:
+  Eq (i8-to-i64 (wrapping-sub-i8 0 1)) (wrapping-sub-i64 0 1)
+  && Eq (i8-to-i64 (wrapping-sub-i8 (wrapping-sub-i8 0 127) 1)) (wrapping-sub-i64 0 128)
+  && Eq (i8-to-i64 127) 127
+  && Eq (i16-to-i64 (wrapping-sub-i16 0 2)) (wrapping-sub-i64 0 2)
+  && Eq (i32-to-i64 (wrapping-sub-i32 0 1)) (wrapping-sub-i64 0 1)
+sext-const-folding = by bv_decide
+
+proof trunc-const-folding:
+  Eq (wrapping-u64-to-u32 0x123456789ABCDEF0) 0x9ABCDEF0
+  && Eq (wrapping-u64-to-u16 0x123456789ABCDEF0) 0xDEF0
+  && Eq (wrapping-u64-to-u8 0x123456789ABCDEF0) 0xF0
+  && Eq (wrapping-i64-to-i8 (wrapping-sub-i64 0 1)) (wrapping-sub-i8 0 1)
+trunc-const-folding = by bv_decide
+
+-- Nested resize compositions and mask-before-trunc / mask-after-zext.
+proof nested-resize-identities:
+  (x8: U8) -> (x32: U32) -> (s8: I8) -> (x64: U64) ->
+  Eq (wrapping-u64-to-u32 (u32-to-u64 x32)) x32
+  && Eq (wrapping-i64-to-i8 (i8-to-i64 s8)) s8
+  && Eq (u32-to-u64 (u8-to-u32 x8)) (u8-to-u64 x8)
+  && Eq (i32-to-i64 (i8-to-i32 s8)) (i8-to-i64 s8)
+  && Eq (bit-and-u64 (u32-to-u64 x32) 0xFFFFFFFF) (u32-to-u64 x32)
+  && Eq (wrapping-u64-to-u32 (bit-and-u64 x64 0xFFFFFFFF)) (wrapping-u64-to-u32 x64)
+  && Eq (wrapping-u64-to-u8 (bit-and-u64 x64 0xFF)) (wrapping-u64-to-u8 x64)
+nested-resize-identities x8 x32 s8 x64 = by bv_decide
+
+-- Sign-extending a zero-extended value (sext(zext(x)) == zext(x)).
+proof sext-of-zext-equals-zext:
+  (x: U8) ->
+  Eq (i32-to-i64 (u8-to-i32 x)) (u8-to-i64 x)
+sext-of-zext-equals-zext x = by bv_decide
+
+main: Int
+main = 0

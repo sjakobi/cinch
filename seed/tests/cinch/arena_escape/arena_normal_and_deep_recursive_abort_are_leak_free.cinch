@@ -1,8 +1,12 @@
+-- expect: run 42
 import algebra/semigroup
-import data/result
-import data/string (String, length)
 import data/nat (to-int)
-import effect/arena
+import data/string (String, length)
+import mem/heap (with-heap)
+import mem/heap as heap
+
+effect Abort
+  abort-with: Int -> [Abort] Int
 
 data Tree
   | Leaf: Int -> Tree
@@ -18,32 +22,24 @@ tree-sum t = case t of
   Leaf v -> v
   Node l r -> tree-sum l + tree-sum r
 
-deep-search: forall (r: Region). Token r Int -> Int -> String -> Int
-deep-search tok depth label =
+deep-search: Int -> String -> [Abort] Int
+deep-search depth label =
   let s = label <> "-step" in
   let t = build-tree 4 in
-  if depth <= 0 then abort tok (tree-sum t + to-int (length s))
-  else
-    let sub = deep-search tok (depth - 1) s in
+  if depth <= 0 then abort-with (tree-sum t + to-int (length s))
+  else do
+    sub <- deep-search (depth - 1) s
     sub + tree-sum t
 
-unpack-ok: Result Int Int -> Int
-unpack-ok res = case res of
-  Ok v -> v
-  Err _ -> 0
-
-unpack-err: Result Int Int -> Int
-unpack-err res = case res of
-  Ok _ -> 0
-  Err code -> code
+run-abort: Unit -> Int
+run-abort _ = handle (with-heap heap/bump (deep-search 60 "go")) with (handler Abort
+  return v -> v
+  abort-with code resume _k -> code)
 
 main: Int
 main =
-  let normal = with-arena (\tok ->
+  let normal = with-heap heap/bump (
     let t = build-tree 5 in
     tree-sum t) in
-  let aborted = with-arena (\tok ->
-    deep-search tok 60 "go") in
-  let a = unpack-ok normal in
-  let b = unpack-err aborted in
-  if a > 0 && b > 0 then 42 else 1
+  let aborted = run-abort () in
+  if normal > 0 && aborted > 0 then 42 else 1

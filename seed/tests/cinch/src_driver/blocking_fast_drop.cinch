@@ -1,0 +1,11 @@
+foreign import ccall "test_trigger_cancel" c-trigger: Unit -> [IO r] Unit
+foreign import ccall "test_fast_ok" c-fast: I64 -> [Blocking] I64
+foreign import ccall "test_hook_calls" c-calls: Unit -> [IO r] I64
+
+main: [IO r] Int
+main = do
+  fast <- run-blocking-with-cancel (c-trigger ()) (c-fast 20)
+  calls <- c-calls ()
+  case (fast, calls) of
+    (20, 0) -> 42
+    _ -> 1

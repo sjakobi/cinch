@@ -32,7 +32,7 @@ import data/bool
 import data/bytes (copy-range, get-u8-at, len, len-i64, new, set-u8-at)
 import data/bytes as bytes
 import data/machine (
-  bit-or-u16, checked-u64-to-i64, eq-u32, eq-u64, eq-u8, ge-i64, gt-u64, le-i64, le-u64, lt-u64,
+  bit-or-u16, checked-mul-u64, checked-u64-to-i64, eq-u32, eq-u64, eq-u8, ge-i64, gt-u64, le-i64, le-u64, lt-u64,
   ne-u64, u32-to-u64, u8-to-u16, wrapping-add-i64, wrapping-add-u64, wrapping-i64-to-u64,
   wrapping-mul-i64, wrapping-mul-u64, wrapping-shl-u16, wrapping-shr-u16, wrapping-sub-i64,
   wrapping-sub-u64, wrapping-u16-to-u8, wrapping-u64-to-i64, wrapping-u64-to-u32
@@ -47,14 +47,17 @@ export Proxy (..)
 export ArenaIndex, idx-to-u64, u64-to-idx, idx-next, idx-lt, idx-eq
 export Storable, storable-size, storable-align, storable-peek, storable-poke
 export CompactSpan (..), compact-span-from, compact-span-to
-export PackedCol, pcol-empty, pcol-with-capacity, pcol-length, pcol-is-empty
+export PackedCol, pcol-empty, pcol-with-capacity, pcol-replicate, pcol-length, pcol-is-empty
 export pcol-byte-length, pcol-get, pcol-get-or, pcol-push, pcol-push-only, pcol-set, pcol-slice, pcol-raw-bytes
 export alloc-bytes-u64, copy-bytes-u64
 export safe-load-u8, safe-store-u8, safe-load-u16-le, safe-store-u16-le
 export safe-load-u32-le, safe-store-u32-le, safe-load-u64-le, safe-store-u64-le
-export ColBuilder, cbuild-empty, cbuild-with-capacity, cbuild-length, cbuild-length-keep,
+export ColBuilder (..), cbuild-empty, cbuild-with-capacity, cbuild-length, cbuild-length-keep,
   cbuild-is-empty
-export cbuild-push, cbuild-push-only, cbuild-set, freeze-col
+export cbuild-get-or-keep, cbuild-load-u64-at-keep, cbuild-push, cbuild-push-only, cbuild-set,
+  cbuild-to-packed, freeze-col
+export cbuild-ensure-cap-stride, cbuild-push-u32-only, cbuild-push-u64-only,
+  cbuild-push-header-only, cbuild-push-span-only
 export FrozenCol, fcol-empty, fcol-from-packed, fcol-to-packed, fcol-length, fcol-is-empty
 export fcol-byte-length, fcol-get, fcol-get-or, fcol-slice, fcol-raw-bytes
 export DenseCol, dcol-empty, dcol-with-capacity, dcol-length, dcol-is-empty
@@ -347,6 +350,35 @@ pcol-with-capacity cap =
     buf = alloc-bytes-u64 (wrapping-mul-u64 cap stride)
   in MkPackedCol buf 0 0 cap
 
+-- Only called on a fresh, unpublished buffer. Copy complete rows
+-- from the initialized prefix, including a possibly shorter last copy.
+repeat-prefix: Bytes -> U64 -> U64 -> Unit
+repeat-prefix buf used total =
+  if lt-u64 used total then
+    let left = wrapping-sub-u64 total used
+    in if le-u64 left used then copy-bytes-u64 buf buf used 0 left
+    else if gt-u64 used 0 then
+      let copied = copy-bytes-u64 buf buf used 0 used
+      in repeat-prefix buf (wrapping-add-u64 used used) total
+    else ()
+  else ()
+
+-- | Construct a full column in one allocation. Encode the value once
+-- even for multi-byte or padded rows. Unrepresentable sizes yield the
+-- empty column instead of exposing rows outside the backing storage.
+pcol-replicate: forall idx a. Storable a => U64 -> a -> PackedCol idx a
+pcol-replicate count value =
+  let stride = storable-size (Proxy: Proxy a)
+  in case checked-mul-u64 count stride of
+    Some total | ne-u64 total 0 ->
+      let buf = alloc-bytes-u64 total
+      in if eq-u64 (wrapping-i64-to-u64 (len-i64 buf)) total then
+        let first = storable-poke buf 0 value
+            rest = repeat-prefix buf stride total
+        in MkPackedCol buf 0 count count
+      else pcol-empty
+    _ -> pcol-empty
+
 pcol-length: forall idx a. PackedCol idx a -> U64
 pcol-length col = case col of
   MkPackedCol _ _ len _ -> len
@@ -460,9 +492,11 @@ pcol-raw-bytes col = case col of
 -- ColBuilder idx a (%1 linear) -> freeze-col -> FrozenCol idx a (Share)
 -- ------------------------------------------------------------------
 
--- | Uniquely-owned (`%1`) builder for a contiguous flat byte column.
--- Because every mutation consumes `ColBuilder` linearly, `rc == 1` holds by
--- construction and `bytes-ensure-unique` never clones the backing buffer.
+-- Only fresh storage enters a builder. Give the type itself linear
+-- multiplicity so a caller cannot fork the write cursor or keep it
+-- after freezing. Temporary RC references from lowering can outlive
+-- a move, so an RC test here would copy whole columns on every push.
+-- PackedCol remains persistent and still needs copy-on-write.
 data ColBuilder idx a
   | MkColBuilder: Bytes -> U64 -> U64 -> ColBuilder idx a
 
@@ -482,13 +516,13 @@ cbuild-with-capacity cap =
     buf = alloc-bytes-u64 (wrapping-mul-u64 cap stride)
   in MkColBuilder buf 0 cap
 
-cbuild-length: forall idx a. ColBuilder idx a -> U64
+cbuild-length: forall idx a. (ColBuilder idx a) %1 -> U64
 cbuild-length b = case b of MkColBuilder _ len _ -> len
 
 cbuild-length-keep: forall idx a. (ColBuilder idx a) %1 -> (ColBuilder idx a, U64)
 cbuild-length-keep b = case b of MkColBuilder buf len cap -> (MkColBuilder buf len cap, len)
 
-cbuild-is-empty: forall idx a. ColBuilder idx a -> Bool
+cbuild-is-empty: forall idx a. (ColBuilder idx a) %1 -> Bool
 cbuild-is-empty b = eq-u64 (cbuild-length b) 0
 
 cbuild-ensure-cap: forall idx a. Storable a => (ColBuilder idx a) %1 -> ColBuilder idx a
@@ -510,15 +544,62 @@ cbuild-push-fast builder val = case builder of
   MkColBuilder buf len cap ->
     let
       stride = storable-size (Proxy: Proxy a)
-      u = bytes-ensure-unique buf
       byte-off = wrapping-u64-to-i64 (wrapping-mul-u64 len stride)
-      done = storable-poke u byte-off val
-    in MkColBuilder u (wrapping-add-u64 len 1) cap
+      done = storable-poke buf byte-off val
+    in MkColBuilder buf (wrapping-add-u64 len 1) cap
 
 cbuild-push-only: forall idx a. Storable a => (ColBuilder idx a) %1 -> a -> ColBuilder idx a
 cbuild-push-only builder val =
   let ready = cbuild-ensure-cap builder
   in cbuild-push-fast ready val
+
+cbuild-ensure-cap-stride: forall idx a. (ColBuilder idx a) %1 -> U64 -> ColBuilder idx a
+cbuild-ensure-cap-stride builder stride = case builder of
+  MkColBuilder buf len cap ->
+    if ne-u64 cap 0 && lt-u64 len cap then
+      MkColBuilder buf len cap
+    else
+      let
+        next-len = wrapping-add-u64 len 1
+        new-cap = grow-pcol-cap cap next-len
+        new-buf = alloc-bytes-u64 (wrapping-mul-u64 new-cap stride)
+        copied = copy-bytes-u64 new-buf buf 0 0 (wrapping-mul-u64 len stride)
+      in MkColBuilder new-buf len new-cap
+
+cbuild-push-u32-only: forall idx. (ColBuilder idx U32) %1 -> U32 -> ColBuilder idx U32
+cbuild-push-u32-only builder val = case cbuild-ensure-cap-stride builder 4 of
+  MkColBuilder buf len cap ->
+    let
+      byte-off = wrapping-u64-to-i64 (wrapping-mul-u64 len 4)
+      done = safe-store-u32-le buf byte-off val
+    in MkColBuilder buf (wrapping-add-u64 len 1) cap
+
+cbuild-push-u64-only: forall idx. (ColBuilder idx U64) %1 -> U64 -> ColBuilder idx U64
+cbuild-push-u64-only builder val = case cbuild-ensure-cap-stride builder 8 of
+  MkColBuilder buf len cap ->
+    let
+      byte-off = wrapping-u64-to-i64 (wrapping-mul-u64 len 8)
+      done = safe-store-u64-le buf byte-off val
+    in MkColBuilder buf (wrapping-add-u64 len 1) cap
+
+cbuild-push-header-only: forall idx. (ColBuilder idx NodeHeader) %1 -> U8 -> U8 -> U16 -> U32 -> ColBuilder idx NodeHeader
+cbuild-push-header-only builder tag flg arity aux = case cbuild-ensure-cap-stride builder 8 of
+  MkColBuilder buf len cap ->
+    let
+      byte-off = wrapping-u64-to-i64 (wrapping-mul-u64 len 8)
+      done = safe-store-u64-le buf byte-off (pack-node-header tag flg arity aux)
+    in MkColBuilder buf (wrapping-add-u64 len 1) cap
+
+cbuild-push-span-only: forall idx. (ColBuilder idx CompactSpan) %1 -> Span -> ColBuilder idx CompactSpan
+cbuild-push-span-only builder sp = case cbuild-ensure-cap-stride builder 16 of
+  MkColBuilder buf len cap ->
+    let
+      off = wrapping-u64-to-i64 (wrapping-mul-u64 len 16)
+      u0 = safe-store-u32-le buf off (wrapping-u64-to-u32 (span-start sp))
+      u1 = safe-store-u32-le buf (wrapping-add-i64 off 4) (wrapping-u64-to-u32 (span-end sp))
+      u2 = safe-store-u32-le buf (wrapping-add-i64 off 8) (wrapping-u64-to-u32 (lex/span-line sp))
+      u3 = safe-store-u32-le buf (wrapping-add-i64 off 12) (wrapping-u64-to-u32 (span-col sp))
+    in MkColBuilder buf (wrapping-add-u64 len 1) cap
 
 cbuild-push: forall idx a. (ArenaIndex idx, Storable a) => (ColBuilder idx a) %1 -> a -> (ColBuilder idx a, idx)
 cbuild-push builder val =
@@ -527,18 +608,47 @@ cbuild-push builder val =
     MkColBuilder buf len cap ->
       (MkColBuilder buf len cap, u64-to-idx (wrapping-sub-u64 len 1))
 
+-- | Read a live row and return ownership of the same builder. Unlike
+-- freezing and thawing, this does not create a shared buffer snapshot.
+cbuild-get-or-keep: forall idx a. (ArenaIndex idx, Storable a) => a -> (ColBuilder idx a) %1 -> idx -> (ColBuilder idx a, a)
+cbuild-get-or-keep fallback builder k = case builder of
+  MkColBuilder buf len cap ->
+    let i = idx-to-u64 k in
+    if lt-u64 i len then
+      let stride = storable-size (Proxy: Proxy a) in
+      (MkColBuilder buf len cap, storable-peek buf (wrapping-u64-to-i64 (wrapping-mul-u64 i stride)))
+    else (MkColBuilder buf len cap, fallback)
+
+-- | Read a little-endian `U64` at `field-off` bytes inside row `k` without
+-- allocating a boxed record via `storable-peek`.
+cbuild-load-u64-at-keep: forall idx a. (ArenaIndex idx, Storable a) => (ColBuilder idx a) %1 -> idx -> U64 -> (ColBuilder idx a, U64)
+cbuild-load-u64-at-keep builder k field-off = case builder of
+  MkColBuilder buf len cap ->
+    let i = idx-to-u64 k in
+    if lt-u64 i len then
+      let stride = storable-size (Proxy: Proxy a)
+          byte-off = wrapping-u64-to-i64 (wrapping-add-u64 (wrapping-mul-u64 i stride) field-off)
+          val = safe-load-u64-le buf byte-off
+      in (MkColBuilder buf len cap, val)
+    else (MkColBuilder buf len cap, 0)
+
 cbuild-set: forall idx a. (ArenaIndex idx, Storable a) => (ColBuilder idx a) %1 -> idx -> a -> ColBuilder idx a
 cbuild-set builder k val = case builder of
   MkColBuilder buf len cap ->
     let
       i = idx-to-u64 k
       stride = storable-size (Proxy: Proxy a)
-      u = bytes-ensure-unique buf
       done =
         if lt-u64 i len && ne-u64 cap 0 then
-          storable-poke u (wrapping-u64-to-i64 (wrapping-mul-u64 i stride)) val
+          storable-poke buf (wrapping-u64-to-i64 (wrapping-mul-u64 i stride)) val
         else ()
-    in MkColBuilder u len cap
+    in MkColBuilder buf len cap
+
+-- | Transfer exclusive storage to a persistent column, retaining spare
+-- capacity. Subsequent writes use the usual PackedCol copy-on-write checks.
+cbuild-to-packed: forall idx a. (ColBuilder idx a) %1 -> PackedCol idx a
+cbuild-to-packed b = case b of
+  MkColBuilder buf len cap -> MkPackedCol buf 0 len cap
 
 -- | Consume a linear `ColBuilder` in O(1) (zero copy) into an immutable
 -- `Share`-safe `FrozenCol`.

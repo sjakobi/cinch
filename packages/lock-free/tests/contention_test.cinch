@@ -1,0 +1,59 @@
+-- Four workers race to claim 64 distinct slots and publish them. No slot
+-- is returned during the race, so each failed CAS consumes another worker's
+-- success. The budget of 64 attempts per worker is sufficient.
+import data/machine
+import lock-free/word
+
+export main
+
+#[decreases(fuel)]
+claim: SlotPool -> ReadySet -> Nat -> Nat -> [MVar] Nat
+claim pool set fuel total = if fuel == 0 then total else do
+  result <- try-acquire pool
+  case result of
+    Contended -> claim pool set (fuel - 1) total
+    AtLimit -> total
+    Applied index -> do
+      fresh <- signal set index
+      if fresh then claim pool set (fuel - 1) (total + 1) else 65
+
+-- Each failure requires another successful increment before retrying.
+#[decreases(fuel)]
+increment: Counter -> Nat -> Nat -> [MVar] Nat
+increment c fuel total = if fuel == 0 then total else do
+  result <- try-add c 1
+  case result of
+    Contended -> increment c (fuel - 1) total
+    AtLimit -> total
+    Applied _ -> increment c (fuel - 1) (total + 1)
+
+worker: SlotPool -> ReadySet -> Counter -> [MVar] (Nat, Nat)
+worker pool set c = do
+  taken <- claim pool set 64 0
+  added <- increment c 2000 0
+  (taken, added)
+
+race: forall r. SlotPool -> ReadySet -> Counter -> [Async r, Cancel r, IO, MVar] Result LoadError ((Nat, Nat), (Nat, Nat), (Nat, Nat), (Nat, Nat))
+race pool set c = withScope $ \s -> do
+  a <- spawn s (\() -> Ok (worker pool set c))
+  b <- spawn s (\() -> Ok (worker pool set c))
+  d <- spawn s (\() -> Ok (worker pool set c))
+  e <- spawn s (\() -> Ok (worker pool set c))
+  joinAllOrCancel s a b d e
+
+main: [Async r, Cancel r, IO, MVar] Int
+main = do
+  pool <- slots 64
+  set <- ready-set ()
+  c <- counter 2000
+  case pool of
+    None -> 1
+    Some p -> do
+      result <- race p set c
+      mask <- drain set
+      n <- count c
+      case result of
+        Err _ -> 2
+        Ok ((a, x), (b, y), (d, z), (e, w)) ->
+          if mask == bit-not-u64 0 && a + b + d + e == 64 && n == 2000 && x + y + z + w == 2000
+          then 0 else 3

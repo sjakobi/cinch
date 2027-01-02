@@ -1,6 +1,7 @@
 import algebra/semigroup
 import cinch/bit-vector-proof
 import cinch/body-contract
+import cinch/builtin (runtime-intrinsic-opaque-write)
 import cinch/bytes-content
 import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar,
@@ -11,7 +12,7 @@ import cinch/core/syntax (
   CPSymbol, CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProofComb, CProofRef,
   CProofRefl, CProofSearch, CProofTodo, CProved, CQualElim, CQualIntro, CQualifiedUse,
   CRecursiveBinding, CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefine,
-  CRefineProof, CRequire, CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreData,
+  CRefineProof, CRequire, CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreData,
   CoreEffect, CoreEvidence, CoreGiven, CoreOperation, CorePattern, CoreTerm, collect-type-metas,
   contract-equal, core-effects, core-term-children, core-type, handler-opening-metas,
   handler-strip-ops, local-id, map-evidence, map-evidences, map-givens, map-handler-openings,
@@ -52,8 +53,9 @@ import cinch/type/syntax (
   UPropImplies, UPropLit, UPropNonNegative, UPropNonZero, UPropNonZeroPending, UPropNot,
   UPropNotNaN, UPropNotNull, UPropOr, UPropOrdered, UPropPositive, UQCons, UQEnd, UQual, UQuals,
   URefine, URefineFormer, URequire, URigid, URow, URowJoin, USigma, UTuple, UType, UUsageArrow,
-  UVia, borrow-constructor-kind, cell, index-of-type, integer-carrier, later-kind, mapped,
-  quants-list, quants-of, type-all-ids, value-carrier, value-kind
+  UVia, borrow-constructor-kind, cell, handle-type-parts, in-type, in-type-parts, index-of-type,
+  integer-carrier, later-kind, mapped, quants-list, quants-of, strip-in-type, type-all-ids,
+  value-carrier, value-kind
 )
 import data/bool as bool
 import data/hash-map (HashMap, empty)
@@ -63,6 +65,7 @@ import data/list as list
 import data/option (is-some)
 import data/string (compare)
 import data/string as string
+import cinch/binary as binary
 import prim/machine (ge-i64, lt-i64)
 import text/lex/token (Span)
 import text/scan (string-ends-with, string-starts-with)
@@ -83,7 +86,7 @@ export core-type-map-parent, core-type-map-reversed-path, core-type-map-slot,
   core-type-spine-values, decision-constant, float-bin-prop, float-expand-all,
   float-finite-from-bounds, float-flatten-conj, float-goal-derived, float-pred-prop,
   float-prop-present, freeze-type, given-metas, goals-body-facts, guard-fallthrough-writes,
-  handler-strip-evidence, is-refinement
+  handle-type-parts, handler-strip-evidence, in-type, in-type-parts, is-refinement
 export label-is-multishot-effect, list-has-float-prop, map-pattern-types, map-scheme,
   map-term-types, map-term-types-with-origin, memo-demand-type, nat-type, normalize-pattern-types,
   normalize-term-types, normalized-fallthrough-writes, number-sort, numeric-carrier-view,
@@ -92,7 +95,7 @@ export label-is-multishot-effect, list-has-float-prop, map-pattern-types, map-sc
 export rewrite-term-equal, row-has-multishot-effect, row-has-unhandled-abort-effect,
   row-has-uninhabited-effect, row-has-user-effect, scheme-concludes-prop, scheme-is-uninhabited-op,
   scope-bodies, scope-entry, scope-index-valid, scope-local, scope-region-closed, scope-remove,
-  scope-type, scope-value, scoped-branch-writes, seal-patterns, stable-index-source
+  scope-type, scope-value, scoped-branch-writes, seal-patterns, stable-index-source, strip-in-type
 export string-length-function, structural-core-actual-pairs, subst-arithmetic-checked,
   subst-proposition-checked, task-join-result, task-kind, task-parts, task-result-type, task-type,
   term-aborts-uninhabited, thunk-function-parts, total-core-has, unique, with-proof-effects,
@@ -270,7 +273,7 @@ index-core-defs defs acc = case defs of
   d : rest -> index-core-defs rest (hash-map/insert d.name d acc)
 
 ownership-type-kinds: list/List (String, Kind)
-ownership-type-kinds = [("Ref", borrow-constructor-kind), ("Mut", borrow-constructor-kind), ("Thunk", thunk-kind), ("Lazy", lazy-kind), ("Later", later-kind),
+ownership-type-kinds = [("Ref", borrow-constructor-kind), ("Mut", borrow-constructor-kind), ("In", borrow-constructor-kind), ("Thunk", thunk-kind), ("Lazy", lazy-kind), ("Later", later-kind),
   ("%1", KFun KType KType), ("%aff", KFun KType KType)]
 thunk-function-parts: UType -> Option (UType, UType)
 thunk-function-parts ty = case ty of
@@ -408,6 +411,7 @@ rewrite-structure arguments binders first second =
       other -> False
     CInt sp ty text -> case second of CInt at other value -> typed && text == value; other -> False
     CString sp ty text -> case second of CString at other value -> typed && text == value; other -> False
+    CBytes _ _ buf -> case second of CBytes _ _ other -> typed && binary/equal buf other; _ -> False
     CChar sp ty text -> case second of CChar at other value -> typed && text == value; other -> False
     CSymbol sp ty text -> case second of CSymbol at other value -> typed && text == value; other -> False
     CUnit sp ty -> case second of CUnit at other -> typed; other -> False
@@ -552,21 +556,7 @@ opaque-symbol-writes: Span -> String -> String -> list/List (Span, Option UType)
 opaque-symbol-writes sp name role =
   if name == bytes-len-global || name == bytes-get-global then []
   else if role == "foreign" || name == "b.eval"
-    || (role == "intrinsic" && (name == "cinch.runtime.bytesSet"
-      || name == "cinch.runtime.bytesSetU8" || name == "cinch.runtime.bytesSetU8At"
-      || name == "cinch.runtime.bytesStoreLe32" || name == "cinch.runtime.bytesStoreLe32At"
-      || name == "cinch.runtime.bytesStoreLe64" || name == "cinch.runtime.bytesStoreLe64At"
-      || name == "cinch.runtime.bytesStoreU128" || name == "cinch.runtime.bytesStoreU128At"
-      || name == "cinch.runtime.bytesCopy" || name == "cinch.runtime.bytesNew"
-      || name == "cinch.runtime.slotsWrite" || name == "cinch.runtime.slotsTake"
-      || name == "cinch.runtime.slotsMove" || name == "cinch.runtime.slotsClear"
-      || name == "cinch.runtime.slotsNew" || name == "cinch.runtime.slotsEnsureUnique"
-      || name == "cinch.runtime.managedNew" || name == "cinch.runtime.localManagedNew"
-      || name == "cinch.runtime.ownedNew" || name == "cinch.runtime.managedBorrow"
-      || name == "cinch.runtime.localManagedBorrow" || name == "cinch.runtime.ownedBorrow"
-      || name == "cinch.runtime.ownedWithMut" || name == "cinch.runtime.ownedIntoRaw"
-      || name == "cinch.runtime.slotsCopy" || name == "cinch.runtime.arrayEnsureUnique"
-      || name == "cinch.runtime.arrayTakeSlot" || name == "cinch.runtime.arrayPutSlot"))
+    || (role == "intrinsic" && runtime-intrinsic-opaque-write name)
     || name == bytes-set-global
     || name == bytes-copy-range-global
     || name == bytes-new-global then [(sp, None)] else []
@@ -630,6 +620,7 @@ map-term-type-node f children term = case term of
   CMethod s ty name owner slot actuals evidence -> CMethod s (f ty) name owner slot (map-types f actuals) (map-evidences f evidence)
   CInt s ty text -> CInt s (f ty) text
   CString s ty text -> CString s (f ty) text
+  CBytes s ty buf -> CBytes s (f ty) buf
   CChar s ty text -> CChar s (f ty) text
   CSymbol s ty text -> CSymbol s (f ty) text
   CUnit s ty -> CUnit s (f ty)
@@ -775,6 +766,7 @@ normalize-term-types st term = case term of
   CMethod s ty name owner slot actuals evidence -> CMethod s (normalize st ty) name owner slot (normalize-types st actuals) (normalize-evidences st evidence)
   CInt s ty text -> CInt s (normalize st ty) text
   CString s ty text -> CString s (normalize st ty) text
+  CBytes s ty buf -> CBytes s (normalize st ty) buf
   CChar s ty text -> CChar s (normalize st ty) text
   CSymbol s ty text -> CSymbol s (normalize st ty) text
   CUnit s ty -> CUnit s (normalize st ty)
@@ -954,6 +946,7 @@ collect-term-metas st term tail = case term of
   CMethod s ty name owner slot actuals evidence -> collect-norm-type-metas st ty (collect-types-metas st actuals (collect-evidences-metas st evidence tail))
   CInt s ty text -> collect-norm-type-metas st ty tail
   CString s ty text -> collect-norm-type-metas st ty tail
+  CBytes _ ty _ -> collect-norm-type-metas st ty tail
   CChar s ty text -> collect-norm-type-metas st ty tail
   CSymbol s ty text -> collect-norm-type-metas st ty tail
   CUnit s ty -> collect-norm-type-metas st ty tail
@@ -1068,7 +1061,7 @@ scope-remove id entries = filter (\(key, value) -> id /= key) entries
 scope-local: Nat -> UType -> ProofScope -> ProofScope
 scope-local id ty scope = case scope of ProofScope types values proofs bodies guards effs actual-sources observations -> ProofScope ((id, ty) : types) (scope-remove id values) (scope-remove id proofs) bodies guards effs actual-sources (core-observations-without id observations)
 scope-index-valid: UType -> UType -> Bool
-scope-index-valid carrier value = valid-type value && typed-index-admissible value && kind-equal (type-kind value) (value-kind carrier)
+scope-index-valid carrier value = typed-index-admissible value && kind-equal (type-kind value) (value-kind carrier)
 -- | A number literal, possibly under the refinement and cast wrappers the
 -- checker puts round one.
 core-number-literal: CoreTerm -> Bool
@@ -1450,6 +1443,9 @@ data TotalCoreSources = {
   primitives: HashMap String (list/List Scheme, PrimitiveImplementation),
   declarations: list/List CoreData,
   profile: Option TargetProfile,
+  -- Conservative across duplicate names and replacements. False rules
+  -- out inherited proof holes, but says nothing about totality.
+  may-have-proof-todo: Bool,
 }
 structural-core-actual-pairs: list/List Quant -> list/List UType -> Option (list/List (Nat, UType))
 structural-core-actual-pairs quants actuals = case (quants, actuals) of

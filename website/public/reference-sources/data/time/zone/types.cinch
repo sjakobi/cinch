@@ -50,11 +50,11 @@
 import data/machine
 import data/option
 import data/result hiding (from, map)
-import relation/eq
-import data/time/timestamp (Timestamp)
 import data/time/date-time (DateTime)
 import data/time/date-time as DT
-import data/time/offset (Offset, to-seconds, datetime-to-timestamp)
+import data/time/offset (Offset, datetime-to-timestamp, to-seconds)
+import data/time/timestamp (Timestamp)
+import relation/eq
 
 export OffsetInfo, offset-info, offset-info-offset, offset-info-is-dst
 export offset-info-abbreviation
@@ -66,7 +66,6 @@ export ambiguous-unambiguous, ambiguous-offset
 export ambiguous-resolve, ambiguous-compatible, ambiguous-earlier
 export ambiguous-later, ambiguous-reject
 export ambiguous-from-lookups
-
 
 -- What a zone says about one instant: the offset in force, whether
 -- it is daylight saving time, and the abbreviation ("EST", "+0330").

@@ -5,25 +5,29 @@ import effect/concurrent/atomic (
   u64-fetch-add, bool-new, bool-load, bool-cas, fence)
 import data/machine
 
-#[diverges]
-bump: AtomicI64 -> I64 -> [MVar] I64
-bump counter n = if n == 0 then 0 else case i64-fetch-add counter 1 AcqRel of
-  _ -> bump counter (wrapping-sub-i64 n 1)
+#[decreases(n)]
+bump: AtomicI64 -> Nat -> [MVar] I64
+bump counter n = if n == 0 then 0 else do
+  _ <- i64-fetch-add counter 1 AcqRel
+  bump counter (n - 1)
 
-#[diverges]
-cas-add: AtomicI64 -> I64 -> [MVar] Unit
-cas-add counter delta = do
+-- Only one other writer can invalidate a strong CAS, at most 500 times.
+-- Exhaustion fails the test instead of leaving an uncancellable spin loop.
+#[decreases(attempts)]
+cas-add: AtomicI64 -> I64 -> Nat -> [MVar] Bool
+cas-add counter delta attempts = if attempts == 0 then False else do
   cur <- i64-load counter Acquire
-  if i64-cas counter cur (wrapping-add-i64 cur delta) AcqRel Acquire then ()
-    else cas-add counter delta
+  won <- i64-cas counter cur (wrapping-add-i64 cur delta) AcqRel Acquire
+  if won then True else cas-add counter delta (attempts - 1)
+
+#[decreases(n)]
+cas-loop: AtomicI64 -> Nat -> [MVar] I64
+cas-loop counter n = if n == 0 then 0 else do
+  won <- cas-add counter 2 501
+  if won then cas-loop counter (n - 1) else 1
 
 #[diverges]
-cas-loop: AtomicI64 -> I64 -> [MVar] I64
-cas-loop counter n = if n == 0 then 0 else case cas-add counter 2 of
-  _ -> cas-loop counter (wrapping-sub-i64 n 1)
-
-#[diverges]
-work: forall r. AtomicI64 -> AtomicI64 -> [Async r, Cancel r, MVar] Result LoadError (I64, I64, I64, I64)
+work: forall r. AtomicI64 -> AtomicI64 -> [Async r, Cancel r, IO, MVar] Result LoadError (I64, I64, I64, I64)
 work c1 c2 = withScope $ \s -> do
   a <- spawn s (\() -> Ok (bump c1 2000))
   b <- spawn s (\() -> Ok (bump c1 2000))
@@ -32,7 +36,7 @@ work c1 c2 = withScope $ \s -> do
   joinAllOrCancel s a b c d
 
 #[diverges]
-main: [Async r, Cancel r, MVar] Int
+main: [Async r, Cancel r, IO, MVar] Int
 main = do
   c1 <- i64-new 0
   c2 <- i64-new 0
@@ -48,8 +52,8 @@ main = do
   v2 <- i64-load c2 SeqCst
   f <- bool-load flag Acquire
   pure (case res of
-    Ok _ ->
-      if v1 == 4000 && v2 == 2000 && f && cas-ok && bool/not cas-no && prev-u == (10: U64) && cur-u == (15: U64)
+    Ok (_, _, a, b) ->
+      if a == 0 && b == 0 && v1 == 4000 && v2 == 2000 && f && cas-ok && bool/not cas-no && prev-u == (10: U64) && cur-u == (15: U64)
       then 0
       else 1
     Err _ -> 2)

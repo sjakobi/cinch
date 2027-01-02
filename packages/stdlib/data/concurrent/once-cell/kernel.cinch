@@ -7,6 +7,7 @@
 
 import data/bool
 import data/machine
+import mem/heap (no-alloc)
 
 export once-empty, once-computing, once-ready
 export once-evt-claim, once-evt-publish

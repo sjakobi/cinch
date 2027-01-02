@@ -7,18 +7,20 @@
 -- Module scheme (design/base-library.md): the type's home carries its
 -- instance family (the parked-instance deviation of D159 is over).
 
-import data/nat as nat
-import prim/machine (eq-u32, ne-u32, lt-u32, le-u32, gt-u32, ge-u32, wrapping-add-u32, wrapping-sub-u32, u32-to-i64, wrapping-i64-to-u32)
-import data/option
 import algebra/arithmetic
 import data/hash
+import data/nat as nat
+import data/option
+import prim/machine (
+  eq-u32, ge-u32, gt-u32, le-u32, lt-u32, ne-u32, u32-to-i64, wrapping-add-u32, wrapping-i64-to-u32,
+  wrapping-sub-u32
+)
 
 export to-u32, from-u32, eq, ne, lt, le, gt, ge
 export code, from-code
 export is-ascii-digit, digit-value, hex-digit-value, is-ascii-hex-digit
 export is-ascii-alpha, is-ascii-alpha-numeric, is-ascii-space
 export is-ascii-upper, is-ascii-lower, to-upper-ascii, to-lower-ascii
-
 
 -- Primitive types specification, section 6: Char values are Unicode
 -- scalar values, in code point order. `u32-to-char` rejects surrogates

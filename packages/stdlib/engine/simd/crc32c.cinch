@@ -12,6 +12,7 @@ import data/bytes as bytes
 import data/machine
 import data/nat hiding (rem)
 import data/wide
+import mem/heap (no-alloc)
 import prim/atomic
 import prim/simd-ext
 

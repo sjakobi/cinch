@@ -1,0 +1,79 @@
+-- expect: run 0
+import algebra/semigroup ((<>))
+import data/query as query
+import data/table (Open, Table, open)
+
+data Edge = {
+  src: Int,
+  dst: Int,
+} deriving (Eq)
+
+data TaggedNode = {
+  node: Int,
+  tags: List String,
+} deriving (Eq)
+
+edges: Table Open Edge
+edges = open
+
+-- Cycle 1 -> 2 -> 3 -> 1, branch 3 -> 4, plus disconnected cycle 10 -> 11 -> 10.
+meta insert edges
+  [ Edge { src = 1, dst = 2 }
+  , Edge { src = 2, dst = 3 }
+  , Edge { src = 3, dst = 1 }
+  , Edge { src = 3, dst = 4 }
+  , Edge { src = 10, dst = 11 }
+  , Edge { src = 11, dst = 10 }
+  ]
+
+tagged-nodes: Table Open TaggedNode
+tagged-nodes = open
+
+meta insert tagged-nodes
+  [ TaggedNode { node = 1, tags = ["entry", "core"] }
+  , TaggedNode { node = 3, tags = ["loop", "core"] }
+  , TaggedNode { node = 10, tags = ["dead"] }
+  ]
+
+query reachable: Int -> query/Query Int
+reachable x =
+  pure x <> do
+    e <- query/by (.src) x edges
+    reachable e.dst
+
+-- Also test compile-time evaluation of `reachable 1` inside `meta insert`!
+compile-time-reach: Table Open Int
+compile-time-reach = open
+
+meta insert compile-time-reach (reachable 1)
+
+reachable-tags: Int -> query/Query String
+reachable-tags start = do
+  n <- reachable start
+  tn <- query/by (.node) n tagged-nodes
+  tag <- query/each tn.tags
+  pure tag
+
+local-reach-count: Int -> Nat
+local-reach-count start = query/count (local-q start)
+  where
+    query local-q: Int -> query/Query Int
+    local-q u =
+      pure u <> do
+        e <- query/by (.src) u edges
+        local-q e.dst
+
+main: Int
+main =
+  let r1 = query/sort-by (\n -> n) (reachable 1)
+      ct1 = query/sort-by (\n -> n) (query/into-query compile-time-reach)
+      tags1 = query/to-set (reachable-tags 1)
+      grouped = query/group-by (\t -> t) (reachable-tags 1)
+  in if r1 == [1, 2, 3, 4]
+        && ct1 == [1, 2, 3, 4]
+        && local-reach-count 1 == 4
+        && local-reach-count 10 == 2
+        && query/count tags1 == 3
+        && query/count grouped == 3
+     then 0
+     else 1

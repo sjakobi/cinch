@@ -1,0 +1,16 @@
+-- expect: refuse "E-QUERY-STRATIFY"
+import data/bool (not)
+import data/query as q
+import data/query (any? as exists)
+
+left: Bool -> q/Query Int -> q/Query Int -> Bool
+left flag a b = if flag then exists a else right True a b
+
+right: Bool -> q/Query Int -> q/Query Int -> Bool
+right flag a b = left flag b a
+
+query cycle: Int -> q/Query Int
+cycle n = if not (left False q/empty (cycle n)) then pure n else q/empty
+
+main: Int
+main = 0

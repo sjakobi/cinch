@@ -75,9 +75,9 @@
 
 import algebra/arithmetic
 import data/machine
-import data/wide
 import data/option
 import data/ordering
+import data/wide
 import relation/eq
 import relation/ord
 
@@ -100,7 +100,6 @@ export saturating-add, saturating-sub
 export checked-mul, saturating-mul
 export div, div-floor
 export cmp, min-of, max-of
-
 
 -- The nanosecond count. Not exported (the range invariant above).
 -- The constructor's name differs from the type's on purpose:

@@ -1,0 +1,36 @@
+-- expect: run 0
+-- A and B have a negative cycle. The discovered read must reach A
+-- in both directions. Repeated copies carry no extra information.
+import cinch/ast (EVar, Expr)
+import cinch/rel/ir as ir
+import cinch/rel/stratify (dependencies-with)
+import cinch/rel/types (EdgeNeg, EdgePos, RelEdge)
+import text/lex/token (Span)
+
+source: Expr
+source = EVar (Span 0 0 1 1) "read"
+
+call: String -> ir/Program
+call name = ir/seal None source (ir/emit ir/empty-builder (ir/Read (ir/Global name)) [] source)
+
+cycle: ir/Program
+cycle =
+  let (b1, a) = ir/emit ir/empty-builder (ir/Read (ir/Global "a")) [] source
+      (b2, neg) = ir/emit b1 (ir/Invoke ir/Negation) [a] source
+      (b3, q) = ir/emit b2 (ir/Read (ir/Query (ir/QueryId "q"))) [] source
+  in ir/seal None source (ir/emit b3 ir/Combine [neg, q, q] source)
+
+bodies: String -> Nat -> List ir/Program
+bodies name arity =
+  if arity /= 0 then [] else case name of
+    "a" -> [call "b"]
+    "b" -> [cycle]
+    "empty" -> [call "empty"]
+    _ -> []
+
+main: Int
+main =
+  let inspect = dependencies-with bodies "root" "test"
+  in case (inspect (call "empty"), inspect (call "a")) of
+    (Ok [], Ok [RelEdge _ "q" EdgeNeg _ _, RelEdge _ "q" EdgePos _ _]) -> 0
+    _ -> 1

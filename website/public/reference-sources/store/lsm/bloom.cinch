@@ -20,12 +20,12 @@
 --     authenticated by a hardware-accelerated LRAT-verified Castagnoli
 --     `Engine.Simd.Crc32c` footer.
 
-import engine/simd/crc32c as crc32c
 import data/bool
 import data/core
 import data/machine
 import data/wide
 import engine/simd/crc32c (finish, update-dma)
+import engine/simd/crc32c as crc32c
 import engine/types
 import prim/atomic
 
@@ -313,7 +313,6 @@ data BlockedBloom = {
   bloom-num-blocks: U32,
   -- | Ownership flag (`1` = owned DMA slab, `0` = attached zero-copy view).
   bloom-owned: U32,
-
 }
 -- | Construct an invalid sentinel `BlockedBloom`.
 #[inline(always)]

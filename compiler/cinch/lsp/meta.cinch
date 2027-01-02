@@ -7,6 +7,7 @@ import cinch/document (JArr, JArrEnd, JBool, JNull, JNum, JObj, JObjEnd, JStr, J
 import cinch/lsp/elab-info (rule-step-hover-md)
 import cinch/meta/types (MetaTableStore, MetaVal, meta-val-render, normalize-table-name, table-rows)
 import cinch/soa/index (nat-to-u64-clamped)
+import data/array as array
 import data/bool (not)
 import data/list (List, lookup, map, reverse)
 import data/nat (to-int)
@@ -23,7 +24,7 @@ export badge-cells, badge-trace, meta-code-lenses
 export attr-completions, attr-typo-in, edit-distance
 export call-graph-incoming, call-graph-outgoing
 export meta-lsp-diagnostics-json, meta-inlay-hints-json, meta-code-lenses-json, meta-code-lenses-with-json
-export meta-hover-json, meta-attr-completions-json
+export meta-hover-json, meta-attr-completions-json, alloc-site-inlay-label, format-alloc-site-hover-md
 export meta-prepare-call-hierarchy-json, meta-incoming-calls-json, meta-outgoing-calls-json
 
 data BadgeCell = {
@@ -470,12 +471,11 @@ count-variants lines acc = case lines of
     else acc
 
 -- Typed attribute completion after `#[`.
-meta-attr-completions-json: String -> Nat -> Nat -> Option Json
-meta-attr-completions-json text line0 _ =
-  let lines = string-lines text
-      raw = line-at lines line0
+meta-attr-completions-json: Array String -> Nat -> Nat -> Option Json
+meta-attr-completions-json lines line0 _ =
+  let raw = cursor-line lines line0
   in if string-contains "#[" raw then
-    let declared = parse-declared-attrs lines
+    let declared = parse-declared-attrs (array/to-list lines)
         items = map (\a ->
           jobj-of
             [("label", JStr a.da-name)
@@ -491,23 +491,33 @@ line-at lines target = case lines of
   l : rest -> if target == 0 then l else line-at rest (target - 1)
 
 -- Badge hover & rule-step hover.
-meta-hover-json: String -> Nat -> Option Json
-meta-hover-json text line0 =
-  let lines = string-lines text
-      raw = line-at lines line0
+cursor-line: Array String -> Nat -> String
+cursor-line lines i = case array/get lines i of Some raw -> raw; None -> ""
+
+meta-hover-json: Array String -> Nat -> Option Json
+meta-hover-json lines line0 =
+  let raw = cursor-line lines line0
       t = string-strip raw
   in if string-starts-with "meta lattice " t then
     let lat-name = case string-split-on " " (string-drop 13 t) of n : _ -> n; _ -> ""
         badge = if line0 > 0 then
-                  let prev = string-strip (line-at lines (line0 - 1))
+                  let prev = string-strip (cursor-line lines (line0 - 1))
                   in case string-split-on "\"" prev of _ : b : _ -> b; _ -> lat-name
                 else lat-name
-        cells = collect-lattice-max lines lat-name
+        cells = collect-lattice-max (array/to-list lines) lat-name
         body = join "\n" (map (\(k, v) -> "- " <> k <> "` = " <> nat-to-string v) cells)
     in Some (jobj-of [("contents", jobj-of [("kind", JStr "markdown"), ("value", JStr ("**" <> badge <> "** lattice cells:\n" <> body))])])
-  else case rule-step-hover-md text line0 of
+  else case rule-step-hover-md lines line0 of
     Some md -> Some (jobj-of [("contents", jobj-of [("kind", JStr "markdown"), ("value", JStr md)])])
     None -> None
+
+-- Placement inlay label & hover markdown for `meta/alloc-sites`.
+alloc-site-inlay-label: String -> String
+alloc-site-inlay-label placement = " [" <> placement <> "]"
+
+format-alloc-site-hover-md: String -> String -> String -> String
+format-alloc-site-hover-md ctor placement detail =
+  "**Allocation placement** `[" <> placement <> "]` for `" <> ctor <> "`\n\n" <> detail
 
 find-enclosing-rule: List String -> Nat -> String
 find-enclosing-rule lines target = find-rule-up lines target 0 ""

@@ -1,0 +1,373 @@
+-- Closed-world directional representational coercions (`ReprInto`) and
+-- non-linear Robinson apartness (`Apart` / `s # t`) evidence helpers.
+--
+-- Layer: L3 pure solver helper (imports only L2 type/core contracts).
+
+import algebra/semigroup
+import cinch/core/contract-ops (is-refined-binder)
+import cinch/core/syntax (CoreGiven)
+import cinch/export-type (defining-name)
+import cinch/index (IAdd, IBound, IInteger, IMultiply, ISubtract, IndexTerm)
+import cinch/nominal (dotted-owner)
+import cinch/type (MkScheme, Requirement, Scheme, open-scheme, store-current-decl, types-apart)
+import cinch/type/pretty (unwrap-app-spine)
+import cinch/type/subst (normalize, refinement-view, same-shape, unify)
+import cinch/type/syntax (
+  BufferLength, KFun, KType, Quant, Store, UApp, UArg, UBound, UCompare, UCon, UEnd, UFun, UFunEff,
+  UIndex, UIndexForget, UIndexMath, UIndexMeasure, UIndexPromote, UPropAnd, UPropAscii, UQEnd,
+  URefine, UType, store-error-count
+)
+import data/bool as bool
+import data/hash-map (HashMap, empty)
+import data/hash-map as hash-map
+import data/list (all, any, length-nat)
+import data/list as list
+import text/lex/token (Span)
+
+export ReprEdge (..), ReprGraph (..), empty-repr-graph
+export variance-covariant, variance-contravariant, variance-phantom
+export is-apart-goal, is-repr-into-goal
+export apart-holds, apart-requirements-ok, apart-requirements-refuted
+export refinement-implies, repr-into-holds
+
+variance-covariant: Nat
+variance-covariant = 1
+
+variance-contravariant: Nat
+variance-contravariant = 2
+
+variance-phantom: Nat
+variance-phantom = 3
+
+data ReprEdge = {
+  re-params: list/List Quant,
+  re-from: UType,
+  re-to: UType,
+  re-private-home: Option String,
+}
+
+data ReprGraph = {
+  rg-edges: list/List ReprEdge,
+  rg-params: HashMap String (list/List (Nat, Nat, Option String)),
+}
+
+empty-repr-graph: ReprGraph
+empty-repr-graph = ReprGraph [] empty
+
+visible-in-store: Option String -> Store -> Bool
+visible-in-store priv st = case priv of
+  None -> True
+  Some home ->
+    let cur = store-current-decl st in
+    cur /= "" && dotted-owner "" (defining-name cur) == home
+
+zero-span: Span
+zero-span = Span 0 0 1 1
+
+is-apart-goal: UType -> Option (UType, UType)
+is-apart-goal ty = case ty of
+  UApp (UApp (UCon "Apart" _) left) right -> Some (left, right)
+  other -> None
+
+is-repr-into-goal: UType -> Option (UType, UType)
+is-repr-into-goal ty = case ty of
+  UApp (UApp (UCon "ReprInto" _) from-ty) to-ty -> Some (from-ty, to-ty)
+  other -> None
+
+strip-apart-carrier: UType -> UType
+strip-apart-carrier ty = case ty of
+  URefine _ _ base _ -> strip-apart-carrier base
+  _ -> case refinement-view ty of
+    URefine _ _ base _ -> base
+    _ -> ty
+
+given-proves-apart: list/List CoreGiven -> UType -> UType -> Store -> Bool
+given-proves-apart allowed s t st = case allowed of
+  [] -> False
+  given : rest -> case is-apart-goal (normalize st given.ty) of
+    Some (g1, g2) ->
+      if (same-shape g1 s && same-shape g2 t) || (same-shape g1 t && same-shape g2 s) then True
+      else given-proves-apart rest s t st
+    None -> given-proves-apart rest s t st
+
+apart-holds: list/List CoreGiven -> UType -> UType -> Store -> Bool
+apart-holds allowed raw-s raw-t st =
+  let s = normalize st raw-s
+      t = normalize st raw-t
+  in given-proves-apart allowed s t st || types-apart st.type-families s t
+
+apart-requirements-ok: list/List CoreGiven -> list/List Requirement -> Store -> Bool
+apart-requirements-ok allowed reqs st = case reqs of
+  [] -> True
+  req : rest ->
+    let ok = case is-apart-goal (normalize st req.ty) of
+          Some (s, t) -> apart-holds allowed s t st
+          None -> True
+    in ok && apart-requirements-ok allowed rest st
+
+req-list-refuted: list/List Requirement -> Store -> Bool
+req-list-refuted reqs st = case reqs of
+  [] -> False
+  req : rest -> case is-apart-goal (normalize st req.ty) of
+    Some (s, t) ->
+      if same-shape (strip-apart-carrier s) (strip-apart-carrier t) then True
+      else req-list-refuted rest st
+    None -> req-list-refuted rest st
+
+apart-requirements-refuted: list/List Requirement -> list/List Requirement -> Store -> Bool
+apart-requirements-refuted reqs1 reqs2 st =
+  req-list-refuted reqs1 st || req-list-refuted reqs2 st
+
+-- Conservative integer interval & conjunct implication for refinement-upgraded
+-- `From { x: S | P x } T` and directional `ReprInto` edges.
+idx-int-const: IndexTerm -> Option Int
+idx-int-const term = case term of
+  IInteger n -> Some n
+  IAdd a b -> case (idx-int-const a, idx-int-const b) of (Some x, Some y) -> Some (x + y); _ -> None
+  ISubtract a b -> case (idx-int-const a, idx-int-const b) of (Some x, Some y) -> Some (x - y); _ -> None
+  IMultiply a b -> case (idx-int-const a, idx-int-const b) of (Some x, Some y) -> Some (x * y); _ -> None
+  other -> None
+
+utype-int-const: UType -> Option Int
+utype-int-const t = case t of
+  UIndex _ term -> idx-int-const term
+  UIndexForget inner -> utype-int-const inner
+  UIndexPromote inner -> utype-int-const inner
+  UIndexMath op l r -> case (utype-int-const l, utype-int-const r) of
+    (Some a, Some b) ->
+      if op == "+" then Some (a + b)
+      else if op == "-" then Some (a - b)
+      else if op == "*" then Some (a * b)
+      else None
+    _ -> None
+  other -> None
+
+is-binder-ref: Nat -> UType -> Bool
+is-binder-ref id t = case t of
+  UBound bid _ _ -> bid == id
+  UIndex _ (IBound bid _) -> bid == id
+  UIndexForget inner -> is-binder-ref id inner
+  UIndexPromote inner -> is-binder-ref id inner
+  other -> False
+
+merge-min-bound: Option Int -> Option Int -> Option Int
+merge-min-bound a b = case (a, b) of
+  (None, x) -> x
+  (x, None) -> x
+  (Some x, Some y) -> Some (if x > y then x else y)
+
+merge-max-bound: Option Int -> Option Int -> Option Int
+merge-max-bound a b = case (a, b) of
+  (None, x) -> x
+  (x, None) -> x
+  (Some x, Some y) -> Some (if x < y then x else y)
+
+pred-bounds: Nat -> UType -> (Option Int, Option Int, Bool)
+pred-bounds id pred = case pred of
+  UPropAnd a b ->
+    case (pred-bounds id a, pred-bounds id b) of
+      ((la, ha, ea), (lb, hb, eb)) -> (merge-min-bound la lb, merge-max-bound ha hb, ea && eb)
+  UCompare op left right ->
+    if is-binder-ref id left then
+      case utype-int-const right of
+        Some k ->
+          if op == "<" then (None, Some (k - 1), True)
+          else if op == "<=" then (None, Some k, True)
+          else if op == ">" then (Some (k + 1), None, True)
+          else if op == ">=" then (Some k, None, True)
+          else if op == "==" || op == "Eq" then (Some k, Some k, True)
+          else (None, None, False)
+        None -> (None, None, False)
+    else if is-binder-ref id right then
+      case utype-int-const left of
+        Some k ->
+          if op == "<" then (Some (k + 1), None, True)
+          else if op == "<=" then (Some k, None, True)
+          else if op == ">" then (None, Some (k - 1), True)
+          else if op == ">=" then (None, Some k, True)
+          else if op == "==" || op == "Eq" then (Some k, Some k, True)
+          else (None, None, False)
+        None -> (None, None, False)
+    else (None, None, False)
+  other -> (None, None, False)
+
+lo-implies: Option Int -> Option Int -> Bool
+lo-implies have need = case need of
+  None -> True
+  Some n -> case have of
+    Some h -> h >= n
+    None -> False
+
+hi-implies: Option Int -> Option Int -> Bool
+hi-implies have need = case need of
+  None -> True
+  Some n -> case have of
+    Some h -> h <= n
+    None -> False
+
+refined-conjuncts: Nat -> String -> UType -> UType -> list/List UType
+refined-conjuncts id name base pred = case pred of
+  UPropAnd a b -> refined-conjuncts id name base a <> refined-conjuncts id name base b
+  other -> [URefine id name base pred]
+
+same-conjunct: UType -> UType -> Bool
+same-conjunct left right = case (left, right) of
+  (URefine i _ a (UCompare op (UIndexMeasure BufferLength x) bound),
+   URefine j _ b (UCompare rel (UIndexMeasure BufferLength y) limit)) ->
+    same-shape a b && op == rel && is-refined-binder i x && is-refined-binder j y && same-shape bound limit
+  (URefine i _ a (UPropAscii x), URefine j _ b (UPropAscii y)) ->
+    same-shape a b && is-refined-binder i x && is-refined-binder j y
+  other -> same-shape left right
+
+-- True when refined type `have` logically implies refined type `need` over the same base carrier.
+refinement-implies: UType -> UType -> Bool
+refinement-implies have need =
+  if same-shape have need then True
+  else case (refinement-view have, refinement-view need) of
+    (URefine i nx ba pa, URefine j ny bb pb) ->
+      if bool/not (same-shape ba bb) then False
+      else
+        let h-parts = refined-conjuncts i nx ba pa
+            n-parts = refined-conjuncts j ny bb pb
+        in if all (\p -> any (same-conjunct p) h-parts) n-parts then True
+           else case (pred-bounds i pa, pred-bounds j pb) of
+             ((h-lo, h-hi, _), (n-lo, n-hi, True)) ->
+               (case (n-lo, n-hi) of (None, None) -> False; _ -> True)
+                 && lo-implies h-lo n-lo
+                 && hi-implies h-hi n-hi
+             _ -> False
+    _ -> False
+
+lookup-param-variance: Nat -> Store -> list/List (Nat, Nat, Option String) -> Option Nat
+lookup-param-variance idx st rows = case rows of
+  [] -> None
+  (i, v, priv) : rest ->
+    if i == idx && visible-in-store priv st then Some v
+    else lookup-param-variance idx st rest
+
+given-proves-repr: list/List CoreGiven -> UType -> UType -> Store -> Bool
+given-proves-repr allowed a b st = case allowed of
+  [] -> False
+  given : rest -> case is-repr-into-goal (normalize st given.ty) of
+    Some (g1, g2) ->
+      if same-shape g1 a && same-shape g2 b then True
+      else given-proves-repr rest a b st
+    None -> given-proves-repr rest a b st
+
+open-repr-edge: ReprEdge -> Store -> (UType, UType, Store)
+open-repr-edge edge st = case edge.re-params of
+  [] -> (edge.re-from, edge.re-to, st)
+  qs ->
+    let sc = MkScheme qs (UFun edge.re-from edge.re-to) in
+    case open-scheme False sc st of
+      (UFun f t, _, opened) -> (f, t, opened)
+      (_, _, opened) -> (edge.re-from, edge.re-to, opened)
+
+match-repr-source: UType -> UType -> Store -> Option Store
+match-repr-source actual pat st =
+  let base-err = store-error-count st
+      trial = unify zero-span pat actual st
+  in if store-error-count trial == base-err then Some trial
+     else case (refinement-view actual, refinement-view pat) of
+       (URefine i nx ba pa, URefine j ny bb pb) ->
+         let trial2 = unify zero-span bb ba st in
+         if store-error-count trial2 == base-err then
+           let act-n = normalize trial2 (URefine i nx ba pa)
+               pat-n = normalize trial2 (URefine j ny bb pb)
+           in if refinement-implies act-n pat-n then Some trial2 else None
+         else None
+       _ -> None
+
+#[decreases(fuel)]
+try-repr-edges: Nat -> ReprGraph -> list/List CoreGiven -> list/List ReprEdge -> UType -> UType -> Store -> Bool
+try-repr-edges fuel graph allowed edges na nb st =
+  if fuel == 0 then False
+  else any (\edge ->
+    if bool/not (visible-in-store (edge.re-private-home) st) then False
+    else
+      let (efrom, eto, opened) = open-repr-edge edge st in
+      case match-repr-source na (normalize opened efrom) opened of
+        None -> False
+        Some matched ->
+          let mid = normalize matched eto in
+          bool/not (same-shape mid na) && repr-into-holds (fuel - 1) graph allowed mid nb matched) edges
+
+#[decreases(fuel)]
+tuple-spines-repr: Nat -> ReprGraph -> list/List CoreGiven -> UType -> UType -> Store -> Bool
+tuple-spines-repr fuel graph allowed xs ys st =
+  if fuel == 0 then False
+  else case (xs, ys) of
+    (UEnd, UEnd) -> True
+    (UArg a ra, UArg b rb) ->
+      repr-into-holds (fuel - 1) graph allowed a b st && tuple-spines-repr (fuel - 1) graph allowed ra rb st
+    _ -> False
+
+#[decreases(fuel)]
+con-args-repr: Nat -> ReprGraph -> list/List CoreGiven -> list/List (Nat, Nat, Option String) -> Nat -> list/List UType -> list/List UType -> Store -> Bool
+con-args-repr fuel graph allowed variances idx xs ys st =
+  if fuel == 0 then False
+  else case (xs, ys) of
+    ([], []) -> True
+    (a : ra, b : rb) ->
+      let ok = case lookup-param-variance idx st variances of
+            Some v ->
+              if v == variance-covariant then repr-into-holds (fuel - 1) graph allowed a b st
+              else if v == variance-contravariant then repr-into-holds (fuel - 1) graph allowed b a st
+              else if v == variance-phantom then True
+              else same-shape (normalize st a) (normalize st b)
+            None -> same-shape (normalize st a) (normalize st b)
+      in ok && con-args-repr (fuel - 1) graph allowed variances (idx + 1) ra rb st
+    _ -> False
+
+#[decreases(fuel)]
+repr-into-holds: Nat -> ReprGraph -> list/List CoreGiven -> UType -> UType -> Store -> Bool
+repr-into-holds fuel graph allowed raw-a raw-b st =
+  if fuel == 0 then False
+  else
+    let na = normalize st raw-a
+        nb = normalize st raw-b
+    in if same-shape na nb then True
+       else if given-proves-repr allowed na nb st then True
+       else if try-repr-edges (fuel - 1) graph allowed (graph.rg-edges) na nb st then True
+       else case (refinement-view na, refinement-view nb) of
+         (URefine i nx ba pa, URefine j ny bb pb) ->
+           let ha = URefine i nx ba pa
+               hb = URefine j ny bb pb
+           in (refinement-implies ha hb && repr-into-holds (fuel - 1) graph allowed ba bb st)
+                || repr-into-holds (fuel - 1) graph allowed ba nb st
+         (URefine _ _ ba _, _) ->
+           repr-into-holds (fuel - 1) graph allowed ba nb st
+         _ -> case (na, nb) of
+           (UFun d1 c1, UFun d2 c2) ->
+             repr-into-holds (fuel - 1) graph allowed d2 d1 st
+               && repr-into-holds (fuel - 1) graph allowed c1 c2 st
+           (UFunEff d1 r1 c1, UFunEff d2 r2 c2) ->
+             same-shape r1 r2
+               && repr-into-holds (fuel - 1) graph allowed d2 d1 st
+               && repr-into-holds (fuel - 1) graph allowed c1 c2 st
+           (UTuple xs, UTuple ys) ->
+             tuple-spines-repr (fuel - 1) graph allowed xs ys st
+           (UApp _ _, UApp _ _) ->
+             case (unwrap-app-spine na [], unwrap-app-spine nb []) of
+               ((UCon f1 _, args1), (UCon f2 _, args2)) | f1 == f2 && length-nat args1 == length-nat args2 ->
+                 if f1 == "Array" then
+                   case (args1, args2) of
+                     ([e1], [e2]) -> repr-into-holds (fuel - 1) graph allowed e1 e2 st
+                     _ -> False
+                 else if f1 == "Ref" then
+                   case (args1, args2) of
+                     ([reg1, e1], [reg2, e2]) -> same-shape reg1 reg2 && repr-into-holds (fuel - 1) graph allowed e1 e2 st
+                     _ -> False
+                 else if f1 == "(->)" then
+                   case (args1, args2) of
+                     ([d1, c1], [d2, c2]) ->
+                       repr-into-holds (fuel - 1) graph allowed d2 d1 st
+                         && repr-into-holds (fuel - 1) graph allowed c1 c2 st
+                     _ -> False
+                 else
+                   let variances = case hash-map/lookup f1 (graph.rg-params) of
+                         Some vs -> vs
+                         None -> []
+                   in con-args-repr (fuel - 1) graph allowed variances 0 args1 args2 st
+               _ -> False
+           _ -> False

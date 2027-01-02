@@ -1,0 +1,66 @@
+-- Meta.Derive.Finite: the deriver behind `deriving (Finite)`.
+--
+-- Enumerates every inhabitant of an enum, finite sum ADT, or finite record in
+-- constructor declaration order by taking the Cartesian product of each
+-- constructor's field domains.
+
+import data/core
+import data/finite (Finite, enumerate)
+import data/finite as finite
+import data/list hiding (Cons, List, Nil)
+import data/list as list
+import data/reflect hiding (List)
+import data/symbol
+import meta/ast as ast
+import meta/compiler (decl, package)
+import meta/derive (
+  DerivedConstraint, ctors-of, derived-constraints, derived-instance-name, erased-field-error,
+  erased-fields, source-instance
+)
+import relation/eq ((==))
+
+export finite-instance
+
+scoped meta rule derive-finite = do
+  req <- compiler/DeriveRequest
+  guard (req.signature == 'data/finite/Finite)
+  guard (none? (source-instance req.signature req.target))
+  guard (none? (erased-fields req.target))
+  ty <- meta/types { symbol = req.target }
+  ctors <- sort-by (.index) (ctors-of package ty.symbol)
+  ctx <- derived-constraints req.signature ty.symbol
+  insert compiler/InstanceDecl (decl/in req.target_module req.span (finite-instance ty ctors ctx))
+
+scoped meta rule refuse-erased-finite = do
+  req <- compiler/DeriveRequest
+  guard (req.signature == 'data/finite/Finite)
+  f <- erased-fields req.target
+  insert compiler/Diagnostic (erased-field-error req f)
+
+meta finite-instance: MetaTypes -> list/List MetaCtors -> list/List DerivedConstraint -> InstanceDeclAst
+meta finite-instance ty ctors ctx = case ctors of
+  list/Nil -> quote-instance
+    instance $(derived-instance-name "Finite" ty.name): $(# constraints ctx) => Finite $(ty.applied_type)
+      enumerate _ = list/Nil
+  _ -> quote-instance
+    instance $(derived-instance-name "Finite" ty.name): $(# constraints ctx) => Finite $(ty.applied_type)
+      enumerate _ = $(finite-ctors-expr ctors)
+
+meta finite-list: list/List ExprAst -> ExprAst
+meta finite-list xs = foldr (\x rest -> quote-value { list/Cons $(x) $(rest) }) (quote-value { list/Nil }) xs
+
+meta finite-ctors-expr: list/List MetaCtors -> ExprAst
+meta finite-ctors-expr ctors = case ctors of
+  list/Cons single list/Nil -> finite-ctor-domain single
+  _ ->
+    let branches = finite-list (map finite-ctor-domain ctors)
+    in quote-value { finite/sum $(branches) }
+
+meta finite-ctor-domain: MetaCtors -> ExprAst
+meta finite-ctor-domain c =
+  let
+    ctor = intern c.name
+    n = length-nat c.arg_types
+    vs = ast/vars "x" n
+    leaf = finite-list [ast/apply (ast/con ctor) vs]
+  in foldr (\v inner -> quote-value { finite/sum (finite/map (\$(v) -> $(inner)) (enumerate ())) }) leaf vs

@@ -41,6 +41,7 @@ import data/string hiding (
   load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
 )
 import data/string as string
+import mem/heap (no-alloc)
 import net/http/types (
   hdr-authorization, hdr-cookie, hdr-proxy-authorization, method-code-delete, method-code-get,
   method-code-head, method-code-options, method-code-post, method-code-put, method-code-trace

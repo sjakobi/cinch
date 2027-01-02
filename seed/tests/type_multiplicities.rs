@@ -351,3 +351,15 @@ fn perceus_uniqueness_elides_rc_branches_and_unboxes_single_word_handles() {
         "linear %1 types must emit zero dup operations:\n{user_ir}"
     );
 }
+
+#[test]
+fn closed_domains_distinguish_the_constructor_and_its_argument() {
+    // Box carries its argument, Label is phantom. Only Box Ticket is linear.
+    let source = common::cinch_corpus::source("type_multiplicities", "closed_domains");
+    check_sources(source, "Main.cinch").expect("independent multiplicities for closed domains");
+    expect_err(
+        "linear-box-must-be-annotated",
+        common::cinch_corpus::source("type_multiplicities", "closed_domains_refused"),
+        &["%1"],
+    );
+}

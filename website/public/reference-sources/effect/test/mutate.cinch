@@ -6,7 +6,7 @@ import data/bool
 import data/int
 import data/list
 import data/option hiding (map)
-import data/string hiding (sb-is-empty, length, from-i64, concat)
+import data/string hiding (concat, from-i64, length, sb-is-empty)
 import effect/test/property (MutateValue, perturb)
 
 export CoreSymbol, symbol-equal

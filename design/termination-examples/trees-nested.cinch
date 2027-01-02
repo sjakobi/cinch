@@ -1,0 +1,14 @@
+import data/list as list
+
+data Tree
+  | Leaf: Tree
+  | Branch: Tree -> Tree -> Tree
+
+
+walk: Tree -> Bool
+walk t = case t of
+  Leaf -> True
+  Branch x y -> list/all walk [x, y]
+
+main: Int
+main = if walk (Branch Leaf Leaf) then 0 else 1

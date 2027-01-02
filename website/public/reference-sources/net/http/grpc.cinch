@@ -26,27 +26,31 @@
 --     gRPC streaming modes (`GrpcUnary`, `GrpcServerStreaming`,
 --     `GrpcClientStreaming`, `GrpcBidiStreaming`).
 
-import net/http/v2/conn as conn
 import data/bool
 import data/core
 import data/machine
-import engine/types
 import engine/mem/dma-pool (Slice, slice-empty)
-import net/http/types (hdr-method, hdr-path, hdr-status, hdr-content-type, hdr-te)
+import engine/types
 import net/http/hpack/codec (
-  ok, header-read-at, encode-int-raw, encoder-flush-size-updates, encode-indexed, decode-block)
-import net/http/v2/frame (
-  header-len, default-max-frame-size, default-initial-window-size, max-window-size, frame-data,
-  frame-headers, frame-rst-stream, frame-settings, frame-ping, frame-goaway, frame-window-update,
-  flag-end-stream, flag-end-headers, flag-priority, err-no-error, err-protocol-error,
-  err-internal-error, err-flow-control-error, err-stream-closed, err-frame-size-error,
-  err-refused-stream, err-cancel, err-compression-error, err-enhance-your-calm,
-  err-inadequate-security, read-be32, write-be32, frame-read-header-dma, frame-write-headroom-raw,
-  frame-validate-header, frame-strip-padding-dma, write-window-update-dma)
-import net/http/v2/stream
+  decode-block, encode-indexed, encode-int-raw, encoder-flush-size-updates, header-read-at, ok
+)
+import net/http/types (hdr-content-type, hdr-method, hdr-path, hdr-status, hdr-te)
 import net/http/v2/conn (
-  feed-goaway, feed-error, Conn, valid, streams, hpack-encoder, hpack-decoder, peer-initial-window,
-  peer-max-frame-size, decoded-hdrs-addr, decoded-text-addr, decoded-hdr-count, feed, frame-data-slice)
+  Conn, decoded-hdr-count, decoded-hdrs-addr, decoded-text-addr, feed, feed-error, feed-goaway,
+  frame-data-slice, hpack-decoder, hpack-encoder, peer-initial-window, peer-max-frame-size, streams,
+  valid
+)
+import net/http/v2/conn as conn
+import net/http/v2/frame (
+  default-initial-window-size, default-max-frame-size, err-cancel, err-compression-error,
+  err-enhance-your-calm, err-flow-control-error, err-frame-size-error, err-inadequate-security,
+  err-internal-error, err-no-error, err-protocol-error, err-refused-stream, err-stream-closed,
+  flag-end-headers, flag-end-stream, flag-priority, frame-data, frame-goaway, frame-headers,
+  frame-ping, frame-read-header-dma, frame-rst-stream, frame-settings, frame-strip-padding-dma,
+  frame-validate-header, frame-window-update, frame-write-headroom-raw, header-len, max-window-size,
+  read-be32, write-be32, write-window-update-dma
+)
+import net/http/v2/stream
 import prim/atomic
 
 -- Canonical 17 gRPC status codes (auto-niched enum + U8 codes)
@@ -423,7 +427,6 @@ data FrameWriteResult = {
   gfw-pad1: U16,
   gfw-next-pos: U32,
   gfw-bytes-written: U32,
-
 }
 -- | 24-byte POD result from `grpc-frame-decode-raw` and `grpc-frame-decode-incremental`.
 #[repr(C, value)]
@@ -436,7 +439,6 @@ data FrameDecodeResult = {
   gfd-msg-len: U32,
   gfd-msg-off: U32,
   gfd-msg-addr: I64,
-
 }
 -- | 16-byte POD handle to an incremental gRPC frame reassembler backed by a
 -- caller-owned DMA scratch buffer (`>= 64` bytes).
@@ -452,7 +454,6 @@ data FrameAssembler = {
   slab-addr: I64,
   buf-cap: U32,
   max-msg-size: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -730,17 +731,16 @@ data TimeoutResult = {
   gt-pad0: U8,
   gt-pad1: U32,
   gt-nanos: U64,
-
 }
 #[no-alloc]
 timeout-unit-mult: U8 -> U64
 timeout-unit-mult u =
-  if eq-u8 u 110 then 1                  -- 'n' nanoseconds
-  else if eq-u8 u 117 then 1000          -- 'u' microseconds
-  else if eq-u8 u 109 then 1000000       -- 'm' milliseconds
-  else if eq-u8 u 83 then 1000000000     -- 'S' seconds
-  else if eq-u8 u 77 then 60000000000    -- 'M' minutes
-  else if eq-u8 u 72 then 3600000000000  -- 'H' hours
+  if eq-u8 u 110 then 1 -- 'n' nanoseconds
+  else if eq-u8 u 117 then 1000 -- 'u' microseconds
+  else if eq-u8 u 109 then 1000000 -- 'm' milliseconds
+  else if eq-u8 u 83 then 1000000000 -- 'S' seconds
+  else if eq-u8 u 77 then 60000000000 -- 'M' minutes
+  else if eq-u8 u 72 then 3600000000000 -- 'H' hours
   else 0
 
 -- Max safe numeric value `<= U64::MAX / mult` for each unit.
@@ -748,7 +748,7 @@ timeout-unit-mult u =
 timeout-unit-max-val: U8 -> U64
 timeout-unit-max-val u =
   if eq-u8 u 72 then 5124095 -- floor((2^64 - 1) / 3_600_000_000_000)
-  else 99999999              -- max 8-digit value fits in U64 for M/S/m/u/n
+  else 99999999 -- max 8-digit value fits in U64 for M/S/m/u/n
 
 #[no-alloc]
 parse-timeout-digits: I64 -> U32 -> U32 -> U64 -> [MVar] U64
@@ -869,7 +869,6 @@ data CodecResult = {
   gc-next-pos: U32,
   gc-written: U32,
   gc-pad2: U32,
-
 }
 -- Per gRPC over HTTP/2 spec: unencoded bytes are `%x20-%x24 / %x26-%x7E`.
 #[inline(always)]
@@ -1024,7 +1023,6 @@ data PathSpans = {
   gp-service-len: U32,
   gp-method-off: U32,
   gp-method-len: U32,
-
 }
 -- | 48-byte POD metadata produced by `grpc-validate-request-headers`.
 #[repr(C, value)]
@@ -1042,7 +1040,6 @@ data RequestMeta = {
   timeout-ns: U64,
   package-off: U32,
   package-len: U32,
-
 }
 -- | 24-byte POD metadata produced by `grpc-parse-response-headers`.
 #[repr(C, value)]
@@ -1057,7 +1054,6 @@ data ResponseMeta = {
   gres-msg-off: U32,
   gres-msg-len: U32,
   gres-pad2: U64,
-
 }
 #[no-alloc]
 eq-ci4: I64 -> U32 -> U8 -> U8 -> U8 -> U8 -> [MVar] Bool
@@ -1085,8 +1081,8 @@ validate-content-type-dma addr len =
   if either (eq-i64 addr 0) (lt-u32 len 16) then ct-invalid
   else do
     -- Match "application/grpc" (16 bytes, ASCII case-insensitive)
-    p0 <- eq-ci4 addr 0 97 112 112 108  -- "appl"
-    p1 <- eq-ci4 addr 4 105 99 97 116  -- "icat"
+    p0 <- eq-ci4 addr 0 97 112 112 108 -- "appl"
+    p1 <- eq-ci4 addr 4 105 99 97 116 -- "icat"
     p2 <- eq-ci4 addr 8 105 111 110 47 -- "ion/"
     p3 <- eq-ci4 addr 12 103 114 112 99 -- "grpc"
     if not-bool (both (both p0 p1) (both p2 p3)) then ct-invalid
@@ -1094,7 +1090,7 @@ validate-content-type-dma addr len =
       else do
         sep <- dma-byte-at addr 16
         if eq-u8 sep 59 then ct-default -- ';' parameter after application/grpc
-          else if eq-u8 sep 43 then            -- '+' subtype
+          else if eq-u8 sep 43 then -- '+' subtype
             if eq-u32 len 17 then ct-invalid
             else if both (ge-u32 len 22)
                          (both (eq-ci4 addr 17 112 114 111 116)
@@ -1167,7 +1163,7 @@ is-name-grpc-timeout addr len =
   if ne-u32 len 12 then b-false
   else
     both
-      (eq-exact4 addr 0 103 114 112 99)   -- "grpc"
+      (eq-exact4 addr 0 103 114 112 99) -- "grpc"
       (both (eq-exact4 addr 4 45 116 105 109) -- "-tim"
             (eq-exact4 addr 8 101 111 117 116)) -- "eout"
 
@@ -1177,7 +1173,7 @@ is-name-grpc-status addr len =
   if ne-u32 len 11 then b-false
   else
     both
-      (eq-exact4 addr 0 103 114 112 99)   -- "grpc"
+      (eq-exact4 addr 0 103 114 112 99) -- "grpc"
       (both (eq-exact4 addr 4 45 115 116 97) -- "-sta"
             (both (eq-u8 (dma-byte-at addr 8) 116)
                   (both (eq-u8 (dma-byte-at addr 9) 117)
@@ -1189,7 +1185,7 @@ is-name-grpc-message addr len =
   if ne-u32 len 12 then b-false
   else
     both
-      (eq-exact4 addr 0 103 114 112 99)   -- "grpc"
+      (eq-exact4 addr 0 103 114 112 99) -- "grpc"
       (both (eq-exact4 addr 4 45 109 101 115) -- "-mes"
             (eq-exact4 addr 8 115 97 103 101)) -- "sage"
 
@@ -1375,25 +1371,25 @@ hpack-put-ct-grpc: I64 -> U32 -> U32 -> [MVar] U32
 hpack-put-ct-grpc dst pos cap =
   if lt-u32 (saturating-sub-u32 cap pos) 19 then 0
   else do
-    p0 <- dma-put-u8 dst pos 15    -- 0000 1111 (4-bit prefix = 15)
-    p1 <- dma-put-u8 dst p0 16     -- 15 + 16 = 31 (`content-type`)
-    p2 <- dma-put-u8 dst p1 16     -- raw string len = 16
-    p3 <- dma-put-u8 dst p2 97     -- 'a'
-    p4 <- dma-put-u8 dst p3 112    -- 'p'
-    p5 <- dma-put-u8 dst p4 112    -- 'p'
-    p6 <- dma-put-u8 dst p5 108    -- 'l'
-    p7 <- dma-put-u8 dst p6 105    -- 'i'
-    p8 <- dma-put-u8 dst p7 99     -- 'c'
-    p9 <- dma-put-u8 dst p8 97     -- 'a'
-    p10 <- dma-put-u8 dst p9 116   -- 't'
-    p11 <- dma-put-u8 dst p10 105  -- 'i'
-    p12 <- dma-put-u8 dst p11 111  -- 'o'
-    p13 <- dma-put-u8 dst p12 110  -- 'n'
-    p14 <- dma-put-u8 dst p13 47   -- '/'
-    p15 <- dma-put-u8 dst p14 103  -- 'g'
-    p16 <- dma-put-u8 dst p15 114  -- 'r'
-    p17 <- dma-put-u8 dst p16 112  -- 'p'
-    dma-put-u8 dst p17 99                -- 'c'
+    p0 <- dma-put-u8 dst pos 15 -- 0000 1111 (4-bit prefix = 15)
+    p1 <- dma-put-u8 dst p0 16 -- 15 + 16 = 31 (`content-type`)
+    p2 <- dma-put-u8 dst p1 16 -- raw string len = 16
+    p3 <- dma-put-u8 dst p2 97 -- 'a'
+    p4 <- dma-put-u8 dst p3 112 -- 'p'
+    p5 <- dma-put-u8 dst p4 112 -- 'p'
+    p6 <- dma-put-u8 dst p5 108 -- 'l'
+    p7 <- dma-put-u8 dst p6 105 -- 'i'
+    p8 <- dma-put-u8 dst p7 99 -- 'c'
+    p9 <- dma-put-u8 dst p8 97 -- 'a'
+    p10 <- dma-put-u8 dst p9 116 -- 't'
+    p11 <- dma-put-u8 dst p10 105 -- 'i'
+    p12 <- dma-put-u8 dst p11 111 -- 'o'
+    p13 <- dma-put-u8 dst p12 110 -- 'n'
+    p14 <- dma-put-u8 dst p13 47 -- '/'
+    p15 <- dma-put-u8 dst p14 103 -- 'g'
+    p16 <- dma-put-u8 dst p15 114 -- 'r'
+    p17 <- dma-put-u8 dst p16 112 -- 'p'
+    dma-put-u8 dst p17 99 -- 'c'
 
 -- Emit `te: trailers` (literal without indexing -> 13 bytes total).
 #[no-alloc]
@@ -1401,19 +1397,19 @@ hpack-put-te-trailers: I64 -> U32 -> U32 -> [MVar] U32
 hpack-put-te-trailers dst pos cap =
   if lt-u32 (saturating-sub-u32 cap pos) 13 then 0
   else do
-    p0 <- dma-put-u8 dst pos 0     -- literal without indexing, new name
-    p1 <- dma-put-u8 dst p0 2      -- name len = 2
-    p2 <- dma-put-u8 dst p1 116    -- 't'
-    p3 <- dma-put-u8 dst p2 101    -- 'e'
-    p4 <- dma-put-u8 dst p3 8      -- val len = 8
-    p5 <- dma-put-u8 dst p4 116    -- 't'
-    p6 <- dma-put-u8 dst p5 114    -- 'r'
-    p7 <- dma-put-u8 dst p6 97     -- 'a'
-    p8 <- dma-put-u8 dst p7 105    -- 'i'
-    p9 <- dma-put-u8 dst p8 108    -- 'l'
-    p10 <- dma-put-u8 dst p9 101   -- 'e'
-    p11 <- dma-put-u8 dst p10 114  -- 'r'
-    dma-put-u8 dst p11 115               -- 's'
+    p0 <- dma-put-u8 dst pos 0 -- literal without indexing, new name
+    p1 <- dma-put-u8 dst p0 2 -- name len = 2
+    p2 <- dma-put-u8 dst p1 116 -- 't'
+    p3 <- dma-put-u8 dst p2 101 -- 'e'
+    p4 <- dma-put-u8 dst p3 8 -- val len = 8
+    p5 <- dma-put-u8 dst p4 116 -- 't'
+    p6 <- dma-put-u8 dst p5 114 -- 'r'
+    p7 <- dma-put-u8 dst p6 97 -- 'a'
+    p8 <- dma-put-u8 dst p7 105 -- 'i'
+    p9 <- dma-put-u8 dst p8 108 -- 'l'
+    p10 <- dma-put-u8 dst p9 101 -- 'e'
+    p11 <- dma-put-u8 dst p10 114 -- 'r'
+    dma-put-u8 dst p11 115 -- 's'
 
 -- Emit `grpc-timeout: <formatted>` (if `timeout-ns > 0`).
 #[no-alloc]
@@ -1424,18 +1420,18 @@ hpack-put-grpc-timeout dst pos cap timeout-ns =
   else do
     p0 <- dma-put-u8 dst pos 0
     p1 <- dma-put-u8 dst p0 12
-    p2 <- dma-put-u8 dst p1 103    -- 'g'
-    p3 <- dma-put-u8 dst p2 114    -- 'r'
-    p4 <- dma-put-u8 dst p3 112    -- 'p'
-    p5 <- dma-put-u8 dst p4 99     -- 'c'
-    p6 <- dma-put-u8 dst p5 45     -- '-'
-    p7 <- dma-put-u8 dst p6 116    -- 't'
-    p8 <- dma-put-u8 dst p7 105    -- 'i'
-    p9 <- dma-put-u8 dst p8 109    -- 'm'
-    p10 <- dma-put-u8 dst p9 101   -- 'e'
-    p11 <- dma-put-u8 dst p10 111  -- 'o'
-    p12 <- dma-put-u8 dst p11 117  -- 'u'
-    p13 <- dma-put-u8 dst p12 116  -- 't'
+    p2 <- dma-put-u8 dst p1 103 -- 'g'
+    p3 <- dma-put-u8 dst p2 114 -- 'r'
+    p4 <- dma-put-u8 dst p3 112 -- 'p'
+    p5 <- dma-put-u8 dst p4 99 -- 'c'
+    p6 <- dma-put-u8 dst p5 45 -- '-'
+    p7 <- dma-put-u8 dst p6 116 -- 't'
+    p8 <- dma-put-u8 dst p7 105 -- 'i'
+    p9 <- dma-put-u8 dst p8 109 -- 'm'
+    p10 <- dma-put-u8 dst p9 101 -- 'e'
+    p11 <- dma-put-u8 dst p10 111 -- 'o'
+    p12 <- dma-put-u8 dst p11 117 -- 'u'
+    p13 <- dma-put-u8 dst p12 116 -- 't'
     -- Reserve 1 byte at p13 for raw string length (timeout is always 2..9 bytes < 127)
     let val-start = wrapping-add-u32 p13 1
     val-end <- format-timeout-dma timeout-ns dst val-start cap
@@ -1456,17 +1452,17 @@ hpack-put-grpc-status dst pos cap code =
   else do
     p0 <- dma-put-u8 dst pos 0
     p1 <- dma-put-u8 dst p0 11
-    p2 <- dma-put-u8 dst p1 103    -- 'g'
-    p3 <- dma-put-u8 dst p2 114    -- 'r'
-    p4 <- dma-put-u8 dst p3 112    -- 'p'
-    p5 <- dma-put-u8 dst p4 99     -- 'c'
-    p6 <- dma-put-u8 dst p5 45     -- '-'
-    p7 <- dma-put-u8 dst p6 115    -- 's'
-    p8 <- dma-put-u8 dst p7 116    -- 't'
-    p9 <- dma-put-u8 dst p8 97     -- 'a'
-    p10 <- dma-put-u8 dst p9 116   -- 't'
-    p11 <- dma-put-u8 dst p10 117  -- 'u'
-    p12 <- dma-put-u8 dst p11 115  -- 's'
+    p2 <- dma-put-u8 dst p1 103 -- 'g'
+    p3 <- dma-put-u8 dst p2 114 -- 'r'
+    p4 <- dma-put-u8 dst p3 112 -- 'p'
+    p5 <- dma-put-u8 dst p4 99 -- 'c'
+    p6 <- dma-put-u8 dst p5 45 -- '-'
+    p7 <- dma-put-u8 dst p6 115 -- 's'
+    p8 <- dma-put-u8 dst p7 116 -- 't'
+    p9 <- dma-put-u8 dst p8 97 -- 'a'
+    p10 <- dma-put-u8 dst p9 116 -- 't'
+    p11 <- dma-put-u8 dst p10 117 -- 'u'
+    p12 <- dma-put-u8 dst p11 115 -- 's'
     p13 <- dma-put-u8 dst p12 (wrapping-u32-to-u8 vlen)
     if lt-u8 clamped 10 then
         dma-put-u8 dst p13 (wrapping-add-u8 48 clamped)
@@ -1485,18 +1481,18 @@ hpack-put-grpc-message dst pos cap msg-addr msg-len =
       else do
         p0 <- dma-put-u8 dst pos 0
         p1 <- dma-put-u8 dst p0 12
-        p2 <- dma-put-u8 dst p1 103    -- 'g'
-        p3 <- dma-put-u8 dst p2 114    -- 'r'
-        p4 <- dma-put-u8 dst p3 112    -- 'p'
-        p5 <- dma-put-u8 dst p4 99     -- 'c'
-        p6 <- dma-put-u8 dst p5 45     -- '-'
-        p7 <- dma-put-u8 dst p6 109    -- 'm'
-        p8 <- dma-put-u8 dst p7 101    -- 'e'
-        p9 <- dma-put-u8 dst p8 115    -- 's'
-        p10 <- dma-put-u8 dst p9 115   -- 's'
-        p11 <- dma-put-u8 dst p10 97   -- 'a'
-        p12 <- dma-put-u8 dst p11 103  -- 'g'
-        p13 <- dma-put-u8 dst p12 101  -- 'e'
+        p2 <- dma-put-u8 dst p1 103 -- 'g'
+        p3 <- dma-put-u8 dst p2 114 -- 'r'
+        p4 <- dma-put-u8 dst p3 112 -- 'p'
+        p5 <- dma-put-u8 dst p4 99 -- 'c'
+        p6 <- dma-put-u8 dst p5 45 -- '-'
+        p7 <- dma-put-u8 dst p6 109 -- 'm'
+        p8 <- dma-put-u8 dst p7 101 -- 'e'
+        p9 <- dma-put-u8 dst p8 115 -- 's'
+        p10 <- dma-put-u8 dst p9 115 -- 's'
+        p11 <- dma-put-u8 dst p10 97 -- 'a'
+        p12 <- dma-put-u8 dst p11 103 -- 'g'
+        p13 <- dma-put-u8 dst p12 101 -- 'e'
         rl <- encode-int-raw dst p13 cap 7 0 (u32-to-u64 enc-len)
         if ne-u32 rl.hw-status ok then 0
           else do
@@ -1845,7 +1841,6 @@ data ClientFeedResult = {
   hdr-count: U16,
   end-stream: U8,
   pad: U8,
-
 }
 -- | Client-side HTTP/2 frame dispatcher over `H2Conn` (`h2-role-client`).
 -- Delegates connection-level control frames (`SETTINGS`, `PING`, `GOAWAY`,
@@ -2110,7 +2105,6 @@ data CallState = {
   deadline-ns: U64,
   last-tx-pos: U32,
   last-err: U32,
-
 }
 #[inline(always)]
 #[no-alloc]

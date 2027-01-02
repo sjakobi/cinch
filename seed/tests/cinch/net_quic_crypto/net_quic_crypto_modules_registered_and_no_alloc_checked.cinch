@@ -5,6 +5,7 @@ import net/quic/types
 import net/quic/varint
 import net/quic/frame
 import net/quic/packet
+import mem/heap (no-alloc)
 
 #[no-alloc]
 check-no-alloc-chain: I64 -> U32 -> CryptoKey -> [MVar] U32

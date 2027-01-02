@@ -1,0 +1,30 @@
+-- expect: run 42
+import algebra/semigroup
+import data/bytes as bytes
+import data/string (String, length)
+import mem/heap (Instance, with-heap)
+import mem/heap as heap
+
+-- `String` allocated inside a persistent `heap/Instance` (`d = 0`) must remain
+-- valid after the `Instance` handle itself is dropped (`handle_rc == 0 && live_blocks == 0`),
+-- and `heap/pool` TLSF must coalesce freed blocks of varying sizes cleanly.
+alloc-in-instance: [IO] String
+alloc-in-instance = do
+  inst <- heap/create (heap/pool (32768: Usize))
+  heap/use inst (\h -> heap/in-heap h ("shard-" <> "persistent-string"))
+
+tlsf-coalesce-loop: Int -> Int -> Int
+tlsf-coalesce-loop n acc =
+  if n <= 0 then acc
+  else
+    let a = bytes/new 64 in
+    let b = bytes/new 128 in
+    let c = bytes/new 256 in
+    let big = bytes/new 1024 in
+    tlsf-coalesce-loop (n - 1) (acc + if bytes/len a == 64 && bytes/len b == 128 && bytes/len c == 256 && bytes/len big == 1024 then 1 else 0)
+
+main: [IO] Int
+main = do
+  surviving <- alloc-in-instance
+  let rounds = with-heap (heap/pool (16384: Usize)) (tlsf-coalesce-loop 40 0)
+  if length surviving == 23 && rounds == 40 then 42 else 1

@@ -1,0 +1,198 @@
+-- | text/pretty: Wadler-Lindig layout algebra (`Doc`) backed by linear
+-- `data/string/Builder` (`text/string-builder`).
+--
+-- Reference: Christian Lindig, "Strictly Pretty" (2000), and Philip Wadler,
+-- "A Prettier Printer" (1998). Provides O(width)-bounded lookahead for
+-- `group` flattening and linear-time buffer emission.
+
+import algebra/monoid (Monoid)
+import algebra/semigroup (Semigroup, (<>))
+import data/bool as bool
+import data/int as int
+import data/list (List)
+import data/list as list
+import data/nat as nat
+import data/string as string
+import text/string-builder (Builder, sb-push-str, with-string-builder)
+
+export Doc (..)
+export empty, text, space, line, softline, hardline
+export nest, group, align, if-flat
+export parens, brackets, braces
+export join-with, hsep, vsep, cat
+export render, render-width
+
+data Doc
+  | DEmpty: Doc
+  | DText: String -> Doc
+  | DLine: Doc
+  | DSoftLine: Doc
+  | DHardLine: Doc
+  | DNest: Int -> Doc -> Doc
+  | DConcat: Doc -> Doc -> Doc
+  | DGroup: Doc -> Doc
+  | DIfFlat: Doc -> Doc -> Doc
+  | DAlign: Doc -> Doc
+
+data Mode
+  | Flat: Mode
+  | Break: Mode
+
+empty: Doc
+empty = DEmpty
+
+text: String -> Doc
+text s = if s == "" then DEmpty else DText s
+
+space: Doc
+space = DText " "
+
+line: Doc
+line = DLine
+
+softline: Doc
+softline = DSoftLine
+
+hardline: Doc
+hardline = DHardLine
+
+nest: Int -> Doc -> Doc
+nest n d = case d of
+  DEmpty -> DEmpty
+  _ -> DNest n d
+
+group: Doc -> Doc
+group d = case d of
+  DEmpty -> DEmpty
+  DGroup _ -> d
+  _ -> DGroup d
+
+align: Doc -> Doc
+align d = case d of
+  DEmpty -> DEmpty
+  _ -> DAlign d
+
+if-flat: Doc -> Doc -> Doc
+if-flat flat-doc break-doc = DIfFlat flat-doc break-doc
+
+append-doc: Doc -> Doc -> Doc
+append-doc a b = case b of
+  DEmpty -> a
+  _ -> case a of
+    DEmpty -> b
+    DConcat x y -> DConcat x (append-doc y b)
+    _ -> DConcat a b
+
+instance Semigroup_Doc: Semigroup Doc
+  (<>) a b = append-doc a b
+
+instance Monoid_Doc: Monoid Doc
+  mempty = DEmpty
+
+parens: Doc -> Doc
+parens d = DText "(" <> d <> DText ")"
+
+brackets: Doc -> Doc
+brackets d = DText "[" <> d <> DText "]"
+
+braces: Doc -> Doc
+braces d = DText "{" <> d <> DText "}"
+
+join-with: Doc -> List Doc -> Doc
+join-with sep docs = case docs of
+  [] -> DEmpty
+  [d] -> d
+  d : rest -> d <> sep <> join-with sep rest
+
+hsep: List Doc -> Doc
+hsep docs = join-with space docs
+
+vsep: List Doc -> Doc
+vsep docs = join-with hardline docs
+
+cat: List Doc -> Doc
+cat docs = list/foldl append-doc DEmpty docs
+
+text-cols: String -> Int
+text-cols s = nat/to-int (string/length s)
+
+indent-spaces: Int -> String
+indent-spaces n =
+  if n <= 0 then ""
+  else string/repeat (nat/from-int n) " "
+
+-- Bounded O(remaining-width) lookahead: returns True iff the current flattened
+-- group fits on the remainder of the line before the next line break.
+#[diverges]
+fits: Int -> Int -> List (Int, Mode, Doc) -> Bool
+fits rem col stack =
+  if rem < 0 then False
+  else case stack of
+    [] -> True
+    (ind, mode, doc) : rest -> case doc of
+      DEmpty -> fits rem col rest
+      DText s ->
+        let w = text-cols s
+        in fits (rem - w) (col + w) rest
+      DLine -> case mode of
+        Flat -> fits (rem - 1) (col + 1) rest
+        Break -> True
+      DSoftLine -> case mode of
+        Flat -> fits rem col rest
+        Break -> True
+      DHardLine -> case mode of
+        Flat -> False
+        Break -> True
+      DNest k inner -> fits rem col ((ind + k, mode, inner) : rest)
+      DAlign inner -> fits rem col ((col, mode, inner) : rest)
+      DConcat a b -> fits rem col ((ind, mode, a) : (ind, mode, b) : rest)
+      DGroup inner -> fits rem col ((ind, Flat, inner) : rest)
+      DIfFlat flat-d break-d -> case mode of
+        Flat -> fits rem col ((ind, Flat, flat-d) : rest)
+        Break -> fits rem col ((ind, Break, break-d) : rest)
+
+#[diverges]
+format-loop: Int -> Int -> List (Int, Mode, Doc) -> Builder %1 -> Builder
+format-loop width col stack sb = case stack of
+  [] -> sb
+  (ind, mode, doc) : rest -> case doc of
+    DEmpty -> format-loop width col rest sb
+    DText s ->
+      let sb1 = sb-push-str sb s
+          next-col = col + text-cols s
+      in format-loop width next-col rest sb1
+    DLine -> case mode of
+      Flat -> format-loop width (col + 1) rest (sb-push-str sb " ")
+      Break ->
+        let pad = indent-spaces ind
+            sb1 = sb-push-str (sb-push-str sb "\n") pad
+        in format-loop width (if ind < 0 then 0 else ind) rest sb1
+    DSoftLine -> case mode of
+      Flat -> format-loop width col rest sb
+      Break ->
+        let pad = indent-spaces ind
+            sb1 = sb-push-str (sb-push-str sb "\n") pad
+        in format-loop width (if ind < 0 then 0 else ind) rest sb1
+    DHardLine ->
+      let pad = indent-spaces ind
+          sb1 = sb-push-str (sb-push-str sb "\n") pad
+      in format-loop width (if ind < 0 then 0 else ind) rest sb1
+    DNest k inner ->
+      format-loop width col ((ind + k, mode, inner) : rest) sb
+    DAlign inner ->
+      format-loop width col ((col, mode, inner) : rest) sb
+    DConcat a b ->
+      format-loop width col ((ind, mode, a) : (ind, mode, b) : rest) sb
+    DGroup inner ->
+      let chosen = if fits (width - col) col ((ind, Flat, inner) : rest) then Flat else Break
+      in format-loop width col ((ind, chosen, inner) : rest) sb
+    DIfFlat flat-d break-d -> case mode of
+      Flat -> format-loop width col ((ind, Flat, flat-d) : rest) sb
+      Break -> format-loop width col ((ind, Break, break-d) : rest) sb
+
+render-width: Int -> Doc -> String
+render-width width doc =
+  with-string-builder 256 (\sb -> format-loop width 0 [(0, Break, doc)] sb)
+
+render: Doc -> String
+render doc = render-width 100 doc

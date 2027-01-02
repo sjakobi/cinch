@@ -1,0 +1,38 @@
+import data/bool as bool
+import data/machine
+import lock-free/spsc
+
+export main
+
+-- Two entries, three storage slots. Repeatedly cross the wrap point with
+-- both zero and the maximum payload. A failed enqueue cannot overwrite.
+#[decreases(n)]
+cycles: Producer -> Consumer -> Nat -> [MVar] Bool
+cycles p c n = if n == 0 then True else do
+  a <- offer p 0
+  b <- offer p (bit-not-u64 0)
+  full <- offer p 99
+  first <- poll c
+  second <- poll c
+  empty <- poll c
+  case (first, second, empty) of
+    (Some x, Some y, None) ->
+      if a && b && bool/not full && x == 0 && y == bit-not-u64 0 then cycles p c (n - 1) else False
+    _ -> False
+
+main: [MVar] Int
+main = do
+  invalid <- ring 0
+  single <- ring 1
+  pair <- ring 2
+  case (invalid, single, pair) of
+    (None, Some (p, c), Some (a, b)) -> do
+      empty <- poll c
+      first <- offer p 42
+      full <- offer p 1
+      item <- poll c
+      ok <- cycles a b 100
+      case (empty, item) of
+        (None, Some x) -> if first && bool/not full && x == 42 && ok then 0 else 1
+        _ -> 2
+    _ -> 3

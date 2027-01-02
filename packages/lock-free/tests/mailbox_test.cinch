@@ -1,0 +1,29 @@
+-- With no receivers until the senders join, exactly one CAS must win.
+-- With no later senders, exactly one receiver must return that value.
+import data/machine
+import lock-free/word
+
+export main
+
+send-race: forall r. Mailbox -> [Async r, Cancel r, IO, MVar] Result LoadError (Bool, Bool)
+send-race box = withScope $ \s -> do
+  a <- spawn s (\() -> Ok (try-send box 0))
+  b <- spawn s (\() -> Ok (try-send box (bit-not-u32 0)))
+  joinAllOrCancel s a b
+
+receive-race: forall r. Mailbox -> [Async r, Cancel r, IO, MVar] Result LoadError (Option U32, Option U32)
+receive-race box = withScope $ \s -> do
+  a <- spawn s (\() -> Ok (receive box))
+  b <- spawn s (\() -> Ok (receive box))
+  joinAllOrCancel s a b
+
+main: [Async r, Cancel r, IO, MVar] Int
+main = do
+  box <- mailbox ()
+  sent <- send-race box
+  taken <- receive-race box
+  last <- receive box
+  case (sent, taken, last) of
+    (Ok (a, b), Ok (Some x, None), None) -> if a /= b && x == (if a then 0 else bit-not-u32 0) then 0 else 1
+    (Ok (a, b), Ok (None, Some x), None) -> if a /= b && x == (if a then 0 else bit-not-u32 0) then 0 else 1
+    _ -> 2

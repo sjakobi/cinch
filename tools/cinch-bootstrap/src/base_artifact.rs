@@ -1,5 +1,5 @@
 //! Fresh embedded-family base artifacts; never substitute pinned or shadow sources.
-use std::{collections::{BTreeMap, BTreeSet}, fs, path::{Path, PathBuf}};
+use std::{collections::{BTreeMap, BTreeSet}, env, fs, path::{Path, PathBuf}};
 use crate::{bootstrap::{self, BootstrapContext}, bootstrap_interfaces::content_hash, bootstrap_objects::{self}, json::{self, Json}, sha256, sys, toml};
 fn string(value: impl AsRef<Path>) -> Json { Json::Str(value.as_ref().to_string_lossy().into_owned()) }
 fn hash(path: &Path) -> Result<Json, String> { sha256::file_hash(path).map(Json::Str).map_err(|e| format!("hash {}: {e}", path.display())) }
@@ -7,6 +7,128 @@ fn copy(source: &Path, destination: &Path) -> Result<(), String> { if let Some(p
 pub fn missing_list_object_variant(name: &str, code: i32, diagnostics: &str) -> bool {
     name == "list-string-O" && code == 5 && bootstrap_objects::requested_roots(diagnostics).get("units").and_then(Json::as_array).map_or(false, |units| units.iter().any(|unit| matches!(unit.get_str("symbol"), Some("data/list.is-empty" | "Data.List.is-empty")) && unit.get_str("classes") == Some("O")))
 }
+
+/// Resolve parallelism for `cinch-build-base-artifact` LLVM IR compilation:
+/// explicit `--jobs`/`-j`, then `CINCH_BOOTSTRAP_JOBS`, then `CINCH_CARGO_JOBS`,
+/// defaulting to `min(available_parallelism, 8)`.
+pub fn resolve_jobs(flag: Option<i64>) -> Result<usize, String> {
+    let parsed = match flag {
+        Some(v) => Some(v),
+        None => {
+            let mut from_env = None;
+            for var in ["CINCH_BOOTSTRAP_JOBS", "CINCH_CARGO_JOBS"] {
+                if let Ok(raw) = env::var(var) {
+                    let trimmed = raw.trim();
+                    if !trimmed.is_empty() {
+                        let v = trimmed
+                            .parse::<i64>()
+                            .map_err(|_| format!("{var} must be a positive integer"))?;
+                        from_env = Some(v);
+                        break;
+                    }
+                }
+            }
+            from_env
+        }
+    };
+    let Some(jobs) = parsed else {
+        return Ok(sys::cpu_count().clamp(1, 8));
+    };
+    if !(1..=256).contains(&jobs) {
+        return Err("--jobs (or CINCH_BOOTSTRAP_JOBS / CINCH_CARGO_JOBS) must be between 1 and 256".into());
+    }
+    Ok(jobs as usize)
+}
+
+/// Resolve optional explicit shard count (`--shards` or `CINCH_BOOTSTRAP_SHARDS`).
+/// Returns `0` when unspecified so `shard_ir::default_object_shards` sizes shards automatically.
+pub fn resolve_shards(flag: Option<i64>) -> Result<usize, String> {
+    let parsed = match flag {
+        Some(v) => Some(v),
+        None => match env::var("CINCH_BOOTSTRAP_SHARDS") {
+            Ok(raw) if !raw.trim().is_empty() => Some(
+                raw.trim()
+                    .parse::<i64>()
+                    .map_err(|_| "CINCH_BOOTSTRAP_SHARDS must be a positive integer")?,
+            ),
+            _ => None,
+        },
+    };
+    let Some(shards) = parsed else {
+        return Ok(0);
+    };
+    if !(1..=256).contains(&shards) {
+        return Err("--shards (or CINCH_BOOTSTRAP_SHARDS) must be between 1 and 256".into());
+    }
+    Ok(shards as usize)
+}
+
+/// Build the `CINCH_CLANG` wrapper environment for parallel sharded `library.ll` compilation.
+/// Returns an empty map when `ctx.jobs <= 1` (and no multi-shard override is set) or when
+/// no sharding wrapper binary is available.
+pub fn object_clang_environment(ctx: &BootstrapContext) -> BTreeMap<String, String> {
+    let explicit_shards = ctx.shards > 1;
+    if ctx.jobs <= 1 && !explicit_shards {
+        return BTreeMap::new();
+    }
+    let (wrapper, self_wrapper) = if let Ok(exe) = env::current_exe() {
+        let is_self_bin = exe
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .is_some_and(|stem| stem == "cinch-build-base-artifact");
+        if is_self_bin && sys::is_executable(&exe) {
+            (Some(sys::resolve_path(&exe)), true)
+        } else {
+            (None, false)
+        }
+    } else {
+        (None, false)
+    };
+    let wrapper = wrapper.or_else(|| {
+        if let Ok(explicit) = env::var("CINCH_SHARD_IR_BIN") {
+            let p = PathBuf::from(explicit.trim());
+            if !p.as_os_str().is_empty() && sys::is_executable(&p) {
+                return Some(sys::resolve_path(&p));
+            }
+        }
+        if let Some(bin) = sys::find_sibling_bin("cinch-shard-ir") {
+            return Some(sys::resolve_path(&bin));
+        }
+        let script = ctx.root.join("tooling/shard-ir.sh");
+        if sys::is_executable(&script) {
+            return Some(sys::resolve_path(&script));
+        }
+        None
+    });
+    let Some(wrapper) = wrapper else {
+        return BTreeMap::new();
+    };
+    let mut real = env::var("CINCH_CLANG")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .or_else(|| sys::which("clang").map(|p| p.to_string_lossy().into_owned()))
+        .unwrap_or_else(|| "clang".into());
+    if sys::resolve_path(Path::new(&real)) == wrapper {
+        real = sys::which("clang")
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "clang".into());
+    }
+    let mut env_map = BTreeMap::new();
+    env_map.insert("CINCH_CLANG".into(), wrapper.to_string_lossy().into_owned());
+    env_map.insert("CINCH_CLANG_REAL".into(), real);
+    env_map.insert("CINCH_BOOTSTRAP_JOBS".into(), ctx.jobs.max(1).to_string());
+    env_map.insert("CINCH_SHARD_COMPILE_ONLY".into(), "1".into());
+    env_map.insert("CINCH_SHARD_PARTITION".into(), "balanced".into());
+    if explicit_shards {
+        env_map.insert("CINCH_BOOTSTRAP_SHARDS".into(), ctx.shards.to_string());
+    }
+    if self_wrapper {
+        env_map.insert("CINCH_BASE_ARTIFACT_CLANG_WRAPPER".into(), "1".into());
+    }
+    env_map
+}
+
 /// Build and admit a self-contained current-source epoch in a newly created directory.
 pub fn build(ctx: &BootstrapContext, output: &Path, cargo_target: &Path) -> Result<PathBuf, String> {
     build_with_compiler(ctx, output, cargo_target, None)
@@ -23,10 +145,12 @@ pub fn build_with_compiler(ctx: &BootstrapContext, output: &Path, cargo_target: 
         ("RUST_MIN_STACK".into(), "67108864".into()),
         ("CINCH_BASE".into(), output.join("base").to_string_lossy().into_owned()),
     ]);
+    let mut emit_environment = environment.clone();
+    emit_environment.extend(object_clang_environment(ctx));
     let mut commands = Vec::new();
-    let mut execute = |command: Vec<String>, cwd: &Path, log: &Path| -> Result<(), String> {
+    let mut execute = |command: Vec<String>, cwd: &Path, log: &Path, env_map: &BTreeMap<String, String>| -> Result<(), String> {
         commands.push(json::obj([("command", Json::Array(command.iter().cloned().map(Json::Str).collect())), ("cwd", string(cwd)), ("log", string(log))]));
-        let code = ctx.run_cmd(&command, cwd, log, false, Some(&environment))?;
+        let code = ctx.run_cmd(&command, cwd, log, false, Some(env_map))?;
         if code != 0 { return Err(format!("artifact producer exited {code}: {}\n{}", command.join(" "), bootstrap::failure_evidence(&[log]))); } Ok(())
     };
     let seed = bootstrap::seed_source_root(&ctx.root);
@@ -36,7 +160,7 @@ pub fn build_with_compiler(ctx: &BootstrapContext, output: &Path, cargo_target: 
         fs::write(output.join("compiler-build.log"), format!("prebuilt compiler: {}\n", compiler.display())).map_err(|e| e.to_string())?;
         copy(&compiler, &output.join("cinch"))?;
     } else {
-        execute(vec!["cargo".into(), "build".into(), "--locked".into(), "--release".into(), "--bin".into(), "cinch".into(), "--target-dir".into(), arg(&cargo_target)], &seed, &output.join("compiler-build.log"))?;
+        execute(vec!["cargo".into(), "build".into(), "--locked".into(), "--release".into(), "--bin".into(), "cinch".into(), "--target-dir".into(), arg(&cargo_target)], &seed, &output.join("compiler-build.log"), &environment)?;
         copy(&cargo_target.join("release/cinch"), &output.join("cinch"))?;
     }
     let package_path = bootstrap::base_library_root(&ctx.root).join("package.toml");
@@ -81,7 +205,23 @@ pub fn build_with_compiler(ctx: &BootstrapContext, output: &Path, cargo_target: 
     let entry = library.join("CinchBaseObject.cinch");
     let entry_bytes = bootstrap_objects::artifact_entry_for_roots(&roots_doc, &base_mods, &compiler_sources);
     fs::write(&entry, &entry_bytes).map_err(|e| e.to_string())?;
-    execute(vec![arg(&output.join("cinch")), "emit-object".into(), arg(&entry), "--object-roots".into(), arg(&roots), "--interface-package-only".into(), "--interface-package-private".into(), "CinchBaseObject".into(), "--opt-level".into(), "2".into(), "-o".into(), arg(&output.join("library.o"))], &library, &output.join("object-build.log"))?;
+    emit_environment.entry("CINCH_CLANG".into()).or_insert_with(|| arg(&ctx.shard_ir_wrapper()));
+    emit_environment.entry("CINCH_CLANG_REAL".into()).or_insert_with(|| {
+        std::env::var("CINCH_CLANG")
+            .ok()
+            .filter(|s| !s.is_empty())
+            .or_else(|| sys::which("clang").map(|p| p.to_string_lossy().into_owned()))
+            .unwrap_or_else(|| "clang".into())
+    });
+    emit_environment
+        .entry("CINCH_BOOTSTRAP_JOBS".into())
+        .or_insert_with(|| std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1).to_string());
+    emit_environment.insert("CINCH_SHARD_ARCHIVE".into(), "1".into());
+    // Keep portable prebuilt `library.a` members as standard native `.o` files so GNU ld,
+    // lld, ld64, debug (-O0/-O1), release (-O2), and external test linkers all accept it
+    // without requiring `-flto=thin`. ThinLTO release builds still link native archives cleanly.
+    emit_environment.insert("CINCH_THINLTO".into(), "0".into());
+    execute(vec![arg(&output.join("cinch")), "emit-object".into(), arg(&entry), "--object-roots".into(), arg(&roots), "--interface-package-only".into(), "--interface-package-private".into(), "CinchBaseObject".into(), "--opt-level".into(), "2".into(), "-o".into(), arg(&output.join("library.a"))], &library, &output.join("object-build.log"), &emit_environment)?;
     let current = ctx.override_seed_sources.clone().map(Ok).unwrap_or_else(|| ctx.seed_sources(&ctx.root))?;
     if bootstrap::source_hash(&current) != source_hash { return Err("compiler/base sources changed during the artifact build".into()); }
     let metadata = bootstrap_objects::packed_provider_metadata(&output.join("library.cpk"), &package)?;
@@ -89,7 +229,7 @@ pub fn build_with_compiler(ctx: &BootstrapContext, output: &Path, cargo_target: 
     let runtime_authority = crate::runtime_build::build_native_runtime(
         &ctx.root, &runtime_sources, &metadata, &output.join("libcinchruntime.a"),
     )?;
-    let mut retained: BTreeSet<String> = ["cinch", "libcinchruntime.a", "library.o", "library.ll", "library.cpk", "base/package.toml", "roots.json", "library/CinchBaseObject.cinch", "compiler-build.log", "runtime-build.log", "object-build.log"].into_iter().map(str::to_owned).collect();
+    let mut retained: BTreeSet<String> = ["cinch", "libcinchruntime.a", "library.a", "library.ll", "library.cpk", "base/package.toml", "roots.json", "library/CinchBaseObject.cinch", "compiler-build.log", "runtime-build.log", "object-build.log"].into_iter().map(str::to_owned).collect();
     for row in sources.values() { retained.insert(row.get_str("path").unwrap().into()); }
     let mut artifacts = BTreeMap::new(); for name in retained { artifacts.insert(name.clone(), hash(&output.join(name))?); }
     let receipt = json::obj([("schema", Json::Int(1)), ("kind", Json::Str("current-base-artifact".into())), ("host", ctx.host.clone()), ("target", metadata.get("target").cloned().ok_or("metadata has no target")?), ("runtime_abi", metadata.get("runtime_abi").cloned().ok_or("metadata has no runtime ABI")?), ("producer", json::obj([("compiler_sha256", artifacts["cinch"].clone()), ("source_sha256", Json::Str(source_hash.clone())), ("mode", Json::Str("fresh-embedded".into())), ("commands", Json::Array(commands)), ("builder_script_sha256", Json::Str(sha256::digest(include_bytes!("base_artifact.rs"))))])), ("runtime", json::obj([("runtime_abi", metadata.get("runtime_abi").unwrap().clone()), ("sha256", artifacts["libcinchruntime.a"].clone()), ("source_sha256", Json::Str(bootstrap::source_hash(&runtime_sources)))])), ("sources", Json::Object(sources.clone())), ("artifacts", Json::Object(artifacts))]);
@@ -108,10 +248,51 @@ pub fn build_with_compiler(ctx: &BootstrapContext, output: &Path, cargo_target: 
 }
 
 pub fn cli(args: &[String]) -> Result<(), String> {
-    let mut output = None; let mut cargo_target = None; let mut compiler = None; let mut iter = args.iter();
-    while let Some(flag) = iter.next() { match flag.as_str() { "--output" => output = Some(PathBuf::from(iter.next().ok_or("--output requires a path")?)), "--cargo-target" => cargo_target = Some(PathBuf::from(iter.next().ok_or("--cargo-target requires a path")?)), "--compiler" => compiler = Some(PathBuf::from(iter.next().ok_or("--compiler requires a path")?)), "--help" | "-h" => { println!("Build an admitted fresh embedded current-base artifact\nUsage: build-base-artifact --output NEW_DIRECTORY [--cargo-target DIRECTORY] [--compiler PATH]"); return Ok(()); }, _ => return Err(format!("unknown argument: {flag}")) } }
+    let mut output = None;
+    let mut cargo_target = None;
+    let mut compiler = None;
+    let mut jobs_flag: Option<i64> = None;
+    let mut shards_flag: Option<i64> = None;
+    let mut iter = args.iter();
+    while let Some(flag) = iter.next() {
+        match flag.as_str() {
+            "--output" => output = Some(PathBuf::from(iter.next().ok_or("--output requires a path")?)),
+            "--cargo-target" => cargo_target = Some(PathBuf::from(iter.next().ok_or("--cargo-target requires a path")?)),
+            "--compiler" => compiler = Some(PathBuf::from(iter.next().ok_or("--compiler requires a path")?)),
+            "-j" | "--jobs" => {
+                let raw = iter.next().ok_or("--jobs requires a positive integer")?;
+                jobs_flag = Some(raw.parse::<i64>().map_err(|_| "--jobs must be a positive integer")?);
+            }
+            "--shards" => {
+                let raw = iter.next().ok_or("--shards requires a positive integer")?;
+                shards_flag = Some(raw.parse::<i64>().map_err(|_| "--shards must be a positive integer")?);
+            }
+            s if s.starts_with("--jobs=") => {
+                let raw = &s["--jobs=".len()..];
+                jobs_flag = Some(raw.parse::<i64>().map_err(|_| "--jobs must be a positive integer")?);
+            }
+            s if s.starts_with("-j") && s.len() > 2 => {
+                let raw = &s[2..];
+                jobs_flag = Some(raw.parse::<i64>().map_err(|_| "--jobs must be a positive integer")?);
+            }
+            s if s.starts_with("--shards=") => {
+                let raw = &s["--shards=".len()..];
+                shards_flag = Some(raw.parse::<i64>().map_err(|_| "--shards must be a positive integer")?);
+            }
+            "--help" | "-h" => {
+                println!("Build an admitted fresh embedded current-base artifact\nUsage: build-base-artifact --output NEW_DIRECTORY [--cargo-target DIRECTORY] [--compiler PATH] [--jobs N] [--shards N]");
+                return Ok(());
+            }
+            _ => return Err(format!("unknown argument: {flag}")),
+        }
+    }
     let cargo_target = match cargo_target { Some(p) => p, None if compiler.is_some() => PathBuf::from("."), None => return Err("--cargo-target is required".into()) };
-    let path = build_with_compiler(&BootstrapContext::from_env(), &output.ok_or("--output is required")?, &cargo_target, compiler.as_deref())?; println!("{}", path.display()); Ok(())
+    let mut ctx = BootstrapContext::from_env();
+    ctx.jobs = resolve_jobs(jobs_flag)?;
+    ctx.shards = resolve_shards(shards_flag)?;
+    let path = build_with_compiler(&ctx, &output.ok_or("--output is required")?, &cargo_target, compiler.as_deref())?;
+    println!("{}", path.display());
+    Ok(())
 }
 
 #[derive(Debug)]
@@ -262,4 +443,108 @@ pub(crate) fn library_ir_bytes(provider: &crate::bootstrap::ProviderInfo) -> Res
         return Err("selected library LLVM differs from its object ABI".into());
     }
     Ok((LibraryIr { path, sha256: expected.into() }, bytes))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn resolve_jobs_respects_flag_env_and_bounds() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        let saved_boot = env::var_os("CINCH_BOOTSTRAP_JOBS");
+        let saved_cargo = env::var_os("CINCH_CARGO_JOBS");
+        env::remove_var("CINCH_BOOTSTRAP_JOBS");
+        env::remove_var("CINCH_CARGO_JOBS");
+
+        assert_eq!(resolve_jobs(Some(4)).unwrap(), 4);
+        assert!(resolve_jobs(Some(0)).is_err());
+        assert!(resolve_jobs(Some(300)).is_err());
+        assert_eq!(resolve_jobs(None).unwrap(), sys::cpu_count().clamp(1, 8));
+
+        env::set_var("CINCH_CARGO_JOBS", "6");
+        assert_eq!(resolve_jobs(None).unwrap(), 6);
+        assert_eq!(resolve_jobs(Some(3)).unwrap(), 3);
+
+        env::set_var("CINCH_BOOTSTRAP_JOBS", "5");
+        assert_eq!(resolve_jobs(None).unwrap(), 5);
+
+        match saved_boot {
+            Some(v) => env::set_var("CINCH_BOOTSTRAP_JOBS", v),
+            None => env::remove_var("CINCH_BOOTSTRAP_JOBS"),
+        }
+        match saved_cargo {
+            Some(v) => env::set_var("CINCH_CARGO_JOBS", v),
+            None => env::remove_var("CINCH_CARGO_JOBS"),
+        }
+    }
+
+    #[test]
+    fn resolve_shards_respects_flag_env_and_auto_default() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        let saved = env::var_os("CINCH_BOOTSTRAP_SHARDS");
+        env::remove_var("CINCH_BOOTSTRAP_SHARDS");
+
+        assert_eq!(resolve_shards(None).unwrap(), 0);
+        assert_eq!(resolve_shards(Some(8)).unwrap(), 8);
+        assert!(resolve_shards(Some(0)).is_err());
+
+        env::set_var("CINCH_BOOTSTRAP_SHARDS", "12");
+        assert_eq!(resolve_shards(None).unwrap(), 12);
+        assert_eq!(resolve_shards(Some(4)).unwrap(), 4);
+
+        match saved {
+            Some(v) => env::set_var("CINCH_BOOTSTRAP_SHARDS", v),
+            None => env::remove_var("CINCH_BOOTSTRAP_SHARDS"),
+        }
+    }
+
+    #[test]
+    fn object_clang_environment_enables_compile_only_sharding_when_parallel() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        let saved_bin = env::var_os("CINCH_SHARD_IR_BIN");
+        let saved_clang = env::var_os("CINCH_CLANG");
+        let temp = sys::TempDir::new("base-art-env-").unwrap();
+        let fake_wrapper = temp.path().join("fake-shard-ir");
+        fs::write(&fake_wrapper, "#!/bin/sh\nexit 0\n").unwrap();
+        sys::set_mode(&fake_wrapper, 0o755).unwrap();
+        env::set_var("CINCH_SHARD_IR_BIN", &fake_wrapper);
+        env::set_var("CINCH_CLANG", "/usr/bin/custom-clang");
+
+        let mut ctx = BootstrapContext::from_env();
+        ctx.jobs = 1;
+        ctx.shards = 0;
+        assert!(object_clang_environment(&ctx).is_empty());
+
+        ctx.jobs = 4;
+        let env_map = object_clang_environment(&ctx);
+        assert_eq!(
+            env_map.get("CINCH_CLANG").map(String::as_str),
+            Some(sys::resolve_path(&fake_wrapper).to_string_lossy().as_ref())
+        );
+        assert_eq!(
+            env_map.get("CINCH_CLANG_REAL").map(String::as_str),
+            Some("/usr/bin/custom-clang")
+        );
+        assert_eq!(env_map.get("CINCH_BOOTSTRAP_JOBS").map(String::as_str), Some("4"));
+        assert_eq!(env_map.get("CINCH_SHARD_COMPILE_ONLY").map(String::as_str), Some("1"));
+        assert_eq!(env_map.get("CINCH_SHARD_PARTITION").map(String::as_str), Some("balanced"));
+        assert!(!env_map.contains_key("CINCH_BOOTSTRAP_SHARDS"));
+
+        ctx.shards = 10;
+        let env_map = object_clang_environment(&ctx);
+        assert_eq!(env_map.get("CINCH_BOOTSTRAP_SHARDS").map(String::as_str), Some("10"));
+
+        match saved_bin {
+            Some(v) => env::set_var("CINCH_SHARD_IR_BIN", v),
+            None => env::remove_var("CINCH_SHARD_IR_BIN"),
+        }
+        match saved_clang {
+            Some(v) => env::set_var("CINCH_CLANG", v),
+            None => env::remove_var("CINCH_CLANG"),
+        }
+    }
 }

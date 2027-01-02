@@ -20,23 +20,31 @@
 -- The instance context asks `ToJSON` of each parameter a field needs it
 -- of (`derived-constraints`).
 
-import data/list as list
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
+import data/reflect hiding (List)
 import data/result hiding (map)
 import data/symbol
-import data/reflect hiding (List)
-import relation/eq ((==))
-import text/json/types (ToJSON, to-json, to-encoding, Pair, VString, VArray, ArrCons, ArrNil, object, pairs, SeriesCons, SeriesNil, string-encoding, empty-array-encoding, empty-object-encoding)
-import text/json/generic (opt-pair-cons, opt-series-cons, series-cons, array-encoding)
-import meta/compiler (decl, package)
-import meta/derive (DerivedConstraint, ctors-of, fields-of, source-instance, derived-constraints, derived-instance-name, erased-fields, erased-field-error)
-import meta/attr/json (Options, options, field-label, constructor-tag, SumMode, TaggedObject, Untagged, ObjectWithSingleField, TwoElemArray)
-import meta/derive/json-layout (Layout, Unwrapped, StringTags, Tagged, Plain, layout, is-optional)
 import meta/ast as ast
+import meta/attr/json (
+  ObjectWithSingleField, Options, SumMode, TaggedObject, TwoElemArray, Untagged, constructor-tag,
+  field-label, options
+)
+import meta/compiler (decl, package)
+import meta/derive (
+  DerivedConstraint, ctors-of, derived-constraints, derived-instance-name, erased-field-error,
+  erased-fields, fields-of, source-instance
+)
+import meta/derive/json-layout (Layout, Plain, StringTags, Tagged, Unwrapped, is-optional, layout)
+import relation/eq ((==))
+import text/json/generic (array-encoding, opt-pair-cons, opt-series-cons, series-cons)
+import text/json/types (
+  ArrCons, ArrNil, Pair, SeriesCons, SeriesNil, ToJSON, VArray, VString, empty-array-encoding,
+  empty-object-encoding, object, pairs, string-encoding, to-encoding, to-json
+)
 
 export to-json-instance
-
 
 scoped meta rule derive-to-json = do
   req <- compiler/DeriveRequest
@@ -49,7 +57,6 @@ scoped meta rule derive-to-json = do
   fields <- sort-by (.index) (fields-of package ty.symbol)
   ctx <- derived-constraints req.signature ty.symbol
   insert compiler/InstanceDecl (decl/in req.target_module req.span (to-json-instance opts ty ctors fields ctx))
-
 scoped meta rule refuse-erased-to-json = do
   req <- compiler/DeriveRequest
   guard (req.signature == 'text/json/types/ToJSON)
@@ -63,11 +70,11 @@ meta to-json-instance: Options -> MetaTypes -> list/List MetaCtors -> list/List 
 meta to-json-instance opts ty ctors fields ctx =
   let shape = Shape { opts = opts, layout = layout opts ty ctors, fields = fields } in
   quote-instance
-    instance $(derived-instance-name "ToJSON" ty.name): $(#constraints ctx) => ToJSON $(ty.applied_type)
+    instance $(derived-instance-name "ToJSON" ty.name): $(# constraints ctx) => ToJSON $(ty.applied_type)
       to-json x = case x of
-        $(#alts (map (value-alt shape) ctors))
+        $(# alts (map (value-alt shape) ctors))
       to-encoding x = case x of
-        $(#alts (map (encoding-alt shape) ctors))
+        $(# alts (map (encoding-alt shape) ctors))
 
 -- What every alternative reads: the options, the layout they select and
 -- the record fields.

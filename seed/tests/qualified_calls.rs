@@ -1,7 +1,12 @@
 //! Saturation and constant-space calls carrying checked runtime evidence.
 mod common;
+#[path = "common/inspection.rs"]
+#[allow(dead_code)]
+mod inspection;
 
 use cinch::driver::Mode;
+use inspection::{Graph, Kind};
+use std::cell::Cell;
 
 /// Compile one source and retain the generated LLVM beside a checked runtime execution.
 fn run(source: &str) -> String {
@@ -45,27 +50,43 @@ fn run_expected(source: &str, expected_stdout: &[u8]) -> String {
     std::fs::read_to_string(exe.with_extension("ll")).unwrap()
 }
 
+// Borrow inference can leave only a private worker. Inspect its body
+// even when a public forwarding entry also exists.
+fn worker<'a>(graph: &'a Graph, name: &str) -> &'a str {
+    let owned = format!("cinch.typed.m.Main.{name}");
+    let borrowed = format!("[0]{owned}#b");
+    graph
+        .names()
+        .find(|&n| n == borrowed)
+        .or_else(|| graph.names().find(|&n| n == owned))
+        .unwrap_or_else(|| panic!("missing worker {name}"))
+}
+
 /// Saturated evidence calls avoid partial closures while genuine partial and excess applications still work.
 #[test]
 fn qualified_calls_preserve_saturation_partial_and_excess_arguments() {
-    let ir = run(common::cinch_corpus::source("qualified_calls", "qualified_calls_preserve_saturation_partial_and_excess_arguments"));
+    let ir = run(common::cinch_corpus::source(
+        "qualified_calls",
+        "qualified_calls_preserve_saturation_partial_and_excess_arguments",
+    ));
     if common::external_frontend::configured().unwrap().is_some() {
-        let body = ir
-            .split("define i64 @\"cinch.typed.m.Main.caller\"")
-            .nth(1)
-            .expect("selected source caller")
-            .split("\n}")
-            .next()
+        let graph = Graph::parse(&ir).unwrap();
+        let caller = worker(&graph, "caller");
+        let plus = worker(&graph, "plus");
+        let direct = Cell::new(false);
+        // Visiting the callees without following their bodies checks a direct edge.
+        let findings = graph
+            .inspect_where(caller, |name, _| {
+                if name == plus {
+                    direct.set(true);
+                }
+                name == caller
+            })
             .unwrap();
+        assert!(direct.get(), "{caller} did not call {plus} directly");
         assert!(
-            body.contains("call i64 @\"cinch.typed.m.Main.plus\""),
-            "{body}"
-        );
-        assert!(
-            !body.contains("@__apply")
-                && !body.contains("@cinch_alloc_shaped")
-                && !body.contains("@cinch.typed.alloc.closure"),
-            "saturated evidence call still allocates an application chain: {body}"
+            findings.iter().all(|f| f.kind == Kind::External),
+            "saturated call still builds an application chain: {findings:#?}"
         );
     }
 }
@@ -102,4 +123,34 @@ fn qualified_nested_effectful_stages_keep_arguments_after_their_prefix() {
         common::cinch_corpus::source("qualified_calls", "qualified_nested_effectful_stages_keep_arguments_after_their_prefix"),
         b"1F2G3",
     );
+}
+
+/// Applying the last dictionary in a loop must keep both halves of the result on a bounded stack.
+#[test]
+fn qualified_wide_results_reuse_the_call_frame() {
+    run(common::cinch_corpus::source(
+        "qualified_calls",
+        "qualified_wide_results_reuse_the_call_frame",
+    ));
+}
+
+/// The apply stub stores both registers even when the source record is smaller.
+#[test]
+fn qualified_record_results_fill_two_words() {
+    let ir = run(common::cinch_corpus::source(
+        "qualified_calls",
+        "qualified_record_results_fill_two_words",
+    ));
+    if common::external_frontend::configured().unwrap().is_some() {
+        let graph = Graph::parse(&ir).unwrap();
+        let force = worker(&graph, "force$2dvalue");
+        let blocks = graph.blocks(force).unwrap();
+        assert!(
+            blocks
+                .iter()
+                .flat_map(|(_, lines, _)| *lines)
+                .any(|line| line.contains("alloca { i64, i64 }, align 8")),
+            "{force} must reserve two words: {blocks:#?}"
+        );
+    }
 }

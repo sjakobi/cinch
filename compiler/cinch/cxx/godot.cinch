@@ -156,7 +156,6 @@ hex-digit n = case n of
   0 -> '0'; 1 -> '1'; 2 -> '2'; 3 -> '3'; 4 -> '4'; 5 -> '5'; 6 -> '6'; 7 -> '7'
   8 -> '8'; 9 -> '9'; 10 -> 'a'; 11 -> 'b'; 12 -> 'c'; 13 -> 'd'; 14 -> 'e'; _ -> 'f'
 
-#[diverges]
 encode-bytes-hex: Bytes -> Nat -> List Char -> String
 encode-bytes-hex bs idx acc =
   if idx < len bs then

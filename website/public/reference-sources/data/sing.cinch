@@ -10,10 +10,9 @@
 -- - Pure functions defined here are automatically compiled for native Rust
 --   compile-time evaluation AND direct zero-cost singleton lifting.
 
-
-import data/list as list
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/nat
 
 export dims-product, dims-rank, dims-append, dims-reverse

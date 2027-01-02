@@ -16,12 +16,12 @@ export init, push, pop, remove, fix
 -- | An opaque set of mutable length, comparison, swap, append and remove-last callbacks.
 data HeapView (r: Region) a
   -- | Private callbacks over the same application-owned sequence and mutation region.
-  | View: ( [Mut r] U64) -> (U64 -> U64 -> [Mut r] Bool) -> (U64 -> U64 -> [Mut r] Unit) -> (a -> [Mut r] Unit) -> ( [Mut r] Option a) -> HeapView r a
+  | View: ([Mut r] U64) -> (U64 -> U64 -> [Mut r] Bool) -> (U64 -> U64 -> [Mut r] Unit) -> (a -> [Mut r] Unit) -> ([Mut r] Option a) -> HeapView r a
 
 -- | Bind coherent indexed-storage callbacks without allocating or changing their sequence.
 -- The last callback returns None only for an empty sequence. Callback contract
 -- violations are application errors; this module never accesses raw storage.
-view: forall r a. ( [Mut r] U64) -> (U64 -> U64 -> [Mut r] Bool) -> (U64 -> U64 -> [Mut r] Unit) -> (a -> [Mut r] Unit) -> ( [Mut r] Option a) -> HeapView r a
+view: forall r a. ([Mut r] U64) -> (U64 -> U64 -> [Mut r] Bool) -> (U64 -> U64 -> [Mut r] Unit) -> (a -> [Mut r] Unit) -> ([Mut r] Option a) -> HeapView r a
 view size less swap append remove-last = View size less swap append remove-last
 
 -- | Observe the current sequence length through its callback.

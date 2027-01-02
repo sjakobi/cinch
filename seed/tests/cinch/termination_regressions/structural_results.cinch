@@ -1,0 +1,32 @@
+-- expect: check
+import data/list as list
+
+peel: List Nat -> Option (List Nat)
+peel xs = case xs of
+  Nil -> None
+  Cons x rest -> let ys = rest in Some ys
+
+walk: List Nat -> Nat
+walk xs = case peel xs of
+  None -> 0
+  Some ys -> 1 + walk ys
+
+data Tree
+  | Leaf: Tree
+  | Branch: Tree -> Tree -> Tree
+
+children: Tree -> List Tree
+children t = case t of
+  Leaf -> []
+  Branch x y -> [x, y]
+
+visit: Tree -> Bool
+visit t = list/all visit (children t)
+
+inline-visit: Tree -> Bool
+inline-visit t = case t of
+  Leaf -> True
+  Branch x y -> list/all inline-visit [x, y]
+
+main: Int
+main = if visit (Branch Leaf Leaf) && inline-visit (Branch Leaf Leaf) && walk [1, 2, 3] == 3 then 0 else 1

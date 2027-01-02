@@ -231,7 +231,9 @@ expand-c-flag kv =
         if v == "generic" || v == "baseline" then Ok ["--portable-isa"]
         else if v == "native" then Ok []
         else Err ("cinch: -C target-cpu expects `native` or `generic`, got `" <> v <> "`\n")
-      "lowering-scope" -> Ok []
+      "lowering-scope" ->
+        if v == "local" || v == "module" || v == "whole" then Ok ["--lowering-scope", v]
+        else Err ("cinch: -C lowering-scope expects `local`, `module`, or `whole`, got `" <> v <> "`\n")
       _ -> Err ("cinch: unknown -C option `" <> k <> "` (run 'cinch help -C')\n")
 
 expand-v-flag: String -> Result String (List String)
@@ -346,10 +348,10 @@ is-leading-value-flag? w =
     , "--allow-lint"
     , "--native-object"
     , "--runtime-archive"
+    , "--lowering-scope"
     ]
 
 -- Partition leading global options from `[subcmd, ...rest]` if a subcommand word is present.
-#[diverges]
 split-leading-globals: List String -> List String -> Option (List String, String, List String)
 split-leading-globals ws acc = case ws of
   [] -> None

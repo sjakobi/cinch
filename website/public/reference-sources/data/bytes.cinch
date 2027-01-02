@@ -16,12 +16,17 @@
 -- bytes at compile time, and the key pair `Eq`/`Hash` (a byte slice is
 -- a plausible key: a compiler's names arrive as the lexer's bytes).
 
-import prim/machine (u8-to-i64, u8-to-u64, u32-to-u64, wrapping-add-i64, wrapping-sub-i64, eq-i64, ne-i64, lt-i64, le-i64, wrapping-i64-to-u8, wrapping-i64-to-u64, wrapping-u64-to-i64, mask-i64, bit-xor-u64, bit-or-u64, wrapping-shl-u64, ge-i64, gt-i64, eq-u8, eq-u32, eq-u64, u32-to-i64, trailing-zeros-u32, bit-and-u32, wrapping-sub-u32, wrapping-shl-u32, wrapping-i64-to-u32)
-import prim/wide (bit-and-u128, simd-u8x16-splat, simd-u8x16-cmpeq, simd-u8x16-movemask)
 import algebra/arithmetic
 import data/hash
 import data/list
 import data/nat hiding (rem)
+import prim/machine (
+  bit-and-u32, bit-or-u64, bit-xor-u64, eq-i64, eq-u32, eq-u64, eq-u8, ge-i64, gt-i64, le-i64,
+  lt-i64, mask-i64, ne-i64, trailing-zeros-u32, u32-to-i64, u32-to-u64, u8-to-i64, u8-to-u64,
+  wrapping-add-i64, wrapping-i64-to-u32, wrapping-i64-to-u64, wrapping-i64-to-u8, wrapping-shl-u32,
+  wrapping-shl-u64, wrapping-sub-i64, wrapping-sub-u32, wrapping-u64-to-i64
+)
+import prim/wide (bit-and-u128, simd-u8x16-cmpeq, simd-u8x16-movemask, simd-u8x16-splat)
 
 export new, len, len-i64, get, set, get-u8, set-u8, get-u8-at, set-u8-at
 export load-le32, store-le32, load-le32-at, store-le32-at
@@ -30,7 +35,6 @@ export load-u128, store-u128, load-u128-at, store-u128-at
 export find-byte-from, find-substring-from, match-range
 export bytes-data, copy-range, compare, content-eq, from-list, from-u8s, sha256-bytes
 export split-spans
-
 
 -- `nat-cmp`/`int-cmp` return the raw -1/0/1 immediate at `I64`, so
 -- equality is `eq-i64 (int-cmp a b) 0`.

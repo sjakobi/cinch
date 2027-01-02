@@ -3,14 +3,14 @@ import cinch/builtin (array-type-name, cell-type-name)
 import cinch/builtin/names (state-effect-name)
 import cinch/core/grind/simplex (erased-pattern)
 import cinch/core/obligations (pattern-type)
-import cinch/core/ops (CoreClause, CoreDefinition, opening-value-types, task-kind)
+import cinch/core/ops (CoreClause, CoreDefinition, in-type-parts, opening-value-types, strip-in-type, task-kind)
 import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CCase, CCast, CChar, CDischarge,
   CEGiven, CErasedApply, CForget, CGuard, CHandle, CHandler, CIf, CInt, CJoin, CLambda, CLet,
   CLocal, CMemoScope, CMethod, CPAs, CPChar, CPConstructor, CPDone, CPField, CPInt, CPProof,
   CPString, CPSymbol, CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProved, CQualElim,
   CQualIntro, CQualifiedUse, CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope,
-  CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreConstructor, CoreData, CoreEffect,
+  CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreConstructor, CoreData, CoreEffect,
   CoreGiven, CorePattern, CoreTerm, NicheCtor, NicheData, PolyNicheData, UnboxedData, UniformData,
   UnpackedRecord, ValueData, ValueField, any-term-child, core-constructor-fields,
   core-data-constructors, core-data-layout, core-data-name, core-effects, core-type,
@@ -57,7 +57,6 @@ import cinch/borrow (any-borrowed)
 import cinch/document
 import cinch/target (TargetProfile, host-profile, selection-arch)
 import data/array as array
-import data/array-list (ArrayList, arraylist-empty)
 import data/bytes (get)
 import data/hash-map (HashMap)
 import data/list (all, any, drop, elem, filter, find, foldl, lookup, map, reverse, take)
@@ -87,6 +86,7 @@ export call, case-dispatch, cat, char-word, checked-string-word, class-bindings,
   continue-if, count-boxed-ctor-arms, data-declaration, decimal-bytes, decision-word-type,
   definition-all-parameters, definition-context, definition-parameters, definition-rigids,
   definition-uses-ev, definition-value-dependencies
+export BlockFact, bytes-writable, record-writable-bytes
 export demand-key, dictionary-name, display-global-name, drop-givens, emit-lines, empty-queue,
   entry, entry-with-alloc, erased-decision-fields, erased-kind, ev-in-ev-function, ev-label-key,
   ev-specialized-name, ev-string-hash, exposed-worker, field-owner, flat-pattern-fields,
@@ -103,7 +103,7 @@ export number, padding-words, pattern-type, program-allows-cross-module, program
   program-ownership, program-returns-unique, program-uses-par, program-wasm, program-wasm32,
   program-word-bits, proof-stage-arities, quant-word-class, raw-integer, recursive-call, refuse,
   render-globals, representation
-export resolve-view-proxy, row-can-yield, row-guarded, runtime-givens, runtime-parameters,
+export closed-methods, resolve-view-proxy, row-can-yield, row-guarded, runtime-givens, runtime-parameters,
   runtime-source-call, runtime-source-class, runtime-source-pop, runtime-source-push,
   runtime-source-set-trace, runtime-source-slots, runtime-source-word-call, scheme-supported,
   shared-global, source-scheme-classes, specialized-name, start-tail-worker, store-loop-arguments
@@ -240,13 +240,15 @@ data UnfoldShape = {
   field0: Bool,
   field1: Nat,
 }
--- Keep emission order in the work list. The index covers both pending
+-- Push demands newest-first. Serial emission pops the head. Wave
+-- emission reverses once to recover discovery order at publication.
+-- The index covers both pending
 -- and emitted workers, so finishing a closure releases its Core body.
 -- The last two fields name things. `scope` is the unit being emitted,
 -- spelled so it can sit inside a quoted LLVM name, and empty between
 -- units; `serial` numbers what belongs to the module and to no unit.
 data WorkerQueue = {
-  field0: ArrayList Demand,
+  field0: list/List Demand,
   field1: HashMap String Unit,
   field2: Bool,
   field3: String,
@@ -255,7 +257,7 @@ data WorkerQueue = {
   call-sites: (Nat, String, list/List String),
 }
 empty-queue: WorkerQueue
-empty-queue = WorkerQueue arraylist-empty hash-map/empty False "" 13 False (0, "", [])
+empty-queue = WorkerQueue [] hash-map/empty False "" 13 False (0, "", [])
 
 data RuntimeContext = {
   info: ProgramInfo,
@@ -274,6 +276,12 @@ data GlobalOutput = {
   shared: list/List (String, String),
   source-trace: Option SourceEmissionTrace,
 }
+-- Facts are keyed by SSA operand, local to the current basic block.
+-- Writability is a storage property, independent of the reference count.
+data BlockFact
+  | PointerCast: String -> String -> BlockFact
+  | WritableBytes: String -> BlockFact
+
 data Writer = {
   next: Nat,
   globals: GlobalOutput,
@@ -282,7 +290,7 @@ data Writer = {
   layouts: LayoutPlan,
   context: RuntimeContext,
   block: String,
-  block-ptrs: list/List (String, String),
+  block-facts: list/List BlockFact,
   imm-bounds: HashMap String (Int, Int),
 }
 -- O(1) list-shape predicates avoiding O(n) `list-length` traversals on hot paths.
@@ -317,7 +325,7 @@ line: Writer -> String -> Writer
 line w text = case runtime-source-header text w of
   Writer next globals code errors layouts datas blk ptrs bounds ->
     let next-blk = line-block blk text
-        next-ptrs = if next-blk == blk then ptrs else []
+        next-ptrs = if next-blk == blk && text /= "entry:" && text /= "}" then ptrs else []
         next-bounds = if text == "}" || text == "entry:" then hash-map/empty else bounds
     in Writer next globals (sb-push-line code text) errors layouts datas next-blk next-ptrs next-bounds
 -- Zero-allocation direct-to-StringBuilder emitters for LLVM IR lines.
@@ -349,16 +357,36 @@ insn-parts: Writer -> list/List String -> Writer
 insn-parts w xs = case w of
   Writer next globals code errors layouts datas blk ptrs bounds ->
     Writer next globals (sb-push-line-strs code xs) errors layouts datas blk ptrs bounds
+bytes-writable: Writer -> String -> Bool
+bytes-writable w word = writable-in-block word (w.block-facts)
+
+writable-in-block: String -> list/List BlockFact -> Bool
+writable-in-block word facts = case facts of
+  [] -> False
+  (WritableBytes value) : rest | value == word -> True
+  _ : rest -> writable-in-block word rest
+
+record-writable-bytes: Writer -> String -> Writer
+record-writable-bytes w word = case w of
+  Writer next globals code errors layouts datas blk facts bounds ->
+    Writer next globals code errors layouts datas blk (WritableBytes word : facts) bounds
+
 -- Block-local `inttoptr` deduplication cache.
+cached-pointer: String -> list/List BlockFact -> Option String
+cached-pointer word facts = case facts of
+  [] -> None
+  (PointerCast value ptr) : rest | value == word -> Some ptr
+  _ : rest -> cached-pointer word rest
+
 inttoptr-word: Writer -> String -> (Writer, String)
 inttoptr-word w word = case w of
   Writer next globals code errors layouts datas blk ptrs bounds ->
-    case lookup word ptrs of
+    case cached-pointer word ptrs of
       Some ptr -> (w, ptr)
       None ->
         let ptr = string/concat "%ptr" (nat-to-string next)
             code1 = sb-push-ascii (sb-push-str (sb-push-str (sb-push-str (sb-push-str (sb-push-str code "  ") ptr) " = inttoptr i64 ") word) " to ptr") 10
-        in (Writer (next + 1) globals code1 errors layouts datas blk ((word, ptr) : ptrs) bounds, ptr)
+        in (Writer (next + 1) globals code1 errors layouts datas blk (PointerCast word ptr : ptrs) bounds, ptr)
 -- Function-local known-immediate `Int`/`Nat` value bounds.
 parse-imm-digits: Bytes -> Nat -> Int -> Option Int
 parse-imm-digits bs idx acc =
@@ -409,22 +437,28 @@ shared-global w key text = case w of
       Some written -> w
       None -> Writer next (GlobalOutput output (hash-map/insert key 1 defined) ((key, text) : shared) source-trace) code errors layouts context blk ptrs bounds
 -- This artifact defines `key` itself, so no shared line may declare it.
+-- Mark `defined[key] = 2` (tombstone) in O(1); `render-globals` skips
+-- tombstoned rows while preserving exact output order and duplicate suppression.
 claim-shared: String -> Writer -> Writer
 claim-shared key w = case w of
   Writer next (GlobalOutput output defined shared source-trace) code errors layouts context blk ptrs bounds ->
-    let others = filter (\row -> case row of (name, text) -> name /= key) shared in
-    Writer next (GlobalOutput output (hash-map/insert key 1 defined) others source-trace) code errors layouts context blk ptrs bounds
-add-shared-lines-sb: list/List (String, String) -> Builder %1 -> Builder
-add-shared-lines-sb rows sb = case rows of
+    Writer next (GlobalOutput output (hash-map/insert key 2 defined) shared source-trace) code errors layouts context blk ptrs bounds
+add-shared-lines-sb: HashMap String Nat -> list/List (String, String) -> Builder %1 -> Builder
+add-shared-lines-sb defined rows sb = case rows of
   [] -> sb
-  (key, text) : rest -> add-shared-lines-sb rest (sb-push-line sb text)
+  (key, text) : rest ->
+    let tombstoned = case hash-map/lookup key defined of
+          Some 2 -> True
+          _ -> False
+    in if tombstoned then add-shared-lines-sb defined rest sb
+       else add-shared-lines-sb defined rest (sb-push-line sb text)
 render-globals: GlobalOutput -> String
 render-globals globals = case globals of
   GlobalOutput output defined shared source-trace ->
     case shared of
       [] -> sb-finish output
       other ->
-        let sb0 = add-shared-lines-sb (reverse shared) (sb-with-capacity 4096) in
+        let sb0 = add-shared-lines-sb defined (reverse shared) (sb-with-capacity 4096) in
         sb-finish (sb-push-builder sb0 output)
 nat-to-i64-clamped: Nat -> I64
 nat-to-i64-clamped n = if n <= 4611686018427387903 then to-i64 n else 65536
@@ -559,9 +593,33 @@ val-class-size: Nat -> Nat
 val-class-size code = if 4 <= code then (code - 4) / 65536 else 0
 val-class-align: Nat -> Nat
 val-class-align code = if 4 <= code then (code - 4) % 65536 else 1
-type-value-size-align: RuntimeContext -> UType -> Option (Nat, Nat)
-type-value-size-align context raw-ty =
-  let ty = base (reduce-prepared context.info.reduction raw-ty) in
+is-ground-non-value-prim: String -> Bool
+is-ground-non-value-prim name = case name of
+  "Int" -> True
+  "Nat" -> True
+  "Bool" -> True
+  "String" -> True
+  "Bytes" -> True
+  "Unit" -> True
+  "Char" -> True
+  "U8" -> True
+  "U16" -> True
+  "U32" -> True
+  "U64" -> True
+  "I8" -> True
+  "I16" -> True
+  "I32" -> True
+  "I64" -> True
+  "F32" -> True
+  "F64" -> True
+  "Isize" -> True
+  "Usize" -> True
+  "Symbol" -> True
+  _ -> False
+
+type-value-size-align-slow: RuntimeContext -> UType -> Option (Nat, Nat)
+type-value-size-align-slow context raw-ty =
+  let ty = base (strip-in-type (base (reduce-prepared context.info.reduction raw-ty))) in
   case fixed-array-parts ty of
     Some pair -> pod-type-layout (program-word-bits (context.info)) (context.info.index-of.datas) ty
     None -> case ty of
@@ -581,22 +639,54 @@ type-value-size-align context raw-ty =
             Some (repr, sz, al, fs) -> Some (sz, al)
             None -> None)
         other -> None
+
+type-value-size-align: RuntimeContext -> UType -> Option (Nat, Nat)
+type-value-size-align context raw-ty = case raw-ty of
+  UCon name KType ->
+    if is-ground-non-value-prim name then None
+    else if bool/not (has-type-family (context.info.reduction) name) then
+      if hash-map/is-empty (context.info.index-of.value-layouts) then None
+      else case hash-map/lookup name (context.info.index-of.value-layouts) of
+        Some (repr, sz, al, fs) -> Some (sz, al)
+        None -> None
+    else type-value-size-align-slow context raw-ty
+  UFun _ _ -> None
+  UFunEff _ _ _ -> None
+  UPi _ _ _ _ _ -> None
+  UForall _ _ -> None
+  UTuple _ -> None
+  UUsageArrow _ _ -> None
+  UProofFun _ _ _ -> None
+  USigma _ _ _ _ -> None
+  UBound id _ KType -> (case context of
+    RuntimeContext _ bounds _ _ _ ->
+      case representation id bounds of
+        Some code | is-val-class code -> Some (val-class-size code, val-class-align code)
+        other -> None)
+  URigid id _ _ KType -> (case context of
+    RuntimeContext _ _ rigids _ _ ->
+      case representation id rigids of
+        Some code | is-val-class code -> Some (val-class-size code, val-class-align code)
+        other -> None)
+  _ -> type-value-size-align-slow context raw-ty
 is-value-type: RuntimeContext -> UType -> Bool
 is-value-type context ty = case type-value-size-align context ty of Some pair -> True; None -> False
 #[diverges]
 word-class: RuntimeContext -> UType -> Option Nat
 word-class context ty =
   let b = base ty in
-  case borrow-type-parts b of
-    Some (is-mut, region, carrier) ->
-      if is-value-type context carrier then Some 0
-      else if is-mut then Some 1
-      else word-class context carrier
-    None -> case deferral-parts b of
-      Some _ -> Some 1
-      None -> case lazy-parts b of
+  case in-type-parts b of
+    Some (_, carrier) -> word-class context carrier
+    None -> case borrow-type-parts b of
+      Some (is-mut, region, carrier) ->
+        if is-value-type context carrier then Some 0
+        else if is-mut then Some 1
+        else word-class context carrier
+      None -> case deferral-parts b of
         Some _ -> Some 1
-        None -> value-word-class context ty
+        None -> case lazy-parts b of
+          Some _ -> Some 1
+          None -> value-word-class context ty
 handler-word-type: UType -> Bool
 handler-word-type ty = case handler-parts (base ty) of Some parts -> True; None -> False
 index-term-int-const: IndexTerm -> Option Int
@@ -701,6 +791,13 @@ refinement-fits-immediate wasm32 ty = case refinement-view ty of
 value-word-class: RuntimeContext -> UType -> Option Nat
 value-word-class context raw-ty =
   let ty = reduce-prepared context.info.reduction raw-ty in
+  case in-type-parts (base ty) of
+    Some (_, carrier) -> value-word-class context carrier
+    None -> value-word-class-unwrapped context ty
+
+#[diverges]
+value-word-class-unwrapped: RuntimeContext -> UType -> Option Nat
+value-word-class-unwrapped context ty =
   case sing-type-parts (base ty) of
     Some (carrier, val) -> value-word-class context carrier
     None -> case same-type-parts (base ty) of
@@ -715,6 +812,7 @@ value-word-class context raw-ty =
             UApp (UCon name (KFun KType KType)) carrier | (name == "Boxed") -> Some 0
             UApp (UCon name (KFun KType KType)) carrier | (name == "Nonempty" || name == "Share") -> Some 1
             UApp (UCon name _) _ | (name == "Direct" || name == "Concurrent" || name == "ParSafe" || name == "Runtime") -> Some 0
+            UApp (UApp (UCon name _) _) _ | (name == "Apart" || name == "ReprInto") -> Some 0
             UBound id name KType -> representation id bounds
             URigid id name level KType -> (case representation id rigids of
               Some code -> Some code
@@ -809,7 +907,7 @@ wide-type context ty = case word-class context ty of Some 3 -> True; other -> Fa
 -- The LLVM type a value of this type travels as.
 value-llvm: RuntimeContext -> UType -> String
 value-llvm context ty =
-  let b = base (reduce-prepared context.info.reduction ty) in
+  let b = base (strip-in-type (base (reduce-prepared context.info.reduction ty))) in
   if foreign-pointer b then "ptr"
   else case borrow-type-parts b of
     Some (is-mut, region, carrier) | is-value-type context carrier -> "ptr"
@@ -899,6 +997,7 @@ demand-key demand = case demand of
   ApplyShapeDemand key classes ret-class -> key
   DictionaryDemand name classes -> dictionary-name name classes
   ArrayDemand name classes -> array-symbol name classes
+  AtomicAccessDemand name _ -> name
   MVarDemand name classes -> specialized-name name classes
   BuiltinDemand name -> name
   SymbolEquality -> "runtime:symEq"
@@ -917,6 +1016,7 @@ demand-key demand = case demand of
   WwDemand name classes -> cat [specialized-name name classes, "#ww"]
   BorrowDemand name classes -> cat [specialized-name name classes, "#b"]
   BuiltinBorrowDemand name -> cat [name, "#borrow"]
+  WritableBytesDemand name borrowed -> cat [name, if borrowed then "#borrow.writable" else "#writable"]
   EvDemand name classes actuals -> ev-specialized-name name classes actuals
   EvDispatchDemand name bounds rigids label out-ty operations -> name
   EvCatchDispatchDemand name err-code ok-code -> name
@@ -1088,7 +1188,6 @@ ev-types-key tys = case tys of
     if kind-equal k KType || kind-equal k KEffect then
       cat [ev-label-key first, ";", ev-types-key rest]
     else ev-types-key rest
-#[diverges]
 ev-hash-bytes: Bytes -> Nat -> Nat -> Nat
 ev-hash-bytes bs idx acc =
   if idx < bytes/len bs then
@@ -1197,6 +1296,7 @@ term-can-yield term = case term of
   CChar _ _ _ -> False
   CSymbol _ _ _ -> False
   CString _ _ _ -> False
+  CBytes _ _ _ -> False
   CUnit _ _ -> False
   CLocal _ _ _ _ _ -> False
   CHandle sp ty label residual body handled-by -> True
@@ -1269,9 +1369,25 @@ drop-givens: Nat -> list/List CoreGiven -> list/List CoreGiven
 drop-givens count givens = drop count givens
 remove-given: Nat -> list/List CoreGiven -> list/List CoreGiven
 remove-given index givens = take index givens <> drop (index + 1) givens
+-- The implicit self dictionary is bound by the method worker. Only the
+-- remaining evidence needs runtime argument slots, including method givens.
+method-givens: CoreInstance -> CoreDefinition -> list/List CoreGiven
+method-givens owner d = remove-given (length-nat (scheme-requirements (owner.scheme))) (d.givens)
+
+-- Index once while we have the actual instance fields. ANF can then use
+-- the same evidence layout without inferring ownership from a symbol name.
+closed-methods: list/List CoreInstance -> HashMap String Bool
+closed-methods instances =
+  let add-owner = \acc owner ->
+        let add-field = \index field ->
+              let d = (field: CoreDictionaryField).field-definition in
+              if is-empty (method-givens owner d) then hash-map/insert (d.name) True index else index
+        in foldl add-field acc ((owner: CoreInstance).fields)
+  in foldl add-owner hash-map/empty instances
+
 runtime-givens: Writer -> CoreDefinition -> list/List CoreGiven
 runtime-givens w d = case field-owner (d.name) ((writer-program w).instances) of
-  Some owner -> remove-given (length-nat (scheme-requirements (owner.scheme))) (d.givens)
+  Some owner -> method-givens owner d
   None -> d.givens
 given-types: list/List CoreGiven -> list/List UType
 given-types givens = map given-type givens
@@ -1304,7 +1420,7 @@ term-value-dependencies: Writer -> CoreInstance -> String -> list/List String ->
 term-value-dependencies w owner key seen term = case term of
   CMethod sp ty name description slot actuals ((CEGiven at given-ty symbol) : extra) ->
     if key == symbol then (case field-at slot (owner.fields) of
-      Some field -> if strict-value-field w owner field then [field] else value-dependencies w owner (field.field-definition) seen
+      Some field -> if strict-value-field owner field then [field] else value-dependencies w owner (field.field-definition) seen
       None -> []) else []
   CApply sp ty first second -> merge-value-fields (term-value-dependencies w owner key seen first) (term-value-dependencies w owner key seen second)
   CApplyEff sp ty row first second -> merge-value-fields (term-value-dependencies w owner key seen first) (term-value-dependencies w owner key seen second)
@@ -1350,9 +1466,9 @@ definition-value-dependencies w d = case field-owner (d.name) ((writer-program w
   None -> []
 dictionary-name: String -> list/List Nat -> String
 dictionary-name name classes = cat [specialized-name name classes, ".dictionary"]
-strict-value-field: Writer -> CoreInstance -> CoreDictionaryField -> Bool
-strict-value-field w owner field = let d = field.field-definition in
-  list-null (definition-parameters d) && length-nat (runtime-givens w d) == length-nat (scheme-requirements (owner.scheme))
+strict-value-field: CoreInstance -> CoreDictionaryField -> Bool
+strict-value-field owner field = let d = field.field-definition in
+  list-null (definition-parameters d) && length-nat (method-givens owner d) == length-nat (scheme-requirements (owner.scheme))
 pattern-type: CorePattern -> UType
 pattern-type pattern = case pattern of
   CPVar sp ty id name -> ty

@@ -54,7 +54,7 @@ import cinch/core/syntax (
   CMethod, CPConstructor, CPDone, CPField, CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro,
   CPrimitive, CProofComb, CProofRef, CProofSearch, CProved, CQualElim, CQualIntro,
   CRecursiveBinding, CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefine,
-  CRefineProof, CRequire, CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreData,
+  CRefineProof, CRequire, CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreData,
   CoreEffect, CoreEvidence, CoreGiven, CorePattern, CoreTerm, any-term-child, contract-equal,
   core-effects, core-type, evidence-type, map-givens, map-recursive-functions, scheme-closed,
   scheme-index-scope
@@ -821,7 +821,7 @@ total-core-call bindings index scope term = case total-core-head term of
     Some (arguments, references) -> if byte-length-function (core-type term) ty name role then
       (case arguments of [argument] -> Some (total-core-primitive "BytesLen" [argument], references); other -> None)
       else case total-core-indexed-definition name index of
-        Some definition -> if role /= "value" || not (contract-equal ty (scheme-body (definition.scheme))) then None else
+        Some definition -> if (role /= "value" && not (role == "external" && string-starts-with "i." name)) || not (contract-equal ty (scheme-body (definition.scheme))) then None else
           (case export-global name of
             Ok native -> Some (JObj "node" (JStr "call") (JObj "target" (JStr native) (JObj "arguments" (total-core-json-list arguments) JObjEnd)), name : references)
             Err error -> None)
@@ -916,14 +916,16 @@ total-core-term-list terms = case terms of
   CArgumentsEnd sp -> Some []
   CArgument sp first rest -> (case total-core-term-list rest of Some more -> Some (first : more); None -> None)
   other -> None
+-- Reject unsupported signatures before walking the full definition.
+-- Every accepted row must still be closed and have checked result types.
 total-core-row: list/List BodyBinding -> TotalCoreIndex -> CoreDefinition -> Option (Json, list/List String)
-total-core-row bindings index definition = if not (core-definition-closed definition && core-definition-result-types definition) then None else
+total-core-row bindings index definition =
   case scheme-params (definition.scheme) of
     [] -> case scheme-requirements (definition.scheme) of
       [] -> case definition.givens of
         [] -> case definition.clauses of
           [CoreClause sp patterns body] -> case total-core-signature (scheme-body (definition.scheme)) of
-            Some (parameters, result) -> case export-global (definition.name) of
+            Some (parameters, result) | core-definition-closed definition && core-definition-result-types definition -> case export-global (definition.name) of
               Ok native -> case total-core-flatten patterns body of
                 (arguments, inner) -> (case total-core-parameters parameters arguments of
                   Some scope -> (case total-core-expression bindings index scope inner of
@@ -931,7 +933,7 @@ total-core-row bindings index definition = if not (core-definition-closed defini
                     None -> None)
                   None -> None)
               Err error -> None
-            None -> None
+            other -> None
           other -> None
         other -> None
       other -> None
@@ -1088,8 +1090,16 @@ projection-expression sort datas scope term = case term of
             None -> None
           None -> None)
   other -> None
+-- Only a chain of single-arm matches ending in a local can be a
+-- projection. Reject computed results before looking up any constructor.
+projection-candidate: CoreTerm -> Bool
+projection-candidate term = case term of
+  CLocal _ _ _ _ [] -> True
+  CCase _ _ _ (CAlternative _ _ body (CAlternativesEnd _)) -> projection-candidate body
+  other -> False
+
 core-field-projection: list/List CoreData -> CoreDefinition -> String -> Option TotalFunction
-core-field-projection datas definition native = if not (core-definition-closed definition && core-definition-result-types definition) then None else
+core-field-projection datas definition native =
   let sc = definition.scheme in
   case scheme-params sc of
     [] -> case scheme-requirements sc of
@@ -1097,7 +1107,9 @@ core-field-projection datas definition native = if not (core-definition-closed d
         [] -> case scheme-body sc of
           UFun (UCon domain KType) (UCon result KType) -> case definition.clauses of
             [CoreClause sp [CPVar at input id label] body] ->
-              if not (projection-result-sort result && contract-equal input (UCon domain KType) && contract-equal (core-effects body) (URow UEnd)) then None else
+              if not (projection-result-sort result && projection-candidate body
+                && core-definition-closed definition && core-definition-result-types definition
+                && contract-equal input (UCon domain KType) && contract-equal (core-effects body) (URow UEnd)) then None else
                 (case projection-expression result datas [(id, input, [])] body of Some steps -> source-field-projection native domain result steps; None -> None)
             other -> None
           other -> None
@@ -1115,13 +1127,13 @@ core-sources-index: TotalCoreSources -> TotalCoreIndex
 core-sources-index sources = sources.index
 with-core-source-declarations: list/List CoreData -> TotalCoreSources -> TotalCoreSources
 with-core-source-declarations declarations sources = case sources of
-  TotalCoreSources resolved exported index primitives prior profile -> TotalCoreSources resolved exported index primitives declarations profile
+  TotalCoreSources resolved exported index primitives prior profile holes -> TotalCoreSources resolved exported index primitives declarations profile holes
 extend-core-source-primitives: list/List (String, Scheme, PrimitiveImplementation) -> TotalCoreSources -> TotalCoreSources
 extend-core-source-primitives additions sources = case additions of
   [] -> sources
   first : rest -> case sources of
-    TotalCoreSources resolved exported index primitives declarations profile ->
-      TotalCoreSources resolved exported index (core-index-primitives additions primitives) declarations profile
+    TotalCoreSources resolved exported index primitives declarations profile holes ->
+      TotalCoreSources resolved exported index (core-index-primitives additions primitives) declarations profile holes
 -- Extend the actual declaration set. Conflicting definitions never replace
 -- a checked predecessor or silently gain its source/structural authority.
 extend-total-core-sources: list/List CoreDefinition -> TotalCoreSources -> Option TotalCoreSources
@@ -1134,12 +1146,12 @@ extend-total-core-sources definitions sources = case definitions of
       Ok native -> case hash-map/lookup native (sources.exported) of
         Some prior -> None
         None -> case sources of
-          TotalCoreSources resolved exported (TotalCoreIndex index) primitives declarations profile ->
+          TotalCoreSources resolved exported (TotalCoreIndex index) primitives declarations profile holes ->
             extend-total-core-sources rest (TotalCoreSources
               (hash-map/insert (definition.name) (definition, False) resolved)
               (hash-map/insert native definition exported)
               (TotalCoreIndex (hash-map/insert (definition.name) definition index))
-              primitives declarations profile)
+              primitives declarations profile (holes || core-definition-has-proof-todo definition))
 core-sources-data: TotalCoreSources -> list/List CoreData
 core-sources-data sources = sources.declarations
 -- Match the reduction lookup: ambiguous resolved names are not callable.
@@ -1149,10 +1161,10 @@ core-source-definition-rows: list/List (String, (CoreDefinition, Bool)) -> list/
 core-source-definition-rows rows = filter-map (\(name, pair) -> case pair of (definition, duplicate) -> if duplicate then None else Some definition) rows
 total-core-sources: list/List CoreDefinition -> TotalCoreSources
 total-core-sources definitions =
-  index-source-definitions (reverse definitions) hash-map/empty hash-map/empty hash-map/empty
-index-source-definitions: list/List CoreDefinition -> HashMap String (CoreDefinition, Bool) -> HashMap String CoreDefinition -> HashMap String CoreDefinition -> TotalCoreSources
-index-source-definitions definitions resolved native index = case definitions of
-  [] -> TotalCoreSources resolved native (TotalCoreIndex index) hash-map/empty [] None
+  index-source-definitions (reverse definitions) hash-map/empty hash-map/empty hash-map/empty False
+index-source-definitions: list/List CoreDefinition -> HashMap String (CoreDefinition, Bool) -> HashMap String CoreDefinition -> HashMap String CoreDefinition -> Bool -> TotalCoreSources
+index-source-definitions definitions resolved native index holes = case definitions of
+  [] -> TotalCoreSources resolved native (TotalCoreIndex index) hash-map/empty [] None holes
   definition : rest -> let name = definition.name in
     let duplicate = case hash-map/lookup name resolved of Some entry -> True; None -> False in
     let exported = (case export-global name of
@@ -1160,8 +1172,9 @@ index-source-definitions definitions resolved native index = case definitions of
       Err error -> native) in
     index-source-definitions rest (hash-map/insert name (definition, duplicate) resolved) exported
       (if duplicate then index else hash-map/insert name definition index)
+      (holes || core-definition-has-proof-todo definition)
 replace-source-definition: TotalCoreSources -> CoreDefinition -> String -> TotalCoreSources
-replace-source-definition (TotalCoreSources resolved native (TotalCoreIndex index) primitives declarations profile) definition spelling =
+replace-source-definition (TotalCoreSources resolved native (TotalCoreIndex index) primitives declarations profile holes) definition spelling =
   let name = definition.name in
   let duplicate = case hash-map/lookup name resolved of Some (prior, repeated) -> repeated; None -> False in
   let replace-native = (case hash-map/lookup spelling native of
@@ -1170,11 +1183,11 @@ replace-source-definition (TotalCoreSources resolved native (TotalCoreIndex inde
   TotalCoreSources (hash-map/insert name (definition, duplicate) resolved)
     (if replace-native then hash-map/insert spelling definition native else native)
     (TotalCoreIndex (if duplicate then index else hash-map/insert name definition index)) primitives declarations profile
+    (holes || core-definition-has-proof-todo definition)
 indexed-source-function: list/List BodyBinding -> TotalCoreSources -> list/List CoreData -> String -> Option TotalFunction
-indexed-source-function bindings source datas native = case source of
-  TotalCoreSources resolved exported index primitives declarations profile -> (case hash-map/lookup native exported of
-    Some definition -> source-function-for-definition bindings index datas definition native
-    None -> None)
+indexed-source-function bindings source datas native = case hash-map/lookup native (source.exported) of
+  Some definition -> source-function-for-definition bindings (source.index) datas definition native
+  None -> None
 source-function-for-definition: list/List BodyBinding -> TotalCoreIndex -> list/List CoreData -> CoreDefinition -> String -> Option TotalFunction
 source-function-for-definition bindings index datas definition native = case indexed-total-function bindings index definition native of
   Some function -> Some function
@@ -1220,6 +1233,7 @@ total-method-term given dictionary owner factory members term = case term of
   CLocal sp ty id name actuals -> Some term
   CInt sp ty text -> Some term
   CString sp ty text -> Some term
+  CBytes sp ty text -> Some term
   CChar sp ty text -> Some term
   CSymbol sp ty text -> Some term
   CUnit sp ty -> Some term
@@ -1478,11 +1492,17 @@ structural-core-reachable definitions gamma visiting self names found = case nam
 structural-core-register-function: HashMap String CoreDefinition -> StructuralFunction UType -> BodyBindings -> BodyBindings
 structural-core-register-function definitions function context =
   let dependencies = structural-core-register-functions definitions (structural-dependencies function) context in
-  case hash-map/lookup (structural-identity function) definitions of
-    Some definition -> case extend-structural-body (definition.name) (definition.scheme) (checked-structural-function function) dependencies of
-      Some checked -> checked
+  -- Registration is insert-only. Even a conflicting duplicate leaves
+  -- the existing binding intact. Visit its dependencies above because
+  -- the incoming graph may still supply a missing definition.
+  let name = structural-identity function in
+  case structural-binding name dependencies of
+    Some prior -> dependencies
+    None -> case hash-map/lookup name definitions of
+      Some definition -> case extend-structural-body (definition.name) (definition.scheme) (checked-structural-function function) dependencies of
+        Some checked -> checked
+        None -> dependencies
       None -> dependencies
-    None -> dependencies
 #[diverges]
 structural-core-register-functions: HashMap String CoreDefinition -> list/List (StructuralFunction UType) -> BodyBindings -> BodyBindings
 structural-core-register-functions definitions functions context = case functions of

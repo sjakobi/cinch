@@ -7,11 +7,14 @@
 --     running exact Perceus reference-count drops on every popped frame.
 --   * Distinct error types (`Throw ParseErr`, `Throw IoErr`) carry distinct
 --     canonical label hashes and compose cleanly with nested `catch` prompts.
-import data/core (Result, Ok, Err, List, Nil)
+import data/core (Err, List, Nil, Ok, Result)
 import data/string (String)
+
 export Witness, WithWitnesses, witnessed, strip-witnesses, witnesses
 export SerSink (..), ErasedAttachment (..), AttachmentValue, Mask (..)
-export Throw, Throwable, throwable-tag, throwable-attachment, caught-cause, metadata-segment, throw, try-result, try-throw, Trace (..), TraceSegment (..), Caught (..), caught-error, caught-trace, ErrorReport (..), error-report-message, error-report-trace, error-report-payload, empty-trace
+export Throw, Throwable, throwable-tag, throwable-attachment, caught-cause, metadata-segment, throw,
+  try-result, try-throw, Trace (..), TraceSegment (..), Caught (..), caught-error, caught-trace,
+  ErrorReport (..), error-report-message, error-report-trace, error-report-payload, empty-trace
 
 signature Throwable a
   throwable-attachment: a -> ErasedAttachment
@@ -39,7 +42,7 @@ effect Throw (e: Type)
 
 -- | Run `body` under a `Throw e` handler, capturing any thrown `e` as `Err e`
 -- and wrapping a normal completion as `Ok x`.
-try-result: forall e a (r: Row). ( [Throw e, ..r] a) -> [..r] Result e a
+try-result: forall e a (r: Row). ([Throw e, ..r] a) -> [..r] Result e a
 try-result body = handle body with (handler Throw e
   return x -> Ok x
   throw err -> Err err)

@@ -11,8 +11,10 @@
 import cinch/ast
 import cinch/ast as ast
 import cinch/ast/codec (program-unmodeled-count)
-import cinch/parse (parse-program)
+import cinch/parallel (parse-nat-word, throughput-tuning)
+import cinch/parse (parse-program, parse-program-with-index-tuned)
 import data/bool
+import data/hash-map as hash-map
 import data/list
 import data/nat
 import data/option (None, Option, Some)
@@ -21,6 +23,7 @@ import data/path as path
 import data/result hiding (map)
 import data/string hiding (concat, from-i64, from-int, length, sb-is-empty)
 import data/string as string
+import effect/env as env
 import effect/fs (Error, read, write)
 import text/parse (ErrorBundle, Failed, Outcome, Parsed, render-bundle)
 import text/scan (string-lines)
@@ -87,6 +90,14 @@ report-corpus acc path = case read-bytes path of
     None -> (Cons "CORPUS undecodable" acc, False)
     Some text -> corpus-lines (string-lines text) acc True
 
+-- Exercise the explicit sequential path as well as the runtime pool size.
+parse-corpus: String -> Bytes -> [IO] Outcome Program
+parse-corpus name bytes = case env/get "CINCH_THREADS" of
+  Ok value -> case parse-nat-word value of
+    Some workers -> parse-program-with-index-tuned (throughput-tuning workers) name bytes hash-map/empty
+    None -> parse-program name bytes
+  Err _ -> parse-program name bytes
+
 corpus-lines: List String -> List String -> Bool -> [IO] (List String, Bool)
 corpus-lines ls acc ok = case ls of
   Nil -> (acc, ok)
@@ -95,7 +106,7 @@ corpus-lines ls acc ok = case ls of
     else case tab-split line of
       (name, path) -> case read-bytes (from-string path) of
         None -> corpus-lines rest (Cons (string/concat name " unmodeled -1") acc) False
-        Some b -> case parse-program name b of
+        Some b -> case parse-corpus name b of
           Failed bundle -> corpus-lines rest (Cons (string/concat name (string/concat " failed " (render-bundle bundle))) acc) False
           Parsed p soft ->
             let n = program-unmodeled-count p in
@@ -123,11 +134,20 @@ dump-one: String -> Decl -> List String -> List String
 dump-one tag d acc = case d of
   DDecl _ member rest -> dump-one tag rest (dump-one tag member acc)
   DDeclsEnd _ -> acc
+  DGeneratedGroup _ _ _ inner -> dump-one tag inner acc
+  DInlineHint _ n (Err msg) -> Cons (concat-all ["H ", tag, " ", n, " ", msg]) acc
   DData s n params ctors -> dump-ctors tag n ctors (named-line tag n acc)
   DRecord s n params fields -> dump-ctors tag n fields (named-line tag n acc)
   DClass s n ps members -> dump-one tag members (named-line tag n acc)
   DInstance s i n params cls members -> dump-one tag members (named-line tag n acc)
   DFixity s assoc prec ops -> dump-fixities tag assoc prec ops acc
+  DFun _ n [(_, EBin _ op left right)] ->
+    let side = case (left, right) of
+          (EBin _ _ _ _, _) -> "left"
+          (_, EBin _ _ _ _) -> "right"
+          _ -> "flat"
+        line = concat-all ["B ", tag, " ", n, " ", op, " ", side]
+    in named-line tag n (Cons line acc)
   other -> named-line tag (case decl-name other of Some n -> n; None -> "") acc
 
 named-line: String -> String -> List String -> List String

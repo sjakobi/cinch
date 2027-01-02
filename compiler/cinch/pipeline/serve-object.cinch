@@ -15,48 +15,63 @@ import cinch/infer/body (
 )
 import cinch/inputs (read-interface-inputs)
 import cinch/load (
-  BaseInterfaceContext, LoadedInterface, ValidatedInterfaces, extend-validated-interfaces,
-  load-packed-contract, prepare-base-interface-context, validate-interfaces
+  BaseInterfaceContext, LoadedInterface, ValidatedInterfaces, extend-base-interface-context,
+  extend-validated-interfaces, load-packed-contract, prepare-base-interface-context,
+  validate-interfaces
 )
 import cinch/object (RuntimeObject, extend-runtime-object, read-object-unit-roots)
 import cinch/object/admission (read-runtime-object-config)
 import cinch/package (package-contract, read-package-documents)
 import cinch/parallel (CompileTuning, Release, tuning-with-strategy)
-import cinch/pipeline (emit-served-library-object-tuned)
+import cinch/pipeline (emit-served-library-object-tuned, emit-served-library-object-with-prep)
 import cinch/pipeline/cli (
   EmitWithInterfaces, EndOfInput, InputLine, InvalidEncoding, IrOnly, PipelineMode, arena-leave,
-  arena-new, effective-inlining, emit-object-client-using-tuned, load-object-client,
-  parse-for-tuning, phase-arena-first-chunk, pipeline-bad-args, pipeline-check-refused,
-  pipeline-emit-refused, pipeline-interface-failed, pipeline-ok, pipeline-parse-failed,
-  pipeline-read-failed, pipeline-write-failed, prepare-object-client-cached,
-  provider-matches-profile, read-stdin-line, replace-object-package, target-and-meta-view-io,
-  write-failure
+  arena-new, effective-inlining, emit-object-client-using-tuned, finish-pending-object-check,
+  load-object-client, parse-for-tuning, pending-object-speculative-inputs, phase-arena-first-chunk,
+  pipeline-bad-args, pipeline-check-refused, pipeline-emit-refused, pipeline-interface-failed,
+  pipeline-ok, pipeline-parse-failed, pipeline-read-failed, pipeline-write-failed,
+  prepare-object-client-cached, prepare-object-client-split-cached, provider-matches-profile,
+  read-stdin-line, replace-object-package, target-and-meta-view-io, write-failure
 )
+import cinch/report (render-source-diagnostics)
 import cinch/resolve (
   PreparedScope, ResolutionCache, add-resolution-scope, prepare-interface-scope,
   prepare-resolution-cache
 )
+import cinch/runtime-ir (speculative-prepare-library)
 import cinch/target (TargetProfile)
 import data/bool as bool
 import data/hash-map (HashMap, empty)
 import data/hash-map as hash-map
 import data/list (map, sort-by)
 import data/list as list
+import data/machine (eq-i64, lt-i64, wrapping-add-i64, wrapping-sub-i64)
 import data/ordering (EQ, GT, LT, Ordering)
 import data/path (from-string)
-import data/string (compare, length, to-bytes)
+import data/string (compare, from-bytes, length, to-bytes)
 import effect/fs (read)
+import effect/sequencing (OptionSequencing, ResultSequencing)
 import text/parse (Bundle, Failed, Parsed, render-bundle)
 import text/show (int-to-string)
 
 export serve-object-worker-tuned
+
+data LayerKey
+  | LayerKey: String -> LayerKey
+
+layer-key-raw: LayerKey -> String
+layer-key-raw k = case k of LayerKey s -> s
+
+instance Eq_LayerKey: Eq LayerKey
+  (==) a b = layer-key-raw a == layer-key-raw b
+  (/=) a b = layer-key-raw a /= layer-key-raw b
 
 data LayerDelta
   | LoadedDelta: Json -> LayerDelta
   | AwaitDelta: String -> LayerDelta
 
 data CachedLayer = {
-  layer-key: String,
+  layer-key: LayerKey,
   layer-iface: LoadedInterface,
   layer-scope: PreparedScope,
   layer-delta: LayerDelta,
@@ -66,7 +81,7 @@ data CachedLayer = {
 data LayerRef = {
   ref-cpk: String,
   ref-delta: String,
-  ref-key: String,
+  ref-key: LayerKey,
   ref-pending: Bool,
 }
 
@@ -89,6 +104,7 @@ data LayerIndexes = {
   indexed-scopes: ResolutionCache,
   indexed-fixities: HashMap String Module,
   pending-layers: list/List CachedLayer,
+  indexed-ctx: Option BaseInterfaceContext,
 }
 data ServeObjectBase = {
   base-ctx: BaseInterfaceContext,
@@ -103,16 +119,17 @@ json-field key doc = case doc of
   JObj k v rest -> if k == key then v else json-field key rest
   _ -> JNull
 
-parse-layer-refs: Bool -> Json -> Option (list/List LayerRef)
+parse-layer-refs: (seq: OptionSequencing) => Bool -> Json -> Option (list/List LayerRef)
 parse-layer-refs allow arr = case arr of
   JArrEnd -> Some []
   JArr row rest ->
     case (json-field "cpk" row, json-field "delta" row, json-field "key" row) of
       (JStr cpk, JStr delta, JStr key) ->
         let pending = case json-field "pending" row of JBool True -> True; _ -> False in
-        if pending && bool/not allow then None else case parse-layer-refs (allow && bool/not pending) rest of
-          Some more -> Some (LayerRef cpk delta key pending : more)
-          None -> None
+        if pending && bool/not allow then None
+        else do
+          more <- parse-layer-refs (allow && bool/not pending) rest
+          Some (LayerRef cpk delta (LayerKey key) pending : more)
       _ -> None
   _ -> None
 
@@ -158,25 +175,80 @@ load-single-layer ref = case read-package-documents (ref.ref-cpk) of
           Err msg -> Err msg
   Ok _ -> Err ("layer package must contain a single module: " <> ref.ref-cpk)
 
+-- Route pin-pool lifecycle through ABI-10 `cinch_device_*` entry points so
+-- the compiler links cleanly against the pinned `library-provider` runtime
+-- (where unknown device kinds return `-2`, making `pin-pool-new` a no-op)
+-- while activating full pin-pool protection on runtimes that support it.
+foreign import ccall "cinch.runtime.deviceOpen" device-open-raw: I64 -> I64
+foreign import ccall "cinch.runtime.deviceClose" device-close-raw: I64 -> I64
+foreign import ccall "cinch.runtime.deviceBufferBytes" device-buffer-bytes-raw: I64 -> I64
+foreign import ccall "cinch.runtime.deviceResetTelemetry" device-reset-telemetry-raw: I64 -> I64
+foreign import ccall "cinch.runtime.arrayReplicate" pin-box-one: forall a. Nat -> a -> Array a
+foreign import ccall "cinch.runtime.deviceUploadArray" pin-box-upload: forall a. I64 -> Array a -> I64
+
+pin-pool-new: I64 -> [IO] I64
+pin-pool-new cap =
+  let h = device-open-raw (wrapping-add-i64 6124895493223874560 cap)
+  in if eq-i64 h 0 || eq-i64 h (wrapping-sub-i64 0 2) then 0 else h
+
+pin-pool-protect-handle: I64 -> [IO] I64
+pin-pool-protect-handle pool = device-buffer-bytes-raw pool
+
+pin-pool-commit: I64 -> I64 -> [IO] I64
+pin-pool-commit pool count =
+  if lt-i64 count 0 then 0 else device-reset-telemetry-raw pool
+
+pin-pool-destroy: I64 -> [IO] I64
+pin-pool-destroy pool = device-close-raw pool
+
+-- Pin an immutable graph into `pool` (`RC_IMMORTAL`), eliminating cross-core
+-- atomic RC contention across `parMap`/`parBoth` waves while freeing every
+-- pinned block when `pin-pool-destroy` runs at scope exit. No-op when `pool == 0`.
+pin-graph: forall a. I64 -> a -> [IO] I64
+pin-graph pool value =
+  if pool == 0 then 0
+  else pin-pool-commit pool (pin-box-upload pool (pin-box-one 1 value))
+
+-- Mark every mortal block reachable from `value` as protected in `pool` so
+-- subsequent `pin-graph` calls leave caller-owned values (`base-tuning`,
+-- `base-profile`, `req`, prefix-cached `indexes`/`admitted`) on normal RC.
+-- No-op when `pool == 0`.
+protect-graph: forall a. I64 -> a -> [IO] I64
+protect-graph pool value =
+  if pool == 0 then 0
+  else do
+    ph <- pin-pool-protect-handle pool
+    pin-pool-commit pool (pin-box-upload ph (pin-box-one 1 value))
+
 -- Populate the cache outside the per-request arena. Layer documents
 -- and their parsed field syntax have the same worker lifetime.
 data WorkerCache = { layers: HashMap String CachedLayer, contracts: ContractCache }
-load-request-layers: list/List LayerRef ->
+load-request-layers: I64 ->
+  list/List LayerRef ->
   WorkerCache ->
   [IO] Result String (list/List CachedLayer, WorkerCache)
-load-request-layers refs cache = case refs of
+load-request-layers pool refs cache = case refs of
   [] -> Ok ([], cache)
-  ref : rest -> case (if ref.ref-pending then None else hash-map/lookup (ref.ref-key) (cache.layers)) of
-    Some cached -> case load-request-layers rest cache of
+  ref : rest -> case (if ref.ref-pending then None else hash-map/lookup (layer-key-raw (ref.ref-key)) (cache.layers)) of
+    Some cached -> case load-request-layers pool rest cache of
       Err msg -> Err msg
       Ok (more, cache1) -> Ok (cached : more, cache1)
     None -> case load-single-layer ref of
       Err msg -> Err msg
       Ok loaded ->
-        let cache1 = if ref.ref-pending then cache else WorkerCache (hash-map/insert (ref.ref-key) loaded (cache.layers)) (cache-interface-contracts (cache.contracts) (loaded.layer-projection)) in
-        case load-request-layers rest cache1 of
-          Err msg -> Err msg
-          Ok (more, cache2) -> Ok (loaded : more, cache2)
+        if ref.ref-pending then
+          case load-request-layers pool rest cache of
+            Err msg -> Err msg
+            Ok (more, cache2) -> Ok (loaded : more, cache2)
+        else
+          let next-contracts = cache-interface-contracts (cache.contracts) (loaded.layer-projection)
+              cache1 = WorkerCache (hash-map/insert (layer-key-raw (loaded.layer-key)) loaded (cache.layers)) next-contracts
+          in do
+            _ <- pin-graph pool loaded
+            _ <- pin-graph pool next-contracts
+            case load-request-layers pool rest cache1 of
+              Err msg -> Err msg
+              Ok (more, cache2) -> Ok (loaded : more, cache2)
 
 -- The packed provider feeds validation in module-name order. Preserve
 -- that order before topological sorting, including ties between independent
@@ -190,34 +262,36 @@ compare-interface-names left right =
 -- maps, so adjacent prefixes share their unchanged branches. A changed or
 -- reordered layer invalidates the entire suffix, even if a later key matches.
 data LayerPrefix
-  | LayerPrefix: String -> LayerIndexes -> LayerPrefix
+  | LayerPrefix: LayerKey -> LayerIndexes -> LayerPrefix
 
 add-scope: LayerIndexes -> CachedLayer -> LayerIndexes
 add-scope prior layer =
   let entry = layer.layer-scope
       header = entry.scope-header
+      next-ctx = case prior.indexed-ctx of
+        None -> None
+        Some bctx -> case extend-base-interface-context bctx [layer.layer-iface] of
+          Ok updated -> Some updated
+          Err _ -> None
   in LayerIndexes (prior.indexed-provider) (add-projection (prior.indexed-nominals) (layer.layer-projection))
-    (add-resolution-scope entry (prior.indexed-scopes))
-    (hash-map/insert (header.name) header (prior.indexed-fixities)) (prior.pending-layers)
+    (add-resolution-scope (layer.layer-iface) entry (prior.indexed-scopes))
+    (hash-map/insert (header.name) header (prior.indexed-fixities)) (prior.pending-layers) next-ctx
 
 -- Only complete prefixes enter the cache. A preview can occur anywhere
 -- in topological order, so defer its entire ABI suffix, in that order.
-request-indexes: LayerIndexes -> list/List CachedLayer -> list/List LayerPrefix -> Result String (LayerIndexes, list/List LayerPrefix)
+request-indexes: (seq: ResultSequencing String) => LayerIndexes -> list/List CachedLayer -> list/List LayerPrefix -> Result String (LayerIndexes, list/List LayerPrefix)
 request-indexes prior layers previous = case layers of
   [] -> Ok (prior, [])
   layer : rest -> case layer.layer-delta of
     AwaitDelta _ -> Ok (foldl add-scope (LayerIndexes { ..prior, pending-layers = layers }) layers, [])
-    LoadedDelta delta ->
-      let step = case previous of
-            LayerPrefix key saved : more | key == layer.layer-key -> Ok (saved, more)
-            _ -> case extend-runtime-object (prior.indexed-provider) (layer.layer-iface) delta of
-              Err message -> Err message
-              Ok provider -> Ok (add-scope (LayerIndexes { ..prior, indexed-provider = provider }) layer, [])
-      in case step of
-        Err message -> Err message
-        Ok (next, remaining) -> case request-indexes next rest remaining of
-          Err message -> Err message
-          Ok (final, suffix) -> Ok (final, LayerPrefix (layer.layer-key) next : suffix)
+    LoadedDelta delta -> do
+      (next, remaining) <- case previous of
+        LayerPrefix key saved : more | key == layer.layer-key -> Ok (saved, more)
+        _ -> do
+          provider <- extend-runtime-object (prior.indexed-provider) (layer.layer-iface) delta
+          Ok (add-scope (LayerIndexes { ..prior, indexed-provider = provider }) layer, [])
+      (final, suffix) <- request-indexes next rest remaining
+      Ok (final, LayerPrefix (layer.layer-key) next : suffix)
 
 await-delta: String -> [IO] Result String Json
 await-delta file = do
@@ -239,8 +313,8 @@ finish-provider provider layers = case layers of
 
 -- Validate the whole requested set before consulting the object indexes.
 -- Keep reusable state outside the phase arena and leave it before returning.
-run-served-module: ServeObjectBase -> ContractCache -> ServeObjectRequest -> list/List CachedLayer -> list/List LayerPrefix -> [IO] (Int, list/List LayerPrefix)
-run-served-module base contracts req layers previous =
+run-served-module: I64 -> ServeObjectBase -> ContractCache -> ServeObjectRequest -> list/List CachedLayer -> list/List LayerPrefix -> [IO] (Int, list/List LayerPrefix)
+run-served-module pool base contracts req layers previous =
   let ir = from-string (req.req-ir) in
   case (case req.req-output of
     ObjectClient _ _ _ -> Ok ()
@@ -249,27 +323,43 @@ run-served-module base contracts req layers previous =
     Ok _ ->
       let added-ifaces = map (\l -> (l: CachedLayer).layer-iface) layers
           ctx = base.base-ctx
-          checked-interfaces = case req.req-output of
+          validate-fallback = \() -> case req.req-output of
             LibraryLayer _ _ -> extend-validated-interfaces ctx added-ifaces
             ObjectClient _ _ _ -> case added-ifaces of
               [] -> Ok ctx.base-validated
               _ -> validate-interfaces (sort-by compare-interface-names (((ctx.base-validated).interfaces-members) <> added-ifaces))
-      in case checked-interfaces of
-        Err msg -> do
-          status <- write-failure ir ("bootstrap.interfaces: " <> msg) pipeline-interface-failed
-          (status, previous)
-        Ok admitted -> case request-indexes (base.base-indexes) layers previous of
-          Err msg -> do
+      in case request-indexes (base.base-indexes) layers previous of
+        Err msg -> case validate-fallback () of
+          Err iface-msg -> do
+            status <- write-failure ir ("bootstrap.interfaces: " <> iface-msg) pipeline-interface-failed
+            (status, previous)
+          Ok _ -> do
             status <- write-failure ir ("bootstrap.object: " <> msg) pipeline-interface-failed
             (status, previous)
-          Ok (indexes, path) -> do
-            arena <- arena-new phase-arena-first-chunk
-            status <- emit-served-module base contracts req admitted indexes
-            arena-leave arena
-            (status, path)
+        Ok (indexes, path) ->
+          let checked-interfaces = case req.req-output of
+                LibraryLayer _ _ -> case indexes.indexed-ctx of
+                  Some ready -> Ok (ready.base-validated)
+                  None -> extend-validated-interfaces ctx added-ifaces
+                ObjectClient _ _ _ -> validate-fallback ()
+          in case checked-interfaces of
+            Err msg -> do
+              status <- write-failure ir ("bootstrap.interfaces: " <> msg) pipeline-interface-failed
+              (status, previous)
+            Ok admitted -> do
+              req-pool <- if pool == 0 then 0 else pin-pool-new 16384
+              _ <- protect-graph req-pool base
+              _ <- protect-graph req-pool req
+              _ <- protect-graph req-pool indexes
+              _ <- protect-graph req-pool admitted
+              arena <- arena-new phase-arena-first-chunk
+              status <- emit-served-module req-pool base contracts req admitted indexes
+              arena-leave arena
+              _ <- if req-pool == 0 then 0 else pin-pool-destroy req-pool
+              (status, path)
 
-emit-served-module: ServeObjectBase -> ContractCache -> ServeObjectRequest -> ValidatedInterfaces -> LayerIndexes -> [IO] Int
-emit-served-module base contracts req admitted (LayerIndexes provider index scopes fixities pending) =
+emit-served-module: I64 -> ServeObjectBase -> ContractCache -> ServeObjectRequest -> ValidatedInterfaces -> LayerIndexes -> [IO] Int
+emit-served-module req-pool base contracts req admitted (LayerIndexes provider index scopes fixities pending _) =
   let ir = from-string (req.req-ir)
       name = req.req-name
       source = req.req-source
@@ -290,43 +380,88 @@ emit-served-module base contracts req admitted (LayerIndexes provider index scop
         Err msg -> write-failure ir ("bootstrap.object: " <> msg) pipeline-emit-refused
         Ok requested -> case read (from-string source) of
           Err _ -> write-failure ir "bootstrap.object: cannot read source" pipeline-read-failed
-          Ok bytes -> case parse-for-tuning tuning name bytes fixities of
-            Failed bundle -> write-failure ir (render-bundle bundle) pipeline-parse-failed
-            Parsed program [] -> case target-and-meta-view-io name profile bytes program of
-              Err msg -> write-failure ir msg pipeline-check-refused
-              Ok view ->
-                let check = prepare-object-client-cached scopes (with-nominal-index contracts index) tuning profile admitted bytes
-                in case check view of
-                  Err msg -> write-failure ir msg pipeline-check-refused
-                  Ok checked -> case finish-provider provider pending of
-                    Err msg -> write-failure ir ("bootstrap.object: " <> msg) pipeline-interface-failed
-                    Ok ready -> emit-served-library-object-tuned tuning profile inlining requested view
-                      check checked admitted bytes ready ir abi preview
-            Parsed program errors -> write-failure ir (render-bundle (Bundle name bytes errors)) pipeline-parse-failed
+          Ok bytes -> do
+            _ <- pin-graph req-pool bytes
+            case parse-for-tuning tuning name bytes fixities of
+              Failed bundle -> write-failure ir (render-bundle bundle) pipeline-parse-failed
+              Parsed program [] -> case target-and-meta-view-io name profile bytes program of
+                Err msg -> write-failure ir msg pipeline-check-refused
+                Ok view -> do
+                  _ <- pin-graph req-pool view
+                  let ready-contracts = with-nominal-index contracts index
+                  _ <- pin-graph req-pool ready-contracts
+                  case (tuning.workers /= 1, preview, from-bytes bytes) of
+                    (True, None, Some source-text) ->
+                      let (recheck, start-check) = prepare-object-client-split-cached scopes ready-contracts tuning profile admitted
+                          pending-obj = start-check bytes view
+                      in case pending-object-speculative-inputs pending-obj of
+                        Some spec-in -> do
+                          _ <- pin-graph req-pool spec-in
+                          let (check-raw, spec-prep) = parBoth
+                                (\() -> finish-pending-object-check pending-obj)
+                                (\() -> speculative-prepare-library tuning spec-in)
+                              check-res = case check-raw of
+                                Err errs -> Err (render-source-diagnostics bytes errs)
+                                Ok res -> res
+                          case check-res of
+                            Err msg -> write-failure ir msg pipeline-check-refused
+                            Ok checked -> do
+                              _ <- pin-graph req-pool checked
+                              _ <- pin-graph req-pool spec-prep
+                              case finish-provider provider pending of
+                                Err msg -> write-failure ir ("bootstrap.object: " <> msg) pipeline-interface-failed
+                                Ok ready -> emit-served-library-object-with-prep tuning profile inlining requested view
+                                  (recheck bytes) checked admitted source-text ready spec-prep ir abi
+                        None ->
+                          let check-res = case finish-pending-object-check pending-obj of
+                                Err errs -> Err (render-source-diagnostics bytes errs)
+                                Ok res -> res
+                          in case check-res of
+                            Err msg -> write-failure ir msg pipeline-check-refused
+                            Ok checked -> do
+                              _ <- pin-graph req-pool checked
+                              case finish-provider provider pending of
+                                Err msg -> write-failure ir ("bootstrap.object: " <> msg) pipeline-interface-failed
+                                Ok ready -> emit-served-library-object-tuned tuning profile inlining requested view
+                                  (recheck bytes) checked admitted bytes ready ir abi preview
+                    other ->
+                      let check = prepare-object-client-cached scopes ready-contracts tuning profile admitted bytes
+                      in case check view of
+                        Err msg -> write-failure ir msg pipeline-check-refused
+                        Ok checked -> do
+                          _ <- pin-graph req-pool checked
+                          case finish-provider provider pending of
+                            Err msg -> write-failure ir ("bootstrap.object: " <> msg) pipeline-interface-failed
+                            Ok ready -> emit-served-library-object-tuned tuning profile inlining requested view
+                              check checked admitted bytes ready ir abi preview
+              Parsed program errors -> write-failure ir (render-bundle (Bundle name bytes errors)) pipeline-parse-failed
 
 #[diverges]
-serve-object-loop: Bytes -> Bytes -> ServeObjectBase -> WorkerCache -> list/List LayerPrefix -> [IO] Int
-serve-object-loop newline cr base cache previous = case read-stdin-line newline cr of
+serve-object-loop: I64 -> Bytes -> Bytes -> ServeObjectBase -> WorkerCache -> list/List LayerPrefix -> [IO] Int
+serve-object-loop pool newline cr base cache previous = case read-stdin-line newline cr of
   EndOfInput -> pipeline-ok
   InvalidEncoding -> case ioWrite (to-bytes ("{\"status\":" <> int-to-string pipeline-bad-args <> "}\n")) of
-    _ -> serve-object-loop newline cr base cache previous
+    _ -> serve-object-loop pool newline cr base cache previous
   InputLine line ->
     if length line == 0 || line == "quit" then pipeline-ok
     else case parse-serve-request line of
       Err _ -> case ioWrite (to-bytes ("{\"status\":" <> int-to-string pipeline-bad-args <> "}\n")) of
-        _ -> serve-object-loop newline cr base cache previous
-      Ok req -> case load-request-layers (req.req-layers) cache of
+        _ -> serve-object-loop pool newline cr base cache previous
+      Ok req -> case load-request-layers pool (req.req-layers) cache of
         Err msg -> do
           status <- write-failure (from-string (req.req-ir)) ("bootstrap.interfaces: " <> msg) pipeline-interface-failed
           _ <- ioWrite (to-bytes ("{\"status\":" <> int-to-string status <> "}\n"))
-          serve-object-loop newline cr base cache previous
-        Ok (layers, next-cache) -> case run-served-module base (next-cache.contracts) req layers previous of
+          serve-object-loop pool newline cr base cache previous
+        Ok (layers, next-cache) -> case run-served-module pool base (next-cache.contracts) req layers previous of
           (status, path) -> do
             _ <- ioWrite (to-bytes ("{\"status\":" <> int-to-string status <> "}\n"))
-            serve-object-loop newline cr base next-cache path
+            serve-object-loop pool newline cr base next-cache path
 
-serve-object-worker-tuned: CompileTuning -> Bool -> TargetProfile -> String -> String -> [IO] Int
-serve-object-worker-tuned tuning inlining profile manifest configuration =
+-- Keep all worker-lifetime data inside this inner scope so Perceus drops every
+-- non-pinned wrapper (`ServeObjectBase`, `WorkerCache`, `LayerPrefix` list)
+-- BEFORE `serve-object-worker-tuned` calls `pin-pool-destroy`.
+run-worker-with-pool: I64 -> CompileTuning -> Bool -> TargetProfile -> String -> String -> [IO] Int
+run-worker-with-pool pool tuning inlining profile manifest configuration =
   case load-object-client True (read-interface-inputs manifest) (read-runtime-object-config configuration) of
     Err msg -> case ioWrite (to-bytes ("error: " <> msg <> "\n")) of _ -> pipeline-interface-failed
     Ok (admitted, provider, doc, _, _) -> case prepare-base-interface-context admitted of
@@ -342,6 +477,22 @@ serve-object-worker-tuned tuning inlining profile manifest configuration =
             projections = map project-interface ((base-ctx.base-validated).interfaces-members)
             contracts = foldl cache-interface-contracts empty-contract-cache projections
             nominals = foldl add-projection empty-nominal-index projections
-            base = ServeObjectBase base-ctx (LayerIndexes provider nominals (prepare-resolution-cache scopes (base-ctx.base-validated)) fixities []) tuning (effective-inlining tuning inlining) profile
-          in case ioWrite (to-bytes "ready\n") of
-            _ -> serve-object-loop (to-bytes "\n") (to-bytes "\r") base (WorkerCache empty contracts) []
+            base-indexes = LayerIndexes provider nominals (prepare-resolution-cache scopes (base-ctx.base-validated)) fixities [] (Some base-ctx)
+            base = ServeObjectBase base-ctx base-indexes tuning (effective-inlining tuning inlining) profile
+          in do
+            -- Pin ONLY the immutable worker-owned graphs (`base-ctx`, `base-indexes`
+            -- holding `provider`/`nominals`/`res-cache`/`fixities`, and `contracts`);
+            -- NEVER pin `ServeObjectBase` itself because it holds caller-owned
+            -- `tuning` and `profile`.
+            _ <- pin-graph pool base-ctx
+            _ <- pin-graph pool base-indexes
+            _ <- pin-graph pool contracts
+            _ <- ioWrite (to-bytes "ready\n")
+            serve-object-loop pool (to-bytes "\n") (to-bytes "\r") base (WorkerCache empty contracts) []
+
+serve-object-worker-tuned: CompileTuning -> Bool -> TargetProfile -> String -> String -> [IO] Int
+serve-object-worker-tuned tuning inlining profile manifest configuration = do
+  pool <- if tuning.workers == 1 then 0 else pin-pool-new 65536
+  status <- run-worker-with-pool pool tuning inlining profile manifest configuration
+  _ <- if pool == 0 then 0 else pin-pool-destroy pool
+  status

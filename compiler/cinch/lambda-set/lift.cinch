@@ -1,4 +1,5 @@
 import algebra/semigroup
+import cinch/binary as binary
 import cinch/core/ops (CoreClause, CoreDefinition)
 import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar,
@@ -8,7 +9,7 @@ import cinch/core/syntax (
   CHandle, CIf, CInt, CLambda, CLet, CLocal, CPChar, CPConstructor, CPDone, CPField, CPInt, CPString
 )
 import cinch/core/syntax (
-  CPSymbol, CPTuple, CPVar, CPWild, CPrimitive, CProved, CRefine, CRequire, CString, CSymbol,
+  CPSymbol, CPTuple, CPVar, CPWild, CPrimitive, CProved, CRefine, CRequire, CBytes, CString, CSymbol,
   CTuple, CUnit
 )
 import cinch/core/syntax (CUse, CoreData, CorePattern, CoreTerm, core-effects, core-type)
@@ -207,6 +208,9 @@ pe-alpha-term-key env nxt term = case term of
     None -> None)
   CInt _ ty txt -> (case pe-exact-ty-key ty of
     Some kt -> Some (string/concat "I(" (string/concat kt (string/concat "," (string/concat (pe-len-str txt) ")"))))
+    None -> None)
+  CBytes _ ty buf -> (case pe-exact-ty-key ty of
+    Some kt -> Some (string/concat "B(" (string/concat kt (string/concat "," (string/concat (pe-len-str (binary/encode buf)) ")"))))
     None -> None)
   CString _ ty txt -> (case pe-exact-ty-key ty of
     Some kt -> Some (string/concat "S(" (string/concat kt (string/concat "," (string/concat (pe-len-str txt) ")"))))

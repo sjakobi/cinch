@@ -42,26 +42,27 @@
 --   - text: `Text.Time.Rfc9557` (lane F).
 --   - lookup of the zone by name, and "now": `Effect.Time.Zone`.
 
-import data/time/timestamp as timestamp
 import data/bool as bool
 import data/machine
 import data/option
 import data/ordering
 import data/result hiding (from, map)
 import data/string
-import relation/eq
-import relation/ord
-import data/time/timestamp (Timestamp, from-unix-seconds, to-unix-seconds)
-import data/time/weekday (Weekday)
 import data/time/date (Date)
-import data/time/time-of-day (TimeOfDay)
 import data/time/date-time (DateTime)
 import data/time/date-time as DT
-import data/time/offset (Offset, timestamp-to-datetime, datetime-to-timestamp)
+import data/time/offset (Offset, datetime-to-timestamp, timestamp-to-datetime)
+import data/time/time-of-day (TimeOfDay)
+import data/time/timestamp (Timestamp, from-unix-seconds, to-unix-seconds)
+import data/time/timestamp as timestamp
+import data/time/weekday (Weekday)
 import data/time/zone (
-  OffsetInfo, offset-info-is-dst, offset-info-abbreviation, Unambiguous, Gap, Fold, Disambiguation,
-  Compatible, Earlier, Later, Reject, AmbiguityError, Zone, name, offset-at, info-at, to-ambiguous,
-  to-timestamp, next-transition-unix-seconds)
+  AmbiguityError, Compatible, Disambiguation, Earlier, Fold, Gap, Later, OffsetInfo, Reject,
+  Unambiguous, Zone, info-at, name, next-transition-unix-seconds, offset-at,
+  offset-info-abbreviation, offset-info-is-dst, to-ambiguous, to-timestamp
+)
+import relation/eq
+import relation/ord
 
 export Zoned
 export from-timestamp, from-datetime
@@ -74,7 +75,6 @@ export year, month, day, weekday
 export hour, minute, second, subsec-nanosecond
 export with-time-zone, start-of-day
 export cmp
-
 
 -- Instant, zone, cached offset and civil reading (the invariant in
 -- the header). Not exported.

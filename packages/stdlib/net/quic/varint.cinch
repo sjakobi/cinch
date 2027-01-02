@@ -14,6 +14,7 @@
 import data/bool
 import data/core
 import data/machine
+import mem/heap (no-alloc)
 import prim/atomic
 
 export varint-max

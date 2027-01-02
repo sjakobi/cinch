@@ -1,6 +1,8 @@
+-- expect: run 42
 import data/list as list
-import data/result
-import effect/allocator
+import data/result (Err, Ok, Result)
+import mem/heap (Exhausted, try-with-heap)
+import mem/heap as heap
 
 build: Int -> list/List Int
 build n =
@@ -12,18 +14,18 @@ sum-list xs = case xs of
   list/Nil -> 0
   list/Cons h t -> h + sum-list t
 
-is-ok-sum: Result BudgetError (list/List Int) -> Bool
+is-ok-sum: Result Exhausted (list/List Int) -> Bool
 is-ok-sum r = case r of
   Ok xs -> sum-list xs == 15
   Err Exhausted -> False
 
-is-exhausted: Result BudgetError Int -> Bool
+is-exhausted: Result Exhausted Int -> Bool
 is-exhausted r = case r of
   Ok _ -> False
   Err Exhausted -> True
 
 main: Int
 main =
-  let ok-res = with-pool-allocator 8192 (\_alloc -> build 5) in
-  let oom-res = with-pool-allocator 512 (\_alloc -> sum-list (build 100)) in
+  let ok-res = try-with-heap (heap/pool (8192: Usize)) (build 5) in
+  let oom-res = try-with-heap (heap/pool (512: Usize)) (sum-list (build 100)) in
   if is-ok-sum ok-res && is-exhausted oom-res then 42 else 1

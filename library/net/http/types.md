@@ -26,7 +26,7 @@ data-section strings where text literals are exposed.
 # Types
 
 <article class="doc-entry" id="t-HeaderPair">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">HeaderPair</strong></code><span class="doc-sig-links"><a href="#t-HeaderPair" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L1299" title="View source at line 1299">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">HeaderPair</strong></code><span class="doc-sig-links"><a href="#t-HeaderPair" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L1301" title="View source at line 1301">Source</a></span></div>
 <div class="doc-body">
 
 20-byte `#[repr(C, value)]` POD referencing one header name/value pair
@@ -38,7 +38,7 @@ inside a DMA buffer without copying or heap allocation.
 </article>
 
 <article class="doc-entry" id="t-Method">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Method</strong></code><span class="doc-sig-links"><a href="#t-Method" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L149" title="View source at line 149">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Method</strong></code><span class="doc-sig-links"><a href="#t-Method" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L152" title="View source at line 152">Source</a></span></div>
 <div class="doc-body">
 
 Canonical HTTP request method shared across HTTP/1.1, HTTP/2, and HTTP/3.
@@ -48,7 +48,7 @@ Canonical HTTP request method shared across HTTP/1.1, HTTP/2, and HTTP/3.
 </article>
 
 <article class="doc-entry" id="t-RequestHead">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RequestHead</strong></code><span class="doc-sig-links"><a href="#t-RequestHead" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L1324" title="View source at line 1324">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RequestHead</strong></code><span class="doc-sig-links"><a href="#t-RequestHead" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L1325" title="View source at line 1325">Source</a></span></div>
 <div class="doc-body">
 
 48-byte `#[repr(C, value)]` POD canonical HTTP request head shared across
@@ -93,7 +93,7 @@ Fields: `(buf-addr, buf-cap, written, status-code, status-emitted, overflow)`.
 </article>
 
 <article class="doc-entry" id="t-Status">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Status</strong></code><span class="doc-sig-links"><a href="#t-Status" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L311" title="View source at line 311">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Status</strong></code><span class="doc-sig-links"><a href="#t-Status" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L314" title="View source at line 314">Source</a></span></div>
 <div class="doc-body">
 
 Unboxed 2-byte HTTP status code.
@@ -104,7 +104,7 @@ Unboxed 2-byte HTTP status code.
 </article>
 
 <article class="doc-entry" id="t-Version">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Version</strong></code><span class="doc-sig-links"><a href="#t-Version" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L255" title="View source at line 255">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Version</strong></code><span class="doc-sig-links"><a href="#t-Version" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L258" title="View source at line 258">Source</a></span></div>
 <div class="doc-body">
 
 Canonical HTTP protocol version.
@@ -116,263 +116,263 @@ Canonical HTTP protocol version.
 # Values
 
 <article class="doc-entry" id="v-hdr-accept">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-accept</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-accept" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L464" title="View source at line 464">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-accept</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-accept" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L466" title="View source at line 466">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-accept-charset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-accept-charset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-accept-charset" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L468" title="View source at line 468">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-accept-charset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-accept-charset" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L470" title="View source at line 470">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-accept-encoding">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-accept-encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-accept-encoding" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L472" title="View source at line 472">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-accept-encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-accept-encoding" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L474" title="View source at line 474">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-accept-language">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-accept-language</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-accept-language" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L476" title="View source at line 476">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-accept-language</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-accept-language" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L478" title="View source at line 478">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-accept-ranges">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-accept-ranges</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-accept-ranges" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L480" title="View source at line 480">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-accept-ranges</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-accept-ranges" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L482" title="View source at line 482">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-access-control-allow-origin">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-access-control-allow-origin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-access-control-allow-origin" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L484" title="View source at line 484">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-access-control-allow-origin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-access-control-allow-origin" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L486" title="View source at line 486">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-age">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-age</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-age" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L488" title="View source at line 488">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-age</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-age" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L490" title="View source at line 490">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-allow">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-allow</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-allow" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L492" title="View source at line 492">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-allow</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-allow" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L494" title="View source at line 494">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-alt-svc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-alt-svc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-alt-svc" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L684" title="View source at line 684">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-alt-svc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-alt-svc" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L686" title="View source at line 686">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-authority">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-authority</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-authority" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L444" title="View source at line 444">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-authority</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-authority" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L446" title="View source at line 446">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-authorization">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-authorization</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-authorization" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L496" title="View source at line 496">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-authorization</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-authorization" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L498" title="View source at line 498">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-cache-control">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-cache-control</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-cache-control" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L500" title="View source at line 500">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-cache-control</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-cache-control" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L502" title="View source at line 502">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-connection">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-connection</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-connection" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L504" title="View source at line 504">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-connection</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-connection" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L506" title="View source at line 506">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-content-disposition">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-disposition</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-disposition" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L508" title="View source at line 508">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-disposition</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-disposition" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L510" title="View source at line 510">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-content-encoding">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-encoding" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L512" title="View source at line 512">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-encoding" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L514" title="View source at line 514">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-content-language">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-language</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-language" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L516" title="View source at line 516">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-language</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-language" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L518" title="View source at line 518">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-content-length">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-length</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-length" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L520" title="View source at line 520">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-length</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-length" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L522" title="View source at line 522">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-content-location">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-location</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-location" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L524" title="View source at line 524">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-location</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-location" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L526" title="View source at line 526">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-content-range">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-range" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L528" title="View source at line 528">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-range" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L530" title="View source at line 530">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-content-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-type" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L532" title="View source at line 532">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-content-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-content-type" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L534" title="View source at line 534">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-cookie">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-cookie</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-cookie" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L536" title="View source at line 536">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-cookie</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-cookie" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L538" title="View source at line 538">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-date">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-date</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-date" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L540" title="View source at line 540">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-date</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-date" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L542" title="View source at line 542">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-etag">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-etag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-etag" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L544" title="View source at line 544">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-etag</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-etag" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L546" title="View source at line 546">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-expect">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-expect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-expect" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L548" title="View source at line 548">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-expect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-expect" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L550" title="View source at line 550">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-expires">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-expires</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-expires" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L552" title="View source at line 552">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-expires</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-expires" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L554" title="View source at line 554">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-from">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-from</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-from" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L556" title="View source at line 556">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-from</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-from" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L558" title="View source at line 558">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-host">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-host</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-host" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L560" title="View source at line 560">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-host</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-host" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L562" title="View source at line 562">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-if-match">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-if-match</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-if-match" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L564" title="View source at line 564">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-if-match</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-if-match" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L566" title="View source at line 566">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-if-modified-since">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-if-modified-since</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-if-modified-since" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L568" title="View source at line 568">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-if-modified-since</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-if-modified-since" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L570" title="View source at line 570">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-if-none-match">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-if-none-match</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-if-none-match" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L572" title="View source at line 572">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-if-none-match</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-if-none-match" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L574" title="View source at line 574">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-if-range">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-if-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-if-range" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L576" title="View source at line 576">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-if-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-if-range" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L578" title="View source at line 578">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-if-unmodified-since">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-if-unmodified-since</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-if-unmodified-since" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L580" title="View source at line 580">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-if-unmodified-since</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-if-unmodified-since" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L582" title="View source at line 582">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-last-modified">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-last-modified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-last-modified" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L584" title="View source at line 584">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-last-modified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-last-modified" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L586" title="View source at line 586">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-link">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-link</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-link" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L588" title="View source at line 588">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-link</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-link" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L590" title="View source at line 590">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-location">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-location</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-location" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L592" title="View source at line 592">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-location</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-location" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L594" title="View source at line 594">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-max-forwards">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-max-forwards</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-max-forwards" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L596" title="View source at line 596">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-max-forwards</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-max-forwards" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L598" title="View source at line 598">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-method">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-method</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-method" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L448" title="View source at line 448">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-method</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-method" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L450" title="View source at line 450">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-origin">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-origin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-origin" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L600" title="View source at line 600">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-origin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-origin" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L602" title="View source at line 602">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-path">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-path" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L452" title="View source at line 452">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-path" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L454" title="View source at line 454">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-priority">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-priority</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-priority" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L604" title="View source at line 604">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-priority</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-priority" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L606" title="View source at line 606">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-proxy-authenticate">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-proxy-authenticate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-proxy-authenticate" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L608" title="View source at line 608">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-proxy-authenticate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-proxy-authenticate" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L610" title="View source at line 610">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-proxy-authorization">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-proxy-authorization</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-proxy-authorization" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L612" title="View source at line 612">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-proxy-authorization</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-proxy-authorization" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L614" title="View source at line 614">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-range">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-range" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L616" title="View source at line 616">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-range" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L618" title="View source at line 618">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-referer">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-referer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-referer" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L620" title="View source at line 620">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-referer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-referer" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L622" title="View source at line 622">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-refresh">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-refresh</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-refresh" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L624" title="View source at line 624">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-refresh</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-refresh" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L626" title="View source at line 626">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-retry-after">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-retry-after</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-retry-after" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L628" title="View source at line 628">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-retry-after</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-retry-after" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L630" title="View source at line 630">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-scheme">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-scheme</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-scheme" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L456" title="View source at line 456">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-scheme</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-scheme" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L458" title="View source at line 458">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-sec-websocket-accept">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-sec-websocket-accept</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-sec-websocket-accept" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L632" title="View source at line 632">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-sec-websocket-accept</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-sec-websocket-accept" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L634" title="View source at line 634">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-sec-websocket-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-sec-websocket-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-sec-websocket-key" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L636" title="View source at line 636">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-sec-websocket-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-sec-websocket-key" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L638" title="View source at line 638">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-sec-websocket-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-sec-websocket-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-sec-websocket-version" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L640" title="View source at line 640">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-sec-websocket-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-sec-websocket-version" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L642" title="View source at line 642">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-server">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-server</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-server" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L644" title="View source at line 644">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-server</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-server" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L646" title="View source at line 646">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-set-cookie">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-set-cookie</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-set-cookie" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L648" title="View source at line 648">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-set-cookie</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-set-cookie" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L650" title="View source at line 650">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-status">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-status</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-status" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L460" title="View source at line 460">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-status</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-status" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L462" title="View source at line 462">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-strict-transport-security">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-strict-transport-security</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-strict-transport-security" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L652" title="View source at line 652">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-strict-transport-security</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-strict-transport-security" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L654" title="View source at line 654">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-te">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-te</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-te" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L656" title="View source at line 656">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-te</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-te" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L658" title="View source at line 658">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-transfer-encoding">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-transfer-encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-transfer-encoding" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L660" title="View source at line 660">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-transfer-encoding</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-transfer-encoding" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L662" title="View source at line 662">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-unknown">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-unknown</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-unknown" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L688" title="View source at line 688">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-unknown</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-unknown" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L690" title="View source at line 690">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-upgrade">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-upgrade</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-upgrade" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L664" title="View source at line 664">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-upgrade</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-upgrade" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L666" title="View source at line 666">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-user-agent">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-user-agent</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-user-agent" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L668" title="View source at line 668">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-user-agent</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-user-agent" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L670" title="View source at line 670">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-vary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-vary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-vary" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L672" title="View source at line 672">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-vary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-vary" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L674" title="View source at line 674">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-via">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-via</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-via" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L676" title="View source at line 676">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-via</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-via" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L678" title="View source at line 678">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-hdr-www-authenticate">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-www-authenticate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-www-authenticate" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L680" title="View source at line 680">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hdr-www-authenticate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-hdr-www-authenticate" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L682" title="View source at line 682">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-header-pair-empty">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-pair-empty</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-HeaderPair" title="net/http/types.HeaderPair">HeaderPair</a></code><span class="doc-sig-links"><a href="#v-header-pair-empty" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L1317" title="View source at line 1317">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-pair-empty</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-HeaderPair" title="net/http/types.HeaderPair">HeaderPair</a></code><span class="doc-sig-links"><a href="#v-header-pair-empty" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L1318" title="View source at line 1318">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-header-pair-make">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-pair-make</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-HeaderPair" title="net/http/types.HeaderPair">HeaderPair</a></code><span class="doc-sig-links"><a href="#v-header-pair-make" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L1311" title="View source at line 1311">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-pair-make</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-HeaderPair" title="net/http/types.HeaderPair">HeaderPair</a></code><span class="doc-sig-links"><a href="#v-header-pair-make" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L1312" title="View source at line 1312">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-known-header-bit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-bit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-known-header-bit" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L694" title="View source at line 694">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-bit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-known-header-bit" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L696" title="View source at line 696">Source</a></span></div>
 <div class="doc-body">
 
 Return the unique 64-bit presence bit `1 << id` for `id < 64`, or `0` otherwise.
@@ -381,11 +381,11 @@ Return the unique 64-bit presence bit `1 << id` for `id < 64`, or `0` otherwise.
 </article>
 
 <article class="doc-entry" id="v-known-header-count">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-known-header-count" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L440" title="View source at line 440">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-known-header-count" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L442" title="View source at line 442">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-known-header-hpack-index">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-hpack-index</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-known-header-hpack-index" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L701" title="View source at line 701">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-hpack-index</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-known-header-hpack-index" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L703" title="View source at line 703">Source</a></span></div>
 <div class="doc-body">
 
 Exact RFC 7541 Appendix A HPACK static table index (`1..61`), or `0` if
@@ -395,7 +395,7 @@ the header name is not in the HPACK static table.
 </article>
 
 <article class="doc-entry" id="v-known-header-match-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-match-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-known-header-match-bytes" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L1142" title="View source at line 1142">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-match-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-known-header-match-bytes" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L1144" title="View source at line 1144">Source</a></span></div>
 <div class="doc-body">
 
 Match an ASCII header name in `b[off..off+len)` case-insensitively (`#[no-alloc]`).
@@ -405,7 +405,7 @@ Returns the `KnownHeader` ID (`0..60`) or `hdr-unknown` (`255`).
 </article>
 
 <article class="doc-entry" id="v-known-header-match-dma">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-match-dma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-known-header-match-dma" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L943" title="View source at line 943">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-match-dma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-known-header-match-dma" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L945" title="View source at line 945">Source</a></span></div>
 <div class="doc-body">
 
 Match an ASCII header name at raw DMA `[addr, addr + len)` case-insensitively
@@ -416,7 +416,7 @@ Returns the `KnownHeader` ID (`0..60`) or `hdr-unknown` (`255`).
 </article>
 
 <article class="doc-entry" id="v-known-header-qpack-index">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-qpack-index</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-known-header-qpack-index" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L769" title="View source at line 769">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-qpack-index</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-known-header-qpack-index" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L771" title="View source at line 771">Source</a></span></div>
 <div class="doc-body">
 
 Exact RFC 9204 Appendix A QPACK static table index (`0..98`), or `255` if
@@ -426,7 +426,7 @@ the header name is not in the QPACK static table.
 </article>
 
 <article class="doc-entry" id="v-known-header-wire-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-wire-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-known-header-wire-name" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L837" title="View source at line 837">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">known-header-wire-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-known-header-wire-name" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L839" title="View source at line 839">Source</a></span></div>
 <div class="doc-body">
 
 Return the canonical lowercase wire name for a `KnownHeader` ID as an
@@ -436,51 +436,51 @@ immortal (`rc == 0`) string literal.
 </article>
 
 <article class="doc-entry" id="v-method-code-connect">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-connect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-connect" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L182" title="View source at line 182">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-connect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-connect" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L185" title="View source at line 185">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-code-custom">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-custom</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-custom" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L198" title="View source at line 198">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-custom</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-custom" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L201" title="View source at line 201">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-code-delete">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-delete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-delete" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L178" title="View source at line 178">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-delete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-delete" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L181" title="View source at line 181">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-code-get">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-get</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-get" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L162" title="View source at line 162">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-get</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-get" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L165" title="View source at line 165">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-code-head">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-head</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-head" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L166" title="View source at line 166">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-head</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-head" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L169" title="View source at line 169">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-code-options">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-options" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L186" title="View source at line 186">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-options" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L189" title="View source at line 189">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-code-patch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-patch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-patch" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L194" title="View source at line 194">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-patch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-patch" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L197" title="View source at line 197">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-code-post">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-post</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-post" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L170" title="View source at line 170">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-post</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-post" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L173" title="View source at line 173">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-code-put">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-put</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-put" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L174" title="View source at line 174">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-put</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-put" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L177" title="View source at line 177">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-code-trace">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-trace</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-trace" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L190" title="View source at line 190">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-code-trace</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-code-trace" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L193" title="View source at line 193">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-eq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Method" title="net/http/types.Method">Method</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Method" title="net/http/types.Method">Method</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-method-eq" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L247" title="View source at line 247">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Method" title="net/http/types.Method">Method</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Method" title="net/http/types.Method">Method</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-method-eq" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L250" title="View source at line 250">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-from-u8">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-from-u8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Method" title="net/http/types.Method">Method</a></code><span class="doc-sig-links"><a href="#v-method-from-u8" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L218" title="View source at line 218">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-from-u8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Method" title="net/http/types.Method">Method</a></code><span class="doc-sig-links"><a href="#v-method-from-u8" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L221" title="View source at line 221">Source</a></span></div>
 <div class="doc-body">
 
 Decode a `U8` code into `HttpMethod` (auto-niched single-word Raw enum:
@@ -490,7 +490,7 @@ zero runtime heap allocation).
 </article>
 
 <article class="doc-entry" id="v-method-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Method" title="net/http/types.Method">Method</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-method-name" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L233" title="View source at line 233">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Method" title="net/http/types.Method">Method</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-method-name" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L236" title="View source at line 236">Source</a></span></div>
 <div class="doc-body">
 
 Return the canonical uppercase HTTP method name as an immortal (`rc == 0`) string.
@@ -499,7 +499,7 @@ Return the canonical uppercase HTTP method name as an immortal (`rc == 0`) strin
 </article>
 
 <article class="doc-entry" id="v-method-to-u8">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-to-u8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Method" title="net/http/types.Method">Method</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-to-u8" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L203" title="View source at line 203">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-to-u8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Method" title="net/http/types.Method">Method</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-method-to-u8" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L206" title="View source at line 206">Source</a></span></div>
 <div class="doc-body">
 
 Convert an `HttpMethod` to its canonical `U8` code.
@@ -629,31 +629,31 @@ Set the HTTP status on a pending response head (pure, linear `%1` transition).
 </article>
 
 <article class="doc-entry" id="v-status-bad-gateway">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-bad-gateway</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-bad-gateway" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L397" title="View source at line 397">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-bad-gateway</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-bad-gateway" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L399" title="View source at line 399">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-bad-request">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-bad-request</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-bad-request" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L357" title="View source at line 357">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-bad-request</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-bad-request" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L359" title="View source at line 359">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-created">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-created</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-created" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L332" title="View source at line 332">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-created</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-created" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L334" title="View source at line 334">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-eq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-status-eq" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L322" title="View source at line 322">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-status-eq" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L324" title="View source at line 324">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-forbidden">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-forbidden</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-forbidden" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L367" title="View source at line 367">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-forbidden</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-forbidden" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L369" title="View source at line 369">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-internal-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-internal-error</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-internal-error" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L392" title="View source at line 392">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-internal-error</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-internal-error" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L394" title="View source at line 394">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-status-line" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L413" title="View source at line 413">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-status-line" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L415" title="View source at line 415">Source</a></span></div>
 <div class="doc-body">
 
 Pre-rendered immortal (`rc == 0`) HTTP/1.1 status-line literal for standard
@@ -663,79 +663,79 @@ status codes (empty string for custom/non-standard codes).
 </article>
 
 <article class="doc-entry" id="v-status-method-not-allowed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-method-not-allowed</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-method-not-allowed" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L377" title="View source at line 377">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-method-not-allowed</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-method-not-allowed" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L379" title="View source at line 379">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-moved-permanently">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-moved-permanently</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-moved-permanently" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L347" title="View source at line 347">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-moved-permanently</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-moved-permanently" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L349" title="View source at line 349">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-no-content">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-no-content</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-no-content" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L337" title="View source at line 337">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-no-content</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-no-content" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L339" title="View source at line 339">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-not-found">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-not-found</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-not-found" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L372" title="View source at line 372">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-not-found</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-not-found" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L374" title="View source at line 374">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-not-modified">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-not-modified</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-not-modified" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L352" title="View source at line 352">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-not-modified</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-not-modified" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L354" title="View source at line 354">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-of">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-of</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-of" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L317" title="View source at line 317">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-of</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-of" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L319" title="View source at line 319">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-ok">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-ok</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-ok" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L327" title="View source at line 327">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-ok</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-ok" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L329" title="View source at line 329">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-partial-content">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-partial-content</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-partial-content" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L342" title="View source at line 342">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-partial-content</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-partial-content" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L344" title="View source at line 344">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-payload-too-large">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-payload-too-large</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-payload-too-large" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L382" title="View source at line 382">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-payload-too-large</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-payload-too-large" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L384" title="View source at line 384">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-service-unavailable">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-service-unavailable</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-service-unavailable" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L402" title="View source at line 402">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-service-unavailable</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-service-unavailable" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L404" title="View source at line 404">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-switching-protocols">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-switching-protocols</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-switching-protocols" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L407" title="View source at line 407">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-switching-protocols</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-switching-protocols" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L409" title="View source at line 409">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-too-many-requests">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-too-many-requests</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-too-many-requests" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L387" title="View source at line 387">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-too-many-requests</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-too-many-requests" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L389" title="View source at line 389">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-status-unauthorized">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-unauthorized</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-unauthorized" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L362" title="View source at line 362">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">status-unauthorized</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Status" title="net/http/types.Status">Status</a></code><span class="doc-sig-links"><a href="#v-status-unauthorized" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L364" title="View source at line 364">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-version-code-http10">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-code-http10</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version-code-http10" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L262" title="View source at line 262">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-code-http10</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version-code-http10" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L265" title="View source at line 265">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-version-code-http11">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-code-http11</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version-code-http11" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L266" title="View source at line 266">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-code-http11</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version-code-http11" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L269" title="View source at line 269">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-version-code-http2">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-code-http2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version-code-http2" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L270" title="View source at line 270">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-code-http2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version-code-http2" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L273" title="View source at line 273">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-version-code-http3">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-code-http3</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version-code-http3" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L274" title="View source at line 274">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-code-http3</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version-code-http3" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L277" title="View source at line 277">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-version-eq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Version" title="net/http/types.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Version" title="net/http/types.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-version-eq" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L302" title="View source at line 302">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Version" title="net/http/types.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Version" title="net/http/types.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-version-eq" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L305" title="View source at line 305">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-version-from-u8">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-from-u8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Version" title="net/http/types.Version">Version</a></code><span class="doc-sig-links"><a href="#v-version-from-u8" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L286" title="View source at line 286">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-from-u8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Version" title="net/http/types.Version">Version</a></code><span class="doc-sig-links"><a href="#v-version-from-u8" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L289" title="View source at line 289">Source</a></span></div>
 <div class="doc-body">
 
 Auto-niched single-word Raw enum: zero runtime heap allocation.
@@ -744,9 +744,9 @@ Auto-niched single-word Raw enum: zero runtime heap allocation.
 </article>
 
 <article class="doc-entry" id="v-version-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Version" title="net/http/types.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-version-name" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L294" title="View source at line 294">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Version" title="net/http/types.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-version-name" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L297" title="View source at line 297">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-version-to-u8">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-to-u8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Version" title="net/http/types.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version-to-u8" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L278" title="View source at line 278">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-to-u8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/types/#t-Version" title="net/http/types.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-version-to-u8" title="Permalink">#</a><a href="/packages/stdlib/net/http/types/source/#L281" title="View source at line 281">Source</a></span></div>
 </article>

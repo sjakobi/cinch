@@ -15,8 +15,8 @@
 -- Module scheme (design/base-library.md): a concrete type over
 -- `Effect.Stm`, shipped beside it.
 
+import effect/stm (STM, retry, stm-bind, stm-pure, tvar-new, tvar-new-io, tvar-read, tvar-write)
 import effect/stm as stm
-import effect/stm (STM, retry, stm-pure, stm-bind, tvar-new, tvar-read, tvar-write, tvar-new-io)
 
 export TMVar, new, new-empty, new-io, new-empty-io
 export take, put, read, swap

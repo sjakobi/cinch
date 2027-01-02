@@ -59,24 +59,27 @@
 --     timestamp range the rule may read as standard time.
 --   - anything after the rule (trailing bytes): `PosixTrailing`.
 
-import data/bytes as bytes
-import data/bool as bool
 import algebra/arithmetic
+import data/bool as bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, slice)
-import relation/eq
-import relation/ord
-import data/time/timestamp (Timestamp, from-unix-seconds, to-unix-seconds, subsec-nanos)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new, slice
+)
 import data/time/date (Date)
 import data/time/date as D
 import data/time/date-time (DateTime)
 import data/time/date-time as DT
 import data/time/offset (Offset, from-seconds, to-seconds)
+import data/time/timestamp (Timestamp, from-unix-seconds, subsec-nanos, to-unix-seconds)
 import data/time/zone/types
+import relation/eq
+import relation/ord
 
 export PosixRule, TzError
 export Empty, BadName, BadOffset, MissingRule
@@ -88,7 +91,6 @@ export offset-at, info-at, to-ambiguous
 export next-transition, previous-transition
 export info-at-unix-seconds, next-transition-unix-seconds
 export previous-transition-unix-seconds
-
 
 -- A yearly date in a rule.
 data RuleDate

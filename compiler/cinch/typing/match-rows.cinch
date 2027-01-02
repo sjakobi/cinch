@@ -1,0 +1,225 @@
+-- Ownership checks need the set of values that can still reach a row
+-- and the earlier guards those values passed. Specialize the matrix of
+-- Core patterns to answer both questions for cases and equations.
+import algebra/semigroup
+import cinch/core/grind/simplex (core-alternative-covers, pattern-subsumes)
+import cinch/core/obligations (pattern-type)
+import cinch/core/syntax (
+  CAlternative, CCast, CDischarge, CForget, CGuard, CLet, CMemoScope, CPAs, CPConstructor, CPDone,
+  CPErasedValue, CPField, CPInt, CPProof, CPTuple, CPVar, CPWild, CProved, CRecursiveValues,
+  CRefine, CRefineProof, CRequire, CoreConstructor, CoreData, CorePattern, CoreTerm,
+  core-data-constructors, recursive-functions
+)
+import cinch/type/subst (refinement-view)
+import cinch/type/syntax (UApp, UCon, URefine, URequire, UType)
+import data/hash-map as hash-map
+import data/list (all, any, filter-map, foldr, map)
+import data/list as list
+import function/combinators (snd)
+import text/lex/token (Span)
+
+export arriving, catch-all, children, guard-row, guarded-row, matching-rows, meet, passes,
+  row-prefix, same-values, strip-alias, useful
+
+strip-alias: CorePattern -> CorePattern
+strip-alias p = case p of CPAs _ _ _ _ inner -> strip-alias inner; _ -> p
+catch-all: CorePattern -> Bool
+catch-all p = case strip-alias p of
+  CPWild _ _ -> True
+  CPVar _ _ _ _ -> True
+  CPErasedValue _ _ _ _ -> True
+  CPProof _ _ _ _ -> True
+  _ -> False
+
+fields-list: CorePattern -> list/List CorePattern
+fields-list fields = case fields of CPField _ x xs -> x : fields-list xs; _ -> []
+children: CorePattern -> list/List CorePattern
+children p = case strip-alias p of
+  CPConstructor _ _ _ _ _ fields -> fields-list fields
+  CPTuple _ _ fields -> fields-list fields
+  CPField _ _ _ -> fields-list p
+  _ -> []
+wild-children: CorePattern -> list/List CorePattern
+wild-children p = map (\field -> CPWild (Span 0 0 1 1) (pattern-type field)) (children p)
+
+same-head: CorePattern -> CorePattern -> Bool
+same-head a b = case (strip-alias a, strip-alias b) of
+  (CPConstructor _ _ x _ _ _, CPConstructor _ _ y _ _ _) -> x == y
+  (CPTuple _ _ _, CPTuple _ _ _) -> True
+  (CPField _ _ _, CPField _ _ _) -> True
+  (CPDone _, CPDone _) -> True
+  (x, y) -> case pattern-subsumes x y None of Some _ -> True; None -> False
+
+#[diverges]
+data-name: UType -> Option String
+data-name ty = case refinement-view ty of
+  URefine _ _ carrier _ -> data-name carrier
+  URequire _ body -> data-name body
+  UApp f _ -> data-name f
+  UCon name _ -> Some name
+  _ -> None
+has-ctor: list/List CorePattern -> String -> Bool
+has-ctor heads name = any (\p -> case p of CPConstructor _ _ n _ _ _ -> n == name; _ -> False) heads
+-- Without a declaration the constructors are unknown and the heads count
+-- as incomplete. That keeps more values in play, which only adds checks.
+complete-heads: hash-map/HashMap String CoreData -> list/List CorePattern -> Bool
+complete-heads datas heads = case heads of
+  CPTuple _ _ _ : _ -> True
+  CPField _ _ _ : _ -> True
+  CPDone _ : _ -> True
+  CPConstructor _ ty _ _ _ _ : _ -> case data-name ty of
+    Some name -> case hash-map/lookup name datas of
+      Some d -> case core-data-constructors d of
+        [] -> False
+        ctors -> all (\ctor -> has-ctor heads ((ctor: CoreConstructor).constructor-name)) ctors
+      None -> name == "Bool" && has-ctor heads "True" && has-ctor heads "False"
+    None -> False
+  _ -> False
+
+column-heads: list/List (list/List CorePattern) -> list/List CorePattern
+column-heads rows = foldr (\row acc -> case row of
+  p : _ | not (catch-all p) && not (any (same-head p) acc) -> strip-alias p : acc
+  _ -> acc) [] rows
+specialize: CorePattern -> list/List (list/List CorePattern) -> list/List (list/List CorePattern)
+specialize head = filter-map (\row -> case row of
+  p : rest | catch-all p -> Some (wild-children head <> rest)
+  p : rest | same-head p head -> Some (children p <> rest)
+  _ -> None)
+defaults: list/List (list/List CorePattern) -> list/List (list/List CorePattern)
+defaults = filter-map (\row -> case row of p : rest | catch-all p -> Some rest; _ -> None)
+
+-- Can some value match `query` and none of `rows`?
+#[diverges]
+useful: hash-map/HashMap String CoreData -> list/List (list/List CorePattern) -> list/List CorePattern -> Bool
+useful datas rows query = case query of
+  [] -> (case rows of [] -> True; _ -> False)
+  p : rest | catch-all p ->
+    let heads = column-heads rows in
+    if complete-heads datas heads then any (\head -> useful datas (specialize head rows) (wild-children head <> rest)) heads
+    else useful datas (defaults rows) rest
+  p : rest -> useful datas (specialize p rows) (children p <> rest)
+
+-- The values two patterns both match, as a pattern. None when there are
+-- none.
+#[diverges]
+meet: CorePattern -> CorePattern -> Option CorePattern
+meet a b = case (strip-alias a, strip-alias b) of
+  (x, y) | catch-all x -> Some y
+  (x, y) | catch-all y -> Some x
+  (CPConstructor sp ty name actuals ctor fs, CPConstructor _ _ other _ _ gs) ->
+    if name == other then (case meet-fields fs gs of Some fields -> Some (CPConstructor sp ty name actuals ctor fields); None -> None) else None
+  (CPTuple sp ty fs, CPTuple _ _ gs) -> (case meet-fields fs gs of Some fields -> Some (CPTuple sp ty fields); None -> None)
+  (CPField _ _ _, CPField _ _ _) -> meet-fields a b
+  (CPDone sp, CPDone _) -> Some (CPDone sp)
+  -- The lexer keeps signed zero. The spellings may denote the same
+  -- value, so they cannot establish disjointness.
+  (CPInt _ _ "0", CPInt _ _ "-0") -> Some a
+  (CPInt _ _ "-0", CPInt _ _ "0") -> Some a
+  (x, y) -> if same-head x y then Some x else None
+#[diverges]
+meet-fields: CorePattern -> CorePattern -> Option CorePattern
+meet-fields a b = case (a, b) of
+  (CPField sp x xs, CPField _ y ys) -> (case (meet x y, meet-fields xs ys) of
+    (Some first, Some rest) -> Some (CPField sp first rest)
+    _ -> None)
+  (CPDone sp, CPDone _) -> Some (CPDone sp)
+  _ -> None
+
+-- Every name a pattern gives the whole of its value.
+names: CorePattern -> list/List Nat
+names p = case p of
+  CPVar _ _ id _ -> [id]
+  CPErasedValue _ _ id _ -> [id]
+  CPAs _ _ id _ inner -> id : names inner
+  _ -> []
+-- Two rows of one match read the same value. An earlier row's names for
+-- the parts the later row names too, each with the later name; and the
+-- later row's names for parts the earlier row destructured.
+#[diverges]
+same-values: CorePattern -> CorePattern -> (list/List (Nat, Nat), list/List Nat)
+same-values prior query =
+  let shared = case names query of
+        target : _ -> map (\id -> (id, target)) (names prior)
+        [] -> []
+  in if catch-all prior then (shared, [])
+     else if catch-all query then (shared, names query)
+     else same-fields (children prior) (children query) shared []
+#[diverges]
+same-fields: list/List CorePattern -> list/List CorePattern -> list/List (Nat, Nat) -> list/List Nat -> (list/List (Nat, Nat), list/List Nat)
+same-fields prior query shared opened = case (prior, query) of
+  (p : ps, q : qs) -> (case same-values p q of
+    (more, taken) -> same-fields ps qs (more <> shared) (taken <> opened))
+  _ -> (shared, opened)
+
+single: CorePattern -> list/List CorePattern
+single p = [p]
+
+-- Can a value enter the earlier row and still reach the query row? Both
+-- patterns must match it, and none of the unguarded rows ahead of the
+-- query row may take it first.
+passes: hash-map/HashMap String CoreData -> list/List CorePattern -> CorePattern -> CorePattern -> Bool
+passes datas taken query prior = case meet prior query of
+  Some both -> useful datas (map single taken) [both]
+  None -> False
+
+-- The continuation of a failed guard can mention only later rows a
+-- value entering that guard could still reach. A covering row blocks
+-- subsequent rows for the values it takes.
+#[diverges]
+matching-rows: hash-map/HashMap String CoreData -> list/List CorePattern -> CorePattern -> CoreTerm -> CoreTerm
+matching-rows datas taken prior alts = case alts of
+  CAlternative sp p body rest ->
+    let next = case row-prefix body of None -> p : taken; Some _ -> taken
+        later = matching-rows datas next prior rest
+    in if passes datas taken p prior then CAlternative sp p body later else later
+  _ -> alts
+
+most-uses: (CorePattern, Option (Nat, Nat)) -> Option Nat -> Option Nat
+most-uses (prior, count) acc = case (count, acc) of
+  (Some (low, high), Some most) -> Some (if high > most then high else most)
+  _ -> None
+sure-row: (CorePattern, Option (Nat, Nat)) -> Option (list/List CorePattern)
+sure-row (prior, count) = case count of
+  Some (low, high) -> if low > 0 then Some [prior] else None
+  None -> None
+-- The uses of one place a value has seen when it arrives at the query
+-- row, from the guarded rows it can have entered first, each given with
+-- what it did before its guard decided. No value passes two of them
+-- unseen: the later of the two already answered for that pair. So the
+-- most any one row used bounds the uses, and the place is surely used
+-- when every value reaching the query row entered a row that surely used
+-- it.
+arriving: hash-map/HashMap String CoreData -> list/List CorePattern -> CorePattern -> list/List (CorePattern, Option (Nat, Nat)) -> Option (Nat, Nat)
+arriving datas taken query entered = case foldr most-uses (Some 0) entered of
+  Some 0 -> Some (0, 0)
+  Some most -> Some (if useful datas (map single taken <> filter-map sure-row entered) [query] then 0 else 1, most)
+  None -> None
+
+guard-row: Span -> list/List CorePattern -> CorePattern
+guard-row sp = foldr (CPField sp) (CPDone sp)
+
+-- A failed guard runs each initializer in order and the guard itself.
+-- Keep strict binder identities so that loans retained by a binding
+-- survive until the guard decides. Only success enters the final term.
+guarded-row: CoreTerm -> Option (list/List (Option Nat, CoreTerm), CoreTerm)
+guarded-row body = case body of
+  CGuard sp ty guard value -> if core-alternative-covers body then None else Some ([(None, guard)], value)
+  CLet sp ty key name sc rhs value -> prefix-after [(Some key, rhs)] value
+  CRecursiveValues sp ty region members value -> prefix-after (map (\term -> (None, term)) (recursive-functions members)) value
+  CMemoScope sp ty region value -> guarded-row value
+  CRequire sp ty value -> guarded-row value
+  CDischarge sp ty evidence _ value -> guarded-row value
+  CProved sp ty evidence value -> guarded-row value
+  CRefine sp ty evidence value -> guarded-row value
+  CRefineProof sp ty witness value -> guarded-row value
+  CForget sp ty value -> guarded-row value
+  CCast sp ty value -> guarded-row value
+  _ -> None
+prefix-after: list/List (Option Nat, CoreTerm) -> CoreTerm -> Option (list/List (Option Nat, CoreTerm), CoreTerm)
+prefix-after first value = case guarded-row value of
+  Some (rest, success) -> Some (first <> rest, success)
+  None -> None
+row-prefix: CoreTerm -> Option (list/List CoreTerm)
+row-prefix body = case guarded-row body of
+  Some (prefix, _) -> Some (map snd prefix)
+  None -> None

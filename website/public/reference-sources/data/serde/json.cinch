@@ -1,22 +1,23 @@
+import data/bool
+import data/bytes-builder (BytesBuilder, finish, push-bytes, push-i64-dec, push-u8)
+import data/bytes-builder as bytes-builder
+import data/mutable (run-mut)
+import data/mutable/var (Var, modify, read, write)
 -- Streaming JSON: a record starts with its "$tag" member and a list
 -- starts with its element count. The other members follow in schema order.
 -- A value needs a comma only after a list count or another list element;
 -- record fields supply their own comma and suppress it for their value.
 import data/mutable/var as var
-import data/bytes-builder as bytes-builder
-import data/bool
-import data/bytes-builder (BytesBuilder, push-u8, push-bytes, push-i64-dec, finish)
-import data/mutable (run-mut)
-import data/mutable/var (Var, read, write, modify)
-import data/result (Result, Ok, Err)
+import data/result (Err, Ok, Result)
 import data/serde
 import data/string
 import effect/throw (Throw, throw, try-result)
 import relation/eq
 import text/json/value (
-  error-message, quote, lex-start, LexEnd, LexToken, LexFailure, JsonLexeme, lexeme-tag, lexeme-string,
-  lexeme-int64, LexTag, JsonLexNull, JsonLexTrue, JsonLexFalse, JsonLexArrayStart, JsonLexArrayEnd,
-  JsonLexObjectStart, JsonLexObjectEnd, JsonLexColon, JsonLexComma, lex-read)
+  JsonLexArrayEnd, JsonLexArrayStart, JsonLexColon, JsonLexComma, JsonLexFalse, JsonLexNull,
+  JsonLexObjectEnd, JsonLexObjectStart, JsonLexTrue, JsonLexeme, LexEnd, LexFailure, LexTag,
+  LexToken, error-message, lex-read, lex-start, lexeme-int64, lexeme-string, lexeme-tag, quote
+)
 
 export encode, decode-with, decode, sink, source
 

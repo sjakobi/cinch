@@ -15,7 +15,6 @@ import cinch/nominal (
 import cinch/nominal (GlobalSymbol)
 import cinch/report (Diagnostic)
 import cinch/soa/index (nat-to-u64-clamped)
-import cinch/soa/table (index-by, index-by-into)
 import data/array as array
 import data/bool as bool
 import data/hash-map (HashMap, empty, to-list)
@@ -39,7 +38,7 @@ export annotation-type-locals, binding-index, bound-names, branch-literal, branc
 export build-exports, builtin-decision-use, c-scalar-name, cat, context-field, declares-macros
 export defining-symbol, duplicate-group-sites, export-items, exports-identity, fail, find-home,
   global-name
-export group-binding-sites, group-memo-names, group-signature-sites, group-site-name,
+export do-binder-name, group-binding-sites, group-memo-names, group-signature-sites, group-site-name,
   has-export-declaration
 export abstract-field-message, abstract-surface, abstract-symbols, exported-full, has-name,
   hide-mutation-selectors, imported-abstracts, instance-head-names, interface-bindings,
@@ -190,11 +189,11 @@ data Visible = {
   abstracts: HashMap String (String, String),
 }
 binding-index: list/List Binding -> HashMap String Binding
-binding-index = index-by (\(Binding n _ _) -> n)
+binding-index = foldr (\b acc -> hash-map/insert-str (b: Binding).name b acc) empty
 
 visible-lookup: String -> Visible -> Option Binding
 visible-lookup name entries = case entries of
-  Visible (LexicalScope origin captured order index bindings) homes caller scopes abstracts -> hash-map/lookup name index
+  Visible (LexicalScope origin captured order index bindings) homes caller scopes abstracts -> hash-map/lookup-str name index
 
 visible-order: Visible -> list/List Binding
 visible-order entries = case entries of Visible (LexicalScope origin captured order index bindings) homes caller scopes abstracts -> order
@@ -302,11 +301,11 @@ collect-own-bindings home ds acc = case ds of
 
 add-declared: String -> String -> (() -> String) -> BindingRows -> BindingRows
 add-declared label owner symbol entries = case entries of
-  BindingRows rows index -> case hash-map/lookup label index of
+  BindingRows rows index -> case hash-map/lookup-str label index of
     Some binding -> entries
     None ->
       let binding = declared-binding owner label (symbol ()) in
-      BindingRows (binding : rows) (hash-map/insert label binding index)
+      BindingRows (binding : rows) (hash-map/insert-str label binding index)
 add-macro: String -> String -> BindingRows -> BindingRows
 add-macro home name entries = add-declared name home (\unit -> "#macro." <> name) entries
 macro-binding: Binding -> Bool
@@ -456,7 +455,7 @@ index-import-edges available source-names ordinal declarations count edges = cas
 #[diverges]
 order-ready-modules: Array Module -> HashMap Nat Nat -> HashMap String (list/List Nat) -> ReadyModules -> list/List Module -> (list/List Module, list/List Module)
 order-ready-modules modules waiting edges queue ordered = case queue of
-  ReadyEnd -> (reverse ordered, waiting-modules modules waiting 0)
+  ReadyEnd -> (reverse ordered, waiting-modules modules waiting (array/length modules) [])
   ReadyNode rank ordinal m left right ->
     let home = m.name
         rest = merge-ready left right
@@ -473,13 +472,19 @@ release-importers modules dependents waiting queue = case dependents of
       None -> release-importers modules rest waiting queue)
     Some count | count > 1 -> release-importers modules rest (hash-map/insert ordinal (count - 1) waiting) queue
     other -> release-importers modules rest waiting queue
-#[diverges]
-waiting-modules: Array Module -> HashMap Nat Nat -> Nat -> list/List Module
-waiting-modules modules waiting ordinal = case array/get modules ordinal of
-  None -> []
-  Some m -> case hash-map/lookup ordinal waiting of
-    Some count | count > 0 -> m : (waiting-modules modules waiting (ordinal + 1))
-    other -> waiting-modules modules waiting (ordinal + 1)
+
+-- Scan backwards so prepending preserves the original module order and
+-- even a long cycle needs no stack of pending list constructors.
+waiting-modules: Array Module -> HashMap Nat Nat -> Nat -> list/List Module -> list/List Module
+waiting-modules modules waiting end acc =
+  if end == 0 then acc else
+  let ordinal = end - 1
+      next = case hash-map/lookup ordinal waiting of
+        Some count | count > 0 -> case array/get modules ordinal of
+          Some m -> m : acc
+          None -> acc
+        other -> acc
+  in waiting-modules modules waiting ordinal next
 
 json-field: String -> Json -> Json
 json-field wanted doc = case doc of
@@ -572,10 +577,12 @@ filter-implicit-ctors xs ambig taken seen = case xs of
     else filter-implicit-ctors rest ambig taken seen
 
 unambiguous-implicit-ctors: list/List Binding -> list/List Binding -> list/List Binding -> list/List Binding
-unambiguous-implicit-ctors declared bare raw =
-  let ambig = count-distinct-ctor-symbols raw empty empty
-      taken = binding-index (declared <> bare)
-  in filter-implicit-ctors raw ambig taken empty
+unambiguous-implicit-ctors declared bare raw = case raw of
+  [] -> []
+  _ ->
+    let ambig = count-distinct-ctor-symbols raw empty empty
+        taken = binding-index (declared <> bare)
+    in filter-implicit-ctors raw ambig taken empty
 
 select-members: Span -> String -> list/List (String, Option String) -> HashMap String Binding -> HashMap String Scoped -> (list/List Binding, list/List Diagnostic)
 select-members sp path members surface done = case members of
@@ -988,17 +995,25 @@ module-visibility m done base checked =
   in (declared, visible, views, errors <> clashes <> qualified-duplicates (m.span) qualified empty)
 
 hide-mutation-selectors: list/List Decl -> list/List Binding -> list/List Binding
-hide-mutation-selectors body bindings = list/filter (\b -> case b of Binding name owner (GlobalId _ _ (GlobalSymbol symbol)) -> bool/not (mutation-selector-symbol symbol body || opaque-data-ctor-symbol symbol body)) bindings
+hide-mutation-selectors body bindings = case bindings of
+  [] -> []
+  _ ->
+    let hidden = hidden-symbols body empty
+    in if hash-map/is-empty hidden then bindings
+       else list/filter (\b -> bool/not (referenced (binding-symbol b) hidden)) bindings
 
-opaque-data-ctor-symbol: String -> list/List Decl -> Bool
-opaque-data-ctor-symbol symbol declarations = any (\d -> case d of
-  DOpaqueData _ _ ctors -> elem symbol ctors
-  other -> False) declarations
-
-mutation-selector-symbol: String -> list/List Decl -> Bool
-mutation-selector-symbol symbol declarations = any (\d -> case d of
-  DSource sp "#mutation-targets" metadata -> (case context-field "helper" metadata of JStr helper -> symbol == helper; other -> False)
-  other -> False) declarations
+-- Index definition-site symbols once. An alias changes a binding's visible
+-- name, but must never expose an opaque constructor or mutation helper.
+hidden-symbols: list/List Decl -> HashMap String Bool -> HashMap String Bool
+hidden-symbols declarations hidden = case declarations of
+  [] -> hidden
+  d : rest -> case d of
+    DOpaqueData _ _ ctors ->
+      hidden-symbols rest (foldl (\acc symbol -> hash-map/insert symbol True acc) hidden ctors)
+    DSource _ "#mutation-targets" metadata -> case context-field "helper" metadata of
+      JStr helper -> hidden-symbols rest (hash-map/insert helper True hidden)
+      _ -> hidden-symbols rest hidden
+    _ -> hidden-symbols rest hidden
 
 mutation-requested: list/List Decl -> Bool
 mutation-requested declarations = any (\d -> case d of
@@ -1215,7 +1230,15 @@ rename-type visible locals t = case t of
 -- An actual source-effect binding retains its own identity and cannot authorize an intrinsic.
 rename-cell-effects: Visible -> list/List String -> TypeExpr -> TypeExpr
 rename-cell-effects visible locals labels = case labels of
-  TArg sp (TName at name) rest -> TArg sp (if cell-effect-name name && bool/not (case visible-lookup name visible of Some binding -> string-starts-with "#effect." (binding-symbol binding); None -> False) then TName at ("#kernel." <> name) else rename-type visible locals (TName at name)) (rename-cell-effects visible locals rest)
+  TArg sp (TName at name) rest ->
+    let is-source-effect = case visible-lookup name visible of
+          Some binding -> string-starts-with "#effect." (binding-symbol binding)
+          None -> False
+        renamed =
+          if cell-effect-name name && bool/not is-source-effect then TName at ("#kernel." <> name)
+          else if name == "Global" && bool/not is-source-effect then TName at name
+          else rename-type visible locals (TName at name)
+    in TArg sp renamed (rename-cell-effects visible locals rest)
   TArg sp label rest -> TArg sp (rename-type visible locals label) (rename-cell-effects visible locals rest)
   other -> rename-type visible locals labels
 
@@ -1320,6 +1343,14 @@ group-binding-sites bindings = case bindings of
   other -> []
 group-pattern-sites: Span -> list/List String -> list/List (Span, String) -> list/List (Span, String)
 group-pattern-sites sp names rest = map (\name -> (sp, name)) names <> rest
+
+-- Keep parser tags out of the lexical name seen by scope consumers.
+do-binder-name: String -> String
+do-binder-name name =
+  if string-starts-with "#try:" name then string-drop 5 name
+  else if string-starts-with "#using:" name then string-drop 7 name
+  else if string-starts-with "#using-default:" name then string-drop 15 name
+  else name
 
 group-site-name: (Span, String) -> String
 group-site-name pair = snd pair

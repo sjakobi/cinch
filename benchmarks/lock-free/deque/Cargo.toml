@@ -1,0 +1,10 @@
+[package]
+name = "deque-reference"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+crossbeam-queue = "=0.3.12"
+crossbeam-deque = "=0.8.8"
+lockfree = "=0.5.1"

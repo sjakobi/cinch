@@ -69,6 +69,7 @@
 //! (`#![no_std]`, our allocator, our `_start`) is a later rung of the
 //! same design, and this module is the seam it will grow from.
 
+pub(crate) mod atomic;
 #[cfg(target_os = "linux")]
 pub(crate) mod linux;
 pub(crate) mod profile;
@@ -175,7 +176,6 @@ pub(crate) fn getrandom(buf: &mut [u8]) -> (i64, i64) {
 }
 
 /// Close `fd`: 0, or `-1` and the error number.
-#[cfg(not(target_os = "macos"))]
 pub(crate) fn close(fd: i64) -> (i64, i64) {
     back::close(fd)
 }
@@ -272,6 +272,23 @@ pub(crate) fn tcp_send(fd: i64, buf: &[u8]) -> (i64, i64) {
 pub(crate) fn tcp_wait(fd: i64, write: bool, timeout_ns: i64) -> (i64, i64) {
     back::tcp_wait(fd, write, timeout_ns)
 }
+
+/// Interruptible readiness wait over `(fd, cancel_fd)`.
+/// Returns `(1, 0)` ready, `(2, 0)` cancelled, `(0, 0)` timeout, `(-1, errno)` error.
+pub(crate) fn poll_wait_interruptible(
+    fd: i64,
+    write: bool,
+    cancel_fd: i64,
+    timeout_ns: i64,
+) -> (i64, i64) {
+    back::poll_wait_interruptible(fd, write, cancel_fd, timeout_ns)
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) use back::{eventfd_nonblock, EpollEvent, epoll_create1, epoll_ctl, epoll_pwait, pread_nowait, io_uring_setup, io_uring_enter, mmap_shared_fd};
+
+#[cfg(target_os = "macos")]
+pub(crate) use back::{Kevent, pipe_nonblock, kqueue_create, kevent_call};
 
 /// Pending connection's SO_ERROR (0 means connected), or -1 and errno.
 pub(crate) fn tcp_error(fd: i64) -> (i64, i64) {
@@ -440,6 +457,92 @@ pub(crate) fn getpagesize() -> usize {
     back::getpagesize()
 }
 
+/// Cached OS page size in bytes (power-of-two, with 4096-byte fallback).
+/// Supports 4 KiB Linux/x86, 16 KiB Apple Silicon / Android 15 / RPi 5,
+/// and 64 KiB ARM64 RHEL / WebAssembly linear memory pages without repeated
+/// libc calls on allocation paths.
+#[inline]
+pub(crate) fn page_size() -> usize {
+    static CACHED: core::sync::atomic::AtomicUsize = core::sync::atomic::AtomicUsize::new(0);
+    let cached = CACHED.load(core::sync::atomic::Ordering::Relaxed);
+    if cached != 0 {
+        return cached;
+    }
+    let raw = getpagesize();
+    let ps = if raw >= 4096 && raw.is_power_of_two() {
+        raw
+    } else {
+        4096
+    };
+    CACHED.store(ps, core::sync::atomic::Ordering::Relaxed);
+    ps
+}
+
+/// Target D-cache / DMA coherence line size in bytes:
+/// * `128` on Apple Silicon (`aarch64` Apple) and POWER (`powerpc` / `powerpc64`)
+/// * `32` on bare-metal ARM microcontrollers (Cortex-M7)
+/// * `64` on x86, x86_64, non-Apple ARM/AArch64, RISC-V, Wasm, and other targets
+#[inline(always)]
+pub(crate) const fn cache_line_bytes() -> usize {
+    #[cfg(any(
+        all(target_vendor = "apple", target_arch = "aarch64"),
+        target_arch = "powerpc",
+        target_arch = "powerpc64",
+    ))]
+    {
+        128
+    }
+    #[cfg(all(target_arch = "arm", target_os = "none"))]
+    {
+        32
+    }
+    #[cfg(not(any(
+        all(target_vendor = "apple", target_arch = "aarch64"),
+        target_arch = "powerpc",
+        target_arch = "powerpc64",
+        all(target_arch = "arm", target_os = "none"),
+    )))]
+    {
+        64
+    }
+}
+
+/// Mask architectural top-byte / linear-address pointer tags solely for
+/// address-range comparisons (`small::owns`, `OVERLAPPING_SCOPED_BASES`),
+/// leaving the original pointer untouched for loads, stores, and frees.
+///
+/// * `aarch64` (TBI / MTE / PAC): sign-extends bit 55 across bits 56..63,
+///   stripping userspace top-byte tags while preserving canonical kernel bits.
+/// * `x86_64` (Intel LAM_U57): clears bits 57..62 on userspace addresses
+///   (`bit 63 == 0`).
+/// * Other targets: identity.
+#[inline(always)]
+pub(crate) const fn untag_addr(addr: usize) -> usize {
+    #[cfg(target_arch = "aarch64")]
+    {
+        (((addr as isize) << 8) >> 8) as usize
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        if (addr as isize) >= 0 {
+            addr & !(0x3F_usize << 57)
+        } else {
+            addr
+        }
+    }
+    #[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
+    {
+        addr
+    }
+}
+
+/// Convenience wrapper around [`untag_addr`] for raw pointers.
+#[inline(always)]
+#[allow(dead_code)]
+pub(crate) fn untag_ptr<T>(p: *const T) -> usize {
+    untag_addr(p as usize)
+}
+
 // ---------------------------------------------------------------------------
 // Signals and threads
 // ---------------------------------------------------------------------------
@@ -603,6 +706,34 @@ pub(crate) fn inotify_rm_watch(fd: i64, wd: i32) -> (i64, i64) {
 #[cfg(target_os = "linux")]
 pub(crate) fn ppoll_fds(fds: &mut [PollFd], timeout_ms: Option<u64>) -> (i64, i64) {
     back::ppoll_fds(fds, timeout_ms)
+}
+
+#[cfg(all(
+    target_os = "linux",
+    any(
+        target_arch = "x86_64",
+        target_arch = "aarch64",
+        target_arch = "riscv64",
+        target_arch = "loongarch64",
+        target_arch = "x86"
+    )
+))]
+pub(crate) fn futex_wait(word: &std::sync::atomic::AtomicU32, expected: u32) {
+    back::futex_wait(word, expected)
+}
+
+#[cfg(all(
+    target_os = "linux",
+    any(
+        target_arch = "x86_64",
+        target_arch = "aarch64",
+        target_arch = "riscv64",
+        target_arch = "loongarch64",
+        target_arch = "x86"
+    )
+))]
+pub(crate) fn futex_wake(word: &std::sync::atomic::AtomicU32, count: u32) {
+    back::futex_wake(word, count)
 }
 
 #[cfg(any(

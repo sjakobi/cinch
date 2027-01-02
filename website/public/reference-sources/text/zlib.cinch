@@ -75,19 +75,19 @@
 -- order; the numeric fields accumulate little-endian (`bits-read`)
 -- and the codes accumulate high-bit-first (`huff-walk`).
 
-import text/flate as flate
-import data/bytes as bytes
 import algebra/arithmetic
 import algebra/bits
 import algebra/semigroup
-import data/nat
+import data/bytes hiding (from-list, len, set)
+import data/bytes as bytes
 import data/list
-import data/option hiding (map, from)
-import data/result hiding (from, map)
-import data/bytes hiding (from-list, set, len)
 import data/machine
+import data/nat
+import data/option hiding (from, map)
+import data/result hiding (from, map)
 import text/checksum as Checksum
-import text/flate hiding (Level, Error)
+import text/flate hiding (Error, Level)
+import text/flate as flate
 
 export Error, BadHeader, BadChecksum, InvalidCode, TruncatedStream
 export inflate, deflate, deflate-level, deflate-stored, adler32, crc32

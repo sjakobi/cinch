@@ -1,0 +1,370 @@
+-- expect: check
+-- Explicit-state TLA+-style model (`ReversibleBiasedPerceus`) verifying:
+--   1. Asymmetric closure invariant (`MT -> ST` forbidden; `ST -> MT` allowed).
+--   2. Lazy O(1) `-1 -> +1` sole-ownership demotion on `is_unique` (FBIP reuse)
+--      and `drop` (zero atomic RMW), with no reverse graph walk on children.
+--   3. C11/RC11 acquire-before-reuse synchronization (`fence(Acquire)` paired with
+--      `Release` MT decrements establishes happens-before before FBIP mutation).
+--   4. Atomic borrowed-child `dup` while `parent` is MT (`-2`) and `child` is `-1`
+--      (preserving `MT -> ST` forbidden and race freedom).
+--   5. Re-sharing a demoted ST parent (`+1`) pointing to an already-MT child (`-1`).
+--
+-- Verified uncapped under `CINCH_MODEL_FAIL_ON_CAPPED=1`.
+
+import data/bool
+import data/machine
+import data/option
+
+-- RC mode encoding:
+--   0 = FREED (dead)
+--   1 = ST    (positive count `1..3`, single-threaded)
+--   2 = MT    (negative count `-1..-3`, atomic)
+mode-freed: U8
+mode-freed = 0
+
+mode-st: U8
+mode-st = 1
+
+mode-mt: U8
+mode-mt = 2
+
+data RbpState = {
+  p-mode: U8,
+  p-cnt: U8,
+  p-own0: U8,
+  p-own1: U8,
+  -- Whether thread 1 wrote/read `parent` before its Release drop (un-acquired by T0)
+  p-pending-rel-t0: Bool,
+  -- Whether thread 0 wrote/read `parent` before its Release drop (un-acquired by T1)
+  p-pending-rel-t1: Bool,
+  p-has-child: Bool,
+
+  c-mode: U8,
+  c-cnt: U8,
+  c-own0: U8,
+  c-own1: U8,
+  c-pending-rel-t0: Bool,
+  c-pending-rel-t1: Bool,
+
+  -- Safety violation flags (must remain False in every reachable state)
+  race-violation: Bool,
+  uaf-violation: Bool,
+  closure-violation: Bool,
+}
+
+rbp-init: RbpState
+rbp-init = RbpState {
+  p-mode = mode-st,
+  p-cnt = 1,
+  p-own0 = 1,
+  p-own1 = 0,
+  p-pending-rel-t0 = False,
+  p-pending-rel-t1 = False,
+  p-has-child = True,
+
+  c-mode = mode-st,
+  c-cnt = 1,
+  c-own0 = 0,
+  c-own1 = 0,
+  c-pending-rel-t0 = False,
+  c-pending-rel-t1 = False,
+
+  race-violation = False,
+  uaf-violation = False,
+  closure-violation = False,
+}
+
+check-closure: U8 -> Bool -> U8 -> Bool
+check-closure pm has-c cm =
+  -- Asymmetric closure: MT parent pointing to live ST child is FORBIDDEN.
+  -- ST parent pointing to MT child is ALLOWED!
+  if eq-u8 pm mode-mt && has-c && eq-u8 cm mode-st then True else False
+
+-- 1. T0 marks `parent` (and reachable `child` if ST) MT and shares a ref with T1.
+--    Models `cinch_dup(p); cinch_mark_mt(p); spawn(t1, p)` (including re-sharing
+--    an ST parent that already points to an MT child!).
+act-share-parent: RbpState -> Option RbpState
+act-share-parent s =
+  if eq-u8 s.p-mode mode-st && eq-u8 s.p-own0 1 && eq-u8 s.p-own1 0 then
+    let
+      next-cm = if s.p-has-child && eq-u8 s.c-mode mode-st then mode-mt else s.c-mode
+      bad-cl = s.closure-violation || check-closure mode-mt s.p-has-child next-cm
+    in Some (RbpState {
+      ..s,
+      p-mode = mode-mt,
+      p-cnt = 2,
+      p-own0 = 1,
+      p-own1 = 1,
+      c-mode = next-cm,
+      closure-violation = bad-cl,
+    })
+  else None
+
+-- 2a. T0 projects `child` (borrowed from MT `parent`) and executes atomic `dup(child)`.
+--     Because `dup` stays atomic on `-1`, `c-mode` stays `mode-mt` (preserving closure).
+act-borrow-dup-child-t0: RbpState -> Option RbpState
+act-borrow-dup-child-t0 s =
+  if eq-u8 s.p-mode mode-mt && ge-u8 s.p-own0 1 && s.p-has-child && eq-u8 s.c-own0 0 && lt-u8 s.c-cnt 3 then
+    let
+      uaf = s.uaf-violation || eq-u8 s.c-mode mode-freed
+      race = s.race-violation || eq-u8 s.c-mode mode-st
+    in Some (RbpState {
+      ..s,
+      c-cnt = wrapping-add-u8 s.c-cnt 1,
+      c-own0 = wrapping-add-u8 s.c-own0 1,
+      uaf-violation = uaf,
+      race-violation = race,
+    })
+  else None
+
+-- 2b. T1 projects `child` (borrowed from MT `parent`) and executes atomic `dup(child)`.
+act-borrow-dup-child-t1: RbpState -> Option RbpState
+act-borrow-dup-child-t1 s =
+  if eq-u8 s.p-mode mode-mt && ge-u8 s.p-own1 1 && s.p-has-child && eq-u8 s.c-own1 0 && lt-u8 s.c-cnt 3 then
+    let
+      uaf = s.uaf-violation || eq-u8 s.c-mode mode-freed
+      race = s.race-violation || eq-u8 s.c-mode mode-st
+    in Some (RbpState {
+      ..s,
+      c-cnt = wrapping-add-u8 s.c-cnt 1,
+      c-own1 = wrapping-add-u8 s.c-own1 1,
+      uaf-violation = uaf,
+      race-violation = race,
+    })
+  else None
+
+-- 3a. T0 drops its owned ref to `parent` (with Release on MT `-2 -> -1`, or
+--     zero-RMW Acquire + free on sole-owned `-1`, cascading drop to `child`).
+act-drop-parent-t0: RbpState -> Option RbpState
+act-drop-parent-t0 s =
+  if ge-u8 s.p-own0 1 && ne-u8 s.p-mode mode-freed then
+    if gt-u8 s.p-cnt 1 then
+      -- Decrement MT `-2 -> -1` with Release: publishes T0's prior accesses to T1.
+      Some (RbpState {
+        ..s,
+        p-cnt = wrapping-sub-u8 s.p-cnt 1,
+        p-own0 = wrapping-sub-u8 s.p-own0 1,
+        p-pending-rel-t1 = True,
+      })
+    else
+      -- Last ref (`+1` or sole-owned `-1`): Acquire fence clears `p-pending-rel-t0`,
+      -- frees `parent`, and drops `parent`'s edge to `child`.
+      let
+        c-died = s.p-has-child && eq-u8 s.c-cnt 1
+        next-cm = if c-died then mode-freed else s.c-mode
+        next-cc = if s.p-has-child then wrapping-sub-u8 s.c-cnt 1 else s.c-cnt
+        next-crel1 = if s.p-has-child && not c-died && eq-u8 s.c-mode mode-mt then True else s.c-pending-rel-t1
+      in Some (RbpState {
+        ..s,
+        p-mode = mode-freed,
+        p-cnt = 0,
+        p-own0 = 0,
+        p-pending-rel-t0 = False,
+        p-has-child = False,
+        c-mode = next-cm,
+        c-cnt = next-cc,
+        c-pending-rel-t1 = next-crel1,
+      })
+  else None
+
+-- 3b. T1 drops its owned ref to `parent`.
+act-drop-parent-t1: RbpState -> Option RbpState
+act-drop-parent-t1 s =
+  if ge-u8 s.p-own1 1 && ne-u8 s.p-mode mode-freed then
+    if gt-u8 s.p-cnt 1 then
+      Some (RbpState {
+        ..s,
+        p-cnt = wrapping-sub-u8 s.p-cnt 1,
+        p-own1 = wrapping-sub-u8 s.p-own1 1,
+        p-pending-rel-t0 = True,
+      })
+    else
+      let
+        c-died = s.p-has-child && eq-u8 s.c-cnt 1
+        next-cm = if c-died then mode-freed else s.c-mode
+        next-cc = if s.p-has-child then wrapping-sub-u8 s.c-cnt 1 else s.c-cnt
+        next-crel0 = if s.p-has-child && not c-died && eq-u8 s.c-mode mode-mt then True else s.c-pending-rel-t0
+      in Some (RbpState {
+        ..s,
+        p-mode = mode-freed,
+        p-cnt = 0,
+        p-own1 = 0,
+        p-pending-rel-t1 = False,
+        p-has-child = False,
+        c-mode = next-cm,
+        c-cnt = next-cc,
+        c-pending-rel-t0 = next-crel0,
+      })
+  else None
+
+-- 4a. T0 executes `is_unique(parent)` on its owned ref: if sole-owned MT (`-1`),
+--     executes `fence(Acquire)` (clearing `p-pending-rel-t0`), demotes `parent`
+--     `-1 -> +1` (NO reverse walk on `child`), and performs FBIP in-place reuse!
+act-is-unique-parent-t0: RbpState -> Option RbpState
+act-is-unique-parent-t0 s =
+  if eq-u8 s.p-own0 1 && eq-u8 s.p-mode mode-mt && eq-u8 s.p-cnt 1 then
+    let
+      -- `fence(Acquire)` synchronizes with T1's Release drop before FBIP mutation.
+      acquired-pending = False
+      race = s.race-violation || acquired-pending || gt-u8 s.p-own1 0
+      bad-cl = s.closure-violation || check-closure mode-st s.p-has-child s.c-mode
+    in Some (RbpState {
+      ..s,
+      p-mode = mode-st,
+      p-pending-rel-t0 = acquired-pending,
+      race-violation = race,
+      closure-violation = bad-cl,
+    })
+  else None
+
+-- 4b. T1 executes `is_unique(parent)` on its owned ref (`-1 -> +1` demotion + FBIP).
+act-is-unique-parent-t1: RbpState -> Option RbpState
+act-is-unique-parent-t1 s =
+  if eq-u8 s.p-own1 1 && eq-u8 s.p-mode mode-mt && eq-u8 s.p-cnt 1 then
+    let
+      acquired-pending = False
+      race = s.race-violation || acquired-pending || gt-u8 s.p-own0 0
+      bad-cl = s.closure-violation || check-closure mode-st s.p-has-child s.c-mode
+    in Some (RbpState {
+      ..s,
+      p-mode = mode-st,
+      p-pending-rel-t1 = acquired-pending,
+      race-violation = race,
+      closure-violation = bad-cl,
+    })
+  else None
+
+-- 5a. T0 executes `is_unique(child)` on its owned ref (`-1 -> +1` lazy child healing).
+act-is-unique-child-t0: RbpState -> Option RbpState
+act-is-unique-child-t0 s =
+  if eq-u8 s.c-own0 1 && eq-u8 s.c-mode mode-mt && eq-u8 s.c-cnt 1 then
+    let
+      acquired-pending = False
+      race = s.race-violation || acquired-pending || gt-u8 s.c-own1 0 || s.p-has-child
+      bad-cl = s.closure-violation || check-closure s.p-mode s.p-has-child mode-st
+    in Some (RbpState {
+      ..s,
+      c-mode = mode-st,
+      c-pending-rel-t0 = acquired-pending,
+      race-violation = race,
+      closure-violation = bad-cl,
+    })
+  else None
+
+-- 5b. T1 executes `is_unique(child)` on its owned ref (`-1 -> +1` lazy child healing).
+act-is-unique-child-t1: RbpState -> Option RbpState
+act-is-unique-child-t1 s =
+  if eq-u8 s.c-own1 1 && eq-u8 s.c-mode mode-mt && eq-u8 s.c-cnt 1 then
+    let
+      acquired-pending = False
+      race = s.race-violation || acquired-pending || gt-u8 s.c-own0 0 || s.p-has-child
+      bad-cl = s.closure-violation || check-closure s.p-mode s.p-has-child mode-st
+    in Some (RbpState {
+      ..s,
+      c-mode = mode-st,
+      c-pending-rel-t1 = acquired-pending,
+      race-violation = race,
+      closure-violation = bad-cl,
+    })
+  else None
+
+-- 6a. T0 drops its owned ref to `child`.
+act-drop-child-t0: RbpState -> Option RbpState
+act-drop-child-t0 s =
+  if ge-u8 s.c-own0 1 && ne-u8 s.c-mode mode-freed then
+    if gt-u8 s.c-cnt 1 then
+      Some (RbpState {
+        ..s,
+        c-cnt = wrapping-sub-u8 s.c-cnt 1,
+        c-own0 = wrapping-sub-u8 s.c-own0 1,
+        c-pending-rel-t1 = if eq-u8 s.c-mode mode-mt then True else s.c-pending-rel-t1,
+      })
+    else
+      Some (RbpState {
+        ..s,
+        c-mode = mode-freed,
+        c-cnt = 0,
+        c-own0 = 0,
+        c-pending-rel-t0 = False,
+      })
+  else None
+
+-- 6b. T1 drops its owned ref to `child`.
+act-drop-child-t1: RbpState -> Option RbpState
+act-drop-child-t1 s =
+  if ge-u8 s.c-own1 1 && ne-u8 s.c-mode mode-freed then
+    if gt-u8 s.c-cnt 1 then
+      Some (RbpState {
+        ..s,
+        c-cnt = wrapping-sub-u8 s.c-cnt 1,
+        c-own1 = wrapping-sub-u8 s.c-own1 1,
+        c-pending-rel-t0 = if eq-u8 s.c-mode mode-mt then True else s.c-pending-rel-t0,
+      })
+    else
+      Some (RbpState {
+        ..s,
+        c-mode = mode-freed,
+        c-cnt = 0,
+        c-own1 = 0,
+        c-pending-rel-t1 = False,
+      })
+  else None
+
+-- 7. Reset once both nodes are freed so the machine stays deadlock-free.
+act-reset: RbpState -> Option RbpState
+act-reset s =
+  if eq-u8 s.p-mode mode-freed && eq-u8 s.c-mode mode-freed then
+    Some rbp-init
+  else None
+
+rbp-invariants: RbpState -> Bool
+rbp-invariants s =
+  let
+    p-total = wrapping-add-u8 s.p-own0 s.p-own1
+    c-edge = if s.p-has-child then (1: U8) else 0
+    c-total = wrapping-add-u8 (wrapping-add-u8 s.c-own0 s.c-own1) c-edge
+    p-cons = eq-u8 s.p-cnt p-total
+    c-cons = eq-u8 s.c-cnt c-total
+    no-mt-to-st = not (check-closure s.p-mode s.p-has-child s.c-mode)
+    -- An ST block may never be owned by both threads simultaneously.
+    st-excl-p = not (eq-u8 s.p-mode mode-st && gt-u8 s.p-own0 0 && gt-u8 s.p-own1 0)
+    st-excl-c = not (eq-u8 s.c-mode mode-st && gt-u8 s.c-own0 0 && gt-u8 s.c-own1 0)
+  in
+    p-cons
+    && c-cons
+    && no-mt-to-st
+    && st-excl-p
+    && st-excl-c
+    && not s.race-violation
+    && not s.uaf-violation
+    && not s.closure-violation
+
+machine ReversibleBiasedPerceus
+  state = RbpState
+  init = rbp-init
+  actions = [
+    act-share-parent,
+    act-borrow-dup-child-t0,
+    act-borrow-dup-child-t1,
+    act-drop-parent-t0,
+    act-drop-parent-t1,
+    act-is-unique-parent-t0,
+    act-is-unique-parent-t1,
+    act-is-unique-child-t0,
+    act-is-unique-child-t1,
+    act-drop-child-t0,
+    act-drop-child-t1,
+    act-reset
+  ]
+  max_states = 8192
+
+#[invariant(ReversibleBiasedPerceus)]
+rbpSafe: RbpState -> Bool
+rbpSafe = (\s -> rbp-invariants s)
+
+#[deadlock-free(ReversibleBiasedPerceus)]
+rbpDeadlockFree: RbpState -> Bool
+rbpDeadlockFree = (\s -> True)
+
+main: Int
+main = 0

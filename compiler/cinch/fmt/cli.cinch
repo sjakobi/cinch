@@ -72,7 +72,6 @@ path-exists? p = case metadata (from-string p) of
   Ok _ -> True
   Err _ -> False
 
-#[diverges]
 parse-fmt-args: List String -> FmtOpts -> [IO] Result String FmtOpts
 parse-fmt-args args acc = case args of
   [] -> Ok (FmtOpts acc.fo-check acc.fo-stdin acc.fo-diff acc.fo-assume (reverse acc.fo-paths))

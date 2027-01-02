@@ -43,8 +43,8 @@
 //!
 //! Cinch blocks cross threads (a task's result moves to its joiner, and
 //! a block shared across tasks dies on whichever thread drops it last).
-//! A block freed by a thread other than its page's owner is pushed onto
-//! the owning heap's remote list with one compare-and-swap. The list is
+//! A thread freeing blocks from another heap pushes one block or a short
+//! chain onto the owner's remote list with one compare-and-swap. The list is
 //! a stack with many pushers and one consumer that takes the whole list
 //! at once, which is free of ABA. The owner drains it before taking a
 //! new page, freeing each block as its own. A block's page cannot change
@@ -63,8 +63,10 @@
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::{Cell, UnsafeCell};
 use std::ptr::null_mut;
+#[cfg(not(target_os = "linux"))]
+use std::sync::atomic::AtomicBool;
 use std::sync::atomic::{
-    AtomicBool, AtomicPtr, AtomicU8, AtomicUsize,
+    AtomicPtr, AtomicU8, AtomicUsize,
     Ordering::{AcqRel, Acquire, Relaxed, Release},
 };
 
@@ -99,6 +101,8 @@ const RESERVATIONS: [usize; 3] = [64 << 30, 16 << 30, 4 << 30];
 const RESERVATIONS: [usize; 3] = [256 << 20, 64 << 20, 16 << 20];
 /// Empty pages a heap keeps for itself before pooling the rest.
 const CACHED_PAGES: usize = 8;
+/// Maximum number of fresh pages claimed per visit to the shared pool.
+const FRESH_PAGES: usize = 4;
 
 const PROT_READ: i32 = 1;
 const PROT_WRITE: i32 = 2;
@@ -171,13 +175,39 @@ fn empty() -> *mut Page {
 /// The page of a block this allocator owns.
 #[inline(always)]
 fn page_of(p: *const u8) -> *mut Page {
-    (p as usize & !(PAGE - 1)) as *mut Page
+    let off = crate::sys::untag_addr(p as usize) & (PAGE - 1);
+    p.wrapping_sub(off) as *mut Page
 }
 
 /// The remote-free list on a cache line of its own, so pushes from other
 /// threads do not disturb the owner's fast path.
 #[repr(align(128))]
 struct Remote(AtomicPtr<Free>);
+
+/// A private [next, end) range of accessible pages. Keep the reservation
+/// within the current commit so a refill never faults on protected memory.
+#[derive(Default)]
+struct FreshPages(Cell<(usize, usize)>);
+
+impl FreshPages {
+    fn claim(&self, next: &mut usize, committed: usize) -> *mut Page {
+        let start = *next;
+        *next += (committed - start).min(FRESH_PAGES * PAGE);
+        self.0.set((start + PAGE, *next));
+        start as *mut Page
+    }
+
+    /// Only the heap owner advances this range. Its zero initialization
+    /// represents an empty batch and no page header is touched in advance.
+    fn take(&self) -> *mut Page {
+        let (next, end) = self.0.get();
+        if next == end {
+            return null_mut();
+        }
+        self.0.set((next + PAGE, end));
+        next as *mut Page
+    }
+}
 
 /// One thread's allocator state ([module docs](self)). The `Cell` fields
 /// belong to the thread that owns the heap: its current thread, or the
@@ -201,6 +231,12 @@ pub(crate) struct Heap {
     remote: Remote,
     /// Owned like pages. Zero initializes an unused allocation sampler.
     pub(crate) profile: Cell<crate::otel::Cursor>,
+    /// After all fields addressed directly by generated code.
+    unused: FreshPages,
+    /// Whether the thread currently owning this heap has an active arena.
+    /// Zeroed at creation; cleared on adopt so a recycled heap never carries
+    /// a stale arena flag across threads.
+    pub(crate) in_arena: Cell<bool>,
 }
 
 // SAFETY: the `Cell` fields are only touched by the heap's one owner at a
@@ -236,7 +272,8 @@ pub(crate) fn owns(p: *const u8) -> bool {
     // A block reaches another thread only through a synchronisation that
     // also publishes the range, so relaxed loads see it; before the range
     // exists both are 0 and nothing is owned.
-    (p as usize).wrapping_sub(HOT.range_base.load(Relaxed)) < HOT.range_len.load(Relaxed)
+    crate::sys::untag_addr(p as usize).wrapping_sub(HOT.range_base.load(Relaxed))
+        < HOT.range_len.load(Relaxed)
 }
 
 /// The size of the class of `p`, a live block of this allocator.
@@ -259,6 +296,56 @@ pub(crate) unsafe fn class_at(p: *const u8) -> usize {
     unsafe { (*page_of(p)).class as usize }
 }
 
+/// A release walk often frees a whole list built by another worker. Link
+/// those dead blocks privately, then publish the chain in one operation.
+/// The pending blocks still count as used on their pages, so the owner
+/// cannot recycle a page before draining its chain, even if it parks.
+#[derive(Default)]
+pub(crate) struct RemoteBatch {
+    owner: *mut Heap,
+    head: *mut Free,
+    tail: *mut Free,
+    len: usize,
+}
+
+impl RemoteBatch {
+    // At most 32 KiB of small blocks awaiting publication per walk.
+    const LIMIT: usize = 64;
+
+    /// `b` is exclusively ours to free and belongs to `owner`. Both
+    /// remain valid until publication. Heaps outlive their threads.
+    #[cold]
+    #[inline(never)]
+    unsafe fn add(&mut self, owner: *mut Heap, b: *mut Free) {
+        if self.owner != owner || self.len == Self::LIMIT {
+            self.flush();
+            self.owner = owner;
+            // push_remote writes the tail's link on each CAS attempt.
+            self.tail = b;
+        } else {
+            unsafe { (*b).next = self.head };
+        }
+        self.head = b;
+        self.len += 1;
+    }
+
+    fn flush(&mut self) {
+        if !self.head.is_null() {
+            unsafe { (*self.owner).push_remote(self.head, self.tail) };
+            self.head = null_mut();
+            self.owner = null_mut();
+            self.tail = null_mut();
+            self.len = 0;
+        }
+    }
+}
+
+impl Drop for RemoteBatch {
+    fn drop(&mut self) {
+        self.flush();
+    }
+}
+
 /// Free `p`, a live block of this allocator. `local` is the calling
 /// thread's heap ([`local`]), when it has one.
 ///
@@ -267,6 +354,48 @@ pub(crate) unsafe fn class_at(p: *const u8) -> usize {
 /// `p` is a live block this allocator handed out, not used again.
 #[inline(always)]
 pub(crate) unsafe fn free(p: *mut u8, local: Option<&Heap>) {
+    unsafe { free_in_batch(p, local, None) }
+}
+
+/// Snapshot the small-allocator address range for loop-invariant checks inside
+/// `release_graph`. `range_base` is immutable once set and `range_len` only
+/// grows, so a hit proves ownership; a miss falls back to `small::owns`.
+#[inline(always)]
+pub(crate) fn range_snapshot() -> (usize, usize) {
+    (HOT.range_base.load(Relaxed), HOT.range_len.load(Relaxed))
+}
+
+/// Free `base` on its already-verified small-allocator page, returning the
+/// block's class size in bytes for batched accounting at walk completion.
+///
+/// # Safety
+///
+/// `base` is a live block owned by this allocator, not used again.
+#[inline(always)]
+pub(crate) unsafe fn free_small_counted(
+    base: *mut u8,
+    local_ptr: *const Heap,
+    batch: &mut RemoteBatch,
+) -> usize {
+    let page = page_of(base);
+    let size = unsafe { (*page).size as usize };
+    let owner = unsafe { (*page).heap.load(Relaxed) };
+    if std::ptr::eq(local_ptr, owner) {
+        unsafe { (*owner).free_local(page, base.cast()) };
+    } else {
+        unsafe { batch.add(owner, base.cast()) };
+    }
+    size
+}
+
+/// Like [`free`], but a graph release can collect remote frees until
+/// the walk ends. Local blocks always go straight to their own page.
+///
+/// # Safety
+///
+/// As for [`free`].
+#[inline(always)]
+pub(crate) unsafe fn free_in_batch(p: *mut u8, local: Option<&Heap>, batch: Option<&mut RemoteBatch>) {
     let page = page_of(p);
     let owner = unsafe { (*page).heap.load(Relaxed) };
     // Every live page has a non-null `owner`, so one pointer compare handles
@@ -274,8 +403,10 @@ pub(crate) unsafe fn free(p: *mut u8, local: Option<&Heap>) {
     let local_ptr = local.map_or(std::ptr::null(), |h| h as *const Heap);
     if std::ptr::eq(local_ptr, owner) {
         unsafe { (*owner).free_local(page, p.cast()) }
+    } else if let Some(batch) = batch {
+        unsafe { batch.add(owner, p.cast()) }
     } else {
-        unsafe { (*owner).push_remote(p.cast()) }
+        unsafe { (*owner).push_remote(p.cast(), p.cast()) }
     }
 }
 
@@ -450,7 +581,7 @@ impl Heap {
         }
     }
 
-    /// An empty page: from this heap's cache, the shared pool, a parked
+    /// An empty page: from this heap's cache or batch, the shared pool, a parked
     /// heap's remote frees, or the fresh range, in that order. Null when
     /// none is left.
     #[cold]
@@ -461,6 +592,10 @@ impl Heap {
             self.cache.set(unsafe { (*page).next });
             self.cached.set(self.cached.get() - 1);
             return page;
+        }
+        let unused = self.unused.take();
+        if !unused.is_null() {
+            return unused;
         }
         // Before growing the range, recycle what other threads freed into
         // parked heaps. A few collections at most: a heap whose frees
@@ -475,7 +610,7 @@ impl Heap {
                 }
                 match collect.then(|| unsafe { s.unpark_pending() }).flatten() {
                     Some(h) => (null_mut(), Some(h)),
-                    None => (unsafe { s.fresh() }, None),
+                    None => (s.fresh(&self.unused), None),
                 }
             });
             let Some(parked) = parked else {
@@ -502,15 +637,16 @@ impl Heap {
         }
     }
 
-    /// Push `b`, a block of one of this heap's pages, from a thread that
-    /// does not own the heap.
+    /// Publish an exclusively held, nonempty chain of this heap's blocks.
+    /// Only the tail link changes on retry. On success the owner can
+    /// drain and reuse every block immediately.
     #[cold]
     #[inline(never)]
-    unsafe fn push_remote(&self, b: *mut Free) {
+    unsafe fn push_remote(&self, first: *mut Free, tail: *mut Free) {
         let mut head = self.remote.0.load(Relaxed);
         loop {
-            unsafe { (*b).next = head };
-            match self.remote.0.compare_exchange_weak(head, b, Release, Relaxed) {
+            unsafe { (*tail).next = head };
+            match self.remote.0.compare_exchange_weak(head, first, Release, Relaxed) {
                 Ok(_) => return,
                 Err(h) => head = h,
             }
@@ -543,6 +679,15 @@ impl Heap {
                 page = next;
             }
         }
+        // A short-lived worker must not strand the rest of its batch.
+        loop {
+            let page = self.unused.take();
+            if page.is_null() {
+                break;
+            }
+            unsafe { (*page).next = pooled };
+            pooled = page;
+        }
         if !pooled.is_null() {
             SHARED.with(|s| {
                 while !pooled.is_null() {
@@ -572,6 +717,7 @@ struct Teardown;
 
 impl Drop for Teardown {
     fn drop(&mut self) {
+        tls_fast_heap_set(null_mut());
         let h = CURRENT.with(|c| c.replace(GONE as *mut Heap));
         if HOT.sole_thread.load(Relaxed) == crate::sys::thread_word() {
             // A later thread may be given this thread's word.
@@ -592,7 +738,8 @@ impl Drop for Teardown {
 /// writable statics (`HEAPS`, `SHARED`) so `local()` and `owns()` read one
 /// clean cache line with zero false sharing.
 ///
-/// The program's thread ([`crate::platform::cinch_run_main`] claims it
+/// On Linux all threads access the heap through TLS directly. Elsewhere
+/// the program's thread ([`crate::platform::cinch_run_main`] claims it
 /// with [`claim_sole`]) finds its heap through `sole_thread` and
 /// `sole_heap`: a compare of its thread register
 /// ([`crate::sys::thread_word`]) with a global word, instead of a
@@ -632,16 +779,181 @@ static STARTED_THREADS: AtomicUsize = AtomicUsize::new(0);
 #[unsafe(no_mangle)]
 pub static CINCH_FAST_SOLE_DISABLED: AtomicU8 = AtomicU8::new(0);
 
-/// Exported sole-thread heap pointer for generated code's inline allocator
-/// fast path (`@cinch.typed.alloc.ctor.{8,16,24}`, v2 with `Tally.credit`
-/// accounting at offset 544, per-page freelist pop at offset 0, and inline
-/// bump-pointer `bump < end` allocation at offsets 8/16 — see Chris Wellons,
-/// "Arena allocator tips and tricks", and Travis Downs / Paul Khuong on hot
-/// single-cache-line page headers). Non-null ONLY while the process is
-/// single-threaded in `BATCHED` mode with no active allocation hooks,
+/// Exported sole-thread heap pointer for legacy Stage 0 / N-1 seed generated
+/// code (`@cinch.typed.alloc.ctor.{8,16,24}`). Non-null ONLY while the process
+/// is single-threaded in `BATCHED` mode with no active arena, allocation hooks,
 /// explicit heap limit, leak check, RC debug, or alloc stats.
 #[unsafe(no_mangle)]
 pub static CINCH_FAST_SOLE_HEAP_V2: AtomicPtr<Heap> = AtomicPtr::new(null_mut());
+
+/// Global fast-path gate (`1` = allowed, `0` = slow path) read by generated
+/// `@cinch.typed.alloc.*` helpers alongside per-thread `CINCH_TLS_FAST_HEAP`.
+/// Stays `1` across multi-threaded `parMap` execution on all cores; drops to
+/// `0` whenever `SLOW_ALLOC_HOOKS != 0`, `MODE != BATCHED`, or diagnostic modes
+/// (`CINCH_ALLOC_STATS`, `CINCH_LEAK_CHECK`, `CINCH_RC_DEBUG`, explicit
+/// `CINCH_HEAP_LIMIT`) are active.
+#[unsafe(no_mangle)]
+pub static CINCH_FAST_ALLOC_ENABLED: AtomicU8 = AtomicU8::new(0);
+
+#[cfg(any(
+    all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")),
+    all(target_os = "macos", any(target_arch = "aarch64", target_arch = "x86_64"))
+))]
+const HAS_TLS_FAST_HEAP: bool = true;
+
+#[cfg(not(any(
+    all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")),
+    all(target_os = "macos", any(target_arch = "aarch64", target_arch = "x86_64"))
+)))]
+const HAS_TLS_FAST_HEAP: bool = false;
+
+#[cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))]
+core::arch::global_asm!(
+    ".section .tbss,\"awT\",@nobits",
+    ".globl CINCH_TLS_FAST_HEAP",
+    ".p2align 3",
+    ".type CINCH_TLS_FAST_HEAP, @object",
+    ".size CINCH_TLS_FAST_HEAP, 8",
+    "CINCH_TLS_FAST_HEAP:",
+    ".zero 8",
+    ".previous",
+);
+
+#[cfg(all(target_os = "macos", any(target_arch = "aarch64", target_arch = "x86_64")))]
+core::arch::global_asm!(
+    ".tbss _CINCH_TLS_FAST_HEAP$tlv$init, 8, 3",
+    ".section __DATA,__thread_vars,thread_local_variables",
+    ".globl _CINCH_TLS_FAST_HEAP",
+    "_CINCH_TLS_FAST_HEAP:",
+    ".quad __tlv_bootstrap",
+    ".quad 0",
+    ".quad _CINCH_TLS_FAST_HEAP$tlv$init",
+    ".section __TEXT,__text,regular,pure_instructions",
+);
+
+/// Write the calling thread's `CINCH_TLS_FAST_HEAP` slot (pointing at this
+/// thread's [`Heap`], or null while in an arena or tearing down).
+#[inline(always)]
+pub(crate) fn tls_fast_heap_set(p: *mut Heap) {
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    unsafe {
+        core::arch::asm!(
+            "mov {off}, qword ptr [rip + CINCH_TLS_FAST_HEAP@GOTTPOFF]",
+            "mov qword ptr fs:[{off}], {val}",
+            off = out(reg) _,
+            val = in(reg) p,
+            options(nostack, preserves_flags),
+        );
+    }
+    #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+    unsafe {
+        core::arch::asm!(
+            "adrp {off}, :gottprel:CINCH_TLS_FAST_HEAP",
+            "ldr {off}, [{off}, :gottprel_lo12:CINCH_TLS_FAST_HEAP]",
+            "mrs {tp}, tpidr_el0",
+            "str {val}, [{tp}, {off}]",
+            off = out(reg) _,
+            tp = out(reg) _,
+            val = in(reg) p,
+            options(nostack, preserves_flags),
+        );
+    }
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    unsafe {
+        let slot: *mut *mut Heap;
+        core::arch::asm!(
+            "adrp x0, _CINCH_TLS_FAST_HEAP@TLVPPAGE",
+            "ldr x0, [x0, _CINCH_TLS_FAST_HEAP@TLVPPAGEOFF]",
+            "ldr x8, [x0]",
+            "blr x8",
+            out("x0") slot,
+            clobber_abi("C"),
+        );
+        slot.write(p);
+    }
+    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+    unsafe {
+        let slot: *mut *mut Heap;
+        core::arch::asm!(
+            "mov rax, qword ptr [rip + _CINCH_TLS_FAST_HEAP@TLVP]",
+            "call qword ptr [rax]",
+            out("rax") slot,
+            clobber_abi("C"),
+        );
+        slot.write(p);
+    }
+    #[cfg(not(any(
+        all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")),
+        all(target_os = "macos", any(target_arch = "aarch64", target_arch = "x86_64"))
+    )))]
+    {
+        let _ = p;
+    }
+}
+
+/// Read the calling thread's `CINCH_TLS_FAST_HEAP` slot (for unit tests).
+#[cfg(test)]
+#[inline(always)]
+pub(crate) fn tls_fast_heap_get() -> *mut Heap {
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    unsafe {
+        let out: *mut Heap;
+        core::arch::asm!(
+            "mov {off}, qword ptr [rip + CINCH_TLS_FAST_HEAP@GOTTPOFF]",
+            "mov {out}, qword ptr fs:[{off}]",
+            off = out(reg) _,
+            out = out(reg) out,
+            options(readonly, nostack, preserves_flags),
+        );
+        return out;
+    }
+    #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+    unsafe {
+        let out: *mut Heap;
+        core::arch::asm!(
+            "adrp {off}, :gottprel:CINCH_TLS_FAST_HEAP",
+            "ldr {off}, [{off}, :gottprel_lo12:CINCH_TLS_FAST_HEAP]",
+            "mrs {tp}, tpidr_el0",
+            "ldr {out}, [{tp}, {off}]",
+            off = out(reg) _,
+            tp = out(reg) _,
+            out = out(reg) out,
+            options(readonly, nostack, preserves_flags),
+        );
+        return out;
+    }
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    unsafe {
+        let slot: *mut *mut Heap;
+        core::arch::asm!(
+            "adrp x0, _CINCH_TLS_FAST_HEAP@TLVPPAGE",
+            "ldr x0, [x0, _CINCH_TLS_FAST_HEAP@TLVPPAGEOFF]",
+            "ldr x8, [x0]",
+            "blr x8",
+            out("x0") slot,
+            clobber_abi("C"),
+        );
+        return slot.read();
+    }
+    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+    unsafe {
+        let slot: *mut *mut Heap;
+        core::arch::asm!(
+            "mov rax, qword ptr [rip + _CINCH_TLS_FAST_HEAP@TLVP]",
+            "call qword ptr [rax]",
+            out("rax") slot,
+            clobber_abi("C"),
+        );
+        return slot.read();
+    }
+    #[cfg(not(any(
+        all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")),
+        all(target_os = "macos", any(target_arch = "aarch64", target_arch = "x86_64"))
+    )))]
+    {
+        null_mut()
+    }
+}
 
 /// Permanently disable [`CINCH_FAST_SOLE_HEAP_V2`] before spawning any
 /// second thread or entering generated code from a foreign OS thread.
@@ -657,15 +969,18 @@ pub extern "C" fn cinch_enter_multithreaded() {
     disable_fast_sole();
 }
 
-/// Synchronize [`CINCH_FAST_SOLE_HEAP_V2`] with the current sole-thread and
-/// slow-hook state.
+/// Synchronize [`CINCH_FAST_SOLE_HEAP_V2`] and [`CINCH_FAST_ALLOC_ENABLED`]
+/// with the current sole-thread and slow-hook state.
 pub(crate) fn sync_fast_sole_heap() {
+    let tls_ok = HAS_TLS_FAST_HEAP && crate::heap::tls_inline_alloc_allowed();
+    CINCH_FAST_ALLOC_ENABLED.store(u8::from(tls_ok), Release);
     let st = HOT.sole_thread.load(Acquire);
     if CINCH_FAST_SOLE_DISABLED.load(Acquire) == 0
         && STARTED_THREADS.load(Acquire) <= 1
         && st != SOLE_UNCLAIMED
         && st != SOLE_CLAIMING
         && st != SOLE_RETIRED
+        && !crate::allocator::has_active_scoped_heaps()
         && crate::heap::inline_alloc_allowed()
     {
         CINCH_FAST_SOLE_HEAP_V2.store(HOT.sole_heap.load(Relaxed), Release);
@@ -677,6 +992,8 @@ pub(crate) fn sync_fast_sole_heap() {
 /// Give the calling thread the sole heap's fast path, if no thread has
 /// had it.
 pub(crate) fn claim_sole() {
+    // Generated code still uses CINCH_FAST_SOLE_HEAP_V2 on Linux,
+    // independently of the direct TLS lookup in local().
     let word = crate::sys::thread_word();
     if word == crate::sys::NO_THREAD_WORD {
         return;
@@ -705,17 +1022,20 @@ pub(crate) fn claim_sole() {
 /// system allocator.
 #[inline(always)]
 pub(crate) fn local() -> Option<&'static Heap> {
-    if crate::sys::thread_word() == HOT.sole_thread.load(Relaxed) {
+    // On Linux the linker can relax this TLS access to a direct load.
+    // All workers get the same fast path, including a thief executing
+    // a range of allocation-heavy jobs.
+    if !cfg!(target_os = "linux") && crate::sys::thread_word() == HOT.sole_thread.load(Relaxed) {
         return Some(unsafe { &*HOT.sole_heap.load(Relaxed) });
     }
-    local_slow()
+    local_current()
 }
 
-/// [`local`] through the thread-local variable. Kept out-of-line so the
-/// sole-thread fast path in callers stays leaf-sized and free of TLS spills.
-#[cold]
-#[inline(never)]
-fn local_slow() -> Option<&'static Heap> {
+/// Keep TLS out of the sole-thread fast path on targets using it.
+#[cfg_attr(not(target_os = "linux"), cold)]
+#[cfg_attr(not(target_os = "linux"), inline(never))]
+#[cfg_attr(target_os = "linux", inline(always))]
+fn local_current() -> Option<&'static Heap> {
     let h = CURRENT.with(Cell::get);
     if h as usize > GONE {
         return Some(unsafe { &*h });
@@ -754,7 +1074,13 @@ fn start() -> Option<&'static Heap> {
         h = create();
     }
     CURRENT.with(|c| c.set(if h.is_null() { GONE as *mut Heap } else { h }));
-    (!h.is_null()).then(|| unsafe { &*h })
+    if !h.is_null() {
+        tls_fast_heap_set(h);
+        sync_fast_sole_heap();
+        Some(unsafe { &*h })
+    } else {
+        None
+    }
 }
 
 /// A new heap, registered in [`HEAPS`]; null when the system refuses it.
@@ -844,6 +1170,7 @@ impl Shared {
         let h = self.parked;
         if !h.is_null() {
             self.parked = unsafe { (*h).parked_next.get() };
+            unsafe { (*h).in_arena.set(false) };
         }
         h
     }
@@ -868,7 +1195,7 @@ impl Shared {
     /// A page from the unused part of the range, reserving the range on
     /// first use and committing it a chunk at a time. Null when the range
     /// is used up or cannot be had.
-    unsafe fn fresh(&mut self) -> *mut Page {
+    fn fresh(&mut self, unused: &FreshPages) -> *mut Page {
         if !self.reserved {
             self.reserved = true;
             self.reserve();
@@ -883,9 +1210,7 @@ impl Shared {
             }
             self.committed += chunk;
         }
-        let page = self.next as *mut Page;
-        self.next += PAGE;
-        page
+        unused.claim(&mut self.next, self.committed)
     }
 
     fn reserve(&mut self) {
@@ -899,24 +1224,46 @@ impl Shared {
             self.limit = base + size;
             self.next = base;
             self.committed = base;
-            HOT.range_base.store(base, Release);
+            HOT.range_base.store(crate::sys::untag_addr(base), Release);
             HOT.range_len.store(size, Release);
             return;
         }
     }
 }
 
+/// Only the shared page pool needs this lock. The Linux standard library
+/// uses an inline futex mutex, so a waiter can park without allocating or
+/// repeatedly yielding when a page commit stalls. Other targets can use
+/// allocating mutex implementations and must keep the spin lock below.
+#[cfg(target_os = "linux")]
+struct Locked<T>(std::sync::Mutex<T>);
+
+#[cfg(target_os = "linux")]
+impl<T> Locked<T> {
+    const fn new(value: T) -> Self {
+        Self(std::sync::Mutex::new(value))
+    }
+
+    fn with<R>(&self, f: impl FnOnce(&mut T) -> R) -> R {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        f(&mut *guard)
+    }
+}
+
 /// A spin lock: the allocator cannot use a lock that might allocate, and
 /// every critical section here is a few pointer moves (or, rarely, one
 /// `mmap`/`mprotect`).
+#[cfg(not(target_os = "linux"))]
 struct Locked<T> {
     held: AtomicBool,
     value: UnsafeCell<T>,
 }
 
 // SAFETY: the value is only reached through `with`, under the lock.
+#[cfg(not(target_os = "linux"))]
 unsafe impl<T: Send> Sync for Locked<T> {}
 
+#[cfg(not(target_os = "linux"))]
 impl<T> Locked<T> {
     const fn new(value: T) -> Self {
         Locked { held: AtomicBool::new(false), value: UnsafeCell::new(value) }
@@ -955,6 +1302,26 @@ mod tests {
 
     fn give(p: *mut u8) {
         unsafe { free(p, local()) }
+    }
+
+    #[test]
+    fn fresh_page_batches_are_disjoint_and_stop_at_the_commit_boundary() {
+        // Model the last full batch and one short batch with page offsets.
+        // No memory at these addresses is read or written.
+        let a = FreshPages::default();
+        let b = FreshPages::default();
+        let mut next = PAGE;
+        let committed = (1 + FRESH_PAGES + 2) * PAGE;
+        assert!(a.take().is_null());
+        assert_eq!(a.claim(&mut next, committed) as usize, PAGE);
+        assert_eq!(b.claim(&mut next, committed) as usize, (1 + FRESH_PAGES) * PAGE);
+        assert_eq!(next, committed);
+        assert_eq!(b.take() as usize, committed - PAGE);
+        assert!(b.take().is_null());
+        for i in 2..=FRESH_PAGES {
+            assert_eq!(a.take() as usize, i * PAGE);
+        }
+        assert!(a.take().is_null());
     }
 
     #[test]
@@ -1039,6 +1406,43 @@ mod tests {
     }
 
     #[test]
+    fn remote_batches_flush_on_capacity_owner_change_and_drop() {
+        // Model just the remote stacks. As in create(), zero is a valid
+        // empty heap. No page allocation or drain uses these test heaps.
+        let mut a: Heap = unsafe { std::mem::zeroed() };
+        let mut b: Heap = unsafe { std::mem::zeroed() };
+        let owner_a = &raw mut a;
+        let owner_b = &raw mut b;
+        const N: usize = RemoteBatch::LIMIT;
+        let mut blocks = [const { Free { next: null_mut() } }; N + 3];
+        let ptr = blocks.as_mut_ptr();
+        let mut batch = RemoteBatch::default();
+        unsafe {
+            for i in 0..N {
+                batch.add(owner_a, ptr.add(i));
+            }
+            assert!(a.remote.0.load(Acquire).is_null());
+            batch.add(owner_a, ptr.add(N));
+            assert_eq!(a.remote.0.load(Acquire), ptr.add(N - 1));
+            batch.add(owner_b, ptr.add(N + 1));
+            assert_eq!(a.remote.0.load(Acquire), ptr.add(N));
+            batch.add(owner_b, ptr.add(N + 2));
+            assert!(b.remote.0.load(Acquire).is_null());
+            drop(batch);
+            // The one-block second publication must preserve the older
+            // chain. No block can occur twice or under the wrong owner.
+            for (heap, range) in [(&a, 0..N + 1), (&b, N + 1..N + 3)] {
+                let mut next = heap.remote.0.swap(null_mut(), Acquire);
+                for i in range.rev() {
+                    assert_eq!(next, ptr.add(i));
+                    next = (*next).next;
+                }
+                assert!(next.is_null());
+            }
+        }
+    }
+
+    #[test]
     fn concurrent_cross_thread_frees_keep_every_block_intact() {
         // Each thread allocates, stamps and hands blocks to the next
         // thread, which checks the stamp and frees them.
@@ -1064,9 +1468,14 @@ mod tests {
                         tx.send(batch).unwrap();
                         let got = rx.recv().unwrap();
                         let from = (t + threads - 1) % threads;
+                        let mut pending = RemoteBatch::default();
                         for (i, p) in got.into_iter().enumerate() {
                             assert_eq!(unsafe { (p as *const u64).read() }, (from * 1_000_000 + i) as u64);
-                            give(p as *mut u8);
+                            if r % 2 == 0 {
+                                give(p as *mut u8);
+                            } else {
+                                unsafe { free_in_batch(p as *mut u8, local(), Some(&mut pending)) };
+                            }
                         }
                     }
                 })
@@ -1121,5 +1530,45 @@ mod tests {
             CINCH_FAST_SOLE_HEAP_V2.load(Acquire).is_null(),
             "sync_fast_sole_heap must never re-enable CINCH_FAST_SOLE_HEAP_V2 once disabled"
         );
+    }
+
+    #[test]
+    fn tls_fast_heap_is_per_thread_and_clears_locally_on_arena_entry() {
+        if !HAS_TLS_FAST_HEAP {
+            return;
+        }
+        let main_h = local().expect("main thread heap") as *const Heap as *mut Heap;
+        let main_h_addr = main_h as usize;
+        assert_eq!(tls_fast_heap_get(), main_h);
+
+        let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
+        let b2 = barrier.clone();
+        let worker = std::thread::spawn(move || {
+            let worker_h = local().expect("worker thread heap") as *const Heap as *mut Heap;
+            assert_eq!(tls_fast_heap_get(), worker_h);
+            assert_ne!(worker_h as usize, main_h_addr);
+            // Wait while main enters a phase arena: worker's TLS fast heap MUST stay intact!
+            b2.wait();
+            assert_eq!(
+                tls_fast_heap_get(),
+                worker_h,
+                "another thread entering an arena must not clear this thread's CINCH_TLS_FAST_HEAP"
+            );
+            b2.wait();
+            // Entering a phase arena on the worker clears ONLY the worker's TLS slot,
+            // and leaving restores it cleanly.
+            let arena = unsafe { crate::arena::cinch_arena_enter_phase(4096) };
+            assert!(tls_fast_heap_get().is_null());
+            unsafe { crate::arena::cinch_arena_exit_phase(arena) };
+            assert_eq!(tls_fast_heap_get(), worker_h);
+        });
+
+        let main_arena = unsafe { crate::arena::cinch_arena_enter_phase(4096) };
+        assert!(tls_fast_heap_get().is_null());
+        barrier.wait();
+        barrier.wait();
+        unsafe { crate::arena::cinch_arena_exit_phase(main_arena) };
+        assert_eq!(tls_fast_heap_get(), main_h);
+        worker.join().expect("worker thread must succeed");
     }
 }

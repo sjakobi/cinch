@@ -1,13 +1,13 @@
--- | Positional byte sources and bounded, independently seekable reader views.
--- All offsets and sizes are unsigned 64-bit words (`U64`). Short reads return
--- the available prefix, and a positive read returning empty bytes means EOF.
-import effect/stream as stream
 import data/bytes
 import data/machine
 import data/nat
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import effect/stream (ByteReader, StreamError, InvalidCount)
+import effect/stream (ByteReader, InvalidCount, StreamError)
+-- | Positional byte sources and bounded, independently seekable reader views.
+-- All offsets and sizes are unsigned 64-bit words (`U64`). Short reads return
+-- the available prefix, and a positive read returning empty bytes means EOF.
+import effect/stream as stream
 
 export ByteReaderAt, reader-at, reader-at-bytes, stream-read-at
 export ByteSection, reader-section, outer, size, position

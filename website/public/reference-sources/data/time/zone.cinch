@@ -59,25 +59,31 @@
 --     different names are neither clearly equal nor clearly distinct;
 --     `Data.Time.Zoned` compares names and says so.
 
-import data/time/offset as offset
-import data/time/zone/posix as posix
-import data/bool as bool
 import algebra/arithmetic
+import data/bool as bool
 import data/bytes
 import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import relation/eq
-import relation/ord
-import data/time/timestamp hiding (min, max, checked-sub, saturating-sub, cmp)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import data/time/date-time (DateTime)
 import data/time/date-time as DT
-import data/time/offset hiding (utc, negate, min, max, cmp)
+import data/time/offset hiding (cmp, max, min, negate, utc)
+import data/time/offset as offset
+import data/time/timestamp hiding (checked-sub, cmp, max, min, saturating-sub)
+import data/time/zone/posix hiding (
+  info-at, info-at-unix-seconds, next-transition, next-transition-unix-seconds, offset-at,
+  previous-transition, previous-transition-unix-seconds, to-ambiguous
+)
+import data/time/zone/posix as posix
 import data/time/zone/types
-import data/time/zone/posix hiding (offset-at, info-at, to-ambiguous, next-transition, previous-transition, info-at-unix-seconds, next-transition-unix-seconds, previous-transition-unix-seconds)
+import relation/eq
+import relation/ord
 
 export module data/time/zone/types
 export Zone
@@ -93,7 +99,6 @@ export to-timestamp-later, to-timestamp-reject
 export next-transition, previous-transition
 export info-at-unix-seconds, next-transition-unix-seconds
 export previous-transition-unix-seconds
-
 
 -- The array entry points, bound here (see REPRESENTATION): the
 -- same runtime functions `Data.Array` and `Data.Array.Packed` bind,

@@ -1,0 +1,15 @@
+import effect/concurrent
+
+#[diverges]
+worker: Runtime r => Nat -> [Cancel r] Unit
+worker n = if {{poll}} () then () else worker n
+
+main: {{row}} Int
+main = with-background (do
+  answer <- withScope (\s -> do
+    first <- spawn s (\u -> {{child}})
+    second <- spawn s (\u -> Ok (worker 1))
+    joinAllOrCancel s first second)
+  case answer of
+    Ok _ -> ()
+    Err e -> (e: Unit)) 0

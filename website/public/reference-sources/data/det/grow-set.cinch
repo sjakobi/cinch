@@ -4,13 +4,15 @@
 -- and never removed. Duplicate inserts are idempotent. Useful for parallel
 -- graph exploration, reachability, and worklist frontiers.
 
-import effect/concurrent/atomic as atomic
-import data/concurrent/hash-map (HashMap, cmap-new, cmap-contains, cmap-insert, cmap-size, cmap-to-list)
+import data/concurrent/hash-map (
+  HashMap, cmap-contains, cmap-insert, cmap-new, cmap-size, cmap-to-list
+)
 import data/hash (Hash)
-import data/list (List, Nil, Cons)
-import data/option (Option, Some, None)
-import data/result (Result, Ok, Err)
-import effect/concurrent/atomic (Atomic, MemoryOrder, Acquire, SeqCst, load, store)
+import data/list (Cons, List, Nil)
+import data/option (None, Option, Some)
+import data/result (Err, Ok, Result)
+import effect/concurrent/atomic (Acquire, Atomic, MemoryOrder, SeqCst, load, store)
+import effect/concurrent/atomic as atomic
 import effect/det (Error, FreezeConflict)
 import relation/eq (Eq)
 

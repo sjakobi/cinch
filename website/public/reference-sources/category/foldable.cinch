@@ -5,13 +5,13 @@
 --
 -- NonEmpty is a refinement. Use unrefine to expose its List carrier.
 
+import algebra/monoid
+import algebra/semigroup
+import algebra/semiring
 import data/core
 import data/ordering
 import relation/eq
 import relation/ord
-import algebra/semigroup
-import algebra/monoid
-import algebra/semiring
 
 -- Visit left to right. More passes the new accumulator to the next
 -- element. Halt returns immediately, including from nested subtrees.

@@ -12,7 +12,7 @@ import cinch/core/syntax (
   CPSymbol, CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProofComb, CProofRef,
   CProofRefl, CProofSearch, CProofTodo, CProved, CQualElim, CQualIntro, CQualifiedUse,
   CRecursiveBinding, CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefine,
-  CRefineProof, CRequire, CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith,
+  CRefineProof, CRequire, CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith,
   CoreEvidence, CoreGiven, CorePattern, CoreTerm
 
 )
@@ -49,7 +49,6 @@ given-mentions pred g = case g of CoreGiven _ _ ty -> pred ty
 givens-mention: (UType -> Bool) -> list/List CoreGiven -> Bool
 givens-mention pred gs = any (given-mentions pred) gs
 
-#[diverges]
 pattern-mentions: Observation -> (UType -> Bool) -> CorePattern -> Bool
 pattern-mentions obs pred p = case p of
   CPWild _ ty -> pred ty
@@ -70,11 +69,9 @@ pattern-mentions obs pred p = case p of
   CPField _ x rest -> pattern-mentions obs pred x || pattern-mentions obs pred rest
   CPDone _ -> False
 
-#[diverges]
 patterns-mention: Observation -> (UType -> Bool) -> list/List CorePattern -> Bool
 patterns-mention obs pred ps = any (pattern-mentions obs pred) ps
 
-#[diverges]
 evidence-mentions: (UType -> Bool) -> (String -> Bool) -> CoreEvidence -> Bool
 evidence-mentions ty-pred inst-pred ev = case ev of
   CENeeded _ ty scope -> ty-pred ty || givens-mention ty-pred scope
@@ -96,11 +93,9 @@ evidence-mentions ty-pred inst-pred ev = case ev of
 evidences-mention: (UType -> Bool) -> (String -> Bool) -> list/List CoreEvidence -> Bool
 evidences-mention ty-pred inst-pred evs = any (evidence-mentions ty-pred inst-pred) evs
 
-#[diverges]
 openings-mention: (UType -> Bool) -> list/List (Nat, UType) -> Bool
 openings-mention pred xs = any (\(_, ty) -> pred ty) xs
 
-#[diverges]
 term-mentions: Observation -> (UType -> Bool) -> (String -> Bool) -> (String -> Bool) -> CoreTerm -> Bool
 term-mentions obs ty-pred inst-pred def-pred term = case term of
   CUse _ ty (GlobalSymbol name) _ actuals -> def-pred name || ty-pred ty || (obs.use-actuals) name actuals
@@ -121,6 +116,7 @@ term-mentions obs ty-pred inst-pred def-pred term = case term of
     || evidences-mention ty-pred inst-pred ev
   CInt _ ty _ -> ty-pred ty
   CString _ ty _ -> ty-pred ty
+  CBytes _ ty _ -> ty-pred ty
   CChar _ ty _ -> ty-pred ty
   CSymbol _ ty _ -> ty-pred ty
   CUnit _ ty -> ty-pred ty

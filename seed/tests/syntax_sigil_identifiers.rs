@@ -61,7 +61,7 @@ fn a_bang_before_a_token_tree_is_still_a_macro_invocation() {
 fn sigil_names_export_their_own_spelling() {
     let interfaces = check_source_interfaces(
         common::cinch_corpus::source("syntax_sigil_identifiers", "sigil_names_export_their_own_spelling"),
-        "sigil-export.cinch",
+        "Main.cinch",
     )
     .unwrap();
     let module = interfaces.iter().find(|iface| iface.module == "Main").unwrap();

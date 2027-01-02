@@ -651,7 +651,6 @@ data CmdView = {
   rc-consumed: U32,
   rc-buf-id: U32,
   rc-pad1: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -672,7 +671,6 @@ data BatchResult = {
   rb-parsed-count: U32,
   rb-bytes-consumed: U32,
   rb-total-args: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -703,7 +701,6 @@ data Value = {
   aux-off: U32,
   consumed: U32,
   int: I64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -838,24 +835,24 @@ match-cmd-dma base off len =
     b2 <- raw-load-u8 (wrapping-add-i64 p 2)
     let w = bit-or-u32 (pack-le4 b0 b1 b2 0) 2105376 -- 0x00202020
     case eq-u32 w (pack-le4 103 101 116 0) of
-      True -> cmd-get       -- "get"
+      True -> cmd-get -- "get"
       False ->
-        if eq-u32 w (pack-le4 115 101 116 0) then cmd-set  -- "set"
-        else if eq-u32 w (pack-le4 100 101 108 0) then cmd-del  -- "del"
-        else if eq-u32 w (pack-le4 116 116 108 0) then cmd-ttl  -- "ttl"
+        if eq-u32 w (pack-le4 115 101 116 0) then cmd-set -- "set"
+        else if eq-u32 w (pack-le4 100 101 108 0) then cmd-del -- "del"
+        else if eq-u32 w (pack-le4 116 116 108 0) then cmd-ttl -- "ttl"
         else cmd-unknown
   else if eq-u32 len 4 then do
     rw <- raw-load-u32 p
     let w = bit-or-u32 rw 538976288 -- 0x20202020
     case eq-u32 w (pack-le4 109 103 101 116) of
-      True -> cmd-mget       -- "mget"
+      True -> cmd-mget -- "mget"
       False ->
-        if eq-u32 w (pack-le4 109 115 101 116) then cmd-mset  -- "mset"
-        else if eq-u32 w (pack-le4 105 110 99 114) then cmd-incr   -- "incr"
-        else if eq-u32 w (pack-le4 100 101 99 114) then cmd-decr   -- "decr"
-        else if eq-u32 w (pack-le4 112 105 110 103) then cmd-ping  -- "ping"
-        else if eq-u32 w (pack-le4 113 117 105 116) then cmd-quit  -- "quit"
-        else if eq-u32 w (pack-le4 105 110 102 111) then cmd-info  -- "info"
+        if eq-u32 w (pack-le4 109 115 101 116) then cmd-mset -- "mset"
+        else if eq-u32 w (pack-le4 105 110 99 114) then cmd-incr -- "incr"
+        else if eq-u32 w (pack-le4 100 101 99 114) then cmd-decr -- "decr"
+        else if eq-u32 w (pack-le4 112 105 110 103) then cmd-ping -- "ping"
+        else if eq-u32 w (pack-le4 113 117 105 116) then cmd-quit -- "quit"
+        else if eq-u32 w (pack-le4 105 110 102 111) then cmd-info -- "info"
         else cmd-unknown
   else if eq-u32 len 5 then do
     rlo <- raw-load-u32 p
@@ -873,7 +870,7 @@ match-cmd-dma base off len =
     let w1 = u32-to-u64 (wrapping-shr-u32 rw1 16)
     let w64 = bit-or-u64 (bit-or-u64 w0 (wrapping-shl-u64 w1 32)) 35322350018592 -- 0x0000202020202020
     case eq-u64 w64 (pack-le8 101 120 112 105 114 101 0 0) of
-      True -> cmd-expire      -- "expire"
+      True -> cmd-expire -- "expire"
       False ->
         if eq-u64 w64 (pack-le8 101 120 105 115 116 115 0 0) then cmd-exists -- "exists"
         else cmd-unknown
@@ -901,11 +898,11 @@ match-cmd-bulk-fast base off len =
     rw <- raw-load-u32 p
     let w = bit-or-u32 (bit-and-u32 rw 0x00FFFFFF) 0x00202020
     let c0 = if eq-u32 w 0x006C7474 then cmd-ttl else cmd-unknown -- "ttl"
-    let c1 = if eq-u32 w 0x006C6564 then cmd-del else c0          -- "del"
-    let c2 = if eq-u32 w 0x00746573 then cmd-set else c1          -- "set"
+    let c1 = if eq-u32 w 0x006C6564 then cmd-del else c0 -- "del"
+    let c2 = if eq-u32 w 0x00746573 then cmd-set else c1 -- "set"
     case eq-u32 w 0x00746567 of
       True -> cmd-get
-      False -> c2                      -- "get"
+      False -> c2 -- "get"
   else if eq-u32 len 4 then do
     rw <- raw-load-u32 p
     let w = bit-or-u32 rw 0x20202020
@@ -952,7 +949,6 @@ data LineScanRes = {
   ls-pad0: U8,
   ls-pad1: U16,
   ls-cr-pos: U32,
-
 }
 -- | Strict SIMD line finder in `[base + start, base + end)`:
 --   * Uses `Engine.Simd.Scan.dma-find-crlf` for `\r\n` discovery.
@@ -997,7 +993,6 @@ data IntParseRes = {
   ip-pad1: U16,
   ip-pad2: U32,
   ip-val: I64,
-
 }
 -- | Accumulate unsigned digits in `[pos, end)` checking against `limit` (9223372036854775807
 -- for positive or 9223372036854775808 for negative).
@@ -1110,9 +1105,9 @@ match-cmd3-word: U32 -> U8
 match-cmd3-word raw =
   let w = bit-or-u32 (bit-and-u32 raw 0x00FFFFFF) 0x00202020 in
   let c0 = if eq-u32 w 0x006C7474 then cmd-ttl else cmd-unknown in -- "ttl"
-  let c1 = if eq-u32 w 0x006C6564 then cmd-del else c0 in          -- "del"
-  let c2 = if eq-u32 w 0x00746573 then cmd-set else c1 in          -- "set"
-  if eq-u32 w 0x00746567 then cmd-get else c2                      -- "get"
+  let c1 = if eq-u32 w 0x006C6564 then cmd-del else c0 in -- "del"
+  let c2 = if eq-u32 w 0x00746573 then cmd-set else c1 in -- "set"
+  if eq-u32 w 0x00746567 then cmd-get else c2 -- "get"
 
 -- | Pure SWAR single-word bulk header parser for `$<0..999>\r\n` given 8 wire bytes `w`.
 -- Returns `(hdr_len << 32) | blen` where `hdr_len in {4, 5, 6}`, or `0` on mismatch
@@ -1349,7 +1344,6 @@ data InlineTokRes = {
   it-off: U32,
   it-len: U32,
   it-next: U32,
-
 }
 #[no-alloc]
 scan-one-inline-tok: I64 -> U32 -> U32 -> [MVar] InlineTokRes
@@ -1974,7 +1968,6 @@ data SkipRes = {
   sk-pad0: U8,
   sk-pad1: U16,
   sk-end-pos: U32,
-
 }
 -- | Parse one RESP2/RESP3 frame header (and scalar payload). For aggregate types
 -- (`*`, `%`, `~`, `>`), returns header bytes in `rv-consumed` without descending
@@ -2381,7 +2374,7 @@ write-bool: I64 -> U32 -> U32 -> Bool -> [MVar] U32
 write-bool base pos cap v =
   if gt-u32 4 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else if v then put4 base pos 35 116 13 10 -- "#t\r\n"
-  else put4 base pos 35 102 13 10           -- "#f\r\n"
+  else put4 base pos 35 102 13 10 -- "#f\r\n"
 
 #[inline(always)]
 #[no-alloc]

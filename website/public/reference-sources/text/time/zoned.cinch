@@ -66,36 +66,43 @@
 --   - the unreachable `None` of `broken-down-from-timestamp-at-offset`
 --     (an offset outside +-93599) reads as the civil fields alone.
 
-import text/time/rfc9557 as rfc9557
-import text/time/strtime as strtime
-import text/time/iso as iso
-import text/time/scan as scan
-import data/time/zone as time-zone
+import data/bytes hiding (from-list)
 import data/machine
 import data/option
 import data/result hiding (from, map)
-import data/bytes hiding (from-list)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare)
-import relation/eq
-import relation/ord
-import text/time/scan (string-of-bytes, put-byte)
-import text/time/iso (
-  OffsetOutOfRange, offset-seconds, timestamp-from-string-with-offset,
-  timestamp-from-string-with-offset-lenient, date-length, write-date, time-length, write-time,
-  offset-length, write-offset)
-import text/time/strtime (
-  BrokenDown, broken-down-offset, broken-down-unix-seconds, broken-down-zone-name,
-  broken-down-with-zone-abbreviation, broken-down-with-zone-name, broken-down-from-datetime,
-  broken-down-from-timestamp-at-offset, broken-down-to-datetime, broken-down-to-timestamp, Format,
-  strftime-format, strftime, strptime)
-import text/time/rfc9557 hiding (Error, DateTime, MissingTime, TrailingInput, Ambiguous, OutOfRange, error-position, Reject, Offset)
-import data/time/timestamp (Timestamp)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-len,
+  sb-new
+)
 import data/time/date-time (DateTime)
 import data/time/date-time as DT
-import data/time/offset (Offset, from-seconds, to-seconds, timestamp-to-datetime)
-import data/time/zone (Disambiguation, Compatible, Zone, fixed)
-import data/time/zoned (Zoned, from-timestamp, timestamp, time-zone, offset, abbreviation)
+import data/time/offset (Offset, from-seconds, timestamp-to-datetime, to-seconds)
+import data/time/timestamp (Timestamp)
+import data/time/zone (Compatible, Disambiguation, Zone, fixed)
+import data/time/zone as time-zone
+import data/time/zoned (Zoned, abbreviation, from-timestamp, offset, time-zone, timestamp)
 import effect/time/zone
+import relation/eq
+import relation/ord
+import text/time/iso (
+  OffsetOutOfRange, date-length, offset-length, offset-seconds, time-length,
+  timestamp-from-string-with-offset, timestamp-from-string-with-offset-lenient, write-date,
+  write-offset, write-time
+)
+import text/time/iso as iso
+import text/time/rfc9557 hiding (
+  Ambiguous, DateTime, Error, MissingTime, Offset, OutOfRange, Reject, TrailingInput, error-position
+)
+import text/time/rfc9557 as rfc9557
+import text/time/scan (put-byte, string-of-bytes)
+import text/time/scan as scan
+import text/time/strtime (
+  BrokenDown, Format, broken-down-from-datetime, broken-down-from-timestamp-at-offset,
+  broken-down-offset, broken-down-to-datetime, broken-down-to-timestamp, broken-down-unix-seconds,
+  broken-down-with-zone-abbreviation, broken-down-with-zone-name, broken-down-zone-name, strftime,
+  strftime-format, strptime
+)
+import text/time/strtime as strtime
 
 export TextError, TextRfc9557, TextStrtime, TextLookup, TextMissingZone
 export timestamp-to-string-at, timestamp-to-string-at-precision
@@ -106,7 +113,6 @@ export broken-down-to-in, broken-down-to-at-offset, from-broken-down
 export text-lookup
 export from-string, from-string-lenient, from-string-with
 export strptime
-
 
 -- Which stage refused.
 data TextError

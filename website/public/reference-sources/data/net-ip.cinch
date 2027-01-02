@@ -14,27 +14,31 @@
 -- permitted on IPv6 addresses and must be non-empty, and prefixes forbid zones
 -- and leading zeros in the prefix bit length.
 
-import data/string as string
-import data/bytes as bytes
-import relation/eq
-import relation/ord
-import data/ordering
 import data/bool
-import data/nat (from-i64)
-import data/option hiding (map)
-import data/result hiding (from, map)
-import data/list
-import data/machine
-import data/wide
 import data/bytes hiding (from-list, len)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/bytes as bytes
 import data/hash
 import data/ip-addr
+import data/list
+import data/machine
+import data/nat (from-i64)
+import data/option hiding (map)
+import data/ordering
+import data/result hiding (from, map)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import data/wide
+import relation/eq
+import relation/ord
 import text/show (Show, show)
 
 export Error, InvalidAddr, InvalidAddrPort, InvalidPrefix, InvalidPrefixBits, InvalidBinary
 export netip-error-message
-export Addr, ipv4-unspecified, ipv6-unspecified, ipv6-loopback, ipv6-link-local-all-nodes, ipv6-link-local-all-routers
+export Addr, ipv4-unspecified, ipv6-unspecified, ipv6-loopback, ipv6-link-local-all-nodes,
+  ipv6-link-local-all-routers
 export parse-addr, addr-from4, addr-from16, addr-from-slice, addr-from-u32, addr-from-u128
 export addr-is4, addr-is6, addr-is4-in6, addr-unmap
 export addr-as4, addr-as16, addr-as-slice, addr-bit-len

@@ -138,6 +138,25 @@ fn proof_decl_by_todo_and_reason_compile_run_warn_and_record_manifest() {
 }
 
 #[test]
+fn forwarding_an_unfinished_proof_retains_its_source_obligation() {
+    let source = common::cinch_corpus::source("gradual_todo", "forwarded_proof");
+    let interfaces = check_source_interfaces(source, "Main.cinch").expect("check forwarded proof");
+    let main = interfaces
+        .iter()
+        .find(|i| i.module == "Main")
+        .expect("Main interface");
+    // The Rust seed also lists the lemmas that forward the obligation.
+    let original: Vec<_> = main
+        .assumptions
+        .declared
+        .iter()
+        .filter(|a| a.starts_with("proof-todo Main.pending:"))
+        .collect();
+    assert_eq!(original.len(), 1, "{:?}", main.assumptions.declared);
+    assert!(original[0].contains("source obligation"), "{original:?}");
+}
+
+#[test]
 fn fin_bound_and_refinement_witness_by_todo_run_cleanly() {
     let src = common::cinch_corpus::source("gradual_todo", "fin_bound_and_refinement_witness_by_todo_run_cleanly");
     let exit = run_source(src).expect("Fin and refinement by todo should compile and run");

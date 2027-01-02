@@ -132,7 +132,7 @@ fn static_refusals_for_linear_abort_and_nontail_cross_call() {
     refused_any(
         "multishot-inside-memo-group-refused",
         common::cinch_corpus::source("cross_call_effects", "static_refusals_for_linear_abort_and_nontail_cross_call_11"),
-        &["memo", common::cinch_corpus::source("cross_call_effects", "static_refusals_for_linear_abort_and_nontail_cross_call_12")],
+        &["effect cannot cross a memo group"],
     );
 
     refused_any(

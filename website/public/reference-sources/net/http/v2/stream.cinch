@@ -339,7 +339,6 @@ data Table = {
   slab-bytes: U64,
   max-streams: U32,
   hash-cap: U32,
-
 }
 #[inline(always)]
 #[no-alloc]

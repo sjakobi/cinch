@@ -22,16 +22,20 @@ build-tree d =
   if d == 0 then Leaf (string/concat "payload-" (nat-to-string d)) 7
   else Node (build-tree (d - 1)) (build-tree (d - 1))
 
-phase-work: Unit -> Int
-phase-work u =
-  let arena = arena-enter-phase 262144 in
-  let shared = build-tree 7 in
+-- Keep the phase's last references inside this frame. Even dropping an
+-- immortal tree reads its header, so the drop must precede phase exit.
+#[noinline]
+phase-work: Nat -> Int
+phase-work depth =
+  let shared = build-tree depth in
   let xs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24] in
   let out = parMap (\x -> tree-weight shared + x) xs in
   let total = sum 0 out in
   -- 128 leaves * (9 + 7) = 2048 per tree; 24 * 2048 + 300 = 49452
-  let status = if total == 49452 then 0 else 1 in
-  case arena-exit-phase arena of _ -> status
+  if total == 49452 then 0 else 1
 
 main: Int
-main = phase-work ()
+main =
+  let arena = arena-enter-phase 262144 in
+  let status = phase-work 7 in
+  if arena-exit-phase arena == 0 then status else 2

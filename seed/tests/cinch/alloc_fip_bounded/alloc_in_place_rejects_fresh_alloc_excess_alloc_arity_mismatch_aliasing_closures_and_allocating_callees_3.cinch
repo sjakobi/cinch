@@ -1,10 +1,11 @@
 -- expect: refuse "in-place" "B2"
+import mem/heap (in-place)
 data Box1
   | B1: Int -> Box1
 data Box2
   | B2: Int -> Int -> Box2
 
-#[alloc("in-place")]
+#[in-place]
 grow: Box1 -> Box2
 grow b = case b of
   B1 x -> B2 x x

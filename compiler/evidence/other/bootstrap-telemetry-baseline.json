@@ -7,6 +7,78 @@
       "sha256": "b8558cb89993114097fe51237933b26802afcc39cdf35a7f6e69ff144c3fcc2f"
     }
   },
+  "performance_profiles": [
+    {
+      "config": {
+        "jobs": 2,
+        "opt_level": 2,
+        "pgo": true,
+        "shards": 24
+      },
+      "host": {
+        "cores": 4,
+        "machine": "x86_64",
+        "system": "Linux"
+      },
+      "revision": "a58093488ebfb5ffdb94a3431820e0844eba8679",
+      "stage": 2,
+      "timestamp_utc": "2026-12-28T15:16:23Z",
+      "totals": {
+        "peak_rss_bytes": 2540253184,
+        "sys_cpu_ms": 10440,
+        "user_cpu_ms": 1018523,
+        "wall_ms": 535638
+      },
+      "workload": "457 modules rebuilt, 470 objects reused, PGO 18a1c8fba74f, verified #428 seed"
+    },
+    {
+      "config": {
+        "jobs": 2,
+        "opt_level": 2,
+        "pgo": true,
+        "shards": 24
+      },
+      "host": {
+        "cores": 4,
+        "machine": "x86_64",
+        "system": "Linux"
+      },
+      "revision": "a58093488ebfb5ffdb94a3431820e0844eba8679",
+      "stage": 3,
+      "timestamp_utc": "2026-12-28T14:17:45Z",
+      "totals": {
+        "peak_rss_bytes": 2539749376,
+        "sys_cpu_ms": 12695,
+        "user_cpu_ms": 973543,
+        "wall_ms": 511939
+      },
+      "workload": "457 modules rebuilt, 470 objects reused, PGO 18a1c8fba74f, verified #428 seed"
+    },
+    {
+      "config": {
+        "jobs": 2,
+        "opt_level": 0,
+        "pgo": false,
+        "shards": 24,
+        "workload": "changed-source"
+      },
+      "host": {
+        "cores": 4,
+        "machine": "x86_64",
+        "system": "Linux"
+      },
+      "revision": "a58093488ebfb5ffdb94a3431820e0844eba8679",
+      "stage": 3,
+      "timestamp_utc": "2026-12-28T13:00:59Z",
+      "totals": {
+        "peak_rss_bytes": 3103821824,
+        "sys_cpu_ms": 7609,
+        "user_cpu_ms": 86848,
+        "wall_ms": 147052
+      },
+      "workload": "Changed-source check, 25 modules and 17 objects rebuilt, verified #428 seed"
+    }
+  ],
   "recorded_at": "2026-12-26T05:27:01Z",
   "revision": "7237ff5e06d7a302b7eae4e3134f988bcdb3df22",
   "schema": 1,

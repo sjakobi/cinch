@@ -1,0 +1,84 @@
+import data/machine
+import lock-free/word-map
+
+foreign import ccall "window_enter" enter: I64 -> [IO] I64
+foreign import ccall "window_leave" leave: I64 -> I64 -> [IO] I64
+foreign import ccall "window_report" report: I64 -> [IO] I64
+foreign import ccall "word_config" config: I64 -> [IO] I64
+
+#[decreases(n)]
+fill: Map -> I64 -> [MVar] Bool
+fill table n = if n < 1 then True else do
+  let key = wrapping-i64-to-u32 (wrapping-sub-i64 1024 n)
+  result <- insert table key key
+  case result of
+    Added -> fill table (wrapping-sub-i64 n 1)
+    _ -> False
+
+-- Each writer owns one residue modulo 16. Toggle bit 10 on every visit
+-- and check the exact prior value. Readers may see either generation.
+visit: Map -> U32 -> U32 -> [MVar] Bool
+visit table offset i = do
+  let key = bit-and-u32 (wrapping-add-u32 i offset) 1023
+  case bit-and-u32 i 15 of
+    0 -> do
+      let expected = bit-or-u32 key (bit-and-u32 i 1024)
+      result <- insert table key (bit-xor-u32 expected 1024)
+      case result of
+        Replaced old -> old == expected
+        _ -> False
+    _ -> do
+      result <- lookup table key
+      case result of
+        Some value -> bit-and-u32 value (bit-not-u32 1024) == key
+        None -> False
+
+#[decreases(n)]
+measure: Map -> U32 -> U32 -> I64 -> [MVar] Bool
+measure table offset i n = if n < 1 then True else do
+  valid <- visit table offset i
+  if valid then measure table offset (wrapping-add-u32 i 1) (wrapping-sub-i64 n 1)
+    else False
+
+worker: Map -> U32 -> [IO, MVar] I64
+worker shared index = do
+  workers <- config 1
+  count <- config 2
+  separate <- config 3
+  table <- if separate == 1 then empty 2048 else shared
+  ready <- if separate == 1 then fill table 1024 else True
+  let offset = wrapping-mul-u32 index 251
+  _ <- enter workers
+  valid <- measure table offset 0 count
+  leave workers (if ready && valid then 0 else 1)
+
+run: forall r. Map -> I64 -> [Async r, Cancel r, IO, MVar] Bool
+run table workers = case workers of
+  1 -> do
+    status <- worker table 0
+    status == 0
+  2 -> withScope $ \s -> do
+    a <- spawn s (\() -> Ok (worker table 0))
+    b <- spawn s (\() -> Ok (worker table 1))
+    result <- joinAllOrCancel s a b
+    case (result: Result LoadError (I64, I64)) of
+      Ok _ -> True
+      Err _ -> False
+  _ -> withScope $ \s -> do
+    a <- spawn s (\() -> Ok (worker table 0))
+    b <- spawn s (\() -> Ok (worker table 1))
+    c <- spawn s (\() -> Ok (worker table 2))
+    d <- spawn s (\() -> Ok (worker table 3))
+    result <- joinAllOrCancel s a b c d
+    case (result: Result LoadError (I64, I64, I64, I64)) of
+      Ok _ -> True
+      Err _ -> False
+
+main: [Async r, Cancel r, IO, MVar] Int
+main = do
+  workers <- config 1
+  table <- empty 2048
+  ready <- fill table 1024
+  ran <- run table workers
+  status <- report 0
+  if ready && ran && status == 0 then 0 else 1

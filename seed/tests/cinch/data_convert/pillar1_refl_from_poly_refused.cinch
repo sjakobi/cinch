@@ -1,0 +1,11 @@
+-- expect: refuse "E-CONVERT-REFL"
+import data/convert (From)
+
+data MyBox a
+  | MyBox a
+
+instance Bad_Refl_Poly a: From (MyBox a) (MyBox a)
+  from x = x
+
+main: Int
+main = 0

@@ -1,0 +1,19 @@
+-- expect: run 9
+-- The second cell is only written, and the first keeps its own value.
+import data/core
+import data/nat (to-int)
+
+wrap: (Unit -> Unit) -> Unit -> Unit
+wrap k = \u -> k ()
+
+probe: forall r s. Mut r Nat -> Mut s Nat -> (Unit -> Unit) -> Nat
+probe o m f = do
+    refSet o 9
+    _ <- (wrap f) ()
+    copyOut o
+
+prog: forall r s. Mut r Nat -> Mut s Nat -> Nat
+prog o m = probe o m (\u -> refSet m 5)
+
+main: Int
+main = to-int (prog (mutBorrow 3) (mutBorrow 4))

@@ -23,6 +23,9 @@ pub const PROFILE_FLAGS: &[&str] = &[
     "--rc-debug",
     "--no-reclaim",
     "--portable-isa",
+    "--latency",
+    "--throughput",
+    "--release",
 ];
 
 pub const TOOLING_TARGETS: &[&str] = &[
@@ -444,7 +447,8 @@ fn validate_target_library(
     {
         return Err("base library producer emitted a different target, ABI or ownership mode".into());
     }
-    for (name, field) in [("library.o", "object_content_hash"), ("library.ll", "ir_content_hash")] {
+    let obj_name = bootstrap_objects::provider_object_file(output, None);
+    for (name, field) in [(obj_name, "object_content_hash"), ("library.ll", "ir_content_hash")] {
         let bytes = fs::read(output.join(name)).map_err(|e| format!("read target {name}: {e}"))?;
         if metadata.get_str(field) != Some(crate::bootstrap_interfaces::content_hash(&bytes).as_str()) {
             return Err(format!("target {name} differs from its packed ABI"));

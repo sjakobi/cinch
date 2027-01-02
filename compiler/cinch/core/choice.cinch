@@ -14,7 +14,6 @@ export choice-value, choice-call, passive
 -- strict lets) before releasing the old ownership. The evaluation yields an
 -- owned word on every path. No callback, guard, binding pattern, field borrow
 -- or deferred work is allowed between selection and the terminal call.
-#[diverges]
 choice-rows: CoreTerm -> Bool
 choice-rows rows = case rows of
   CAlternativesEnd _ -> True
@@ -33,7 +32,6 @@ constructor-head term = case term of
   CUse _ _ (GlobalSymbol _) "constructor" _ -> True
   other -> False
 
-#[diverges]
 choice-value: CoreTerm -> Bool
 choice-value term = case term of
   CLocal _ _ _ _ [] -> True

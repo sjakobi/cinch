@@ -3,13 +3,13 @@
 -- Stream copying returns the advanced source and hash even on source failure.
 -- No adapter retains input buffers or closes borrowed readers.
 
-import effect/stream as stream
-import effect/stream (ByteReader, ByteWriter, StreamError, InvalidCount, InvalidChunkSize, read)
-import text/fnv/state (State, update)
 import data/bytes
 import data/machine (checked-add-u64, eq-u64, max-bound-u64, wrapping-i64-to-u64)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
+import effect/stream (ByteReader, ByteWriter, InvalidChunkSize, InvalidCount, StreamError, read)
+import effect/stream as stream
+import text/fnv/state (State, update)
 
 export Writer, writer, writer-state, write, hashing-writer, copy
 

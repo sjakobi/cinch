@@ -21,7 +21,7 @@ import cinch/core/syntax (
   CMemoScope, CMethod, CPConstructor, CPDone, CPField, CPProof, CPTuple, CPVar, CPWild, CPolyElim,
   CPolyIntro, CPrimitive, CProved, CQualElim, CQualIntro, CQualifiedUse, CRecursiveBinding,
   CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire,
-  CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreEffect, CoreEvidence, CoreGiven,
+  CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreEffect, CoreEvidence, CoreGiven,
   CorePattern, CoreTerm, core-effects, core-type, recursive-functions
 )
 import cinch/dictionary (defer-method-search, resolve-inventory-term)
@@ -111,7 +111,7 @@ export MatrixComplete, MatrixIncomplete, MixedFieldBinders, PatternCoverage, app
   missing-obligation, mixed-field-error, obligation-text, par-method-head, par-method-head?,
   par-spelling-of, parallel-callback-literal, parallel-callback-refusal, parallel-safe-row,
   prepend-proof-facts, proof-abort-narrowing, proof-case-env, proof-case-rest-env,
-  proof-env-after-term, proof-env-after-writes, proof-let-env, reify-bisim-argument,
+  proof-env-after-term, proof-env-after-writes, proof-let-env, retained-witness-env, reify-bisim-argument,
   relocate-local-index, schedule-memo-steps, specialize, stale-evidence-message,
   stale-proof-message, strict-syntactic-value, strict-value-pure, strict-value-scheme,
   strip-pattern, term-has-needed, tuple-rows, utype-contains-bisim, wildcard, wilds
@@ -262,19 +262,35 @@ proof-env-after-writes: list/List CheckedBinding -> list/List (Span, Option UTyp
 proof-env-after-writes env writes st = case writes of
   [] -> env
   other -> if proof-env-invalidatable env then invalidate-proof-bindings (proof-context env st) env writes st else env
-is-ref-set-term: CoreTerm -> Bool
-is-ref-set-term term = case term of
-  CPrimitive _ _ op _ -> op == "ref-set"
-  other -> False
+
+-- Only a ref-set can add a postcondition. Other terms need a proof
+-- context only when there are both live facts and writes. These leaves
+-- have no writes, and a lambda's body runs only when it is applied.
 proof-env-after-term: list/List CheckedBinding -> CoreTerm -> Store -> list/List CheckedBinding
-proof-env-after-term env term st =
-  if proof-env-invalidatable env || is-ref-set-term term then
+proof-env-after-term env term st = case term of
+  CLocal _ _ _ _ _ -> env
+  CUse _ _ _ _ [] -> env
+  CLambda _ _ _ _ -> env
+  CInt _ _ _ -> env
+  CString _ _ _ -> env
+  CChar _ _ _ -> env
+  CSymbol _ _ _ -> env
+  CUnit _ _ -> env
+  CPrimitive _ _ "ref-set" _ ->
     let normalized = normalize-term-types st term
-        after = (if proof-env-invalidatable env then live-proof-env-after-writes env (core-mutable-writes normalized) st else env)
-    in (case scoped-ref-set-post-fact (proof-context env st) (proof-facts env) normalized of
+        gamma = proof-context env st
+        after = if proof-env-invalidatable env then
+          (case core-mutable-writes normalized of
+            [] -> env
+            writes -> invalidate-proof-bindings gamma env writes st)
+          else env
+    in case scoped-ref-set-post-fact gamma (proof-facts env) normalized of
       Some post -> (MkProofBinding zero None post) : after
-      None -> after)
-  else env
+      None -> after
+  _ -> if proof-env-invalidatable env then
+    live-proof-env-after-writes env (core-mutable-writes (normalize-term-types st term)) st
+    else env
+
 proof-abort-narrowing: Span -> list/List CoreEffect -> list/List CheckedBinding -> CoreTerm -> Store -> list/List CheckedBinding
 proof-abort-narrowing origin effects env value st = case value of
   CIf s ty cond yes no ->
@@ -290,15 +306,23 @@ case-proof-value: Nat -> list/List (Nat, UType) -> Option UType
 case-proof-value id values = case values of
   [] -> None
   (key, value) : rest -> if key == id then Some value else case-proof-value id rest
+-- | The name a refined scrutinee is bound under: its own, or a hidden one where a pattern variable has taken that name.
+case-alias-name: String -> Nat -> list/List CheckedBinding -> String
+case-alias-name name id env =
+  let visible = (case lookup-binding name env of
+    Some (MkLocalBinding found sc key level) -> key == id
+    Some (MkValueBinding found sc key level value) -> key == id
+    other -> False)
+  in if visible then name else "#case-scrutinee:" <> nat-to-string id
 proof-case-alias: list/List CheckedBinding -> CoreTerm -> CorePattern -> Store -> list/List CheckedBinding
 proof-case-alias env term pattern st = case term of
   CLocal sp ty id display [] ->
     let scope = scope-case-pattern (proof-context env st) (proof-facts env) term pattern in
     case (find-local-id id env, case-proof-value id (scope.values)) of
       (Some (MkLocalBinding name sc key level), Some value) ->
-        (MkValueBinding name sc key level value) : env
+        (MkValueBinding (case-alias-name name key env) sc key level value) : env
       (Some (MkValueBinding name sc key level prior), Some value) ->
-        (MkValueBinding name sc key level value) : env
+        (MkValueBinding (case-alias-name name key env) sc key level value) : env
       other -> env
   other -> env
 proof-case-env: Span -> list/List CheckedBinding -> CoreTerm -> CorePattern -> Bool -> Store -> list/List CheckedBinding
@@ -324,6 +348,13 @@ proof-case-rest-env origin env value pattern body st =
   let introduced = prepend-proof-facts origin facts env in
   if proof-env-invalidatable introduced then live-proof-env-after-writes introduced (normalized-fallthrough-writes (normalize st) body) st
   else introduced
+-- A floated let keeps its proof identity, but its source name was only
+-- in scope inside the RHS. All binding forms must hide it the same way.
+retained-witness-env: list/List CheckedBinding -> Nat -> Scheme -> Nat -> CoreTerm -> Store -> list/List CheckedBinding
+retained-witness-env env id sc level rhs st =
+  let binding = MkLocalBinding ("#let-witness:" <> nat-to-string id) sc id level
+  in proof-let-env env binding id sc rhs st
+
 proof-let-env: list/List CheckedBinding -> CheckedBinding -> Nat -> Scheme -> CoreTerm -> Store -> list/List CheckedBinding
 proof-let-env env binding id sc value st =
   let extended = binding : env in
@@ -730,7 +761,6 @@ strict-value-fields fields = case fields of
 strict-value-pure: CoreTerm -> Store -> Bool
 strict-value-pure value st = case normalize st (core-effects value) of URow UEnd -> True; other -> False
 
-#[diverges]
 evidence-has-needed: CoreEvidence -> Bool
 evidence-has-needed ev = case ev of
   CENeeded _ _ _ -> True
@@ -818,9 +848,7 @@ bind-group-values: list/List (String, Kind) -> TypeContext -> ConstructorFamilie
 bind-group-values classes kinds families env locals sp pattern level eligible value st =
   if let-result-escapes value then (case value of
     CLet s ty id display sc rhs inner ->
-      let hidden = string/concat "#group-witness:" (int-to-string (to-int id))
-          binding = MkLocalBinding hidden sc id level
-          bound = proof-let-env env binding id sc rhs st
+      let bound = retained-witness-env env id sc level rhs st
           relocated = map-term-types (relocate-local-index id level) (normalize-term-types st inner)
       in case bind-group-values classes kinds families bound locals sp pattern level (eligible && strict-value-pure value st) relocated st of
         (finished, steps, done) -> (finished, (StrictValueStep s id display sc rhs) : steps, done)
@@ -922,7 +950,6 @@ par-method-last: String -> String
 par-method-last text = par-method-last-bytes text (to-bytes text) 0 0 0 False
 -- The segment after the last dot, with the dot itself dropped: `b.both`
 -- gives `both`, not `.both`.
-#[diverges]
 par-method-last-bytes: String -> Bytes -> Nat -> Nat -> Nat -> Bool -> String
 par-method-last-bytes text bs idx char-idx after-dot found =
   if idx < len bs then
@@ -1337,6 +1364,7 @@ dictionary-free-operand term = case term of
   CInt sp ty text -> True
   CChar sp ty text -> True
   CString sp ty text -> True
+  CBytes sp ty text -> True
   CSymbol sp ty text -> True
   CUnit sp ty -> True
   CDischarge sp ty evidence dictionary-free body -> dictionary-free

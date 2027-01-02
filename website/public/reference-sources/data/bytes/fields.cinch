@@ -1,20 +1,20 @@
+import data/bool
+import data/bytes
+import data/bytes/utf8 as Utf8
+import data/bytes/view (View, ascii-space-run-end, view)
 -- | Retained raw-byte fields with Unicode whitespace and effect-preserving scalar predicates.
 -- Fields are nonempty fixed views into the original owner. Malformed UTF8 bytes
 -- each present U+FFFD to a predicate and remain unchanged in returned aliases.
 -- Predicate callbacks run once per decoded scalar from left to right. Sequence
 -- factories do no scanning at construction and start afresh on every invocation.
 import data/bytes/view as view
-import data/bytes
-import data/bytes/view (View, view, ascii-space-run-end)
-import data/bytes/utf8 as Utf8
-import data/unicode/kernel (is-space)
-import data/bool
 import data/char
 import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/producer
+import data/unicode/kernel (is-space)
 
 export ByteFieldsState, view-fields-start, fields-start, fields-next, fields-next-with
 export view-fields, fields, view-fields-func, fields-func

@@ -6,7 +6,10 @@ import data/bytes
 import data/nat (from-i64)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, get-u8-at, load-le64-at, load-u128-at,
+  sb-len, sb-new
+)
 
 export Module (..), Version (..), Update (..), Frame (..)
 export Strategy, Coexist, Drain, Checkpoint

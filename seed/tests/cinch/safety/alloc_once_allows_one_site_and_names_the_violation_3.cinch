@@ -1,8 +1,9 @@
-
+-- expect: refuse "alloc"
 import data/list as list
+
 #[alloc("once")]
-mk: Int -> Int
-mk x = let g y = list/Cons y list/Nil in 0
+mk: list/List Nat -> list/List Nat
+mk xs = list/Cons 1 xs
 
 main: Int
 main = 0

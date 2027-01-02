@@ -14,6 +14,7 @@ import data/bytes as bytes
 import data/machine
 import data/nat hiding (rem)
 import data/wide
+import mem/heap (no-alloc)
 import prim/atomic
 import prim/simd-ext
 import prim/wide (cpu-has-avx2, cpu-has-avx512, cpu-has-sme, cpu-has-sve, wide-xor-mask-dma)

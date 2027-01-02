@@ -1,0 +1,18 @@
+-- expect: run 0
+import data/machine as machine
+
+-- The record occupies 12 bytes in memory and returns in two registers.
+#[repr(C, value)]
+data Triple = {
+  first: U32,
+  second: U32,
+  third: U32,
+}
+
+#[inline(never)]
+force-value: ((e: Eq U64) => Triple) -> Triple
+force-value v = v
+
+main: Int
+main = case force-value (Triple 1 2 3) of
+  Triple x y z -> if machine/eq-u32 x 1 && machine/eq-u32 y 2 && machine/eq-u32 z 3 then 0 else 1

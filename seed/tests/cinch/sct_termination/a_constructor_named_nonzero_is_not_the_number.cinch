@@ -1,0 +1,13 @@
+-- expect: refuse "terminat"
+-- `NonZero a` is `t` again, so `spin` never returns.
+data Chain
+  | Stop: Chain
+  | NonZero: Chain -> Chain
+
+spin: Chain -> Chain
+spin t = case t of
+  Stop -> Stop
+  NonZero a -> spin (NonZero a)
+
+main: Int
+main = 0

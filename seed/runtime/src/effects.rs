@@ -64,12 +64,17 @@ const CONT_TAG_CHAIN: u64 = 1;
 /// `KIND_CTOR` tag for an intervening handler re-install frame:
 /// `[label_hash, vtable, dispatch_clo, abort_mask, capture_mask, subcont_fwd, next]`.
 const CONT_TAG_REHANDLE: u64 = 2;
+/// `KIND_CTOR` tag for an intervening scoped-heap re-entry frame (`with-heap`):
+/// `[spec, ret_class, subcont_fwd, next]`.
+const CONT_TAG_REHEAP: u64 = 3;
 
-/// Inline shape fields for the three continuation chain node tags.
+/// Inline shape fields for the four continuation chain node tags.
 const SHAPE_CONT_FRAME: u32 = shape_field(CONT_TAG_FRAME, 0b11);
 const SHAPE_CONT_CHAIN: u32 = shape_field(CONT_TAG_CHAIN, 0b11);
 /// Words 1 (`vtable`), 2 (`dispatch_clo`), 5 (`subcont_fwd`), 6 (`next`) are counted.
 const SHAPE_CONT_REHANDLE: u32 = shape_field(CONT_TAG_REHANDLE, 0b110_0110);
+/// Words 0 (`spec`), 2 (`subcont_fwd`), 3 (`next`) are counted; word 1 (`ret_class`) is raw.
+const SHAPE_CONT_REHEAP: u32 = shape_field(CONT_TAG_REHEAP, 0b1101);
 
 /// Saved-field count and counted mask for a resume `KIND_CLOSURE` block:
 /// saved[0..6] = `[label_hash, vtable, dispatch_clo, abort_mask, capture_mask, fwd_chain]`.
@@ -103,21 +108,31 @@ unsafe fn apply2(clo: i64, arg0: i64, arg1: i64) -> i64 {
 /// Generated code reserves 6 `i64` words (`48` bytes) on the stack frame with
 /// `alloca [6 x i64]` and passes the pointer to [`cinch_ev_push`] /
 /// [`cinch_ev_push_ex`] / [`cinch_ev_pop`]. Zero heap allocation per `handle`.
+///
+/// Stores `handler_alloc` (the active scoped allocator when this handler was
+/// installed) alongside packed 32-bit `abort_mask` and `capture_mask` fields so
+/// the struct remains 48 bytes on 64-bit targets (`<= 48` on 32-bit targets).
 #[repr(C)]
 pub struct EvEntry {
     pub prev: *mut EvEntry,
     pub label_hash: u64,
     pub marker: u64,
     pub vtable: i64,
+    /// Scoped allocator active when this handler was installed (`null_mut()` at
+    /// root depth 0). Restored when this handler exits or dispatches.
+    pub handler_alloc: *mut crate::allocator::ScopedAllocator,
     /// Bitmask of abortive operation slots (`bit s == 1` means operation slot `s`
     /// never calls `resume k` and aborts cooperatively to this prompt).
-    pub abort_mask: u64,
+    pub abort_mask: u32,
     /// Bitmask of general capturing operation slots (`bit s == 1` means operation
     /// slot `s` captures a delimited continuation via `YIELD_CAPTURE`).
-    pub capture_mask: u64,
+    pub capture_mask: u32,
 }
 
+#[cfg(target_pointer_width = "64")]
 const _: () = assert!(std::mem::size_of::<EvEntry>() == 48);
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(std::mem::size_of::<EvEntry>() <= 48);
 
 /// Per-fiber algebraic effect evidence and cooperative bubbling state.
 #[derive(Clone, Copy)]
@@ -139,6 +154,10 @@ pub struct EffectState {
     pending_return: i64,
     // One retained, scalar-only replay frame during apply_frame.
     replay: i64,
+    // Target catching handler's allocator & lexical depth during active
+    // `YIELD_ABORT` / `YIELD_CAPTURE` bubbling.
+    yield_target_alloc: *mut crate::allocator::ScopedAllocator,
+    yield_target_depth: u32,
 }
 
 impl EffectState {
@@ -153,11 +172,102 @@ impl EffectState {
         transfer: 0,
         pending_return: 0,
         replay: 0,
+        yield_target_alloc: std::ptr::null_mut(),
+        yield_target_depth: 0,
     };
 }
 
 thread_local! {
     static EFFECTS: Cell<EffectState> = const { Cell::new(EffectState::IDLE) };
+}
+
+/// Find the `(handler_alloc, depth)` of the active [`EvEntry`] matching
+/// `marker`, or `(null_mut(), 0)` if none is on the stack.
+///
+/// Marker `0` is reserved for private driver transfers (`transfer_apply`),
+/// which stay in the current allocator scope.
+fn find_handler_alloc(
+    ev_head: *mut EvEntry,
+    marker: u64,
+) -> (*mut crate::allocator::ScopedAllocator, u32) {
+    if marker == 0 {
+        return (
+            crate::allocator::current_raw(),
+            crate::allocator::current_depth(),
+        );
+    }
+    let mut cur = ev_head;
+    while !cur.is_null() {
+        let entry = unsafe { &*cur };
+        if entry.marker == marker {
+            let alloc = entry.handler_alloc;
+            let depth = crate::allocator::depth_of_alloc(alloc);
+            return (alloc, depth);
+        }
+        cur = entry.prev;
+    }
+    (std::ptr::null_mut(), 0)
+}
+
+/// Promote an untyped payload word (`yield_arg` on `YIELD_ABORT` /
+/// `YIELD_CAPTURE`) to `(target_depth, target_alloc)` when the current scoped
+/// heap is deeper than the catching handler's heap. Uses `class_code == -1`
+/// so raw integers (e.g. `throw 42`) are never dereferenced.
+#[inline]
+unsafe fn promote_untyped_to_target(
+    word: i64,
+    target_depth: u32,
+    target_alloc: *mut crate::allocator::ScopedAllocator,
+) -> i64 {
+    if crate::allocator::current_depth() > target_depth {
+        unsafe {
+            crate::allocator::evacuate_word_to_depth(word, -1, target_depth, target_alloc)
+        }
+    } else {
+        word
+    }
+}
+
+/// Promote a counted `Obj` block word (frame closure, continuation node,
+/// vtable, dispatch closure, or heap spec) to `(target_depth, target_alloc)`
+/// when the current scoped heap is deeper than the catching handler's heap.
+#[inline]
+unsafe fn promote_obj_to_target(
+    word: i64,
+    target_depth: u32,
+    target_alloc: *mut crate::allocator::ScopedAllocator,
+) -> i64 {
+    if word != 0 && crate::allocator::current_depth() > target_depth {
+        unsafe {
+            crate::allocator::evacuate_word_to_depth(
+                word,
+                block::SCAN_OBJ as i64,
+                target_depth,
+                target_alloc,
+            )
+        }
+    } else {
+        word
+    }
+}
+
+/// Run `f` with `CURRENT_ALLOC` temporarily set to `target_alloc` whenever the
+/// current scoped heap is deeper than `target_depth`, so continuation chain
+/// nodes allocate directly inside the catching handler's heap.
+#[inline]
+unsafe fn with_target_alloc<R>(
+    target_alloc: *mut crate::allocator::ScopedAllocator,
+    target_depth: u32,
+    f: impl FnOnce() -> R,
+) -> R {
+    if crate::allocator::current_depth() > target_depth {
+        let saved = unsafe { crate::allocator::restore_handler_alloc(target_alloc) };
+        let out = f();
+        let _ = unsafe { crate::allocator::restore_handler_alloc(saved) };
+        out
+    } else {
+        f()
+    }
 }
 
 /// Exchange the calling thread's [`EffectState`] with `next`, returning the
@@ -189,6 +299,8 @@ pub(crate) fn restore_after_escape(ev_head: *mut EvEntry, yielding: u8) {
             s.yield_marker = 0;
             s.yield_slot = 0;
             s.yield_arg = 0;
+            s.yield_target_alloc = std::ptr::null_mut();
+            s.yield_target_depth = 0;
             let cont = std::mem::take(&mut s.yield_cont);
             let pending = std::mem::take(&mut s.pending_return);
             let transfer = std::mem::take(&mut s.transfer);
@@ -218,8 +330,8 @@ pub unsafe extern "C" fn cinch_ev_push(
 }
 
 /// Push a stack-allocated [`EvEntry`] with both `abort_mask` and
-/// `capture_mask` onto the fiber's evidence stack, returning its unique
-/// nonzero `marker`.
+/// `capture_mask` onto the fiber's evidence stack, recording the active
+/// `handler_alloc` and returning its unique nonzero `marker`.
 #[inline(never)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_ev_push_ex(
@@ -229,6 +341,11 @@ pub unsafe extern "C" fn cinch_ev_push_ex(
     abort_mask: i64,
     capture_mask: i64,
 ) -> i64 {
+    let handler_alloc = crate::allocator::current_raw();
+    debug_assert!(
+        (abort_mask as u64) <= u32::MAX as u64 && (capture_mask as u64) <= u32::MAX as u64,
+        "effect handler mask exceeds 32 slots"
+    );
     EFFECTS.with(|c| {
         let mut s = c.get();
         let marker = s.next_marker;
@@ -239,8 +356,9 @@ pub unsafe extern "C" fn cinch_ev_push_ex(
                 label_hash: label_hash as u64,
                 marker,
                 vtable,
-                abort_mask: abort_mask as u64,
-                capture_mask: capture_mask as u64,
+                handler_alloc,
+                abort_mask: abort_mask as u32,
+                capture_mask: capture_mask as u32,
             });
         }
         s.ev_head = entry;
@@ -249,10 +367,13 @@ pub unsafe extern "C" fn cinch_ev_push_ex(
     })
 }
 
-/// Pop `entry` from the top of the fiber's evidence stack.
+/// Pop `entry` from the top of the fiber's evidence stack, tearing down any
+/// intermediate scoped heaps left above `entry.handler_alloc` and restoring
+/// `CURRENT_ALLOC` to `entry.handler_alloc`.
 #[inline(never)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_ev_pop(entry: *mut EvEntry) -> i64 {
+    let handler_alloc = unsafe { (*entry).handler_alloc };
     EFFECTS.with(|c| {
         let mut s = c.get();
         if s.ev_head != entry {
@@ -261,6 +382,12 @@ pub unsafe extern "C" fn cinch_ev_pop(entry: *mut EvEntry) -> i64 {
         s.ev_head = unsafe { (*entry).prev };
         c.set(s);
     });
+    if crate::allocator::current_raw() != handler_alloc {
+        unsafe {
+            crate::allocator::unwind_to_alloc(handler_alloc);
+            crate::allocator::restore_handler_alloc(handler_alloc);
+        }
+    }
     0
 }
 
@@ -318,7 +445,7 @@ pub unsafe extern "C" fn cinch_ev_entry_marker(entry: *mut EvEntry) -> i64 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_ev_entry_slot_aborts(entry: *mut EvEntry, slot: i64) -> i64 {
     let mask = unsafe { (*entry).abort_mask };
-    if slot >= 0 && (slot as u32) < 64 && ((mask >> (slot as u32)) & 1) != 0 {
+    if slot >= 0 && (slot as u32) < 32 && ((mask >> (slot as u32)) & 1) != 0 {
         1
     } else {
         0
@@ -330,10 +457,10 @@ pub unsafe extern "C" fn cinch_ev_entry_slot_aborts(entry: *mut EvEntry, slot: i
 #[inline(never)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_ev_entry_slot_mode(entry: *mut EvEntry, slot: i64) -> i64 {
-    if slot < 0 || (slot as u32) >= 64 {
+    if slot < 0 || (slot as u32) >= 32 {
         return SLOT_TAIL;
     }
-    let bit = 1u64 << (slot as u32);
+    let bit = 1u32 << (slot as u32);
     let e = unsafe { &*entry };
     if (e.abort_mask & bit) != 0 {
         SLOT_ABORT
@@ -345,18 +472,25 @@ pub unsafe extern "C" fn cinch_ev_entry_slot_mode(entry: *mut EvEntry, slot: i64
 }
 
 /// Begin cooperative abort bubbling toward `marker` with operation `slot` and
-/// owned payload word `arg`. Returns `0` (ignored by callers when yielding).
+/// owned payload word `arg`. Promotes `arg` to the catching handler's heap
+/// depth before intermediate scoped heaps tear down. Returns `0` (ignored by
+/// callers when yielding).
 #[inline(never)]
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_ev_abort(marker: i64, slot: i64, arg: i64) -> i64 {
     trace::start_abort();
+    let (target_alloc, target_depth) =
+        EFFECTS.with(|c| find_handler_alloc(c.get().ev_head, marker as u64));
+    let promoted_arg = unsafe { promote_untyped_to_target(arg, target_depth, target_alloc) };
     EFFECTS.with(|c| {
         let mut s = c.get();
         s.yielding = YIELD_ABORT;
         s.yield_marker = marker as u64;
         s.yield_slot = slot as u64;
-        s.yield_arg = arg;
+        s.yield_arg = promoted_arg;
         s.yield_cont = 0;
+        s.yield_target_alloc = target_alloc;
+        s.yield_target_depth = target_depth;
         c.set(s);
     });
     0
@@ -368,20 +502,26 @@ pub extern "C" fn cinch_ev_abort(marker: i64, slot: i64, arg: i64) -> i64 {
 static EVER_CAPTURED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Begin cooperative continuation capture toward `marker` with operation `slot`
-/// and owned payload word `arg`. Returns `0`.
+/// and owned payload word `arg`. Promotes `arg` to the catching handler's heap
+/// depth before intermediate scoped heaps unwind. Returns `0`.
 #[inline(never)]
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_ev_capture(marker: i64, slot: i64, arg: i64) -> i64 {
     if !EVER_CAPTURED.swap(true, std::sync::atomic::Ordering::AcqRel) {
         crate::heap::inc_slow_alloc_hooks();
     }
+    let (target_alloc, target_depth) =
+        EFFECTS.with(|c| find_handler_alloc(c.get().ev_head, marker as u64));
+    let promoted_arg = unsafe { promote_untyped_to_target(arg, target_depth, target_alloc) };
     EFFECTS.with(|c| {
         let mut s = c.get();
         s.yielding = YIELD_CAPTURE;
         s.yield_marker = marker as u64;
         s.yield_slot = slot as u64;
-        s.yield_arg = arg;
+        s.yield_arg = promoted_arg;
         s.yield_cont = 0;
+        s.yield_target_alloc = target_alloc;
+        s.yield_target_depth = target_depth;
         c.set(s);
     });
     0
@@ -426,6 +566,8 @@ pub extern "C" fn cinch_ev_take_yield_arg() -> i64 {
         s.yield_marker = 0;
         s.yield_slot = 0;
         s.yield_arg = 0;
+        s.yield_target_alloc = std::ptr::null_mut();
+        s.yield_target_depth = 0;
         c.set(s);
         arg
     })
@@ -439,7 +581,11 @@ unsafe fn reverse_cont_chain(mut head: i64) -> i64 {
         let p = head as usize as *mut i64;
         let h = unsafe { block::read_header(p.cast::<u8>()) };
         let tag = block::shape_field_tag(block::layout(h));
-        let next_idx = if tag == CONT_TAG_REHANDLE { 6 } else { 1 };
+        let next_idx = match tag {
+            CONT_TAG_REHANDLE => 6,
+            CONT_TAG_REHEAP => 3,
+            _ => 1,
+        };
         let next = unsafe { p.add(next_idx).read() };
         unsafe { p.add(next_idx).write(prev) };
         prev = head;
@@ -449,10 +595,16 @@ unsafe fn reverse_cont_chain(mut head: i64) -> i64 {
 }
 
 /// Append a 1-arg `KIND_CLOSURE` frame continuation `frame_clo` (taking
-/// ownership) onto the currently capturing `yield_cont`.
+/// ownership) onto the currently capturing `yield_cont`. Promotes `frame_clo`
+/// to the catching handler's heap before storing.
 #[inline(never)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_ev_yield_extend(frame_clo: i64) -> i64 {
+    let (target_alloc, target_depth) = EFFECTS.with(|c| {
+        let s = c.get();
+        (s.yield_target_alloc, s.yield_target_depth)
+    });
+    let frame_clo = unsafe { promote_obj_to_target(frame_clo, target_depth, target_alloc) };
     let spill = EFFECTS.with(|cell| {
         let mut s = cell.get();
         let older = std::mem::replace(&mut s.pending_return, frame_clo);
@@ -466,8 +618,17 @@ pub unsafe extern "C" fn cinch_ev_yield_extend(frame_clo: i64) -> i64 {
 }
 
 unsafe fn append_frame(frame_clo: i64) {
-    let prev = EFFECTS.with(|c| c.get().yield_cont);
-    let node = unsafe { allocate_ctor(16, SHAPE_CONT_FRAME, false) }.cast::<i64>();
+    let (prev, target_alloc, target_depth) = EFFECTS.with(|c| {
+        let s = c.get();
+        (s.yield_cont, s.yield_target_alloc, s.yield_target_depth)
+    });
+    let frame_clo = unsafe { promote_obj_to_target(frame_clo, target_depth, target_alloc) };
+    let node = unsafe {
+        with_target_alloc(target_alloc, target_depth, || {
+            allocate_ctor(16, SHAPE_CONT_FRAME, false)
+        })
+    }
+    .cast::<i64>();
     unsafe {
         node.add(0).write(frame_clo);
         node.add(1).write(prev);
@@ -501,8 +662,17 @@ unsafe fn yield_extend_chain(sub_fwd: i64) {
         return;
     }
     unsafe { flush_frame() };
-    let prev = EFFECTS.with(|c| c.get().yield_cont);
-    let node = unsafe { allocate_ctor(16, SHAPE_CONT_CHAIN, false) }.cast::<i64>();
+    let (prev, target_alloc, target_depth) = EFFECTS.with(|c| {
+        let s = c.get();
+        (s.yield_cont, s.yield_target_alloc, s.yield_target_depth)
+    });
+    let sub_fwd = unsafe { promote_obj_to_target(sub_fwd, target_depth, target_alloc) };
+    let node = unsafe {
+        with_target_alloc(target_alloc, target_depth, || {
+            allocate_ctor(16, SHAPE_CONT_CHAIN, false)
+        })
+    }
+    .cast::<i64>();
     unsafe {
         node.add(0).write(sub_fwd);
         node.add(1).write(prev);
@@ -531,19 +701,27 @@ pub unsafe extern "C" fn cinch_ev_yield_rehandle(
     capture_mask: i64,
 ) -> i64 {
     unsafe { flush_frame() };
-    let rev = EFFECTS.with(|c| {
+    let (rev, target_alloc, target_depth) = EFFECTS.with(|c| {
         let mut s = c.get();
         let prev = s.yield_cont;
         s.yield_cont = 0;
         c.set(s);
-        prev
+        (prev, s.yield_target_alloc, s.yield_target_depth)
     });
     let subcont_fwd = unsafe { reverse_cont_chain(rev) };
     unsafe {
         cinch_dup(vtable);
         cinch_dup(dispatch_clo);
     }
-    let node = unsafe { allocate_ctor(7 * 8, SHAPE_CONT_REHANDLE, false) }.cast::<i64>();
+    let vtable = unsafe { promote_obj_to_target(vtable, target_depth, target_alloc) };
+    let dispatch_clo = unsafe { promote_obj_to_target(dispatch_clo, target_depth, target_alloc) };
+    let subcont_fwd = unsafe { promote_obj_to_target(subcont_fwd, target_depth, target_alloc) };
+    let node = unsafe {
+        with_target_alloc(target_alloc, target_depth, || {
+            allocate_ctor(7 * 8, SHAPE_CONT_REHANDLE, false)
+        })
+    }
+    .cast::<i64>();
     unsafe {
         node.add(0).write(label_hash);
         node.add(1).write(vtable);
@@ -560,6 +738,46 @@ pub unsafe extern "C" fn cinch_ev_yield_rehandle(
         c.set(s);
     });
     0
+}
+
+/// Wrap the currently accumulated `yield_cont` inside a `CONT_TAG_REHEAP`
+/// frame for an intervening scoped heap (`with-heap spec`), so that each
+/// resumption of the captured continuation re-enters a fresh heap activation
+/// built from `spec` (supporting 0-shot drop, 1-shot, and `#[multishot]`).
+///
+/// Borrows `spec` (retaining +1 RC for the stored node).
+#[inline(never)]
+pub(crate) unsafe fn yield_extend_reheap(spec: i64, ret_class: i64) {
+    unsafe { flush_frame() };
+    let (rev, target_alloc, target_depth) = EFFECTS.with(|c| {
+        let mut s = c.get();
+        let prev = s.yield_cont;
+        s.yield_cont = 0;
+        c.set(s);
+        (prev, s.yield_target_alloc, s.yield_target_depth)
+    });
+    let subcont_fwd = unsafe { reverse_cont_chain(rev) };
+    unsafe { cinch_dup(spec) };
+    let spec = unsafe { promote_obj_to_target(spec, target_depth, target_alloc) };
+    let subcont_fwd = unsafe { promote_obj_to_target(subcont_fwd, target_depth, target_alloc) };
+    let node = unsafe {
+        with_target_alloc(target_alloc, target_depth, || {
+            allocate_ctor(4 * 8, SHAPE_CONT_REHEAP, false)
+        })
+    }
+    .cast::<i64>();
+    unsafe {
+        node.add(0).write(spec);
+        node.add(1).write(ret_class);
+        node.add(2).write(subcont_fwd);
+        node.add(3).write(0);
+    }
+    let word = node as usize as i64;
+    EFFECTS.with(|c| {
+        let mut s = c.get();
+        s.yield_cont = word;
+        c.set(s);
+    });
 }
 
 /// Allocate a 1-arg `KIND_CLOSURE` whose apply stub is [`cinch_ev_resume_apply`]
@@ -648,6 +866,8 @@ unsafe fn take_cont(
         s.yielding = YIELD_NONE;
         s.yield_marker = 0;
         s.yield_slot = 0;
+        s.yield_target_alloc = std::ptr::null_mut();
+        s.yield_target_depth = 0;
         c.set(s);
         (prev, single)
     });
@@ -680,6 +900,8 @@ fn clear_yielding_keep_arg() {
         s.yielding = YIELD_NONE;
         s.yield_marker = 0;
         s.yield_slot = 0;
+        s.yield_target_alloc = std::ptr::null_mut();
+        s.yield_target_depth = 0;
         c.set(s);
     });
 }
@@ -1094,6 +1316,43 @@ impl<'a> Driver<'a> {
                     }
                     unsafe { self.install(lh, vt, dc, am, cm, sub) };
                 }
+                CONT_TAG_REHEAP => {
+                    let spec = unsafe { p.add(0).read() };
+                    let ret_class = unsafe { p.add(1).read() };
+                    let sub = unsafe { p.add(2).read() };
+                    let next = unsafe { p.add(3).read() };
+                    unsafe {
+                        cinch_dup(spec);
+                        if sub != 0 {
+                            cinch_dup(sub);
+                        }
+                        if next != 0 {
+                            cinch_dup(next);
+                            self.stack.push(Work::Chain(next));
+                        }
+                        cinch_drop(node);
+                    }
+                    cur = unsafe {
+                        crate::allocator::with_spec_resume(spec, ret_class, || {
+                            if sub == 0 {
+                                cur
+                            } else {
+                                let dummy_entry = Cell::new(MaybeUninit::uninit());
+                                let mut sub_driver = Driver::new(&dummy_entry);
+                                let h_sub = block::read_header(sub as usize as *const u8);
+                                if block::kind(h_sub) == KIND_CLOSURE {
+                                    sub_driver
+                                        .stack
+                                        .push(Work::Returns(sub, std::num::NonZeroUsize::MIN));
+                                } else {
+                                    sub_driver.stack.push(Work::Chain(sub));
+                                }
+                                sub_driver.run(cur)
+                            }
+                        })
+                    };
+                    unsafe { cinch_drop(spec) };
+                }
                 _ => crate::abi::panic_exit(b"compiler bug: corrupt continuation chain node"),
             }
         }
@@ -1379,12 +1638,19 @@ mod tests {
         assert_eq!(stack.last_above(0).copied(), Some(42));
     }
 
+    // Replay is synchronous. Count only its thread's allocations and
+    // releases so concurrent tests cannot create or hide a leak. An
+    // adopted heap can start with a nonzero tally, so compare deltas.
+    fn replay_block_balance() -> u64 {
+        crate::heap::thread_header_blocks().0.wrapping_sub(crate::heap::thread_freed())
+    }
+
     #[test]
     fn singleton_replay_preserves_shared_capture_then_moves_unique_fields() {
         let _heavy = crate::heap::TEST_HEAVY
             .lock()
             .unwrap_or_else(|e| e.into_inner());
-        let before = crate::heap::live_blocks();
+        let before = replay_block_balance();
         unsafe {
             let vt = allocate_ctor(8, shape_field(0, 1), false).cast::<i64>();
             vt.write(make_test_closure(ret_double_apply, 1, &[], 0));
@@ -1413,7 +1679,7 @@ mod tests {
             assert_eq!(driver.spare_resume, k);
             assert_eq!(driver.run(5), 16);
         }
-        assert_eq!(crate::heap::live_blocks(), before);
+        assert_eq!(replay_block_balance(), before);
     }
 
     #[test]
@@ -1444,7 +1710,7 @@ mod tests {
     #[test]
     fn capture_multishot_and_drop_release_cleanly() {
         let _heavy = crate::heap::TEST_HEAVY.lock().unwrap_or_else(|e| e.into_inner());
-        let before = crate::heap::live_blocks();
+        let before = replay_block_balance();
 
         unsafe {
             // Handler vtable: 1-slot tuple `[ret_double_clo]`.
@@ -1489,13 +1755,13 @@ mod tests {
             cinch_drop(dispatch);
         }
 
-        assert_eq!(crate::heap::live_blocks(), before, "zero bytes leaked across multi-shot & 0-shot");
+        assert_eq!(replay_block_balance(), before, "zero blocks leaked across multi-shot & 0-shot");
     }
 
     #[test]
     fn deep_prompt_replay() {
         let _heavy = crate::heap::TEST_HEAVY.lock().unwrap_or_else(|e| e.into_inner());
-        let before = crate::heap::live_blocks();
+        let before = replay_block_balance();
         unsafe {
             let vt = allocate_ctor(8, shape_field(0, 0b1), false).cast::<i64>();
             vt.write(make_test_closure(add_k_apply, 1, &[1], 0));
@@ -1511,13 +1777,13 @@ mod tests {
             cinch_drop(vt);
             cinch_drop(dispatch);
         }
-        assert_eq!(crate::heap::live_blocks(), before);
+        assert_eq!(replay_block_balance(), before);
     }
 
     #[test]
     fn multishot_reyield_and_nested_rehandle() {
         let _heavy = crate::heap::TEST_HEAVY.lock().unwrap_or_else(|e| e.into_inner());
-        let before = crate::heap::live_blocks();
+        let before = replay_block_balance();
 
         unsafe {
             // Outer Amb handler (label 777): return x -> x * 2; op 1 -> k(1) + k(2).
@@ -1562,7 +1828,204 @@ mod tests {
             cinch_drop(disp_inner);
         }
 
-        assert_eq!(crate::heap::live_blocks(), before, "zero bytes leaked across re-yield & rehandle");
+        assert_eq!(replay_block_balance(), before, "zero blocks leaked across re-yield & rehandle");
+    }
+
+    #[test]
+    fn abort_from_bump_heap_promotes_payload_and_restores_handler_alloc() {
+        let _heavy = crate::heap::TEST_HEAVY.lock().unwrap_or_else(|e| e.into_inner());
+        crate::block::install_test_layouts();
+        let before = crate::heap::live_blocks();
+
+        // Thunk run inside depth-1 bump heap: allocates a 1-field constructor
+        // block in bump memory and aborts to the depth-0 handler `marker`.
+        unsafe extern "C" fn abort_with_bump_block(
+            self_clo: i64,
+            _nargs: i64,
+            _args: *const i64,
+        ) -> i64 {
+            let marker = unsafe { *(self_clo as usize as *const i64).add(3) };
+            assert_eq!(crate::allocator::current_depth(), 1);
+            let p = unsafe { allocate_ctor(8, shape_field(0, 0), false) }.cast::<i64>();
+            unsafe { p.write(0xDEAD_BEEF_i64) };
+            let payload = p as usize as i64;
+            cinch_ev_abort(marker, 1, payload);
+            unsafe { cinch_drop(self_clo) };
+            0
+        }
+
+        // Thunk run inside depth-1 bump heap: aborts with a raw even integer (42).
+        unsafe extern "C" fn abort_with_raw_int(
+            self_clo: i64,
+            _nargs: i64,
+            _args: *const i64,
+        ) -> i64 {
+            let marker = unsafe { *(self_clo as usize as *const i64).add(3) };
+            assert_eq!(crate::allocator::current_depth(), 1);
+            cinch_ev_abort(marker, 1, 42);
+            unsafe { cinch_drop(self_clo) };
+            0
+        }
+
+        unsafe {
+            let mut entry = MaybeUninit::<EvEntry>::uninit();
+            let marker = cinch_ev_push(entry.as_mut_ptr(), 901, 0, 0b10);
+            assert!(entry.assume_init_ref().handler_alloc.is_null());
+
+            let default_spec = crate::allocator::cinch_heap_spec_default();
+            let bump_spec = crate::allocator::cinch_heap_spec_bump_over(default_spec);
+
+            // 1. Heap block payload allocated in depth-1 bump must be promoted to depth 0.
+            let thunk1 = make_test_closure(abort_with_bump_block, 1, &[marker], 0);
+            let _ = crate::allocator::cinch_heap_with(bump_spec, block::SCAN_RAW as i64, thunk1);
+            cinch_drop(thunk1);
+            assert_eq!(crate::allocator::current_depth(), 0);
+            assert_eq!(cinch_ev_is_yielding(), YIELD_ABORT as i64);
+            assert_eq!(cinch_ev_is_caught(marker), 1);
+            let promoted = cinch_ev_take_yield_arg();
+            assert_ne!(promoted, 0);
+            let h = block::read_header(promoted as usize as *const u8);
+            assert_eq!(block::rc(h), block::RC_FRESH, "promoted abort payload must be mortal at depth 0");
+            assert_eq!(*(promoted as usize as *const i64), 0xDEAD_BEEF_i64);
+            cinch_drop(promoted);
+
+            // 2. Raw even integer payload (`42`) must pass through untouched without dereference.
+            let thunk2 = make_test_closure(abort_with_raw_int, 1, &[marker], 0);
+            let _ = crate::allocator::cinch_heap_with(bump_spec, block::SCAN_RAW as i64, thunk2);
+            cinch_drop(thunk2);
+            assert_eq!(cinch_ev_is_yielding(), YIELD_ABORT as i64);
+            assert_eq!(cinch_ev_take_yield_arg(), 42);
+
+            cinch_ev_pop(entry.as_mut_ptr());
+            assert!(crate::allocator::current_raw().is_null());
+            cinch_drop(bump_spec);
+            cinch_drop(default_spec);
+        }
+
+        assert_eq!(
+            crate::heap::live_blocks(),
+            before,
+            "zero blocks leaked across YIELD_ABORT promotion from bump heap"
+        );
+    }
+
+    #[test]
+    fn capture_across_bump_heap_promotes_frames_and_reenters_fresh_heap_on_multishot() {
+        let _heavy = crate::heap::TEST_HEAVY.lock().unwrap_or_else(|e| e.into_inner());
+        crate::block::install_test_layouts();
+        let before = crate::heap::live_blocks();
+
+        // Resumed frame closure: verifies it executes inside a fresh depth-1 bump heap,
+        // reads its promoted captured block `saved[0]`, adds `arg`, and returns a fresh
+        // bump-allocated 1-field constructor block (which `with_spec_resume` promotes to depth 0).
+        unsafe extern "C" fn resumed_in_fresh_heap_apply(
+            self_clo: i64,
+            _nargs: i64,
+            args: *const i64,
+        ) -> i64 {
+            assert_eq!(
+                crate::allocator::current_depth(),
+                1,
+                "resumed continuation frame must re-enter a fresh depth-1 heap"
+            );
+            let captured_box = unsafe { *(self_clo as usize as *const i64).add(3) };
+            let base_val = unsafe { *(captured_box as usize as *const i64) };
+            let x = unsafe { *args };
+            unsafe { cinch_drop(self_clo) };
+            let out = unsafe { allocate_ctor(8, shape_field(0, 0), false) }.cast::<i64>();
+            unsafe { out.write(base_val + x) };
+            out as usize as i64
+        }
+
+        // Identity return clause for the catching handler (`\x -> x`).
+        unsafe extern "C" fn ret_id_apply(
+            self_clo: i64,
+            _nargs: i64,
+            args: *const i64,
+        ) -> i64 {
+            let x = unsafe { *args };
+            unsafe { cinch_drop(self_clo) };
+            x
+        }
+
+        // Thunk run inside depth-1 bump heap: allocates a bump payload & captured box,
+        // performs `YIELD_CAPTURE`, extends with a bump-allocated frame closure, and unwinds.
+        unsafe extern "C" fn capture_inside_bump(
+            self_clo: i64,
+            _nargs: i64,
+            _args: *const i64,
+        ) -> i64 {
+            let marker = unsafe { *(self_clo as usize as *const i64).add(3) };
+            assert_eq!(crate::allocator::current_depth(), 1);
+            let cap_payload = unsafe { allocate_ctor(8, shape_field(0, 0), false) }.cast::<i64>();
+            unsafe { cap_payload.write(1234) };
+            let captured_box = unsafe { allocate_ctor(8, shape_field(0, 0), false) }.cast::<i64>();
+            unsafe { captured_box.write(100) };
+
+            cinch_ev_capture(marker, 1, cap_payload as usize as i64);
+            let frame_clo = unsafe {
+                make_test_closure(
+                    resumed_in_fresh_heap_apply,
+                    1,
+                    &[captured_box as usize as i64],
+                    0b1,
+                )
+            };
+            unsafe { cinch_ev_yield_extend(frame_clo) };
+            unsafe { cinch_drop(self_clo) };
+            0
+        }
+
+        unsafe {
+            let ret_clo = make_test_closure(ret_id_apply, 1, &[], 0);
+            let vtable = allocate_ctor(8, shape_field(0, 0b1), false).cast::<i64>();
+            vtable.write(ret_clo);
+            let vtable_w = vtable as usize as i64;
+            let dispatch = make_test_closure(amb_dispatch_apply, 2, &[], 0);
+
+            let mut entry = MaybeUninit::<EvEntry>::uninit();
+            let marker = cinch_ev_push_ex(entry.as_mut_ptr(), 902, vtable_w, 0, 0b10);
+
+            let default_spec = crate::allocator::cinch_heap_spec_default();
+            let bump_spec = crate::allocator::cinch_heap_spec_bump_over(default_spec);
+            let thunk = make_test_closure(capture_inside_bump, 1, &[marker], 0);
+
+            let _ = crate::allocator::cinch_heap_with(bump_spec, block::SCAN_OBJ as i64, thunk);
+            cinch_drop(thunk);
+            // Bump heap has torn down; we are back at depth 0 with `YIELD_CAPTURE`.
+            assert_eq!(crate::allocator::current_depth(), 0);
+            assert_eq!(cinch_ev_is_yielding(), YIELD_CAPTURE as i64);
+            assert_eq!(cinch_ev_is_caught(marker), 1);
+
+            cinch_ev_pop(entry.as_mut_ptr());
+            let k = cinch_ev_take_yield_cont(902, vtable_w, dispatch, 0, 0b10);
+            let cap_arg = cinch_ev_take_yield_arg();
+            assert_ne!(cap_arg, 0);
+            assert_eq!(*(cap_arg as usize as *const i64), 1234);
+            cinch_drop(cap_arg);
+
+            // Multi-shot resumption: invoke `k` twice — each must re-enter a fresh bump heap
+            // and promote its result cleanly to depth 0.
+            cinch_dup(k);
+            let r1 = apply1(k, 7);
+            let r2 = apply1(k, 25);
+            assert_eq!(crate::allocator::current_depth(), 0);
+            assert_eq!(*(r1 as usize as *const i64), 107);
+            assert_eq!(*(r2 as usize as *const i64), 125);
+            cinch_drop(r1);
+            cinch_drop(r2);
+
+            cinch_drop(bump_spec);
+            cinch_drop(default_spec);
+            cinch_drop(vtable_w);
+            cinch_drop(dispatch);
+        }
+
+        assert_eq!(
+            crate::heap::live_blocks(),
+            before,
+            "zero blocks leaked across YIELD_CAPTURE promotion & multishot fresh-heap re-entry"
+        );
     }
 }
 

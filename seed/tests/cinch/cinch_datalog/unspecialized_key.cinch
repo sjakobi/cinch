@@ -1,0 +1,19 @@
+-- expect: run 0
+-- A row value alone cannot establish the hash implementation for RegionId.
+import data/query as q
+import data/table (Closed, Table, from-list)
+
+type RegionId = Int
+data Entry = { code: RegionId } deriving (Eq)
+
+empty: Table Closed Entry
+empty = from-list []
+
+filled: Table Closed Entry
+filled = from-list [Entry { code = 7 }]
+
+main: Int
+main =
+  if q/one (q/by (.code) 7 empty) == None &&
+     q/one (q/by (.code) 7 filled) == Some (Entry { code = 7 })
+  then 0 else 1

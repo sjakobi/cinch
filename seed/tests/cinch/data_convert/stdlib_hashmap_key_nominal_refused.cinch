@@ -1,0 +1,22 @@
+-- expect: refuse "ReprInto"
+-- `HashMap k v` has `#[role(_, representational)]`: the key `k` is nominal
+-- because bucket layout depends on `Hash k` / `Eq k`.
+
+module email
+  import data/convert
+
+  export Email (..)
+
+  #[repr(unboxed)]
+  data Email = { raw: String }
+    deriving (Convert)
+
+import data/convert
+import data/hash-map as hash-map
+import email (Email)
+
+bad: hash-map/HashMap Email Int -> hash-map/HashMap String Int
+bad m = retype m
+
+main: Int
+main = 0

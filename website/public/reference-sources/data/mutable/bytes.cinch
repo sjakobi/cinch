@@ -21,7 +21,7 @@ import data/option hiding (from-list)
 export MutBytes, new, len, get, set
 export fill, copy, with-mut, with-mut-result
 
-foreign import ccall "cinch.runtime.runMut" prim-run-mut: forall (r: Region) a. ( [Mut r] a) -> a
+foreign import ccall "cinch.runtime.runMut" prim-run-mut: forall (r: Region) a. ([Mut r] a) -> a
 
 foreign import ccall "cinch.runtime.bytesEnsureUnique" bytes-ensure-unique: Bytes -> Bytes
 

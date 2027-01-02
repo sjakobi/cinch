@@ -1,29 +1,34 @@
 -- | Streaming text-protocol reader, writer, and connection over `Effect.Stream`
 -- and `Effect.Net` (text-protocol `Reader`, `Writer`, and `Conn`).
 
-import effect/net as net
-import text/text-proto as text-proto
-import effect/stream as stream
 import data/bool
 import data/bytes
-import data/list
+import data/bytes-builder (BytesBuilder, with-capacity, push-u8, push-bytes, finish)
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice-bytes)
-import effect/net (Socket, connect, close)
-import effect/stream hiding (UnexpectedEnd, Closed, reader, read, write)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice-bytes
+)
+import effect/net (Socket, close, connect)
+import effect/net as net
+import effect/stream hiding (Closed, UnexpectedEnd, read, reader, write)
+import effect/stream as stream
 import text/show
 import text/text-proto (
-  MimeHeader, trim-bytes, UnexpectedEnd, error-message, read-mime-header, read-code-line,
-  read-response, read-dot-bytes, dot-encode)
+  MimeHeader, UnexpectedEnd, dot-encode, error-message, read-code-line, read-dot-bytes,
+  read-mime-header, read-response, should-continue-line, trim-bytes
+)
+import text/text-proto as text-proto
 
 export StreamError, StreamIo, NetError, ProtocolError, tp-stream-error-message
 export Reader (..), tp-reader, tp-read-line, tp-read-continued-line, tp-read-mime-header
 export tp-read-code-line, tp-read-response, tp-read-dot-bytes
 export Writer (..), tp-writer, tp-writer-sink, tp-write-line, tp-write-dot-bytes
-export Conn (..), tp-conn-from-socket, tp-dial, tp-conn-reader, tp-conn-writer, tp-conn-cmd, tp-conn-close
+export Conn (..), tp-conn-from-socket, tp-dial, tp-conn-reader, tp-conn-writer, tp-conn-cmd,
+  tp-conn-close
 
 -- | Errors produced by streaming text-protocol operations.
 data StreamError
@@ -70,13 +75,6 @@ concat2 a b =
   let c2 = if lb > 0 then copy-range out b la 0 lb else () in
   out
 
--- | Find the first `'\n'` (byte 10) at or after `i`.
-find-lf: Bytes -> Nat -> Option Nat
-find-lf b i =
-  if i >= len b then None
-  else if get b i == 10 then Some i
-  else find-lf b (i + 1)
-
 -- | Refill unread buffer with up to 4096 bytes from the underlying `ByteReader`.
 refill-tp: Reader -> [IO] (Result StreamError Bool, Reader)
 refill-tp rdr = case rdr of
@@ -94,131 +92,158 @@ refill-tp rdr = case rdr of
 tp-read-line: Reader -> [IO] (Result StreamError Bytes, Reader)
 tp-read-line rdr = case rdr of
   Reader src buf pos eof ->
-    case find-lf buf pos of
-      Some lf ->
-        let stop = if lf > pos && lf > 0 && lf - 1 < len buf && get buf (lf - 1) == 13 then lf - 1 else lf in
-        let line = slice-bytes buf pos stop in
-        (Ok line, Reader src buf (lf + 1) eof)
-      None ->
-        if eof then
-          if pos < len buf then
-            let line = slice-bytes buf pos (len buf) in
-            (Ok line, Reader src (new 0) 0 True)
-          else (Err (ProtocolError (UnexpectedEnd 0)), rdr)
-        else case refill-tp rdr of
-          (Err e, next-r) -> (Err e, next-r)
-          (Ok _, next-r) -> tp-read-line next-r
+    let lf-i = if pos <= len buf then find-byte-from buf (to-i64 pos) (len-i64 buf) 10 else -1 in
+    if 0 <= lf-i then
+      let
+        lf = from-i64 lf-i
+        stop = if lf > pos && lf > 0 && lf - 1 < len buf && get buf (lf - 1) == 13 then lf - 1 else lf
+        line = slice-bytes buf pos stop
+      in (Ok line, Reader src buf (lf + 1) eof)
+    else
+      if eof then
+        if pos < len buf then
+          let line = slice-bytes buf pos (len buf) in
+          (Ok line, Reader src (new 0) 0 True)
+        else (Err (ProtocolError (UnexpectedEnd 0)), rdr)
+      else case refill-tp rdr of
+        (Err e, next-r) -> (Err e, next-r)
+        (Ok _, next-r) -> tp-read-line next-r
 
 -- | Peek the next unread byte without consuming it (`None` at EOF).
 #[diverges]
-peek-byte: Reader -> [IO] (Result StreamError (Option Nat), Reader)
+peek-byte: Reader -> [IO] (Result StreamError (Option U8), Reader)
 peek-byte rdr = case rdr of
   Reader src buf pos eof ->
-    if pos < len buf then (Ok (Some (get buf pos)), rdr)
+    if pos < len buf then (Ok (Some (get-u8 buf pos)), rdr)
     else if eof then (Ok None, rdr)
     else case refill-tp rdr of
       (Err e, next-r) -> (Err e, next-r)
       (Ok got, next-r) -> if got then peek-byte next-r else (Ok None, next-r)
+
+-- | Append one `\r\n`-terminated wire line into a `%1`-linear `BytesBuilder`.
+push-crlf-line: BytesBuilder %1 -> Bytes -> BytesBuilder
+push-crlf-line bb line = push-u8 (push-u8 (push-bytes bb line) 13) 10
 
 -- | Read a possibly folded (continuation-indented) line matching `textproto.Reader.ReadContinuedLine`.
 tp-read-continued-line: Reader -> [IO] (Result StreamError Bytes, Reader)
 tp-read-continued-line rdr = case tp-read-line rdr of
   (Err e, r1) -> (Err e, r1)
   (Ok first, r1) ->
-    if len first == 0 then (Ok first, r1)
-    else read-continuations r1 (trim-bytes first)
+    let first-len = len-i64 first in
+    case peek-byte r1 of
+      (Err e, r2) -> (Err e, r2)
+      (Ok next-opt, r2) ->
+        let
+          has-next = case next-opt of Some _ -> True; None -> False
+          next-u8 = case next-opt of Some b -> b; None -> 0
+        in
+        if should-continue-line first-len has-next next-u8 then
+          let
+            trimmed0 = trim-bytes first
+            bb0 = push-bytes (with-capacity (wrapping-add-i64 first-len 64)) trimmed0
+          in read-continuations r2 first-len (len trimmed0 > 0) bb0
+        else if len first == 0 then (Ok first, r2)
+        else (Ok (trim-bytes first), r2)
 
--- | Consume any subsequent lines starting with space (32) or tab (9), joining with one space.
+-- | Consume subsequent lines starting with SP (32) or HTAB (9) into a `%1`-linear `BytesBuilder`.
 #[diverges]
-read-continuations: Reader -> Bytes -> [IO] (Result StreamError Bytes, Reader)
-read-continuations rdr acc = case peek-byte rdr of
-  (Err e, r1) -> (Err e, r1)
-  (Ok (Some b), r1) ->
-    if b == 32 || b == 9 then
+read-continuations: Reader -> I64 -> Bool -> BytesBuilder %1 -> [IO] (Result StreamError Bytes, Reader)
+read-continuations rdr first-len has-prior bb = case peek-byte rdr of
+  (Err e, r1) ->
+    let _ = finish bb in
+    (Err e, r1)
+  (Ok next-opt, r1) ->
+    let
+      has-next = case next-opt of Some _ -> True; None -> False
+      next-u8 = case next-opt of Some b -> b; None -> 0
+    in
+    if should-continue-line first-len has-next next-u8 then
       case tp-read-line r1 of
-        (Err e, r2) -> (Err e, r2)
+        (Err e, r2) ->
+          let _ = finish bb in
+          (Err e, r2)
         (Ok line, r2) ->
           let trimmed = trim-bytes line in
-          let next-acc = if len trimmed == 0 then acc else concat2 (concat2 acc (from-u8s [32])) trimmed in
-          read-continuations r2 next-acc
-    else (Ok acc, r1)
-  (Ok None, r1) -> (Ok acc, r1)
+          if len trimmed == 0 then read-continuations r2 first-len has-prior bb
+          else
+            let
+              bb1 = if has-prior then push-u8 bb 32 else bb
+              bb2 = push-bytes bb1 trimmed
+            in read-continuations r2 first-len True bb2
+    else (Ok (finish bb), r1)
 
 -- | Read a MIME header block terminated by an empty line.
 tp-read-mime-header: Reader -> [IO] (Result StreamError MimeHeader, Reader)
-tp-read-mime-header rdr = read-header-lines rdr Nil
+tp-read-mime-header rdr = read-header-lines rdr (with-capacity 256)
 
--- | Accumulate raw header block lines until an empty line, then parse via `Text.TextProto.read-mime-header`.
+-- | Accumulate raw header block lines forward into a `%1`-linear `BytesBuilder` until an empty line,
+-- then parse via `Text.TextProto.read-mime-header`.
 #[diverges]
-read-header-lines: Reader -> List Bytes -> [IO] (Result StreamError MimeHeader, Reader)
-read-header-lines rdr acc = case tp-read-line rdr of
-  (Err e, r1) -> (Err e, r1)
+read-header-lines: Reader -> BytesBuilder %1 -> [IO] (Result StreamError MimeHeader, Reader)
+read-header-lines rdr bb = case tp-read-line rdr of
+  (Err e, r1) ->
+    let _ = finish bb in
+    (Err e, r1)
   (Ok line, r1) ->
     if len line == 0 then
-      let block = join-crlf (reverse acc) in
+      let block = finish (push-u8 (push-u8 bb 13) 10) in
       case read-mime-header block 0 of
         Err pe -> (Err (ProtocolError pe), r1)
         Ok (hdr, _) -> (Ok hdr, r1)
-    else read-header-lines r1 (Cons line acc)
-
--- | Join lines with CRLF and append the terminating blank CRLF line.
-join-crlf: List Bytes -> Bytes
-join-crlf lines = case lines of
-  Nil -> to-bytes "\r\n"
-  Cons l rest -> concat2 l (concat2 (to-bytes "\r\n") (join-crlf rest))
+    else read-header-lines r1 (push-crlf-line bb line)
 
 -- | Parse a single-line status response `NNN message` checking `expect-code` (0 accepts any 3-digit code).
 tp-read-code-line: Reader -> Nat -> [IO] (Result StreamError (Nat, Bytes), Reader)
 tp-read-code-line rdr expect-code = case tp-read-line rdr of
   (Err e, r1) -> (Err e, r1)
   (Ok line, r1) ->
-    let wire = concat2 line (to-bytes "\r\n") in
+    let wire = finish (push-crlf-line (with-capacity (wrapping-add-i64 (len-i64 line) 2)) line) in
     case read-code-line wire 0 expect-code of
       Err pe -> (Err (ProtocolError pe), r1)
       Ok (code, msg, _) -> (Ok (code, msg), r1)
 
 -- | Read a single- or multi-line response (`NNN-...\r\nNNN ...`) checking `expect-code` (0 accepts any).
 tp-read-response: Reader -> Nat -> [IO] (Result StreamError (Nat, Bytes), Reader)
-tp-read-response rdr expect-code = read-response-lines rdr expect-code Nil
+tp-read-response rdr expect-code = read-response-lines rdr expect-code (with-capacity 128)
 
--- | Collect response lines until the terminating `NNN ` line, then validate with `Text.TextProto.read-response`.
+-- | Collect response lines forward into a `%1`-linear `BytesBuilder` until the terminating `NNN ` line,
+-- then validate with `Text.TextProto.read-response`.
 #[diverges]
-read-response-lines: Reader -> Nat -> List Bytes -> [IO] (Result StreamError (Nat, Bytes), Reader)
-read-response-lines rdr expect-code acc = case tp-read-line rdr of
-  (Err e, r1) -> (Err e, r1)
+read-response-lines: Reader -> Nat -> BytesBuilder %1 -> [IO] (Result StreamError (Nat, Bytes), Reader)
+read-response-lines rdr expect-code bb = case tp-read-line rdr of
+  (Err e, r1) ->
+    let _ = finish bb in
+    (Err e, r1)
   (Ok line, r1) ->
-    let next-acc = Cons line acc in
+    let bb1 = push-crlf-line bb line in
     if len line >= 4 && get line 3 == 45 then
-      read-response-lines r1 expect-code next-acc
+      read-response-lines r1 expect-code bb1
     else
-      let wire = join-lines-only (reverse next-acc) in
+      let wire = finish bb1 in
       case read-response wire 0 expect-code of
         Err pe -> (Err (ProtocolError pe), r1)
         Ok (code, msg, _) -> (Ok (code, msg), r1)
 
--- | Join lines with CRLF without an extra trailing blank line.
-join-lines-only: List Bytes -> Bytes
-join-lines-only lines = case lines of
-  Nil -> new 0
-  Cons l rest -> concat2 l (concat2 (to-bytes "\r\n") (join-lines-only rest))
-
 -- | Read a dot-encoded block terminated by a line containing only `.`, unstuffing leading `..`.
 tp-read-dot-bytes: Reader -> [IO] (Result StreamError Bytes, Reader)
-tp-read-dot-bytes rdr = read-dot-loop rdr Nil
+tp-read-dot-bytes rdr = read-dot-loop rdr (with-capacity 256)
 
--- | Collect dot-encoded lines until `.` then decode with `Text.TextProto.read-dot-bytes`.
+-- | Collect dot-encoded lines forward into a `%1`-linear `BytesBuilder` until `.`,
+-- then decode with `Text.TextProto.read-dot-bytes`.
 #[diverges]
-read-dot-loop: Reader -> List Bytes -> [IO] (Result StreamError Bytes, Reader)
-read-dot-loop rdr acc = case tp-read-line rdr of
-  (Err e, r1) -> (Err e, r1)
+read-dot-loop: Reader -> BytesBuilder %1 -> [IO] (Result StreamError Bytes, Reader)
+read-dot-loop rdr bb = case tp-read-line rdr of
+  (Err e, r1) ->
+    let _ = finish bb in
+    (Err e, r1)
   (Ok line, r1) ->
-    let next-acc = Cons line acc in
+    let bb1 = push-crlf-line bb line in
     if len line == 1 && get line 0 == 46 then
-      let wire = join-lines-only (reverse next-acc) in
+      let wire = finish bb1 in
       case read-dot-bytes wire 0 of
         Err pe -> (Err (ProtocolError pe), r1)
         Ok (body, _) -> (Ok body, r1)
-    else read-dot-loop r1 next-acc
+    else read-dot-loop r1 bb1
 
 -- | Text-protocol writer over `Effect.Stream.ByteWriter`.
 data Writer

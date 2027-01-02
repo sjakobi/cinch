@@ -14,6 +14,7 @@
 import data/bool
 import data/core
 import data/machine
+import mem/heap (no-alloc)
 
 -- Unboxed handles & identifiers
 export CoreId (..), core-id, core-id-value, core-id-eq

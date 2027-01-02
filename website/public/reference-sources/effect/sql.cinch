@@ -13,26 +13,31 @@
 -- `SqlMemoryStore` contain only shareable representations and may be captured
 -- across tasks alongside `sql-open-with-gate`.
 
-import data/sql as sql
-import data/string as string
 import algebra/semigroup
 import data/bool
 import data/bytes
 import data/list
 import data/machine
 import data/nat (from-i64)
-import data/option hiding (or-else, from-list, map)
+import data/option hiding (from-list, map, or-else)
 import data/result hiding (from, map)
 import data/sql (
-  Value, SqlNull, SqlBool, SqlInt, SqlFloat, SqlString, SqlBytes, SqlTimestamp, value-type-name,
-  NamedArg, Positional, Named, arg-value, TxOptions, tx-options-default, tx-read-only, ColumnType,
-  column-type, ExecResult, exec-result, Error, ErrNoRows, ErrTxDone, ErrConnDone, ErrPoolClosed,
-  ErrBadConn, ErrDriver, ErrSkip, Row)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import effect/stm (
-  STM, atomically, retry, stm-pure, stm-bind, stm-then, tvar-read, tvar-write, tvar-modify, tvar-swap,
-  tvar-new-io, tvar-read-io)
+  ColumnType, ErrBadConn, ErrConnDone, ErrDriver, ErrNoRows, ErrPoolClosed, ErrSkip, ErrTxDone,
+  Error, ExecResult, Named, NamedArg, Positional, Row, SqlBool, SqlBytes, SqlFloat, SqlInt, SqlNull,
+  SqlString, SqlTimestamp, TxOptions, Value, arg-value, column-type, exec-result,
+  tx-options-default, tx-read-only, value-type-name
+)
+import data/sql as sql
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import effect/dispose (bracket)
+import effect/stm (
+  STM, atomically, retry, stm-bind, stm-pure, stm-then, tvar-modify, tvar-new-io, tvar-read,
+  tvar-read-io, tvar-swap, tvar-write
+)
 import effect/throw (Throw, throw)
 import relation/eq
 
@@ -43,7 +48,8 @@ export DriverStmt, MkSqlDriverStmt, driver-stmt
 export driver-stmt-exec, driver-stmt-query, driver-stmt-close, driver-stmt-num-input
 export DriverTx, MkSqlDriverTx, driver-tx, driver-tx-commit, driver-tx-rollback
 export DriverConn, MkSqlDriverConn, driver-conn
-export driver-conn-ping, driver-conn-exec, driver-conn-query, driver-conn-prepare, driver-conn-begin, driver-conn-close
+export driver-conn-ping, driver-conn-exec, driver-conn-query, driver-conn-prepare,
+  driver-conn-begin, driver-conn-close
 export SqlDriver, MkSqlDriver, driver, driver-open
 export DbStats, MkSqlDbStats
 export stats-max-open-connections, stats-open-connections, stats-in-use, stats-idle
@@ -69,18 +75,18 @@ export memory-driver, memory-driver-new
 data DriverRows
   -- | Callbacks for column names, column metadata, next row, and cursor close.
   | MkSqlDriverRows:
-    ( [IO, STM] List String) ->
-    ( [IO, STM] List ColumnType) ->
-    ( [IO, STM] Result Error (Option (List Value))) ->
-    ( [IO, STM] Result Error Unit) ->
+    ([IO, STM] List String) ->
+    ([IO, STM] List ColumnType) ->
+    ([IO, STM] Result Error (Option (List Value))) ->
+    ([IO, STM] Result Error Unit) ->
     DriverRows
 
 -- | Construct a driver row cursor from its callbacks.
 driver-rows:
-  ( [IO, STM] List String) ->
-  ( [IO, STM] List ColumnType) ->
-  ( [IO, STM] Result Error (Option (List Value))) ->
-  ( [IO, STM] Result Error Unit) ->
+  ([IO, STM] List String) ->
+  ([IO, STM] List ColumnType) ->
+  ([IO, STM] Result Error (Option (List Value))) ->
+  ([IO, STM] Result Error Unit) ->
   DriverRows
 driver-rows cols col-types next close = MkSqlDriverRows cols col-types next close
 
@@ -110,7 +116,7 @@ data DriverStmt
   | MkSqlDriverStmt:
     (List NamedArg -> [IO, STM] Result Error ExecResult) ->
     (List NamedArg -> [IO, STM] Result Error DriverRows) ->
-    ( [IO, STM] Result Error Unit) ->
+    ([IO, STM] Result Error Unit) ->
     I64 ->
     DriverStmt
 
@@ -118,7 +124,7 @@ data DriverStmt
 driver-stmt:
   (List NamedArg -> [IO, STM] Result Error ExecResult) ->
   (List NamedArg -> [IO, STM] Result Error DriverRows) ->
-  ( [IO, STM] Result Error Unit) ->
+  ([IO, STM] Result Error Unit) ->
   I64 ->
   DriverStmt
 driver-stmt exec query close num-input = MkSqlDriverStmt exec query close num-input
@@ -147,14 +153,14 @@ driver-stmt-num-input s = case s of
 data DriverTx
   -- | Callbacks for committing and rolling back the transaction.
   | MkSqlDriverTx:
-    ( [IO, STM] Result Error Unit) ->
-    ( [IO, STM] Result Error Unit) ->
+    ([IO, STM] Result Error Unit) ->
+    ([IO, STM] Result Error Unit) ->
     DriverTx
 
 -- | Construct a driver transaction handle.
 driver-tx:
-  ( [IO, STM] Result Error Unit) ->
-  ( [IO, STM] Result Error Unit) ->
+  ([IO, STM] Result Error Unit) ->
+  ([IO, STM] Result Error Unit) ->
   DriverTx
 driver-tx commit rollback = MkSqlDriverTx commit rollback
 
@@ -172,22 +178,22 @@ driver-tx-rollback tx = case tx of
 data DriverConn
   -- | Callbacks for ping, exec, query, prepare, begin transaction, and close.
   | MkSqlDriverConn:
-    ( [IO, STM] Result Error Unit) ->
+    ([IO, STM] Result Error Unit) ->
     (String -> List NamedArg -> [IO, STM] Result Error ExecResult) ->
     (String -> List NamedArg -> [IO, STM] Result Error DriverRows) ->
     (String -> [IO, STM] Result Error DriverStmt) ->
     (TxOptions -> [IO, STM] Result Error DriverTx) ->
-    ( [IO, STM] Result Error Unit) ->
+    ([IO, STM] Result Error Unit) ->
     DriverConn
 
 -- | Construct a driver connection from its operation callbacks.
 driver-conn:
-  ( [IO, STM] Result Error Unit) ->
+  ([IO, STM] Result Error Unit) ->
   (String -> List NamedArg -> [IO, STM] Result Error ExecResult) ->
   (String -> List NamedArg -> [IO, STM] Result Error DriverRows) ->
   (String -> [IO, STM] Result Error DriverStmt) ->
   (TxOptions -> [IO, STM] Result Error DriverTx) ->
-  ( [IO, STM] Result Error Unit) ->
+  ([IO, STM] Result Error Unit) ->
   DriverConn
 driver-conn ping exec query prepare begin close =
   MkSqlDriverConn ping exec query prepare begin close

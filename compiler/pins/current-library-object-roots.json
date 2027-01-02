@@ -301,6 +301,38 @@
       "symbol": "data/option.Foldable_Option"
     },
     {
+      "classes": "O",
+      "symbol": "data/query.FromK_Table_Query"
+    },
+    {
+      "classes": "R",
+      "symbol": "data/query.FromK_Table_Query"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/query.FromK_Table_Query"
+    },
+    {
+      "classes": "",
+      "symbol": "data/query.IntoQuery_Query"
+    },
+    {
+      "classes": "O",
+      "symbol": "data/query.IntoQuery_Table"
+    },
+    {
+      "classes": "R",
+      "symbol": "data/query.IntoQuery_Table"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/query.IntoQuery_Table"
+    },
+    {
+      "classes": "",
+      "symbol": "data/query.SeqQuery"
+    },
+    {
       "classes": "OO",
       "symbol": "data/result.Eq_Result"
     },
@@ -335,6 +367,22 @@
     {
       "classes": "T",
       "symbol": "data/vector.FromList_Vector"
+    },
+    {
+      "classes": "O",
+      "symbol": "meta/attr.Eq_Attached"
+    },
+    {
+      "classes": "R",
+      "symbol": "meta/attr.Eq_Attached"
+    },
+    {
+      "classes": "T",
+      "symbol": "meta/attr.Eq_Attached"
+    },
+    {
+      "classes": "",
+      "symbol": "meta/attr.Eq_AttrTarget"
     }
   ],
   "methods": [
@@ -576,6 +624,30 @@
     },
     {
       "classes": "O",
+      "symbol": "data/mutable/vec.try-push"
+    },
+    {
+      "classes": "R",
+      "symbol": "data/mutable/vec.try-push"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/mutable/vec.try-push"
+    },
+    {
+      "classes": "O",
+      "symbol": "data/mutable/vec.try-reserve"
+    },
+    {
+      "classes": "R",
+      "symbol": "data/mutable/vec.try-reserve"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/mutable/vec.try-reserve"
+    },
+    {
+      "classes": "O",
       "symbol": "data/mutable/vec.with-capacity"
     },
     {
@@ -585,6 +657,406 @@
     {
       "classes": "T",
       "symbol": "data/mutable/vec.with-capacity"
+    },
+    {
+      "classes": "OO",
+      "symbol": "data/query.any?"
+    },
+    {
+      "classes": "OR",
+      "symbol": "data/query.any?"
+    },
+    {
+      "classes": "OT",
+      "symbol": "data/query.any?"
+    },
+    {
+      "classes": "RO",
+      "symbol": "data/query.any?"
+    },
+    {
+      "classes": "RR",
+      "symbol": "data/query.any?"
+    },
+    {
+      "classes": "RT",
+      "symbol": "data/query.any?"
+    },
+    {
+      "classes": "TO",
+      "symbol": "data/query.any?"
+    },
+    {
+      "classes": "TR",
+      "symbol": "data/query.any?"
+    },
+    {
+      "classes": "TT",
+      "symbol": "data/query.any?"
+    },
+    {
+      "classes": "OO",
+      "symbol": "data/query.count"
+    },
+    {
+      "classes": "OR",
+      "symbol": "data/query.count"
+    },
+    {
+      "classes": "OT",
+      "symbol": "data/query.count"
+    },
+    {
+      "classes": "RO",
+      "symbol": "data/query.count"
+    },
+    {
+      "classes": "RR",
+      "symbol": "data/query.count"
+    },
+    {
+      "classes": "RT",
+      "symbol": "data/query.count"
+    },
+    {
+      "classes": "TO",
+      "symbol": "data/query.count"
+    },
+    {
+      "classes": "TR",
+      "symbol": "data/query.count"
+    },
+    {
+      "classes": "TT",
+      "symbol": "data/query.count"
+    },
+    {
+      "classes": "O",
+      "symbol": "data/query.empty"
+    },
+    {
+      "classes": "R",
+      "symbol": "data/query.empty"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/query.empty"
+    },
+    {
+      "classes": "",
+      "symbol": "data/query.guard"
+    },
+    {
+      "classes": "OO",
+      "symbol": "data/query.to-list"
+    },
+    {
+      "classes": "OR",
+      "symbol": "data/query.to-list"
+    },
+    {
+      "classes": "OT",
+      "symbol": "data/query.to-list"
+    },
+    {
+      "classes": "RO",
+      "symbol": "data/query.to-list"
+    },
+    {
+      "classes": "RR",
+      "symbol": "data/query.to-list"
+    },
+    {
+      "classes": "RT",
+      "symbol": "data/query.to-list"
+    },
+    {
+      "classes": "TO",
+      "symbol": "data/query.to-list"
+    },
+    {
+      "classes": "TR",
+      "symbol": "data/query.to-list"
+    },
+    {
+      "classes": "TT",
+      "symbol": "data/query.to-list"
+    },
+    {
+      "classes": "OO",
+      "symbol": "data/query.to-set"
+    },
+    {
+      "classes": "OR",
+      "symbol": "data/query.to-set"
+    },
+    {
+      "classes": "OT",
+      "symbol": "data/query.to-set"
+    },
+    {
+      "classes": "RO",
+      "symbol": "data/query.to-set"
+    },
+    {
+      "classes": "RR",
+      "symbol": "data/query.to-set"
+    },
+    {
+      "classes": "RT",
+      "symbol": "data/query.to-set"
+    },
+    {
+      "classes": "TO",
+      "symbol": "data/query.to-set"
+    },
+    {
+      "classes": "TR",
+      "symbol": "data/query.to-set"
+    },
+    {
+      "classes": "TT",
+      "symbol": "data/query.to-set"
+    },
+    {
+      "classes": "O",
+      "symbol": "data/set.to-list"
+    },
+    {
+      "classes": "R",
+      "symbol": "data/set.to-list"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/set.to-list"
+    },
+    {
+      "classes": "O",
+      "symbol": "data/table.equiv-from-pairs"
+    },
+    {
+      "classes": "R",
+      "symbol": "data/table.equiv-from-pairs"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/table.equiv-from-pairs"
+    },
+    {
+      "classes": "OO",
+      "symbol": "data/table.is-empty"
+    },
+    {
+      "classes": "OR",
+      "symbol": "data/table.is-empty"
+    },
+    {
+      "classes": "OT",
+      "symbol": "data/table.is-empty"
+    },
+    {
+      "classes": "RO",
+      "symbol": "data/table.is-empty"
+    },
+    {
+      "classes": "RR",
+      "symbol": "data/table.is-empty"
+    },
+    {
+      "classes": "RT",
+      "symbol": "data/table.is-empty"
+    },
+    {
+      "classes": "TO",
+      "symbol": "data/table.is-empty"
+    },
+    {
+      "classes": "TR",
+      "symbol": "data/table.is-empty"
+    },
+    {
+      "classes": "TT",
+      "symbol": "data/table.is-empty"
+    },
+    {
+      "classes": "OO",
+      "symbol": "data/table.lookup-total"
+    },
+    {
+      "classes": "OR",
+      "symbol": "data/table.lookup-total"
+    },
+    {
+      "classes": "OT",
+      "symbol": "data/table.lookup-total"
+    },
+    {
+      "classes": "RO",
+      "symbol": "data/table.lookup-total"
+    },
+    {
+      "classes": "RR",
+      "symbol": "data/table.lookup-total"
+    },
+    {
+      "classes": "RT",
+      "symbol": "data/table.lookup-total"
+    },
+    {
+      "classes": "TO",
+      "symbol": "data/table.lookup-total"
+    },
+    {
+      "classes": "TR",
+      "symbol": "data/table.lookup-total"
+    },
+    {
+      "classes": "TT",
+      "symbol": "data/table.lookup-total"
+    },
+    {
+      "classes": "OO",
+      "symbol": "data/table.member"
+    },
+    {
+      "classes": "OR",
+      "symbol": "data/table.member"
+    },
+    {
+      "classes": "OT",
+      "symbol": "data/table.member"
+    },
+    {
+      "classes": "RO",
+      "symbol": "data/table.member"
+    },
+    {
+      "classes": "RR",
+      "symbol": "data/table.member"
+    },
+    {
+      "classes": "RT",
+      "symbol": "data/table.member"
+    },
+    {
+      "classes": "TO",
+      "symbol": "data/table.member"
+    },
+    {
+      "classes": "TR",
+      "symbol": "data/table.member"
+    },
+    {
+      "classes": "TT",
+      "symbol": "data/table.member"
+    },
+    {
+      "classes": "O",
+      "symbol": "data/table.open"
+    },
+    {
+      "classes": "R",
+      "symbol": "data/table.open"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/table.open"
+    },
+    {
+      "classes": "OO",
+      "symbol": "data/table.size"
+    },
+    {
+      "classes": "OR",
+      "symbol": "data/table.size"
+    },
+    {
+      "classes": "OT",
+      "symbol": "data/table.size"
+    },
+    {
+      "classes": "RO",
+      "symbol": "data/table.size"
+    },
+    {
+      "classes": "RR",
+      "symbol": "data/table.size"
+    },
+    {
+      "classes": "RT",
+      "symbol": "data/table.size"
+    },
+    {
+      "classes": "TO",
+      "symbol": "data/table.size"
+    },
+    {
+      "classes": "TR",
+      "symbol": "data/table.size"
+    },
+    {
+      "classes": "TT",
+      "symbol": "data/table.size"
+    },
+    {
+      "classes": "OO",
+      "symbol": "data/table.to-array"
+    },
+    {
+      "classes": "OR",
+      "symbol": "data/table.to-array"
+    },
+    {
+      "classes": "OT",
+      "symbol": "data/table.to-array"
+    },
+    {
+      "classes": "RO",
+      "symbol": "data/table.to-array"
+    },
+    {
+      "classes": "RR",
+      "symbol": "data/table.to-array"
+    },
+    {
+      "classes": "RT",
+      "symbol": "data/table.to-array"
+    },
+    {
+      "classes": "TO",
+      "symbol": "data/table.to-array"
+    },
+    {
+      "classes": "TR",
+      "symbol": "data/table.to-array"
+    },
+    {
+      "classes": "TT",
+      "symbol": "data/table.to-array"
+    },
+    {
+      "classes": "O",
+      "symbol": "data/table.to-list"
+    },
+    {
+      "classes": "R",
+      "symbol": "data/table.to-list"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/table.to-list"
+    },
+    {
+      "classes": "O",
+      "symbol": "data/table.to-set"
+    },
+    {
+      "classes": "R",
+      "symbol": "data/table.to-set"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/table.to-set"
     },
     {
       "classes": "T",
@@ -713,6 +1185,1434 @@
     {
       "classes": "TT",
       "symbol": "foreign/managed.with-alive"
+    },
+    {
+      "classes": "O",
+      "symbol": "mem/heap.from-slab"
+    },
+    {
+      "classes": "R",
+      "symbol": "mem/heap.from-slab"
+    },
+    {
+      "classes": "T",
+      "symbol": "mem/heap.from-slab"
+    },
+    {
+      "classes": "O",
+      "symbol": "mem/heap.from-slab-on"
+    },
+    {
+      "classes": "R",
+      "symbol": "mem/heap.from-slab-on"
+    },
+    {
+      "classes": "T",
+      "symbol": "mem/heap.from-slab-on"
+    },
+    {
+      "classes": "O",
+      "symbol": "mem/heap.in-heap"
+    },
+    {
+      "classes": "R",
+      "symbol": "mem/heap.in-heap"
+    },
+    {
+      "classes": "T",
+      "symbol": "mem/heap.in-heap"
+    },
+    {
+      "classes": "OO",
+      "symbol": "mem/heap.loop"
+    },
+    {
+      "classes": "OR",
+      "symbol": "mem/heap.loop"
+    },
+    {
+      "classes": "OT",
+      "symbol": "mem/heap.loop"
+    },
+    {
+      "classes": "RO",
+      "symbol": "mem/heap.loop"
+    },
+    {
+      "classes": "RR",
+      "symbol": "mem/heap.loop"
+    },
+    {
+      "classes": "RT",
+      "symbol": "mem/heap.loop"
+    },
+    {
+      "classes": "TO",
+      "symbol": "mem/heap.loop"
+    },
+    {
+      "classes": "TR",
+      "symbol": "mem/heap.loop"
+    },
+    {
+      "classes": "TT",
+      "symbol": "mem/heap.loop"
+    },
+    {
+      "classes": "O",
+      "symbol": "mem/heap.measure"
+    },
+    {
+      "classes": "R",
+      "symbol": "mem/heap.measure"
+    },
+    {
+      "classes": "T",
+      "symbol": "mem/heap.measure"
+    },
+    {
+      "classes": "O",
+      "symbol": "mem/heap.open"
+    },
+    {
+      "classes": "R",
+      "symbol": "mem/heap.open"
+    },
+    {
+      "classes": "T",
+      "symbol": "mem/heap.open"
+    },
+    {
+      "classes": "O",
+      "symbol": "mem/heap.place"
+    },
+    {
+      "classes": "R",
+      "symbol": "mem/heap.place"
+    },
+    {
+      "classes": "T",
+      "symbol": "mem/heap.place"
+    },
+    {
+      "classes": "O",
+      "symbol": "mem/heap.try-with-heap"
+    },
+    {
+      "classes": "R",
+      "symbol": "mem/heap.try-with-heap"
+    },
+    {
+      "classes": "T",
+      "symbol": "mem/heap.try-with-heap"
+    },
+    {
+      "classes": "O",
+      "symbol": "mem/heap.use"
+    },
+    {
+      "classes": "R",
+      "symbol": "mem/heap.use"
+    },
+    {
+      "classes": "T",
+      "symbol": "mem/heap.use"
+    },
+    {
+      "classes": "O",
+      "symbol": "mem/heap.with-heap"
+    },
+    {
+      "classes": "R",
+      "symbol": "mem/heap.with-heap"
+    },
+    {
+      "classes": "T",
+      "symbol": "mem/heap.with-heap"
+    },
+    {
+      "classes": "O",
+      "symbol": "meta/attr.attr"
+    },
+    {
+      "classes": "R",
+      "symbol": "meta/attr.attr"
+    },
+    {
+      "classes": "T",
+      "symbol": "meta/attr.attr"
+    },
+    {
+      "classes": "O",
+      "symbol": "meta/attr.attr-defaults"
+    },
+    {
+      "classes": "R",
+      "symbol": "meta/attr.attr-defaults"
+    },
+    {
+      "classes": "T",
+      "symbol": "meta/attr.attr-defaults"
+    },
+    {
+      "classes": "OOO",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "OOR",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "OOT",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "ORO",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "ORR",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "ORT",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "OTO",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "OTR",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "OTT",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "ROO",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "ROR",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "ROT",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "RRO",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "RRR",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "RRT",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "RTO",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "RTR",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "RTT",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "TOO",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "TOR",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "TOT",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "TRO",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "TRR",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "TRT",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "TTO",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "TTR",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "TTT",
+      "symbol": "prim/rel.by-csr"
+    },
+    {
+      "classes": "OOOO",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "OOOR",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "OOOT",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "OORO",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "OORR",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "OORT",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "OOTO",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "OOTR",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "OOTT",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "ROOO",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "ROOR",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "ROOT",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "RORO",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "RORR",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "RORT",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "ROTO",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "ROTR",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "ROTT",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "TOOO",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "TOOR",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "TOOT",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "TORO",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "TORR",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "TORT",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "TOTO",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "TOTR",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "TOTT",
+      "symbol": "prim/rel.by-csr2"
+    },
+    {
+      "classes": "OOO",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "OOR",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "OOT",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "ORO",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "ORR",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "ORT",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "OTO",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "OTR",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "OTT",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "ROO",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "ROR",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "ROT",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "RRO",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "RRR",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "RRT",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "RTO",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "RTR",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "RTT",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "TOO",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "TOR",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "TOT",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "TRO",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "TRR",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "TRT",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "TTO",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "TTR",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "TTT",
+      "symbol": "prim/rel.by-index"
+    },
+    {
+      "classes": "OOOO",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "OOOR",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "OOOT",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "OORO",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "OORR",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "OORT",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "OOTO",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "OOTR",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "OOTT",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "ROOO",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "ROOR",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "ROOT",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "RORO",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "RORR",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "RORT",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "ROTO",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "ROTR",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "ROTT",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "TOOO",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "TOOR",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "TOOT",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "TORO",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "TORR",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "TORT",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "TOTO",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "TOTR",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "TOTT",
+      "symbol": "prim/rel.by-index2"
+    },
+    {
+      "classes": "OOOO",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "OOOR",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "OOOT",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "OORO",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "OORR",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "OORT",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "OOTO",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "OOTR",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "OOTT",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "ROOO",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "ROOR",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "ROOT",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "RORO",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "RORR",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "RORT",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "ROTO",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "ROTR",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "ROTT",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "TOOO",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "TOOR",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "TOOT",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "TORO",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "TORR",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "TORT",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "TOTO",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "TOTR",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "TOTT",
+      "symbol": "prim/rel.by-index2-pair"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.check-insert-types"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.check-insert-types"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.check-insert-types"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.check-insert-types"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.check-insert-types"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.check-insert-types"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.check-insert-types"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.check-insert-types"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.check-insert-types"
+    },
+    {
+      "classes": "O",
+      "symbol": "prim/rel.effective-traces"
+    },
+    {
+      "classes": "R",
+      "symbol": "prim/rel.effective-traces"
+    },
+    {
+      "classes": "T",
+      "symbol": "prim/rel.effective-traces"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.from-rodata"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.from-rodata"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.from-rodata"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.from-rodata"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.from-rodata"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.from-rodata"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.from-rodata"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.from-rodata"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.from-rodata"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.lookup-total-dense"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.lookup-total-dense"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.lookup-total-dense"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.lookup-total-dense"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.lookup-total-dense"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.lookup-total-dense"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.lookup-total-dense"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.lookup-total-dense"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.lookup-total-dense"
+    },
+    {
+      "classes": "O",
+      "symbol": "prim/rel.mk-query"
+    },
+    {
+      "classes": "R",
+      "symbol": "prim/rel.mk-query"
+    },
+    {
+      "classes": "T",
+      "symbol": "prim/rel.mk-query"
+    },
+    {
+      "classes": "O",
+      "symbol": "prim/rel.mk-query-raw"
+    },
+    {
+      "classes": "R",
+      "symbol": "prim/rel.mk-query-raw"
+    },
+    {
+      "classes": "T",
+      "symbol": "prim/rel.mk-query-raw"
+    },
+    {
+      "classes": "O",
+      "symbol": "prim/rel.mk-query-with-traces"
+    },
+    {
+      "classes": "R",
+      "symbol": "prim/rel.mk-query-with-traces"
+    },
+    {
+      "classes": "T",
+      "symbol": "prim/rel.mk-query-with-traces"
+    },
+    {
+      "classes": "O",
+      "symbol": "prim/rel.query-prov"
+    },
+    {
+      "classes": "R",
+      "symbol": "prim/rel.query-prov"
+    },
+    {
+      "classes": "T",
+      "symbol": "prim/rel.query-prov"
+    },
+    {
+      "classes": "O",
+      "symbol": "prim/rel.query-rows"
+    },
+    {
+      "classes": "R",
+      "symbol": "prim/rel.query-rows"
+    },
+    {
+      "classes": "T",
+      "symbol": "prim/rel.query-rows"
+    },
+    {
+      "classes": "O",
+      "symbol": "prim/rel.query-traces"
+    },
+    {
+      "classes": "R",
+      "symbol": "prim/rel.query-traces"
+    },
+    {
+      "classes": "T",
+      "symbol": "prim/rel.query-traces"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.rows-array"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.rows-array"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.rows-array"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.rows-array"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.rows-array"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.rows-array"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.rows-array"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.rows-array"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.rows-array"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.rows-list"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.rows-list"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.rows-list"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.rows-list"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.rows-list"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.rows-list"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.rows-list"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.rows-list"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.rows-list"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.solve-mutual-nullary"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.solve-mutual-nullary"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.solve-mutual-nullary"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.solve-mutual-nullary"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.solve-mutual-nullary"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.solve-mutual-nullary"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.solve-mutual-nullary"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.solve-mutual-nullary"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.solve-mutual-nullary"
+    },
+    {
+      "classes": "OOOO",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "OORR",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "OOTT",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "OROR",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "OTOT",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "RORO",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "RROO",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "RRRR",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "RRTT",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "RTRT",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "TOTO",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "TRTR",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "TTOO",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "TTRR",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "TTTT",
+      "symbol": "prim/rel.solve-mutual-unary-a"
+    },
+    {
+      "classes": "OOOO",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "OORR",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "OOTT",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "OROR",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "OTOT",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "RORO",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "RROO",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "RRRR",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "RRTT",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "RTRT",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "TOTO",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "TRTR",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "TTOO",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "TTRR",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "TTTT",
+      "symbol": "prim/rel.solve-mutual-unary-b"
+    },
+    {
+      "classes": "O",
+      "symbol": "prim/rel.solve-nullary-fixpoint"
+    },
+    {
+      "classes": "R",
+      "symbol": "prim/rel.solve-nullary-fixpoint"
+    },
+    {
+      "classes": "T",
+      "symbol": "prim/rel.solve-nullary-fixpoint"
+    },
+    {
+      "classes": "O",
+      "symbol": "prim/rel.solve-nullary-fixpoint-named"
+    },
+    {
+      "classes": "R",
+      "symbol": "prim/rel.solve-nullary-fixpoint-named"
+    },
+    {
+      "classes": "T",
+      "symbol": "prim/rel.solve-nullary-fixpoint-named"
+    },
+    {
+      "classes": "O",
+      "symbol": "prim/rel.solve-nullary-seminaive"
+    },
+    {
+      "classes": "R",
+      "symbol": "prim/rel.solve-nullary-seminaive"
+    },
+    {
+      "classes": "T",
+      "symbol": "prim/rel.solve-nullary-seminaive"
+    },
+    {
+      "classes": "O",
+      "symbol": "prim/rel.solve-nullary-seminaive-named"
+    },
+    {
+      "classes": "R",
+      "symbol": "prim/rel.solve-nullary-seminaive-named"
+    },
+    {
+      "classes": "T",
+      "symbol": "prim/rel.solve-nullary-seminaive-named"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.solve-unary-fixpoint"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.solve-unary-fixpoint"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.solve-unary-fixpoint"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.solve-unary-fixpoint"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.solve-unary-fixpoint"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.solve-unary-fixpoint"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.solve-unary-fixpoint"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.solve-unary-fixpoint"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.solve-unary-fixpoint"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.solve-unary-fixpoint-named"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.solve-unary-fixpoint-named"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.solve-unary-fixpoint-named"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.solve-unary-fixpoint-named"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.solve-unary-fixpoint-named"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.solve-unary-fixpoint-named"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.solve-unary-fixpoint-named"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.solve-unary-fixpoint-named"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.solve-unary-fixpoint-named"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.solve-unary-fold"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.solve-unary-fold"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.solve-unary-fold"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.solve-unary-fold"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.solve-unary-fold"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.solve-unary-fold"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.solve-unary-fold"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.solve-unary-fold"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.solve-unary-fold"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.solve-unary-fold-widen"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.solve-unary-fold-widen"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.solve-unary-fold-widen"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.solve-unary-fold-widen"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.solve-unary-fold-widen"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.solve-unary-fold-widen"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.solve-unary-fold-widen"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.solve-unary-fold-widen"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.solve-unary-fold-widen"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.solve-unary-max"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.solve-unary-max"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.solve-unary-max"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.solve-unary-max"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.solve-unary-max"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.solve-unary-max"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.solve-unary-max"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.solve-unary-max"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.solve-unary-max"
+    },
+    {
+      "classes": "OO",
+      "symbol": "prim/rel.solve-unary-min"
+    },
+    {
+      "classes": "OR",
+      "symbol": "prim/rel.solve-unary-min"
+    },
+    {
+      "classes": "OT",
+      "symbol": "prim/rel.solve-unary-min"
+    },
+    {
+      "classes": "RO",
+      "symbol": "prim/rel.solve-unary-min"
+    },
+    {
+      "classes": "RR",
+      "symbol": "prim/rel.solve-unary-min"
+    },
+    {
+      "classes": "RT",
+      "symbol": "prim/rel.solve-unary-min"
+    },
+    {
+      "classes": "TO",
+      "symbol": "prim/rel.solve-unary-min"
+    },
+    {
+      "classes": "TR",
+      "symbol": "prim/rel.solve-unary-min"
+    },
+    {
+      "classes": "TT",
+      "symbol": "prim/rel.solve-unary-min"
+    },
+    {
+      "classes": "OOOOO",
+      "symbol": "prim/rel.solve-wcoj-triangles"
+    },
+    {
+      "classes": "OOOOR",
+      "symbol": "prim/rel.solve-wcoj-triangles"
+    },
+    {
+      "classes": "OOOOT",
+      "symbol": "prim/rel.solve-wcoj-triangles"
+    },
+    {
+      "classes": "OOORO",
+      "symbol": "prim/rel.solve-wcoj-triangles"
+    },
+    {
+      "classes": "OOORR",
+      "symbol": "prim/rel.solve-wcoj-triangles"
+    },
+    {
+      "classes": "OOORT",
+      "symbol": "prim/rel.solve-wcoj-triangles"
+    },
+    {
+      "classes": "OOOTO",
+      "symbol": "prim/rel.solve-wcoj-triangles"
+    },
+    {
+      "classes": "OOOTR",
+      "symbol": "prim/rel.solve-wcoj-triangles"
+    },
+    {
+      "classes": "OOOTT",
+      "symbol": "prim/rel.solve-wcoj-triangles"
     }
   ]
 }

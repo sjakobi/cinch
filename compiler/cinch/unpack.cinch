@@ -12,6 +12,8 @@ import cinch/type (scheme-body, scheme-params, substitute-bound)
 import cinch/type/subst (kind-equal)
 import cinch/type/syntax (KType, Quant, Store, UApp, UCon, UFun, UPi, UProofFun, UType, add-error)
 import data/bytes (compare)
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
 import data/list (any, elem, length-nat)
 -- Compile source-order record fields into checked physical slots. Keep
 -- the constructor and its type arguments for rebuilding a projected product.
@@ -233,17 +235,21 @@ auto-step-slot owner rec-exported locals exported label ty rest wanted result ds
     None -> None
     Some (more, more-did, more-count) -> Some (slot : more, did || more-did, count + more-count)
 
-is-source-record: String -> list/List Decl -> Option (list/List String)
-is-source-record owner ds = case find (\d -> case d of DRecord sp name [] fields -> name == owner; other -> False) ds of
-  Some (DRecord sp name [] fields) -> Some (map (\pair -> case pair of (label, ty) -> label) fields)
-  other -> None
+-- Only monomorphic source records can receive an automatic layout.
+-- Preserve the first matching declaration, including an empty field list.
+type RecordLabels = HashMap String (list/List String)
 
-try-auto-unpack: list/List Decl -> list/List String -> list/List String -> list/List RecordRequest -> list/List CoreData -> CoreData -> CoreData
-try-auto-unpack decls locals exported rs ds d =
+record-labels: list/List Decl -> RecordLabels
+record-labels ds = foldr (\d acc -> case d of
+  DRecord _ name [] fields -> hash-map/insert name (map (\(label, _) -> label) fields) acc
+  _ -> acc) hash-map/empty ds
+
+try-auto-unpack: RecordLabels -> list/List String -> list/List String -> list/List RecordRequest -> list/List CoreData -> CoreData -> CoreData
+try-auto-unpack records locals exported rs ds d =
   let owner = core-data-name d in
   if is-builtin-type-name owner then d
   else case core-data-layout d of
-    UniformData -> (case is-source-record owner decls of
+    UniformData -> (case hash-map/lookup owner records of
       None -> d
       Some labels ->
         let wanted = (case lookup-request owner rs of Some (Fields _ _ _ w _) -> w; other -> []) in
@@ -257,15 +263,16 @@ try-auto-unpack decls locals exported rs ds d =
           other -> d))
     other -> d
 
-attach-auto: list/List Decl -> list/List String -> list/List String -> list/List RecordRequest -> list/List CoreData -> list/List CoreData -> list/List CoreData
-attach-auto decls locals exported rs ds remaining = map (try-auto-unpack decls locals exported rs ds) remaining
-
 check-unpacked-records: list/List Decl -> (list/List CoreData, Store) -> (list/List CoreData, Store)
-check-unpacked-records ds checked =
+check-unpacked-records ds (datas, st) =
   let rs = requests ds ds
-      locals = local-type-names ds
-      exported = source-exported-symbols ds []
-  in case checked of
-    (datas, st) ->
-      let (explicit-datas, explicit-st) = (case rs of [] -> (datas, st); _ -> attach rs datas datas st) in
-      (attach-auto ds locals exported rs explicit-datas explicit-datas, explicit-st)
+      explicit = case rs of
+        [] -> (datas, st)
+        _ -> attach rs datas datas st
+      records = record-labels ds
+  in if hash-map/is-empty records then explicit
+     else case explicit of
+       (checked, done) ->
+         let locals = local-type-names ds
+             exported = source-exported-symbols ds []
+         in (map (try-auto-unpack records locals exported rs checked) checked, done)

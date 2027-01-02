@@ -43,11 +43,14 @@
 import data/list as list
 import data/machine
 
-export Set, Tip, Bin, empty, insert, member, to-list, size, from-list
+export Set, empty, insert, member, to-list, size, from-list
 export delete, is-empty, union, intersection, difference, subset
 export map, filter, fold
 
 -- The ordered set: a height-augmented AVL tree over `Ord a`.
+-- Constructors `Tip` and `Bin` stay private so callers cannot forge unsorted
+-- trees, and `#[role(nominal)]` pins the element role in interface metadata.
+#[role(nominal)]
 data Set a
   | Tip: Set a
   | Bin: U64 -> a -> Set a -> Set a -> Set a

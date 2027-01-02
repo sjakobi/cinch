@@ -1,3 +1,4 @@
+import data/bool
 -- | Bounded mutable aliases retaining an entire fixed byte-buffer owner.
 -- Views share observable mutations with their owner and overlapping views.
 -- A small view retains the complete owner allocation until the view is released.
@@ -5,7 +6,6 @@
 -- are never exposed; all reads, writes and range copies carry checked bounds.
 import data/bytes
 import data/bytes/utf8 as Utf8
-import data/bool
 import data/machine
 import data/nat
 import data/option hiding (from-list)

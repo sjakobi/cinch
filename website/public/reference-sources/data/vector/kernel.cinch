@@ -19,9 +19,9 @@
 --     Prepend writes `31 - hlen` in O(1); pop-front reads `32 - hlen` in O(1);
 --     when `hlen == 32`, `head[0..32)` is already left-aligned as a full tree Leaf.
 
+import algebra/arithmetic
 import data/machine
 import data/nat
-import algebra/arithmetic
 import relation/ord
 
 export vec-bits, vec-branch, vec-mask

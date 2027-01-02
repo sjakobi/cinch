@@ -26,7 +26,7 @@ import cinch/core/syntax (
   CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProofComb, CProofRef, CProofRefl,
   CProofSearch, CProofTodo, CProved, CQualElim, CQualIntro, CQualifiedUse, CRecursiveBinding,
   CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire,
-  CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreData, CoreEvidence, CoreGiven,
+  CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreData, CoreEvidence, CoreGiven,
   CorePattern, CoreTerm, core-type, evidence-type, scheme-closed
 )
 import cinch/export-type (export-global)
@@ -45,7 +45,7 @@ import cinch/type (
 import cinch/type/subst (kind-equal, refinement-view, type-kind, valid-app-arg-kind, valid-type)
 import cinch/type/syntax (
   KProp, KType, Quant, TypeFamilyRuleSet, UApp, UArg, UBound, UCon, UEnd, UError, UFun, UFunEff,
-  UIndex, UPi, UProofFun, URefine, URequire, URigid, URow, UTuple, UType
+  UIndex, UPi, UProofFun, URefine, URequire, URigid, URow, UTuple, UType, UUsageArrow
 )
 import data/bool as bool
 import data/hash-map (HashMap, empty)
@@ -144,6 +144,8 @@ globals-bodies globals = globals.body-context.bindings-members
 body-declaration-valid: CoreGlobal -> Bool
 body-declaration-valid declaration = case declaration of
   GlobalBody (GlobalValue name role sc) binding -> binding-matches name role sc binding
+  GlobalBody (GlobalPrimitive name "foreign" sc (InlinePrimitiveBody _)) binding ->
+    string-starts-with "i." name && binding-matches name "external" sc binding
   GlobalBody other binding -> False
   GlobalGuardedBody (GlobalValue name role sc) binding -> guarded-matches name role sc binding
   GlobalGuardedBody other binding -> False
@@ -405,7 +407,7 @@ evidence-valid fams proms globals givens evidence = case evidence of
   CEBoxed sp carrier -> boxed-marker-carrier carrier
   CENonempty sp carrier -> nonempty-marker-carrier carrier
   CEShare sp carrier -> share-marker-carrier carrier
-  CEProperty sp ty -> (case ty of UApp (UCon name _) _ -> name == "Direct" || name == "Concurrent" || name == "ParSafe" || name == "Runtime"; other -> False)
+  CEProperty sp ty -> (case ty of UApp (UCon name _) _ -> name == "Direct" || name == "Concurrent" || name == "ParSafe" || name == "Runtime"; UApp (UApp (UCon name _) _) _ -> name == "Apart" || name == "ReprInto"; other -> False)
   CEGiven sp ty name -> case lookup-given name givens of Some expected -> equal-type-in fams proms ty expected; None -> False
   CEInstance sp ty name actuals arguments -> case lookup-base-global name globals of
     Some (GlobalValue symbol role sc) -> instance-role role && (case instantiate-contract sc actuals of
@@ -459,6 +461,7 @@ bind-local id sc locals = case lookup id locals of Some prior -> None; None -> S
 -- their fields can be eliminated.
 constructor-result: UType -> UType
 constructor-result ty = case ty of
+  UUsageArrow _ arrow -> constructor-result arrow
   UFun argument result -> constructor-result result
   UFunEff argument effects result -> constructor-result result
   UProofFun predicate effects result -> constructor-result result
@@ -591,6 +594,7 @@ term-references fams proms globals locals givens term = case term of
   CAlternative sp pattern body rest -> (case pattern-locals fams proms globals locals pattern of Some bound -> term-references fams proms globals bound givens body; None -> False) && term-references fams proms globals locals givens rest
   CInt sp ty value -> True
   CString sp ty value -> True
+  CBytes sp ty value -> True
   CChar sp ty value -> True
   CSymbol sp ty value -> True
   CUnit sp ty -> True

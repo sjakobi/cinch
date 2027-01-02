@@ -1,0 +1,28 @@
+-- Common integer scales for reading and verifying floating-point literals.
+-- The signed boundary handles negative exponents before the natural loop.
+import data/nat as nat
+
+export power, bit-length, decimal-digits
+
+raise: Int -> Nat -> Int
+raise base e = if e == 0 then 1 else
+  let half = raise base (nat/div e 2)
+      square = half * half
+  in if nat/rem e 2 == 0 then square else square * base
+
+power: Int -> Int -> Int
+power base e = if e <= 0 then 1 else raise base (nat/from-int e)
+
+bits: Nat -> Int
+bits n = if n == 0 then 0
+  else if n >= 1073741824 then 30 + bits (nat/div n 1073741824)
+  else 1 + bits (nat/div n 2)
+
+bit-length: Int -> Int
+bit-length n = if n <= 0 then 0 else bits (nat/from-int n)
+
+digits: Nat -> Int
+digits n = if n < 10 then 1 else 1 + digits (nat/div n 10)
+
+decimal-digits: Int -> Int
+decimal-digits n = if n < 10 then 1 else digits (nat/from-int n)

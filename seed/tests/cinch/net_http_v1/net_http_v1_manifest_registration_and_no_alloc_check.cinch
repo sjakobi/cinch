@@ -6,6 +6,7 @@ import engine/types
 import net/http/types (status-ok)
 import net/http/v1/parser (parse-request-dma, parse-chunk-size, parse-chunk-crlf, parse-trailers)
 import net/http/v1/conn
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-hot-path: I64 -> I64 -> I64 -> I64 -> I64 -> I64 -> CoarseClockCache -> [MVar] U32

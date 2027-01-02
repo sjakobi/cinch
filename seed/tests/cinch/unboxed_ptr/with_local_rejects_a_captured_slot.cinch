@@ -1,0 +1,15 @@
+-- expect: refuse "region escape" "capture"
+
+#[repr(value)]
+data Box = {
+  bit: Bool,
+}
+
+apply: (Bool -> Bool) -> Bool
+apply f = f True
+
+main: Int
+main =
+  if withLocal (Box True) (\slot ->
+       apply (\b -> if b then slot.bit else False))
+  then 42 else 0

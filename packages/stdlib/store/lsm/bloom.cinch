@@ -27,6 +27,7 @@ import data/wide
 import engine/simd/crc32c (finish, update-dma)
 import engine/simd/crc32c as crc32c
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- Constants & layout sizing

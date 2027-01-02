@@ -242,6 +242,10 @@ static MONO_ORIGIN: LazyLock<Instant> = LazyLock::new(Instant::now);
 /// Nanoseconds since an arbitrary origin: non-decreasing across calls.
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_clock_monotonic_ns() -> i64 {
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(ns) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_CLOCK_MONO_NS, 0, 0, 0) {
+        return ns;
+    }
     let d = MONO_ORIGIN.elapsed();
     i64::try_from(d.as_nanos()).unwrap_or(i64::MAX)
 }
@@ -553,6 +557,10 @@ fn dup_file(h: i64) -> Option<std::fs::File> {
 #[cfg(not(target_os = "unknown"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_fs_open(path: i64, flags: i64, mode: i64) -> i64 {
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_FILE_OPEN, path, flags, mode) {
+        return res;
+    }
     let p = unsafe { bytes_path(path) };
     if p.as_os_str().is_empty() || flags <= 0 || (flags & (1 | 2 | 16)) == 0 {
         return -INVALID_ARGUMENT;
@@ -582,12 +590,104 @@ pub unsafe extern "C" fn cinch_fs_open(path: i64, flags: i64, mode: i64) -> i64 
     }
 }
 
+/// Fiber-aware positional/cursor read:
+/// 1. Linux `preadv2(..., RWF_NOWAIT)` page-cache fast path (zero thread/ring cost),
+/// 2. Linux `io_uring` cancel-safe async read (`offset == u64::MAX` for current cursor),
+/// 3. Lazy bounded `fs_pool` fallback (Darwin, seccomp, or `CINCH_DISABLE_URING=1`).
+#[cfg(not(target_family = "wasm"))]
+fn fiber_file_read(f: std::fs::File, max: usize, offset: Option<u64>) -> Result<Vec<u8>, i64> {
+    use std::io::Read;
+    use std::os::unix::fs::FileExt;
+    #[cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))]
+    {
+        use std::os::fd::AsRawFd;
+        let fd = i64::from(f.as_raw_fd());
+        let mut fast = vec![0u8; max];
+        let nowait_off = offset.map_or(-1i64, |o| o as i64);
+        let (n, _err) = crate::sys::pread_nowait(fd, &mut fast, nowait_off);
+        if n >= 0 {
+            fast.truncate(n as usize);
+            return Ok(fast);
+        }
+        let uring_off = offset.unwrap_or(u64::MAX);
+        if let Some(res) = crate::sched::uring::read_async(fd, max, uring_off, None, true) {
+            return res;
+        }
+    }
+    crate::sched::fs_pool::run(None, true, move || {
+        let mut buf = vec![0u8; max];
+        let mut f = f;
+        loop {
+            let res = match offset {
+                Some(off) => f.read_at(&mut buf, off),
+                None => f.read(&mut buf),
+            };
+            match res {
+                Ok(n) => {
+                    buf.truncate(n);
+                    return Ok(buf);
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(e) => return Err(-io_code(&e)),
+            }
+        }
+    })
+    .and_then(|inner| inner)
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn fiber_file_write_all(f: std::fs::File, data: Vec<u8>) -> Result<usize, i64> {
+    use std::io::Write;
+    #[cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))]
+    {
+        use std::os::fd::AsRawFd;
+        let fd = i64::from(f.as_raw_fd());
+        if crate::sched::uring::get().is_some() {
+            let mut written = 0usize;
+            while written < data.len() {
+                match crate::sched::uring::write_async(fd, &data[written..], u64::MAX, None, true) {
+                    Some(Ok(0)) => return Err(-IO_ERROR),
+                    Some(Ok(n)) => written += n,
+                    Some(Err(e)) => return Err(e),
+                    None => break,
+                }
+            }
+            if written == data.len() {
+                return Ok(written);
+            }
+            let remaining = data[written..].to_vec();
+            let rem_len = remaining.len();
+            return crate::sched::fs_pool::run(None, true, move || {
+                let mut f = f;
+                match f.write_all(&remaining) {
+                    Ok(()) => Ok(written + rem_len),
+                    Err(e) => Err(-io_code(&e)),
+                }
+            })
+            .and_then(|inner| inner);
+        }
+    }
+    let total = data.len();
+    crate::sched::fs_pool::run(None, true, move || {
+        let mut f = f;
+        match f.write_all(&data) {
+            Ok(()) => Ok(total),
+            Err(e) => Err(-io_code(&e)),
+        }
+    })
+    .and_then(|inner| inner)
+}
+
 /// Read up to `max` bytes from file handle `h` into a fresh `Bytes` word
 /// (empty at EOF), or the negated error code.
 #[cfg(not(target_os = "unknown"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_fs_file_read(h: i64, max: i64) -> i64 {
     use std::io::Read;
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_FILE_READ, h, max, 0) {
+        return res;
+    }
     let Ok(max) = usize::try_from(max) else {
         return -INVALID_ARGUMENT;
     };
@@ -597,6 +697,13 @@ pub unsafe extern "C" fn cinch_fs_file_read(h: i64, max: i64) -> i64 {
     let Some(mut f) = dup_file(h) else {
         return -INVALID_ARGUMENT;
     };
+    #[cfg(not(target_family = "wasm"))]
+    if crate::sched::is_fiber_context() {
+        return match fiber_file_read(f, max, None) {
+            Ok(buf) => crate::abi::box_bytes(crate::bytes::Bytes::from(buf)),
+            Err(code) => code,
+        };
+    }
     let mut buf = vec![0u8; max];
     loop {
         match f.read(&mut buf) {
@@ -616,10 +723,21 @@ pub unsafe extern "C" fn cinch_fs_file_read(h: i64, max: i64) -> i64 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_fs_file_write(h: i64, data: i64) -> i64 {
     use std::io::Write;
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_FILE_WRITE, h, data, 0) {
+        return res;
+    }
     let bytes = unsafe { crate::abi::as_bytes(data) }.as_slice();
     let Some(mut f) = dup_file(h) else {
         return -INVALID_ARGUMENT;
     };
+    #[cfg(not(target_family = "wasm"))]
+    if crate::sched::is_fiber_context() {
+        return match fiber_file_write_all(f, bytes.to_vec()) {
+            Ok(n) => i64::try_from(n).unwrap_or(i64::MAX),
+            Err(code) => code,
+        };
+    }
     match f.write_all(bytes) {
         Ok(()) => i64::try_from(bytes.len()).unwrap_or(i64::MAX),
         Err(e) => -io_code(&e),
@@ -666,6 +784,13 @@ pub unsafe extern "C" fn cinch_fs_file_read_at(h: i64, offset: i64, max: i64) ->
     let Some(f) = dup_file(h) else {
         return -INVALID_ARGUMENT;
     };
+    #[cfg(not(target_family = "wasm"))]
+    if crate::sched::is_fiber_context() {
+        return match fiber_file_read(f, max, Some(off)) {
+            Ok(buf) => crate::abi::box_bytes(crate::bytes::Bytes::from(buf)),
+            Err(code) => code,
+        };
+    }
     let mut buf = vec![0u8; max];
     loop {
         match f.read_at(&mut buf, off) {
@@ -683,9 +808,36 @@ pub unsafe extern "C" fn cinch_fs_file_read_at(h: i64, offset: i64, max: i64) ->
 #[cfg(not(target_os = "unknown"))]
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_fs_file_flush(h: i64) -> i64 {
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_FILE_FLUSH, h, 0, 0) {
+        return res;
+    }
     let Some(f) = dup_file(h) else {
         return -INVALID_ARGUMENT;
     };
+    #[cfg(not(target_family = "wasm"))]
+    if crate::sched::is_fiber_context() {
+        #[cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))]
+        {
+            use std::os::fd::AsRawFd;
+            let fd = i64::from(f.as_raw_fd());
+            if let Some(res) = crate::sched::uring::fsync_async(fd, true, None, true) {
+                return match res {
+                    Ok(()) => 0,
+                    Err(code) => code,
+                };
+            }
+        }
+        return match crate::sched::fs_pool::run(None, true, move || match f.sync_data() {
+            Ok(()) => Ok(()),
+            Err(e) => Err(-io_code(&e)),
+        })
+        .and_then(|inner| inner)
+        {
+            Ok(()) => 0,
+            Err(code) => code,
+        };
+    }
     match f.sync_data() {
         Ok(()) => 0,
         Err(e) => -io_code(&e),
@@ -712,10 +864,88 @@ pub extern "C" fn cinch_fs_file_truncate(h: i64, size: i64) -> i64 {
 #[cfg(not(target_os = "unknown"))]
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_fs_file_close(h: i64) -> i64 {
-    if files().remove(&h).is_some() {
-        0
-    } else {
-        -INVALID_ARGUMENT
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_FILE_CLOSE, h, 0, 0) {
+        return res;
+    }
+    match files().remove(&h) {
+        Some(f) => {
+            #[cfg(all(unix, not(target_family = "wasm")))]
+            {
+                use std::os::fd::AsRawFd;
+                crate::sched::reactor::notify_fd_closed(i64::from(f.as_raw_fd()));
+            }
+            drop(f);
+            0
+        }
+        None => -INVALID_ARGUMENT,
+    }
+}
+
+/// Runtime-active whole-file read invoked by `effect/fs.read` when
+/// `cinch_runtime_is_active() != 0`. Takes the `TVar` cell address holding the
+/// path `Bytes` word (`with-alive` on the Cinch side).
+#[cfg(not(target_os = "unknown"))]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_driver_fs_read(path_cell_addr: i64) -> i64 {
+    let path = unsafe { crate::waker::read_cell_word(path_cell_addr) };
+    if path <= 0 {
+        return -INVALID_ARGUMENT;
+    }
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_FS_READ, path, 0, 0) {
+        return res;
+    }
+    let p = unsafe { bytes_path(path) };
+    #[cfg(not(target_family = "wasm"))]
+    if crate::sched::is_fiber_context() {
+        return match crate::sched::fs_pool::run(None, true, move || {
+            std::fs::read(&p).map_err(|e| -io_code(&e))
+        })
+        .and_then(|inner| inner)
+        {
+            Ok(bytes) => crate::abi::box_bytes(crate::bytes::Bytes::from(bytes)),
+            Err(code) => code,
+        };
+    }
+    match std::fs::read(&p) {
+        Ok(bytes) => crate::abi::box_bytes(crate::bytes::Bytes::from(bytes)),
+        Err(e) => -io_code(&e),
+    }
+}
+
+/// Runtime-active whole-file write invoked by `effect/fs.write` when
+/// `cinch_runtime_is_active() != 0`. Takes `TVar` cell addresses holding the
+/// path and payload `Bytes` words.
+#[cfg(not(target_os = "unknown"))]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_driver_fs_write(path_cell_addr: i64, data_cell_addr: i64) -> i64 {
+    let path = unsafe { crate::waker::read_cell_word(path_cell_addr) };
+    let data = unsafe { crate::waker::read_cell_word(data_cell_addr) };
+    if path <= 0 || data <= 0 {
+        return -INVALID_ARGUMENT;
+    }
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_FS_WRITE, path, data, 0) {
+        return res;
+    }
+    let p = unsafe { bytes_path(path) };
+    let bytes = unsafe { crate::abi::as_bytes(data) }.as_slice();
+    #[cfg(not(target_family = "wasm"))]
+    if crate::sched::is_fiber_context() {
+        let owned = bytes.to_vec();
+        return match crate::sched::fs_pool::run(None, true, move || {
+            std::fs::write(&p, &owned).map_err(|e| -io_code(&e))
+        })
+        .and_then(|inner| inner)
+        {
+            Ok(()) => 0,
+            Err(code) => code,
+        };
+    }
+    match std::fs::write(&p, bytes) {
+        Ok(()) => 0,
+        Err(e) => -io_code(&e),
     }
 }
 
@@ -1481,6 +1711,11 @@ pub extern "C" fn cinch_process_close_stdin(h: i64) -> i64 {
     let Some(p) = table.get_mut(&h) else {
         return -INVALID_ARGUMENT;
     };
+    #[cfg(all(unix, not(target_family = "wasm")))]
+    if let Some(ref s) = p.stdin {
+        use std::os::fd::AsRawFd;
+        crate::sched::reactor::notify_fd_closed(i64::from(s.as_raw_fd()));
+    }
     p.stdin = None;
     0
 }
@@ -1565,6 +1800,19 @@ pub unsafe extern "C" fn cinch_process_wait(h: i64) -> i64 {
 pub extern "C" fn cinch_process_close(h: i64) -> i64 {
     match pipes().remove(&h) {
         Some(mut p) => {
+            #[cfg(all(unix, not(target_family = "wasm")))]
+            {
+                use std::os::fd::AsRawFd;
+                if let Some(ref s) = p.stdin {
+                    crate::sched::reactor::notify_fd_closed(i64::from(s.as_raw_fd()));
+                }
+                if let Some(ref s) = p.stdout {
+                    crate::sched::reactor::notify_fd_closed(i64::from(s.as_raw_fd()));
+                }
+                if let Some(ref s) = p.stderr {
+                    crate::sched::reactor::notify_fd_closed(i64::from(s.as_raw_fd()));
+                }
+            }
             if p.status.is_none() {
                 let _ = p.child.kill();
                 let _ = p.child.wait();

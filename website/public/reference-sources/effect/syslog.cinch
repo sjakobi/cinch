@@ -5,24 +5,30 @@
 -- embedded carriage returns, line feeds, and NUL bytes to prevent framing corruption or log injection.
 -- Network transports operate explicitly under the Io r capability without ambient global writers.
 
-import effect/net as net
-import text/builder as builder
-import data/bytes as bytes
-import data/string as string
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/json
 import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (Builder, sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice-bytes)
+import data/string hiding (
+  Builder, compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at,
+  length, load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice-bytes
+)
+import data/string as string
 import effect/clock (wall-ns)
-import effect/log (Level, Debug, Info, Warn, Error, log-record)
-import effect/net (NotFound, PermissionDenied, InvalidArgument, IoError, TimedOut, Cancelled, Socket, connect, udp-send, unix-connect, unix-dgram-send)
-import relation/eq (Eq, (==), (/=))
-import text/builder (Builder, add-string, add-bytes, run)
+import effect/log (Debug, Error, Info, Level, Warn, log-record)
+import effect/net (
+  Cancelled, InvalidArgument, IoError, NotFound, PermissionDenied, Socket, TimedOut, connect,
+  udp-send, unix-connect, unix-dgram-send
+)
+import effect/net as net
+import relation/eq (Eq, (/=), (==))
+import text/builder (Builder, add-bytes, add-string, run)
+import text/builder as builder
 import text/json (canonical)
 
 export Severity, LogEmerg, LogAlert, LogCrit, LogErr, LogWarning, LogNotice, LogInfo, LogDebug

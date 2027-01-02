@@ -1,0 +1,151 @@
+-- | Reverse edges for the ANF ownership worklists. A head per definition
+-- holds the most recent caller. Only additional callers need link rows.
+import algebra/bits ((&), (|), (<<), (>>))
+import cinch/anf/slab (
+  AnfNodeId, AnfSlab, DefId, anf-gflag-foreign, anf-gflag-method, anf-gflag-qualified,
+  anf-header-flags, anf-header-tag, anf-slab-a, anf-slab-def, anf-slab-def-count,
+  anf-slab-header-word, anf-slab-node-count, anf-tag-global, no-local-u32
+)
+import cinch/soa/index (SymId)
+import cinch/soa/storable (
+  ColBuilder, FrozenCol, PackedCol, cbuild-empty, cbuild-get-or-keep, cbuild-push,
+  cbuild-push-u32-only, cbuild-push-u64-only, cbuild-set, cbuild-with-capacity, fcol-length,
+  fcol-raw-bytes, fcol-to-packed, freeze-col, pcol-length, pcol-raw-bytes, safe-load-u32-le,
+  safe-load-u64-le
+)
+import cinch/soa/sym-pool (SymPool, sym-pool-len)
+import data/list (Cons, List, Nil)
+import data/machine (
+  lt-u64, max-bound-u64, u32-to-u64, wrapping-add-u32, wrapping-add-u64, wrapping-mul-u64,
+  wrapping-sub-u32, wrapping-sub-u64, wrapping-u64-to-i64, wrapping-u64-to-u32
+)
+import data/option (None, Some)
+
+export CallerIndex, build-reverse-callers-col, callers-of, is-plain-cuse-flags
+export build-sym-to-def-col, lookup-sym-def
+
+is-plain-cuse-flags: U8 -> Bool
+is-plain-cuse-flags hflags =
+  (hflags & ((anf-gflag-foreign | ((anf-gflag-qualified | anf-gflag-method))))) == 0
+
+fill-symbols: U64 -> U64 -> (ColBuilder SymId U32) %1 -> ColBuilder SymId U32
+fill-symbols cur lim col =
+  if cur < lim then
+    fill-symbols (wrapping-add-u64 cur 1) lim (cbuild-push-u32-only col no-local-u32)
+  else col
+
+populate-symbols: U32 -> U32 -> AnfSlab -> (ColBuilder SymId U32) %1 -> ColBuilder SymId U32
+populate-symbols cur lim slab col =
+  if cur < lim then
+    let next = case anf-slab-def slab (DefId cur) of
+          Some row -> cbuild-set col (SymId (u32-to-u64 row.adef-name-sym)) cur
+          None -> col
+    in populate-symbols (wrapping-add-u32 cur 1) lim slab next
+  else col
+
+build-sym-to-def-col: AnfSlab -> SymPool -> PackedCol SymId U32
+build-sym-to-def-col slab syms =
+  let n = sym-pool-len syms
+      initial = fill-symbols 0 n (cbuild-with-capacity n)
+  in fcol-to-packed (freeze-col (populate-symbols 0 (anf-slab-def-count slab) slab initial))
+
+lookup-sym-def: PackedCol SymId U32 -> U32 -> U32
+lookup-sym-def sym-to-def sym =
+  let i = u32-to-u64 sym
+  in if lt-u64 i (pcol-length sym-to-def) then
+    safe-load-u32-le (pcol-raw-bytes sym-to-def) (wrapping-u64-to-i64 (wrapping-mul-u64 i 4))
+  else no-local-u32
+
+-- Low 32 bits hold a caller ID. High 32 bits point to the displaced
+-- head, or no-local-u32 at the end. There can be at most one edge per
+-- node, so both indices fit the same range as ANF node IDs.
+data CallerIndex
+  | CallerIndex: FrozenCol DefId U64 -> FrozenCol U64 U64 -> CallerIndex
+
+data CallerBuilder
+  | CallerBuilder: ColBuilder DefId U64 -> ColBuilder U64 U64 -> CallerBuilder
+
+fill-heads: U32 -> U32 -> (ColBuilder DefId U64) %1 -> ColBuilder DefId U64
+fill-heads cur lim col =
+  if cur < lim then
+    fill-heads (wrapping-add-u32 cur 1) lim (cbuild-push-u64-only col max-bound-u64)
+  else col
+
+-- Each caller is scanned contiguously. If this caller already mentioned
+-- this callee, it is still the head even across intervening calls.
+add-caller: CallerBuilder %1 -> U32 -> DefId -> CallerBuilder
+add-caller builder caller callee = case builder of
+  CallerBuilder heads links ->
+    let (current, old) = cbuild-get-or-keep max-bound-u64 heads callee in
+    if wrapping-u64-to-u32 old == caller then CallerBuilder current links
+    else
+      let (more, previous) =
+            if old == max-bound-u64 then (links, u32-to-u64 no-local-u32)
+            else cbuild-push links old
+          head = (((previous << 32)) | (u32-to-u64 caller))
+      in CallerBuilder (cbuild-set current callee head) more
+
+scan-calls: U32 -> U32 -> AnfSlab -> PackedCol SymId U32 -> U32 -> CallerBuilder %1 -> CallerBuilder
+scan-calls cur lim slab syms caller builder =
+  if cur < lim then
+    let nid = AnfNodeId cur
+        hw = anf-slab-header-word slab nid
+        next =
+          if anf-header-tag hw == anf-tag-global && is-plain-cuse-flags (anf-header-flags hw) then
+            let callee = lookup-sym-def syms (anf-slab-a slab nid) in
+            if callee /= no-local-u32 && callee /= caller then
+              add-caller builder caller (DefId callee)
+            else builder
+          else builder
+    in scan-calls (wrapping-add-u32 cur 1) lim slab syms caller next
+  else builder
+
+-- Scan from high to low so prepending while reading a chain restores
+-- the original descending caller order, including for shared callees.
+scan-defs: U32 -> AnfSlab -> PackedCol SymId U32 -> CallerBuilder %1 -> CallerBuilder
+scan-defs remaining slab syms builder =
+  if remaining == 0 then builder
+  else
+    let did = wrapping-sub-u32 remaining 1
+        next = case anf-slab-def slab (DefId did) of
+          None -> builder
+          Some row ->
+            let
+              n = anf-slab-node-count slab
+              limit = if row.adef-root-node < n then wrapping-add-u32 row.adef-root-node 1 else n
+            in scan-calls row.adef-start-node limit slab syms did builder
+    in scan-defs did slab syms next
+
+build-reverse-callers-col: AnfSlab -> PackedCol SymId U32 -> CallerIndex
+build-reverse-callers-col slab syms =
+  let n = anf-slab-def-count slab
+      heads = fill-heads 0 n (cbuild-with-capacity (u32-to-u64 n))
+  in case scan-defs n slab syms (CallerBuilder heads cbuild-empty) of
+    CallerBuilder first rest -> CallerIndex (freeze-col first) (freeze-col rest)
+
+fcol-u64-at: FrozenCol U64 U64 -> U64 -> U64
+fcol-u64-at col idx =
+  if lt-u64 idx (fcol-length col) then
+    safe-load-u64-le (fcol-raw-bytes col) (wrapping-u64-to-i64 (wrapping-mul-u64 idx 8))
+  else max-bound-u64
+
+fcol-def-u64-at: FrozenCol DefId U64 -> U64 -> U64
+fcol-def-u64-at col idx =
+  if lt-u64 idx (fcol-length col) then
+    safe-load-u64-le (fcol-raw-bytes col) (wrapping-u64-to-i64 (wrapping-mul-u64 idx 8))
+  else max-bound-u64
+
+-- Every caller occurs at most once, so the definition count bounds a chain.
+read-callers: U64 -> FrozenCol U64 U64 -> U64 -> List U32 -> List U32
+read-callers fuel links word acc =
+  if fuel == 0 || word == max-bound-u64 then acc
+  else
+    let more = Cons (wrapping-u64-to-u32 word) acc
+        previous = (word >> 32)
+    in read-callers (wrapping-sub-u64 fuel 1) links (fcol-u64-at links previous) more
+
+callers-of: CallerIndex -> DefId -> List U32
+callers-of index callee = case index of
+  CallerIndex heads links ->
+    let idx = case callee of DefId w -> u32-to-u64 w
+    in read-callers (fcol-length heads) links (fcol-def-u64-at heads idx) Nil

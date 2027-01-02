@@ -14,7 +14,7 @@ import cinch/core/syntax (
   CEArgument, CEArgumentsEnd, CEGiven, CEInstance, CENeeded, CForget, CGuard, CHandlerOperation,
   CIf, CInt, CLambda, CLet, CLocal, CMethod, CPAs, CPConstructor, CPField, CPTuple, CPVar,
   CPolyElim, CPolyIntro, CPrimitive, CProved, CQualElim, CQualIntro, CQualifiedUse,
-  CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope, CString, CSymbol,
+  CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope, CBytes, CString, CSymbol,
   CTuple, CUnit, CUse, CWith, CoreConstructor, CoreData, CoreEvidence, CoreGiven, CorePattern,
   CoreTerm, core-data-constructors, core-data-name, core-data-params, core-effects,
   core-term-children, core-type, recursive-function-ids, term-children
@@ -431,7 +431,6 @@ parameter-pairs qs args = case (qs, args) of
   ([], []) -> Some []
   (q : rest, ty : more) -> (case parameter-pairs rest more of Some tail -> Some ((q.id, ty) : tail); None -> None)
   other -> None
-#[diverges]
 integer-domain: Int -> Int -> list/List McValue
 integer-domain lo hi = if lo > hi then [] else McInt lo : integer-domain (lo + 1) hi
 #[diverges]
@@ -676,6 +675,7 @@ core-span term = case term of
   CQualifiedUse sp ty (GlobalSymbol n) r a e -> sp; CLet sp ty i n sc r b -> sp
   CLambda sp ty p b -> sp; CCase sp ty s a -> sp; CPrimitive sp ty n a -> sp
   CTuple sp ty xs -> sp; CString sp ty t -> sp; CChar sp ty t -> sp; CSymbol sp ty t -> sp
+  CBytes sp _ _ -> sp
   CUnit sp ty -> sp; CApplyEff sp ty row f x -> sp; CArgument sp x rest -> sp
   CAlternative sp p b rest -> sp; CProved sp ty cert b -> sp; CRefine sp ty cert b -> sp
   CRefineProof sp ty p b -> sp; CForget sp ty b -> sp; CCast sp ty b -> sp
@@ -782,6 +782,7 @@ check-reflected-term globals pool term = case term of
     (_, Err message) -> Err message
   CInt sp ty text -> Ok (CInt sp (reflection-type pool ty) text)
   CString sp ty text -> Ok (CString sp (reflection-type pool ty) text)
+  CBytes sp ty text -> Ok (CBytes sp (reflection-type pool ty) text)
   other -> Err "unsupported core-value ABI term"
 reflection-constructor: list/List MutationGlobal -> String -> Option MutationGlobal
 reflection-constructor globals name = case globals of
@@ -1015,7 +1016,7 @@ map-source f expression = case expression of
   EForall sp vs b -> EForall sp vs (f b); EUsing sp ty b -> EUsing sp ty (f b); EBind sp n x -> EBind sp n (f x); EDoLet sp simple x -> EDoLet sp simple (f x); EDo sp xs -> EDo sp (f xs)
   EHandle sp b h -> EHandle sp (f b) (f h); EHandler sp ty cs -> EHandler sp ty (f cs); EHandlerClause sp n ps k b r -> EHandlerClause sp n ps k (f b) (f r)
   ESupplied sp bs b -> ESupplied sp (f bs) (f b); EWith sp bs b -> EWith sp (f bs) (f b); EArg sp x r -> EArg sp (f x) (f r); EBinding sp n x r -> EBinding sp n (f x) (f r); EAlt sp p b r -> EAlt sp p (f b) (f r)
-  EForget sp ty x -> EForget sp ty (f x); ETemplateScope sp n b -> ETemplateScope sp n (f b); EArgumentScope sp b -> EArgumentScope sp (f b); ESyntaxCaptureUnder sp k n b -> ESyntaxCaptureUnder sp k n (f b)
+  EForget sp ty x -> EForget sp ty (f x); EAttr sp a x -> EAttr sp a (f x); ETemplateScope sp n b -> ETemplateScope sp n (f b); EArgumentScope sp b -> EArgumentScope sp (f b); ESyntaxCaptureUnder sp k n b -> ESyntaxCaptureUnder sp k n (f b)
   other -> expression
 
 -- Source and admitted encodings may differ, but only a full defining

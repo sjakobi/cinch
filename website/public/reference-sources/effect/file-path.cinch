@@ -1,18 +1,18 @@
 -- | Effectful filesystem path resolution and shell-pattern globbing over
 -- `Effect.File`, `Effect.Fs`, and `Text.Path`.
 
-import text/path as text-path
-import data/string as string
 import data/bool
 import data/char
 import data/list
 import data/option hiding (map)
 import data/path (Path, from-string, to-string)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, length, concat)
-import effect/file (fs-lstat, fs-getwd, fs-canonicalize)
+import data/string hiding (concat, length, sb-is-empty)
+import data/string as string
+import effect/file (fs-canonicalize, fs-getwd, fs-lstat)
 import effect/fs (Error, list)
-import text/path (clean, is-absolute, split, PatternError, match)
+import text/path (PatternError, clean, is-absolute, match, split)
+import text/path as text-path
 
 export filepath-abs, filepath-eval-symlinks, filepath-glob
 

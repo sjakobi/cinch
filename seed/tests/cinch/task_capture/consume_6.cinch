@@ -2,7 +2,9 @@
 work: forall r. Bytes %1 -> [Async r, IO r, Cancel r] Nat
 work x = keep (consume x)
 keep: forall e. Concurrent e => ( [..e] Nat) %1 -> [..e] Nat
-keep c = let p = (c, 0) in case p of
-  (c1, _) -> c1 + c1
+-- A bare (c, 0) forces c. Store the computation in the tuple and discard it.
+keep c = case pair @( [..e] Nat) c of (_, n) -> n
+pair: forall a. a %1 -> (a, Nat)
+pair x = (x, 0)
 main: Int
 main = 0

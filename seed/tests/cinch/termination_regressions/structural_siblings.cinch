@@ -1,0 +1,12 @@
+-- expect: refuse "terminat"
+data Tree
+  | Leaf: Tree
+  | Branch: Tree -> Tree -> Tree
+
+visit: Tree -> Bool
+visit t = case t of
+  Branch (Branch x y) z -> visit (Branch z z)
+  _ -> True
+
+main: Int
+main = 0

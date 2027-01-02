@@ -1,0 +1,22 @@
+-- expect: refuse "ReprInto"
+-- `Set a` keeps its constructors private and has no `#[role(...)]`, so its
+-- parameter defaults to `nominal` (BST ordering depends on `Ord a`).
+
+module email
+  import data/convert
+
+  export Email (..)
+
+  #[repr(unboxed)]
+  data Email = { raw: String }
+    deriving (Convert)
+
+import data/convert
+import data/set as set
+import email (Email)
+
+bad: set/Set Email -> set/Set String
+bad s = retype s
+
+main: Int
+main = 0

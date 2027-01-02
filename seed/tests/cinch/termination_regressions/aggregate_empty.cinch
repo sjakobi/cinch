@@ -1,0 +1,24 @@
+-- expect: refuse "terminat"
+map-head: forall a. List (List a) -> List a
+map-head xss = case xss of
+  Nil -> Nil
+  Cons r rs -> case r of
+    Nil -> Nil
+    Cons x xs -> Cons x (map-head rs)
+
+map-tail: forall a. List (List a) -> List (List a)
+map-tail xss = case xss of
+  Nil -> Nil
+  Cons r rs -> case r of
+    Nil -> Nil
+    Cons x xs -> Cons xs (map-tail rs)
+
+transpose-rows: forall a. List (List a) -> List (List a)
+transpose-rows xss = case xss of
+  Nil -> transpose-rows (map-tail xss)
+  Cons r rs -> case r of
+    Nil -> Nil
+    Cons x xs -> Cons (map-head xss) (transpose-rows (map-tail xss))
+
+main: Int
+main = 0

@@ -1,0 +1,34 @@
+-- expect: run 42
+import data/list as list
+import data/map as map
+import mem/heap (Handle, place)
+import mem/heap as heap
+
+-- Build a list literal directly inside `Handle r` (`FromList` unwraps `In r`),
+-- pattern-match on `In r (List Int)` preserving `In r`, and erase via `CForget`
+-- on `heap/open` exit.
+inc-in: forall (r: Region). Handle r -> In r (list/List Int) -> In r (list/List Int)
+inc-in h xs = case xs of
+  list/Nil -> place h list/Nil
+  list/Cons x rest -> place h (list/Cons (x + 1) (inc-in h rest))
+
+sum-list: list/List Int -> Int
+sum-list xs = case xs of
+  list/Nil -> 0
+  list/Cons x rest -> x + sum-list rest
+
+make-map-in: forall (r: Region). Handle r -> In r (map/Map Int Int)
+make-map-in h = place h { 1 => 10, 2 => 20 }
+
+lookup-pair-sum: map/Map Int Int -> Int
+lookup-pair-sum m = case (map/lookup 1 m, map/lookup 2 m) of
+  (Some a, Some b) -> a + b
+  _ -> 0
+
+main: Int
+main =
+  let res-list = heap/open heap/bump (\h ->
+    let xs = place h [9, 10, 20] in
+    inc-in h xs) in
+  let res-map = heap/open heap/bump (\h -> make-map-in h) in
+  if sum-list res-list == 42 && lookup-pair-sum res-map == 30 then 42 else 1

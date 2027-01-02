@@ -19,7 +19,7 @@ import cinch/core/syntax (
   CRecursiveBinding, CRecursiveFunctions, CRecursiveValues
 )
 import cinch/core/syntax (
-  CRefine, CRequire, CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreEvidence,
+  CRefine, CRequire, CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreEvidence,
   CorePattern
 )
 import cinch/core/syntax (CoreTerm, core-type, handler-abort-mask, handler-capture-mask)
@@ -461,12 +461,12 @@ valid-fwd-arg pats term = case term of
   CUse _ _ _ role [] -> role == "value" || role == "external" || role == "constructor"
   CInt _ _ _ -> True
   CString _ _ _ -> True
+  CBytes _ _ _ -> True
   CChar _ _ _ -> True
   CSymbol _ _ _ -> True
   CUnit _ _ -> True
   _ -> False
 
-#[diverges]
 peel-fwd-lets: HashMap Nat CoreTerm -> CoreTerm -> (HashMap Nat CoreTerm, CoreTerm)
 peel-fwd-lets aliases term = case term of
   CLet _ _ alias _ sc (CLocal sp ty src nm []) rest ->
@@ -1085,6 +1085,7 @@ lss-eval ctx env gdicts st sid term = case term of
   CLocal _ _ _ _ _ -> (st, sid, lss-top)
   CInt _ _ _ -> (st, sid, lss-bot)
   CString _ _ _ -> (st, sid, lss-bot)
+  CBytes _ _ _ -> (st, sid, lss-bot)
   CChar _ _ _ -> (st, sid, lss-bot)
   CSymbol _ _ _ -> (st, sid, lss-bot)
   CUnit _ _ -> (st, sid, lss-bot)
@@ -1417,7 +1418,6 @@ lss-targets-valid ctx targets nargs ntargets exhaustive = all (\lam -> case lam 
                 || (exhaustive && total > info.arity && lss-ext-overapply-ok info))
       None -> False)) targets
 
-#[diverges]
 lss-env-reads: Span -> CoreTerm -> list/List UType -> Nat -> Nat -> Option (list/List CoreTerm)
 lss-env-reads sp clo-var param-tys idx env-len =
   if idx >= env-len then Some []

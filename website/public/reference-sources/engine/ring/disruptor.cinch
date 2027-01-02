@@ -13,13 +13,15 @@
 --   * Offset 768: per-slot `available` sequence array (`cap * 8` bytes, init -1)
 --   * Offset `slots-off` (64B-aligned): contiguous array of `cap` 64-byte `MsgEnvelope`s
 
-import data/list as list
 import data/bool
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/machine
 import data/option hiding (map)
-import engine/ring/spsc (is-power-of-two-u64, store-msg-envelope, load-msg-envelope, copy-msg-envelope-raw)
+import engine/ring/spsc (
+  copy-msg-envelope-raw, is-power-of-two-u64, load-msg-envelope, store-msg-envelope
+)
 import engine/types
 import prim/atomic
 
@@ -63,7 +65,6 @@ data Disruptor = {
   slots-off: I64,
   mode: I64,
   bytes: U64,
-
 }
 -- | Linear `%1` claim obligation returned by claiming a slot.
 -- Must be consumed exactly once by `disruptor-publish` or
@@ -75,7 +76,6 @@ data ClaimToken = {
   claim-ring-base: I64,
   claim-ring-mask: I64,
   claim-mode: I64,
-
 }
 -- | Consumer wait strategy for `barrier-wait-for` and blocking claims.
 data WaitStrategy
@@ -88,7 +88,6 @@ data WaitStrategy
 data SequenceBarrier = {
   barrier-disruptor: Disruptor,
   barrier-gating-addrs: list/List I64,
-
 }
 -- Cache-line-isolated offsets (all multiples of 128 bytes)
 off-prod-cursor: I64

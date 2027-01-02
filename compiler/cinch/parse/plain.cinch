@@ -1,0 +1,273 @@
+-- Large generated files often repeat the same declaration forms.
+-- Try lexing and parsing independent ranges together. The cuts are
+-- proposals. Any failed lexical, layout or declaration check discards
+-- the entire attempt and leaves diagnostics to the ordinary parser.
+import cinch/ast (DData, DFun, DGeneratedGroup, DInlineHint, DSig, Decl, Module, decls-of, is-operator-name)
+import cinch/parallel (flatten-lists)
+import cinch/parse/boundary (skip-line-comment)
+import cinch/parse/decl (parse-block, submodule-marker-owner)
+import cinch/parse/sections (line-at)
+import cinch/parse/token (Fix, indexed-module-scope-fixes)
+import cinch/parse/type (POk)
+import cinch/soa/index (nat-to-u64-clamped)
+import data/bool
+import data/bytes
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list (List, all, any, reverse)
+import data/nat (checked-div, saturating-sub)
+import data/option (None, Option, Some)
+import data/string (from-bytes, to-bytes)
+import text/lex (
+  LToken, Lexed, TAttr, TColon, TCon, TEOF, TFloat, TInt, TOp, TPunct, TVar, TWord, Tokens,
+  bytes-slice, lt-span, lt-token, lt-virtual, source, source-slice, span-col, span-start, tokens
+)
+import text/lex/token (Span)
+
+export plain-file
+
+-- For a file consisting of one layout module, cut the body at its
+-- own indentation. Include the indentation in both slices so the EOF
+-- of the first slice is at the byte offset of the next declaration.
+#[decreases(end - start)]
+after-spaces: Bytes -> Nat -> Nat -> Nat
+after-spaces src start end =
+  if start < end && start < len src && get-u8 src start == 32 then after-spaces src (start + 1) end
+  else start
+
+#[decreases(end - i)]
+next-head: Bytes -> Nat -> Nat -> Nat -> Nat
+next-head src i end indent =
+  if i >= end then end
+  else
+    let at = skip-line-comment src i end + 1
+        head = at + indent
+    in if at <= i || head >= end || head >= len src then end
+       else if indent == 0 then
+         if get-u8 src head >= 97 && get-u8 src head <= 122 then at
+         else next-head src at end indent
+       -- Skip cuts just after an attribute's closing bracket. The full
+       -- token check also catches comments or spaces after a hint.
+       else if (get-u8 src head == 35 || (get-u8 src head >= 97 && get-u8 src head <= 122))
+         && after-spaces src at end == head
+         && at >= 2 && at - 2 < len src && get-u8 src (at - 2) /= 93 then at
+       else next-head src at end indent
+
+#[decreases(end - start)]
+ranges: Bytes -> Nat -> Nat -> Nat -> Nat -> Nat -> List (Nat, Nat, Nat) -> List (Nat, Nat, Nat)
+ranges src start end line width indent acc =
+  let stop = next-head src (start + width) end indent
+      hi = if stop < end then stop + indent else end
+      done = (start, hi, line) : acc
+  in if stop <= start || stop >= end then reverse done
+     else ranges src stop end (line-at src start stop line) width indent done
+
+-- At a column-one identifier the implicit root emits a separator. No
+-- other layout keyword, explicit delimiter, attribute, primitive body
+-- or contextual query may carry state across that boundary.
+plain-token: Bool -> LToken -> Bool
+plain-token modules t = case lt-token t of
+  TVar name -> name /= "query"
+  TCon _ -> True
+  TInt _ -> True
+  TFloat _ -> True
+  TOp _ -> True
+  TColon -> True
+  TWord word -> word == "if" || word == "then" || word == "else"
+    || (modules && word == "module" && span-col (lt-span t) == 1)
+  TPunct p -> lt-virtual t || p == "=" || p == "->"
+  TEOF -> True
+  _ -> False
+
+plain-value: Decl -> Bool
+plain-value d = case d of
+  DSig _ name _ -> not (is-operator-name name)
+  DFun _ name _ -> not (is-operator-name name)
+  _ -> False
+
+-- Flattening a root containing only submodules removes the wrapper.
+-- Its name must not then select a child's operator environment.
+plain-module: String -> Decl -> Bool
+plain-module name d = case d of
+  DGeneratedGroup _ owner child body ->
+    owner == submodule-marker-owner && child /= name && all plain-value (decls-of body)
+  _ -> False
+
+parse-range: Bytes -> Bool -> String -> List (String, Fix) -> Nat -> Lexed -> Option (List Decl)
+parse-range src modules name fix lo lexed = case lexed of
+  Tokens toks -> case toks of
+    open : first : rest | lt-virtual open && span-start (lt-span first) == nat-to-u64-clamped lo
+      && span-col (lt-span first) == 1
+      && (case lt-token first of TVar _ -> not modules; TWord "module" -> modules; _ -> False)
+      && all (plain-token modules) toks ->
+        (case parse-block toks src fix of
+          POk ds [eof] | (case lt-token eof of TEOF -> True; _ -> False)
+            && (if modules then all (plain-module name) ds else all plain-value ds) -> Some ds
+          _ -> None)
+    _ -> None
+  _ -> None
+
+parse-part: String -> Bool -> String -> List (String, Fix) -> (Nat, Nat, Nat) -> Option (List Decl)
+parse-part text modules name fix (lo, hi, line) =
+  let bytes = to-bytes text
+      lexed = source-slice bytes (nat-to-u64-clamped lo) (nat-to-u64-clamped hi) (nat-to-u64-clamped line)
+  in parse-range bytes modules name fix lo lexed
+
+collect: List (Option (List Decl)) -> List (List Decl) -> Option (List Decl)
+collect results acc = case results of
+  [] -> Some (flatten-lists (reverse acc))
+  None : _ -> None
+  Some ds : rest -> collect rest (ds : acc)
+
+-- Only plain expressions, case alternatives, data declarations and
+-- local function hints are independent of declarations in other ranges.
+-- Balance explicit parentheses here. Layout closes its implicit blocks
+-- at EOF, so a chunk must also end on a complete source token.
+valid-members: List LToken -> Nat -> Bool -> Bool
+valid-members toks depth complete = case toks of
+  [] -> depth == 0 && complete
+  t : rest -> case lt-token t of
+    TVar name -> name /= "query" && valid-members rest depth True
+    TCon _ -> valid-members rest depth True
+    TInt _ -> valid-members rest depth True
+    TFloat _ -> valid-members rest depth True
+    TColon -> valid-members rest depth False
+    TOp _ -> valid-members rest depth False
+    TAttr text ->
+      (text == "inline(never)" || text == "inline(always)" || text == "noinline" || text == "inline" || text == "cold")
+        && valid-members rest depth False
+    TWord word ->
+      (word == "case" || word == "of" || word == "data" || word == "if" || word == "then" || word == "else")
+        && valid-members rest depth False
+    TPunct p ->
+      if lt-virtual t then valid-members rest depth complete
+      else if p == "(" then valid-members rest (depth + 1) False
+      else if p == ")" then depth > 0 && valid-members rest (depth - 1) True
+      else (p == "=" || p == "|" || p == "->") && valid-members rest depth False
+    TEOF -> depth == 0 && complete
+    _ -> False
+
+member-decl: Decl -> Bool
+member-decl d = case d of
+  DData _ _ _ _ -> True
+  DInlineHint _ _ (Ok _) -> True
+  _ -> plain-value d
+
+-- Require a declaration at the proposed cut and a complete layout
+-- block. A hint without its subject, unmatched delimiters, unsupported
+-- syntax or a recovery declaration sends the entire file to the parser.
+member-head: LToken -> Bool
+member-head t = case lt-token t of
+  TVar _ -> True
+  TAttr _ -> True
+  TWord "data" -> True
+  _ -> False
+
+parse-members: Bytes -> Nat -> List (String, Fix) -> (Nat, Nat, Nat) -> Option (List Decl)
+parse-members src indent fix (lo, hi, line) =
+  case source-slice src (nat-to-u64-clamped lo) (nat-to-u64-clamped hi) (nat-to-u64-clamped line) of
+    Tokens toks -> case toks of
+      open : head : rest | lt-virtual open && member-head head
+        && span-start (lt-span head) == nat-to-u64-clamped (lo + indent)
+        && span-col (lt-span head) == nat-to-u64-clamped (indent + 1)
+        && valid-members toks 0 False -> case parse-block toks src fix of
+          POk ds [eof] | (case lt-token eof of TEOF -> True; _ -> False) && all member-decl ds -> Some ds
+          _ -> None
+      _ -> None
+    _ -> None
+
+-- Each range starts with an empty hint history. A signature and a
+-- later equation can both carry hints for the same name. On any repeat
+-- let the ordinary parser classify the families and report conflicts.
+distinct-hint-targets: List Decl -> HashMap String Unit -> Bool
+distinct-hint-targets ds seen = case ds of
+  [] -> True
+  DInlineHint _ name _ : rest -> case hash-map/lookup-str name seen of
+    Some _ -> False
+    None -> distinct-hint-targets rest (hash-map/insert-str name () seen)
+  _ : rest -> distinct-hint-targets rest seen
+
+-- Module headers and members occupy different lines. A child without
+-- imports or fixity declarations contributes an empty operator header.
+-- Use the file's operator scope, just as parse-submodule does.
+layout-body: Nat -> String -> Bytes -> HashMap String Module -> Span -> String -> Nat -> Option Module
+layout-body budget name src interfaces sp child start =
+  let end = len src
+      indent = saturating-sub (after-spaces src start end) start
+      fix = indexed-module-scope-fixes name (hash-map/insert child (Module sp child []) interfaces) []
+      -- Aim for two chunks per worker, with at least 24 KiB of input
+      -- per target to amortize the private Bytes view and the join.
+      parsed = if indent == 0 then None
+        else if budget == 1 then parse-members src indent fix (start, end, 2)
+        else case checked-div end budget of
+          Some width -> (case ranges src start end 2 (if width < 24576 then 24576 else width) indent [] of
+            left : right : rest -> case from-bytes src of
+              Some text -> collect (parMap (\part -> parse-members (to-bytes text) indent fix part) (left : right : rest)) []
+              None -> None
+            _ -> parse-members src indent fix (start, end, 2))
+          None -> None
+  in case parsed of
+    Some ds | budget == 1 || distinct-hint-targets ds hash-map/empty -> Some (Module sp child ds)
+    _ -> None
+
+contains-marker: Bytes -> List U8 -> Bool
+contains-marker src markers =
+  let end = len-i64 src in
+  any (\marker -> find-byte-from src 0 end marker >= 0) markers
+
+layout-module: Nat -> String -> Bytes -> Bytes -> HashMap String Module -> Option Module
+layout-module budget name src lex-src interfaces =
+  -- CR changes line numbering. Witnesses, braces, block comments and
+  -- quoted strings need the original block. Avoid retrying import-heavy
+  -- files and bound the speculative lex of the module header.
+  if contains-marker src [13, 64, 123, 34]
+    || find-substring-from src 0 (to-bytes "import ") >= 0
+    || find-substring-from src 0 (to-bytes "export ") >= 0
+    || not (content-eq src lex-src) then None
+  else
+    let stop = skip-line-comment src 0 (len src) in
+    if stop >= len src || stop > 4096 then None
+    else case tokens (bytes-slice src 0 (nat-to-u64-clamped stop)) of
+      Tokens [kw, subject, eof] -> (case (lt-token kw, lt-token subject, lt-token eof) of
+        (TWord "module", TCon child, TEOF) -> layout-body budget name src interfaces (lt-span kw) child (stop + 1)
+        (TWord "module", TVar child, TEOF) -> layout-body budget name src interfaces (lt-span kw) child (stop + 1)
+        _ -> None)
+      _ -> None
+
+-- Reject common block-wide syntax before allocating worker inputs.
+-- CR changes the line count. Witnesses (@) and attributes (#) need
+-- the whole block. Opening delimiters and quotes can cross a cut.
+candidate: Bytes -> Bytes -> Bool
+candidate src lex-src =
+  let end = len-i64 src in
+  end >= 131072 && get-u8-at src 0 >= 97 && get-u8-at src 0 <= 122
+    && not (match-range src 0 (to-bytes "import ") 0 7 || match-range src 0 (to-bytes "export ") 0 7)
+    && not (contains-marker src [13, 35, 64, 40, 91, 123, 34])
+    && content-eq src lex-src
+
+-- No accepted declaration imports or defines operators. A value block
+-- contributes an empty local fixity header and inherits the prelude.
+-- A file of modules has no wrapper in the index after flattening.
+plain-file: Nat -> String -> Bytes -> Bytes -> HashMap String Module -> Option Module
+plain-file budget name src lex-src interfaces =
+  if len-i64 src >= 65536 && match-range src 0 (to-bytes "module ") 0 7
+    && find-substring-from src 0 (to-bytes "\nmodule ") < 0 then
+    layout-module budget name src lex-src interfaces
+  else if not (candidate src lex-src) then None
+  else
+    let end = len src
+        modules = match-range src 0 (to-bytes "module ") 0 7
+        sp = Span 0 (nat-to-u64-clamped end) 1 1
+        headers = if modules then interfaces else hash-map/insert name (Module sp name []) interfaces
+        fix = indexed-module-scope-fixes name headers []
+        parsed = if budget == 1 then parse-range src modules name fix 0 (source src)
+          else case (checked-div end budget, from-bytes src) of
+            (Some width, Some text) ->
+              let parts = ranges src 0 end 1 (if width < 65536 then 65536 else width) 0 [] in
+              case parts of
+                _ : _ : _ -> collect (parMap (parse-part text modules name fix) parts) []
+                _ -> None
+            _ -> None
+    in case parsed of
+      Some ds -> Some (Module sp name ds)
+      None -> None

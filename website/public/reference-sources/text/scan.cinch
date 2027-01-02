@@ -45,18 +45,24 @@
 -- classes. `string-normalize-newlines` is the one normalization
 -- provided: CRLF and lone CR line endings fold to LF.
 
-import data/bytes as bytes
-import data/string as string
-import data/nat hiding (rem)
-import data/list
-import data/option hiding (map)
-import data/result hiding (from, map)
-import data/char
 import data/bool
 import data/bytes hiding (from-list, len)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/bytes as bytes
+import data/char
+import data/list
 import data/machine
-import data/wide (bit-and-u128, bit-xor-u128, simd-u8x16-splat, simd-u8x16-sub, simd-u8x16-cmpeq, simd-u8x16-cmplt, simd-u8x16-movemask)
+import data/nat hiding (rem)
+import data/option hiding (map)
+import data/result hiding (from, map)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import data/wide (
+  bit-and-u128, bit-xor-u128, simd-u8x16-cmpeq, simd-u8x16-cmplt, simd-u8x16-movemask,
+  simd-u8x16-splat, simd-u8x16-sub
+)
 
 export string-index-of, string-contains, string-starts-with, string-ends-with
 export string-char-index-of
@@ -67,7 +73,8 @@ export string-strip, string-lstrip, string-rstrip, string-chomp, string-chop
 export string-upcase-ascii, string-downcase-ascii, string-capitalize-ascii
 export string-pad-left, string-pad-right, string-center
 export string-normalize-newlines
-export format, FormatError, MissingFormatArgument, UnusedFormatArgument, UnmatchedFormatBrace, render-format-error
+export format, FormatError, MissingFormatArgument, UnusedFormatArgument, UnmatchedFormatBrace,
+  render-format-error
 
 -- -----------------------------------------------------------------
 -- Private exact index arithmetic primitives (zero Nat boxing).

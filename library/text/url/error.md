@@ -23,7 +23,7 @@ pure parsing and escaping failures use false for both classifications.
 # Types
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong> <span class="tok-variable">cause</span></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L157" title="View source at line 157">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong> <span class="tok-variable">cause</span></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L160" title="View source at line 160">Source</a></span></div>
 <div class="doc-body">
 
 A typed cause and the original input for one named URL operation.
@@ -32,7 +32,7 @@ A typed cause and the original input for one named URL operation.
 </article>
 
 <article class="doc-entry" id="t-Failure">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Failure</strong></code><span class="doc-sig-links"><a href="#t-Failure" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L51" title="View source at line 51">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Failure</strong></code><span class="doc-sig-links"><a href="#t-Failure" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L54" title="View source at line 54">Source</a></span></div>
 <div class="doc-body">
 
 An immutable failure class, component-relative byte offset and exact copied byte detail.
@@ -42,7 +42,7 @@ An immutable failure class, component-relative byte offset and exact copied byte
 </article>
 
 <article class="doc-entry" id="t-FailureKind">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FailureKind</strong></code><span class="doc-sig-links"><a href="#t-FailureKind" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L22" title="View source at line 22">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FailureKind</strong></code><span class="doc-sig-links"><a href="#t-FailureKind" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L25" title="View source at line 25">Source</a></span></div>
 <div class="doc-body">
 
 A precise class of malformed URL, percent escape or query input.
@@ -54,7 +54,7 @@ A precise class of malformed URL, percent escape or query input.
 # Values
 
 <article class="doc-entry" id="v-cause">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cause</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <span class="tok-variable">cause</span></code><span class="doc-sig-links"><a href="#v-cause" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L174" title="View source at line 174">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cause</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <span class="tok-variable">cause</span></code><span class="doc-sig-links"><a href="#v-cause" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L177" title="View source at line 177">Source</a></span></div>
 <div class="doc-body">
 
 Unwrap the original typed cause without erasing its type or information.
@@ -63,7 +63,7 @@ Unwrap the original typed cause without erasing its type or information.
 </article>
 
 <article class="doc-entry" id="v-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span></code><span class="doc-sig-links"><a href="#v-error" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L162" title="View source at line 162">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span></code><span class="doc-sig-links"><a href="#v-error" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L165" title="View source at line 165">Source</a></span></div>
 <div class="doc-body">
 
 Wrap any typed cause with copied input and caller-supplied temporary/timeout flags.
@@ -72,7 +72,7 @@ Wrap any typed cause with copied input and caller-supplied temporary/timeout fla
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L192" title="View source at line 192">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L195" title="View source at line 195">Source</a></span></div>
 <div class="doc-body">
 
 Render a URL parsing or escaping context with its structured built-in failure.
@@ -81,7 +81,7 @@ Render a URL parsing or escaping context with its structured built-in failure.
 </article>
 
 <article class="doc-entry" id="v-failure">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-FailureKind" title="text/url/error.FailureKind">FailureKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a></code><span class="doc-sig-links"><a href="#v-failure" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L61" title="View source at line 61">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-FailureKind" title="text/url/error.FailureKind">FailureKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a></code><span class="doc-sig-links"><a href="#v-failure" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L64" title="View source at line 64">Source</a></span></div>
 <div class="doc-body">
 
 Construct a byte-precise failure without losing non-UTF-8 detail.
@@ -90,7 +90,7 @@ Construct a byte-precise failure without losing non-UTF-8 detail.
 </article>
 
 <article class="doc-entry" id="v-failure-detail">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure-detail</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-failure-detail" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L73" title="View source at line 73">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure-detail</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-failure-detail" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L76" title="View source at line 76">Source</a></span></div>
 <div class="doc-body">
 
 Return a fresh copy of the exact offending bytes, including non-UTF-8 bytes.
@@ -99,7 +99,7 @@ Return a fresh copy of the exact offending bytes, including non-UTF-8 bytes.
 </article>
 
 <article class="doc-entry" id="v-failure-kind">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure-kind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-FailureKind" title="text/url/error.FailureKind">FailureKind</a></code><span class="doc-sig-links"><a href="#v-failure-kind" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L65" title="View source at line 65">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure-kind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-FailureKind" title="text/url/error.FailureKind">FailureKind</a></code><span class="doc-sig-links"><a href="#v-failure-kind" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L68" title="View source at line 68">Source</a></span></div>
 <div class="doc-body">
 
 Observe the named failure class.
@@ -108,7 +108,7 @@ Observe the named failure class.
 </article>
 
 <article class="doc-entry" id="v-failure-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-failure-message" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L139" title="View source at line 139">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-failure-message" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L142" title="View source at line 142">Source</a></span></div>
 <div class="doc-body">
 
 Render a named failure while retaining its raw detail separately for programmatic handling.
@@ -117,7 +117,7 @@ Render a named failure while retaining its raw detail separately for programmati
 </article>
 
 <article class="doc-entry" id="v-failure-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-failure-offset" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L69" title="View source at line 69">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-failure-offset" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L72" title="View source at line 72">Source</a></span></div>
 <div class="doc-body">
 
 Observe the zero-based byte position within the component being processed.
@@ -126,7 +126,7 @@ Observe the zero-based byte position within the component being processed.
 </article>
 
 <article class="doc-entry" id="v-failure-shift">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure-shift</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a></code><span class="doc-sig-links"><a href="#v-failure-shift" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L77" title="View source at line 77">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">failure-shift</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a></code><span class="doc-sig-links"><a href="#v-failure-shift" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L80" title="View source at line 80">Source</a></span></div>
 <div class="doc-body">
 
 Rebase a component-relative failure into a larger original byte interval.
@@ -135,7 +135,7 @@ Rebase a component-relative failure into a larger original byte interval.
 </article>
 
 <article class="doc-entry" id="v-input">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">input</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-input" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L170" title="View source at line 170">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">input</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-input" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L173" title="View source at line 173">Source</a></span></div>
 <div class="doc-body">
 
 Return a fresh copy of the original operation input, without requiring valid UTF-8.
@@ -144,7 +144,7 @@ Return a fresh copy of the original operation input, without requiring valid UTF
 </article>
 
 <article class="doc-entry" id="v-operation">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">operation</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-operation" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L166" title="View source at line 166">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">operation</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-operation" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L169" title="View source at line 169">Source</a></span></div>
 <div class="doc-body">
 
 Observe the operation name associated with the failure.
@@ -153,7 +153,7 @@ Observe the operation name associated with the failure.
 </article>
 
 <article class="doc-entry" id="v-quote-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quote-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-quote-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L128" title="View source at line 128">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quote-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-quote-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L131" title="View source at line 131">Source</a></span></div>
 <div class="doc-body">
 
 Produce an ASCII byte-exact quoted diagnostic; non-ASCII bytes use hexadecimal escapes.
@@ -162,7 +162,7 @@ Produce an ASCII byte-exact quoted diagnostic; non-ASCII bytes use hexadecimal e
 </article>
 
 <article class="doc-entry" id="v-render">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. (<span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L186" title="View source at line 186">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. (<span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L189" title="View source at line 189">Source</a></span></div>
 <div class="doc-body">
 
 Render any typed contextual error using its supplied cause formatter.
@@ -171,7 +171,7 @@ Render any typed contextual error using its supplied cause formatter.
 </article>
 
 <article class="doc-entry" id="v-temporary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">temporary</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-temporary" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L178" title="View source at line 178">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">temporary</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-temporary" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L181" title="View source at line 181">Source</a></span></div>
 <div class="doc-body">
 
 Observe explicit temporary classification; pure parsing failures are not temporary.
@@ -180,7 +180,7 @@ Observe explicit temporary classification; pure parsing failures are not tempora
 </article>
 
 <article class="doc-entry" id="v-timeout">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">timeout</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-timeout" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L182" title="View source at line 182">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">timeout</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">cause</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Error" title="text/url/error.Error">Error</a> <span class="tok-variable">cause</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-timeout" title="Permalink">#</a><a href="/packages/stdlib/text/url/error/source/#L185" title="View source at line 185">Source</a></span></div>
 <div class="doc-body">
 
 Observe explicit timeout classification; pure parsing failures do not time out.

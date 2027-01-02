@@ -1,0 +1,17 @@
+-- expect: refuse "shareable evidence"
+import data/result
+import prim/fiber (Fiber, cancel-unwind, make, yield)
+
+main: [Async r, IO r, Cancel r] Int
+main = do
+  f <- make (\y -> do
+    yield y
+    1)
+  res <- withScope (\scope -> do
+    h <- spawn scope (\() -> do
+      cancel-unwind f
+      Ok 0)
+    joinAllOrCancel scope h)
+  case res of
+    Ok _ -> 0
+    Err _ -> 1

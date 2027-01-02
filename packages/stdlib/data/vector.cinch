@@ -107,16 +107,19 @@ foreign import ccall "cinch.runtime.slotsEnsureUnique" slots-ensure-unique: fora
 
 -- | Nullable 32-slot end buffer: `NoBuf` lowers to literal `i64 0` (NULL)
 -- and `HasBuf arr` lowers directly to the raw `Array a` pointer.
+#[role(representational)]
 #[repr(niche)]
 data OptBuf a
   | NoBuf: OptBuf a
   | HasBuf: Array a -> OptBuf a
 
+#[role(representational)]
 data Node a
   | Leaf: Array a -> U64 -> Node a
   | DenseBranch: Array (Node a) -> U64 -> Node a
   | RelaxedBranch: Array U64 -> Array (Node a) -> U64 -> Node a
 
+#[role(representational)]
 data Vector a
   | Empty: Vector a
   | SmallLeaf: Array a -> U64 -> Vector a

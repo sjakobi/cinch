@@ -279,7 +279,6 @@ mark-ordered-by cmp cell cand = do
       var/write cell (cmp-insert cmp cand cur)
       True
 
-#[diverges]
 vec-contains-eq: forall r k. (eq: Eq k) => Vec r k -> k -> U64 -> U64 -> [Mut r] Bool
 vec-contains-eq seen cand i n =
   if lt-u64 i n then do
@@ -300,7 +299,6 @@ mark-linear seen cand = do
       vec/push seen cand
       True
 
-#[diverges]
 vec-contains-by: forall r k. (k -> k -> Bool) -> Vec r k -> k -> U64 -> U64 -> [Mut r] Bool
 vec-contains-by same seen cand i n =
   if lt-u64 i n then do
@@ -812,7 +810,6 @@ bytes-dedup-compact-from bs dup-i w0 w1 w2 w3 =
              else ()
          in out
 
-#[diverges]
 bytes-dedup-fill: Bytes -> Bytes -> I64 -> I64 -> U64 -> U64 -> U64 -> U64 -> I64
 bytes-dedup-fill bs tmp read-i kept w0 w1 w2 w3 =
   if 0 <= read-i && read-i < bytes/len-i64 bs then
@@ -838,7 +835,6 @@ bytes-dedup-fill bs tmp read-i kept w0 w1 w2 w3 =
 
 -- Zero-allocation scan while bytes are unique; returns `bs` zero-copy when no
 -- duplicate byte occurs anywhere in the buffer.
-#[diverges]
 bytes-dedup-scan: Bytes -> I64 -> U64 -> U64 -> U64 -> U64 -> Bytes
 bytes-dedup-scan bs i w0 w1 w2 w3 =
   if 0 <= i && i < bytes/len-i64 bs then
@@ -865,7 +861,6 @@ bytes-dedup256 bs =
 -- Find the index `>= 1` of the first byte equal to its predecessor using
 -- 16-byte SIMD comparisons (`bs[at .. at+16)` vs `bs[at+1 .. at+17)`),
 -- returning `-1` when the entire buffer has no adjacent duplicate bytes.
-#[diverges]
 bytes-adj-find-dup-simd: Bytes -> I64 -> I64
 bytes-adj-find-dup-simd bs at =
   let n = bytes/len-i64 bs in
@@ -886,7 +881,6 @@ bytes-adj-find-dup-simd bs at =
     else bytes-adj-find-dup-tail bs (wrapping-add-i64 at 1)
   else bytes-adj-find-dup-tail bs (wrapping-add-i64 at 1)
 
-#[diverges]
 bytes-adj-find-dup-tail: Bytes -> I64 -> I64
 bytes-adj-find-dup-tail bs i =
   if 1 <= i && i < bytes/len-i64 bs then
@@ -899,7 +893,6 @@ bytes-adj-find-dup-tail bs i =
 
 -- Skip repeated occurrences of `prev` using 16-byte SIMD and 8-byte SWAR loads
 -- before falling back to scalar steps.
-#[diverges]
 bytes-adj-skip-run: Bytes -> I64 -> U8 -> I64
 bytes-adj-skip-run bs at prev =
   let n = bytes/len-i64 bs in
@@ -915,7 +908,6 @@ bytes-adj-skip-run bs at prev =
     else bytes-adj-skip-run-swar bs at prev
   else bytes-adj-skip-run-swar bs at prev
 
-#[diverges]
 bytes-adj-skip-run-swar: Bytes -> I64 -> U8 -> I64
 bytes-adj-skip-run-swar bs at prev =
   let n = bytes/len-i64 bs in
@@ -931,7 +923,6 @@ bytes-adj-skip-run-swar bs at prev =
     else bytes-adj-skip-run-scalar bs at prev
   else bytes-adj-skip-run-scalar bs at prev
 
-#[diverges]
 bytes-adj-skip-run-scalar: Bytes -> I64 -> U8 -> I64
 bytes-adj-skip-run-scalar bs at prev =
   if 0 <= at && at < bytes/len-i64 bs then

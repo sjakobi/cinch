@@ -222,7 +222,6 @@ fc-kind-reset = 5
 #[repr(C, value)]
 data Table = {
   base: U64,
-
 }
 #[inline(always)] #[no-alloc] stream-table-empty: Unit -> Table
 stream-table-empty _ = Table 0
@@ -241,7 +240,6 @@ data TxChunk = {
   stx-ok: U8,
   stx-pad0: U8,
   stx-pad1: U32,
-
 }
 #[inline(always)] #[no-alloc] stream-tx-chunk-empty: Unit -> TxChunk
 stream-tx-chunk-empty _ = TxChunk 0 0 slot-none 0 0 0 0 0 0
@@ -257,7 +255,6 @@ data FlowCtrlUpdate = {
   qfc-kind: U8,
   qfc-pad0: U8,
   qfc-pad1: U16,
-
 }
 #[inline(always)] #[no-alloc] flow-ctrl-none: Unit -> FlowCtrlUpdate
 flow-ctrl-none _ = FlowCtrlUpdate 0 0 slot-none fc-kind-none 0 0

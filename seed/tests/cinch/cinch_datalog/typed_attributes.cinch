@@ -1,0 +1,78 @@
+-- expect: run 0
+import data/query as query
+import data/table (Closed, Open, Table, open)
+import meta/attr (Attached, OnConstructor, OnFunction, OnType, attr, attr-defaults)
+
+data JsonOpts = {
+  rename: String,
+  flatten: Bool,
+} deriving (Eq)
+
+default-json-opts: JsonOpts
+default-json-opts = JsonOpts { rename = "camel", flatten = False }
+
+audit: Table Closed (Attached Unit)
+audit = attr [OnFunction]
+
+route: Table Closed (Attached (String, String))
+route = attr [OnFunction]
+
+json-cfg: Table Closed (Attached JsonOpts)
+json-cfg = attr-defaults default-json-opts [OnType]
+
+ctor-tag: Table Closed (Attached String)
+ctor-tag = attr [OnConstructor]
+
+#[json-cfg(flatten = True)]
+data UserPayload = {
+  uid: Int,
+}
+
+#[json-cfg]
+data DefaultPayload = {
+  ok: Bool,
+}
+
+data Event
+  | #[ctor-tag("created")] Created Int
+  | #[ctor-tag("deleted")] Deleted Int
+
+#[audit]
+#[route("GET", "/users")]
+list-users: Int -> Int
+list-users x = x + 1
+
+#[route("POST", "/users/create")]
+create-user: Int -> Int
+create-user x = x + 2
+
+-- Read typed attribute tables at compile time via `meta insert`!
+compile-time-routes: Table Open String
+compile-time-routes = open
+
+meta insert compile-time-routes $ do
+  r <- route
+  case r.value of
+    (_, p) -> pure p
+
+main: Int
+main =
+  let audit-n = query/count (query/into-query audit)
+      route-n = query/count (query/into-query route)
+      ct-route-n = query/count (query/into-query compile-time-routes)
+      flattened-n = query/count $ do
+        j <- json-cfg
+        query/guard j.value.flatten
+        pure j.value.rename
+      ctor-primary = query/any? $ do
+        c <- ctor-tag
+        query/guard (c.member == Some "Created" && c.value == "created")
+        pure c.value
+  in if audit-n == 1
+        && route-n == 2
+        && ct-route-n == 2
+        && flattened-n == 1
+        && ctor-primary
+        && list-users 10 + create-user 20 == 33
+     then 0
+     else 1

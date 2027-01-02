@@ -39,7 +39,7 @@ stdlib module built directly over `Data.Bytes`, `Data.MachO`, `Data.Elf`, and
 # Types
 
 <article class="doc-entry" id="t-BinaryArch">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinaryArch</strong></code><span class="doc-sig-links"><a href="#t-BinaryArch" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L259" title="View source at line 259">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinaryArch</strong></code><span class="doc-sig-links"><a href="#t-BinaryArch" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L278" title="View source at line 278">Source</a></span></div>
 <div class="doc-body">
 
 CPU instruction set architecture of an audited native binary.
@@ -49,7 +49,7 @@ CPU instruction set architecture of an audited native binary.
 </article>
 
 <article class="doc-entry" id="t-BinaryAuditError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinaryAuditError</strong></code><span class="doc-sig-links"><a href="#t-BinaryAuditError" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L347" title="View source at line 347">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinaryAuditError</strong></code><span class="doc-sig-links"><a href="#t-BinaryAuditError" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L366" title="View source at line 366">Source</a></span></div>
 <div class="doc-body">
 
 Named errors reported when parsing or auditing a native Mach-O/ELF binary.
@@ -59,7 +59,7 @@ Named errors reported when parsing or auditing a native Mach-O/ELF binary.
 </article>
 
 <article class="doc-entry" id="t-BinaryAuditReport">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinaryAuditReport</strong></code><span class="doc-sig-links"><a href="#t-BinaryAuditReport" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L369" title="View source at line 369">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinaryAuditReport</strong></code><span class="doc-sig-links"><a href="#t-BinaryAuditReport" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L388" title="View source at line 388">Source</a></span></div>
 <div class="doc-body">
 
 Complete native binary machine-code spill and cold-path audit report.
@@ -69,7 +69,7 @@ Complete native binary machine-code spill and cold-path audit report.
 </article>
 
 <article class="doc-entry" id="t-BinaryFnAudit">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinaryFnAudit</strong></code><span class="doc-sig-links"><a href="#t-BinaryFnAudit" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L322" title="View source at line 322">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinaryFnAudit</strong></code><span class="doc-sig-links"><a href="#t-BinaryFnAudit" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L341" title="View source at line 341">Source</a></span></div>
 <div class="doc-body">
 
 Machine-code audit result for one matched binary symbol.
@@ -79,7 +79,7 @@ Machine-code audit result for one matched binary symbol.
 </article>
 
 <article class="doc-entry" id="t-BinaryFormat">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinaryFormat</strong></code><span class="doc-sig-links"><a href="#t-BinaryFormat" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L252" title="View source at line 252">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinaryFormat</strong></code><span class="doc-sig-links"><a href="#t-BinaryFormat" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L271" title="View source at line 271">Source</a></span></div>
 <div class="doc-body">
 
 Container format of an audited native binary.
@@ -89,7 +89,7 @@ Container format of an audited native binary.
 </article>
 
 <article class="doc-entry" id="t-BinarySpillBudget">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinarySpillBudget</strong></code><span class="doc-sig-links"><a href="#t-BinarySpillBudget" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L293" title="View source at line 293">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">BinarySpillBudget</strong></code><span class="doc-sig-links"><a href="#t-BinarySpillBudget" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L312" title="View source at line 312">Source</a></span></div>
 <div class="doc-body">
 
 Register-spill, call, and cold-path budget for a native binary hot function.
@@ -99,7 +99,7 @@ Register-spill, call, and cold-path budget for a native binary hot function.
 </article>
 
 <article class="doc-entry" id="t-CodeSpillStats">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CodeSpillStats</strong></code><span class="doc-sig-links"><a href="#t-CodeSpillStats" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L268" title="View source at line 268">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CodeSpillStats</strong></code><span class="doc-sig-links"><a href="#t-CodeSpillStats" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L287" title="View source at line 287">Source</a></span></div>
 <div class="doc-body">
 
 Machine-code register-spill and call statistics for one function body.
@@ -109,7 +109,7 @@ Machine-code register-spill and call statistics for one function body.
 </article>
 
 <article class="doc-entry" id="t-IrAuditReport">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">IrAuditReport</strong></code><span class="doc-sig-links"><a href="#t-IrAuditReport" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L203" title="View source at line 203">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">IrAuditReport</strong></code><span class="doc-sig-links"><a href="#t-IrAuditReport" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L222" title="View source at line 222">Source</a></span></div>
 <div class="doc-body">
 
 Complete LLVM IR hot-loop and cold-path audit report.
@@ -119,7 +119,7 @@ Complete LLVM IR hot-loop and cold-path audit report.
 </article>
 
 <article class="doc-entry" id="t-IrAuditTarget">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">IrAuditTarget</strong></code><span class="doc-sig-links"><a href="#t-IrAuditTarget" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L71" title="View source at line 71">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">IrAuditTarget</strong></code><span class="doc-sig-links"><a href="#t-IrAuditTarget" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L90" title="View source at line 90">Source</a></span></div>
 <div class="doc-body">
 
 Target module specification for the LLVM IR hot-loop auditor.
@@ -129,7 +129,7 @@ Target module specification for the LLVM IR hot-loop auditor.
 </article>
 
 <article class="doc-entry" id="t-IrFnResult">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">IrFnResult</strong></code><span class="doc-sig-links"><a href="#t-IrFnResult" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L96" title="View source at line 96">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">IrFnResult</strong></code><span class="doc-sig-links"><a href="#t-IrFnResult" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L115" title="View source at line 115">Source</a></span></div>
 <div class="doc-body">
 
 Audit outcome for a single emitted LLVM IR function definition.
@@ -139,7 +139,7 @@ Audit outcome for a single emitted LLVM IR function definition.
 </article>
 
 <article class="doc-entry" id="t-IrHwChecks">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">IrHwChecks</strong></code><span class="doc-sig-links"><a href="#t-IrHwChecks" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L178" title="View source at line 178">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">IrHwChecks</strong></code><span class="doc-sig-links"><a href="#t-IrHwChecks" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L197" title="View source at line 197">Source</a></span></div>
 <div class="doc-body">
 
 Results of the four native hardware/SIMD IR emission checks.
@@ -149,7 +149,7 @@ Results of the four native hardware/SIMD IR emission checks.
 </article>
 
 <article class="doc-entry" id="t-IrModuleResult">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">IrModuleResult</strong></code><span class="doc-sig-links"><a href="#t-IrModuleResult" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L133" title="View source at line 133">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">IrModuleResult</strong></code><span class="doc-sig-links"><a href="#t-IrModuleResult" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L152" title="View source at line 152">Source</a></span></div>
 <div class="doc-body">
 
 Aggregated LLVM IR hot-loop audit result for one module.
@@ -161,7 +161,7 @@ Aggregated LLVM IR hot-loop audit result for one module.
 # Values
 
 <article class="doc-entry" id="v-arm64-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">arm64-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a></code><span class="doc-sig-links"><a href="#v-arm64-code" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1192" title="View source at line 1192">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">arm64-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a></code><span class="doc-sig-links"><a href="#v-arm64-code" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1211" title="View source at line 1211">Source</a></span></div>
 <div class="doc-body">
 
 Decode a range `[off .. off + len)` of AArch64 machine code and count vector spills, GP spills, frame ops, and BL calls.
@@ -170,7 +170,7 @@ Decode a range `[off .. off + len)` of AArch64 machine code and count vector spi
 </article>
 
 <article class="doc-entry" id="v-audit-x86_64-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">audit-x86_64-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a></code><span class="doc-sig-links"><a href="#v-audit-x86_64-code" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1301" title="View source at line 1301">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">audit-x86_64-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a></code><span class="doc-sig-links"><a href="#v-audit-x86_64-code" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1320" title="View source at line 1320">Source</a></span></div>
 <div class="doc-body">
 
 Decode a range `[off .. off + len)` of x86_64 machine code and count vector spills, GP spills, frame ops, and direct calls.
@@ -179,7 +179,7 @@ Decode a range `[off .. off + len)` of x86_64 machine code and count vector spil
 </article>
 
 <article class="doc-entry" id="v-bin-fn-budget">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-fn-budget</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-bin-fn-budget" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L331" title="View source at line 331">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-fn-budget</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-bin-fn-budget" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L350" title="View source at line 350">Source</a></span></div>
 <div class="doc-body">
 
 Label of the budget that matched this symbol.
@@ -188,7 +188,7 @@ Label of the budget that matched this symbol.
 </article>
 
 <article class="doc-entry" id="v-bin-fn-is-shared">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-fn-is-shared</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bin-fn-is-shared" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L339" title="View source at line 339">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-fn-is-shared</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bin-fn-is-shared" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L358" title="View source at line 358">Source</a></span></div>
 <div class="doc-body">
 
 True when this symbol is a `.shared` cold-path outlining stub.
@@ -197,7 +197,7 @@ True when this symbol is a `.shared` cold-path outlining stub.
 </article>
 
 <article class="doc-entry" id="v-bin-fn-passed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-fn-passed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bin-fn-passed" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L343" title="View source at line 343">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-fn-passed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bin-fn-passed" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L362" title="View source at line 362">Source</a></span></div>
 <div class="doc-body">
 
 True iff this symbol satisfied every constraint in its budget.
@@ -206,7 +206,7 @@ True iff this symbol satisfied every constraint in its budget.
 </article>
 
 <article class="doc-entry" id="v-bin-fn-stats">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-fn-stats</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a></code><span class="doc-sig-links"><a href="#v-bin-fn-stats" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L335" title="View source at line 335">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-fn-stats</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a></code><span class="doc-sig-links"><a href="#v-bin-fn-stats" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L354" title="View source at line 354">Source</a></span></div>
 <div class="doc-body">
 
 Decoded spill and call statistics for this symbol's machine code.
@@ -215,7 +215,7 @@ Decoded spill and call statistics for this symbol's machine code.
 </article>
 
 <article class="doc-entry" id="v-bin-fn-symbol">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-fn-symbol</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-bin-fn-symbol" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L327" title="View source at line 327">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-fn-symbol</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-bin-fn-symbol" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L346" title="View source at line 346">Source</a></span></div>
 <div class="doc-body">
 
 Demangled/unprefixed symbol name from the binary's symbol table.
@@ -224,7 +224,7 @@ Demangled/unprefixed symbol name from the binary's symbol table.
 </article>
 
 <article class="doc-entry" id="v-bin-report-arch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-arch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryArch" title="engine/audit.BinaryArch">BinaryArch</a></code><span class="doc-sig-links"><a href="#v-bin-report-arch" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L378" title="View source at line 378">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-arch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryArch" title="engine/audit.BinaryArch">BinaryArch</a></code><span class="doc-sig-links"><a href="#v-bin-report-arch" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L397" title="View source at line 397">Source</a></span></div>
 <div class="doc-body">
 
 Binary CPU architecture (ARM64 or x86_64).
@@ -233,7 +233,7 @@ Binary CPU architecture (ARM64 or x86_64).
 </article>
 
 <article class="doc-entry" id="v-bin-report-audited-fns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-audited-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bin-report-audited-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L386" title="View source at line 386">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-audited-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bin-report-audited-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L405" title="View source at line 405">Source</a></span></div>
 <div class="doc-body">
 
 Number of hot binary symbols audited against budgets.
@@ -242,7 +242,7 @@ Number of hot binary symbols audited against budgets.
 </article>
 
 <article class="doc-entry" id="v-bin-report-fns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a></code><span class="doc-sig-links"><a href="#v-bin-report-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L402" title="View source at line 402">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFnAudit" title="engine/audit.BinaryFnAudit">BinaryFnAudit</a></code><span class="doc-sig-links"><a href="#v-bin-report-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L421" title="View source at line 421">Source</a></span></div>
 <div class="doc-body">
 
 Per-function machine-code audit records.
@@ -251,7 +251,7 @@ Per-function machine-code audit records.
 </article>
 
 <article class="doc-entry" id="v-bin-report-format">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-format</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFormat" title="engine/audit.BinaryFormat">BinaryFormat</a></code><span class="doc-sig-links"><a href="#v-bin-report-format" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L374" title="View source at line 374">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-format</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryFormat" title="engine/audit.BinaryFormat">BinaryFormat</a></code><span class="doc-sig-links"><a href="#v-bin-report-format" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L393" title="View source at line 393">Source</a></span></div>
 <div class="doc-body">
 
 Binary container format (Mach-O or ELF).
@@ -260,7 +260,7 @@ Binary container format (Mach-O or ELF).
 </article>
 
 <article class="doc-entry" id="v-bin-report-missing-budgets">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-missing-budgets</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-bin-report-missing-budgets" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L406" title="View source at line 406">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-missing-budgets</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-bin-report-missing-budgets" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L425" title="View source at line 425">Source</a></span></div>
 <div class="doc-body">
 
 Budget targets that matched zero symbols in the binary.
@@ -269,7 +269,7 @@ Budget targets that matched zero symbols in the binary.
 </article>
 
 <article class="doc-entry" id="v-bin-report-passed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-passed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bin-report-passed" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L410" title="View source at line 410">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-passed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bin-report-passed" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L429" title="View source at line 429">Source</a></span></div>
 <div class="doc-body">
 
 True iff every budget matched at least one symbol and every matched symbol passed.
@@ -278,7 +278,7 @@ True iff every budget matched at least one symbol and every matched symbol passe
 </article>
 
 <article class="doc-entry" id="v-bin-report-total-bl-calls">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-total-bl-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bin-report-total-bl-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L398" title="View source at line 398">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-total-bl-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bin-report-total-bl-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L417" title="View source at line 417">Source</a></span></div>
 <div class="doc-body">
 
 Sum of direct BL/CALL instructions across audited binary symbols.
@@ -287,7 +287,7 @@ Sum of direct BL/CALL instructions across audited binary symbols.
 </article>
 
 <article class="doc-entry" id="v-bin-report-total-gp-spills">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-total-gp-spills</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bin-report-total-gp-spills" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L394" title="View source at line 394">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-total-gp-spills</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bin-report-total-gp-spills" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L413" title="View source at line 413">Source</a></span></div>
 <div class="doc-body">
 
 Sum of GP spills across audited binary symbols.
@@ -296,7 +296,7 @@ Sum of GP spills across audited binary symbols.
 </article>
 
 <article class="doc-entry" id="v-bin-report-total-symbols">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-total-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bin-report-total-symbols" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L382" title="View source at line 382">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-total-symbols</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bin-report-total-symbols" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L401" title="View source at line 401">Source</a></span></div>
 <div class="doc-body">
 
 Total executable `.text` symbols parsed from the binary.
@@ -305,7 +305,7 @@ Total executable `.text` symbols parsed from the binary.
 </article>
 
 <article class="doc-entry" id="v-bin-report-total-vec-spills">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-total-vec-spills</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bin-report-total-vec-spills" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L390" title="View source at line 390">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bin-report-total-vec-spills</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bin-report-total-vec-spills" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L409" title="View source at line 409">Source</a></span></div>
 <div class="doc-body">
 
 Sum of vector spills across audited binary symbols.
@@ -314,7 +314,7 @@ Sum of vector spills across audited binary symbols.
 </article>
 
 <article class="doc-entry" id="v-binary-audit-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">binary-audit-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditError" title="engine/audit.BinaryAuditError">BinaryAuditError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-binary-audit-error-message" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L360" title="View source at line 360">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">binary-audit-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditError" title="engine/audit.BinaryAuditError">BinaryAuditError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-binary-audit-error-message" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L379" title="View source at line 379">Source</a></span></div>
 <div class="doc-body">
 
 Render a human-readable diagnostic for a BinaryAuditError.
@@ -323,7 +323,7 @@ Render a human-readable diagnostic for a BinaryAuditError.
 </article>
 
 <article class="doc-entry" id="v-budget-fn">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-fn</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-budget-fn" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L302" title="View source at line 302">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-fn</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-budget-fn" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L321" title="View source at line 321">Source</a></span></div>
 <div class="doc-body">
 
 Target function base name (or explicit `$mv_*` multiversion name).
@@ -332,7 +332,7 @@ Target function base name (or explicit `$mv_*` multiversion name).
 </article>
 
 <article class="doc-entry" id="v-budget-forbid-shared">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-forbid-shared</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-budget-forbid-shared" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L318" title="View source at line 318">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-forbid-shared</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-budget-forbid-shared" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L337" title="View source at line 337">Source</a></span></div>
 <div class="doc-body">
 
 When True, any `.shared` outlined symbol matching this function fails the audit.
@@ -341,7 +341,7 @@ When True, any `.shared` outlined symbol matching this function fails the audit.
 </article>
 
 <article class="doc-entry" id="v-budget-max-bl-calls">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-max-bl-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-budget-max-bl-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L314" title="View source at line 314">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-max-bl-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-budget-max-bl-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L333" title="View source at line 333">Source</a></span></div>
 <div class="doc-body">
 
 Maximum allowed direct `BL` / `CALL` instructions.
@@ -350,7 +350,7 @@ Maximum allowed direct `BL` / `CALL` instructions.
 </article>
 
 <article class="doc-entry" id="v-budget-max-gp-spills">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-max-gp-spills</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-budget-max-gp-spills" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L310" title="View source at line 310">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-max-gp-spills</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-budget-max-gp-spills" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L329" title="View source at line 329">Source</a></span></div>
 <div class="doc-body">
 
 Maximum allowed general-purpose stack spills/reloads (excluding FP/LR frame save).
@@ -359,7 +359,7 @@ Maximum allowed general-purpose stack spills/reloads (excluding FP/LR frame save
 </article>
 
 <article class="doc-entry" id="v-budget-max-vec-spills">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-max-vec-spills</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-budget-max-vec-spills" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L306" title="View source at line 306">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-max-vec-spills</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-budget-max-vec-spills" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L325" title="View source at line 325">Source</a></span></div>
 <div class="doc-body">
 
 Maximum allowed vector register stack spills/reloads.
@@ -368,7 +368,7 @@ Maximum allowed vector register stack spills/reloads.
 </article>
 
 <article class="doc-entry" id="v-budget-module">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-module</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-budget-module" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L298" title="View source at line 298">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">budget-module</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-budget-module" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L317" title="View source at line 317">Source</a></span></div>
 <div class="doc-body">
 
 Module prefix (empty string for bare symbols).
@@ -377,7 +377,7 @@ Module prefix (empty string for bare symbols).
 </article>
 
 <article class="doc-entry" id="v-elf-binary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditError" title="engine/audit.BinaryAuditError">BinaryAuditError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a></code><span class="doc-sig-links"><a href="#v-elf-binary" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1776" title="View source at line 1776">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">elf-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditError" title="engine/audit.BinaryAuditError">BinaryAuditError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a></code><span class="doc-sig-links"><a href="#v-elf-binary" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1795" title="View source at line 1795">Source</a></span></div>
 <div class="doc-body">
 
 Audit an ELF binary or object file against register-spill and cold-path budgets.
@@ -386,7 +386,7 @@ Audit an ELF binary or object file against register-spill and cold-path budgets.
 </article>
 
 <article class="doc-entry" id="v-engine-default-ir-targets">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">engine-default-ir-targets</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a></code><span class="doc-sig-links"><a href="#v-engine-default-ir-targets" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L583" title="View source at line 583">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">engine-default-ir-targets</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a></code><span class="doc-sig-links"><a href="#v-engine-default-ir-targets" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L602" title="View source at line 602">Source</a></span></div>
 <div class="doc-body">
 
 Default hot-loop LLVM IR audit targets covering all 15 engine/protocol/
@@ -397,7 +397,7 @@ optional HTTP client hot modules (`Net.Http.Client`, `Net.Http.Client.Policy`).
 </article>
 
 <article class="doc-entry" id="v-engine-default-spill-budgets">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">engine-default-spill-budgets</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a></code><span class="doc-sig-links"><a href="#v-engine-default-spill-budgets" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1845" title="View source at line 1845">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">engine-default-spill-budgets</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a></code><span class="doc-sig-links"><a href="#v-engine-default-spill-budgets" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1864" title="View source at line 1864">Source</a></span></div>
 <div class="doc-body">
 
 Default ARM64 verified zero-vector-spill budgets for the compiled `-O3` engine binary.
@@ -406,7 +406,7 @@ Default ARM64 verified zero-vector-spill budgets for the compiled `-O3` engine b
 </article>
 
 <article class="doc-entry" id="v-engine-default-spill-budgets-for">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">engine-default-spill-budgets-for</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryArch" title="engine/audit.BinaryArch">BinaryArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a></code><span class="doc-sig-links"><a href="#v-engine-default-spill-budgets-for" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1825" title="View source at line 1825">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">engine-default-spill-budgets-for</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryArch" title="engine/audit.BinaryArch">BinaryArch</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a></code><span class="doc-sig-links"><a href="#v-engine-default-spill-budgets-for" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1844" title="View source at line 1844">Source</a></span></div>
 <div class="doc-body">
 
 Default verified zero-vector-spill budgets for the compiled `-O3` engine binary on the given CPU architecture.
@@ -415,7 +415,7 @@ Default verified zero-vector-spill budgets for the compiled `-O3` engine binary 
 </article>
 
 <article class="doc-entry" id="v-from-audit-report">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-audit-report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/test/#t-Check" title="effect/test.Check">Check</a></code><span class="doc-sig-links"><a href="#v-from-audit-report" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1857" title="View source at line 1857">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-audit-report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/test/#t-Check" title="effect/test.Check">Check</a></code><span class="doc-sig-links"><a href="#v-from-audit-report" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1876" title="View source at line 1876">Source</a></span></div>
 <div class="doc-body">
 
 Alias for `binary-report-to-checks`.
@@ -424,7 +424,7 @@ Alias for `binary-report-to-checks`.
 </article>
 
 <article class="doc-entry" id="v-from-binary-report">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-binary-report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/test/#t-Check" title="effect/test.Check">Check</a></code><span class="doc-sig-links"><a href="#v-from-binary-report" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1849" title="View source at line 1849">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-binary-report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/test/#t-Check" title="effect/test.Check">Check</a></code><span class="doc-sig-links"><a href="#v-from-binary-report" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1868" title="View source at line 1868">Source</a></span></div>
 <div class="doc-body">
 
 Convert a `BinaryAuditReport` into `Effect.Test.Check` assertions.
@@ -433,7 +433,7 @@ Convert a `BinaryAuditReport` into `Effect.Test.Check` assertions.
 </article>
 
 <article class="doc-entry" id="v-from-ir-report">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-ir-report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/test/#t-Check" title="effect/test.Check">Check</a></code><span class="doc-sig-links"><a href="#v-from-ir-report" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1053" title="View source at line 1053">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-ir-report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/test/#t-Check" title="effect/test.Check">Check</a></code><span class="doc-sig-links"><a href="#v-from-ir-report" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1072" title="View source at line 1072">Source</a></span></div>
 <div class="doc-body">
 
 Convert an `IrAuditReport` into `Effect.Test.Check` assertions.
@@ -442,7 +442,7 @@ Convert an `IrAuditReport` into `Effect.Test.Check` assertions.
 </article>
 
 <article class="doc-entry" id="v-ir-fn-allocs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-allocs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-fn-allocs" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L109" title="View source at line 109">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-allocs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-fn-allocs" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L128" title="View source at line 128">Source</a></span></div>
 <div class="doc-body">
 
 Number of heap allocation calls in the function body.
@@ -451,7 +451,7 @@ Number of heap allocation calls in the function body.
 </article>
 
 <article class="doc-entry" id="v-ir-fn-applies">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-applies</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-fn-applies" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L117" title="View source at line 117">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-applies</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-fn-applies" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L136" title="View source at line 136">Source</a></span></div>
 <div class="doc-body">
 
 Number of indirect closure calls (`cinch_apply`, `__apply`) in the body.
@@ -460,7 +460,7 @@ Number of indirect closure calls (`cinch_apply`, `__apply`) in the body.
 </article>
 
 <article class="doc-entry" id="v-ir-fn-atomic-rc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-atomic-rc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-fn-atomic-rc" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L113" title="View source at line 113">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-atomic-rc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-fn-atomic-rc" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L132" title="View source at line 132">Source</a></span></div>
 <div class="doc-body">
 
 Number of atomic RC operations (`cmpxchg`, `atomicrmw`, `cinch_*_mt`) in the body.
@@ -469,7 +469,7 @@ Number of atomic RC operations (`cmpxchg`, `atomicrmw`, `cinch_*_mt`) in the bod
 </article>
 
 <article class="doc-entry" id="v-ir-fn-base">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-base</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-fn-base" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L105" title="View source at line 105">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-base</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-fn-base" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L124" title="View source at line 124">Source</a></span></div>
 <div class="doc-body">
 
 Base function name with specialization/multiversion suffixes stripped.
@@ -478,7 +478,7 @@ Base function name with specialization/multiversion suffixes stripped.
 </article>
 
 <article class="doc-entry" id="v-ir-fn-is-shared-def">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-is-shared-def</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-fn-is-shared-def" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L121" title="View source at line 121">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-is-shared-def</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-fn-is-shared-def" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L140" title="View source at line 140">Source</a></span></div>
 <div class="doc-body">
 
 True when this function definition is a `.shared` cold-path outlining stub.
@@ -487,7 +487,7 @@ True when this function definition is a `.shared` cold-path outlining stub.
 </article>
 
 <article class="doc-entry" id="v-ir-fn-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-fn-name" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L101" title="View source at line 101">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-fn-name" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L120" title="View source at line 120">Source</a></span></div>
 <div class="doc-body">
 
 Full LLVM IR function symbol name.
@@ -496,7 +496,7 @@ Full LLVM IR function symbol name.
 </article>
 
 <article class="doc-entry" id="v-ir-fn-passed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-passed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-fn-passed" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L129" title="View source at line 129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-passed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-fn-passed" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L148" title="View source at line 148">Source</a></span></div>
 <div class="doc-body">
 
 True iff all hot-loop invariants passed for this function.
@@ -505,7 +505,7 @@ True iff all hot-loop invariants passed for this function.
 </article>
 
 <article class="doc-entry" id="v-ir-fn-shared-calls">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-shared-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-fn-shared-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L125" title="View source at line 125">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-fn-shared-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-fn-shared-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L144" title="View source at line 144">Source</a></span></div>
 <div class="doc-body">
 
 Number of calls to `.shared` outlining stubs inside the body.
@@ -514,7 +514,7 @@ Number of calls to `.shared` outlining stubs inside the body.
 </article>
 
 <article class="doc-entry" id="v-ir-hw-crc32c">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-hw-crc32c</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-hw-crc32c" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L183" title="View source at line 183">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-hw-crc32c</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-hw-crc32c" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L202" title="View source at line 202">Source</a></span></div>
 <div class="doc-body">
 
 True when hardware Castagnoli CRC32C inline asm (`crc32cb/w/x` or `crc32b/l/q`) was emitted.
@@ -523,7 +523,7 @@ True when hardware Castagnoli CRC32C inline asm (`crc32cb/w/x` or `crc32b/l/q`) 
 </article>
 
 <article class="doc-entry" id="v-ir-hw-crypto-active">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-hw-crypto-active</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-hw-crypto-active" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L199" title="View source at line 199">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-hw-crypto-active</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-hw-crypto-active" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L218" title="View source at line 218">Source</a></span></div>
 <div class="doc-body">
 
 True when hardware AES/CLMUL instructions (`aese`/`aesmc`/`pmull` or `aesenc`/`pclmulqdq`) were emitted.
@@ -532,7 +532,7 @@ True when hardware AES/CLMUL instructions (`aese`/`aesmc`/`pmull` or `aesenc`/`p
 </article>
 
 <article class="doc-entry" id="v-ir-hw-shuffle-lut">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-hw-shuffle-lut</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-hw-shuffle-lut" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L187" title="View source at line 187">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-hw-shuffle-lut</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-hw-shuffle-lut" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L206" title="View source at line 206">Source</a></span></div>
 <div class="doc-body">
 
 True when hardware 16-byte LUT shuffle (`tbl` or `pshufb`) was emitted.
@@ -541,7 +541,7 @@ True when hardware 16-byte LUT shuffle (`tbl` or `pshufb`) was emitted.
 </article>
 
 <article class="doc-entry" id="v-ir-hw-vector-ops-ok">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-hw-vector-ops-ok</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-hw-vector-ops-ok" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L195" title="View source at line 195">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-hw-vector-ops-ok</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-hw-vector-ops-ok" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L214" title="View source at line 214">Source</a></span></div>
 <div class="doc-body">
 
 True when at least 6 native 128-bit LLVM vector IR primitives were emitted.
@@ -550,7 +550,7 @@ True when at least 6 native 128-bit LLVM vector IR primitives were emitted.
 </article>
 
 <article class="doc-entry" id="v-ir-hw-vector-prim-count">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-hw-vector-prim-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-hw-vector-prim-count" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L191" title="View source at line 191">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-hw-vector-prim-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-hw-vector-prim-count" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L210" title="View source at line 210">Source</a></span></div>
 <div class="doc-body">
 
 Count of emitted SIMD primitives containing native LLVM vector IR.
@@ -559,7 +559,7 @@ Count of emitted SIMD primitives containing native LLVM vector IR.
 </article>
 
 <article class="doc-entry" id="v-ir-mod-allocs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-allocs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-allocs" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L150" title="View source at line 150">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-allocs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-allocs" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L169" title="View source at line 169">Source</a></span></div>
 <div class="doc-body">
 
 Total heap allocation calls across matched functions in this module.
@@ -568,7 +568,7 @@ Total heap allocation calls across matched functions in this module.
 </article>
 
 <article class="doc-entry" id="v-ir-mod-applies">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-applies</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-applies" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L158" title="View source at line 158">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-applies</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-applies" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L177" title="View source at line 177">Source</a></span></div>
 <div class="doc-body">
 
 Total indirect closure calls across matched functions in this module.
@@ -577,7 +577,7 @@ Total indirect closure calls across matched functions in this module.
 </article>
 
 <article class="doc-entry" id="v-ir-mod-atomic-rc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-atomic-rc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-atomic-rc" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L154" title="View source at line 154">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-atomic-rc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-atomic-rc" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L173" title="View source at line 173">Source</a></span></div>
 <div class="doc-body">
 
 Total atomic RC operations across matched functions in this module.
@@ -586,7 +586,7 @@ Total atomic RC operations across matched functions in this module.
 </article>
 
 <article class="doc-entry" id="v-ir-mod-fns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a></code><span class="doc-sig-links"><a href="#v-ir-mod-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L174" title="View source at line 174">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrFnResult" title="engine/audit.IrFnResult">IrFnResult</a></code><span class="doc-sig-links"><a href="#v-ir-mod-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L193" title="View source at line 193">Source</a></span></div>
 <div class="doc-body">
 
 Detailed per-function audit results for this module.
@@ -595,7 +595,7 @@ Detailed per-function audit results for this module.
 </article>
 
 <article class="doc-entry" id="v-ir-mod-hot-fns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-hot-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-hot-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L146" title="View source at line 146">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-hot-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-hot-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L165" title="View source at line 165">Source</a></span></div>
 <div class="doc-body">
 
 Number of audited hot functions matched in this module.
@@ -604,7 +604,7 @@ Number of audited hot functions matched in this module.
 </article>
 
 <article class="doc-entry" id="v-ir-mod-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-mod-name" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L138" title="View source at line 138">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-mod-name" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L157" title="View source at line 157">Source</a></span></div>
 <div class="doc-body">
 
 Module name.
@@ -613,7 +613,7 @@ Module name.
 </article>
 
 <article class="doc-entry" id="v-ir-mod-passed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-passed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-mod-passed" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L170" title="View source at line 170">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-passed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-mod-passed" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L189" title="View source at line 189">Source</a></span></div>
 <div class="doc-body">
 
 True iff all hot-loop invariants passed for this module.
@@ -622,7 +622,7 @@ True iff all hot-loop invariants passed for this module.
 </article>
 
 <article class="doc-entry" id="v-ir-mod-shared-calls">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-shared-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-shared-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L166" title="View source at line 166">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-shared-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-shared-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L185" title="View source at line 185">Source</a></span></div>
 <div class="doc-body">
 
 Total calls to `.shared` outlining stubs across matched functions in this module.
@@ -631,7 +631,7 @@ Total calls to `.shared` outlining stubs across matched functions in this module
 </article>
 
 <article class="doc-entry" id="v-ir-mod-shared-defs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-shared-defs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-shared-defs" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L162" title="View source at line 162">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-shared-defs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-mod-shared-defs" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L181" title="View source at line 181">Source</a></span></div>
 <div class="doc-body">
 
 Total `.shared` outlining stub definitions matched in this module.
@@ -640,7 +640,7 @@ Total `.shared` outlining stub definitions matched in this module.
 </article>
 
 <article class="doc-entry" id="v-ir-mod-tier">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-tier</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-mod-tier" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L142" title="View source at line 142">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-mod-tier</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-mod-tier" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L161" title="View source at line 161">Source</a></span></div>
 <div class="doc-body">
 
 Module audit tier.
@@ -649,7 +649,7 @@ Module audit tier.
 </article>
 
 <article class="doc-entry" id="v-ir-report-allocs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-allocs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-allocs" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L220" title="View source at line 220">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-allocs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-allocs" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L239" title="View source at line 239">Source</a></span></div>
 <div class="doc-body">
 
 Total heap allocation calls across audited hot functions.
@@ -658,7 +658,7 @@ Total heap allocation calls across audited hot functions.
 </article>
 
 <article class="doc-entry" id="v-ir-report-applies">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-applies</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-applies" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L228" title="View source at line 228">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-applies</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-applies" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L247" title="View source at line 247">Source</a></span></div>
 <div class="doc-body">
 
 Total indirect closure calls across audited hot functions.
@@ -667,7 +667,7 @@ Total indirect closure calls across audited hot functions.
 </article>
 
 <article class="doc-entry" id="v-ir-report-atomic-rc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-atomic-rc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-atomic-rc" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L224" title="View source at line 224">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-atomic-rc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-atomic-rc" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L243" title="View source at line 243">Source</a></span></div>
 <div class="doc-body">
 
 Total atomic RC operations across audited hot functions.
@@ -676,7 +676,7 @@ Total atomic RC operations across audited hot functions.
 </article>
 
 <article class="doc-entry" id="v-ir-report-audited-hot-fns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-audited-hot-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-audited-hot-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L216" title="View source at line 216">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-audited-hot-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-audited-hot-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L235" title="View source at line 235">Source</a></span></div>
 <div class="doc-body">
 
 Total hot functions audited across all modules.
@@ -685,7 +685,7 @@ Total hot functions audited across all modules.
 </article>
 
 <article class="doc-entry" id="v-ir-report-audited-modules">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-audited-modules</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-audited-modules" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L212" title="View source at line 212">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-audited-modules</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-audited-modules" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L231" title="View source at line 231">Source</a></span></div>
 <div class="doc-body">
 
 Number of modules audited.
@@ -694,7 +694,7 @@ Number of modules audited.
 </article>
 
 <article class="doc-entry" id="v-ir-report-hw-checks">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-hw-checks</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a></code><span class="doc-sig-links"><a href="#v-ir-report-hw-checks" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L240" title="View source at line 240">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-hw-checks</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrHwChecks" title="engine/audit.IrHwChecks">IrHwChecks</a></code><span class="doc-sig-links"><a href="#v-ir-report-hw-checks" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L259" title="View source at line 259">Source</a></span></div>
 <div class="doc-body">
 
 Hardware/SIMD IR emission check results.
@@ -703,7 +703,7 @@ Hardware/SIMD IR emission check results.
 </article>
 
 <article class="doc-entry" id="v-ir-report-modules">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-modules</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a></code><span class="doc-sig-links"><a href="#v-ir-report-modules" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L244" title="View source at line 244">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-modules</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrModuleResult" title="engine/audit.IrModuleResult">IrModuleResult</a></code><span class="doc-sig-links"><a href="#v-ir-report-modules" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L263" title="View source at line 263">Source</a></span></div>
 <div class="doc-body">
 
 Per-module audit summaries.
@@ -712,7 +712,7 @@ Per-module audit summaries.
 </article>
 
 <article class="doc-entry" id="v-ir-report-passed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-passed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-report-passed" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L248" title="View source at line 248">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-passed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-report-passed" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L267" title="View source at line 267">Source</a></span></div>
 <div class="doc-body">
 
 True iff every audited module and mandatory hardware SIMD check passed.
@@ -721,7 +721,7 @@ True iff every audited module and mandatory hardware SIMD check passed.
 </article>
 
 <article class="doc-entry" id="v-ir-report-shared-calls">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-shared-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-shared-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L236" title="View source at line 236">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-shared-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-shared-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L255" title="View source at line 255">Source</a></span></div>
 <div class="doc-body">
 
 Total `.shared` stub calls inside audited hot functions.
@@ -730,7 +730,7 @@ Total `.shared` stub calls inside audited hot functions.
 </article>
 
 <article class="doc-entry" id="v-ir-report-shared-defs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-shared-defs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-shared-defs" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L232" title="View source at line 232">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-shared-defs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-shared-defs" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L251" title="View source at line 251">Source</a></span></div>
 <div class="doc-body">
 
 Total `.shared` stub definitions matched across audited hot targets.
@@ -739,7 +739,7 @@ Total `.shared` stub definitions matched across audited hot targets.
 </article>
 
 <article class="doc-entry" id="v-ir-report-total-ir-fns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-total-ir-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-total-ir-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L208" title="View source at line 208">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-report-total-ir-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ir-report-total-ir-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L227" title="View source at line 227">Source</a></span></div>
 <div class="doc-body">
 
 Total `define` blocks parsed from the `.ll` input.
@@ -748,7 +748,7 @@ Total `define` blocks parsed from the `.ll` input.
 </article>
 
 <article class="doc-entry" id="v-ir-target-fns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-target-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-target-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L84" title="View source at line 84">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-target-fns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-target-fns" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L103" title="View source at line 103">Source</a></span></div>
 <div class="doc-body">
 
 Base hot function names (before specialization/multiversion suffixes).
@@ -757,7 +757,7 @@ Base hot function names (before specialization/multiversion suffixes).
 </article>
 
 <article class="doc-entry" id="v-ir-target-forbid-shared">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-target-forbid-shared</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-target-forbid-shared" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L88" title="View source at line 88">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-target-forbid-shared</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-target-forbid-shared" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L107" title="View source at line 107">Source</a></span></div>
 <div class="doc-body">
 
 When True, `.shared` cold-path definitions and calls inside hot functions fail the audit.
@@ -766,7 +766,7 @@ When True, `.shared` cold-path definitions and calls inside hot functions fail t
 </article>
 
 <article class="doc-entry" id="v-ir-target-module">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-target-module</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-target-module" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L76" title="View source at line 76">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-target-module</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-target-module" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L95" title="View source at line 95">Source</a></span></div>
 <div class="doc-body">
 
 Audited module name (e.g. "Engine.Simd.Scan").
@@ -775,7 +775,7 @@ Audited module name (e.g. "Engine.Simd.Scan").
 </article>
 
 <article class="doc-entry" id="v-ir-target-required">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-target-required</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-target-required" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L92" title="View source at line 92">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-target-required</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ir-target-required" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L111" title="View source at line 111">Source</a></span></div>
 <div class="doc-body">
 
 When True, matching zero functions in the module fails the audit.
@@ -784,7 +784,7 @@ When True, matching zero functions in the module fails the audit.
 </article>
 
 <article class="doc-entry" id="v-ir-target-tier">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-target-tier</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-target-tier" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L80" title="View source at line 80">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ir-target-tier</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ir-target-tier" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L99" title="View source at line 99">Source</a></span></div>
 <div class="doc-body">
 
 Audit tier label ("primary" or "extended").
@@ -793,7 +793,7 @@ Audit tier label ("primary" or "extended").
 </article>
 
 <article class="doc-entry" id="v-llvm-ir">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">llvm-ir</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a></code><span class="doc-sig-links"><a href="#v-llvm-ir" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1038" title="View source at line 1038">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">llvm-ir</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditTarget" title="engine/audit.IrAuditTarget">IrAuditTarget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a></code><span class="doc-sig-links"><a href="#v-llvm-ir" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1057" title="View source at line 1057">Source</a></span></div>
 <div class="doc-body">
 
 Audit raw LLVM IR `.ll` bytes against the provided list of hot-loop module targets.
@@ -802,7 +802,7 @@ Audit raw LLVM IR `.ll` bytes against the provided list of hot-loop module targe
 </article>
 
 <article class="doc-entry" id="v-llvm-ir-default">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">llvm-ir-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a></code><span class="doc-sig-links"><a href="#v-llvm-ir-default" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1049" title="View source at line 1049">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">llvm-ir-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a></code><span class="doc-sig-links"><a href="#v-llvm-ir-default" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1068" title="View source at line 1068">Source</a></span></div>
 <div class="doc-body">
 
 Audit raw LLVM IR `.ll` bytes using `engine-default-ir-targets`.
@@ -811,7 +811,7 @@ Audit raw LLVM IR `.ll` bytes using `engine-default-ir-targets`.
 </article>
 
 <article class="doc-entry" id="v-macho-binary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditError" title="engine/audit.BinaryAuditError">BinaryAuditError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a></code><span class="doc-sig-links"><a href="#v-macho-binary" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1652" title="View source at line 1652">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">macho-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditError" title="engine/audit.BinaryAuditError">BinaryAuditError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a></code><span class="doc-sig-links"><a href="#v-macho-binary" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1671" title="View source at line 1671">Source</a></span></div>
 <div class="doc-body">
 
 Audit a Mach-O binary or object file against register-spill and cold-path budgets.
@@ -820,7 +820,7 @@ Audit a Mach-O binary or object file against register-spill and cold-path budget
 </article>
 
 <article class="doc-entry" id="v-native-binary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">native-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditError" title="engine/audit.BinaryAuditError">BinaryAuditError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a></code><span class="doc-sig-links"><a href="#v-native-binary" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1805" title="View source at line 1805">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">native-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinarySpillBudget" title="engine/audit.BinarySpillBudget">BinarySpillBudget</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditError" title="engine/audit.BinaryAuditError">BinaryAuditError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a></code><span class="doc-sig-links"><a href="#v-native-binary" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1824" title="View source at line 1824">Source</a></span></div>
 <div class="doc-body">
 
 Auto-detect Mach-O vs ELF container magic and audit native machine code against budgets.
@@ -829,7 +829,7 @@ Auto-detect Mach-O vs ELF container magic and audit native machine code against 
 </article>
 
 <article class="doc-entry" id="v-render-binary-report">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-binary-report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-binary-report" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1886" title="View source at line 1886">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-binary-report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-BinaryAuditReport" title="engine/audit.BinaryAuditReport">BinaryAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-binary-report" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1905" title="View source at line 1905">Source</a></span></div>
 <div class="doc-body">
 
 Render a concise human-readable summary of a native binary spill audit report.
@@ -838,7 +838,7 @@ Render a concise human-readable summary of a native binary spill audit report.
 </article>
 
 <article class="doc-entry" id="v-render-ir-report">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-ir-report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-ir-report" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1083" title="View source at line 1083">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-ir-report</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-IrAuditReport" title="engine/audit.IrAuditReport">IrAuditReport</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-ir-report" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L1102" title="View source at line 1102">Source</a></span></div>
 <div class="doc-body">
 
 Render a concise human-readable summary of an LLVM IR audit report.
@@ -847,7 +847,7 @@ Render a concise human-readable summary of an LLVM IR audit report.
 </article>
 
 <article class="doc-entry" id="v-spill-bl-calls">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spill-bl-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-spill-bl-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L285" title="View source at line 285">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spill-bl-calls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-spill-bl-calls" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L304" title="View source at line 304">Source</a></span></div>
 <div class="doc-body">
 
 Direct function call instructions (`BL` on ARM64, `CALL rel32` on x86_64).
@@ -856,7 +856,7 @@ Direct function call instructions (`BL` on ARM64, `CALL rel32` on x86_64).
 </article>
 
 <article class="doc-entry" id="v-spill-code-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spill-code-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-spill-code-bytes" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L289" title="View source at line 289">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spill-code-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-spill-code-bytes" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L308" title="View source at line 308">Source</a></span></div>
 <div class="doc-body">
 
 Number of machine-code bytes decoded for the function.
@@ -865,7 +865,7 @@ Number of machine-code bytes decoded for the function.
 </article>
 
 <article class="doc-entry" id="v-spill-frame-ops">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spill-frame-ops</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-spill-frame-ops" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L281" title="View source at line 281">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spill-frame-ops</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-spill-frame-ops" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L300" title="View source at line 300">Source</a></span></div>
 <div class="doc-body">
 
 Frame-pointer prologue/epilogue instructions (`stp/ldp x29, x30, [sp, ...]` or `push/pop rbp`).
@@ -874,7 +874,7 @@ Frame-pointer prologue/epilogue instructions (`stp/ldp x29, x30, [sp, ...]` or `
 </article>
 
 <article class="doc-entry" id="v-spill-gp-ops">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spill-gp-ops</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-spill-gp-ops" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L277" title="View source at line 277">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spill-gp-ops</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-spill-gp-ops" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L296" title="View source at line 296">Source</a></span></div>
 <div class="doc-body">
 
 General-purpose stack spill/reload instructions (excluding `x29, x30` frame-pointer save/restore).
@@ -883,7 +883,7 @@ General-purpose stack spill/reload instructions (excluding `x29, x30` frame-poin
 </article>
 
 <article class="doc-entry" id="v-spill-vec-ops">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spill-vec-ops</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-spill-vec-ops" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L273" title="View source at line 273">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spill-vec-ops</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/audit/#t-CodeSpillStats" title="engine/audit.CodeSpillStats">CodeSpillStats</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-spill-vec-ops" title="Permalink">#</a><a href="/packages/stdlib/engine/audit/source/#L292" title="View source at line 292">Source</a></span></div>
 <div class="doc-body">
 
 Vector (`Q`/`D` on ARM64; `XMM`/`YMM`/`ZMM` on x86_64) stack spill and reload instructions.

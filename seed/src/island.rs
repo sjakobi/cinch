@@ -803,7 +803,7 @@ fn collect_in_term(t: &Term, out: &mut Vec<ExtractedIsland>) {
         | Term::Con(..)
         | Term::Int(..)
         | Term::Float(..)
-        | Term::Str(..)
+        | Term::Str(..) | Term::Bytes(..)
         | Term::Char(..)
         | Term::Sym(..)
         | Term::Unit(..)
@@ -855,6 +855,10 @@ fn collect_in_decl(d: &Decl, out: &mut Vec<ExtractedIsland>) {
                 for l in &eq.locals {
                     collect_in_local(l, out);
                 }
+            }
+            MetaDecl::Insert { table, rows, .. } => {
+                collect_in_term(table, out);
+                collect_in_term(rows, out);
             }
             _ => {}
         },

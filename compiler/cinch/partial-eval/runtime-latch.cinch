@@ -1,0 +1,361 @@
+-- | Whole-program dead-code elimination for the two-speed `CINCH_RUNTIME_ACTIVE`
+-- latch (`cinch_runtime_is_active`).
+--
+-- Strictly gated on `LoweringWhole` (`lowering-scope-allows-cross-module`):
+--   * Under `LoweringLocal` or `LoweringModule`, returns definitions untouched
+--     so compiled `.o` / `.cpk` artifacts remain valid when linked against
+--     concurrent or custom-runtime callers.
+--   * Under `LoweringWhole`, computes definitions reachable from program roots.
+--     If no reachable definition contains `CScope` / `CSpawn` or references any
+--     runtime activator (`cinch_runtime_activate`, `cinch_runtime_push_custom`,
+--     `cinch_runtime_set_backend`), rewrites every `cinch_runtime_is_active`
+--     query to constant `CInt sp ty "0"` so online simplification eliminates
+--     the runtime branch and driver-bridge calls completely.
+
+import cinch/core/ops (CoreClause, CoreDefinition)
+import cinch/core/syntax (
+  CAlternative, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CDecision, CDischarge,
+  CErasedApply, CForget, CGuard, CHandle, CHandler, CHandlerOperation, CIf, CInt, CJoin, CLambda,
+  CLet, CLocal, CMemoScope, CPolyElim, CPolyIntro, CPrimitive, CProofRef, CProved, CQualElim,
+  CQualIntro, CQualifiedUse, CRecursiveBinding, CRecursiveFunctions, CRecursiveValues, CRefine,
+  CRefineProof, CRequire, CScope, CSpawn, CTuple, CUse, CWith, CoreTerm, core-type
+)
+import cinch/lowering-scope (LoweringScope, lowering-scope-allows-cross-module)
+import cinch/nominal (GlobalSymbol)
+import cinch/type/syntax (UCon, UType)
+import algebra/semigroup
+import data/bool as bool
+import data/hash-map (HashMap, empty)
+import data/hash-map as hash-map
+import data/list (any)
+import data/list as list
+
+export fold-inactive-runtime-latch
+
+is-i64-type: UType -> Bool
+is-i64-type ty = case ty of
+  UCon name _ -> name == "I64" || name == "data/machine.I64"
+  other -> False
+
+unwrap-query-head: HashMap String Bool -> list/List Nat -> CoreTerm -> Bool
+unwrap-query-head query-set local-ids term = case term of
+  CUse _ _ (GlobalSymbol name) _ _ -> hash-map/lookup name query-set == Some True
+  CQualifiedUse _ _ (GlobalSymbol name) _ _ _ -> hash-map/lookup name query-set == Some True
+  CLocal _ _ id _ _ -> list/elem id local-ids
+  CCast _ _ inner -> unwrap-query-head query-set local-ids inner
+  CPolyElim _ _ inner _ -> unwrap-query-head query-set local-ids inner
+  CQualElim _ _ inner _ -> unwrap-query-head query-set local-ids inner
+  CErasedApply _ _ _ inner _ -> unwrap-query-head query-set local-ids inner
+  CForget _ _ inner -> unwrap-query-head query-set local-ids inner
+  CProved _ _ _ inner -> unwrap-query-head query-set local-ids inner
+  CRefine _ _ _ inner -> unwrap-query-head query-set local-ids inner
+  CRefineProof _ _ _ inner -> unwrap-query-head query-set local-ids inner
+  CRequire _ _ inner -> unwrap-query-head query-set local-ids inner
+  CDischarge _ _ _ _ inner -> unwrap-query-head query-set local-ids inner
+  CApply _ _ inner _ -> unwrap-query-head query-set local-ids inner
+  CApplyEff _ _ _ inner _ -> unwrap-query-head query-set local-ids inner
+  CPrimitive _ _ op (CArgument _ inner (CArgumentsEnd _)) ->
+    op == "thunk-force" && unwrap-query-head query-set local-ids inner
+  other -> False
+
+index-names: list/List String -> HashMap String Bool -> HashMap String Bool
+index-names names acc = case names of
+  [] -> acc
+  n : rest -> index-names rest (hash-map/insert n True acc)
+
+term-uses-activator: HashMap String Bool -> CoreTerm -> Bool
+term-uses-activator act-set term = case term of
+  CScope _ _ _ _ _ -> True
+  CSpawn _ _ _ _ -> True
+  CUse _ _ (GlobalSymbol name) _ _ -> hash-map/lookup name act-set == Some True
+  CQualifiedUse _ _ (GlobalSymbol name) _ _ _ -> hash-map/lookup name act-set == Some True
+  CApply _ _ f x -> term-uses-activator act-set f || term-uses-activator act-set x
+  CApplyEff _ _ _ f x -> term-uses-activator act-set f || term-uses-activator act-set x
+  CErasedApply _ _ _ f x -> term-uses-activator act-set f || term-uses-activator act-set x
+  CLambda _ _ _ b -> term-uses-activator act-set b
+  CLet _ _ _ _ _ r b -> term-uses-activator act-set r || term-uses-activator act-set b
+  CIf _ _ c y n ->
+    term-uses-activator act-set c || term-uses-activator act-set y || term-uses-activator act-set n
+  CCase _ _ s alts -> term-uses-activator act-set s || term-uses-activator act-set alts
+  CAlternative _ _ b r -> term-uses-activator act-set b || term-uses-activator act-set r
+  CGuard _ _ g b -> term-uses-activator act-set g || term-uses-activator act-set b
+  CTuple _ _ fs -> term-uses-activator act-set fs
+  CPrimitive _ _ _ args -> term-uses-activator act-set args
+  CArgument _ a r -> term-uses-activator act-set a || term-uses-activator act-set r
+  CRecursiveFunctions _ _ ms b -> term-uses-activator act-set ms || term-uses-activator act-set b
+  CRecursiveValues _ _ _ ms b -> term-uses-activator act-set ms || term-uses-activator act-set b
+  CRecursiveBinding _ _ v r -> term-uses-activator act-set v || term-uses-activator act-set r
+  CWith _ _ _ v b -> term-uses-activator act-set v || term-uses-activator act-set b
+  CProved _ _ _ b -> term-uses-activator act-set b
+  CRefine _ _ _ b -> term-uses-activator act-set b
+  CRefineProof _ _ w b -> term-uses-activator act-set w || term-uses-activator act-set b
+  CForget _ _ b -> term-uses-activator act-set b
+  CCast _ _ b -> term-uses-activator act-set b
+  CRequire _ _ b -> term-uses-activator act-set b
+  CDischarge _ _ _ _ b -> term-uses-activator act-set b
+  CPolyIntro _ _ _ b -> term-uses-activator act-set b
+  CPolyElim _ _ b _ -> term-uses-activator act-set b
+  CQualIntro _ _ _ b -> term-uses-activator act-set b
+  CQualElim _ _ b _ -> term-uses-activator act-set b
+  CMemoScope _ _ _ b -> term-uses-activator act-set b
+  CJoin _ _ t h -> term-uses-activator act-set t || term-uses-activator act-set h
+  CHandler _ _ ret ops -> term-uses-activator act-set ret || term-uses-activator act-set ops
+  CHandlerOperation _ _ _ _ cl rest -> term-uses-activator act-set cl || term-uses-activator act-set rest
+  CHandle _ _ _ _ b h -> term-uses-activator act-set b || term-uses-activator act-set h
+  CDecision _ _ _ c -> term-uses-activator act-set c
+  other -> False
+
+def-uses-activator: HashMap String Bool -> CoreDefinition -> Bool
+def-uses-activator act-set def =
+  any (\cl -> case cl of CoreClause _ _ body -> term-uses-activator act-set body) (def.clauses)
+
+rewrite-term: HashMap String Bool -> list/List Nat -> CoreTerm -> (CoreTerm, Bool)
+rewrite-term query-set local-ids term = case term of
+  CUse sp ty (GlobalSymbol name) _ _ ->
+    if is-i64-type ty && hash-map/lookup name query-set == Some True
+      then (CInt sp ty "0", True)
+      else (term, False)
+  CQualifiedUse sp ty (GlobalSymbol name) _ _ _ ->
+    if is-i64-type ty && hash-map/lookup name query-set == Some True
+      then (CInt sp ty "0", True)
+      else (term, False)
+  CLocal sp ty id _ _ ->
+    if is-i64-type ty && list/elem id local-ids
+      then (CInt sp ty "0", True)
+      else (term, False)
+  CApply sp ty f x ->
+    if is-i64-type ty && unwrap-query-head query-set local-ids term then (CInt sp ty "0", True)
+    else
+      let (f1, c1) = rewrite-term query-set local-ids f
+          (x1, c2) = rewrite-term query-set local-ids x
+      in (CApply sp ty f1 x1, c1 || c2)
+  CApplyEff sp ty eff f x ->
+    if is-i64-type ty && unwrap-query-head query-set local-ids term then (CInt sp ty "0", True)
+    else
+      let (f1, c1) = rewrite-term query-set local-ids f
+          (x1, c2) = rewrite-term query-set local-ids x
+      in (CApplyEff sp ty eff f1 x1, c1 || c2)
+  CErasedApply sp ty eff f x ->
+    if is-i64-type ty && unwrap-query-head query-set local-ids term then (CInt sp ty "0", True)
+    else
+      let (f1, c1) = rewrite-term query-set local-ids f
+          (x1, c2) = rewrite-term query-set local-ids x
+      in (CErasedApply sp ty eff f1 x1, c1 || c2)
+  CLambda sp ty ps b ->
+    let (b1, c1) = rewrite-term query-set local-ids b in (CLambda sp ty ps b1, c1)
+  CLet sp ty id nm ann r b ->
+    let (r1, c1) = rewrite-term query-set local-ids r
+        next-locals = if bool/not (is-i64-type (core-type r)) && unwrap-query-head query-set local-ids r
+                      then id : local-ids
+                      else local-ids
+        (b1, c2) = rewrite-term query-set next-locals b
+    in (CLet sp ty id nm ann r1 b1, c1 || c2)
+  CIf sp ty c y n ->
+    let (c1, h1) = rewrite-term query-set local-ids c
+        (y1, h2) = rewrite-term query-set local-ids y
+        (n1, h3) = rewrite-term query-set local-ids n
+    in (CIf sp ty c1 y1 n1, h1 || h2 || h3)
+  CCase sp ty s alts ->
+    let (s1, h1) = rewrite-term query-set local-ids s
+        (a1, h2) = rewrite-term query-set local-ids alts
+    in (CCase sp ty s1 a1, h1 || h2)
+  CAlternative sp pat b r ->
+    let (b1, h1) = rewrite-term query-set local-ids b
+        (r1, h2) = rewrite-term query-set local-ids r
+    in (CAlternative sp pat b1 r1, h1 || h2)
+  CGuard sp ty g b ->
+    let (g1, h1) = rewrite-term query-set local-ids g
+        (b1, h2) = rewrite-term query-set local-ids b
+    in (CGuard sp ty g1 b1, h1 || h2)
+  CTuple sp ty fs ->
+    let (f1, h1) = rewrite-term query-set local-ids fs in (CTuple sp ty f1, h1)
+  CPrimitive sp ty op args ->
+    if is-i64-type ty && op == "thunk-force" && unwrap-query-head query-set local-ids term
+      then (CInt sp ty "0", True)
+      else
+        let (a1, h1) = rewrite-term query-set local-ids args in (CPrimitive sp ty op a1, h1)
+  CArgument sp a r ->
+    let (a1, h1) = rewrite-term query-set local-ids a
+        (r1, h2) = rewrite-term query-set local-ids r
+    in (CArgument sp a1 r1, h1 || h2)
+  CRecursiveFunctions sp ty ms b ->
+    let (m1, h1) = rewrite-term query-set local-ids ms
+        (b1, h2) = rewrite-term query-set local-ids b
+    in (CRecursiveFunctions sp ty m1 b1, h1 || h2)
+  CRecursiveValues sp ty k ms b ->
+    let (m1, h1) = rewrite-term query-set local-ids ms
+        (b1, h2) = rewrite-term query-set local-ids b
+    in (CRecursiveValues sp ty k m1 b1, h1 || h2)
+  CRecursiveBinding sp ty v r ->
+    let (v1, h1) = rewrite-term query-set local-ids v
+        (r1, h2) = rewrite-term query-set local-ids r
+    in (CRecursiveBinding sp ty v1 r1, h1 || h2)
+  CWith sp ty nm v b ->
+    let (v1, h1) = rewrite-term query-set local-ids v
+        (b1, h2) = rewrite-term query-set local-ids b
+    in (CWith sp ty nm v1 b1, h1 || h2)
+  CProved sp ty p b ->
+    let (b1, h1) = rewrite-term query-set local-ids b in (CProved sp ty p b1, h1)
+  CRefine sp ty p b ->
+    let (b1, h1) = rewrite-term query-set local-ids b in (CRefine sp ty p b1, h1)
+  CRefineProof sp ty w b ->
+    let (w1, h1) = rewrite-term query-set local-ids w
+        (b1, h2) = rewrite-term query-set local-ids b
+    in (CRefineProof sp ty w1 b1, h1 || h2)
+  CForget sp ty b ->
+    let (b1, h1) = rewrite-term query-set local-ids b in (CForget sp ty b1, h1)
+  CCast sp ty b ->
+    if is-i64-type ty && unwrap-query-head query-set local-ids term
+      then (CInt sp ty "0", True)
+      else
+        let (b1, h1) = rewrite-term query-set local-ids b in (CCast sp ty b1, h1)
+  CRequire sp ty b ->
+    let (b1, h1) = rewrite-term query-set local-ids b in (CRequire sp ty b1, h1)
+  CDischarge sp ty nm ev b ->
+    let (b1, h1) = rewrite-term query-set local-ids b in (CDischarge sp ty nm ev b1, h1)
+  CPolyIntro sp ty ps b ->
+    let (b1, h1) = rewrite-term query-set local-ids b in (CPolyIntro sp ty ps b1, h1)
+  CPolyElim sp ty b tys ->
+    if is-i64-type ty && unwrap-query-head query-set local-ids term
+      then (CInt sp ty "0", True)
+      else
+        let (b1, h1) = rewrite-term query-set local-ids b in (CPolyElim sp ty b1 tys, h1)
+  CQualIntro sp ty qs b ->
+    let (b1, h1) = rewrite-term query-set local-ids b in (CQualIntro sp ty qs b1, h1)
+  CQualElim sp ty b ev ->
+    if is-i64-type ty && unwrap-query-head query-set local-ids term
+      then (CInt sp ty "0", True)
+      else
+        let (b1, h1) = rewrite-term query-set local-ids b in (CQualElim sp ty b1 ev, h1)
+  CMemoScope sp ty k b ->
+    let (b1, h1) = rewrite-term query-set local-ids b in (CMemoScope sp ty k b1, h1)
+  CJoin sp ty t h ->
+    let (t1, h1) = rewrite-term query-set local-ids t
+        (h2v, h2) = rewrite-term query-set local-ids h
+    in (CJoin sp ty t1 h2v, h1 || h2)
+  CHandler sp ty ret ops ->
+    let (r1, h1) = rewrite-term query-set local-ids ret
+        (o1, h2) = rewrite-term query-set local-ids ops
+    in (CHandler sp ty r1 o1, h1 || h2)
+  CHandlerOperation sp nm ty ar cl rest ->
+    let (c1, h1) = rewrite-term query-set local-ids cl
+        (r1, h2) = rewrite-term query-set local-ids rest
+    in (CHandlerOperation sp nm ty ar c1 r1, h1 || h2)
+  CHandle sp ty nm eff b h ->
+    let (b1, h1) = rewrite-term query-set local-ids b
+        (h2v, h2) = rewrite-term query-set local-ids h
+    in (CHandle sp ty nm eff b1 h2v, h1 || h2)
+  CDecision sp ty nm c ->
+    let (c1, h1) = rewrite-term query-set local-ids c in (CDecision sp ty nm c1, h1)
+  other -> (term, False)
+
+rewrite-clauses: HashMap String Bool -> list/List CoreClause -> (list/List CoreClause, Bool)
+rewrite-clauses query-set clauses = case clauses of
+  [] -> ([], False)
+  CoreClause sp pats body : rest ->
+    let (b1, h1) = rewrite-term query-set [] body
+        (r1, h2) = rewrite-clauses query-set rest
+    in (CoreClause sp pats b1 : r1, h1 || h2)
+
+rewrite-defs: HashMap String Bool -> list/List CoreDefinition -> (list/List CoreDefinition, Bool)
+rewrite-defs query-set defs = case defs of
+  [] -> ([], False)
+  def : rest ->
+    let (c1, h1) = rewrite-clauses query-set (def.clauses)
+        (r1, h2) = rewrite-defs query-set rest
+        updated = if h1 then CoreDefinition { ..def, clauses = c1 } else def
+    in (updated : r1, h1 || h2)
+
+index-defs: list/List CoreDefinition -> HashMap String CoreDefinition -> HashMap String CoreDefinition
+index-defs defs acc = case defs of
+  [] -> acc
+  d : rest -> index-defs rest (hash-map/insert (d.name) d acc)
+
+collect-term-refs: CoreTerm -> list/List String -> list/List String
+collect-term-refs term acc = case term of
+  CUse _ _ (GlobalSymbol name) _ _ -> name : acc
+  CQualifiedUse _ _ (GlobalSymbol name) _ _ _ -> name : acc
+  CApply _ _ f x -> collect-term-refs f (collect-term-refs x acc)
+  CApplyEff _ _ _ f x -> collect-term-refs f (collect-term-refs x acc)
+  CErasedApply _ _ _ f x -> collect-term-refs f (collect-term-refs x acc)
+  CLambda _ _ _ b -> collect-term-refs b acc
+  CLet _ _ _ _ _ r b -> collect-term-refs r (collect-term-refs b acc)
+  CIf _ _ c y n -> collect-term-refs c (collect-term-refs y (collect-term-refs n acc))
+  CCase _ _ s alts -> collect-term-refs s (collect-term-refs alts acc)
+  CAlternative _ _ b r -> collect-term-refs b (collect-term-refs r acc)
+  CGuard _ _ g b -> collect-term-refs g (collect-term-refs b acc)
+  CTuple _ _ fs -> collect-term-refs fs acc
+  CPrimitive _ _ _ args -> collect-term-refs args acc
+  CArgument _ a r -> collect-term-refs a (collect-term-refs r acc)
+  CRecursiveFunctions _ _ ms b -> collect-term-refs ms (collect-term-refs b acc)
+  CRecursiveValues _ _ _ ms b -> collect-term-refs ms (collect-term-refs b acc)
+  CRecursiveBinding _ _ v r -> collect-term-refs v (collect-term-refs r acc)
+  CWith _ _ _ v b -> collect-term-refs v (collect-term-refs b acc)
+  CProved _ _ _ b -> collect-term-refs b acc
+  CRefine _ _ _ b -> collect-term-refs b acc
+  CRefineProof _ _ w b -> collect-term-refs w (collect-term-refs b acc)
+  CForget _ _ b -> collect-term-refs b acc
+  CCast _ _ b -> collect-term-refs b acc
+  CRequire _ _ b -> collect-term-refs b acc
+  CDischarge _ _ _ _ b -> collect-term-refs b acc
+  CPolyIntro _ _ _ b -> collect-term-refs b acc
+  CPolyElim _ _ b _ -> collect-term-refs b acc
+  CQualIntro _ _ _ b -> collect-term-refs b acc
+  CQualElim _ _ b _ -> collect-term-refs b acc
+  CScope _ _ _ _ cb -> collect-term-refs cb acc
+  CMemoScope _ _ _ b -> collect-term-refs b acc
+  CSpawn _ _ t b -> collect-term-refs t (collect-term-refs b acc)
+  CJoin _ _ t h -> collect-term-refs t (collect-term-refs h acc)
+  CHandler _ _ ret ops -> collect-term-refs ret (collect-term-refs ops acc)
+  CHandlerOperation _ _ _ _ cl rest -> collect-term-refs cl (collect-term-refs rest acc)
+  CHandle _ _ _ _ b h -> collect-term-refs b (collect-term-refs h acc)
+  CDecision _ _ _ c -> collect-term-refs c acc
+  other -> acc
+
+collect-def-refs: CoreDefinition -> list/List String
+collect-def-refs def =
+  list/foldr (\cl acc -> case cl of CoreClause _ _ body -> collect-term-refs body acc) [] (def.clauses)
+
+#[diverges]
+reachable-has-activator:
+  HashMap String CoreDefinition ->
+  HashMap String Bool ->
+  list/List String ->
+  HashMap String Bool ->
+  Bool
+reachable-has-activator def-map act-set work visited = case work of
+  [] -> False
+  name : rest ->
+    if hash-map/lookup name visited == Some True then
+      reachable-has-activator def-map act-set rest visited
+    else
+      let visited1 = hash-map/insert name True visited in
+      if hash-map/lookup name act-set == Some True then True
+      else case hash-map/lookup name def-map of
+        None -> reachable-has-activator def-map act-set rest visited1
+        Some def ->
+          if def-uses-activator act-set def then True
+          else reachable-has-activator def-map act-set (collect-def-refs def <> rest) visited1
+
+-- | Fold `cinch_runtime_is_active` queries to constant `0` under `LoweringWhole`
+-- when no definition reachable from `roots` uses concurrency (`CScope`,
+-- `CSpawn`) or references any runtime activator foreign import.
+fold-inactive-runtime-latch:
+  LoweringScope ->
+  list/List String ->
+  list/List String ->
+  list/List String ->
+  list/List CoreDefinition ->
+  (list/List CoreDefinition, Bool)
+fold-inactive-runtime-latch scope roots query-units activate-units definitions =
+  if bool/not (lowering-scope-allows-cross-module scope) then (definitions, False)
+  else
+    case query-units of
+      [] -> (definitions, False)
+      _ ->
+        let act-set = index-names activate-units empty
+            def-map = index-defs definitions empty
+        in if reachable-has-activator def-map act-set roots empty then (definitions, False)
+           else
+             let query-set = index-names query-units empty in
+             rewrite-defs query-set definitions

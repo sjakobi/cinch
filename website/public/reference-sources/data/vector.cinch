@@ -51,23 +51,29 @@
 --   - When aliased/shared (`rc > 1`), Perceus automatically propagates sharedness down
 --     the visited spine and path-copies only O(log32 n) nodes (~280B each).
 
-import data/bool as bool
-import data/machine
-import data/option hiding (to-list, map, from-list)
-import data/nat hiding (rem, sub)
-import data/int hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
-import data/ordering
-import data/list (List, Nil, Cons)
+import algebra/arithmetic
+import algebra/monoid
+import algebra/semigroup
+import category/applicative (Applicative, lift-a2, pure)
+import category/filterable (Filterable)
+import category/foldable hiding (fold-left1, fold-map, fold-right1)
+import category/functor
 import data/array as array
+import data/bool as bool
 import data/from-list
+import data/int hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/list (Cons, List, Nil)
+import data/machine
+import data/nat hiding (rem, sub)
+import data/option hiding (from-list, map, to-list)
+import data/ordering
 import data/vector/kernel
 import relation/eq
 import relation/ord
-import algebra/arithmetic
-import algebra/semigroup
-import algebra/monoid
-import category/functor
-import category/foldable hiding (fold-map, fold-right1, fold-left1)
 
 export Vector
 export empty, singleton, replicate, tabulate
@@ -101,16 +107,19 @@ foreign import ccall "cinch.runtime.slotsEnsureUnique" slots-ensure-unique: fora
 
 -- | Nullable 32-slot end buffer: `NoBuf` lowers to literal `i64 0` (NULL)
 -- and `HasBuf arr` lowers directly to the raw `Array a` pointer.
+#[role(representational)]
 #[repr(niche)]
 data OptBuf a
   | NoBuf: OptBuf a
   | HasBuf: Array a -> OptBuf a
 
+#[role(representational)]
 data Node a
   | Leaf: Array a -> U64 -> Node a
   | DenseBranch: Array (Node a) -> U64 -> Node a
   | RelaxedBranch: Array U64 -> Array (Node a) -> U64 -> Node a
 
+#[role(representational)]
 data Vector a
   | Empty: Vector a
   | SmallLeaf: Array a -> U64 -> Vector a
@@ -1416,11 +1425,11 @@ foldl: forall a b. (b -> a -> b) -> b -> Vector a -> b
 foldl f acc v = case v of
   Empty -> acc
   SmallLeaf elems len -> leaf-foldl f acc elems 0 len
-  Tree _ _ head hlen root tail tlen ->
+  Tree _ shift head hlen root tail tlen ->
     let acc1 = (case head of
       NoBuf -> acc
       HasBuf h -> leaf-foldl f acc h (vec-head-first-slot hlen) vec-branch) in
-    let acc2 = node-foldl f acc1 root in
+    let acc2 = node-foldl f acc1 root (to-nat shift) in
     case tail of
       NoBuf -> acc2
       HasBuf t -> leaf-foldl f acc2 t 0 tlen
@@ -1430,27 +1439,33 @@ leaf-foldl f acc elems i end =
   if lt-u64 i end then leaf-foldl f (f acc (slots-read elems i)) elems (inc i) end
   else acc
 
-node-foldl: forall a b. (b -> a -> b) -> b -> Node a -> b
-node-foldl f acc node = case node of
+-- A branch spends at least one bit of the root shift per level, so
+-- the shift bounds the number of descents through child arrays. Within
+-- a branch, remaining counts unvisited children in either direction.
+-- Both measures are natural numbers. The slot index stays a machine word.
+node-foldl: forall a b. (b -> a -> b) -> b -> Node a -> Nat -> b
+node-foldl f acc node levels = case node of
   Leaf elems n -> leaf-foldl f acc elems 0 n
-  DenseBranch ch count -> children-foldl f acc ch 0 count
-  RelaxedBranch _ ch count -> children-foldl f acc ch 0 count
+  DenseBranch ch count -> children-foldl f acc ch 0 (to-nat count) levels
+  RelaxedBranch _ ch count -> children-foldl f acc ch 0 (to-nat count) levels
 
-#[diverges]
-children-foldl: forall a b. (b -> a -> b) -> b -> Array (Node a) -> U64 -> U64 -> b
-children-foldl f acc ch i count =
-  if lt-u64 i count then children-foldl f (node-foldl f acc (slots-read ch i)) ch (inc i) count
-  else acc
+children-foldl: forall a b. (b -> a -> b) -> b -> Array (Node a) -> U64 -> Nat -> Nat -> b
+children-foldl f acc ch i remaining levels =
+  if remaining == 0 then acc
+  else if levels == 0 then acc
+  else
+    let next = node-foldl f acc (slots-read ch i) (levels - 1)
+    in children-foldl f next ch (inc i) (remaining - 1) levels
 
 foldr: forall a b. (a -> b -> b) -> b -> Vector a -> b
 foldr f acc v = case v of
   Empty -> acc
   SmallLeaf elems len -> leaf-foldr f acc elems 0 len
-  Tree _ _ head hlen root tail tlen ->
+  Tree _ shift head hlen root tail tlen ->
     let acc1 = (case tail of
       NoBuf -> acc
       HasBuf t -> leaf-foldr f acc t 0 tlen) in
-    let acc2 = node-foldr f acc1 root in
+    let acc2 = node-foldr f acc1 root (to-nat shift) in
     case head of
       NoBuf -> acc2
       HasBuf h -> leaf-foldr f acc2 h (vec-head-first-slot hlen) vec-branch
@@ -1462,19 +1477,21 @@ leaf-foldr f acc elems lo hi =
     let i = dec hi in
     leaf-foldr f (f (slots-read elems i) acc) elems lo i
 
-node-foldr: forall a b. (a -> b -> b) -> b -> Node a -> b
-node-foldr f acc node = case node of
+node-foldr: forall a b. (a -> b -> b) -> b -> Node a -> Nat -> b
+node-foldr f acc node levels = case node of
   Leaf elems n -> leaf-foldr f acc elems 0 n
-  DenseBranch ch count -> children-foldr f acc ch count
-  RelaxedBranch _ ch count -> children-foldr f acc ch count
+  DenseBranch ch count -> children-foldr f acc ch count (to-nat count) levels
+  RelaxedBranch _ ch count -> children-foldr f acc ch count (to-nat count) levels
 
-#[diverges]
-children-foldr: forall a b. (a -> b -> b) -> b -> Array (Node a) -> U64 -> b
-children-foldr f acc ch n =
-  if eq-u64 n 0 then acc
+children-foldr: forall a b. (a -> b -> b) -> b -> Array (Node a) -> U64 -> Nat -> Nat -> b
+children-foldr f acc ch end remaining levels =
+  if remaining == 0 then acc
+  else if levels == 0 then acc
   else
-    let i = dec n in
-    children-foldr f (node-foldr f acc (slots-read ch i)) ch i
+    let
+      i = dec end
+      next = node-foldr f acc (slots-read ch i) (levels - 1)
+    in children-foldr f next ch i (remaining - 1) levels
 
 map: forall a b. (a -> b) -> Vector a -> Vector b
 map f v = case v of
@@ -1735,3 +1752,121 @@ instance Foldable_Vector: Foldable Vector
   null xs = is-empty xs
   length xs = to-int (to-nat (length xs))
   fold-until f acc v = vector-until f acc v
+
+leaf-filter-map-ef: forall a b ef. (a -> [..ef] Option b) -> Vector b -> Array a -> U64 -> U64 -> [..ef] Vector b
+leaf-filter-map-ef f acc elems i end =
+  if lt-u64 i end then
+    case f (slots-read elems i) of
+      None -> leaf-filter-map-ef f acc elems (inc i) end
+      Some y -> leaf-filter-map-ef f (push acc y) elems (inc i) end
+  else acc
+
+node-filter-map-ef: forall a b ef. (a -> [..ef] Option b) -> Vector b -> Node a -> [..ef] Vector b
+node-filter-map-ef f acc node = case node of
+  Leaf elems n -> leaf-filter-map-ef f acc elems 0 n
+  DenseBranch ch count -> children-filter-map-ef f acc ch 0 count
+  RelaxedBranch _ ch count -> children-filter-map-ef f acc ch 0 count
+
+#[diverges]
+children-filter-map-ef: forall a b ef. (a -> [..ef] Option b) -> Vector b -> Array (Node a) -> U64 -> U64 -> [..ef] Vector b
+children-filter-map-ef f acc ch i count =
+  if lt-u64 i count then
+    children-filter-map-ef f (node-filter-map-ef f acc (slots-read ch i)) ch (inc i) count
+  else acc
+
+vector-filter-map-ef: forall a b ef. (a -> [..ef] Option b) -> Vector a -> [..ef] Vector b
+vector-filter-map-ef f v = case v of
+  Empty -> Empty
+  SmallLeaf elems len -> leaf-filter-map-ef f Empty elems 0 len
+  Tree _ _ head hlen root tail tlen ->
+    case (case head of
+          NoBuf -> Empty
+          HasBuf h -> leaf-filter-map-ef f Empty h (vec-head-first-slot hlen) vec-branch) of
+      a1 -> case node-filter-map-ef f a1 root of
+        a2 -> case tail of
+          NoBuf -> a2
+          HasBuf t -> leaf-filter-map-ef f a2 t 0 tlen
+
+leaf-filter-ef: forall a ef. (a -> [..ef] Bool) -> Vector a -> Array a -> U64 -> U64 -> [..ef] Vector a
+leaf-filter-ef p acc elems i end =
+  if lt-u64 i end then
+    let x = slots-read elems i in
+    if p x then leaf-filter-ef p (push acc x) elems (inc i) end
+    else leaf-filter-ef p acc elems (inc i) end
+  else acc
+
+node-filter-ef: forall a ef. (a -> [..ef] Bool) -> Vector a -> Node a -> [..ef] Vector a
+node-filter-ef p acc node = case node of
+  Leaf elems n -> leaf-filter-ef p acc elems 0 n
+  DenseBranch ch count -> children-filter-ef p acc ch 0 count
+  RelaxedBranch _ ch count -> children-filter-ef p acc ch 0 count
+
+#[diverges]
+children-filter-ef: forall a ef. (a -> [..ef] Bool) -> Vector a -> Array (Node a) -> U64 -> U64 -> [..ef] Vector a
+children-filter-ef p acc ch i count =
+  if lt-u64 i count then
+    children-filter-ef p (node-filter-ef p acc (slots-read ch i)) ch (inc i) count
+  else acc
+
+vector-filter-ef: forall a ef. (a -> [..ef] Bool) -> Vector a -> [..ef] Vector a
+vector-filter-ef p v = case v of
+  Empty -> Empty
+  SmallLeaf elems len -> leaf-filter-ef p Empty elems 0 len
+  Tree _ _ head hlen root tail tlen ->
+    case (case head of
+          NoBuf -> Empty
+          HasBuf h -> leaf-filter-ef p Empty h (vec-head-first-slot hlen) vec-branch) of
+      a1 -> case node-filter-ef p a1 root of
+        a2 -> case tail of
+          NoBuf -> a2
+          HasBuf t -> leaf-filter-ef p a2 t 0 tlen
+
+leaf-traverse-filter: forall f a b. (app: Applicative f) => (a -> f (Option b)) -> f (Vector b) -> Array a -> U64 -> U64 -> f (Vector b)
+leaf-traverse-filter f acc elems i end =
+  if lt-u64 i end then
+    let
+      next =
+        lift-a2
+          (\v mb -> case mb of
+            None -> v
+            Some y -> push v y)
+          acc
+          (f (slots-read elems i))
+    in leaf-traverse-filter f next elems (inc i) end
+  else acc
+
+node-traverse-filter: forall f a b. (app: Applicative f) => (a -> f (Option b)) -> f (Vector b) -> Node a -> f (Vector b)
+node-traverse-filter f acc node = case node of
+  Leaf elems n -> leaf-traverse-filter f acc elems 0 n
+  DenseBranch ch count -> case children-traverse-filter f acc ch 0 count of
+    Some res -> res
+    None -> acc
+  RelaxedBranch _ ch count -> case children-traverse-filter f acc ch 0 count of
+    Some res -> res
+    None -> acc
+
+#[diverges]
+children-traverse-filter: forall f a b. (app: Applicative f) => (a -> f (Option b)) -> f (Vector b) -> Array (Node a) -> U64 -> U64 -> Option (f (Vector b))
+children-traverse-filter f acc ch i count =
+  if lt-u64 i count then
+    children-traverse-filter f (node-traverse-filter f acc (slots-read ch i)) ch (inc i) count
+  else Some acc
+
+vector-traverse-filter: forall f a b. (app: Applicative f) => (a -> f (Option b)) -> Vector a -> f (Vector b)
+vector-traverse-filter f v = case v of
+  Empty -> pure Empty
+  SmallLeaf elems len -> leaf-traverse-filter f (pure Empty) elems 0 len
+  Tree _ _ head hlen root tail tlen ->
+    let
+      a1 = case head of
+        NoBuf -> pure Empty
+        HasBuf h -> leaf-traverse-filter f (pure Empty) h (vec-head-first-slot hlen) vec-branch
+      a2 = node-traverse-filter f a1 root
+    in case tail of
+      NoBuf -> a2
+      HasBuf t -> leaf-traverse-filter f a2 t 0 tlen
+
+instance Filterable_Vector: Filterable Vector
+  filter-map f v = vector-filter-map-ef f v
+  filter p v = vector-filter-ef p v
+  traverse-filter f v = vector-traverse-filter f v

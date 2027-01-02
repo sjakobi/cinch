@@ -1690,6 +1690,71 @@ impl<'a, B: Clone + From<LocalId> + ScopeBinderKey> DictionaryResolver<'a, B> {
                 crate::diagnostic!("Boxed expects exactly one type argument, got {}", wanted_z),
             )));
         }
+        if class == "Apart" {
+            if let [s, t] = wanted_z.args.as_slice() {
+                let sz = self.uni.zonk(s);
+                let tz = self.uni.zonk(t);
+                for (_, binder) in scope.iter().rev() {
+                    let bz = self.uni.zonk_class(binder);
+                    if bz.class == "Apart" && bz.args.len() == 2 {
+                        let a0 = self.uni.zonk(&bz.args[0]);
+                        let a1 = self.uni.zonk(&bz.args[1]);
+                        if (a0 == sz && a1 == tz) || (a0 == tz && a1 == sz) {
+                            return Ok(Solved(DictExpr::Marker));
+                        }
+                    }
+                }
+                if self.uni.with_ref(|u| u.tys_apart(&sz, &tz)) {
+                    return Ok(Solved(DictExpr::Marker));
+                }
+                let s_base = self.checker.strip_outer_refine_ty(&sz);
+                let t_base = self.checker.strip_outer_refine_ty(&tz);
+                if (!self.uni.free_metas(&sz).is_empty() || !self.uni.free_metas(&tz).is_empty())
+                    && s_base != t_base
+                {
+                    return Ok(Ambiguous);
+                }
+                return Err(InternalSolveErr::plain(Error::at(
+                    span,
+                    crate::diagnostic!(
+                        "types `{}` and `{}` are not provably apart (`#`)",
+                        sz,
+                        tz
+                    ),
+                )));
+            }
+            return Err(InternalSolveErr::plain(Error::at(
+                span,
+                crate::diagnostic!("Apart expects two type arguments, got {}", wanted_z),
+            )));
+        }
+        if class == "ReprInto" {
+            if let [a, b] = wanted_z.args.as_slice() {
+                let az = self.uni.zonk(a);
+                let bz = self.uni.zonk(b);
+                if self
+                    .uni
+                    .with_ref(|u| self.checker.repr_into_holds(&az, &bz, scope, u, 16))
+                {
+                    return Ok(Solved(DictExpr::Marker));
+                }
+                if !self.uni.free_metas(&az).is_empty() || !self.uni.free_metas(&bz).is_empty() {
+                    return Ok(Ambiguous);
+                }
+                return Err(InternalSolveErr::plain(Error::at(
+                    span,
+                    crate::diagnostic!(
+                        "no `ReprInto` representation coercion from `{}` to `{}` in this module scope",
+                        az,
+                        bz
+                    ),
+                )));
+            }
+            return Err(InternalSolveErr::plain(Error::at(
+                span,
+                crate::diagnostic!("ReprInto expects two type arguments, got {}", wanted_z),
+            )));
+        }
         if matches!(class.as_str(), "Direct" | "Concurrent" | "ParSafe") {
             if let [r] = wanted_z.args.as_slice() {
                 if let Ty::Row(row) = r {
@@ -1911,9 +1976,10 @@ impl<'a, B: Clone + From<LocalId> + ScopeBinderKey> DictionaryResolver<'a, B> {
                 // the head), and a plain head serves refined wants (the
                 // container's methods at the point).
                 let matched = self.uni.unify(&target_app, &wanted_app).is_ok()
-                    || self
-                        .uni
-                        .with_mut(|u| self.checker.lattice_match(&target.args, &wanted_z.args, u));
+                    || self.uni.with_mut(|u| {
+                        self.checker
+                            .lattice_match_for_class(&class, &target.args, &wanted_z.args, u)
+                    });
                 if !matched {
                     self.uni.rollback_to(trial);
                     // A rigid `a` does not unify with Int, but an eventual
@@ -1967,6 +2033,49 @@ impl<'a, B: Clone + From<LocalId> + ScopeBinderKey> DictionaryResolver<'a, B> {
                 let plausible = inst.resolve_ladder.is_none()
                     || self.ladder_context_possible(scope, inst, &sub, &fresh_r, &fresh_regs);
                 if !plausible {
+                    self.uni.rollback_to(trial);
+                    continue;
+                }
+                let mut apart_ok = true;
+                let mut apart_defer = false;
+                for item in &inst.ctx {
+                    if let InstCtx::Dict(_, req_cls) = item {
+                        if req_cls.class == "Apart" && req_cls.args.len() == 2 {
+                            let rc = Checker::subst_full_class(req_cls, &sub, &fresh_r, &fresh_regs);
+                            let sz = self.uni.zonk(&rc.args[0]);
+                            let tz = self.uni.zonk(&rc.args[1]);
+                            let lex_ok = scope.iter().any(|(_, binder)| {
+                                let bz = self.uni.zonk_class(binder);
+                                if bz.class == "Apart" && bz.args.len() == 2 {
+                                    let a0 = self.uni.zonk(&bz.args[0]);
+                                    let a1 = self.uni.zonk(&bz.args[1]);
+                                    (a0 == sz && a1 == tz) || (a0 == tz && a1 == sz)
+                                } else {
+                                    false
+                                }
+                            });
+                            let syn_ok = lex_ok || self.uni.with_ref(|u| u.tys_apart(&sz, &tz));
+                            if !syn_ok {
+                                apart_ok = false;
+                                let sb = self.checker.strip_outer_refine_ty(&sz);
+                                let tb = self.checker.strip_outer_refine_ty(&tz);
+                                if (!self.uni.free_metas(&sz).is_empty()
+                                    || !self.uni.free_metas(&tz).is_empty())
+                                    && sb != tb
+                                {
+                                    apart_defer = true;
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+                if apart_defer {
+                    self.uni.rollback_to(trial);
+                    self.uni.rollback_to(outer);
+                    return Ok(Ambiguous);
+                }
+                if !apart_ok {
                     self.uni.rollback_to(trial);
                     continue;
                 }
@@ -2317,7 +2426,10 @@ impl<'a, B: Clone + From<LocalId> + ScopeBinderKey> DictionaryResolver<'a, B> {
             let target = Checker::subst_full_class(&inst.target, &cand.fresh, &cand.fresh_rows, &cand.fresh_regs);
             let target_app = Ty::Adt(class.clone().into(), target.args.clone());
             let matched = self.uni.unify(&target_app, &wanted_app).is_ok()
-                || self.uni.with_mut(|u| self.checker.lattice_match(&target.args, &wanted_z.args, u));
+                || self.uni.with_mut(|u| {
+                    self.checker
+                        .lattice_match_for_class(&class, &target.args, &wanted_z.args, u)
+                });
             debug_assert!(matched, "replaying the winning candidate's match succeeds");
         }
         let mut sub_row_exprs: HashMap<String, EffRow> = HashMap::new();

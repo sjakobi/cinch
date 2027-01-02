@@ -1,0 +1,18 @@
+-- expect: refuse "potentially consumed"
+
+data %aff Coin
+  | Coin: Bool -> Coin
+spend: Coin %aff -> Bool
+spend (Coin b) = b
+peek: Ref Coin -> Bool
+peek _ = True
+both: Bool -> Bool -> Bool
+both a b = if a then b else False
+pick: forall a. (forall b. b -> a) -> a
+pick f = f True
+
+test: Bool -> Coin %aff -> Bool
+test c x = both (if c then case c of { _ | pick (\_ -> False) -> False; _ -> spend x } else True) (peek x)
+
+main: Int
+main = 0

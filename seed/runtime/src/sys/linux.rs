@@ -83,6 +83,7 @@ mod nr {
     pub(super) const IOCTL: i64 = 16;
     pub(super) const GETPID: i64 = 39;
     pub(super) const GETTID: i64 = 186;
+    pub(super) const FUTEX: i64 = 202;
     pub(super) const KILL: i64 = 62;
     pub(super) const RT_SIGSUSPEND: i64 = 130;
     pub(super) const EXIT_GROUP: i64 = 231;
@@ -91,12 +92,25 @@ mod nr {
     pub(super) const OPENAT: i64 = 257;
     pub(super) const PIPE2: i64 = 293;
     pub(super) const INOTIFY_INIT1: i64 = 294;
+    pub(super) const EPOLL_CTL: i64 = 233;
+    pub(super) const EPOLL_PWAIT: i64 = 281;
+    pub(super) const EVENTFD2: i64 = 290;
+    pub(super) const EPOLL_CREATE1: i64 = 291;
+    pub(super) const PREADV2: i64 = 327;
+    pub(super) const PWRITEV2: i64 = 328;
+    pub(super) const IO_URING_SETUP: i64 = 425;
+    pub(super) const IO_URING_ENTER: i64 = 426;
+    pub(super) const IO_URING_REGISTER: i64 = 427;
 }
 
 /// The syscall numbers, from the generic table Linux uses on aarch64,
 /// riscv64, and loongarch64 (`include/uapi/asm-generic/unistd.h`).
 #[cfg(any(target_arch = "aarch64", target_arch = "riscv64", target_arch = "loongarch64"))]
 mod nr {
+    pub(super) const EVENTFD2: i64 = 19;
+    pub(super) const EPOLL_CREATE1: i64 = 20;
+    pub(super) const EPOLL_CTL: i64 = 21;
+    pub(super) const EPOLL_PWAIT: i64 = 22;
     pub(super) const INOTIFY_INIT1: i64 = 26;
     pub(super) const INOTIFY_ADD_WATCH: i64 = 27;
     pub(super) const INOTIFY_RM_WATCH: i64 = 28;
@@ -110,6 +124,7 @@ mod nr {
     pub(super) const WRITE: i64 = 64;
     pub(super) const PPOLL: i64 = 73;
     pub(super) const EXIT_GROUP: i64 = 94;
+    pub(super) const FUTEX: i64 = 98;
     pub(super) const KILL: i64 = 129;
     pub(super) const RT_SIGSUSPEND: i64 = 133;
     pub(super) const GETPID: i64 = 172;
@@ -124,6 +139,11 @@ mod nr {
     pub(super) const MUNMAP: i64 = 215;
     pub(super) const MMAP: i64 = 222;
     pub(super) const MPROTECT: i64 = 226;
+    pub(super) const PREADV2: i64 = 286;
+    pub(super) const PWRITEV2: i64 = 287;
+    pub(super) const IO_URING_SETUP: i64 = 425;
+    pub(super) const IO_URING_ENTER: i64 = 426;
+    pub(super) const IO_URING_REGISTER: i64 = 427;
 }
 
 /// The syscall numbers, from the 32-bit x86 table
@@ -145,6 +165,7 @@ mod nr {
     pub(super) const KILL: i64 = 37;
     pub(super) const RT_SIGSUSPEND: i64 = 179;
     pub(super) const EXIT_GROUP: i64 = 252;
+    pub(super) const FUTEX: i64 = 240;
     pub(super) const INOTIFY_ADD_WATCH: i64 = 292;
     pub(super) const INOTIFY_RM_WATCH: i64 = 293;
     pub(super) const OPENAT: i64 = 295;
@@ -577,6 +598,159 @@ pub(super) fn tcp_wait(fd: i64, write: bool, timeout_ns: i64) -> (i64, i64) {
     }
 }
 
+/// Interruptible poll wait over `(fd, cancel_fd)`. Returns:
+/// * `(1, 0)` if `fd` is ready (or hung up / errored — caller reads cause),
+/// * `(2, 0)` if `cancel_fd` fired,
+/// * `(0, 0)` if timed out,
+/// * `(-1, errno)` on error.
+pub(super) fn poll_wait_interruptible(
+    fd: i64,
+    write: bool,
+    cancel_fd: i64,
+    timeout_ns: i64,
+) -> (i64, i64) {
+    let mut polls = [
+        super::PollFd { fd: fd as i32, events: if write { 4 } else { 1 }, revents: 0 },
+        super::PollFd { fd: cancel_fd as i32, events: 1, revents: 0 },
+    ];
+    let timeout = [(timeout_ns / 1_000_000_000) as isize, (timeout_ns % 1_000_000_000) as isize];
+    let timeout_ptr = if timeout_ns < 0 { 0 } else { timeout.as_ptr() as i64 };
+    let result = split(unsafe {
+        syscall(nr::PPOLL, polls.as_mut_ptr() as i64, 2, timeout_ptr, 0, 0, 0)
+    });
+    if result.0 <= 0 {
+        return result;
+    }
+    if polls[0].revents & 0x20 != 0 {
+        return (-1, 9); // POLLNVAL -> EBADF
+    }
+    if polls[1].revents & 1 != 0 {
+        return (2, 0);
+    }
+    if polls[0].revents != 0 {
+        return (1, 0);
+    }
+    (0, 0)
+}
+
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+pub(crate) fn eventfd_nonblock() -> (i64, i64) {
+    // EFD_CLOEXEC (0o2000000) | EFD_NONBLOCK (0o4000)
+    split(unsafe { syscall(nr::EVENTFD2, 0, 0o2004000, 0, 0, 0, 0) })
+}
+
+#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+pub(crate) fn eventfd_nonblock() -> (i64, i64) {
+    (-1, 38)
+}
+
+#[cfg(target_arch = "x86_64")]
+#[repr(C, packed)]
+#[derive(Copy, Clone, Default)]
+pub(crate) struct EpollEvent {
+    pub events: u32,
+    pub data: u64,
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+#[repr(C)]
+#[derive(Copy, Clone, Default)]
+pub(crate) struct EpollEvent {
+    pub events: u32,
+    pub data: u64,
+}
+
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+pub(crate) fn epoll_create1() -> (i64, i64) {
+    // EPOLL_CLOEXEC = 0o2000000
+    split(unsafe { syscall(nr::EPOLL_CREATE1, 0o2000000, 0, 0, 0, 0, 0) })
+}
+
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+pub(crate) fn epoll_ctl(epfd: i64, op: i32, fd: i64, event: Option<&mut EpollEvent>) -> (i64, i64) {
+    let ptr = match event {
+        Some(ev) => ev as *mut EpollEvent as i64,
+        None => 0,
+    };
+    split(unsafe { syscall(nr::EPOLL_CTL, epfd, i64::from(op), fd, ptr, 0, 0) })
+}
+
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+pub(crate) fn epoll_pwait(epfd: i64, events: &mut [EpollEvent], timeout_ms: i32) -> (i64, i64) {
+    split(unsafe {
+        syscall(
+            nr::EPOLL_PWAIT,
+            epfd,
+            events.as_mut_ptr() as i64,
+            events.len() as i64,
+            i64::from(timeout_ms),
+            0,
+            0,
+        )
+    })
+}
+
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+pub(crate) fn pread_nowait(fd: i64, buf: &mut [u8], offset: i64) -> (i64, i64) {
+    #[repr(C)]
+    struct Iovec {
+        iov_base: *mut u8,
+        iov_len: usize,
+    }
+    let iov = Iovec { iov_base: buf.as_mut_ptr(), iov_len: buf.len() };
+    // RWF_NOWAIT = 0x8. Linux preadv2 splits 64-bit offset into (lo, hi).
+    let off_lo = (offset as u64 & 0xFFFF_FFFF) as i64;
+    let off_hi = ((offset as u64) >> 32) as i64;
+    split(unsafe {
+        syscall(
+            nr::PREADV2,
+            fd,
+            &iov as *const Iovec as i64,
+            1,
+            off_lo,
+            off_hi,
+            0x8,
+        )
+    })
+}
+
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+pub(crate) fn io_uring_setup(entries: u32, params: *mut u8) -> (i64, i64) {
+    split(unsafe { syscall(nr::IO_URING_SETUP, i64::from(entries), params as i64, 0, 0, 0, 0) })
+}
+
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+pub(crate) fn io_uring_enter(fd: i64, to_submit: u32, min_complete: u32, flags: u32) -> (i64, i64) {
+    split(unsafe {
+        syscall(
+            nr::IO_URING_ENTER,
+            fd,
+            i64::from(to_submit),
+            i64::from(min_complete),
+            i64::from(flags),
+            0,
+            0,
+        )
+    })
+}
+
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+pub(crate) fn mmap_shared_fd(fd: i64, size: usize, offset: i64) -> (i64, i64) {
+    // MAP_SHARED = 0x01, MAP_POPULATE = 0x08000
+    let raw = unsafe {
+        syscall(
+            nr::MMAP,
+            0,
+            size as i64,
+            i64::from(PROT_READ | PROT_WRITE),
+            0x01 | 0x08000,
+            fd,
+            offset,
+        )
+    };
+    split(raw)
+}
+
 pub(super) fn tcp_error(fd: i64) -> (i64, i64) {
     let mut error = 0i32;
     let mut len = size_of::<i32>() as u32;
@@ -800,7 +974,8 @@ pub(crate) unsafe fn pthread_setspecific(key: Key, value: *const c_void) -> (i64
 }
 
 pub(crate) fn getpagesize() -> usize {
-    (unsafe { c::getpagesize() }).max(1) as usize
+    let p = unsafe { c::getpagesize() };
+    if p > 0 { p as usize } else { 4096 }
 }
 
 pub(crate) unsafe fn posix_openpt(flags: i32) -> (i64, i64) {
@@ -945,5 +1120,66 @@ pub(crate) fn ppoll_fds(fds: &mut [super::PollFd], timeout_ms: Option<u64>) -> (
             0,
         )
     })
+}
+
+#[cfg(any(
+    target_arch = "x86_64",
+    target_arch = "aarch64",
+    target_arch = "riscv64",
+    target_arch = "loongarch64",
+    target_arch = "x86"
+))]
+const FUTEX_WAIT_PRIVATE: i64 = 128;
+#[cfg(any(
+    target_arch = "x86_64",
+    target_arch = "aarch64",
+    target_arch = "riscv64",
+    target_arch = "loongarch64",
+    target_arch = "x86"
+))]
+const FUTEX_WAKE_PRIVATE: i64 = 129;
+
+/// Sleep until `word` no longer equals `expected` or a wake arrives.
+#[cfg(any(
+    target_arch = "x86_64",
+    target_arch = "aarch64",
+    target_arch = "riscv64",
+    target_arch = "loongarch64",
+    target_arch = "x86"
+))]
+pub(crate) fn futex_wait(word: &std::sync::atomic::AtomicU32, expected: u32) {
+    let _ = unsafe {
+        syscall(
+            nr::FUTEX,
+            word as *const std::sync::atomic::AtomicU32 as i64,
+            FUTEX_WAIT_PRIVATE,
+            i64::from(expected),
+            0,
+            0,
+            0,
+        )
+    };
+}
+
+/// Wake up to `count` threads waiting on `word`.
+#[cfg(any(
+    target_arch = "x86_64",
+    target_arch = "aarch64",
+    target_arch = "riscv64",
+    target_arch = "loongarch64",
+    target_arch = "x86"
+))]
+pub(crate) fn futex_wake(word: &std::sync::atomic::AtomicU32, count: u32) {
+    let _ = unsafe {
+        syscall(
+            nr::FUTEX,
+            word as *const std::sync::atomic::AtomicU32 as i64,
+            FUTEX_WAKE_PRIVATE,
+            i64::from(count),
+            0,
+            0,
+            0,
+        )
+    };
 }
 

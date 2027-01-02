@@ -1,5 +1,6 @@
 
 import data/list as list
+import mem/heap (no-alloc)
 #[no-alloc]
 cons1: list/List Nat -> list/List Nat
 cons1 xs = list/Cons 1 xs

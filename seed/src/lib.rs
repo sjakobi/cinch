@@ -85,6 +85,7 @@ pub mod meta_tables;
 pub mod meta_stratify;
 pub mod meta_plan;
 pub mod meta_eval;
+pub mod rel_engine;
 pub mod sync_prim;
 pub mod types;
 pub(crate) mod type_expr;

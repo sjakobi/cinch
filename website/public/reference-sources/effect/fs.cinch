@@ -44,20 +44,25 @@
 -- Module scheme (design/base-library.md): `Effect.*` is the effect
 -- system's vocabulary.
 
-import data/bytes as bytes
-import prim/sys as sys
 import algebra/arithmetic
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/path (Path, to-string)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import effect/dispose (Dispose)
 import effect/throw (Throw)
-import prim/sys hiding (NotFound, PermissionDenied, AlreadyExists, NotADirectory, IsADirectory, InvalidName, IoError)
+import prim/sys hiding (
+  AlreadyExists, InvalidName, IoError, IsADirectory, NotADirectory, NotFound, PermissionDenied
+)
+import prim/sys as sys
 import relation/eq
 import relation/ord
 
@@ -66,7 +71,6 @@ export FileKind (..)
 export FileMeta (..), file-meta-kind, file-meta-size
 export read, write, list, metadata, rename
 export FsEffect, File (..), open-file!, read-file!, write-file!, close-file!, with-fs-file!
-
 
 -- What went wrong, named (the `std::io::ErrorKind` vocabulary the
 -- runtime maps its codes from).

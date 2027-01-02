@@ -1,0 +1,21 @@
+-- expect: run 0
+import data/bytes as bytes
+
+make: Unit -> Bytes
+make _ = bytes/from-u8s [0, 128, 255]
+
+matches: Bytes -> Nat -> Bool
+matches b first =
+  if bytes/len b == 3 then
+    bytes/get b 0 == first && bytes/get b 1 == 128 && bytes/get b 2 == 255
+  else False
+
+main: Int
+main =
+  let a = make () in
+  let alias = a in
+  let b = make () in
+  if bytes/len alias == 3 then
+    let changed = bytes/set alias 0 120 in
+    if matches a 120 && matches b 0 then 0 else 1
+  else 2

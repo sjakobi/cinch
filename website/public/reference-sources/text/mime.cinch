@@ -1,28 +1,29 @@
+import data/bool
+import data/bytes
+import data/bytes/utf8 (
+  Invalid, decode-at, encode-rune, first-invalid, last-before, rune-error, step-char, step-status,
+  step-width
+)
+import data/char
+import data/hash
+import data/hash-map (HashMap)
 -- | Media type values, raw encoded words and explicit immutable extension contexts.
 -- Wire values and parameter values preserve arbitrary bytes. String conveniences
 -- validate UTF-8 explicitly. Returned buffers and context observations are fresh;
 -- input mutation cannot change retained parameters or registered associations.
 import data/hash-map as hash-map
-import data/bool
-import data/bytes
-import data/bytes/utf8 (
-  Invalid, step-char, step-width, step-status, decode-at, last-before, rune-error, first-invalid,
-  encode-rune)
-import data/char
-import data/hash
-import data/hash-map (HashMap)
 import data/list hiding (concat)
 import data/machine
 import data/nat hiding (sub)
 import data/option hiding (from-list, map)
 import data/ordering
 import data/result hiding (from, map)
-import data/string (String, empty, concat, from-bytes, to-bytes)
-import text/show (nat-to-string)
-import data/unicode/kernel (to-lower, equal-fold, is-print, is-space)
+import data/string (String, concat, empty, from-bytes, to-bytes)
+import data/unicode/kernel (equal-fold, is-print, is-space, to-lower)
 import data/wide
 import relation/eq
-import text/base64/encoding (standard-encoding, input-error-offset, encode-bytes, decode-bytes)
+import text/base64/encoding (decode-bytes, encode-bytes, input-error-offset, standard-encoding)
+import text/show (nat-to-string)
 
 export Error, NoMediaType, ExpectedSlash, ExpectedSubtype, UnexpectedContent
 export InvalidMediaParameter, DuplicateParameter, InvalidExtension
@@ -934,7 +935,6 @@ word-encode-text encoder charset input =
     Some text -> Ok text
     None -> case first-invalid out of Some at -> Err (InvalidUtf8 at); None -> Err (InvalidUtf8 0)
 
-
 -- | A parsed encoded-word charset label and decoded transfer body.
 data WordToken
   -- | Private independent byte snapshots; getters always return new buffers.
@@ -1124,7 +1124,6 @@ header-step input at = if at <= len input then
     else HeaderEnd (part input at (len input - at))
   else HeaderEnd (part input at (len input - at))
   else HeaderEnd (new 0)
-
 
 -- | Explicit persistent association context. Exact spellings and lowercase
 -- fallbacks are distinct; inverse lists preserve historical registered types.

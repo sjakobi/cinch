@@ -27,7 +27,7 @@ inputs are never retained or mutated.
 # Types
 
 <article class="doc-entry" id="t-Cipher">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Cipher</strong></code><span class="doc-sig-links"><a href="#t-Cipher" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L48" title="View source at line 48">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Cipher</strong></code><span class="doc-sig-links"><a href="#t-Cipher" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L51" title="View source at line 51">Source</a></span></div>
 <div class="doc-body">
 
 A keyed cipher: one schedule for DES, three for Triple DES (applied encrypt, decrypt, encrypt).
@@ -36,7 +36,7 @@ A keyed cipher: one schedule for DES, three for Triple DES (applied encrypt, dec
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L27" title="View source at line 27">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L30" title="View source at line 30">Source</a></span></div>
 <div class="doc-body">
 
 A rejected key, input or initialization vector.
@@ -48,7 +48,7 @@ A rejected key, input or initialization vector.
 # Values
 
 <article class="doc-entry" id="v-block-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-block-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L55" title="View source at line 55">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-block-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L58" title="View source at line 58">Source</a></span></div>
 <div class="doc-body">
 
 The block size in bytes.
@@ -57,7 +57,7 @@ The block size in bytes.
 </article>
 
 <article class="doc-entry" id="v-cbc-decrypt">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cbc-decrypt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-cbc-decrypt" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L272" title="View source at line 272">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cbc-decrypt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-cbc-decrypt" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L275" title="View source at line 275">Source</a></span></div>
 <div class="doc-body">
 
 CBC decryption.
@@ -66,7 +66,7 @@ CBC decryption.
 </article>
 
 <article class="doc-entry" id="v-cbc-encrypt">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cbc-encrypt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-cbc-encrypt" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L254" title="View source at line 254">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cbc-encrypt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-cbc-encrypt" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L257" title="View source at line 257">Source</a></span></div>
 <div class="doc-body">
 
 CBC encryption: each plaintext block is XORed with the previous ciphertext block (the IV first).
@@ -75,7 +75,7 @@ CBC encryption: each plaintext block is XORed with the previous ciphertext block
 </article>
 
 <article class="doc-entry" id="v-cipher">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a></code><span class="doc-sig-links"><a href="#v-cipher" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L59" title="View source at line 59">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a></code><span class="doc-sig-links"><a href="#v-cipher" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L62" title="View source at line 62">Source</a></span></div>
 <div class="doc-body">
 
 Key DES with an 8-byte key (parity bits are ignored).
@@ -84,7 +84,7 @@ Key DES with an 8-byte key (parity bits are ignored).
 </article>
 
 <article class="doc-entry" id="v-ctr-xor">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ctr-xor</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-ctr-xor" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L291" title="View source at line 291">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ctr-xor</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-ctr-xor" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L294" title="View source at line 294">Source</a></span></div>
 <div class="doc-body">
 
 CTR mode: XOR the input (any length) with encryptions of the counter block, which increments as a
@@ -94,7 +94,7 @@ big-endian 64-bit integer. Encryption and decryption are the same operation.
 </article>
 
 <article class="doc-entry" id="v-decrypt-block">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decrypt-block</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decrypt-block" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L216" title="View source at line 216">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decrypt-block</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decrypt-block" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L219" title="View source at line 219">Source</a></span></div>
 <div class="doc-body">
 
 Decrypt exactly one 8-byte block.
@@ -103,7 +103,7 @@ Decrypt exactly one 8-byte block.
 </article>
 
 <article class="doc-entry" id="v-decrypt-ecb">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decrypt-ecb</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decrypt-ecb" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L234" title="View source at line 234">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decrypt-ecb</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decrypt-ecb" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L237" title="View source at line 237">Source</a></span></div>
 <div class="doc-body">
 
 Decrypt each block independently.
@@ -112,7 +112,7 @@ Decrypt each block independently.
 </article>
 
 <article class="doc-entry" id="v-encrypt-block">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encrypt-block</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encrypt-block" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L212" title="View source at line 212">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encrypt-block</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encrypt-block" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L215" title="View source at line 215">Source</a></span></div>
 <div class="doc-body">
 
 Encrypt exactly one 8-byte block.
@@ -121,7 +121,7 @@ Encrypt exactly one 8-byte block.
 </article>
 
 <article class="doc-entry" id="v-encrypt-ecb">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encrypt-ecb</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encrypt-ecb" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L227" title="View source at line 227">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encrypt-ecb</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encrypt-ecb" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L230" title="View source at line 230">Source</a></span></div>
 <div class="doc-body">
 
 Encrypt each block independently.
@@ -130,7 +130,7 @@ Encrypt each block independently.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L36" title="View source at line 36">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L39" title="View source at line 39">Source</a></span></div>
 <div class="doc-body">
 
 Render an error.
@@ -139,7 +139,7 @@ Render an error.
 </article>
 
 <article class="doc-entry" id="v-triple-cipher">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">triple-cipher</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a></code><span class="doc-sig-links"><a href="#v-triple-cipher" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L63" title="View source at line 63">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">triple-cipher</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Error" title="crypto/des.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/des/#t-Cipher" title="crypto/des.Cipher">Cipher</a></code><span class="doc-sig-links"><a href="#v-triple-cipher" title="Permalink">#</a><a href="/packages/stdlib/crypto/des/source/#L66" title="View source at line 66">Source</a></span></div>
 <div class="doc-body">
 
 Key Triple DES with a 24-byte key: three DES keys in order.

@@ -34,6 +34,7 @@ import data/machine
 import data/wide
 import engine/simd/scan
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- Protocol limits & DMA slot strides

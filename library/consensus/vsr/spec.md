@@ -60,7 +60,7 @@ Exhaustively verified at compile time under `CINCH_MODEL_FAIL_ON_CAPPED=1`
 # Types
 
 <article class="doc-entry" id="t-AbsLogState">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AbsLogState</strong></code><span class="doc-sig-links"><a href="#t-AbsLogState" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L572" title="View source at line 572">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AbsLogState</strong></code><span class="doc-sig-links"><a href="#t-AbsLogState" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L571" title="View source at line 571">Source</a></span></div>
 <div class="doc-body">
 
 Pure abstract replicated log committing slots `1..2` monotonically.
@@ -104,7 +104,7 @@ Concrete 3-replica VSR cluster state for Formal Model M12 `VsrMachine`.
 # Values
 
 <article class="doc-entry" id="v-abs-log-commit1">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-log-commit1</strong>: ((<a class="doc-type-link tok-constructor" href="/packages/stdlib/algebra/arithmetic/#t-InRange" title="algebra/arithmetic.InRange">InRange</a> 1) 2) <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a></code><span class="doc-sig-links"><a href="#v-abs-log-commit1" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L584" title="View source at line 584">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-log-commit1</strong>: ((<a class="doc-type-link tok-constructor" href="/packages/stdlib/algebra/arithmetic/#t-InRange" title="algebra/arithmetic.InRange">InRange</a> 1) 2) <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a></code><span class="doc-sig-links"><a href="#v-abs-log-commit1" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L582" title="View source at line 582">Source</a></span></div>
 <div class="doc-body">
 
 Abstract commit of index 1 with command value `v` (`1 = A` or `2 = B`).
@@ -113,7 +113,7 @@ Abstract commit of index 1 with command value `v` (`1 = A` or `2 = B`).
 </article>
 
 <article class="doc-entry" id="v-abs-log-commit2">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-log-commit2</strong>: ((<a class="doc-type-link tok-constructor" href="/packages/stdlib/algebra/arithmetic/#t-InRange" title="algebra/arithmetic.InRange">InRange</a> 1) 2) <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a></code><span class="doc-sig-links"><a href="#v-abs-log-commit2" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L591" title="View source at line 591">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-log-commit2</strong>: ((<a class="doc-type-link tok-constructor" href="/packages/stdlib/algebra/arithmetic/#t-InRange" title="algebra/arithmetic.InRange">InRange</a> 1) 2) <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a></code><span class="doc-sig-links"><a href="#v-abs-log-commit2" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L589" title="View source at line 589">Source</a></span></div>
 <div class="doc-body">
 
 Abstract commit of index 2 with command value `v` once index 1 is committed.
@@ -122,7 +122,7 @@ Abstract commit of index 2 with command value `v` once index 1 is committed.
 </article>
 
 <article class="doc-entry" id="v-abs-log-init">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-log-init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a></code><span class="doc-sig-links"><a href="#v-abs-log-init" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L580" title="View source at line 580">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-log-init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a></code><span class="doc-sig-links"><a href="#v-abs-log-init" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L578" title="View source at line 578">Source</a></span></div>
 <div class="doc-body">
 
 Initial empty `AbstractReplicatedLog`.
@@ -131,7 +131,7 @@ Initial empty `AbstractReplicatedLog`.
 </article>
 
 <article class="doc-entry" id="v-any-in-vc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">any-in-vc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-any-in-vc" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L550" title="View source at line 550">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">any-in-vc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-any-in-vc" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L549" title="View source at line 549">Source</a></span></div>
 <div class="doc-body">
 
 True iff at least one replica is currently in `ViewChange`.
@@ -140,7 +140,7 @@ True iff at least one replica is currently in `ViewChange`.
 </article>
 
 <article class="doc-entry" id="v-init">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-init" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L215" title="View source at line 215">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-init" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L214" title="View source at line 214">Source</a></span></div>
 <div class="doc-body">
 
 Initial state of M12 `VsrMachine`: all 3 replicas `Normal` in view `0`, empty logs.
@@ -149,7 +149,7 @@ Initial state of M12 `VsrMachine`: all 3 replicas `Normal` in view `0`, empty lo
 </article>
 
 <article class="doc-entry" id="v-invariants">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">invariants</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-invariants" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L527" title="View source at line 527">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">invariants</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-invariants" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L526" title="View source at line 526">Source</a></span></div>
 <div class="doc-body">
 
 Complete M12 safety invariant verified across every reachable state:
@@ -163,7 +163,7 @@ Complete M12 safety invariant verified across every reachable state:
 </article>
 
 <article class="doc-entry" id="v-measure">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">measure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-measure" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L620" title="View source at line 620">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">measure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-measure" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L618" title="View source at line 618">Source</a></span></div>
 <div class="doc-body">
 
 Strictly decreasing stuttering measure for every concrete step that leaves
@@ -173,7 +173,7 @@ Strictly decreasing stuttering measure for every concrete step that leaves
 </article>
 
 <article class="doc-entry" id="v-quorum-committed1">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quorum-committed1</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-quorum-committed1" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L322" title="View source at line 322">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quorum-committed1</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-quorum-committed1" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L321" title="View source at line 321">Source</a></span></div>
 <div class="doc-body">
 
 True iff at least 2 (a quorum) of replicas have committed index 1.
@@ -182,7 +182,7 @@ True iff at least 2 (a quorum) of replicas have committed index 1.
 </article>
 
 <article class="doc-entry" id="v-quorum-normal-max-view">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quorum-normal-max-view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-quorum-normal-max-view" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L313" title="View source at line 313">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quorum-normal-max-view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-quorum-normal-max-view" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L312" title="View source at line 312">Source</a></span></div>
 <div class="doc-body">
 
 True iff at least 2 (a quorum) of up replicas are `Normal` in `max-view s`.
@@ -191,7 +191,7 @@ True iff at least 2 (a quorum) of up replicas are `Normal` in `max-view s`.
 </article>
 
 <article class="doc-entry" id="v-step-commit-backup">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-commit-backup</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-Node" title="consensus/vsr/spec.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-commit-backup" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L399" title="View source at line 399">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-commit-backup</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-Node" title="consensus/vsr/spec.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-commit-backup" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L398" title="View source at line 398">Source</a></span></div>
 <div class="doc-body">
 
 Normal Operation (Backup receives `Commit` in same view `v`):
@@ -201,7 +201,7 @@ backup `b` advances `commit-num` by 1 up to `min(p.commit, len(b))`.
 </article>
 
 <article class="doc-entry" id="v-step-commit-primary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-commit-primary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-commit-primary" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L378" title="View source at line 378">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-commit-primary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-commit-primary" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L377" title="View source at line 377">Source</a></span></div>
 <div class="doc-body">
 
 Normal Operation (Primary quorum `PrepareOk` -> `Commit`):
@@ -212,7 +212,7 @@ primary advances `commit-num` by 1.
 </article>
 
 <article class="doc-entry" id="v-step-crash">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-crash</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-crash" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L480" title="View source at line 480">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-crash</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-crash" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L479" title="View source at line 479">Source</a></span></div>
 <div class="doc-body">
 
 Fault Injection: crash/partition the active view's primary (`R0` in view 0
@@ -222,7 +222,7 @@ or `R1` in view 1) while preserving `quorum_up` (at most 1 replica down).
 </article>
 
 <article class="doc-entry" id="v-step-heal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-heal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-heal" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L505" title="View source at line 505">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-heal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-heal" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L504" title="View source at line 504">Source</a></span></div>
 <div class="doc-body">
 
 Fault Recovery: heal crashed/partitioned primary back to `HealedAllUp`
@@ -233,7 +233,7 @@ committed `op 1`, so the recovered replica rejoins via `StartView`.
 </article>
 
 <article class="doc-entry" id="v-step-install-start-view">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-install-start-view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-Node" title="consensus/vsr/spec.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-install-start-view" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L460" title="View source at line 460">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-install-start-view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-Node" title="consensus/vsr/spec.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-install-start-view" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L459" title="View source at line 459">Source</a></span></div>
 <div class="doc-body">
 
 View Change Step 3 (Backup installs `StartView(mv)` from `Normal` primary):
@@ -244,7 +244,7 @@ overwrites uncommitted suffix with `p`'s authoritative log, transitions to
 </article>
 
 <article class="doc-entry" id="v-step-prepare-recv">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-prepare-recv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-Node" title="consensus/vsr/spec.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-prepare-recv" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L357" title="View source at line 357">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-prepare-recv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-Node" title="consensus/vsr/spec.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-prepare-recv" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L356" title="View source at line 356">Source</a></span></div>
 <div class="doc-body">
 
 Normal Operation (Backup receives `Prepare` in same view `v`):
@@ -254,7 +254,7 @@ backup `b` appends `len(b) + 1` from primary `p` and applies piggybacked `p.comm
 </article>
 
 <article class="doc-entry" id="v-step-propose">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-propose</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-propose" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L340" title="View source at line 340">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-propose</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-propose" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L339" title="View source at line 339">Source</a></span></div>
 <div class="doc-body">
 
 Normal Operation (Primary `Prepare`): up `Normal` primary of `max-view s`
@@ -264,7 +264,7 @@ appends its view-distinct command (`op 1`, or `op 2` once `op 1` committed).
 </article>
 
 <article class="doc-entry" id="v-step-start-vc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-start-vc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-Node" title="consensus/vsr/spec.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-start-vc" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L417" title="View source at line 417">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-start-vc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-Node" title="consensus/vsr/spec.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-start-vc" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L416" title="View source at line 416">Source</a></span></div>
 <div class="doc-body">
 
 View Change Step 1 (`StartViewChange`):
@@ -275,7 +275,7 @@ an up replica `n` advances `view` by 1 (`0 -> 1` or `1 -> 2`) and enters
 </article>
 
 <article class="doc-entry" id="v-step-start-view">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-start-view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-Node" title="consensus/vsr/spec.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-start-view" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L435" title="View source at line 435">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-start-view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-Node" title="consensus/vsr/spec.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a></code><span class="doc-sig-links"><a href="#v-step-start-view" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L434" title="View source at line 434">Source</a></span></div>
 <div class="doc-body">
 
 View Change Step 2 (`DoViewChange` Quorum -> New Primary `StartView`):
@@ -287,7 +287,7 @@ new primary `p = primary(v)` collects `DoViewChange(v)` from itself and peer
 </article>
 
 <article class="doc-entry" id="v-view">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a></code><span class="doc-sig-links"><a href="#v-view" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L608" title="View source at line 608">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-State" title="consensus/vsr/spec.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/consensus/vsr/spec/#t-AbsLogState" title="consensus/vsr/spec.AbsLogState">AbsLogState</a></code><span class="doc-sig-links"><a href="#v-view" title="Permalink">#</a><a href="/packages/stdlib/consensus/vsr/spec/source/#L606" title="View source at line 606">Source</a></span></div>
 <div class="doc-body">
 
 Abstraction projection mapping concrete 3-replica VSR state onto the

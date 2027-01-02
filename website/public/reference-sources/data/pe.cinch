@@ -4,38 +4,57 @@
 -- and string tables (including auxiliary record skipping and long /offset section names),
 -- import directories and imported libraries/symbols, and export directories.
 
-import text/binary as binary
-import data/string as string
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/list
 import data/machine hiding (LittleEndian)
 import data/nat (checked-from-i64, from-i64)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import text/binary (ByteOrder, LittleEndian)
+import text/binary as binary
 
-export Error, Truncated, BadSignature, UnsupportedMachine, UnsupportedOptionalMagic, InvalidHeader, InvalidSection, InvalidTable, error-message
-export Machine, PeMachineUnknown, PeMachineI386, PeMachineAmd64, PeMachineArm, PeMachineArmnt, PeMachineArm64, PeMachineRiscv32, PeMachineRiscv64, PeMachineOther, machine-code
-export Subsystem, PeSubsystemUnknown, PeSubsystemNative, PeSubsystemWindowsGui, PeSubsystemWindowsCui, PeSubsystemPosixCui, PeSubsystemEfiApplication, PeSubsystemOther, subsystem-code
+export Error, Truncated, BadSignature, UnsupportedMachine, UnsupportedOptionalMagic, InvalidHeader,
+  InvalidSection, InvalidTable, error-message
+export Machine, PeMachineUnknown, PeMachineI386, PeMachineAmd64, PeMachineArm, PeMachineArmnt,
+  PeMachineArm64, PeMachineRiscv32, PeMachineRiscv64, PeMachineOther, machine-code
+export Subsystem, PeSubsystemUnknown, PeSubsystemNative, PeSubsystemWindowsGui,
+  PeSubsystemWindowsCui, PeSubsystemPosixCui, PeSubsystemEfiApplication, PeSubsystemOther,
+  subsystem-code
 export magic-pe32, magic-pe64
-export dir-export, dir-import, dir-resource, dir-exception, dir-security, dir-basereloc, dir-debug, dir-tls, dir-iat, dir-clr
-export file-relocs-stripped, file-executable-image, file-large-address-aware, file-machine32, file-dll
-export scn-cnt-code, scn-cnt-initialized-data, scn-cnt-uninitialized-data, scn-mem-discardable, scn-mem-execute, scn-mem-read, scn-mem-write
-export FileHeader (..), fh-machine, fh-num-sections, fh-timestamp, fh-symbol-table-ptr, fh-num-symbols, fh-optional-header-size, fh-characteristics
+export dir-export, dir-import, dir-resource, dir-exception, dir-security, dir-basereloc, dir-debug,
+  dir-tls, dir-iat, dir-clr
+export file-relocs-stripped, file-executable-image, file-large-address-aware, file-machine32,
+  file-dll
+export scn-cnt-code, scn-cnt-initialized-data, scn-cnt-uninitialized-data, scn-mem-discardable,
+  scn-mem-execute, scn-mem-read, scn-mem-write
+export FileHeader (..), fh-machine, fh-num-sections, fh-timestamp, fh-symbol-table-ptr,
+  fh-num-symbols, fh-optional-header-size, fh-characteristics
 export DataDirectory (..), dd-virtual-address, dd-size
 export OptionalHeader32 (..), OptionalHeader64 (..), OptionalHeader, OptNone, Opt32, Opt64
-export opt32-magic, opt32-entry-point, opt32-image-base, opt32-section-alignment, opt32-file-alignment, opt32-size-of-image, opt32-size-of-headers, opt32-checksum, opt32-subsystem, opt32-dll-characteristics, opt32-num-rva-and-sizes, opt32-data-directories
-export opt64-magic, opt64-entry-point, opt64-image-base, opt64-section-alignment, opt64-file-alignment, opt64-size-of-image, opt64-size-of-headers, opt64-checksum, opt64-subsystem, opt64-dll-characteristics, opt64-num-rva-and-sizes, opt64-data-directories
-export Section (..), sec-name, sec-virtual-size, sec-virtual-address, sec-size, sec-offset, sec-reloc-ptr, sec-line-ptr, sec-num-relocs, sec-num-lines, sec-characteristics
+export opt32-magic, opt32-entry-point, opt32-image-base, opt32-section-alignment,
+  opt32-file-alignment, opt32-size-of-image, opt32-size-of-headers, opt32-checksum, opt32-subsystem,
+  opt32-dll-characteristics, opt32-num-rva-and-sizes, opt32-data-directories
+export opt64-magic, opt64-entry-point, opt64-image-base, opt64-section-alignment,
+  opt64-file-alignment, opt64-size-of-image, opt64-size-of-headers, opt64-checksum, opt64-subsystem,
+  opt64-dll-characteristics, opt64-num-rva-and-sizes, opt64-data-directories
+export Section (..), sec-name, sec-virtual-size, sec-virtual-address, sec-size, sec-offset,
+  sec-reloc-ptr, sec-line-ptr, sec-num-relocs, sec-num-lines, sec-characteristics
 export PeSymbol (..), sym-name, sym-value, sym-section-number, sym-type, sym-storage-class
-export ImportDirectory (..), imp-orig-first-thunk, imp-timestamp, imp-forwarder-chain, imp-name-rva, imp-first-thunk, imp-dll
+export ImportDirectory (..), imp-orig-first-thunk, imp-timestamp, imp-forwarder-chain, imp-name-rva,
+  imp-first-thunk, imp-dll
 export PeImportSymbol (..), impsym-dll, impsym-name, impsym-hint, impsym-ordinal, impsym-by-ordinal
 export Export (..), export-name, export-ordinal, export-rva, export-forwarder
-export ExportDirectory (..), expdir-name, expdir-base, expdir-num-functions, expdir-num-names, expdir-entries
-export File (..), parse, file-header, optional-header, sections, section, pe-section-data, symbols, data-directory
+export ExportDirectory (..), expdir-name, expdir-base, expdir-num-functions, expdir-num-names,
+  expdir-entries
+export File (..), parse, file-header, optional-header, sections, section, pe-section-data, symbols,
+  data-directory
 export import-directories, imported-libraries, imported-symbols, imported-symbol-entries, exports
 
 -- ---------------------------------------------------------------------

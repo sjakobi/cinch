@@ -1,0 +1,12 @@
+-- expect: refuse "MkTable"
+import data/bytes as bytes
+import prim/rel as rel
+
+overwrite: rel/Table rel/Closed Int -> Unit
+overwrite tbl = case tbl of
+  rel/MkTable _ indexes -> case indexes of
+    Cons (_, b) _ -> if bytes/len b > 0 then bytes/set b 0 0 else ()
+    Nil -> ()
+
+main: Int
+main = 0

@@ -28,7 +28,7 @@ zero-copy userspace `Net.Tls.Fast` record layer.
 # Types
 
 <article class="doc-entry" id="t-Tls12CryptoInfoAesGcm128">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Tls12CryptoInfoAesGcm128</strong></code><span class="doc-sig-links"><a href="#t-Tls12CryptoInfoAesGcm128" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L102" title="View source at line 102">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Tls12CryptoInfoAesGcm128</strong></code><span class="doc-sig-links"><a href="#t-Tls12CryptoInfoAesGcm128" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L105" title="View source at line 105">Source</a></span></div>
 <div class="doc-body">
 
 Linux `struct tls12_crypto_info_aes_gcm_128` (40 bytes, align 4, zero padding):
@@ -45,7 +45,7 @@ Linux `struct tls12_crypto_info_aes_gcm_128` (40 bytes, align 4, zero padding):
 </article>
 
 <article class="doc-entry" id="t-Tls12CryptoInfoAesGcm256">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Tls12CryptoInfoAesGcm256</strong></code><span class="doc-sig-links"><a href="#t-Tls12CryptoInfoAesGcm256" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Tls12CryptoInfoAesGcm256</strong></code><span class="doc-sig-links"><a href="#t-Tls12CryptoInfoAesGcm256" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L120" title="View source at line 120">Source</a></span></div>
 <div class="doc-body">
 
 Linux `struct tls12_crypto_info_aes_gcm_256` (56 bytes, align 4, zero padding).
@@ -56,7 +56,7 @@ Linux `struct tls12_crypto_info_aes_gcm_256` (56 bytes, align 4, zero padding).
 </article>
 
 <article class="doc-entry" id="t-Tls12CryptoInfoChaCha20Poly1305">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Tls12CryptoInfoChaCha20Poly1305</strong></code><span class="doc-sig-links"><a href="#t-Tls12CryptoInfoChaCha20Poly1305" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L138" title="View source at line 138">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Tls12CryptoInfoChaCha20Poly1305</strong></code><span class="doc-sig-links"><a href="#t-Tls12CryptoInfoChaCha20Poly1305" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L139" title="View source at line 139">Source</a></span></div>
 <div class="doc-body">
 
 Linux `struct tls12_crypto_info_chacha20_poly1305` (56 bytes, align 4, zero padding).
@@ -69,11 +69,11 @@ Linux `struct tls12_crypto_info_chacha20_poly1305` (56 bytes, align 4, zero padd
 # Values
 
 <article class="doc-entry" id="v-aes-gcm128-info-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-gcm128-info-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-aes-gcm128-info-size" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L75" title="View source at line 75">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-gcm128-info-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-aes-gcm128-info-size" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L78" title="View source at line 78">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-aes-gcm256-info-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-gcm256-info-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-aes-gcm256-info-size" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L78" title="View source at line 78">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-gcm256-info-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-aes-gcm256-info-size" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L81" title="View source at line 81">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-build-aes128-gcm-info">
@@ -87,19 +87,19 @@ and 64-bit record sequence number.
 </article>
 
 <article class="doc-entry" id="v-chacha20-info-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">chacha20-info-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-chacha20-info-size" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L81" title="View source at line 81">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">chacha20-info-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-chacha20-info-size" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L84" title="View source at line 84">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cipher-aes-gcm128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-aes-gcm128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-cipher-aes-gcm128" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L66" title="View source at line 66">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-aes-gcm128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-cipher-aes-gcm128" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L69" title="View source at line 69">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cipher-aes-gcm256">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-aes-gcm256</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-cipher-aes-gcm256" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L69" title="View source at line 69">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-aes-gcm256</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-cipher-aes-gcm256" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L72" title="View source at line 72">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cipher-chacha20-poly1305">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-chacha20-poly1305</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-cipher-chacha20-poly1305" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L72" title="View source at line 72">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-chacha20-poly1305</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-cipher-chacha20-poly1305" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L75" title="View source at line 75">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-enable-rx">
@@ -168,29 +168,29 @@ Serialize a 56-byte Linux `struct tls12_crypto_info_chacha20_poly1305` payload.
 </article>
 
 <article class="doc-entry" id="v-sol-tcp">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sol-tcp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-sol-tcp" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L48" title="View source at line 48">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sol-tcp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-sol-tcp" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L51" title="View source at line 51">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-sol-tls">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sol-tls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-sol-tls" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L54" title="View source at line 54">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sol-tls</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-sol-tls" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L57" title="View source at line 57">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-supported">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">supported</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-supported" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L84" title="View source at line 84">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">supported</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-supported" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L87" title="View source at line 87">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-tcp-ulp">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tcp-ulp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-tcp-ulp" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L51" title="View source at line 51">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tcp-ulp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-tcp-ulp" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L54" title="View source at line 54">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-tls-rx">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls-rx</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-tls-rx" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L60" title="View source at line 60">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls-rx</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-tls-rx" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L63" title="View source at line 63">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-tls-tx">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls-tx</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-tls-tx" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L57" title="View source at line 57">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls-tx</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-tls-tx" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L60" title="View source at line 60">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-tls13-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls13-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-tls13-version" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L63" title="View source at line 63">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls13-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-tls13-version" title="Permalink">#</a><a href="/packages/stdlib/net/tls/ktls/source/#L66" title="View source at line 66">Source</a></span></div>
 </article>

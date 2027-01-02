@@ -1,0 +1,18 @@
+-- expect: run 9
+-- The closure uses the cell only to write it, and that is a use.
+import data/core
+import data/nat (to-int)
+
+wrap: (Unit -> Unit) -> Unit -> Unit
+wrap k = \u -> k ()
+
+probe: forall region. Mut region Nat -> (Unit -> Unit) -> Nat
+probe m f = do
+    _ <- (wrap f) ()
+    copyOut m
+
+prog: forall region. Mut region Nat -> Nat
+prog m = probe m (\u -> refSet m 9)
+
+main: Int
+main = to-int (prog (mutBorrow 3))

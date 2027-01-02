@@ -1,0 +1,446 @@
+-- | cinch/rel/finite: compile-time `Finite k` domain enumeration, exhaustiveness
+-- (`E-TABLE-INCOMPLETE`) and uniqueness (`E-TABLE-KEY-CONFLICT`) verification
+-- for `table/close-total`, canonical row ordering, and zero-allocation dense
+-- ordinal tag synthesis for `table/lookup-total`.
+
+import algebra/semigroup ((<>))
+import cinch/ast (
+  DData, DDecl, DFun, DGeneratedGroup, DInstance, DRecord, Decl, EAlt, EAltsEnd, EApp, EArgsEnd,
+  ECase, EIf, ELitInt, EUnit, EVar, Expr, Module, PArgsEnd, PCon, PTuple, PVar, PWild, Pat, TApp,
+  TArg, TArgsEnd, TAttrField, TEvidenceField, TName, TTuple, TUnpackField, TypeExpr, decls-of,
+  module-decls
+)
+import cinch/ast as ast
+import cinch/meta/eval (MetaEvalState, MetaFnEnv, apply-meta-val, eval-meta-expr)
+import cinch/meta/types (
+  MVBool, MVCon, MVList, MVOption, MVRecord, MVTuple, MVUnit, MetaSiteCtx, MetaTableStore, MetaVal,
+  meta-val-eq, meta-val-render
+)
+import cinch/rel/types (
+  DenseBool, DenseEnum, DenseKeyShape, DenseOption, DensePair, DenseUnit, TableDefInfo
+)
+import cinch/report (Diagnostic)
+import data/bool (not)
+import data/hash-map (HashMap, empty)
+import data/hash-map as hash-map
+import data/list (
+  List, all, any, concat-map, filter, filter-map, find, foldl, foldr, length-nat, map, reverse
+)
+import data/nat (saturating-sub)
+import data/option (None, Option, Some)
+import text/lex/token (Span)
+import text/scan (join, string-split-on)
+import text/show (nat-to-string)
+
+export FiniteDomainEnv (..), build-finite-domain-env
+export infer-nullary-enum-ctors
+export validate-and-order-total-table, synth-dense-tag-expr
+
+data FiniteDataInfo = {
+  fdi-mod: String,
+  fdi-name: String,
+  fdi-ctors: List (String, List TypeExpr),
+}
+
+data FiniteRecordInfo = {
+  fri-mod: String,
+  fri-name: String,
+  fri-fields: List (String, TypeExpr),
+}
+
+data FiniteDomainEnv = {
+  fde-datas: HashMap String FiniteDataInfo,
+  fde-records: HashMap String FiniteRecordInfo,
+  fde-ctor-owner: HashMap String String,
+  fde-custom-enum: HashMap String (String, Expr),
+}
+
+last-seg: String -> String
+last-seg s =
+  let p1 = last-of s (string-split-on "/" s)
+  in last-of p1 (string-split-on "." p1)
+
+last-of: String -> List String -> String
+last-of fb xs = case xs of
+  [] -> fb
+  [x] -> x
+  _ : rest -> last-of fb rest
+
+peel-field-ty: TypeExpr -> TypeExpr
+peel-field-ty ty = case ty of
+  TAttrField _ _ inner -> peel-field-ty inner
+  TUnpackField _ _ inner -> peel-field-ty inner
+  TEvidenceField _ _ inner -> peel-field-ty inner
+  _ -> ty
+
+ctor-arg-types: String -> TypeExpr -> List TypeExpr
+ctor-arg-types tname cty = case cty of
+  ast/TFun _ arg res -> peel-field-ty arg : ctor-arg-types tname res
+  ast/TFunEff _ _ arg res -> peel-field-ty arg : ctor-arg-types tname res
+  TName _ nm | last-seg nm == tname -> []
+  TApp _ (TName _ nm) _ | last-seg nm == tname -> []
+  other -> [peel-field-ty other]
+
+type-args-flat: TypeExpr -> List TypeExpr
+type-args-flat args = case args of
+  TArg _ x rest -> x : type-args-flat rest
+  _ -> []
+
+finite-instance-target: TypeExpr -> Option String
+finite-instance-target head-ty = case head-ty of
+  TApp _ (TName _ cls) args | last-seg cls == "Finite" ->
+    case type-args-flat args of
+      [TName _ tgt] -> Some (last-seg tgt)
+      _ -> None
+  _ -> None
+
+#[diverges]
+find-enumerate-rhs: List Decl -> Option Expr
+find-enumerate-rhs ds = case ds of
+  [] -> None
+  DFun _ "enumerate" [(_, rhs)] : _ -> Some rhs
+  DDecl _ a b : rest -> find-enumerate-rhs (a : b : rest)
+  _ : rest -> find-enumerate-rhs rest
+
+#[diverges]
+collect-mod-finite-env: String -> List Decl -> FiniteDomainEnv -> FiniteDomainEnv
+collect-mod-finite-env mname ds env = case ds of
+  [] -> env
+  DData _ tname _ ctors : rest ->
+    let parsed-ctors = map (\(cn, cty) -> (cn, ctor-arg-types tname cty)) ctors
+        qkey = mname <> "/" <> tname
+        info = FiniteDataInfo mname tname parsed-ctors
+        datas1 = env.fde-datas |> hash-map/insert qkey info |> hash-map/insert tname info
+        owners1 = foldl (\acc (cn, _) ->
+          acc |> hash-map/insert cn qkey |> hash-map/insert (mname <> "/" <> cn) qkey) env.fde-ctor-owner parsed-ctors
+    in collect-mod-finite-env mname rest (FiniteDomainEnv datas1 env.fde-records owners1 env.fde-custom-enum)
+  DRecord _ rname _ fields : rest ->
+    let clean-fields = map (\(fn, fty) -> (fn, peel-field-ty fty)) fields
+        qkey = mname <> "/" <> rname
+        info = FiniteRecordInfo mname rname clean-fields
+        recs1 = env.fde-records |> hash-map/insert qkey info |> hash-map/insert rname info
+    in collect-mod-finite-env mname rest (FiniteDomainEnv env.fde-datas recs1 env.fde-ctor-owner env.fde-custom-enum)
+  DInstance _ _ _ _ head-ty body : rest ->
+    let custom1 = case (finite-instance-target head-ty, find-enumerate-rhs (decls-of body)) of
+          (Some tgt, Some rhs) ->
+            env.fde-custom-enum
+              |> hash-map/insert (mname <> "/" <> tgt) (mname, rhs)
+              |> hash-map/insert tgt (mname, rhs)
+          _ -> env.fde-custom-enum
+    in collect-mod-finite-env mname rest (FiniteDomainEnv env.fde-datas env.fde-records env.fde-ctor-owner custom1)
+  DDecl _ a b : rest ->
+    collect-mod-finite-env mname (a : b : rest) env
+  DGeneratedGroup _ owner _ inner : rest ->
+    if owner == "__cinch_derive_req__" || owner == "__cinch_attr__" || owner == "__cinch_mod_attr__" then
+      collect-mod-finite-env mname rest env
+    else collect-mod-finite-env mname (decls-of inner <> rest) env
+  _ : rest -> collect-mod-finite-env mname rest env
+
+build-finite-domain-env: List Module -> FiniteDomainEnv
+build-finite-domain-env ms =
+  let init = FiniteDomainEnv empty empty empty empty
+  in foldl (\acc m -> collect-mod-finite-env m.name (module-decls m) acc) init ms
+
+lookup-data-info: String -> String -> FiniteDomainEnv -> Option FiniteDataInfo
+lookup-data-info mname raw fenv =
+  case hash-map/lookup (mname <> "/" <> raw) fenv.fde-datas of
+    Some d -> Some d
+    None -> case hash-map/lookup raw fenv.fde-datas of
+      Some d2 -> Some d2
+      None -> hash-map/lookup (last-seg raw) fenv.fde-datas
+
+lookup-record-info: String -> String -> FiniteDomainEnv -> Option FiniteRecordInfo
+lookup-record-info mname raw fenv =
+  case hash-map/lookup (mname <> "/" <> raw) fenv.fde-records of
+    Some r -> Some r
+    None -> case hash-map/lookup raw fenv.fde-records of
+      Some r2 -> Some r2
+      None -> hash-map/lookup (last-seg raw) fenv.fde-records
+
+-- Return nullary constructor names when `ty-name` is a finite nullary enum.
+infer-nullary-enum-ctors: String -> String -> FiniteDomainEnv -> Option (List String)
+infer-nullary-enum-ctors mname ty-name fenv =
+  case lookup-data-info mname ty-name fenv of
+    Some d | not (case d.fdi-ctors of [] -> True; _ -> False) && all (\(_, args) -> case args of [] -> True; _ -> False) d.fdi-ctors ->
+      Some (map (\(cn, _) -> cn) d.fdi-ctors)
+    _ -> None
+
+cartesian-lists: List (List MetaVal) -> List (List MetaVal)
+cartesian-lists domains = case domains of
+  [] -> [[]]
+  dom : rest ->
+    let tail-prods = cartesian-lists rest
+    in concat-map (\x -> map (\xs -> x : xs) tail-prods) dom
+
+#[diverges]
+enumerate-finite-type:
+  Nat ->
+  MetaFnEnv ->
+  MetaTableStore ->
+  FiniteDomainEnv ->
+  String ->
+  Span ->
+  TypeExpr ->
+  Option (List MetaVal, Option DenseKeyShape)
+enumerate-finite-type fuel fn-env store fenv mname sp ty =
+  if fuel == 0 then None
+  else
+    let f1 = saturating-sub fuel 1 in
+    case ty of
+      TName _ nm ->
+        let base = last-seg nm in
+        if base == "Unit" || base == "()" then
+          Some ([MVUnit], Some DenseUnit)
+        else if base == "Bool" then
+          Some ([MVBool False, MVBool True], Some DenseBool)
+        else
+          let custom-opt = case hash-map/lookup (mname <> "/" <> base) fenv.fde-custom-enum of
+                Some c -> Some c
+                None -> hash-map/lookup base fenv.fde-custom-enum
+          in case custom-opt of
+            Some (im, rhs) ->
+              let st = MetaEvalState fn-env store (MetaSiteCtx im sp)
+                  (mv, _) = eval-meta-expr 8000 st [] rhs
+              in case mv of
+                MVList xs | not (case xs of [] -> True; _ -> False) -> Some (xs, None)
+                _ -> enumerate-nominal f1 fn-env store fenv mname sp nm
+            None -> enumerate-nominal f1 fn-env store fenv mname sp nm
+      TTuple _ (TArgsEnd _) ->
+        Some ([MVUnit], Some DenseUnit)
+      TTuple _ targs ->
+        case type-args-flat targs of
+          [t1, t2] ->
+            case (enumerate-finite-type f1 fn-env store fenv mname sp t1, enumerate-finite-type f1 fn-env store fenv mname sp t2) of
+              (Some (d1, sh1), Some (d2, sh2)) ->
+                let pairs = concat-map (\x -> map (\y -> MVTuple [x, y]) d2) d1
+                    dshape = case (sh1, sh2) of
+                      (Some s1, Some s2) -> Some (DensePair s1 s2 (length-nat d2))
+                      _ -> None
+                in Some (pairs, dshape)
+              _ -> None
+          [t1, t2, t3] ->
+            case (enumerate-finite-type f1 fn-env store fenv mname sp t1, enumerate-finite-type f1 fn-env store fenv mname sp t2, enumerate-finite-type f1 fn-env store fenv mname sp t3) of
+              (Some (d1, _), Some (d2, _), Some (d3, _)) ->
+                let triples = concat-map (\x -> concat-map (\y -> map (\z -> MVTuple [x, y, z]) d3) d2) d1
+                in Some (triples, None)
+              _ -> None
+          _ -> None
+      TApp _ (TName _ head) targs ->
+        let h = last-seg head in
+        case (h, type-args-flat targs) of
+          ("Option", [inner]) ->
+            case enumerate-finite-type f1 fn-env store fenv mname sp inner of
+              Some (din, shin) ->
+                let vals = MVOption None : map (\x -> MVOption (Some x)) din
+                    dsh = case shin of Some s -> Some (DenseOption s (length-nat din)); None -> None
+                in Some (vals, dsh)
+              None -> None
+          ("Result", [te, ta]) ->
+            case (enumerate-finite-type f1 fn-env store fenv mname sp te, enumerate-finite-type f1 fn-env store fenv mname sp ta) of
+              (Some (de, _), Some (da, _)) ->
+                let vals = map (\e -> MVCon "Err" [e]) de <> map (\a -> MVCon "Ok" [a]) da
+                in Some (vals, None)
+              _ -> None
+          _ -> None
+      _ -> None
+
+#[diverges]
+enumerate-nominal:
+  Nat ->
+  MetaFnEnv ->
+  MetaTableStore ->
+  FiniteDomainEnv ->
+  String ->
+  Span ->
+  String ->
+  Option (List MetaVal, Option DenseKeyShape)
+enumerate-nominal fuel fn-env store fenv mname sp nm =
+  case lookup-data-info mname nm fenv of
+    Some d ->
+      let all-nullary = not (case d.fdi-ctors of [] -> True; _ -> False)
+            && all (\(_, args) -> case args of [] -> True; _ -> False) d.fdi-ctors
+      in if all-nullary then
+           let cnames = map (\(cn, _) -> cn) d.fdi-ctors
+           in Some (map (\cn -> MVCon cn []) cnames, Some (DenseEnum cnames))
+         else
+           case enumerate-ctors fuel fn-env store fenv d.fdi-mod sp d.fdi-ctors of
+             Some vals -> Some (vals, None)
+             None -> None
+    None ->
+      case lookup-record-info mname nm fenv of
+        Some r ->
+          let fnames = map (\(fn, _) -> fn) r.fri-fields
+              ftys = map (\(_, ft) -> ft) r.fri-fields
+          in case enumerate-type-list fuel fn-env store fenv r.fri-mod sp ftys of
+            Some doms ->
+              let tuples = cartesian-lists doms
+                  recs = map (\vs -> MVRecord (zip-fields fnames vs)) tuples
+              in Some (recs, None)
+            None -> None
+        None -> None
+
+zip-fields: List String -> List MetaVal -> List (String, MetaVal)
+zip-fields ks vs = case (ks, vs) of
+  (k : kr, v : vr) -> (k, v) : zip-fields kr vr
+  _ -> []
+
+#[diverges]
+enumerate-type-list:
+  Nat ->
+  MetaFnEnv ->
+  MetaTableStore ->
+  FiniteDomainEnv ->
+  String ->
+  Span ->
+  List TypeExpr ->
+  Option (List (List MetaVal))
+enumerate-type-list fuel fn-env store fenv mname sp tys = case tys of
+  [] -> Some []
+  t : rest ->
+    case (enumerate-finite-type fuel fn-env store fenv mname sp t, enumerate-type-list fuel fn-env store fenv mname sp rest) of
+      (Some (d, _), Some more) -> Some (d : more)
+      _ -> None
+
+#[diverges]
+enumerate-ctors:
+  Nat ->
+  MetaFnEnv ->
+  MetaTableStore ->
+  FiniteDomainEnv ->
+  String ->
+  Span ->
+  List (String, List TypeExpr) ->
+  Option (List MetaVal)
+enumerate-ctors fuel fn-env store fenv mname sp ctors = case ctors of
+  [] -> Some []
+  (cn, args) : rest ->
+    case (enumerate-type-list fuel fn-env store fenv mname sp args, enumerate-ctors fuel fn-env store fenv mname sp rest) of
+      (Some doms, Some tail) ->
+        let here = map (\vs -> MVCon cn vs) (cartesian-lists doms)
+        in Some (here <> tail)
+      _ -> None
+
+infer-key-type-from-vals: Span -> String -> FiniteDomainEnv -> List MetaVal -> Option TypeExpr
+infer-key-type-from-vals sp mname fenv kvs = case kvs of
+  [] -> None
+  kv : _ -> infer-one-key-val-ty sp mname fenv kv
+
+infer-one-key-val-ty: Span -> String -> FiniteDomainEnv -> MetaVal -> Option TypeExpr
+infer-one-key-val-ty sp mname fenv kv = case kv of
+  MVUnit -> Some (TName sp "Unit")
+  MVBool _ -> Some (TName sp "Bool")
+  MVCon cname _ ->
+    case hash-map/lookup (mname <> "/" <> cname) fenv.fde-ctor-owner of
+      Some owner -> Some (TName sp (last-seg owner))
+      None -> case hash-map/lookup cname fenv.fde-ctor-owner of
+        Some owner2 -> Some (TName sp (last-seg owner2))
+        None -> None
+  MVOption (Some inner) ->
+    case infer-one-key-val-ty sp mname fenv inner of
+      Some ity -> Some (TApp sp (TName sp "Option") (TArg sp ity (TArgsEnd sp)))
+      None -> None
+  MVTuple [a, b] ->
+    case (infer-one-key-val-ty sp mname fenv a, infer-one-key-val-ty sp mname fenv b) of
+      (Some ta, Some tb) -> Some (TTuple sp (TArg sp ta (TArg sp tb (TArgsEnd sp))))
+      _ -> None
+  _ -> None
+
+scan-total-key-rows:
+  Span ->
+  String ->
+  List (MetaVal, MetaVal) ->
+  List (MetaVal, MetaVal) ->
+  List Diagnostic ->
+  (List (MetaVal, MetaVal), List Diagnostic)
+scan-total-key-rows sp tname pairs seen errs = case pairs of
+  [] -> (reverse seen, reverse errs)
+  (kv, row) : rest ->
+    case find (\(sk, _) -> meta-val-eq sk kv) seen of
+      Some (_, prev-row) ->
+        if meta-val-eq prev-row row then
+          scan-total-key-rows sp tname rest seen errs
+        else
+          let msg = "E-TABLE-KEY-CONFLICT: conflicting rows for key `" <> meta-val-render kv <> "` in total table `" <> tname <> "`"
+          in scan-total-key-rows sp tname rest seen (Diagnostic "bootstrap.meta" sp msg : errs)
+      None ->
+        scan-total-key-rows sp tname rest ((kv, row) : seen) errs
+
+-- Verify `close-total proj src` exhaustiveness + uniqueness and reorder rows in canonical `Finite` order.
+validate-and-order-total-table:
+  MetaFnEnv ->
+  FiniteDomainEnv ->
+  TableDefInfo ->
+  Expr ->
+  List MetaVal ->
+  MetaTableStore ->
+  (List MetaVal, Option DenseKeyShape, List Diagnostic)
+validate-and-order-total-table fn-env fenv td proj-e src-rows store =
+  let sp = td.td-span
+      st = MetaEvalState fn-env store (MetaSiteCtx td.td-mod sp)
+      (kfn, start) = eval-meta-expr 8000 st [] proj-e
+      (rev, final) = foldl (\(acc, state) row -> case apply-meta-val 4000 state kfn row of
+        (key, next) -> ((key, row) : acc, next)) ([], start) src-rows
+      keyed-pairs = reverse rev
+      (unique-pairs, conflict-errs) = scan-total-key-rows sp td.td-name keyed-pairs [] []
+      key-ty-opt = case td.td-key-ty of
+        Some kty -> Some kty
+        None -> infer-key-type-from-vals sp td.td-mod fenv (map (\(k, _) -> k) unique-pairs)
+  in case ((final.eval-fns).failure, key-ty-opt) of
+    (Some d, _) -> ([], None, [d])
+    (None, None) ->
+      (map (\(_, r) -> r) unique-pairs, None, conflict-errs)
+    (None, Some kty) ->
+      case enumerate-finite-type 8 fn-env store fenv td.td-mod sp kty of
+        None ->
+          (map (\(_, r) -> r) unique-pairs, None, conflict-errs)
+        Some (domain, dense-opt) ->
+          let missing = filter (\dk -> not (any (\(kv, _) -> meta-val-eq dk kv) unique-pairs)) domain
+              inc-errs = case missing of
+                [] -> []
+                _ ->
+                  let rendered = join ", " (map meta-val-render missing)
+                      msg = "E-TABLE-INCOMPLETE: total table `" <> td.td-name <> "` is missing key variant(s): " <> rendered
+                  in [Diagnostic "bootstrap.meta" sp msg]
+              ordered = filter-map (\dk ->
+                case find (\(kv, _) -> meta-val-eq dk kv) unique-pairs of
+                  Some (_, row) -> Some row
+                  None -> None) domain
+              valid-dense = case (conflict-errs, inc-errs) of
+                ([], []) -> dense-opt
+                _ -> None
+          in (ordered, valid-dense, conflict-errs <> inc-errs)
+
+-- Synthesize a zero-allocation `U64` dense ordinal index expression `0 .. |k|-1` for `key-expr`.
+synth-dense-tag-expr: Span -> Nat -> DenseKeyShape -> Expr -> Expr
+synth-dense-tag-expr sp depth shape key-expr = case shape of
+  DenseUnit ->
+    ELitInt sp "0"
+  DenseBool ->
+    EIf sp key-expr (ELitInt sp "1") (ELitInt sp "0")
+  DenseEnum ctors ->
+    ECase sp key-expr (build-enum-tag-alts sp ctors 0)
+  DenseOption inner _ ->
+    let vnm = "__dt_opt_" <> nat-to-string depth
+        inner-tag = synth-dense-tag-expr sp (depth + 1) inner (EVar sp vnm)
+        plus-one = EApp sp (EApp sp (EVar sp "__cinch_rel_m/wrapping-add-u64") (ELitInt sp "1")) inner-tag
+        some-pat = PCon sp "Some" (ast/PArg sp (PVar sp vnm) (PArgsEnd sp))
+        none-pat = PCon sp "None" (PArgsEnd sp)
+        alts = EAlt sp none-pat (ELitInt sp "0") (EAlt sp some-pat plus-one (EAltsEnd sp))
+    in ECase sp key-expr alts
+  DensePair s1 s2 card2 ->
+    let va = "__dt_fst_" <> nat-to-string depth
+        vb = "__dt_snd_" <> nat-to-string depth
+        t1 = synth-dense-tag-expr sp (depth + 1) s1 (EVar sp va)
+        t2 = synth-dense-tag-expr sp (depth + 1) s2 (EVar sp vb)
+        scaled = EApp sp (EApp sp (EVar sp "__cinch_rel_m/wrapping-mul-u64") t1) (ELitInt sp (nat-to-string card2))
+        summed = EApp sp (EApp sp (EVar sp "__cinch_rel_m/wrapping-add-u64") scaled) t2
+        tpat = PTuple sp (ast/PArg sp (PVar sp va) (ast/PArg sp (PVar sp vb) (PArgsEnd sp)))
+    in ECase sp key-expr (EAlt sp tpat summed (EAltsEnd sp))
+
+build-enum-tag-alts: Span -> List String -> Nat -> Expr
+build-enum-tag-alts sp ctors idx = case ctors of
+  [] -> EAlt sp (PWild sp) (ELitInt sp "0") (EAltsEnd sp)
+  [last-c] ->
+    EAlt sp (PCon sp last-c (PArgsEnd sp)) (ELitInt sp (nat-to-string idx)) (EAltsEnd sp)
+  c : rest ->
+    EAlt sp (PCon sp c (PArgsEnd sp)) (ELitInt sp (nat-to-string idx)) (build-enum-tag-alts sp rest (idx + 1))

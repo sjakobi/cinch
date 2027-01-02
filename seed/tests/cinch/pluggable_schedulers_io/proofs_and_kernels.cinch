@@ -1,0 +1,34 @@
+-- expect: run 0
+import data/bool
+import data/machine
+import effect/scheduler/kernel as sk
+import effect/scheduler/spec as ss
+import effect/io/uring-slot/kernel as uk
+import effect/io/uring-slot/spec as us
+
+main: Int
+main =
+  let
+    armed = sk/waker-arm sk/state-empty
+    woken = sk/waker-wake-next armed
+    stay-woken = sk/waker-arm woken
+    s0 = sk/slot-pack 3 sk/tag-empty 0
+    s1 = sk/slot-try-park s0 3 7
+    stale = sk/slot-on-edge s1 2
+    fresh = sk/slot-on-edge s1 3
+    u0 = uk/pack uk/slot-free 0 0 1
+    u1 = uk/submit u0
+    u2 = uk/detach u1
+    u3 = uk/complete u2 1
+  in
+    if eq-u8 armed sk/state-armed
+       && eq-u8 stay-woken sk/state-woken
+       && eq-u64 (sk/slot-gen stale) 3
+       && eq-u64 (sk/slot-tag stale) sk/tag-waiting
+       && eq-u64 (sk/slot-tag fresh) sk/tag-ready
+       && eq-u64 (uk/phase-of u2) uk/slot-detached
+       && eq-u64 (uk/buf-retained u2) 1
+       && eq-u64 (uk/phase-of u3) uk/slot-free
+       && eq-u64 (uk/buf-retained u3) 0
+    then 0
+    else 1

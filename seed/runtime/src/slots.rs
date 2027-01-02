@@ -39,7 +39,7 @@ unsafe fn words(a: i64) -> (*mut i64, i64, i64) {
         corrupt();
     }
     let p = p.cast::<i64>();
-    let format = unsafe { p.read() };
+    let format = arrays::unpack_format(unsafe { p.read() });
     if !(0..=2).contains(&format) {
         corrupt();
     }
@@ -65,6 +65,24 @@ pub unsafe extern "C" fn cinch_slots_new(n: i64, f: i64) -> i64 {
     unsafe { arrays::array(n, f) }
 }
 
+/// Inline write barrier for counted (`Obj`/`TObj`) `slotsWrite`: gated by
+/// generated code behind one predicted-zero load of `@CINCH_SCOPED_HEAPS_ACTIVE`.
+///
+/// Consumes `val` (the value being stored into `arr`) and returns the owned word
+/// to store: unchanged when `depth(val) <= horizon(arr)`, or promoted into
+/// `horizon(arr)`'s allocator (dropping the consumed `val` if mortal) otherwise.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_slots_write_barrier(arr: i64, val: i64) -> i64 {
+    if val == 0 || (val & 1) == 1 || !crate::allocator::has_active_scoped_heaps() {
+        return val;
+    }
+    let f = unsafe { arrays::format(arr) };
+    if !arrays::counted(f) {
+        return val;
+    }
+    unsafe { crate::allocator::promote_for_array_store(arr, val, f) }
+}
+
 /// Move `n` words from `src[si..]` to `dst[di..]`, with `memmove`
 /// semantics when the two are the same block. Each reference ends up owned
 /// by exactly one slot:
@@ -72,7 +90,8 @@ pub unsafe extern "C" fn cinch_slots_new(n: i64, f: i64) -> i64 {
 /// 1. a counted word in the destination range is dropped first, unless the
 ///    same slot is also a source slot (its word is about to be carried away,
 ///    not overwritten);
-/// 2. the words are copied;
+/// 2. the words are copied (enforcing `dst`'s horizon barrier when moving from
+///    a deeper-horizon array into a shallower-horizon array);
 /// 3. every source slot that is not also a destination slot becomes a hole.
 ///
 /// So a move never duplicates or loses a reference, whatever the overlap.
@@ -101,10 +120,23 @@ pub unsafe extern "C" fn cinch_slots_move(dst: i64, di: i64, src: i64, si: i64, 
             }
         }
     }
-    unsafe { std::ptr::copy(sp.add(si as usize), dp.add(di as usize), n as usize) };
-    for k in si..si + n {
-        if !overlaps_dst(k) {
-            unsafe { sp.add(k as usize).write(0) };
+    let need_barrier = !same
+        && arrays::counted(df)
+        && crate::allocator::has_active_scoped_heaps()
+        && unsafe { arrays::array_horizon(dst) < arrays::array_horizon(src) };
+    if need_barrier {
+        for k in 0..n {
+            let w = unsafe { sp.add((si + k) as usize).read() };
+            unsafe { sp.add((si + k) as usize).write(0) };
+            let promoted = unsafe { crate::allocator::promote_for_array_store(dst, w, df) };
+            unsafe { dp.add((di + k) as usize).write(promoted) };
+        }
+    } else {
+        unsafe { std::ptr::copy(sp.add(si as usize), dp.add(di as usize), n as usize) };
+        for k in si..si + n {
+            if !overlaps_dst(k) {
+                unsafe { sp.add(k as usize).write(0) };
+            }
         }
     }
     0
@@ -151,6 +183,21 @@ pub unsafe extern "C" fn cinch_slots_copy(dst: i64, di: i64, src: i64, si: i64, 
     if n == 0 {
         return 0;
     }
+    let need_barrier = dst != src
+        && arrays::counted(df)
+        && crate::allocator::has_active_scoped_heaps()
+        && unsafe { arrays::array_horizon(dst) < arrays::array_horizon(src) };
+    if need_barrier {
+        for k in 0..n {
+            let w = unsafe { sp.add((si + k) as usize).read() };
+            unsafe { rc::cinch_dup(w) };
+            let promoted = unsafe { crate::allocator::promote_for_array_store(dst, w, df) };
+            let old = unsafe { dp.add((di + k) as usize).read() };
+            unsafe { dp.add((di + k) as usize).write(promoted) };
+            unsafe { rc::cinch_drop(old) };
+        }
+        return 0;
+    }
     if arrays::counted(df) {
         for k in si..si + n {
             unsafe { rc::cinch_dup(sp.add(k as usize).read()) };
@@ -163,6 +210,114 @@ pub unsafe extern "C" fn cinch_slots_copy(dst: i64, di: i64, src: i64, si: i64, 
     0
 }
 
+/// Core grow implementation shared by [`cinch_slots_grow`] and [`cinch_slots_try_grow`].
+/// Preserves `old_slots`'s birth allocator `owner`, element format, and `horizon`,
+/// attempting $O(1)$ in-place tip/TLSF resize when uniquely owned (`RC_FRESH`).
+unsafe fn slots_grow_impl(old_slots: i64, new_cap: usize, fallible: bool) -> i64 {
+    let (sp, old_cap_i64, f) = unsafe { words(old_slots) };
+    let old_cap = old_cap_i64 as usize;
+    let Ok(new_cap_i64) = i64::try_from(new_cap) else {
+        if fallible {
+            return 0;
+        }
+        crate::heap::request_too_large(usize::MAX);
+    };
+    let horizon = unsafe { arrays::array_horizon(old_slots) };
+    let exclusive = block::rc(unsafe { block::read_header(old_slots as usize as *const u8) })
+        == block::RC_FRESH;
+
+    if exclusive {
+        if new_cap == old_cap {
+            return old_slots;
+        }
+        if new_cap > old_cap {
+            // Try O(1) in-place tip resize on Bump / Fixed / TLSF / FromSlab / FromRaw!
+            if unsafe { crate::allocator::try_resize_array_in_place(old_slots, new_cap) } {
+                let base = old_slots as usize as *mut i64;
+                unsafe {
+                    base.add(1).write(new_cap_i64);
+                    for k in old_cap..new_cap {
+                        sp.add(k).write(0);
+                    }
+                }
+                return old_slots;
+            }
+        }
+    }
+
+    // Allocate replacement in `old_slots`'s birth allocator with the exact same `horizon`.
+    let birth_owner = unsafe { crate::allocator::owner_of_block(old_slots as usize as *const u8) };
+    let out = unsafe { arrays::array_alloc_in(Some(birth_owner), new_cap_i64, f, horizon, true, fallible) };
+    if out == 0 {
+        // Fallible OOM: leave `old_slots` untouched and unconsumed.
+        return 0;
+    }
+    let (dp, _, _) = unsafe { words(out) };
+    let copy_n = old_cap.min(new_cap);
+    if exclusive {
+        if copy_n > 0 {
+            unsafe { std::ptr::copy_nonoverlapping(sp, dp, copy_n) };
+            for k in 0..copy_n {
+                unsafe { sp.add(k).write(0) };
+            }
+        }
+        unsafe { rc::cinch_drop(old_slots) };
+    } else {
+        if copy_n > 0 {
+            unsafe { std::ptr::copy_nonoverlapping(sp, dp, copy_n) };
+            if arrays::counted(f) {
+                for k in 0..copy_n {
+                    unsafe { rc::cinch_dup(dp.add(k).read()) };
+                }
+            }
+        }
+        unsafe { rc::cinch_drop(old_slots) };
+    }
+    out
+}
+
+/// Grow (or resize) `old_slots` to `new_cap` slots, consuming `old_slots`,
+/// inheriting its birth allocator `owner` and `horizon`, and extending in place
+/// at the tip of `Bump`/`Fixed`/`TLSF`/`Slab`/`Raw` when uniquely owned.
+///
+/// # Safety
+///
+/// `old_slots` is an owned word-format slot array.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_slots_grow(old_slots: i64, new_cap: usize) -> i64 {
+    unsafe { slots_grow_impl(old_slots, new_cap, false) }
+}
+
+/// Fallible [`cinch_slots_grow`] for `vec/try-reserve` / `vec/try-push`.
+/// Returns `0` on OOM (leaving `old_slots` unconsumed and intact), or the new
+/// slot array word (having consumed `old_slots`) on success.
+///
+/// # Safety
+///
+/// `old_slots` is an owned word-format slot array.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_slots_try_grow(old_slots: i64, new_cap: usize) -> i64 {
+    unsafe { slots_grow_impl(old_slots, new_cap, true) }
+}
+
+/// Allocate a fresh zeroed slot array of `new_cap` holes inheriting `old_slots`'s
+/// element format, birth allocator `owner`, and `horizon` without consuming
+/// `old_slots` (for `HashTable` / `IndexMap` table rehashing).
+///
+/// # Safety
+///
+/// `old_slots` is a live word-format slot array.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_slots_new_like(old_slots: i64, new_cap: usize) -> i64 {
+    let (_, _, f) = unsafe { words(old_slots) };
+    let Ok(new_cap_i64) = i64::try_from(new_cap) else {
+        crate::heap::request_too_large(usize::MAX);
+    };
+    let horizon = unsafe { arrays::array_horizon(old_slots) };
+    let birth_owner = unsafe { crate::allocator::owner_of_block(old_slots as usize as *const u8) };
+    unsafe { arrays::array_alloc_in(Some(birth_owner), new_cap_i64, f, horizon, true, false) }
+}
+
 /// Ensure a slot array holds a uniquely owned (`RC_FRESH`) backing block of at
 /// least `max(len, min_cap)` slots with the active slice `[offset..offset+len)`
 /// relocated to `[0..len)`.
@@ -173,9 +328,11 @@ pub unsafe extern "C" fn cinch_slots_copy(dst: i64, di: i64, src: i64, si: i64, 
 /// - When `store` is already uniquely owned (`RC_FRESH`) and `cap >= new_cap`:
 ///   returns `store` in place (compacting `[offset..offset+len)` to `[0..len)`
 ///   without touching element refcounts if `offset > 0`).
-/// - When `store` is uniquely owned (`RC_FRESH`) and `cap < new_cap`: allocates
-///   `new_cap` slots, **moves** `[offset..offset+len)` without touching element
-///   refcounts, zeroes the moved source range, and drops `store`.
+/// - When `store` is uniquely owned (`RC_FRESH`) and `cap < new_cap`: grows in
+///   place via tip resize when `offset == 0`, or allocates `new_cap` slots in
+///   `store`'s birth allocator preserving `horizon`, **moves**
+///   `[offset..offset+len)` without touching element refcounts, zeroes the
+///   moved source range, and drops `store`.
 /// - When `store` is shared (`rc != RC_FRESH`, atomic, or immortal): allocates
 ///   `new_cap` slots, copies `[offset..offset+len)` (duping counted elements),
 ///   and drops the caller's reference to `store`.
@@ -195,6 +352,7 @@ pub unsafe extern "C" fn cinch_slots_ensure_unique(
         corrupt();
     }
     let new_cap = if min_cap > len { min_cap } else { len };
+    let horizon = unsafe { arrays::array_horizon(store) };
     let exclusive = block::rc(unsafe { block::read_header(store as usize as *const u8) }) == block::RC_FRESH;
     if exclusive {
         if cap >= new_cap {
@@ -224,8 +382,20 @@ pub unsafe extern "C" fn cinch_slots_ensure_unique(
             }
             return store;
         }
-        // Uniquely owned grow: move active elements with zero RC traffic.
-        let out = unsafe { arrays::array(new_cap, f) };
+        // Uniquely owned grow: try in-place tip resize if `offset == 0`, else
+        // allocate in birth allocator preserving `horizon` and move with zero RC traffic.
+        if offset == 0 && unsafe { crate::allocator::try_resize_array_in_place(store, new_cap as usize) } {
+            let base = store as usize as *mut i64;
+            unsafe {
+                base.add(1).write(new_cap);
+                for k in cap..new_cap {
+                    sp.add(k as usize).write(0);
+                }
+            }
+            return store;
+        }
+        let birth_owner = unsafe { crate::allocator::owner_of_block(store as usize as *const u8) };
+        let out = unsafe { arrays::array_alloc_in(Some(birth_owner), new_cap, f, horizon, true, false) };
         let (dp, _, _) = unsafe { words(out) };
         if len > 0 {
             unsafe { std::ptr::copy_nonoverlapping(sp.add(offset as usize), dp, len as usize) };
@@ -237,7 +407,8 @@ pub unsafe extern "C" fn cinch_slots_ensure_unique(
         return out;
     }
     // Shared (or atomic / immortal): allocate a fresh block and copy active range.
-    let out = unsafe { arrays::array(new_cap, f) };
+    let birth_owner = unsafe { crate::allocator::owner_of_block(store as usize as *const u8) };
+    let out = unsafe { arrays::array_alloc_in(Some(birth_owner), new_cap, f, horizon, true, false) };
     let (dp, _, _) = unsafe { words(out) };
     if len > 0 {
         unsafe { std::ptr::copy_nonoverlapping(sp.add(offset as usize), dp, len as usize) };
@@ -395,6 +566,40 @@ mod tests {
             assert_eq!(block::rc(block::read_header(e0 as usize as *const u8)), 2);
             assert_eq!(block::rc(block::read_header(e1 as usize as *const u8)), block::RC_FRESH);
             rc::cinch_drop(a);
+        }
+    }
+
+    #[test]
+    fn slots_grow_try_grow_and_new_like_preserve_horizon_and_contents() {
+        unsafe {
+            let a = cinch_slots_new(2, 1);
+            let e0 = cinch_slots_new(1, 0);
+            let e1 = cinch_slots_new(1, 0);
+            put(a, 0, e0);
+            put(a, 1, e1);
+            // Grow consumes `a` and moves elements with zero RC bumps.
+            let g = cinch_slots_grow(a, 6);
+            assert_eq!(arrays::cinch_array_len(g), 6);
+            assert_eq!((get(g, 0), get(g, 1), get(g, 2)), (e0, e1, 0));
+            assert_eq!(block::rc(block::read_header(e0 as usize as *const u8)), block::RC_FRESH);
+
+            // Fallible `try_grow` succeeds on valid capacity and returns 0 on overflow leaving `g` intact.
+            assert_eq!(cinch_slots_try_grow(g, usize::MAX), 0);
+            assert_eq!(arrays::cinch_array_len(g), 6);
+            let g2 = cinch_slots_try_grow(g, 10);
+            assert_ne!(g2, 0);
+            assert_eq!(arrays::cinch_array_len(g2), 10);
+            assert_eq!((get(g2, 0), get(g2, 1)), (e0, e1));
+
+            // `new_like` borrows `g2`, allocates fresh holes preserving format & horizon.
+            let fresh = cinch_slots_new_like(g2, 4);
+            assert_eq!(arrays::cinch_array_len(fresh), 4);
+            assert_eq!(arrays::format(fresh), 1);
+            assert_eq!(arrays::array_horizon(fresh), arrays::array_horizon(g2));
+            assert_eq!(get(fresh, 0), 0);
+
+            rc::cinch_drop(fresh);
+            rc::cinch_drop(g2);
         }
     }
 }

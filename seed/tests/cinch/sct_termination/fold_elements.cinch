@@ -1,0 +1,10 @@
+-- expect: check
+data Tree
+  | Node: List Tree -> Tree
+
+spec size: Tree -> Nat
+size tree = case tree of
+  Node children -> foldl (\acc child -> acc + size child) 1 children
+
+main: Int
+main = 0

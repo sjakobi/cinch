@@ -28,7 +28,7 @@ a key to Crypto.Cipher's CTR, CBC, OFB, CFB and GCM modes.
 # Types
 
 <article class="doc-entry" id="t-Key">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Key</strong></code><span class="doc-sig-links"><a href="#t-Key" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L42" title="View source at line 42">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Key</strong></code><span class="doc-sig-links"><a href="#t-Key" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L45" title="View source at line 45">Source</a></span></div>
 <div class="doc-body">
 
 An expanded key: key size in bytes, whether hardware rounds are used, and encryption and decryption schedules.
@@ -39,7 +39,7 @@ With hardware rounds the decryption schedule holds the equivalent inverse cipher
 </article>
 
 <article class="doc-entry" id="t-KeyError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">KeyError</strong></code><span class="doc-sig-links"><a href="#t-KeyError" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L47" title="View source at line 47">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">KeyError</strong></code><span class="doc-sig-links"><a href="#t-KeyError" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L50" title="View source at line 50">Source</a></span></div>
 <div class="doc-body">
 
 A key or block of the wrong length.
@@ -51,7 +51,7 @@ A key or block of the wrong length.
 # Signatures
 
 <article class="doc-entry" id="c-ArmAes">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmAes</strong></code><span class="doc-sig-links"><a href="#c-ArmAes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L33" title="View source at line 33">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmAes</strong></code><span class="doc-sig-links"><a href="#c-ArmAes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L47" title="View source at line 47">Source</a></span></div>
 <div class="doc-body">
 
 Target-profile evidence that the ARMv8 AES instructions may execute.
@@ -63,7 +63,7 @@ Only profiles that guarantee the cryptography extension should name this capabil
 # Values
 
 <article class="doc-entry" id="v-block-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-block-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L28" title="View source at line 28">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-block-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L31" title="View source at line 31">Source</a></span></div>
 <div class="doc-body">
 
 AES block size in bytes, always 16.
@@ -72,7 +72,7 @@ AES block size in bytes, always 16.
 </article>
 
 <article class="doc-entry" id="v-cipher">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/cipher/#t-BlockCipher" title="crypto/cipher.BlockCipher">BlockCipher</a></code><span class="doc-sig-links"><a href="#v-cipher" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L230" title="View source at line 230">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/cipher/#t-BlockCipher" title="crypto/cipher.BlockCipher">BlockCipher</a></code><span class="doc-sig-links"><a href="#v-cipher" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L233" title="View source at line 233">Source</a></span></div>
 <div class="doc-body">
 
 Adapt a key to the generic block-cipher modes.
@@ -81,7 +81,7 @@ Adapt a key to the generic block-cipher modes.
 </article>
 
 <article class="doc-entry" id="v-decrypt-block">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decrypt-block</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-KeyError" title="crypto/aes.KeyError">KeyError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decrypt-block" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L224" title="View source at line 224">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decrypt-block</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-KeyError" title="crypto/aes.KeyError">KeyError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decrypt-block" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L227" title="View source at line 227">Source</a></span></div>
 <div class="doc-body">
 
 Decrypt exactly sixteen bytes into fresh storage.
@@ -90,7 +90,7 @@ Decrypt exactly sixteen bytes into fresh storage.
 </article>
 
 <article class="doc-entry" id="v-decrypt-word">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decrypt-word</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-decrypt-word" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L204" title="View source at line 204">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decrypt-word</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-decrypt-word" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L207" title="View source at line 207">Source</a></span></div>
 <div class="doc-body">
 
 Decrypt one canonical block.
@@ -99,7 +99,7 @@ Decrypt one canonical block.
 </article>
 
 <article class="doc-entry" id="v-encrypt-block">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encrypt-block</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-KeyError" title="crypto/aes.KeyError">KeyError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encrypt-block" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L218" title="View source at line 218">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encrypt-block</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-KeyError" title="crypto/aes.KeyError">KeyError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encrypt-block" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L221" title="View source at line 221">Source</a></span></div>
 <div class="doc-body">
 
 Encrypt exactly sixteen bytes into fresh storage.
@@ -108,7 +108,7 @@ Encrypt exactly sixteen bytes into fresh storage.
 </article>
 
 <article class="doc-entry" id="v-encrypt-word">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encrypt-word</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-encrypt-word" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L190" title="View source at line 190">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encrypt-word</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-encrypt-word" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L193" title="View source at line 193">Source</a></span></div>
 <div class="doc-body">
 
 Encrypt one canonical block.
@@ -117,7 +117,7 @@ Encrypt one canonical block.
 </article>
 
 <article class="doc-entry" id="v-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-KeyError" title="crypto/aes.KeyError">KeyError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a></code><span class="doc-sig-links"><a href="#v-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L60" title="View source at line 60">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-KeyError" title="crypto/aes.KeyError">KeyError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a></code><span class="doc-sig-links"><a href="#v-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L63" title="View source at line 63">Source</a></span></div>
 <div class="doc-body">
 
 Expand a 16-, 24- or 32-byte key, selecting hardware rounds when the processor supports them.
@@ -126,7 +126,7 @@ Expand a 16-, 24- or 32-byte key, selecting hardware rounds when the processor s
 </article>
 
 <article class="doc-entry" id="v-key-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">key-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-KeyError" title="crypto/aes.KeyError">KeyError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-key-error-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L54" title="View source at line 54">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">key-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-KeyError" title="crypto/aes.KeyError">KeyError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-key-error-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L57" title="View source at line 57">Source</a></span></div>
 <div class="doc-body">
 
 Render a key or block size error.
@@ -135,7 +135,7 @@ Render a key or block size error.
 </article>
 
 <article class="doc-entry" id="v-key-hardware">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">key-hardware</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-key-hardware" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L72" title="View source at line 72">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">key-hardware</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-key-hardware" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L75" title="View source at line 75">Source</a></span></div>
 <div class="doc-body">
 
 Whether this key's rounds run on hardware AES instructions.
@@ -144,7 +144,7 @@ Whether this key's rounds run on hardware AES instructions.
 </article>
 
 <article class="doc-entry" id="v-key-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">key-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-key-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L68" title="View source at line 68">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">key-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-key-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L71" title="View source at line 71">Source</a></span></div>
 <div class="doc-body">
 
 Key size in bytes: 16, 24 or 32.
@@ -153,7 +153,7 @@ Key size in bytes: 16, 24 or 32.
 </article>
 
 <article class="doc-entry" id="v-portable-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">portable-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-KeyError" title="crypto/aes.KeyError">KeyError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a></code><span class="doc-sig-links"><a href="#v-portable-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L64" title="View source at line 64">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">portable-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-KeyError" title="crypto/aes.KeyError">KeyError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/aes/#t-Key" title="crypto/aes.Key">Key</a></code><span class="doc-sig-links"><a href="#v-portable-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/aes/source/#L67" title="View source at line 67">Source</a></span></div>
 <div class="doc-body">
 
 Expand a key that always uses the constant-time portable rounds, whatever the processor supports.

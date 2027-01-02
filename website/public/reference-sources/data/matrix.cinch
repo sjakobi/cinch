@@ -47,17 +47,17 @@
 --     inverse; the general power needs exponentiation by squaring over
 --     a decomposition).
 
-import data/string as string
 import data/bool
 import data/list
 import data/machine
 import data/option hiding (map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, length, concat)
+import data/string hiding (concat, length, sb-is-empty)
+import data/string as string
 
-export Matrix, matrix, rows, cols, at, add, sub, scale, mul, mul-vector, transpose, identity, determinant, equals, equals-within, to-string
+export Matrix, matrix, rows, cols, at, add, sub, scale, mul, mul-vector, transpose, identity,
+  determinant, equals, equals-within, to-string
 export Error, RaggedRows, DimensionMismatch, VectorMismatch, IndexOutOfRange, NotSquare
-
 
 -- The dense matrix: the dimensions and the row-major rows. The
 -- constructor is module-private (the ragged invariant lives at
@@ -83,7 +83,6 @@ data Error
   -- (rows, cols): `determinant` of a non-square matrix.
   | NotSquare: Nat -> Nat -> Error
 
-
 rows: Matrix -> Nat
 rows m = case m of
   MkMatrix r c xss -> r
@@ -96,13 +95,11 @@ matrix-rows: Matrix -> List (List F64)
 matrix-rows m = case m of
   MkMatrix r c xss -> xss
 
-
 zero-f64: F64
 zero-f64 = i64-to-f64 0
 
 one-f64: F64
 one-f64 = i64-to-f64 1
-
 
 -- Delete the element at index `j` (the minor rebuild drops column
 -- `j` from every row). Not `Data.List`'s `drop`: `drop j` removes the
@@ -155,7 +152,6 @@ first-float row = case row of
   Nil -> zero-f64
   Cons x xs -> x
 
-
 -- Construct a matrix from its rows: the first row fixes the width
 -- and every later row must match it. Ragged input is refused here,
 -- before any value exists, so `at`/`rows`/`cols` never see a ragged
@@ -174,7 +170,6 @@ check-widths w idx xss = case xss of
     if length-nat r == w then check-widths w (idx + 1) rs
     else Some (RaggedRows idx w (length-nat r))
 
-
 -- The cell, or a named `IndexOutOfRange`. Both indices are
 -- zero-based; the guard makes `row-of`/`element-of` total so their
 -- fallback is never observed.
@@ -184,7 +179,6 @@ at m i j =
     if j < cols m then Ok (element-of j (row-of i (matrix-rows m)))
     else Err (IndexOutOfRange i j (rows m) (cols m))
   else Err (IndexOutOfRange i j (rows m) (cols m))
-
 
 same-shape: Matrix -> Matrix -> Bool
 same-shape a b = rows a == rows b && cols a == cols b
@@ -219,7 +213,6 @@ scale: F64 -> Matrix -> Matrix
 scale k m =
   MkMatrix (rows m) (cols m) (map (\row -> map (\x -> mul-f64 k x) row) (matrix-rows m))
 
-
 dot: List F64 -> List F64 -> F64
 dot xs ys = case xs of
   Nil -> zero-f64
@@ -253,10 +246,8 @@ mul-vector m v =
   if cols m == length-nat v then Ok (row-times-vector (matrix-rows m) v)
   else Err (VectorMismatch (cols m) (length-nat v))
 
-
 transpose: Matrix -> Matrix
 transpose m = MkMatrix (cols m) (rows m) (transpose-rows (matrix-rows m))
-
 
 identity: Nat -> Matrix
 identity n = MkMatrix n n (identity-rows n 0)
@@ -268,7 +259,6 @@ identity-row: Nat -> Nat -> Nat -> List F64
 identity-row n i j =
   if j >= n then Nil
   else Cons (if i == j then one-f64 else zero-f64) (identity-row n i (j + 1))
-
 
 -- Cofactor expansion along the first row (see the header: O(n!) time,
 -- each minor rebuild O(n^2)). A non-square matrix is refused before
@@ -295,7 +285,6 @@ cofactor-sum row rest j sign acc = case row of
 
 minor: List (List F64) -> Nat -> List (List F64)
 minor xss j = map (\row -> drop-at j row) xss
-
 
 -- Exact elementwise equality (via `feq-f64`: `F64` carries no `Eq`
 -- instance, so equality is a function, not `==`).
@@ -346,7 +335,6 @@ close-enough tol x y = fle-f64 (abs-f64 (sub-f64 x y)) tol
 
 equals-within: F64 -> Matrix -> Matrix -> Bool
 equals-within tol a b = same-shape a b && rows-close tol (matrix-rows a) (matrix-rows b)
-
 
 -- Aligned columns: every cell rendered by `f64-to-decimal` (the
 -- shortest round-trip scientific text), each column padded on the

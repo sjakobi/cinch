@@ -44,14 +44,13 @@ aeron-phase-eq a b = case (a, b) of
 
 data State = {
   phase: Phase,
-  pub-pos: Nat,             -- Total frames published (0..6; term-len = 2 -> 3 terms)
-  sub-pos: Nat,             -- Total frames delivered to subscriber (0..pub-pos)
-  sender-limit: Nat,        -- Receiver flow-control limit (sub-pos .. sub-pos + 2, capped at 6)
-  active-term: Nat,         -- Current term id = pub-pos / 2 (0..3)
-  active-part: Nat,         -- Current 3-partition index = active-term mod 3 (0..2)
-  nak-pending: Bool,        -- True when a frame was lost and NAK retransmission is pending
-  dirty-overwrite: Bool,    -- Ghost monitor: True iff rotation overwrites an unconsumed partition
-
+  pub-pos: Nat, -- Total frames published (0..6; term-len = 2 -> 3 terms)
+  sub-pos: Nat, -- Total frames delivered to subscriber (0..pub-pos)
+  sender-limit: Nat, -- Receiver flow-control limit (sub-pos .. sub-pos + 2, capped at 6)
+  active-term: Nat, -- Current term id = pub-pos / 2 (0..3)
+  active-part: Nat, -- Current 3-partition index = active-term mod 3 (0..2)
+  nak-pending: Bool, -- True when a frame was lost and NAK retransmission is pending
+  dirty-overwrite: Bool, -- Ghost monitor: True iff rotation overwrites an unconsumed partition
 }
 init: State
 init = State {
@@ -217,7 +216,6 @@ data AbsLogState = {
   log-phase: AbsLogPhase,
   log-pub: Nat,
   log-sub: Nat,
-
 }
 abs-log-append: AbsLogState -> Option AbsLogState
 abs-log-append s = case s.log-phase of

@@ -242,6 +242,8 @@ impl Search {
                     | "Share"
                     | "Boxed"
                     | "Nonempty"
+                    | "Apart"
+                    | "ReprInto"
                     | "Runtime"
                     | "Concurrent"
                     | "Direct"

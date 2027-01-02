@@ -211,7 +211,7 @@ fn test_builder_uses_fresh_embedded_producer_without_source_shadow() {
             assert!(!entry.parent().unwrap().join("data/string.cinch").exists());
             assert!(command.iter().any(|a| a == "--interface-package-only"));
             assert_eq!(command[command.iter().position(|a| a == "--interface-package-private").unwrap() + 1], "CinchBaseObject");
-            fs::write(built_output.join("library.o"), b"object").unwrap();
+            fs::write(built_output.join("library.a"), b"object").unwrap();
             fs::write(built_output.join("library.ll"), b"LLVM").unwrap();
             fs::write(built_output.join("library.cpk"), pack(&rows, Some(&metadata)).unwrap()).unwrap();
         }

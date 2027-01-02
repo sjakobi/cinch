@@ -1,0 +1,70 @@
+-- Elide the copy of a constant Bytes initializer only when every use of
+-- its storage is accounted for. A borrow or an empty effect row alone
+-- permits mutation. No proof survives a return or an opaque call.
+import cinch/core/ops (CoreDefinition)
+import cinch/core/syntax (CApply, CUse, CoreTerm, core-type)
+import cinch/runtime-ir/bytes-readers (escapes, read-mask, reader-mask, worker-readers)
+import cinch/nominal (GlobalSymbol)
+import cinch/runtime-ir/alloc (ExprHooks, can-emit-rodata, static-byte-initializer, unwrap-rodata-term)
+import cinch/runtime-ir/cache (Local)
+import cinch/runtime-ir/llvm (count-op, string-bytes)
+import cinch/runtime-ir/plan (
+  Writer, base, checked-string-word, display-global-name, named,
+  term-can-yield, writer-program
+)
+import cinch/type/syntax (UCon)
+import data/bool (not)
+import data/list as list
+import data/list (length-nat)
+
+export emit-binding, try-share-binding, byte-arguments, reader-arguments
+
+-- Only the checked library representation gives us a counted Bytes field.
+-- Evaluate the string exactly once. Retain the field before releasing the
+-- wrapper, since even a temporary String may be its last owner.
+string-input: Writer -> CoreTerm -> Option CoreTerm
+string-input w rhs = case unwrap-rodata-term rhs of
+  CApply _ ty (CUse _ _ (GlobalSymbol symbol) "external" []) text
+    | named ty "Bytes" && display-global-name symbol == "data/string.to-bytes"
+      && can-emit-rodata w && not (term-can-yield text) ->
+      case base (core-type text) of
+        UCon name _ | checked-string-word name (writer-program w) -> Some text
+        _ -> None
+  _ -> None
+
+try-share-binding: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> Nat -> CoreTerm -> CoreTerm -> Option (Writer, String)
+try-share-binding hooks definitions locals w id rhs body =
+  let readers = worker-readers w in
+  case string-input w rhs of
+    Some text | not (escapes readers [id] body) ->
+      case hooks.hook-expr definitions locals w text of
+        (ready, wrapper) -> case string-bytes ready wrapper of
+          (loaded, buf) ->
+            let retained = count-op True (core-type rhs) buf loaded in
+            Some (count-op False (core-type text) wrapper retained, buf)
+    _ -> case static-byte-initializer w rhs of
+      Some literal | not (escapes readers [id] body) -> Some (hooks.hook-expr definitions locals w literal)
+      _ -> None
+
+emit-binding: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> Nat -> CoreTerm -> CoreTerm -> (Writer, String)
+emit-binding hooks definitions locals w id rhs body =
+  case (try-share-binding hooks) definitions locals w id rhs body of
+    Some result -> result
+    None -> hooks.hook-expr definitions locals w rhs
+
+-- A temporary passed directly to a reader has no other users.
+byte-arguments: Writer -> String -> list/List CoreTerm -> list/List CoreTerm
+byte-arguments w name args = read-arguments w (read-mask name (length-nat args)) args
+
+reader-arguments: Writer -> String -> String -> list/List CoreTerm -> list/List CoreTerm
+reader-arguments w role name args =
+  if role /= "value" then args else
+  let readers = worker-readers w in
+  read-arguments w (reader-mask readers name (length-nat args)) args
+
+read-arguments: Writer -> list/List Bool -> list/List CoreTerm -> list/List CoreTerm
+read-arguments w mask args = case (mask, args) of
+  (read : rest, arg : more) ->
+    let value = if read then static-byte-initializer w arg else None in
+    (case value of Some literal -> literal; None -> arg) : read-arguments w rest more
+  _ -> args

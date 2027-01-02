@@ -1,206 +1,155 @@
--- Guard failure continues matching the same value. A binder in a later
--- row inherits the uses of its position, even if its name changes or it
--- becomes a wildcard. Only the guard prefix executes on that edge.
-import cinch/core/syntax (CCast, CDischarge, CForget, CGuard, CLet, CMemoScope, CPAs, CPConstructor, CPDone, CPField, CPTuple, CPVar, CPWild, CProved, CRefine, CRefineProof, CRequire, CoreConstructor, CorePattern, CoreTerm, core-data-constructors)
-import cinch/core/grind/simplex (core-alternative-covers, pattern-subsumes)
-import cinch/type/syntax (UCon, UsageOne)
-import cinch/typing/context (MayInterrupt, TypingContext, context-type-mult, pattern-type, task-type-spine, type-is, use-count, use-count-after, use-count-choice, use-count-sequence)
-import data/hash-map as hash-map
-import data/list as list
-import data/list (all, any, filter-map, foldr, map)
+-- A failed guard leaves the scrutinee in the state reached by its
+-- prefix. Track prior uses by field path as later rows bind new names.
 import algebra/semigroup
+import cinch/core/syntax (
+  CPAs, CPConstructor, CPErasedValue, CPField, CPTuple, CPVar, CPWild, CorePattern, CoreTerm
+)
+import cinch/type/syntax (UsageOne)
+import cinch/typing/context (
+  CountingPlace, PlaceUses, ResumingContext, TypingContext, context-type-mult, empty-row,
+  linear-fields-error, no-uses, pattern-type, place-use-count, projected-places, use-count-list
+)
+import cinch/typing/match-rows (
+  arriving, catch-all, children, meet, passes, row-prefix, strip-alias
+)
+import data/list (concat-map, filter-map, find-map, indexed, map)
+import data/list as list
 import text/lex/token (Span)
 
-export GuardRow (..), GuardPath, guard-row, guards-before, guard-head, guard-tail, guard-fields, incoming-uses
+export GuardRows, GuardPath, empty-rows, add-row, guard-falls-through, guards-before, guard-head,
+  guard-tail, guard-fields, incoming-uses, left-fields-error
 
-data GuardRow
-  | GuardRow: CorePattern -> CoreTerm -> GuardRow
--- Keep the full row for reachability while projecting its binder down
--- to the argument or field whose usage is being checked.
-data GuardPath
-  | GuardPath: CorePattern -> CorePattern -> Option CorePattern -> CoreTerm -> GuardPath
-
-guard-row: Span -> list/List CorePattern -> CorePattern
-guard-row sp = foldr (CPField sp) (CPDone sp)
+-- Classify each row once. An unguarded match collects covering patterns
+-- but never needs to revisit one.
+data GuardRows
+  | GuardRows: list/List CorePattern -> list/List (CorePattern, list/List CoreTerm) -> GuardRows
+empty-rows: GuardRows
+empty-rows = GuardRows [] []
+add-row: CorePattern -> CoreTerm -> GuardRows -> GuardRows
+add-row p body (GuardRows taken guarded) = case row-prefix body of
+  None -> GuardRows (p : taken) guarded
+  Some prefix -> GuardRows taken ((p, prefix) : guarded)
 
 guard-falls-through: CoreTerm -> Bool
-guard-falls-through body = case body of
-  CGuard sp ty guard value -> not (core-alternative-covers body)
-  CLet sp ty id name sc rhs value -> guard-falls-through value
-  CMemoScope _ _ _ value -> guard-falls-through value
-  CRequire sp ty value -> guard-falls-through value
-  CDischarge sp ty evidence _ value -> guard-falls-through value
-  CProved sp ty evidence value -> guard-falls-through value
-  CRefine sp ty evidence value -> guard-falls-through value
-  CRefineProof sp ty witness value -> guard-falls-through value
-  CForget sp ty value -> guard-falls-through value
-  CCast sp ty value -> guard-falls-through value
-  other -> False
-guard-uses: Nat -> CoreTerm -> Option (Nat, Nat)
-guard-uses id body = case body of
-  CGuard sp ty guard value -> use-count MayInterrupt id guard
-  CLet sp ty key name sc rhs value -> use-count-after MayInterrupt rhs (use-count MayInterrupt id rhs) (guard-uses id value)
-  CMemoScope _ _ _ value -> guard-uses id value
-  CRequire sp ty value -> guard-uses id value
-  CDischarge sp ty evidence _ value -> guard-uses id value
-  CProved sp ty evidence value -> guard-uses id value
-  CRefine sp ty evidence value -> guard-uses id value
-  CRefineProof sp ty witness value -> guard-uses id value
-  CForget sp ty value -> guard-uses id value
-  CCast sp ty value -> guard-uses id value
-  other -> Some (0, 0)
+guard-falls-through body = case row-prefix body of Some _ -> True; None -> False
 
--- Specialize the preceding rows against the pattern being checked.
--- A matching unguarded row ends a path. A matching guarded row leaves
--- its prefix on the path, including on a later wildcard.
-strip-alias: CorePattern -> CorePattern
-strip-alias p = case p of CPAs _ _ _ _ inner -> strip-alias inner; _ -> p
-catch-all: CorePattern -> Bool
-catch-all p = case strip-alias p of CPWild _ _ -> True; CPVar _ _ _ _ -> True; _ -> False
+-- Where an earlier row stands at the position being checked. It bound the
+-- value there or above, and the path leads from its binder down to the
+-- position. Or it destructured the value, or it ignored it.
+data Slot
+  | Bound: Nat -> list/List Nat -> Slot
+  | Opened: CorePattern -> Slot
+  | Ignored: Slot
 
-fields-list: CorePattern -> list/List CorePattern
-fields-list fields = case fields of CPField _ x xs -> x : fields-list xs; _ -> []
-children: CorePattern -> list/List CorePattern
-children p = case strip-alias p of
-  CPConstructor _ _ _ _ _ fields -> fields-list fields
-  CPTuple _ _ fields -> fields-list fields
-  CPField _ _ _ -> fields-list p
-  _ -> []
-wild-children: CorePattern -> list/List CorePattern
-wild-children p = map (\field -> CPWild (Span 0 0 1 1) (pattern-type field)) (children p)
+-- An earlier guarded row that a value reaching the current row can have
+-- entered: the current row, the unguarded rows ahead of it, the earlier
+-- row, its slot at the current position, and what it ran before its guard
+-- decided.
+data GuardPath
+  | GuardPath: CorePattern -> list/List CorePattern -> CorePattern -> Slot -> list/List CoreTerm -> GuardPath
 
-same-head: CorePattern -> CorePattern -> Bool
-same-head a b = case (strip-alias a, strip-alias b) of
-  (CPConstructor _ _ x _ _ _, CPConstructor _ _ y _ _ _) -> x == y
-  (CPTuple _ _ _, CPTuple _ _ _) -> True
-  (CPField _ _ _, CPField _ _ _) -> True
-  (CPDone _, CPDone _) -> True
-  (x, y) -> case pattern-subsumes x y None of Some _ -> True; None -> False
+slot: CorePattern -> Slot
+slot p = case p of
+  CPVar _ _ id _ -> Bound id []
+  CPErasedValue _ _ id _ -> Bound id []
+  CPAs _ _ id _ inner -> (case strip-alias inner of
+    CPWild _ _ -> Bound id []
+    _ -> slot inner)
+  CPWild _ _ -> Ignored
+  _ -> if catch-all p then Ignored else Opened p
 
-has-ctor: list/List CorePattern -> String -> Bool
-has-ctor heads name = any (\p -> case p of CPConstructor _ _ n _ _ _ -> n == name; _ -> False) heads
-complete-heads: TypingContext -> list/List CorePattern -> Bool
-complete-heads context heads = case heads of
-  CPTuple _ _ _ : _ -> True
-  CPConstructor _ ty _ _ _ _ : _ -> case task-type-spine ty [] of
-    (UCon name _, _) -> case hash-map/lookup name (context.data-map) of
-      Some d -> case core-data-constructors d of
-        [] -> False
-        ctors -> all (\ctor -> has-ctor heads ((ctor: CoreConstructor).constructor-name)) ctors
-      None -> type-is "Bool" ty && has-ctor heads "True" && has-ctor heads "False"
-    _ -> False
-  _ -> False
+guards-before: TypingContext -> CorePattern -> GuardRows -> list/List GuardPath
+guards-before context query (GuardRows taken guarded) =
+  filter-map (\(p, prefix) -> if passes (context.data-map) taken query p
+    then Some (GuardPath query taken p (slot p) prefix) else None) guarded
 
--- Rows keep their original binders while their remaining columns narrow.
-column-heads: list/List (list/List CorePattern, GuardRow) -> list/List CorePattern
-column-heads rows = foldr (\entry acc -> case entry of
-  (p : _, _) | not (catch-all p) && not (any (same-head p) acc) -> strip-alias p : acc
-  _ -> acc) [] rows
-specialize: CorePattern -> list/List (list/List CorePattern, GuardRow) -> list/List (list/List CorePattern, GuardRow)
-specialize head = filter-map (\entry -> case entry of
-  (p : rest, row) | catch-all p -> Some (wild-children head <> rest, row)
-  (p : rest, row) | same-head p head -> Some (children p <> rest, row)
-  _ -> None)
-defaults: list/List (list/List CorePattern, GuardRow) -> list/List (list/List CorePattern, GuardRow)
-defaults = filter-map (\entry -> case entry of (p : rest, row) | catch-all p -> Some (rest, row); _ -> None)
+step: (Slot -> Slot) -> list/List GuardPath -> list/List GuardPath
+step move = map (\(GuardPath query taken prior at prefix) -> GuardPath query taken prior (move at) prefix)
 
--- The outer None means unreachable. Some None means a reachable
--- path whose count is unknown. Keep that distinction when joining.
-join-paths: Option (Option (Nat, Nat)) -> Option (Option (Nat, Nat)) -> Option (Option (Nat, Nat))
-join-paths a b = case (a, b) of
-  (None, _) -> b
-  (_, None) -> a
-  (Some x, Some y) -> Some (use-count-choice x y)
+-- A field list keeps its index as the last step of a binder's path.
+next-field: list/List Nat -> list/List Nat
+next-field path = case path of
+  [] -> []
+  [index] -> [index + 1]
+  first : rest -> first : next-field rest
 
--- Reduce each specialized branch before visiting the next. Holding the
--- full list of matching paths retains every combination of columns.
-#[diverges]
-match-paths: TypingContext -> Bool -> list/List CorePattern -> list/List (list/List CorePattern, GuardRow) -> Option (Option (Nat, Nat))
-match-paths context whole query rows = case rows of
-  [] -> Some (Some (0, 0))
-  _ | any (\(ps, GuardRow _ body) -> not (guard-falls-through body) && all catch-all ps) rows -> None
-  _ -> case query of
-    [] -> Some (path-uses context whole (map (\(_, row) -> row) rows))
-    p : rest | catch-all p ->
-      let heads = column-heads rows
-          other = if complete-heads context heads then None else match-paths context whole rest (defaults rows)
-      in foldr (\h acc -> join-paths acc (match-paths context whole (wild-children h <> rest) (specialize h rows))) other heads
-    p : rest -> match-paths context whole (children p <> rest) (specialize p rows)
-
-guards-before: CorePattern -> list/List GuardRow -> list/List GuardPath
-guards-before p earlier =
-  if any (\(GuardRow _ body) -> guard-falls-through body) earlier then
-    map (\(GuardRow prior body) -> GuardPath p prior (Some prior) body) earlier
-  else []
-
--- Project each guard onto the same argument or payload position.
-field-head: CorePattern -> Option CorePattern
-field-head p = case p of CPField _ x _ -> Some x; _ -> None
-field-tail: CorePattern -> Option CorePattern
-field-tail p = case p of CPField _ _ xs -> Some xs; _ -> None
-fields: CorePattern -> Option CorePattern
-fields p = case p of CPConstructor _ _ _ _ _ xs -> Some xs; CPTuple _ _ xs -> Some xs; _ -> None
-project: (CorePattern -> Option CorePattern) -> list/List GuardRow -> list/List GuardRow
-project select = filter-map (\(GuardRow p body) -> case select p of
-  Some slot -> Some (GuardRow slot body)
-  None -> None)
-project-paths: (CorePattern -> Option CorePattern) -> list/List GuardPath -> list/List GuardPath
-project-paths select = map (\(GuardPath query prior slot body) ->
-  GuardPath query prior (case slot of Some p -> select p; None -> None) body)
-guard-head: list/List GuardPath -> list/List GuardPath
-guard-head = project-paths field-head
-guard-tail: list/List GuardPath -> list/List GuardPath
-guard-tail = project-paths field-tail
 guard-fields: list/List GuardPath -> list/List GuardPath
-guard-fields = project-paths fields
+guard-fields = step (\at -> case at of
+  Bound id path -> Bound id (path <> [0])
+  Opened p -> (case strip-alias p of
+    CPConstructor _ _ _ _ _ fields -> Opened fields
+    CPTuple _ _ fields -> Opened fields
+    _ -> Ignored)
+  Ignored -> Ignored)
+guard-head: list/List GuardPath -> list/List GuardPath
+guard-head = step (\at -> case at of
+  Opened (CPField _ first _) -> slot first
+  Opened _ -> Ignored
+  other -> other)
+guard-tail: list/List GuardPath -> list/List GuardPath
+guard-tail = step (\at -> case at of
+  Bound id path -> Bound id (next-field path)
+  Opened (CPField _ _ rest) -> Opened rest
+  Opened _ -> Ignored
+  Ignored -> Ignored)
 
--- Splitting a product consumes the whole and leaves obligations for
--- each linear field. Another split continues at those same positions.
-#[diverges]
-fields-discharged: TypingContext -> CorePattern -> list/List GuardRow -> Bool
-fields-discharged context slots rows = case slots of
-  CPField _ p ps ->
-    let used = case context-type-mult context (pattern-type p) of
-          UsageOne -> case path-uses context True (project field-head rows) of Some (1, 1) -> True; _ -> False
-          _ -> True
-    in used && fields-discharged context ps (project field-tail rows)
-  _ -> True
+-- Uses of one place before the guard of one earlier row decided. A row
+-- that destructured the value used the whole of it once. Rows that
+-- destructure the same value share that one split.
+prior-count: TypingContext -> Bool -> list/List Nat -> Bool -> GuardPath -> Option (Nat, Nat)
+prior-count context whole place subtree (GuardPath _ _ _ at prefix) = case at of
+  Bound id path -> use-count-list (CountingPlace (path <> place) subtree (ResumingContext context empty-row)) id prefix
+  Opened _ -> if whole then Some (1, 1) else Some (0, 0)
+  Ignored -> Some (0, 0)
 
-#[diverges]
-path-uses: TypingContext -> Bool -> list/List GuardRow -> Option (Nat, Nat)
-path-uses context whole rows =
-  let direct = foldr (\(GuardRow p body) acc -> case p of
-        CPVar _ _ id _ -> use-count-sequence (guard-uses id body) acc
-        CPAs _ _ id _ _ -> use-count-sequence (guard-uses id body) acc
-        _ -> acc) (Some (0, 0)) rows
-  in if not whole then direct else case project fields rows of
-    [] -> direct
-    (GuardRow slots _) : _ -> use-count-sequence direct
-      (if fields-discharged context slots (project fields rows) then Some (1, 1) else Some (0, 1))
+below: list/List Nat -> list/List Nat -> Option (list/List Nat)
+below path place = case (path, place) of
+  ([], []) -> None
+  ([], rest) -> Some rest
+  (a : more, b : rest) -> if a == b then below more rest else None
+  _ -> None
+prior-places: GuardPath -> list/List (list/List Nat)
+prior-places (GuardPath _ _ _ at prefix) = case at of
+  Bound id path -> filter-map (below path) (projected-places id prefix)
+  _ -> []
 
--- A failed guard that leaves this position untouched has no effect on
--- its count. Remove those rows before splitting on independent columns.
--- An unguarded row must stay because it can exclude a path entirely.
-relevant-row: Bool -> GuardPath -> Option (list/List CorePattern, GuardRow)
-relevant-row whole path = case path of
-  GuardPath _ prior slot body ->
-    if not (guard-falls-through body) then Some ([prior], GuardRow prior body)
-    else case slot of
-      None -> None
-      Some p ->
-        let moved = case p of
-              CPVar _ _ id _ -> guard-uses id body
-              CPAs _ _ id _ _ -> guard-uses id body
-              _ -> case fields p of Some _ | whole -> Some (1, 1); _ -> Some (0, 0)
-        in case moved of Some (0, 0) -> None; _ -> Some ([prior], GuardRow p body)
+entered: GuardPath -> CorePattern
+entered (GuardPath _ _ prior _ _) = prior
 
-incoming-uses: TypingContext -> CorePattern -> list/List GuardPath -> Option (Nat, Nat)
+-- The uses a place has seen when it arrives, for the values `reached`.
+uses-at: TypingContext -> Bool -> CorePattern -> list/List CorePattern -> list/List GuardPath -> PlaceUses
+uses-at context whole reached taken paths = PlaceUses (concat-map prior-places paths) (\place subtree ->
+  arriving (context.data-map) taken reached (map (\path -> (entered path, prior-count context whole place subtree path)) paths))
+
+incoming-uses: TypingContext -> CorePattern -> list/List GuardPath -> PlaceUses
 incoming-uses context current paths = case paths of
-  [] -> Some (0, 0)
-  GuardPath query _ _ _ : _ ->
-    let whole = catch-all current
-        rows = filter-map (relevant-row whole) paths
-    in if not (any (\(_, GuardRow _ body) -> guard-falls-through body) rows) then Some (0, 0)
-    else case match-paths context whole [query] rows of
-      None -> Some (0, 0)
-      Some count -> count
+  GuardPath query taken _ _ _ : _ -> uses-at context (catch-all current) query taken paths
+  [] -> no-uses
+
+nth-field: Nat -> list/List GuardPath -> list/List GuardPath
+nth-field index paths = if index == 0 then guard-head paths else nth-field (index - 1) (guard-tail paths)
+
+-- A failed guard leaves the fields of a value its row destructured with
+-- the rows after it. A row that stops above those fields must find each
+-- linear one already moved, on every value that entered the earlier row.
+#[diverges]
+left-fields-error: TypingContext -> Span -> list/List GuardPath -> Option (Span, String)
+left-fields-error context sp paths = find-map (\path -> case path of
+  GuardPath query taken prior (Opened p) _ -> (case meet prior query of
+    Some reached -> find-map (left-field-error context sp paths taken reached) (indexed (children p))
+    None -> None)
+  _ -> None) paths
+#[diverges]
+left-field-error: TypingContext -> Span -> list/List GuardPath -> list/List CorePattern -> CorePattern -> (Nat, CorePattern) -> Option (Span, String)
+left-field-error context sp paths taken reached (index, field) = case context-type-mult context (pattern-type field) of
+  UsageOne ->
+    let inside = nth-field index (guard-fields paths)
+        left = uses-at context True reached taken inside
+    in (case place-use-count left of
+      Some (0, _) -> Some (sp, "multiplicity %1: linear value must be used exactly once on every path (a failed guard leaves a field unused)")
+      _ -> case linear-fields-error context sp (pattern-type field) left of
+        Some error -> Some error
+        -- Descend only through this row's children. The other rows
+        -- contribute uses at this path and have their own traversal.
+        None -> find-map (left-field-error context sp inside taken reached) (indexed (children field)))
+  _ -> None

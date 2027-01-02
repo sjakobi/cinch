@@ -1,0 +1,9 @@
+-- expect: check
+test: Bool -> Bool -> Bool %aff -> Bool
+test a b x = case (a, b) of
+  (True, True) | x -> True
+  (_, False) -> x
+  (_, True) -> False
+
+main: Int
+main = 0

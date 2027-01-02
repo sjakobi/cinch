@@ -6,25 +6,30 @@
 -- unused low symbol bits are discarded. Complete quanta use portable 128-bit
 -- SIMD and SWAR; custom lookup tables are private, immutable copies of caller bytes.
 
-import data/string as string
 import data/bool
 import data/bytes
-import data/machine
-import data/wide
 import data/char
 import data/list
+import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import data/wide
 
 export Alphabet, Standard, Hex
 export Error, InvalidBase32Character, InvalidBase32Length, InvalidBase32Padding
 export encode, decode, raw-encode, raw-decode
 export Encoding, standard-encoding, hex-encoding, encoding, with-padding
-export ConfigError, AlphabetLength, AlphabetNewline, AlphabetDuplicate, PaddingValue, PaddingCollision, config-error-message
+export ConfigError, AlphabetLength, AlphabetNewline, AlphabetDuplicate, PaddingValue,
+  PaddingCollision, config-error-message
 export encoding-alphabet, encoding-padding, encoded-length, decoded-length
-export InputError, InvalidBase32Byte, TruncatedBase32Quantum, ShortDestination, input-error-offset, input-error-message
+export InputError, InvalidBase32Byte, TruncatedBase32Quantum, ShortDestination, input-error-offset,
+  input-error-message
 export encode-bytes, encode-text, encode-append, base32-encode-into
 export decode-bytes, decode-text, decode-prefix, decode-append, decode-into
 export Encoder, encoder, encoder-feed, encoder-finish

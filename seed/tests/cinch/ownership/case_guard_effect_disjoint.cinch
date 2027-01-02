@@ -1,0 +1,23 @@
+-- expect: check
+data %1 Token
+  | Token: Bool -> Token
+
+consume: Token %1 -> Bool
+consume (Token flag) = flag
+
+effect Event
+  poke: Int -> [Event] Int
+
+burn: Token %1 -> [Event] Bool
+burn t =
+  let done = consume t in
+  if poke 1 > 0 then done else done
+
+test: Bool -> Token %1 -> [Event] Bool
+test b t = case b of
+  True | burn t -> True
+  False -> consume t
+  True -> False
+
+main: Int
+main = 0

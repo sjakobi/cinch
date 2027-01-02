@@ -22,10 +22,12 @@ import cinch/lowering-scope (LoweringLocal, LoweringModule, LoweringScope, Lower
 import cinch/target (TargetProfile)
 import data/bool as bool
 import data/char (digit-value)
-import data/list (reverse)
+import data/list (map, reverse, sort-by)
 import data/list as list
+import data/machine (eq-u64, gt-u64, lt-u64, wrapping-add-u64)
 import data/nat
-import data/option
+import data/option hiding (map)
+import data/ordering (EQ, GT, LT, Ordering)
 import data/string (unpack)
 import effect/sequencing (OptionSequencing)
 import relation/eq (Eq)
@@ -41,6 +43,8 @@ export tuning-with-target-profile
 export tuning-is-latency, tuning-is-throughput, tuning-is-release, tuning-lowering-scope
 export strategy-name, parse-compile-strategy, parse-nat-word
 export tuning-chunk-size, chunk-list, flatten-lists, apply-worker-budget
+export lpt-bin-count, lpt-pack-bins, compare-indexed-pair
+export with-phase-arena-option, with-phase-arena-list, with-phase-arena-chunked
 
 data CompileStrategy
   | Latency: CompileStrategy
@@ -210,6 +214,86 @@ flatten-loop groups acc = case groups of
 flatten-lists: forall a. list/List (list/List a) -> list/List a
 flatten-lists groups = flatten-loop groups []
 
+-- Compare indexed result pairs ascending by original input position.
+compare-indexed-pair: forall a. (Nat, a) -> (Nat, a) -> Ordering
+compare-indexed-pair a b = case (a, b) of
+  ((ia, _), (ib, _)) ->
+    if ia < ib then LT
+    else if ia > ib then GT
+    else EQ
+
+compare-weighted-desc: forall a. (Nat, U64, a) -> (Nat, U64, a) -> Ordering
+compare-weighted-desc a b = case (a, b) of
+  ((ia, wa, _), (ib, wb, _)) ->
+    if gt-u64 wa wb then LT
+    else if lt-u64 wa wb then GT
+    else if ia < ib then LT
+    else if ia > ib then GT
+    else EQ
+
+compare-bin-desc: forall a. (U64, list/List (Nat, a)) -> (U64, list/List (Nat, a)) -> Ordering
+compare-bin-desc a b = case (a, b) of
+  ((wa, _), (wb, _)) ->
+    if gt-u64 wa wb then LT
+    else if lt-u64 wa wb then GT
+    else EQ
+
+empty-lpt-bins: forall a. Nat -> list/List (U64, list/List (Nat, a))
+empty-lpt-bins n =
+  if n == 0 then []
+  else (0, []) : empty-lpt-bins (n - 1)
+
+-- Insert `(idx, x)` of weight `w` into the lightest bin in a small list of bins.
+min-bin-weight: forall a. U64 -> list/List (U64, list/List (Nat, a)) -> U64
+min-bin-weight best bins = case bins of
+  [] -> best
+  (bw, _) : rest -> min-bin-weight (if lt-u64 bw best then bw else best) rest
+
+lpt-insert-lightest: forall a. U64 -> U64 -> (Nat, a) -> list/List (U64, list/List (Nat, a)) -> list/List (U64, list/List (Nat, a))
+lpt-insert-lightest target w item bins = case bins of
+  [] -> []
+  (bw, items) : rest ->
+    if eq-u64 bw target then (wrapping-add-u64 bw w, item : items) : rest
+    else (bw, items) : lpt-insert-lightest target w item rest
+
+lpt-assign-all: forall a. list/List (Nat, U64, a) -> list/List (U64, list/List (Nat, a)) -> list/List (U64, list/List (Nat, a))
+lpt-assign-all items bins = case items of
+  [] -> bins
+  (idx, w, x) : rest -> case bins of
+    [] -> bins
+    (first-w, _) : more ->
+      let lightest = min-bin-weight first-w more
+      in lpt-assign-all rest (lpt-insert-lightest lightest w (idx, x) bins)
+
+lpt-nonempty-bins: forall a. list/List (U64, list/List (Nat, a)) -> list/List (U64, list/List (Nat, a))
+lpt-nonempty-bins bins = case bins of
+  [] -> []
+  (_, []) : rest -> lpt-nonempty-bins rest
+  b : rest -> b : lpt-nonempty-bins rest
+
+-- Number of LPT bins to match runtime `run_range` eager fan-out (`min(2 * workers, total)`).
+lpt-bin-count: CompileTuning -> Nat -> Nat
+lpt-bin-count tuning total =
+  let eff = if tuning.workers == 0 then (4: Nat) else tuning.workers
+      target = eff * 2
+  in if total < target then total else target
+
+-- Pack weighted `(idx, weight, item)` entries into balanced bins ordered
+-- `[B0, B_{k-1}, ..., B2, B1]` so `run_range` gives the owner `B0` (#1 heaviest)
+-- and thieves steal `B1`, `B2`, `B3` first from the deque tail.
+lpt-pack-bins: forall a. Nat -> list/List (Nat, U64, a) -> list/List (list/List (Nat, a))
+lpt-pack-bins bin-count items =
+  if bin-count <= 1 then
+    [map (\(idx, _, x) -> (idx, x)) items]
+  else
+    let sorted = sort-by compare-weighted-desc items
+        filled = lpt-assign-all sorted (empty-lpt-bins bin-count)
+        nonempty = sort-by compare-bin-desc (lpt-nonempty-bins filled)
+        ordered = case nonempty of
+          [] -> []
+          heaviest : rest -> heaviest : reverse rest
+    in map (\pair -> case pair of (_, xs) -> reverse xs) ordered
+
 -- Configure the runtime's work-stealing participant count when an
 -- explicit worker count (> 0) was requested. Zero leaves the runtime
 -- default (`CINCH_THREADS` or host CPU parallelism) intact.
@@ -217,3 +301,42 @@ apply-worker-budget: Nat -> Unit
 apply-worker-budget count =
   if count == 0 then ()
   else parWorkers count
+
+foreign import ccall "cinch.runtime.arenaNew" phase-arena-enter: I64 -> I64
+foreign import ccall "cinch.runtime.arenaLeave" phase-arena-exit: I64 -> I64
+
+phase-option-is-none: forall e. Option e -> Bool
+phase-option-is-none opt = case opt of
+  None -> True
+  Some _ -> False
+
+phase-list-is-empty: forall e. list/List e -> Bool
+phase-list-is-empty xs = case xs of
+  [] -> True
+  _ : _ -> False
+
+with-phase-arena-option: forall a e. I64 -> (a -> Option e) -> a -> Option e
+with-phase-arena-option bytes f x =
+  case phase-arena-enter bytes of
+    h -> case phase-option-is-none (f x) of
+      True -> (case phase-arena-exit h of _ -> None)
+      False -> (case phase-arena-exit h of _ -> f x)
+
+with-phase-arena-list: forall a e. I64 -> (a -> list/List e) -> a -> list/List e
+with-phase-arena-list bytes f x =
+  case phase-arena-enter bytes of
+    h -> case phase-list-is-empty (f x) of
+      True -> (case phase-arena-exit h of _ -> [])
+      False -> (case phase-arena-exit h of _ -> f x)
+
+with-phase-arena-chunked-loop: forall a e. I64 -> (list/List a -> list/List e) -> list/List (list/List a) -> list/List (list/List e) -> list/List e
+with-phase-arena-chunked-loop bytes f chunks acc = case chunks of
+  [] -> flatten-lists (reverse acc)
+  batch : rest -> with-phase-arena-chunked-loop bytes f rest ((with-phase-arena-list bytes f batch) : acc)
+
+-- Run a list-producing pure check in bounded phase arenas so each arena stays
+-- L2-resident and recycles its chunk from CHUNK_POOL instead of growing across
+-- hundreds of definitions.
+with-phase-arena-chunked: forall a e. I64 -> Nat -> (list/List a -> list/List e) -> list/List a -> list/List e
+with-phase-arena-chunked bytes max-chunk f xs =
+  with-phase-arena-chunked-loop bytes f (chunk-list max-chunk xs) []

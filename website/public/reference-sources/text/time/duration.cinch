@@ -153,26 +153,32 @@
 --     the earlier checks make unreachable, would read as
 --     `DurationTextUnitLimit 0`.
 
-import text/time/scan as scan
-import data/time/span as span
+import algebra/arithmetic
+import data/bytes hiding (from-list)
 import data/machine
-import data/wide
 import data/option
 import data/result hiding (from, map)
-import data/bytes hiding (from-list)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare)
-import algebra/arithmetic
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-len,
+  sb-new
+)
+import data/time/duration (Duration, from-i128-nanos, total-nanos)
+import data/time/span (
+  Calendar, Class, Clock, Span, clock-from-units, days, from-units, hours, microseconds,
+  milliseconds, minutes, months, nanoseconds, seconds, weeks, years
+)
+import data/time/span as span
+import data/time/unit (
+  Day, Hour, Microsecond, Millisecond, Minute, Month, Nanosecond, Second, TimeUnit, Week, Year
+)
+import data/wide
 import relation/eq
 import relation/ord
 import text/time/scan (
-  bytes-of-string, string-of-bytes, byte-at, digit-at, count-digits, is-space, put-byte, put-digits,
-  quot, fraction-digits, fraction-head)
-import data/time/unit (
-  TimeUnit, Year, Month, Week, Day, Hour, Minute, Second, Millisecond, Microsecond, Nanosecond)
-import data/time/duration (Duration, from-i128-nanos, total-nanos)
-import data/time/span (
-  Span, Class, Clock, Calendar, from-units, clock-from-units, years, months, weeks, days, hours,
-  minutes, seconds, milliseconds, microseconds, nanoseconds)
+  byte-at, bytes-of-string, count-digits, digit-at, fraction-digits, fraction-head, is-space,
+  put-byte, put-digits, quot, string-of-bytes
+)
+import text/time/scan as scan
 
 export TextError
 export TextEmpty, TextMissingP, TextLowercaseDesignator
@@ -202,7 +208,6 @@ export friendly-with-designator, friendly-with-spacing, friendly-with-comma
 export friendly-with-sign, friendly-with-fractional
 export friendly-with-precision, friendly-with-shortest-precision
 export friendly-with-clock-form, friendly-with-zero-unit, friendly-with-unicode-micro
-
 
 -- Every refusal, each with the byte position it was detected at.
 data TextError
@@ -880,159 +885,159 @@ word-rank a c = if c == 0 then word-rank-short a else word-rank-long a c
 
 word-rank-short: I64 -> I64
 word-rank-short a =
-  if a == 121 then 0  -- y
-  else if a == 31090 then 0  -- yr
-  else if a == 7959155 then 0  -- yrs
-  else if a == 2036687218 then 0  -- year
-  else if a == 521391927923 then 0  -- years
-  else if a == 28015 then 1  -- mo
-  else if a == 7171955 then 1  -- mos
-  else if a == 470020945000 then 1  -- month
-  else if a == 120325361920115 then 1  -- months
-  else if a == 119 then 2  -- w
-  else if a == 30571 then 2  -- wk
-  else if a == 7826291 then 2  -- wks
-  else if a == 2003133803 then 2  -- week
-  else if a == 512802253683 then 2  -- weeks
-  else if a == 100 then 3  -- d
-  else if a == 6578553 then 3  -- day
-  else if a == 1684109683 then 3  -- days
-  else if a == 104 then 4  -- h
-  else if a == 26738 then 4  -- hr
-  else if a == 6845043 then 4  -- hrs
-  else if a == 1752135026 then 4  -- hour
-  else if a == 448546566771 then 4  -- hours
-  else if a == 109 then 5  -- m
-  else if a == 7170414 then 5  -- min
-  else if a == 1835626099 then 5  -- mins
-  else if a == 120299592184933 then 5  -- minute
-  else if a == 30796695599342963 then 5  -- minutes
-  else if a == 115 then 6  -- s
-  else if a == 7562595 then 6  -- sec
-  else if a == 1936024435 then 6  -- secs
-  else if a == 126879297138276 then 6  -- second
-  else if a == 32481100067398771 then 6  -- seconds
-  else if a == 28019 then 7  -- ms
-  else if a == 1836279139 then 7  -- msec
-  else if a == 470087459699 then 7  -- msecs
-  else if a == 469920148585 then 7  -- milli
-  else if a == 120299558037875 then 7  -- millis
-  else if a == 30067 then 8  -- us
-  else if a == 12760435 then 8  -- <U+00B5>s
-  else if a == 13548659 then 8  -- <U+03BC>s
-  else if a == 1970496867 then 8  -- usec
-  else if a == 504447198067 then 8  -- usecs
-  else if a == 469919560303 then 8  -- micro
-  else if a == 120299407437683 then 8  -- micros
-  else if a == 28275 then 9  -- ns
-  else if a == 1853056355 then 9  -- nsec
-  else if a == 474382426995 then 9  -- nsecs
-  else if a == 1851879023 then 9  -- nano
-  else if a == 474081030003 then 9  -- nanos
+  if a == 121 then 0 -- y
+  else if a == 31090 then 0 -- yr
+  else if a == 7959155 then 0 -- yrs
+  else if a == 2036687218 then 0 -- year
+  else if a == 521391927923 then 0 -- years
+  else if a == 28015 then 1 -- mo
+  else if a == 7171955 then 1 -- mos
+  else if a == 470020945000 then 1 -- month
+  else if a == 120325361920115 then 1 -- months
+  else if a == 119 then 2 -- w
+  else if a == 30571 then 2 -- wk
+  else if a == 7826291 then 2 -- wks
+  else if a == 2003133803 then 2 -- week
+  else if a == 512802253683 then 2 -- weeks
+  else if a == 100 then 3 -- d
+  else if a == 6578553 then 3 -- day
+  else if a == 1684109683 then 3 -- days
+  else if a == 104 then 4 -- h
+  else if a == 26738 then 4 -- hr
+  else if a == 6845043 then 4 -- hrs
+  else if a == 1752135026 then 4 -- hour
+  else if a == 448546566771 then 4 -- hours
+  else if a == 109 then 5 -- m
+  else if a == 7170414 then 5 -- min
+  else if a == 1835626099 then 5 -- mins
+  else if a == 120299592184933 then 5 -- minute
+  else if a == 30796695599342963 then 5 -- minutes
+  else if a == 115 then 6 -- s
+  else if a == 7562595 then 6 -- sec
+  else if a == 1936024435 then 6 -- secs
+  else if a == 126879297138276 then 6 -- second
+  else if a == 32481100067398771 then 6 -- seconds
+  else if a == 28019 then 7 -- ms
+  else if a == 1836279139 then 7 -- msec
+  else if a == 470087459699 then 7 -- msecs
+  else if a == 469920148585 then 7 -- milli
+  else if a == 120299558037875 then 7 -- millis
+  else if a == 30067 then 8 -- us
+  else if a == 12760435 then 8 -- <U+00B5>s
+  else if a == 13548659 then 8 -- <U+03BC>s
+  else if a == 1970496867 then 8 -- usec
+  else if a == 504447198067 then 8 -- usecs
+  else if a == 469919560303 then 8 -- micro
+  else if a == 120299407437683 then 8 -- micros
+  else if a == 28275 then 9 -- ns
+  else if a == 1853056355 then 9 -- nsec
+  else if a == 474382426995 then 9 -- nsecs
+  else if a == 1851879023 then 9 -- nano
+  else if a == 474081030003 then 9 -- nanos
   else -1
 
 word-rank-long: I64 -> I64 -> I64
 word-rank-long a c =
-  if a == 30796686857696101 && c == 1668247140 then 7  -- millisecond
-  else if a == 30796686857696101 && c == 427071267955 then 7  -- milliseconds
-  else if a == 30796648304046949 && c == 1668247140 then 8  -- microsecond
-  else if a == 30796648304046949 && c == 427071267955 then 8  -- microseconds
-  else if a == 31069374382302563 && c == 7302756 then 9  -- nanosecond
-  else if a == 31069374382302563 && c == 1869505651 then 9  -- nanoseconds
+  if a == 30796686857696101 && c == 1668247140 then 7 -- millisecond
+  else if a == 30796686857696101 && c == 427071267955 then 7 -- milliseconds
+  else if a == 30796648304046949 && c == 1668247140 then 8 -- microsecond
+  else if a == 30796648304046949 && c == 427071267955 then 8 -- microseconds
+  else if a == 31069374382302563 && c == 7302756 then 9 -- nanosecond
+  else if a == 31069374382302563 && c == 1869505651 then 9 -- nanoseconds
   else -1
 
 -- The printer's designators as keys, by rank. `12760435` in
 -- `label-head` is `s` after U+00B5 in UTF-8.
 label-compact: I64 -> I64
 label-compact r =
-  if r == 0 then 121  -- y
-  else if r == 1 then 28015  -- mo
-  else if r == 2 then 119  -- w
-  else if r == 3 then 100  -- d
-  else if r == 4 then 104  -- h
-  else if r == 5 then 109  -- m
-  else if r == 6 then 115  -- s
-  else if r == 7 then 28019  -- ms
-  else if r == 8 then 30067  -- us
-  else 28275  -- ns
+  if r == 0 then 121 -- y
+  else if r == 1 then 28015 -- mo
+  else if r == 2 then 119 -- w
+  else if r == 3 then 100 -- d
+  else if r == 4 then 104 -- h
+  else if r == 5 then 109 -- m
+  else if r == 6 then 115 -- s
+  else if r == 7 then 28019 -- ms
+  else if r == 8 then 30067 -- us
+  else 28275 -- ns
 
 label-short-one: I64 -> I64
 label-short-one r =
-  if r == 0 then 31090  -- yr
-  else if r == 1 then 28015  -- mo
-  else if r == 2 then 30571  -- wk
-  else if r == 3 then 6578553  -- day
-  else if r == 4 then 26738  -- hr
-  else if r == 5 then 7170414  -- min
-  else if r == 6 then 7562595  -- sec
-  else if r == 7 then 1836279139  -- msec
-  else if r == 8 then 1970496867  -- usec
-  else 1853056355  -- nsec
+  if r == 0 then 31090 -- yr
+  else if r == 1 then 28015 -- mo
+  else if r == 2 then 30571 -- wk
+  else if r == 3 then 6578553 -- day
+  else if r == 4 then 26738 -- hr
+  else if r == 5 then 7170414 -- min
+  else if r == 6 then 7562595 -- sec
+  else if r == 7 then 1836279139 -- msec
+  else if r == 8 then 1970496867 -- usec
+  else 1853056355 -- nsec
 
 label-short-many: I64 -> I64
 label-short-many r =
-  if r == 0 then 7959155  -- yrs
-  else if r == 1 then 7171955  -- mos
-  else if r == 2 then 7826291  -- wks
-  else if r == 3 then 1684109683  -- days
-  else if r == 4 then 6845043  -- hrs
-  else if r == 5 then 1835626099  -- mins
-  else if r == 6 then 1936024435  -- secs
-  else if r == 7 then 470087459699  -- msecs
-  else if r == 8 then 504447198067  -- usecs
-  else 474382426995  -- nsecs
+  if r == 0 then 7959155 -- yrs
+  else if r == 1 then 7171955 -- mos
+  else if r == 2 then 7826291 -- wks
+  else if r == 3 then 1684109683 -- days
+  else if r == 4 then 6845043 -- hrs
+  else if r == 5 then 1835626099 -- mins
+  else if r == 6 then 1936024435 -- secs
+  else if r == 7 then 470087459699 -- msecs
+  else if r == 8 then 504447198067 -- usecs
+  else 474382426995 -- nsecs
 
 label-verbose-one: I64 -> I64
 label-verbose-one r =
-  if r == 0 then 2036687218  -- year
-  else if r == 1 then 470020945000  -- month
-  else if r == 2 then 2003133803  -- week
-  else if r == 3 then 6578553  -- day
-  else if r == 4 then 1752135026  -- hour
-  else if r == 5 then 120299592184933  -- minute
-  else if r == 6 then 126879297138276  -- second
-  else if r == 7 then 30796686857696101  -- millisecond
-  else if r == 8 then 30796648304046949  -- microsecond
-  else 31069374382302563  -- nanosecond
+  if r == 0 then 2036687218 -- year
+  else if r == 1 then 470020945000 -- month
+  else if r == 2 then 2003133803 -- week
+  else if r == 3 then 6578553 -- day
+  else if r == 4 then 1752135026 -- hour
+  else if r == 5 then 120299592184933 -- minute
+  else if r == 6 then 126879297138276 -- second
+  else if r == 7 then 30796686857696101 -- millisecond
+  else if r == 8 then 30796648304046949 -- microsecond
+  else 31069374382302563 -- nanosecond
 
 label-verbose-many: I64 -> I64
 label-verbose-many r =
-  if r == 0 then 521391927923  -- years
-  else if r == 1 then 120325361920115  -- months
-  else if r == 2 then 512802253683  -- weeks
-  else if r == 3 then 1684109683  -- days
-  else if r == 4 then 448546566771  -- hours
-  else if r == 5 then 30796695599342963  -- minutes
-  else if r == 6 then 32481100067398771  -- seconds
-  else if r == 7 then 30796686857696101  -- milliseconds
-  else if r == 8 then 30796648304046949  -- microseconds
-  else 31069374382302563  -- nanoseconds
+  if r == 0 then 521391927923 -- years
+  else if r == 1 then 120325361920115 -- months
+  else if r == 2 then 512802253683 -- weeks
+  else if r == 3 then 1684109683 -- days
+  else if r == 4 then 448546566771 -- hours
+  else if r == 5 then 30796695599342963 -- minutes
+  else if r == 6 then 32481100067398771 -- seconds
+  else if r == 7 then 30796686857696101 -- milliseconds
+  else if r == 8 then 30796648304046949 -- microseconds
+  else 31069374382302563 -- nanoseconds
 
 label-verbose-one-tail: I64 -> I64
 label-verbose-one-tail r =
-  if r == 0 then 0  -- year
-  else if r == 1 then 0  -- month
-  else if r == 2 then 0  -- week
-  else if r == 3 then 0  -- day
-  else if r == 4 then 0  -- hour
-  else if r == 5 then 0  -- minute
-  else if r == 6 then 0  -- second
-  else if r == 7 then 1668247140  -- millisecond
-  else if r == 8 then 1668247140  -- microsecond
-  else 7302756  -- nanosecond
+  if r == 0 then 0 -- year
+  else if r == 1 then 0 -- month
+  else if r == 2 then 0 -- week
+  else if r == 3 then 0 -- day
+  else if r == 4 then 0 -- hour
+  else if r == 5 then 0 -- minute
+  else if r == 6 then 0 -- second
+  else if r == 7 then 1668247140 -- millisecond
+  else if r == 8 then 1668247140 -- microsecond
+  else 7302756 -- nanosecond
 
 label-verbose-many-tail: I64 -> I64
 label-verbose-many-tail r =
-  if r == 0 then 0  -- years
-  else if r == 1 then 0  -- months
-  else if r == 2 then 0  -- weeks
-  else if r == 3 then 0  -- days
-  else if r == 4 then 0  -- hours
-  else if r == 5 then 0  -- minutes
-  else if r == 6 then 0  -- seconds
-  else if r == 7 then 427071267955  -- milliseconds
-  else if r == 8 then 427071267955  -- microseconds
-  else 1869505651  -- nanoseconds
+  if r == 0 then 0 -- years
+  else if r == 1 then 0 -- months
+  else if r == 2 then 0 -- weeks
+  else if r == 3 then 0 -- days
+  else if r == 4 then 0 -- hours
+  else if r == 5 then 0 -- minutes
+  else if r == 6 then 0 -- seconds
+  else if r == 7 then 427071267955 -- milliseconds
+  else if r == 8 then 427071267955 -- microseconds
+  else 1869505651 -- nanoseconds
 
 -- -----------------------------------------------------------------
 -- The friendly machine. States:

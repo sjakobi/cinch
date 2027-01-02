@@ -1,0 +1,14 @@
+-- expect: run 0
+import data/query as q
+import data/table (Open, Table, open)
+
+data Entry = { code: Int } deriving (Eq)
+entries: Table Open Entry
+entries = open
+meta insert entries [Entry { code = 7 }]
+
+lookup-count: List Entry -> Nat
+lookup-count entries = q/count (q/by (.code) 7 entries)
+
+main: Int
+main = if lookup-count [] == 0 && q/count (q/by (.code) 7 entries) == 1 then 0 else 1

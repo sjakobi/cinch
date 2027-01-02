@@ -90,34 +90,36 @@
 --     `Span Clock` for times and timestamps), so each type has its own
 --     function.
 
-import data/time/span as span
-import data/time/timestamp as timestamp
-import data/time/unit as unit
+import algebra/arithmetic
 import data/bool as bool
 import data/machine
-import data/wide
 import data/option
-import data/result hiding (from, map)
 import data/ordering
-import algebra/arithmetic
-import relation/eq
-import relation/ord
-import data/time/unit (
-  TimeUnit, Year, Day, Hour, Second, Nanosecond, rank, larger-of, is-calendar, RoundMode, Trunc,
-  HalfExpand, round-mode-negate, round-i128, round-i128-as-if-positive, round-increment-ok,
-  timestamp-increment-ok, LargestOption, RoundingOptions)
-import data/time/duration (total-nanos)
-import data/time/timestamp (Timestamp, from-unix-nanos-i128, to-unix-nanos)
-import data/time/span (
-  Span, Class, Clock, Calendar, Error, UnitLimit, NeedsAnchor, BadUnits, BadIncrement, OutOfRange,
-  with-days, to-calendar, time-nanos, to-duration-checked, add-to-date, add-to-datetime,
-  difference-civil, difference-nanos)
+import data/result hiding (from, map)
 import data/time/date (Date)
 import data/time/date as D
-import data/time/time-of-day (TimeOfDay)
-import data/time/time-of-day as T
 import data/time/date-time (DateTime)
 import data/time/date-time as DT
+import data/time/duration (total-nanos)
+import data/time/span (
+  BadIncrement, BadUnits, Calendar, Class, Clock, Error, NeedsAnchor, OutOfRange, Span, UnitLimit,
+  add-to-date, add-to-datetime, difference-civil, difference-nanos, time-nanos, to-calendar,
+  to-duration-checked, with-days
+)
+import data/time/span as span
+import data/time/time-of-day (TimeOfDay)
+import data/time/time-of-day as T
+import data/time/timestamp (Timestamp, from-unix-nanos-i128, to-unix-nanos)
+import data/time/timestamp as timestamp
+import data/time/unit (
+  Day, HalfExpand, Hour, LargestOption, Nanosecond, RoundMode, RoundingOptions, Second, TimeUnit,
+  Trunc, Year, is-calendar, larger-of, rank, round-i128, round-i128-as-if-positive,
+  round-increment-ok, round-mode-negate, timestamp-increment-ok
+)
+import data/time/unit as unit
+import data/wide
+import relation/eq
+import relation/ord
 
 export date-add-span, date-sub-span
 export datetime-add-span, datetime-sub-span

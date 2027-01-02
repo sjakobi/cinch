@@ -1,0 +1,64 @@
+-- expect: run 42
+-- Eight constrained callees form a cycle longer than either old scan budget.
+data Box a | Wrap a
+
+signature Step a
+  step: a -> Int -> Int
+
+instance Step_Int: Step Int
+  step delta x = x + delta
+
+instance Step_Box: Step a => Step (Box a)
+  step (Wrap inner) x = step inner x
+
+#[noinline]
+#[diverges]
+alpha: forall a. Step a => a -> Int -> Int -> Int
+alpha token n acc =
+  if n <= 0 then acc else beta token (n - 1) (step token acc)
+
+#[noinline]
+#[diverges]
+beta: forall a. Step a => a -> Int -> Int -> Int
+beta token n acc =
+  if n <= 0 then acc else gamma token (n - 1) (step token acc)
+
+#[noinline]
+#[diverges]
+gamma: forall a. Step a => a -> Int -> Int -> Int
+gamma token n acc =
+  if n <= 0 then acc else delta token (n - 1) (step token acc)
+
+#[noinline]
+#[diverges]
+delta: forall a. Step a => a -> Int -> Int -> Int
+delta token n acc =
+  if n <= 0 then acc else epsilon token (n - 1) (step token acc)
+
+#[noinline]
+#[diverges]
+epsilon: forall a. Step a => a -> Int -> Int -> Int
+epsilon token n acc =
+  if n <= 0 then acc else zeta token (n - 1) (step token acc)
+
+#[noinline]
+#[diverges]
+zeta: forall a. Step a => a -> Int -> Int -> Int
+zeta token n acc =
+  if n <= 0 then acc else eta token (n - 1) (step token acc)
+
+#[noinline]
+#[diverges]
+eta: forall a. Step a => a -> Int -> Int -> Int
+eta token n acc =
+  if n <= 0 then acc else theta token (n - 1) (step token acc)
+
+#[noinline]
+#[diverges]
+theta: forall a. Step a => a -> Int -> Int -> Int
+theta token n acc =
+  if n <= 0 then acc else alpha token (n - 1) (step token acc)
+
+#[diverges]
+main: Int
+main = alpha (Wrap (Wrap 2)) 21 0

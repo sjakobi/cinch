@@ -19,7 +19,7 @@ Prepared reflected CRC-32 tables, immutable accumulators and portable binary che
 # Types
 
 <article class="doc-entry" id="t-State">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">State</strong></code><span class="doc-sig-links"><a href="#t-State" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L335" title="View source at line 335">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">State</strong></code><span class="doc-sig-links"><a href="#t-State" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L338" title="View source at line 338">Source</a></span></div>
 <div class="doc-body">
 
 An immutable checksum accumulator retaining its immutable prepared table.
@@ -28,7 +28,7 @@ An immutable checksum accumulator retaining its immutable prepared table.
 </article>
 
 <article class="doc-entry" id="t-StateError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StateError</strong></code><span class="doc-sig-links"><a href="#t-StateError" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L393" title="View source at line 393">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StateError</strong></code><span class="doc-sig-links"><a href="#t-StateError" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L396" title="View source at line 396">Source</a></span></div>
 <div class="doc-body">
 
 A checkpoint's identifier, exact byte size or prepared table does not match.
@@ -38,7 +38,7 @@ A checkpoint's identifier, exact byte size or prepared table does not match.
 </article>
 
 <article class="doc-entry" id="t-Table">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Table</strong></code><span class="doc-sig-links"><a href="#t-Table" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L32" title="View source at line 32">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Table</strong></code><span class="doc-sig-links"><a href="#t-Table" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L35" title="View source at line 35">Source</a></span></div>
 <div class="doc-body">
 
 Private little-endian Slice-by-8 tables (8 x 256 U32 = 8192 bytes),
@@ -50,7 +50,7 @@ IEEE checkpoint fingerprint of table 0, and reflected polynomial.
 # Values
 
 <article class="doc-entry" id="v-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L27" title="View source at line 27">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L30" title="View source at line 30">Source</a></span></div>
 <div class="doc-body">
 
 Number of bytes in a CRC-32 digest.
@@ -59,7 +59,7 @@ Number of bytes in a CRC-32 digest.
 </article>
 
 <article class="doc-entry" id="v-state">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a></code><span class="doc-sig-links"><a href="#v-state" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L340" title="View source at line 340">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a></code><span class="doc-sig-links"><a href="#v-state" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L343" title="View source at line 343">Source</a></span></div>
 <div class="doc-body">
 
 Start an accumulator at zero with the supplied prepared table.
@@ -68,7 +68,7 @@ Start an accumulator at zero with the supplied prepared table.
 </article>
 
 <article class="doc-entry" id="v-state-append">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-append" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L378" title="View source at line 378">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-append" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L381" title="View source at line 381">Source</a></span></div>
 <div class="doc-body">
 
 Append the network-order digest to a copied prefix without changing either argument.
@@ -77,7 +77,7 @@ Append the network-order digest to a copied prefix without changing either argum
 </article>
 
 <article class="doc-entry" id="v-state-append-save">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-append-save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-append-save" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L389" title="View source at line 389">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-append-save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-append-save" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L392" title="View source at line 392">Source</a></span></div>
 <div class="doc-body">
 
 Append a complete checkpoint to a copied prefix, preserving the state.
@@ -86,7 +86,7 @@ Append a complete checkpoint to a copied prefix, preserving the state.
 </article>
 
 <article class="doc-entry" id="v-state-block-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-state-block-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L356" title="View source at line 356">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-state-block-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L359" title="View source at line 359">Source</a></span></div>
 <div class="doc-body">
 
 Input block size in bytes, always one; updates accept any chunk length.
@@ -95,7 +95,7 @@ Input block size in bytes, always one; updates accept any chunk length.
 </article>
 
 <article class="doc-entry" id="v-state-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-StateError" title="text/crc32.StateError">StateError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-state-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L402" title="View source at line 402">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-StateError" title="text/crc32.StateError">StateError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-state-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L405" title="View source at line 405">Source</a></span></div>
 <div class="doc-body">
 
 Render a checkpoint diagnostic, including complete expected and actual byte lengths.
@@ -104,7 +104,7 @@ Render a checkpoint diagnostic, including complete expected and actual byte leng
 </article>
 
 <article class="doc-entry" id="v-state-load">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-load</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-StateError" title="text/crc32.StateError">StateError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a></code><span class="doc-sig-links"><a href="#v-state-load" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L410" title="View source at line 410">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-load</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-StateError" title="text/crc32.StateError">StateError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a></code><span class="doc-sig-links"><a href="#v-state-load" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L413" title="View source at line 413">Source</a></span></div>
 <div class="doc-body">
 
 Restore a checkpoint against the supplied immutable table without retaining input bytes.
@@ -114,7 +114,7 @@ Identifier checks precede exact-size checks, which precede table matching. Every
 </article>
 
 <article class="doc-entry" id="v-state-reset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a></code><span class="doc-sig-links"><a href="#v-state-reset" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L348" title="View source at line 348">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a></code><span class="doc-sig-links"><a href="#v-state-reset" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L351" title="View source at line 351">Source</a></span></div>
 <div class="doc-body">
 
 Return a zero accumulator retaining the same prepared polynomial table.
@@ -123,7 +123,7 @@ Return a zero accumulator retaining the same prepared polynomial table.
 </article>
 
 <article class="doc-entry" id="v-state-save">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-save" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L383" title="View source at line 383">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-save" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L386" title="View source at line 386">Source</a></span></div>
 <div class="doc-body">
 
 Return a twelve-byte checkpoint: ASCII crc, version 1, table fingerprint and checksum.
@@ -133,7 +133,7 @@ Both words use network order. The fingerprint identifies the complete base table
 </article>
 
 <article class="doc-entry" id="v-state-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-state-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L352" title="View source at line 352">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-state-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L355" title="View source at line 355">Source</a></span></div>
 <div class="doc-body">
 
 Digest size in bytes, always four.
@@ -142,7 +142,7 @@ Digest size in bytes, always four.
 </article>
 
 <article class="doc-entry" id="v-state-sum">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-sum" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L364" title="View source at line 364">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-sum" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L367" title="View source at line 367">Source</a></span></div>
 <div class="doc-body">
 
 Return four fresh digest bytes in network order without changing the state.
@@ -151,7 +151,7 @@ Return four fresh digest bytes in network order without changing the state.
 </article>
 
 <article class="doc-entry" id="v-state-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a></code><span class="doc-sig-links"><a href="#v-state-update" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L344" title="View source at line 344">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a></code><span class="doc-sig-links"><a href="#v-state-update" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L347" title="View source at line 347">Source</a></span></div>
 <div class="doc-body">
 
 Consume a chunk without changing any earlier state, input buffer or table.
@@ -160,7 +160,7 @@ Consume a chunk without changing any earlier state, input buffer or table.
 </article>
 
 <article class="doc-entry" id="v-state-word">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-word</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-state-word" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L360" title="View source at line 360">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-word</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-State" title="text/crc32.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-state-word" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L363" title="View source at line 363">Source</a></span></div>
 <div class="doc-body">
 
 Observe the complete numeric checksum without advancing or resetting.
@@ -169,7 +169,7 @@ Observe the complete numeric checksum without advancing or resetting.
 </article>
 
 <article class="doc-entry" id="v-table">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a></code><span class="doc-sig-links"><a href="#v-table" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L37" title="View source at line 37">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a></code><span class="doc-sig-links"><a href="#v-table" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L40" title="View source at line 40">Source</a></span></div>
 <div class="doc-body">
 
 Prepare all 8 x 256 Slice-by-8 entries for any reflected polynomial.
@@ -178,7 +178,7 @@ Prepare all 8 x 256 Slice-by-8 entries for any reflected polynomial.
 </article>
 
 <article class="doc-entry" id="v-table-entries">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-table-entries" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L103" title="View source at line 103">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-table-entries" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L106" title="View source at line 106">Source</a></span></div>
 <div class="doc-body">
 
 Return all 256 base entries in index order without exposing the owned backing bytes.
@@ -187,7 +187,7 @@ Return all 256 base entries in index order without exposing the owned backing by
 </article>
 
 <article class="doc-entry" id="v-table-entry">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-entry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-table-entry" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L96" title="View source at line 96">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-entry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-table-entry" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L99" title="View source at line 99">Source</a></span></div>
 <div class="doc-body">
 
 Observe a base entry at an index in 0..255; other indices return None.
@@ -196,7 +196,7 @@ Observe a base entry at an index in 0..255; other indices return None.
 </article>
 
 <article class="doc-entry" id="v-table-sum">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-table-sum" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L115" title="View source at line 115">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-table-sum" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L118" title="View source at line 118">Source</a></span></div>
 <div class="doc-body">
 
 Checksum all bytes from the initial zero state with a reusable prepared table.
@@ -205,7 +205,7 @@ Checksum all bytes from the initial zero state with a reusable prepared table.
 </article>
 
 <article class="doc-entry" id="v-table-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-table-update" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L121" title="View source at line 121">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc32/#t-Table" title="text/crc32.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-table-update" title="Permalink">#</a><a href="/packages/stdlib/text/crc32/source/#L124" title="View source at line 124">Source</a></span></div>
 <div class="doc-body">
 
 Continue any finished checksum using a prepared polynomial table.

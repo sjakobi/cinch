@@ -1,27 +1,29 @@
+import text/url/codec hiding (Path)
 -- | Byte-preserving URLs, percent escaping, query multimaps and reference resolution.
 -- Parsed decoded fields retain arbitrary bytes. Immutable URLs and query values
 -- snapshot caller buffers; observations return copied byte storage. Text views
 -- are explicit optional UTF-8 conversions. Existing URI APIs remain independent.
 import text/url/codec as codec
-import text/url/error as error
-import text/url/model as model
-import text/url/resolve as resolve
-import text/url/codec hiding (Path)
 import text/url/error (
-  FailureKind, InvalidEscape, InvalidHost, ControlByte, MissingScheme, InvalidRequest, EmptyRequest,
-  PathColon, InvalidPort, MissingBracket, InvalidIpLiteral, InvalidUserinfo, QuerySemicolon,
-  TooManyParameters, Failure, failure, failure-kind, failure-offset, failure-detail, failure-shift,
-  failure-message, quote-bytes, Error, error, operation, input, cause, temporary, render,
-  error-message)
-import text/url/query
-import text/url/userinfo
+  ControlByte, EmptyRequest, Error, Failure, FailureKind, InvalidEscape, InvalidHost,
+  InvalidIpLiteral, InvalidPort, InvalidRequest, InvalidUserinfo, MissingBracket, MissingScheme,
+  PathColon, QuerySemicolon, TooManyParameters, cause, error, error-message, failure,
+  failure-detail, failure-kind, failure-message, failure-offset, failure-shift, input, operation,
+  quote-bytes, render, temporary
+)
+import text/url/error as error
 import text/url/model (
-  Url, Components, Parts, from-components, components, empty, scheme, url-opaque, userinfo, host, path,
-  fragment, raw-query, raw-path, raw-fragment, force-query, omit-host, escaped-path, escaped-fragment,
-  to-text, is-absolute, hostname, port, query, redacted, request-uri, marshal-binary, append-binary,
-  with-path, with-fragment)
+  Components, Parts, Url, append-binary, components, empty, escaped-fragment, escaped-path,
+  force-query, fragment, from-components, host, hostname, is-absolute, marshal-binary, omit-host,
+  path, port, query, raw-fragment, raw-path, raw-query, redacted, request-uri, scheme, to-text,
+  url-opaque, userinfo, with-fragment, with-path
+)
+import text/url/model as model
 import text/url/parser
-import text/url/resolve (resolve-reference, parse-reference, join-path, join-path-checked)
+import text/url/query
+import text/url/resolve (join-path, join-path-checked, parse-reference, resolve-reference)
+import text/url/resolve as resolve
+import text/url/userinfo
 
 export Encoding, codec/Path, PathSegment, Host, Zone, UserPassword, QueryComponent, Fragment
 export escape, unescape, escaped-length, unescape-path-hint, unescape-fragment-hint
@@ -41,7 +43,8 @@ export values-encode, parse-query, parse-query-limit
 export Userinfo, user, user-password, username, password, bytes
 export Url, Components, Parts, from-components, components, empty, model/clone
 export scheme, url-opaque, userinfo, host, path, fragment, raw-query
-export raw-path, raw-fragment, force-query, omit-host, escaped-path, escaped-fragment, model/to-bytes
+export raw-path, raw-fragment, force-query, omit-host, escaped-path, escaped-fragment,
+  model/to-bytes
 export to-text, is-absolute, hostname, port, query, redacted, request-uri
 export marshal-binary, append-binary, with-path, with-fragment
 export parse, parse-text, parse-request-uri, unmarshal-binary

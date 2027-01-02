@@ -596,3 +596,40 @@ fn stale_non_pinned_roots_are_pruned_and_target_stub_is_keyed() {
     assert!(!shared_text.contains("ModA.deleted_fn"), "{shared_text}");
     assert!(shared_text.contains("ModA.keep"), "{shared_text}");
 }
+
+#[test]
+fn legacy_training_uses_the_migrated_content_for_the_profile_key() {
+    let dir = TempDir::new("pgo-migration-").unwrap();
+    let mut ctx = BootstrapContext::from_env();
+    ctx.root = dir.path().join("checkout");
+    ctx.build = dir.path().join("build");
+    ctx.shared_cache = Some(dir.path().join("shared"));
+    ctx.override_library_snapshot = Some(ctx.root.clone());
+    ctx.override_library_lock = Some(json::obj([(
+        "revision",
+        Json::Str("7237ff5e06d7a302b7eae4e3134f988bcdb3df22".into()),
+    )]));
+    let library = ctx.root.join("packages/stdlib");
+    let original = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/stdlib");
+    for name in pgo::TOOLKIT {
+        let path = library.join(format!("{name}.cinch"));
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::copy(original.join(format!("{name}.cinch")), path).unwrap();
+    }
+    let before = pgo::workload_source(&ctx.root).unwrap();
+    let (manifest, key) = ctx.pgo_workload("cinch").unwrap();
+    assert_ne!(key, before.1);
+    assert_eq!(pgo::workload_source(&ctx.root).unwrap(), before);
+    let contents = fs::read_to_string(manifest).unwrap();
+    for row in contents.lines().skip(1) {
+        let (file, digest) = row.split_once('\t').unwrap();
+        assert_eq!(sha256::file_hash(std::path::Path::new(file)).unwrap(), digest);
+    }
+    let migrated = ctx.build.join("pgo-workload/text/lex.cinch");
+    let lexer = fs::read_to_string(&migrated).unwrap();
+    assert_eq!(lexer.matches("#[diverges]").count() + 6,
+        fs::read_to_string(library.join("text/lex.cinch")).unwrap().matches("#[diverges]").count());
+    // The fingerprint is independent of the directory containing the copies.
+    ctx.build = dir.path().join("other");
+    assert_eq!(ctx.pgo_workload("cinch").unwrap().1, key);
+}

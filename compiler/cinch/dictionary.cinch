@@ -15,6 +15,10 @@ import cinch/core/syntax (
   CoreGiven, CoreTerm, core-type, evidence-type, map-evidence, term-children
 )
 import cinch/dictionary/answers (unique-substitution)
+import cinch/dictionary/repr (
+  ReprEdge, ReprGraph, apart-holds, apart-requirements-ok, apart-requirements-refuted,
+  empty-repr-graph, is-apart-goal, is-repr-into-goal, refinement-implies, repr-into-holds
+)
 import cinch/document (JArr, JArrEnd, JNum, JObj, JObjEnd, JStr, Json, canonical-json)
 import cinch/export-type (diagnostic-member-name, export-global)
 import cinch/nominal (GlobalSymbol)
@@ -27,10 +31,10 @@ import cinch/type (
   share-marker-carrier, substitute-bound
 )
 import cinch/type (types-apart)
-import cinch/type/pretty (enter-level, restore-level, store-active-reprs)
+import cinch/type/pretty (enter-level, restore-level, store-active-reprs, unwrap-app-spine)
 import cinch/type/subst (
-  free-metas, kind-equal, normalize, normalized-free-metas, same-shape, transform-type, type-kind,
-  unify, unify-kind, valid-app-arg-kind, valid-type
+  free-metas, kind-equal, normalize, normalized-free-metas, refinement-view, same-shape,
+  transform-type, type-kind, try-unify, unify, unify-kind, valid-app-arg-kind, valid-type
 )
 import cinch/type/syntax (
   BufferLength, UCompare, UIndexMeasure, KEffect, KFun, KRegion, KRow, KType, Kind, Quant, ReplaceMeta, Store, UApp, UArg, UBound, UCon,
@@ -41,7 +45,7 @@ import data/char (digit-value)
 import data/hash (hash)
 import data/hash-map (HashMap, empty)
 import data/hash-map as hash-map
-import data/list (all, any, elem, filter, filter-map, foldl, map, reverse, zip-with)
+import data/list (all, any, elem, filter, filter-map, foldl, length-nat, map, reverse, zip-with)
 import data/list as list
 import data/nat (to-int)
 import data/string (concat, pack, unpack)
@@ -49,21 +53,43 @@ import data/string as string
 import prim/machine (bit-and-u64, bit-xor-u64, eq-u64, wrapping-add-u64, wrapping-mul-u64)
 import text/lex (span-end, span-start)
 import text/lex/token (Span)
-import text/scan (join, string-drop, string-index-of, string-split-on, string-starts-with)
+import text/scan (join, string-drop, string-ends-with, string-index-of, string-split-on, string-starts-with)
 
 export check-row-property-tree
 export resolve-dictionary-definition, resolve-dictionary-term
 export resolve-dictionary-definition-with, resolve-dictionary-term-with, resolve-ready-term,
-  check-instance-coherence
-export DictTable, module-dict-table, resolve-tabled-definition, defer-method-search
+  check-instance-coherence, check-instance-coherence-parallel
+export DictTable, module-dict-table, merge-dict-tables, build-class-map, resolve-tabled-definition,
+  resolve-tabled-definition-mapped, defer-method-search
 export same-refinement, InstanceInventory, resolve-inventory-term, resolve-inventory-definition
-export inventory-candidates, inventory-capabilities, empty-inventory, add-factory, add-conditional,
-  add-capability
+export inventory-candidates, inventory-capabilities, inventory-repr-graph, empty-inventory,
+  add-factory, add-conditional, add-capability, ReprEdge, ReprGraph, empty-repr-graph,
+  with-repr-graph
 export law-context-resolves
 export check-law-term-evidence
 
+data ClassKinds
+  | ClassKindList: list/List (String, Kind) -> ClassKinds
+  | ClassKindMap: HashMap String Kind -> ClassKinds
+
 find-kind: String -> list/List (String, Kind) -> Option Kind
 find-kind name classes = case classes of [] -> None; (id, kind) : rest -> if name == id then Some kind else find-kind name rest
+
+find-class-kind: String -> ClassKinds -> Option Kind
+find-class-kind name classes = case classes of
+  ClassKindMap indexed -> hash-map/lookup-str name indexed
+  ClassKindList rows -> find-kind name rows
+
+build-class-map-loop: list/List (String, Kind) -> HashMap String Kind -> HashMap String Kind
+build-class-map-loop classes acc = case classes of
+  [] -> acc
+  (id, kind) : rest -> case hash-map/lookup-str id acc of
+    Some _ -> build-class-map-loop rest acc
+    None -> build-class-map-loop rest (hash-map/insert-str id kind acc)
+
+build-class-map: list/List (String, Kind) -> HashMap String Kind
+build-class-map classes = build-class-map-loop classes empty
+
 class-root: UType -> Option (String, Kind)
 class-root ty = case ty of UCon name kind -> Some (name, kind); UApp f x -> class-root f; other -> None
 applications-valid: UType -> Bool
@@ -77,9 +103,9 @@ applications-valid ty = case ty of
   UArg x rest -> applications-valid x && kind-equal (type-kind x) KType && applications-valid rest
   UError -> False
   other -> True
-valid-goal: list/List (String, Kind) -> UType -> Bool
+valid-goal: ClassKinds -> UType -> Bool
 valid-goal classes ty = kind-equal (type-kind ty) KType && applications-valid ty && (case class-root ty of
-  Some (name, kind) -> (case find-kind name classes of Some expected -> kind-equal kind expected; None -> False)
+  Some (name, kind) -> (case find-class-kind name classes of Some expected -> kind-equal kind expected; None -> False)
   None -> False)
 find-given: String -> list/List CoreGiven -> Option CoreGiven
 find-given name givens = case givens of [] -> None; given : rest -> if name == given.symbol then Some given else find-given name rest
@@ -95,13 +121,18 @@ data InstanceInventory = {
   conditional: list/List (String, UType),
   capabilities: list/List String,
   by-class: Option (HashMap String (list/List (String, Scheme))),
+  repr-graph: ReprGraph,
+  has-resolve: Bool,
 }
 
 -- Build the class buckets in lexical order alongside the scope. A head
 -- without a nominal root may match any class, so retain the ordered search
 -- for such scopes. Goals with no known owner also need the full inventory.
 empty-inventory: InstanceInventory
-empty-inventory = InstanceInventory [] [] [] (Some empty)
+empty-inventory = InstanceInventory [] [] [] (Some empty) empty-repr-graph False
+
+with-repr-graph: ReprGraph -> InstanceInventory -> InstanceInventory
+with-repr-graph graph inventory = InstanceInventory { ..inventory, repr-graph = graph }
 
 inventory-candidates: InstanceInventory -> list/List (String, Scheme)
 inventory-candidates inventory = inventory.candidates
@@ -109,8 +140,11 @@ inventory-candidates inventory = inventory.candidates
 inventory-capabilities: InstanceInventory -> list/List String
 inventory-capabilities inventory = inventory.capabilities
 
+inventory-repr-graph: InstanceInventory -> ReprGraph
+inventory-repr-graph inventory = inventory.repr-graph
+
 add-factory: String -> Scheme -> InstanceInventory -> InstanceInventory
-add-factory name sc (InstanceInventory factories guarded caps index) =
+add-factory name sc (InstanceInventory factories guarded caps index rgraph has-res) =
   let
     factory = (name, sc)
     next = case index of
@@ -118,9 +152,9 @@ add-factory name sc (InstanceInventory factories guarded caps index) =
       Some buckets -> case class-root (scheme-body sc) of
         None -> None
         Some (owner, _) ->
-          let prior = (case hash-map/lookup owner buckets of Some rows -> rows; None -> []) in
-          Some (hash-map/insert owner (factory : prior) buckets)
-  in InstanceInventory (factory : factories) guarded caps next
+          let prior = (case hash-map/lookup-str owner buckets of Some rows -> rows; None -> []) in
+          Some (hash-map/insert-str owner (factory : prior) buckets)
+  in InstanceInventory (factory : factories) guarded caps next rgraph (has-res || resolve-name-p name)
 
 add-conditional: String -> UType -> InstanceInventory -> InstanceInventory
 add-conditional dictionary head inventory =
@@ -154,12 +188,14 @@ data DictStep
   | DictOk: CoreEvidence -> DictTable -> Store -> DictStep
   | DictErr: CoreEvidence -> DictTable -> Store -> String -> Option U64 -> DictStep
 data Resolution = {
-  classes: list/List (String, Kind),
+  classes: ClassKinds,
   instances: InstanceInventory,
   deferred: Bool,
   fuel: Nat,
   active: list/List ActiveGoal,
 }
+make-resolution: list/List (String, Kind) -> InstanceInventory -> Bool -> Resolution
+make-resolution classes instances deferred = Resolution (ClassKindList classes) instances deferred 64 []
 resolution-instances: Resolution -> list/List (String, Scheme)
 resolution-instances context = case context of Resolution kinds instances deferred fuel active -> instances.candidates
 descend-resolution: Resolution -> Resolution
@@ -190,7 +226,6 @@ intern-meta-slot id pairs = case lookup-meta-slot id pairs of
   Some slot -> (slot, pairs)
   None -> let slot = length-nat pairs in (slot, (id, slot) : pairs)
 
-#[diverges]
 alpha-canon-json: list/List (Int, Nat) -> Json -> (Json, list/List (Int, Nat))
 alpha-canon-json metas doc = case doc of
   JArr (JStr "meta") (JArr (JNum id) JArrEnd) ->
@@ -322,17 +357,17 @@ step-to-pair step = case step of
   DictErr ev table st _ _ -> (ev, table, st)
 
 resolve-dictionary-term: list/List (String, Kind) -> list/List CoreGiven -> CoreTerm -> Store -> (CoreTerm, Store)
-resolve-dictionary-term kinds scope term st = resolve-dictionary-term-in (Resolution kinds empty-inventory False 64 []) scope term st
+resolve-dictionary-term kinds scope term st = resolve-dictionary-term-in (make-resolution kinds empty-inventory False) scope term st
 resolve-dictionary-term-with: list/List (String, Kind) -> list/List (String, Scheme) -> list/List CoreGiven -> CoreTerm -> Store -> (CoreTerm, Store)
-resolve-dictionary-term-with kinds instances scope term st = resolve-dictionary-term-in (Resolution kinds (factory-inventory instances) False 64 []) scope term st
+resolve-dictionary-term-with kinds instances scope term st = resolve-dictionary-term-in (make-resolution kinds (factory-inventory instances) False) scope term st
 resolve-ready-term: list/List (String, Kind) -> list/List (String, Scheme) -> list/List CoreGiven -> CoreTerm -> Store -> (CoreTerm, Store)
-resolve-ready-term kinds instances scope term st = resolve-dictionary-term-in (Resolution kinds (factory-inventory instances) True 64 []) scope term st
+resolve-ready-term kinds instances scope term st = resolve-dictionary-term-in (make-resolution kinds (factory-inventory instances) True) scope term st
 resolve-inventory-term: Bool -> list/List (String, Kind) -> InstanceInventory -> list/List CoreGiven -> CoreTerm -> Store -> (CoreTerm, Store)
-resolve-inventory-term deferred kinds inventory scope term st = resolve-dictionary-term-in (Resolution kinds inventory deferred 64 []) scope term st
+resolve-inventory-term deferred kinds inventory scope term st = resolve-dictionary-term-in (make-resolution kinds inventory deferred) scope term st
 -- Generic laws may assume a dictionary determined by their binders.
 -- No evidence from this pass is used by the sampler or emitted as Core.
 check-law-term-evidence: list/List (String, Kind) -> list/List CoreGiven -> CoreTerm -> Store -> Store
-check-law-term-evidence kinds scope term st = case resolve-dictionary-term-in (Resolution kinds empty-inventory False 64 []) scope term st of
+check-law-term-evidence kinds scope term st = case resolve-dictionary-term-in (make-resolution kinds empty-inventory False) scope term st of
   (checked, done) -> done
 resolve-dictionary-definition: list/List (String, Kind) -> CoreDefinition -> Store -> (CoreDefinition, Store)
 resolve-dictionary-definition kinds definition st = resolve-dictionary-definition-with kinds [] definition st
@@ -349,13 +384,41 @@ resolve-inventory-definition kinds inventory definition st =
 module-dict-table: DictTable
 module-dict-table = DictTable 0 empty empty
 
-resolve-tabled-definition: list/List (String, Kind) -> InstanceInventory -> DictTable -> CoreDefinition -> Store -> (CoreDefinition, DictTable, Store)
-resolve-tabled-definition kinds inventory table definition st =
-  let context = Resolution kinds inventory False 64 []
+merge-nat-entries: forall v. list/List (Nat, v) -> HashMap Nat v -> HashMap Nat v
+merge-nat-entries pairs acc = case pairs of
+  [] -> acc
+  (k, v) : rest -> case hash-map/lookup-nat k acc of
+    Some _ -> merge-nat-entries rest acc
+    None -> merge-nat-entries rest (hash-map/insert-nat k v acc)
+
+merge-dict-tables: DictTable -> list/List DictTable -> DictTable
+merge-dict-tables initial extras =
+  let init-solved = hash-map/size (initial.dt-solved)
+      init-failed = hash-map/size (initial.dt-failed)
+  in foldl (\acc extra ->
+    if not (eq-u64 (acc.dt-scope-key) (extra.dt-scope-key)) then acc
+    else
+      let ms = if hash-map/size (extra.dt-solved) == init-solved then acc.dt-solved
+               else merge-nat-entries (hash-map/to-list (extra.dt-solved)) (acc.dt-solved)
+          mf = if hash-map/size (extra.dt-failed) == init-failed then acc.dt-failed
+               else merge-nat-entries (hash-map/to-list (extra.dt-failed)) (acc.dt-failed)
+      in DictTable (acc.dt-scope-key) ms mf) initial extras
+
+resolve-tabled-definition-in: ClassKinds -> InstanceInventory -> DictTable -> CoreDefinition -> Store -> (CoreDefinition, DictTable, Store)
+resolve-tabled-definition-in classes inventory table definition st =
+  let context = Resolution classes inventory False 64 []
       shared = case (definition.givens, store-active-reprs st) of ([], []) -> True; other -> False
       initial = if shared then table else empty-dict-table st (definition.givens)
   in case resolve-dictionary-definition-in context initial definition (enter-level st) of
     (out, next, done) -> (out, if shared then next else table, restore-level (st.level) (finish-numbers done))
+
+resolve-tabled-definition-mapped: HashMap String Kind -> InstanceInventory -> DictTable -> CoreDefinition -> Store -> (CoreDefinition, DictTable, Store)
+resolve-tabled-definition-mapped class-map inventory table definition st =
+  resolve-tabled-definition-in (ClassKindMap class-map) inventory table definition st
+
+resolve-tabled-definition: list/List (String, Kind) -> InstanceInventory -> DictTable -> CoreDefinition -> Store -> (CoreDefinition, DictTable, Store)
+resolve-tabled-definition kinds inventory table definition st =
+  resolve-tabled-definition-in (ClassKindList kinds) inventory table definition st
 
 -- Open templates contain only ordinary type slots. Numeric defaults and
 -- lexical binders depend on the caller’s store.
@@ -403,12 +466,12 @@ rebase-evidence st sp ev seen = case ev of
     if eq-u64 (span-start old) (span-start sp) && eq-u64 (span-end old) (span-end sp) then (ev, seen) else
     let (key, ground) = canon-goal-key st ty
         index = u64-to-nat-key key
-    in case hash-map/lookup index seen of
+    in case hash-map/lookup-nat index seen of
       Some cached | same-shape (evidence-type cached) ty -> (cached, seen)
       other -> case rebase-evidence st sp args seen of
         (rebuilt, next) ->
           let value = CEInstance sp ty name actuals rebuilt in
-          (value, hash-map/insert index value next)
+          (value, hash-map/insert-nat index value next)
   CEArgument old arg rest -> case rebase-evidence st sp arg seen of
     (first, next) -> case rebase-evidence st sp rest next of
       (more, final) -> (CEArgument sp first more, final)
@@ -461,11 +524,11 @@ choose-given context allowed table sp wanted candidates st = case candidates of
                 eligible = is-ground || (case (allowed, st.numbers) of
                   ([], []) -> nominal-request norm
                   other -> False)
-                cached = if eligible then hash-map/lookup tkey (table.dt-solved) else None
+                cached = if eligible then hash-map/lookup-nat tkey (table.dt-solved) else None
             in case replay-answer st sp is-ground norm cached of
               Some (answer, trial) -> DictOk answer table trial
               None ->
-                let cached-err = if is-ground then hash-map/lookup tkey (table.dt-failed) else None in
+                let cached-err = if is-ground then hash-map/lookup-nat tkey (table.dt-failed) else None in
                 case cached-err of
                   Some (request, msg) | same-shape request norm -> DictErr (CENeeded sp norm allowed) table (add-error sp msg st) msg None
                   other ->
@@ -475,8 +538,14 @@ choose-given context allowed table sp wanted candidates st = case candidates of
                         let portable = is-ground || metas-in (free-metas done (evidence-type ev)) (normalized-free-metas st norm) in
                         if eligible && portable && clean done then
                           let template = if is-ground then ev else map-evidence (normalize done) ev
-                              solved = hash-map/insert tkey (norm, template) (next-table.dt-solved) in
-                          DictOk ev (DictTable { ..next-table, dt-solved = solved }) done
+                              solved = hash-map/insert-nat tkey (norm, template) (next-table.dt-solved)
+                              result-ev = if is-ground then ev else template
+                              result-st = case allowed of
+                                [] -> if is-ground then st
+                                      else let trial = unify sp norm (evidence-type template) st in
+                                        if clean trial then trial else done
+                                _ -> done
+                          in DictOk result-ev (DictTable { ..next-table, dt-solved = solved }) result-st
                         else DictOk ev next-table done
                       DictErr ev next-table done msg cycle-root ->
                         let resolved-root = case cycle-root of
@@ -484,7 +553,7 @@ choose-given context allowed table sp wanted candidates st = case candidates of
                               None -> None
                             updated = case resolved-root of
                               None | is-ground && msg /= "dictionary instance resolution cycle or search depth exceeded" ->
-                                DictTable { ..next-table, dt-failed = hash-map/insert tkey (norm, msg) (next-table.dt-failed) }
+                                DictTable { ..next-table, dt-failed = hash-map/insert-nat tkey (norm, msg) (next-table.dt-failed) }
                               other -> next-table
                         in DictErr ev updated done msg resolved-root
   candidate : rest -> case find-given (candidate.symbol) allowed of
@@ -531,6 +600,12 @@ choose-given-uncached context allowed table sp norm st = case norm of
       other -> checked-row-property allowed sp name row norm table st
   UApp (UCon "Runtime" (KFun KRegion KType)) reg ->
     DictOk (CEProperty sp norm) table st
+  UApp (UApp (UCon "Apart" (KFun KType (KFun KType KType))) s) t ->
+    if apart-holds allowed s t st then DictOk (CEProperty sp norm) table st
+    else fail-step sp norm (concat-all ["cannot prove apartness `", diagnostic-dictionary s, " # ", diagnostic-dictionary t, "` (types may unify under substitution)"]) table st
+  UApp (UApp (UCon "ReprInto" (KFun KType (KFun KType KType))) a) b ->
+    if repr-into-holds 32 (context.instances.repr-graph) allowed a b st then DictOk (CEProperty sp norm) table st
+    else fail-step sp norm (concat-all ["no ReprInto coercion from `", diagnostic-dictionary a, "` to `", diagnostic-dictionary b, "`"]) table st
   other -> choose-instance context allowed table sp norm st
 
 checked-copy-marker: Span -> UType -> DictTable -> Store -> DictStep
@@ -912,7 +987,7 @@ finish-premises sp slots table st = case slots of
 
 law-context-resolves: list/List (String, Kind) -> list/List (String, Scheme) -> Span -> list/List Requirement -> Store -> Bool
 law-context-resolves kinds instances sp requirements st =
-  case instance-arguments (Resolution kinds (factory-inventory instances) False 64 []) [] (empty-dict-table st []) sp requirements st of
+  case instance-arguments (make-resolution kinds (factory-inventory instances) False) [] (empty-dict-table st []) sp requirements st of
     DictOk _ _ checked -> clean checked
     DictErr _ _ _ _ _ -> False
 -- A factory may retain a type variable already present in the wanted
@@ -935,19 +1010,8 @@ default-instance-literals parameters st = case parameters of
 -- Every candidate is tried from the same immutable caller store. Only
 -- one successful factory can commit its substitution; unresolved factory
 -- parameters must already occur in the wanted head.
-#[diverges]
-instance-matches: Resolution -> list/List CoreGiven -> Span -> UType -> list/List (String, Scheme) -> Store -> list/List (CoreEvidence, Store)
-instance-matches context allowed sp wanted instances st = case instances of
-  [] -> []
-  (name, sc) : rest ->
-    let more = instance-matches context allowed sp wanted rest st in
-    case open-qualified False sc st of
-      (head, requirements, pairs, opened) -> let trial = unify sp wanted head opened in
-        if not (clean trial && valid-goal (context.classes) (normalize trial head) && instance-parameters-scoped (instance-types pairs trial) wanted trial) then more
-        else let resolved = default-instance-literals (instance-types pairs trial) trial in
-          case instance-arguments (descend-resolution context) allowed (empty-dict-table resolved allowed) sp (map-requirements (normalize resolved) requirements) resolved of
-            DictOk args _ done -> if clean done then (CEInstance sp (normalize done wanted) name (instance-types pairs done) args, done) : more else more
-            DictErr _ _ _ _ _ -> more
+unifies-clean: Span -> UType -> UType -> Store -> Bool
+unifies-clean sp left right st = case try-unify sp left right st of Some _ -> True; None -> False
 resolve-name-p: String -> Bool
 resolve-name-p name = case string-index-of "__resolve_" name of
   Some _ -> True
@@ -972,7 +1036,7 @@ ladder-enabled: list/List CoreGiven -> Span -> Store -> String -> Scheme -> Bool
 ladder-enabled allowed sp st name sc =
   if not (selected-ladder name) then True
   else case scheme-requirements sc of
-    marker : _ -> any (\given -> clean (unify sp marker.ty (given: CoreGiven).ty st)) allowed
+    marker : _ -> any (\given -> unifies-clean sp marker.ty (given: CoreGiven).ty st) allowed
     [] -> False
 
 earlier-clause: String -> String -> Bool
@@ -1016,7 +1080,7 @@ resolve-requirement-ok context allowed sp req st =
   let ty = normalize st req.ty in
   case class-root ty of
     Some (owner, _) ->
-      if any (\given -> clean (unify sp ty (given: CoreGiven).ty st)) allowed then True
+      if any (\given -> unifies-clean sp ty (given: CoreGiven).ty st) allowed then True
       else let candidates = class-candidates owner (context.instances) in
         if not (resolve-type-ground ty) then any (\(_, sc) -> head-possible ty st sc) candidates
         else case matching-heads (descend-resolution context) allowed sp ty candidates st of [] -> False; _ -> True
@@ -1026,7 +1090,7 @@ resolve-requirement-ok context allowed sp req st =
 -- Keep non-constructor heads for the full checker to resolve.
 class-candidates: String -> InstanceInventory -> list/List (String, Scheme)
 class-candidates owner inventory = case inventory.by-class of
-  Some buckets -> case hash-map/lookup owner buckets of
+  Some buckets -> case hash-map/lookup-str owner buckets of
     Some rows -> rows
     None -> []
   None -> filter-candidates owner (inventory.candidates)
@@ -1038,18 +1102,71 @@ filter-candidates owner instances = case instances of
     case class-root (scheme-body sc) of
       Some (name, kind) | name /= owner -> more
       other -> (symbol, sc) : more
+is-convert-source-class: String -> Bool
+is-convert-source-class owner =
+  if not (string-ends-with "From" owner || string-ends-with "As" owner) then False
+  else
+    let d = diagnostic-member-name owner
+    in d == "From" || d == "TryFrom" || d == "As"
+      || d == "data/convert.From" || d == "data/convert.TryFrom" || d == "data/convert.As"
+
+unify-convert-source: Span -> UType -> UType -> Store -> Store
+unify-convert-source sp want-arg head-arg st =
+  let direct = unify sp want-arg head-arg st
+  in if clean direct then direct
+     else case (refinement-view (normalize st want-arg), refinement-view (normalize st head-arg)) of
+       (URefine i nx ba pa, URefine j ny bb pb) ->
+         let base-trial = unify sp ba bb st
+         in if clean base-trial && refinement-implies (normalize base-trial (URefine i nx ba pa)) (normalize base-trial (URefine j ny bb pb))
+            then base-trial else direct
+       (URefine _ _ ba _, _) ->
+         unify sp ba head-arg st
+       _ -> direct
+
+unify-instance-head: Span -> UType -> UType -> Store -> Store
+unify-instance-head sp wanted head st =
+  let direct = unify sp wanted head st
+  in if clean direct then direct
+     else case convert-instance-head sp wanted head st of
+       Some trial -> trial
+       None -> direct
+
+convert-instance-head: Span -> UType -> UType -> Store -> Option Store
+convert-instance-head sp wanted head st =
+  case class-root head of
+    Some (c, _) | not (is-convert-source-class c) -> None
+    _ -> case (unwrap-app-spine (normalize st wanted) [], unwrap-app-spine (normalize st head) []) of
+      ((UCon c1 _, [w0, w1]), (UCon c2 _, [h0, h1])) | c1 == c2 && is-convert-source-class c1 ->
+        let s0 = unify-convert-source sp w0 h0 st
+        in if clean s0 then Some (unify sp w1 h1 s0) else None
+      _ -> None
+
+-- Omit diagnostics during candidate search. Conversions can also
+-- match after weakening a source refinement, just as in evidence checking.
+try-instance-head: Span -> UType -> UType -> Store -> Option Store
+try-instance-head sp wanted head st = case try-unify sp wanted head st of
+  Some trial -> Some trial
+  None -> case convert-instance-head sp wanted head st of
+    Some trial | clean trial -> Some trial
+    _ -> None
+
 #[diverges]
 matching-heads: Resolution -> list/List CoreGiven -> Span -> UType -> list/List (String, Scheme) -> Store -> list/List (String, Scheme)
 matching-heads context allowed sp wanted instances st = case instances of
   [] -> []
   (name, sc) : rest -> let more = matching-heads context allowed sp wanted rest st in
     case open-qualified False sc st of
-      (head, requirements, pairs, opened) -> let trial = unify sp wanted head opened in
-        if clean trial && valid-goal (context.classes) (normalize trial head)
-          && instance-parameters-scoped (instance-types pairs trial) wanted trial
-          && (if resolve-name-p name then ladder-enabled allowed sp trial name sc && resolve-requirements-ok context allowed sp requirements trial else valid-instance-context (context.classes) requirements trial)
-        then (name, sc) : more else more
-valid-instance-context: list/List (String, Kind) -> list/List Requirement -> Store -> Bool
+      (head, requirements, pairs, opened) -> case try-instance-head sp wanted head opened of
+        None -> more
+        Some trial ->
+          if valid-goal (context.classes) (normalize trial head)
+            && instance-parameters-scoped (instance-types pairs trial) wanted trial
+            && apart-requirements-ok allowed requirements trial
+            && (if (context.instances).has-resolve && resolve-name-p name then
+                  ladder-enabled allowed sp trial name sc && resolve-requirements-ok context allowed sp requirements trial
+                else valid-instance-context (context.classes) requirements trial)
+          then (name, sc) : more else more
+valid-instance-context: ClassKinds -> list/List Requirement -> Store -> Bool
 valid-instance-context classes requirements st = case requirements of
   [] -> True
   first : rest -> valid-goal classes (normalize st (first.ty)) && valid-instance-context classes rest st
@@ -1168,7 +1285,7 @@ answer-identity context st goal = case class-root goal of
     if answer-budget 513 goal == 0 || capability-type (context.instances.capabilities) goal ||
        conditional-owner owner (context.instances.conditional) ||
        elem owner ["Copy", "Kernel", "Boxed", "Nonempty", "Share", "Direct", "Concurrent", "ParSafe", "Runtime",
-                   "HasField", "Is", "Compose", global-data-fromlist-fromlist, global-data-frommap-frommap] then None
+                   "Apart", "ReprInto", "HasField", "Is", "Compose", global-data-fromlist-fromlist, global-data-frommap-frommap] then None
     else case alpha-canon-json [] (carrier-tree goal) of
       (tree, _) -> Some (canonical-json tree)
   None -> None
@@ -1178,9 +1295,10 @@ answer-trials context sp st goal heads = case heads of
   [] -> []
   (_, sc) : rest -> case open-qualified False sc st of
     (head, reqs, pairs, opened) ->
-      let trial = unify sp goal head opened
+      let trial = unify-instance-head sp goal head opened
           more = answer-trials context sp st goal rest in
       if clean trial && valid-goal (context.classes) (normalize trial head)
+        && apart-requirements-ok [] reqs trial
         && valid-instance-context (context.classes) reqs trial
       then (map (\req -> req.ty) reqs, trial) : more else more
 
@@ -1203,7 +1321,7 @@ select-instance-head: Resolution -> list/List CoreGiven -> DictTable -> Span -> 
 select-instance-head context allowed table sp wanted heads st = case heads of
   [(name, sc)] -> case open-qualified False sc st of
     (head, requirements, pairs, opened) ->
-      let trial = unify sp wanted head opened in
+      let trial = unify-instance-head sp wanted head opened in
       if clean trial && valid-goal (context.classes) (normalize trial head) && instance-parameters-scoped (instance-types pairs trial) wanted trial then
         let resolved = default-instance-literals (instance-types pairs trial) trial in
         case instance-arguments (descend-resolution context) allowed table sp (map-requirements (normalize resolved) requirements) resolved of
@@ -1228,7 +1346,7 @@ blocks-fallback allowed winner sp wanted st (name, sc) =
   if resolve-name-p name && (not (ladder-enabled allowed sp st name sc)
     || not (earlier-clause name winner)) then False
   else case open-qualified False sc st of
-    (head, _, _, opened) -> not (clean (unify sp wanted head opened))
+    (head, _, _, opened) -> not (clean (unify-instance-head sp wanted head opened))
       && not (types-apart opened.type-families head wanted)
 
 #[diverges]
@@ -1243,7 +1361,7 @@ choose-instance context allowed table sp wanted st =
           Some (owner, kind) -> class-candidates owner (context.instances)
           None -> resolution-instances context in
     let heads = matching-heads context allowed sp wanted candidates defaulted in
-    let (regular, resolved) = resolve-split-heads heads in
+    let (regular, resolved) = if (context.instances).has-resolve then resolve-split-heads heads else (heads, []) in
     case regular of
       first : second : rest -> let numeric = default-numbers-for wanted defaulted in
         select-instance-head context allowed table sp wanted (matching-heads context allowed sp wanted candidates numeric) numeric
@@ -1281,7 +1399,7 @@ check-instance context allowed table sp wanted name actuals args st = case find-
     (pairs, opened) ->
       let head = substitute-bound pairs (scheme-body sc)
           requirements = map-requirements (substitute-bound pairs) (scheme-requirements sc)
-          sorted = unify sp wanted head opened
+          sorted = unify-instance-head sp wanted head opened
       in if not (valid-goal (context.classes) (normalize sorted wanted)) then fail-step sp wanted "instance head has no checked signature type" table sorted
       else case check-instance-arguments (descend-resolution context) allowed table sp requirements args sorted of
         DictOk checked t1 done -> DictOk (CEInstance sp (normalize done wanted) name actuals checked) t1 done
@@ -1294,7 +1412,9 @@ same-head-class left right = case (class-root (scheme-body left), class-root (sc
 overlapping-heads: Scheme -> Scheme -> Store -> Bool
 overlapping-heads left right st = if not (same-head-class left right) then False else case open-qualified False left st of
   (a, ca, pa, sa) -> case open-qualified False right sa of
-    (b, cb, pb, sb) -> clean (unify (Span 0 0 1 1) a b sb)
+    (b, cb, pb, sb) -> case try-unify (Span 0 0 1 1) a b sb of
+      Some trial -> not (apart-requirements-refuted ca cb trial)
+      None -> False
 instance-display: String -> String
 instance-display symbol = case export-global symbol of
   Ok name -> name
@@ -1316,7 +1436,7 @@ data CoherenceClass
   | CoherenceClass: list/List CoherenceCandidate -> list/List CoherenceCandidate -> HashMap String (list/List CoherenceCandidate) -> CoherenceClass
 
 coherence-bucket: String -> HashMap String (list/List CoherenceCandidate) -> list/List CoherenceCandidate
-coherence-bucket key indexed = case hash-map/lookup key indexed of
+coherence-bucket key indexed = case hash-map/lookup-str key indexed of
   Some entries -> entries
   None -> []
 
@@ -1357,13 +1477,13 @@ index-coherence-class entry sc group = case group of
       let all = [prior] in
       let buckets = (case coherence-carrier first of
         None -> CoherenceClass all all empty
-        Some carrier -> CoherenceClass all [] (hash-map/insert carrier all empty)) in
+        Some carrier -> CoherenceClass all [] (hash-map/insert-str carrier all empty)) in
       index-coherence-class entry sc buckets
   CoherenceClass all flexible carriers -> case coherence-carrier sc of
     None -> (all, [], CoherenceClass (entry : all) (entry : flexible) carriers)
     Some carrier -> let matches = coherence-bucket carrier carriers in
       (matches, flexible, CoherenceClass (entry : all) flexible
-        (hash-map/insert carrier (entry : matches) carriers))
+        (hash-map/insert-str carrier (entry : matches) carriers))
 
 -- Walk backwards so a bucket contains only later rows. A duplicate
 -- symbol remains a candidate even across different carrier buckets.
@@ -1373,14 +1493,14 @@ index-coherence-rows reversed position classes symbols indexed = case reversed o
   (name, sc) : rest ->
     let entry = CoherenceCandidate position name sc
         duplicates = coherence-bucket name symbols
-        next-symbols = hash-map/insert name (entry : duplicates) symbols
+        next-symbols = hash-map/insert-str name (entry : duplicates) symbols
     in case class-root (scheme-body sc) of
       None -> index-coherence-rows rest (position + 1) classes next-symbols ((CoherenceRow name sc [] [] duplicates) : indexed)
-      Some (owner, kind) -> case hash-map/lookup owner classes of
-        None -> index-coherence-rows rest (position + 1) (hash-map/insert owner (SingleClassInstance entry) classes)
+      Some (owner, kind) -> case hash-map/lookup-str owner classes of
+        None -> index-coherence-rows rest (position + 1) (hash-map/insert-str owner (SingleClassInstance entry) classes)
           next-symbols ((CoherenceRow name sc [] [] duplicates) : indexed)
         Some prior -> case index-coherence-class entry sc prior of
-          (members, flexible, next) -> index-coherence-rows rest (position + 1) (hash-map/insert owner next classes)
+          (members, flexible, next) -> index-coherence-rows rest (position + 1) (hash-map/insert-str owner next classes)
             next-symbols ((CoherenceRow name sc members flexible duplicates) : indexed)
 
 report-instance-overlap: String -> String -> Store -> Store
@@ -1438,11 +1558,11 @@ dependencies: Scheme -> list/List String
 dependencies sc = filter-map requirement-owner (scheme-requirements sc)
 
 outgoing: HashMap String (list/List String) -> String -> list/List String
-outgoing graph owner = case hash-map/lookup owner graph of Some names -> names; None -> []
+outgoing graph owner = case hash-map/lookup-str owner graph of Some names -> names; None -> []
 
 add-dependencies: HashMap String (list/List String) -> (String, Scheme) -> HashMap String (list/List String)
 add-dependencies graph (_, sc) = case (class-root (scheme-body sc), dependencies sc) of
-  (Some (owner, _), first : rest) -> hash-map/insert owner (first : (rest <> outgoing graph owner)) graph
+  (Some (owner, _), first : rest) -> hash-map/insert-str owner (first : (rest <> outgoing graph owner)) graph
   _ -> graph
 
 -- Each node contributes its outgoing edges to the worklist at most once.
@@ -1465,10 +1585,47 @@ check-strata instances negative st = case negative of
         else checked
       None -> checked) st negative
 
+chunk-coherence-rows: Nat -> Nat -> list/List CoherenceRow -> list/List CoherenceRow -> list/List (list/List CoherenceRow) -> list/List (list/List CoherenceRow)
+chunk-coherence-rows size remaining rows cur acc = case rows of
+  [] -> case cur of
+    [] -> reverse acc
+    _ -> reverse (reverse cur : acc)
+  row : rest ->
+    if remaining <= 1 then chunk-coherence-rows size size rest [] (reverse (row : cur) : acc)
+    else chunk-coherence-rows size (remaining - 1) rest (row : cur) acc
+
+#[diverges]
+coherence-pairs-overlap: String -> Scheme -> list/List CoherenceCandidate -> list/List CoherenceCandidate -> Store -> Bool
+coherence-pairs-overlap name sc classes symbols st = case (classes, symbols) of
+  ([], []) -> False
+  (first : rest, []) -> (case first of CoherenceCandidate _ other cand -> name == other || overlapping-heads sc cand st) || coherence-pairs-overlap name sc rest [] st
+  ([], second : rest) -> (case second of CoherenceCandidate _ other cand -> name == other || overlapping-heads sc cand st) || coherence-pairs-overlap name sc [] rest st
+  (first : more, second : rest) ->
+    let a = first.position
+        b = second.position
+        pair = if a < b then second else first
+        hit = case pair of CoherenceCandidate _ other cand -> name == other || overlapping-heads sc cand st
+    in hit || (if a > b then coherence-pairs-overlap name sc more symbols st
+               else if a < b then coherence-pairs-overlap name sc classes rest st
+               else coherence-pairs-overlap name sc more rest st)
+
+coherence-row-has-overlap: Store -> CoherenceRow -> Bool
+coherence-row-has-overlap st (CoherenceRow name sc matches flexible symbols) =
+  coherence-pairs-overlap name sc (merge-coherence-candidates matches flexible) symbols st
+
 check-instance-coherence: list/List (String, Scheme) -> Store -> Store
+check-instance-coherence instances st = check-instance-coherence-parallel False instances st
+
+check-instance-coherence-parallel: Bool -> list/List (String, Scheme) -> Store -> Store
 -- Registration prepends bindings. The index consumes newest first.
-check-instance-coherence instances st =
-  let regular = filter (\(name, sc) -> not (resolve-name-p name)) instances
+check-instance-coherence-parallel parallel instances st =
+  let regular = foldl (\rows entry -> case entry of (name, sc) -> if resolve-name-p name then rows else entry : rows) [] instances
       negative = filter (\(name, sc) -> has-fallback name) instances
-      checked = check-coherence-rows (index-coherence-rows regular 0 empty empty []) st
+      indexed = index-coherence-rows regular 0 empty empty []
+      checked =
+        if parallel && clean st && length-nat indexed >= 32 then
+          let chunks = chunk-coherence-rows 16 16 indexed [] []
+              hits = parMap (\batch -> any (coherence-row-has-overlap st) batch) chunks
+          in if any (\b -> b) hits then check-coherence-rows indexed st else st
+        else check-coherence-rows indexed st
   in check-strata instances negative checked

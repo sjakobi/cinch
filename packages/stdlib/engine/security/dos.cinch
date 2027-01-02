@@ -40,6 +40,7 @@ import data/core
 import data/machine
 import data/option
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- Connection phases (U8 wire codes + auto-niched enum)

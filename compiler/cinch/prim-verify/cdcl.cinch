@@ -73,7 +73,6 @@ fb-alloc cap =
   let alloc-bytes = wrapping-shl-u64 (wrapping-add-u64 cap 1) 3
   in bytes/new (u64-to-nat alloc-bytes)
 
-#[diverges]
 fb-fill-zero-checked: Bytes -> U64 -> U64 -> U64 -> Unit
 fb-fill-zero-checked b i n val =
   if ge-u64 i n then ()
@@ -339,7 +338,6 @@ v-assume-negated lits assign-v undo-v = case lits of
     _ <- v-assign-set (lit-neg l) assign-v undo-v
     v-assume-negated rest assign-v undo-v
 
-#[diverges]
 v-reset-undo-loop: forall (r: Region). Bytes -> Bytes -> U64 -> [Mut r] Unit
 v-reset-undo-loop assign undo n =
   if eq-u64 n 0 then ()
@@ -701,7 +699,6 @@ push-watch ws widx entry = case ws of
 -- 4. Binary Max-Heap VSIDS
 -- ==========================================================================
 
-#[diverges]
 heap-sift-up: forall (r: Region). Bytes -> Bytes -> Bytes -> U64 -> [Mut r] Unit
 heap-sift-up act heap hpos idx =
   if eq-u64 idx 0 then ()
@@ -769,7 +766,6 @@ heap-pop-max s =
        _ <- heap-sift-down act heap hpos 0
        Some top
 
-#[diverges]
 rescale-act-loop: forall (r: Region). Bytes -> U64 -> U64 -> [Mut r] Unit
 rescale-act-loop act i n =
   if ge-u64 i n then ()
@@ -798,7 +794,6 @@ vsids-bump s v = do
 -- 5. LBD Calculation & Trail Enqueue
 -- ==========================================================================
 
-#[diverges]
 lbd-loop: forall (r: Region). Bytes -> U64 -> U64 -> Bytes -> Bytes -> U64 -> U64 -> [Mut r] U64
 lbd-loop cdata i end level lbd-seen stamp count =
   if ge-u64 i end then count
@@ -832,7 +827,6 @@ enqueue-lit s lcode cur-lvl r-enc = do
 -- 6. Blocking-Literal 2-Watched Literals BCP (CSR In-Place)
 -- ==========================================================================
 
-#[diverges]
 find-non-false-watch: Bytes -> U64 -> U64 -> U64 -> Bytes -> U64
 find-non-false-watch cdata base k cl-len assign =
   if ge-u64 k cl-len then cl-len
@@ -841,7 +835,6 @@ find-non-false-watch cdata base k cl-len assign =
     if ne-u64 (val-code assign lit) 2 then k
     else find-non-false-watch cdata base (wrapping-add-u64 k 1) cl-len assign
 
-#[diverges]
 copy-remaining-watches: forall (r: Region). Bytes -> U64 -> U64 -> U64 -> [Mut r] Unit
 copy-remaining-watches ws i j n =
   if ge-u64 i n then fb-set-len ws j
@@ -943,7 +936,6 @@ bcp-loop s cur-lvl = do
 -- 7. 1-UIP Conflict Analysis + Sörensson-Biere Minimization + LRAT Hints
 -- ==========================================================================
 
-#[diverges]
 push-clause-lvl0: forall (r: Region). Bytes -> U64 -> U64 -> U64 -> U64 -> Bytes -> MutBox r Bytes -> [Mut r] Unit
 push-clause-lvl0 cdata base k cl-len skip level stack =
   if ge-u64 k cl-len then ()
@@ -977,7 +969,6 @@ collect-lvl0-dfs s gen = do
            _ <- push-clause-lvl0 cdata (wrapping-add-u64 off 1) 0 (fb-get cdata off) v (s-level s) stack
            collect-lvl0-dfs s gen)))
 
-#[diverges]
 emit-ordered-slots: forall (r: Region). Bytes -> U64 -> U64 -> Bytes -> Bytes -> U64 -> list/List Nat -> [Mut r] list/List Nat
 emit-ordered-slots sorted i n clids hseen hstamp acc =
   if ge-u64 i n then acc
@@ -990,7 +981,6 @@ emit-ordered-slots sorted i n clids hseen hstamp acc =
       let cid = u64-to-nat (fb-get clids slot)
       emit-ordered-slots sorted (wrapping-add-u64 i 1) n clids hseen hstamp (list/Cons cid acc)
 
-#[diverges]
 emit-rev-slots: forall (r: Region). Bytes -> U64 -> Bytes -> Bytes -> U64 -> list/List Nat -> [Mut r] list/List Nat
 emit-rev-slots slots i clids hseen hstamp acc =
   if eq-u64 i 0 then acc
@@ -1004,7 +994,6 @@ emit-rev-slots slots i clids hseen hstamp acc =
          let cid = u64-to-nat (fb-get clids slot)
          emit-rev-slots slots i1 clids hseen hstamp (list/Cons cid acc)
 
-#[diverges]
 push-clause-vars: forall (r: Region). Bytes -> U64 -> U64 -> U64 -> MutBox r Bytes -> [Mut r] Unit
 push-clause-vars cdata base k cl-len stack =
   if ge-u64 k cl-len then ()
@@ -1037,7 +1026,6 @@ emit-lvl0-conflict-hints s conf-slot = do
              else list/Cons (u64-to-nat (fb-get clids conf-slot)) rev1
   list/reverse rev2
 
-#[diverges]
 uip-scan-clause: forall (r: Region). SolverState r -> Bytes -> U64 -> U64 -> U64 -> U64 -> U64 -> U64 -> [Mut r] U64
 uip-scan-clause s cdata base k cl-len skip-var cur-lvl counter =
   if ge-u64 k cl-len then counter
@@ -1086,7 +1074,6 @@ uip-resolve-loop s cur-slot tidx skip-var cur-lvl counter = do
      let next-slot = wrapping-sub-u64 (fb-get (s-reason s) pv) 1
      uip-resolve-loop s next-slot tidx1 pv cur-lvl cnt2)
 
-#[diverges]
 mark-non-redundant: forall (r: Region). SolverState r -> U64 -> [Mut r] Unit
 mark-non-redundant s i =
   if eq-u64 i 0 then ()
@@ -1158,7 +1145,6 @@ is-lit-redundant s start cur-lvl abs-lvls cdata coff =
        _ <- mv-push (s-dfs s) (pack-u32-pair start 0)
        is-lit-redundant-dfs s cur-lvl abs-lvls cdata coff
 
-#[diverges]
 compute-abstract-levels: Bytes -> U64 -> U64 -> Bytes -> U64 -> U64
 compute-abstract-levels lrn i n level acc =
   if ge-u64 i n then acc
@@ -1182,7 +1168,6 @@ minimize-in-place s lrn i j n cur-lvl abs-lvls cdata coff =
        _ <- (if ne-u64 i j then fb-set lrn j lit else ())
        minimize-in-place s lrn (wrapping-add-u64 i 1) (wrapping-add-u64 j 1) n cur-lvl abs-lvls cdata coff)
 
-#[diverges]
 mark-in-min: forall (r: Region). Bytes -> U64 -> U64 -> Bytes -> U64 -> [Mut r] Unit
 mark-in-min lrn i n inmin flag =
   if ge-u64 i n then ()
@@ -1190,7 +1175,6 @@ mark-in-min lrn i n inmin flag =
     _ <- fb-set inmin (code-var (fb-get lrn i)) flag
     mark-in-min lrn (wrapping-add-u64 i 1) n inmin flag
 
-#[diverges]
 push-drop-clause-vars: forall (r: Region). Bytes -> U64 -> U64 -> U64 -> U64 -> Bytes -> MutBox r Bytes -> [Mut r] Unit
 push-drop-clause-vars cdata base k cl-len skip inmin stack =
   if ge-u64 k cl-len then ()
@@ -1227,7 +1211,6 @@ collect-min-reasons-dfs s gen = do
            _ <- push-drop-clause-vars cdata (wrapping-add-u64 off 1) 0 (fb-get cdata off) w inmin stack
            collect-min-reasons-dfs s gen)))
 
-#[diverges]
 clear-touched-loop: forall (r: Region). Bytes -> Bytes -> U64 -> [Mut r] Unit
 clear-touched-loop arr touched n =
   if eq-u64 n 0 then ()
@@ -1236,7 +1219,6 @@ clear-touched-loop arr touched n =
     _ <- fb-set arr (fb-get touched n1) 0
     clear-touched-loop arr touched n1
 
-#[diverges]
 find-max-level-idx: Bytes -> U64 -> U64 -> Bytes -> U64 -> U64 -> (U64, U64)
 find-max-level-idx cl i n level best-idx best-lv =
   if ge-u64 i n then (best-idx, best-lv)
@@ -1308,7 +1290,6 @@ analyze-conflict s conf-slot cur-lvl = do
 -- 8. Backtrack, CSR Clause Insertion, `reduce-db`, & Main Solver Loop
 -- ==========================================================================
 
-#[diverges]
 pop-trail-until: forall (r: Region). SolverState r -> U64 -> U64 -> [Mut r] Unit
 pop-trail-until s target-len tlen =
   if le-u64 tlen target-len then fb-set-len (s-trail s) tlen
@@ -1332,7 +1313,6 @@ backtrack-solver s bt-lvl = do
      _ <- fb-set-len tlim bt-lvl
      pop-trail-until s target-len (fb-len (s-trail s)))
 
-#[diverges]
 clause-to-ints: Bytes -> U64 -> list/List Int -> list/List Int
 clause-to-ints cl i acc =
   if eq-u64 i 0 then acc
@@ -1379,7 +1359,6 @@ add-clause-buf s cl-buf lrat-id is-learned lbd = do
        else ()
   slot
 
-#[diverges]
 mark-trail-reasons: forall (r: Region). Bytes -> U64 -> U64 -> Bytes -> Bytes -> U64 -> [Mut r] Unit
 mark-trail-reasons trail i n reason pin-seen gen =
   if ge-u64 i n then ()
@@ -1388,7 +1367,6 @@ mark-trail-reasons trail i n reason pin-seen gen =
     _ <- if gt-u64 r 0 then fb-set pin-seen (wrapping-sub-u64 r 1) gen else ()
     mark-trail-reasons trail (wrapping-add-u64 i 1) n reason pin-seen gen
 
-#[diverges]
 collect-reduce-cands: forall (r: Region). U64 -> U64 -> Bytes -> Bytes -> Bytes -> Bytes -> Bytes -> U64 -> MutBox r Bytes -> [Mut r] Unit
 collect-reduce-cands slot n cdata coff clbd cflags pin-seen gen cands =
   if ge-u64 slot n then ()
@@ -1401,7 +1379,6 @@ collect-reduce-cands slot n cdata coff clbd cflags pin-seen gen cands =
          else ()
     collect-reduce-cands (wrapping-add-u64 slot 1) n cdata coff clbd cflags pin-seen gen cands
 
-#[diverges]
 mark-dead-clauses: forall (r: Region). Bytes -> U64 -> U64 -> Bytes -> Bytes -> Bytes -> U64 -> list/List Nat -> [Mut r] (U64, list/List Nat)
 mark-dead-clauses cands i n clids cflags sc lactive del-ids =
   if ge-u64 i n then (lactive, del-ids)
@@ -1411,7 +1388,6 @@ mark-dead-clauses cands i n clids cflags sc lactive del-ids =
     let cid = u64-to-nat (fb-get clids slot)
     mark-dead-clauses cands (wrapping-add-u64 i 1) n clids cflags sc (wrapping-sub-u64 lactive 1) (list/Cons cid del-ids)
 
-#[diverges]
 compact-watch-list: forall (r: Region). Bytes -> U64 -> U64 -> U64 -> Bytes -> [Mut r] Unit
 compact-watch-list wl i j n cflags =
   if ge-u64 i n then fb-set-len wl j
@@ -1423,7 +1399,6 @@ compact-watch-list wl i j n cflags =
       _ <- if ne-u64 i j then fb-set wl j entry else ()
       compact-watch-list wl (wrapping-add-u64 i 1) (wrapping-add-u64 j 1) n cflags
 
-#[diverges]
 compact-all-watches-arr: forall (r: Region). Array Bytes -> U64 -> U64 -> Bytes -> [Mut r] Unit
 compact-all-watches-arr arr idx n-ws cflags =
   if ge-u64 idx n-ws then ()
@@ -1592,7 +1567,6 @@ scan-max-var-lits lits best = case lits of
     let v = nat-u64 (lit-var l) in
     scan-max-var-lits rest (if gt-u64 v best then v else best)
 
-#[diverges]
 dedup-lits-list: forall (r: Region). list/List Int -> Bytes -> U64 -> MutBox r Bytes -> [Mut r] Bool
 dedup-lits-list lits lseen gen out-v = case lits of
   list/Nil -> False
@@ -1605,7 +1579,6 @@ dedup-lits-list lits lseen gen out-v = case lits of
       _ <- mv-push out-v lc
       dedup-lits-list rest lseen gen out-v
 
-#[diverges]
 mark-active-vars: forall (r: Region). Bytes -> U64 -> U64 -> Bytes -> [Mut r] Unit
 mark-active-vars cl i n active =
   if ge-u64 i n then ()
@@ -1621,7 +1594,6 @@ init-heap-active s v active =
     _ <- if ne-u64 (fb-get active v) 0 then heap-insert s v else ()
     init-heap-active s (wrapping-add-u64 v 1) active
 
-#[diverges]
 fill-empty-watches: Array Bytes -> U64 -> U64 -> Unit
 fill-empty-watches arr i n =
   if ge-u64 i n then ()
@@ -1629,7 +1601,6 @@ fill-empty-watches arr i n =
     let _ = wslots-write arr i (fb-alloc 0) in
     fill-empty-watches arr (wrapping-add-u64 i 1) n
 
-#[diverges]
 init-clauses-loop: forall (r: Region). SolverState r -> list/List (Nat, list/List Int) -> Bytes -> Bytes -> U64 -> MutBox r Bytes -> [Mut r] Option U64
 init-clauses-loop s cs active lit-seen gen tmp-cl = case cs of
   list/Nil -> None

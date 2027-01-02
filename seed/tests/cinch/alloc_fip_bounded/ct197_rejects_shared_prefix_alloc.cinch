@@ -1,13 +1,17 @@
-import data/result (Result, Ok, Err)
+-- expect: refuse "no-alloc"
+import data/result (Err, Ok, Result)
+import mem/heap (allow-alloc, no-alloc)
 
 data Boxed
   | Boxed: Int -> Boxed
 
-#[alloc("no-alloc-on-ok")]
+-- Allocation before the exempted cold branch still violates `#[no-alloc]`.
+#[no-alloc]
 shared-before-branch: Int -> Bool -> Result Boxed Int
 shared-before-branch x fail =
   let b = Boxed x in
-  if fail then Err b else Ok x
+  if fail then #[allow-alloc] (Err b)
+  else #[allow-alloc] (Ok x)
 
 main: Int
 main = 0

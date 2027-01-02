@@ -28,6 +28,7 @@ import data/machine
 import data/option
 import engine/ring/disruptor
 import engine/types
+import mem/heap (no-alloc)
 import net/aeron/protocol
 import net/quic/pacer (
   State, burst-budget, can-send-now, default-burst-packets, default-max-ahead-ns, init-with-burst,

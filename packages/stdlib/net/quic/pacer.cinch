@@ -16,6 +16,7 @@ import data/core
 import data/machine
 import data/wide
 import engine/types
+import mem/heap (no-alloc)
 
 -- Core POD type & defaults
 export State (..)

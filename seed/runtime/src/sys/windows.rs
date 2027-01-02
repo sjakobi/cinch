@@ -200,6 +200,7 @@ pub(crate) fn tcp_recv(_fd: i64, _buf: &mut [u8]) -> (i64, i64) { (-1, 38) }
 pub(crate) fn tcp_prepare_write(_fd: i64) -> (i64, i64) { (0, 0) }
 pub(crate) fn tcp_send(_fd: i64, _buf: &[u8]) -> (i64, i64) { (-1, 38) }
 pub(crate) fn tcp_wait(_fd: i64, _write: bool, _timeout_ns: i64) -> (i64, i64) { (-1, 38) }
+pub(crate) fn poll_wait_interruptible(_fd: i64, _write: bool, _cancel_fd: i64, _timeout_ns: i64) -> (i64, i64) { (-1, 38) }
 pub(crate) fn tcp_error(_fd: i64) -> (i64, i64) { (-1, 38) }
 #[cfg(test)]
 pub(crate) fn tcp_buffer(_fd: i64, _send: bool, _size: i32) -> (i64, i64) { (-1, 38) }

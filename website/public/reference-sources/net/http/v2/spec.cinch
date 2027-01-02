@@ -103,18 +103,17 @@ data ModelState = {
   conn-phase: MPhase,
   s1: MStreamState,
   s2: MStreamState,
-  max-sid: Nat,             -- monotonic highest opened stream (0..2)
-  cont-lock: Nat,           -- 0 = unlocked, 1 = stream 1, 2 = stream 2
-  send-win: Nat,            -- connection send flow-control credits (0..1)
-  rst-count: Nat,           -- rapid-reset counter (0..2; >= 2 => GOAWAY)
-  goaway-entered: Bool,     -- ghost monitor: True once MGoAway entered
-  closed-entered: Bool,     -- ghost monitor: True once MClosed entered
-  s1-closed-ever: Bool,     -- ghost monitor: True once stream 1 closed
-  s2-closed-ever: Bool,     -- ghost monitor: True once stream 2 closed
-  cont-interleaved: Bool,   -- safety ghost: must remain False
-  send-exceeded-win: Bool,  -- safety ghost: must remain False
-  closed-reopened: Bool,    -- safety ghost: must remain False
-
+  max-sid: Nat, -- monotonic highest opened stream (0..2)
+  cont-lock: Nat, -- 0 = unlocked, 1 = stream 1, 2 = stream 2
+  send-win: Nat, -- connection send flow-control credits (0..1)
+  rst-count: Nat, -- rapid-reset counter (0..2; >= 2 => GOAWAY)
+  goaway-entered: Bool, -- ghost monitor: True once MGoAway entered
+  closed-entered: Bool, -- ghost monitor: True once MClosed entered
+  s1-closed-ever: Bool, -- ghost monitor: True once stream 1 closed
+  s2-closed-ever: Bool, -- ghost monitor: True once stream 2 closed
+  cont-interleaved: Bool, -- safety ghost: must remain False
+  send-exceeded-win: Bool, -- safety ghost: must remain False
+  closed-reopened: Bool, -- safety ghost: must remain False
 }
 model-init: ModelState
 model-init = ModelState {
@@ -619,7 +618,6 @@ data AbsH2State = {
   abs-conn: AbsH2Phase,
   abs-s1: AbsStreamPhase,
   abs-s2: AbsStreamPhase,
-
 }
 abs-h2-init: AbsH2State
 abs-h2-init = AbsH2State {

@@ -1,0 +1,12 @@
+schema = 2
+name = "cinch/lock-free"
+version = "0.1.0"
+
+modules = [
+  { name = "lock-free/word", path = "src/lock-free/word.cinch" },
+  { name = "lock-free/deque", path = "src/lock-free/deque.cinch" },
+  { name = "lock-free/word-map", path = "src/lock-free/word-map.cinch" },
+  { name = "lock-free/radix", path = "src/lock-free/radix.cinch" },
+  { name = "lock-free/spsc", path = "src/lock-free/spsc.cinch" },
+  { name = "lock-free/snapshot", path = "src/lock-free/snapshot.cinch" },
+]

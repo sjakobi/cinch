@@ -1,3 +1,4 @@
+-- expect: refuse "E-REDUNDANT-DIVERGES"
 
 data T | Z | S T
 export main

@@ -2,18 +2,17 @@
 -- type's constructors out under its `#[json(...)]` options
 -- (meta/attr/json).
 
-import data/list as list
 import data/bool
 import data/core
-import data/list hiding (Nil, Cons, List)
-import data/string hiding (sb-is-empty, length, concat)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/reflect hiding (List)
-import relation/eq ((==))
+import data/string hiding (concat, length, sb-is-empty)
 import meta/attr/json (Options)
 import meta/derive (unqualified-type-text)
+import relation/eq ((==))
 
 export Layout, Unwrapped, StringTags, Tagged, Plain, layout, is-optional
-
 
 -- How a derived instance encodes each constructor of a type: as its one
 -- field (a `#[repr(transparent)]` wrapper, or a one-field record under

@@ -1,0 +1,21 @@
+-- expect: check
+data %1 Token
+  | Token: Bool -> Token
+
+data Two = { a: Token, b: Token }
+
+consume: Token %1 -> Bool
+consume (Token flag) = flag
+
+both: Bool -> Bool -> Bool
+both a b = if a then b else False
+
+test: Bool -> Bool
+test r | both (consume u) (consume t.b) = True
+  where
+    t = Two { a = Token r, b = Token r }
+    u = t.a
+test _ = False
+
+main: Int
+main = 0

@@ -1,0 +1,86 @@
+-- expect: run 0
+import algebra/semigroup ((<>))
+import data/list as list
+import data/query as query
+import data/table (Open, Table, open)
+
+data Edge = {
+  src: Int,
+  dst: Int,
+} deriving (Eq)
+
+edges: Table Open Edge
+edges = open
+
+-- Cyclic graph with a 2-hop shortest path `1 -> 2 -> 4`, a 3-hop path
+-- `1 -> 5 -> 6 -> 4`, and a back-edge `4 -> 1`.
+meta insert edges
+  [ Edge { src = 1, dst = 2 }
+  , Edge { src = 2, dst = 4 }
+  , Edge { src = 1, dst = 5 }
+  , Edge { src = 5, dst = 6 }
+  , Edge { src = 6, dst = 4 }
+  , Edge { src = 4, dst = 1 }
+  ]
+
+query reach-pairs: query/Query (Int, Int)
+reach-pairs =
+  query/labeled "direct-edge" (do
+    e <- edges
+    pure (e.src, e.dst))
+  <> query/labeled "trans-step" (do
+    (u, mid) <- reach-pairs
+    e <- query/by (.src) mid edges
+    pure (u, e.dst))
+
+query reach-from: Int -> query/Query Int
+reach-from start =
+  query/labeled "seed-node" (pure start) <> query/labeled "step-edge" (do
+    u <- reach-from start
+    e <- query/by (.src) u edges
+    pure e.dst)
+
+check-pair-trace: Bool
+check-pair-trace = case query/explain (1, 4) reach-pairs of
+  None -> False
+  Some tr ->
+    tr.goal == (1, 4)
+      && tr.rule == "trans-step"
+      && tr.depth == 1
+      && (case tr.steps of
+            [base-step, goal-step] ->
+              base-step.fact == (1, 2)
+                && base-step.rule == "direct-edge"
+                && base-step.depth == 0
+                && goal-step.fact == (1, 4)
+                && goal-step.rule == "trans-step"
+                && goal-step.depth == 1
+                && goal-step.premises == [(1, 2)]
+            _ -> False)
+
+check-base-trace: Bool
+check-base-trace = case query/explain (1, 2) reach-pairs of
+  None -> False
+  Some tr -> tr.depth == 0 && tr.rule == "direct-edge" && list/length-nat tr.steps == 1
+
+check-unary-trace: Bool
+check-unary-trace = case query/explain 4 (reach-from 1) of
+  None -> False
+  Some tr -> tr.goal == 4 && tr.depth == 2 && list/length-nat tr.steps == 3
+
+main: Int
+main =
+  let unreachable-none = query/explain (99, 100) reach-pairs == None
+      unreachable-steps = query/trace-steps (99, 100) reach-pairs == []
+      steps-pair-len = list/length-nat (query/trace-steps (1, 4) reach-pairs)
+      all-traces-len = list/length-nat (query/explain-all reach-pairs)
+      distinct-pairs = query/count reach-pairs
+  in if check-pair-trace
+        && check-base-trace
+        && check-unary-trace
+        && unreachable-none
+        && unreachable-steps
+        && steps-pair-len == 2
+        && all-traces-len == distinct-pairs
+     then 0
+     else 1

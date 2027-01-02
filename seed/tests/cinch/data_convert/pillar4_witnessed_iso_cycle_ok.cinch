@@ -1,0 +1,30 @@
+-- expect: run 0
+#![deny(convert_cycle)]
+
+import data/convert (From, Iso, into)
+import relation/eq ((==))
+
+data FlipA
+  | FlipA Int Int
+
+data FlipB
+  | FlipB Int Int
+
+instance From_FlipA_FlipB: From FlipA FlipB
+  from a = case a of
+    FlipA x y -> FlipB y x
+
+instance From_FlipB_FlipA: From FlipB FlipA
+  from b = case b of
+    FlipB y x -> FlipA x y
+
+instance Iso_FlipA_FlipB: Iso FlipA FlipB
+
+main: Int
+main =
+  let
+    a0 = FlipA 3 9
+    b0 = ((into a0): FlipB)
+    a1 = ((into b0): FlipA)
+  in case a1 of
+    FlipA x y -> if x == 3 && y == 9 then 0 else 1

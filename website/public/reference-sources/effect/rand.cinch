@@ -5,10 +5,10 @@
 -- replayable (keep the source, or its encoding, to replay). Use a ChaCha8 source when outputs must also be
 -- hard to predict from earlier outputs.
 
-import data/chacha8 as chacha8
 import data/bytes
 import data/bytes/word
-import data/chacha8 (ChaCha8, Cha8Error)
+import data/chacha8 (Cha8Error, ChaCha8)
+import data/chacha8 as chacha8
 import data/machine
 import data/rand (Pcg, pcg-new)
 import data/result

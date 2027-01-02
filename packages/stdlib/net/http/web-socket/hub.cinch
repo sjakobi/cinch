@@ -32,6 +32,7 @@ import engine/ring/spsc (
   pop-envelope-empty, pop-envelope-is-some
 )
 import engine/types
+import mem/heap (no-alloc)
 import net/http/web-socket/frame
 import prim/atomic
 

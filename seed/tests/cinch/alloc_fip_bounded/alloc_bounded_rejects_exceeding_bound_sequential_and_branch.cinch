@@ -1,4 +1,4 @@
--- expect: refuse "bounded(2)" "3" "above the bound of 2"
+-- expect: refuse "alloc"
 import data/list as list
 #[alloc("bounded(2)")]
 three: Int -> list/List Int

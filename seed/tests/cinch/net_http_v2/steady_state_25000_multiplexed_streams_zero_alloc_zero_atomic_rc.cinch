@@ -8,6 +8,7 @@ import net/http/v2/conn (
   role-server, feed-ok, feed-headers-ready, Conn, valid, new, destroy, streams, send-window,
   refill-budgets, feed, send-response)
 import prim/atomic
+import mem/heap (no-alloc)
 
 -- Pre-populate a 4-stream multiplexed batch (`HEADERS(END_HEADERS|END_STREAM)`)
 -- for stream IDs `base-sid, base-sid+2, base-sid+4, base-sid+6` (4 x 12 = 48 bytes)

@@ -228,7 +228,6 @@ data MeshState = {
   non-owner-mutated: Bool,
   -- | Ghost safety monitor: remains `True` iff every reply matches the exact linearized snapshot.
   reply-consistent: Bool,
-
 }
 -- | Initial idle state of `KvMeshMachine`.
 mesh-init: MeshState
@@ -511,7 +510,6 @@ data AbsKvState = {
   abs-c1-op: Op,
   -- | Linearized reply of caller `Core1` (`RepNone` when not `AbsReady`).
   abs-c1-rep: Reply,
-
 }
 -- | Initial state of `AbstractAtomicKv`.
 abs-kv-init: AbsKvState

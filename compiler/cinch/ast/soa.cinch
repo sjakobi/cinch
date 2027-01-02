@@ -9,9 +9,10 @@
 --   * `extra:   ExtraPool`                    (contiguous U64 pool for n-ary child lists)
 --   * `strings: InternPool`                   (deduplicated identifier/literal interner)
 
+import cinch/binary as binary
 import cinch/ast (
-  EAlt, EAltsEnd, EAnn, EApp, EArg, EArgsEnd, EBin, ECase, ECon, EIf, ELam, ELet, ELitChar,
-  ELitFloat, ELitInt, ELitStr, ENeg, EProject, ETuple, EUnit, EVar, Expr, PAnn, PArg, PArgsEnd, PAs,
+  EAlt, EAltsEnd, EAnn, EApp, EArg, EArgsEnd, EAttr, EBin, ECase, ECon, EIf, ELam, ELet, ELitChar,
+  ELitFloat, ELitInt, ELitBytes, ELitStr, ENeg, EProject, ETuple, EUnit, EVar, Expr, PAnn, PArg, PArgsEnd, PAs,
   PCon, PLitChar, PLitInt, PLitStr, PLitSym, PTuple, PVar, PWild, Pat, TApp, TArg, TArgsEnd,
   TForall, TFun, TFunEff, TIndex, TIndexLambda, TInfix, TName, TNegate, TProj, TRefined, TRow,
   TTuple, TUsing, TypeExpr, expr-span, pat-span, type-expr-span
@@ -360,6 +361,9 @@ ast-flatten-expr a expr = case expr of
   ELitStr sp s ->
     let (a1, sid) = ast-intern a s
     in ast-push-node a1 ast-tag-elit 3 0 0 sp (sym-id-raw sid) 0
+  ELitBytes sp buf ->
+    let (a1, sid) = ast-intern a (binary/encode buf)
+    in ast-push-node a1 ast-tag-elit 5 0 0 sp (sym-id-raw sid) 0
   ELitChar sp ch ->
     let (a1, sid) = ast-intern a ch
     in ast-push-node a1 ast-tag-elit 4 0 0 sp (sym-id-raw sid) 0
@@ -417,6 +421,7 @@ ast-flatten-expr a expr = case expr of
       (a1, bid) = ast-flatten-expr a base
       (a2, sid) = ast-intern a1 field
     in ast-push-node a2 ast-tag-eproj 0 1 0 sp (node-id-raw bid) (sym-id-raw sid)
+  EAttr _ _ inner -> ast-flatten-expr a inner
   other ->
     ast-push-node a ast-tag-other 2 0 0 (expr-span other) 0 0
 
@@ -433,7 +438,6 @@ fnv-offset = 14695981039346656037
 fnv-mix-u64: U64 -> U64 -> U64
 fnv-mix-u64 h w = wrapping-mul-u64 (bit-xor-u64 h w) fnv-prime
 
-#[diverges]
 hash-nodes-loop: AstArena -> U64 -> U64 -> U64 -> U64
 hash-nodes-loop a i n h =
   if lt-u64 i n then
@@ -446,7 +450,6 @@ hash-nodes-loop a i n h =
     in hash-nodes-loop a (wrapping-add-u64 i 1) n h3
   else h
 
-#[diverges]
 hash-extra-loop: ExtraPool -> U64 -> U64 -> U64 -> U64
 hash-extra-loop pool i n h =
   if lt-u64 i n then
@@ -454,7 +457,6 @@ hash-extra-loop pool i n h =
     in hash-extra-loop pool (wrapping-add-u64 i 1) n (fnv-mix-u64 h w)
   else h
 
-#[diverges]
 hash-strings-loop: InternPool -> U64 -> U64 -> U64 -> U64
 hash-strings-loop pool i n h =
   if lt-u64 i n then

@@ -1,0 +1,30 @@
+-- expect: refuse "W-CONVERT-DIAMOND"
+#![deny(convert_diamond)]
+
+import data/convert (From)
+
+data TierA
+  | TierA Int
+
+data TierB
+  | TierB Int
+
+data TierC
+  | TierC Int
+
+-- Direct `TierA -> TierC` disagrees with `TierA -> TierB -> TierC` and
+-- lacks a `FromCommutes TierA TierB TierC` witness.
+instance From_A_B: From TierA TierB
+  from a = case a of
+    TierA n -> TierB (n + 1)
+
+instance From_B_C: From TierB TierC
+  from b = case b of
+    TierB n -> TierC (n * 2)
+
+instance From_A_C: From TierA TierC
+  from a = case a of
+    TierA n -> TierC n
+
+main: Int
+main = 0

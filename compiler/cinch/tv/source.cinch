@@ -488,7 +488,6 @@ tv-code-seen node nodes = case nodes of list/Nil -> False; list/Cons actual rest
 -- Follow actual value dependencies in the one semantic DAG. Conditions and
 -- address comparisons are not value provenance. Byte loads/copies already
 -- contain the exact reached write snapshots; no pointer heap is introduced.
-#[diverges]
 tv-code-flow: Nat -> list/List Nat -> list/List Nat -> list/List TvMemoryEffect -> SemGraph -> list/List (Nat, TvLlvmCodeTarget) -> Result String (list/List (Nat, TvLlvmCodeTarget))
 tv-code-flow fuel pending seen effects graph found = case pending of
   list/Nil -> Ok found
@@ -496,7 +495,7 @@ tv-code-flow fuel pending seen effects graph found = case pending of
     if fuel == 0 then Err "Source actual code-pointer value provenance exceeds its explicit traversal bound" else
     let visited = list/Cons node seen in
     case tv-code-address-in node effects of
-      Some callee -> tv-code-flow (saturating-sub fuel 1) rest visited effects graph (list/Cons (node, callee) found)
+      Some callee -> tv-code-flow (fuel - 1) rest visited effects graph (list/Cons (node, callee) found)
       None ->
         let children = case graph-node node graph of
               Some (NIte _ yes no) -> [yes, no]
@@ -506,7 +505,7 @@ tv-code-flow fuel pending seen effects graph found = case pending of
               Some (NBvUn _ _ inner) -> [inner]
               Some (NBvBin _ _ left right) -> [left, right]
               other -> list/Nil in
-        tv-code-flow (saturating-sub fuel 1) (children <> rest) visited effects graph found
+        tv-code-flow (fuel - 1) (children <> rest) visited effects graph found
 tv-code-depth: list/List TvMemoryEffect -> Nat
 tv-code-depth effects = case effects of list/Nil -> 0; list/Cons (TvLlvmCallDepth depth) _ -> depth; list/Cons _ rest -> tv-code-depth rest
 tv-code-parameter-aliases: list/List (String, String) -> list/List String -> list/List String -> Result String (list/List (String, String))

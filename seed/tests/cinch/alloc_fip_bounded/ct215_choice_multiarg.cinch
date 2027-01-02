@@ -1,19 +1,19 @@
 import data/list
 import data/int
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 #[noinline]
 add: Int -> List Int -> List Int
 add n xs = case xs of
   Nil -> Nil
   Cons x rest -> Cons (x + n) (add n rest)
 
-#[alloc("in-place")]
+#[in-place]
 #[noinline]
 via: Bool -> List Int -> List Int
 via flag xs = add 2 (if flag then xs else Nil)
 
-#[alloc("bounded(2)")]
 #[noinline]
 test: Bool -> List Int
 test flag = via flag (Cons 1 (Cons 2 Nil))

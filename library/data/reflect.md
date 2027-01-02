@@ -45,7 +45,7 @@ arguments.
 # Types
 
 <article class="doc-entry" id="t-Attr">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Attr</strong></code><span class="doc-sig-links"><a href="#t-Attr" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L98" title="View source at line 98">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Attr</strong></code><span class="doc-sig-links"><a href="#t-Attr" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L104" title="View source at line 104">Source</a></span></div>
 <div class="doc-body">
 
 One attribute on a declaration, field, constructor or module:
@@ -60,7 +60,7 @@ One attribute on a declaration, field, constructor or module:
 </article>
 
 <article class="doc-entry" id="t-AttrArg">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AttrArg</strong></code><span class="doc-sig-links"><a href="#t-AttrArg" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L85" title="View source at line 85">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AttrArg</strong></code><span class="doc-sig-links"><a href="#t-AttrArg" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L91" title="View source at line 91">Source</a></span></div>
 <div class="doc-body">
 
 One argument of an attribute, as the source wrote it between the
@@ -75,7 +75,7 @@ expression such as `n - 1`) as its source text.
 </article>
 
 <article class="doc-entry" id="t-CoreBlockId">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CoreBlockId</strong></code><span class="doc-sig-links"><a href="#t-CoreBlockId" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L107" title="View source at line 107">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CoreBlockId</strong></code><span class="doc-sig-links"><a href="#t-CoreBlockId" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L113" title="View source at line 113">Source</a></span></div>
 <div class="doc-body">
 <div class="doc-children"><h4>Constructors</h4><ul><li id="k-CoreBlockId"><code><strong class="tok-constructor">CoreBlockId</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-CoreBlockId" title="data/reflect.CoreBlockId">CoreBlockId</a></code></li></ul></div>
 <details class="doc-instances"><summary>Instances (2)</summary><ul><li><code><a class="doc-type-link tok-constructor" href="/packages/stdlib/relation/eq/#c-Eq" title="relation/eq.Eq">Eq</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-CoreBlockId" title="data/reflect.CoreBlockId">CoreBlockId</a></code> <span class="doc-inst-meta">implicit · <a href="/packages/stdlib/data/reflect/#instances">data/reflect</a></span></li><li><code><a class="doc-type-link tok-constructor" href="/packages/stdlib/relation/ord/#c-Ord" title="relation/ord.Ord">Ord</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-CoreBlockId" title="data/reflect.CoreBlockId">CoreBlockId</a></code> <span class="doc-inst-meta">implicit · <a href="/packages/stdlib/data/reflect/#instances">data/reflect</a></span></li></ul></details>
@@ -83,7 +83,7 @@ expression such as `n - 1`) as its source text.
 </article>
 
 <article class="doc-entry" id="t-CoreExprId">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CoreExprId</strong></code><span class="doc-sig-links"><a href="#t-CoreExprId" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L101" title="View source at line 101">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CoreExprId</strong></code><span class="doc-sig-links"><a href="#t-CoreExprId" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L107" title="View source at line 107">Source</a></span></div>
 <div class="doc-body">
 
 Core IR expression, variable and block identifiers.
@@ -94,7 +94,7 @@ Core IR expression, variable and block identifiers.
 </article>
 
 <article class="doc-entry" id="t-CoreVarId">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CoreVarId</strong></code><span class="doc-sig-links"><a href="#t-CoreVarId" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L104" title="View source at line 104">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CoreVarId</strong></code><span class="doc-sig-links"><a href="#t-CoreVarId" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L110" title="View source at line 110">Source</a></span></div>
 <div class="doc-body">
 <div class="doc-children"><h4>Constructors</h4><ul><li id="k-CoreVarId"><code><strong class="tok-constructor">CoreVarId</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-CoreVarId" title="data/reflect.CoreVarId">CoreVarId</a></code></li></ul></div>
 <details class="doc-instances"><summary>Instances (2)</summary><ul><li><code><a class="doc-type-link tok-constructor" href="/packages/stdlib/relation/eq/#c-Eq" title="relation/eq.Eq">Eq</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-CoreVarId" title="data/reflect.CoreVarId">CoreVarId</a></code> <span class="doc-inst-meta">implicit · <a href="/packages/stdlib/data/reflect/#instances">data/reflect</a></span></li><li><code><a class="doc-type-link tok-constructor" href="/packages/stdlib/relation/ord/#c-Ord" title="relation/ord.Ord">Ord</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-CoreVarId" title="data/reflect.CoreVarId">CoreVarId</a></code> <span class="doc-inst-meta">implicit · <a href="/packages/stdlib/data/reflect/#instances">data/reflect</a></span></li></ul></details>
@@ -102,7 +102,7 @@ Core IR expression, variable and block identifiers.
 </article>
 
 <article class="doc-entry" id="t-ExpId">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ExpId</strong></code><span class="doc-sig-links"><a href="#t-ExpId" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L77" title="View source at line 77">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ExpId</strong></code><span class="doc-sig-links"><a href="#t-ExpId" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L83" title="View source at line 83">Source</a></span></div>
 <div class="doc-body">
 
 A checked expression's identifier.
@@ -113,7 +113,7 @@ A checked expression's identifier.
 </article>
 
 <article class="doc-entry" id="t-ExprPattern">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ExprPattern</strong></code><span class="doc-sig-links"><a href="#t-ExprPattern" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L115" title="View source at line 115">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ExprPattern</strong></code><span class="doc-sig-links"><a href="#t-ExprPattern" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L121" title="View source at line 121">Source</a></span></div>
 <div class="doc-body">
 
 The two sides of a kernel-checked lemma's equation, as `meta/lemmas`
@@ -128,7 +128,7 @@ side can only be one a checked proof states.
 </article>
 
 <article class="doc-entry" id="t-ExprTemplate">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ExprTemplate</strong></code><span class="doc-sig-links"><a href="#t-ExprTemplate" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ExprTemplate</strong></code><span class="doc-sig-links"><a href="#t-ExprTemplate" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L124" title="View source at line 124">Source</a></span></div>
 <div class="doc-body">
 <div class="doc-children"><h4>Constructors</h4><ul><li id="k-ExprTemplate"><code><strong class="tok-constructor">ExprTemplate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-ExprTemplate" title="data/reflect.ExprTemplate">ExprTemplate</a></code></li></ul></div>
 <details class="doc-instances"><summary>Instances (2)</summary><ul><li><code><a class="doc-type-link tok-constructor" href="/packages/stdlib/relation/eq/#c-Eq" title="relation/eq.Eq">Eq</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-ExprTemplate" title="data/reflect.ExprTemplate">ExprTemplate</a></code> <span class="doc-inst-meta">implicit · <a href="/packages/stdlib/data/reflect/#instances">data/reflect</a></span></li><li><code><a class="doc-type-link tok-constructor" href="/packages/stdlib/relation/ord/#c-Ord" title="relation/ord.Ord">Ord</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-ExprTemplate" title="data/reflect.ExprTemplate">ExprTemplate</a></code> <span class="doc-inst-meta">implicit · <a href="/packages/stdlib/data/reflect/#instances">data/reflect</a></span></li></ul></details>
@@ -136,7 +136,7 @@ side can only be one a checked proof states.
 </article>
 
 <article class="doc-entry" id="t-MetaDyn">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">MetaDyn</strong></code><span class="doc-sig-links"><a href="#t-MetaDyn" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L125" title="View source at line 125">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">MetaDyn</strong></code><span class="doc-sig-links"><a href="#t-MetaDyn" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L131" title="View source at line 131">Source</a></span></div>
 <div class="doc-body">
 
 The value of a column whose type the relational vocabulary leaves open
@@ -150,7 +150,7 @@ constructor of the value's kind, and reads one by matching on it.
 </article>
 
 <article class="doc-entry" id="t-ModulePath">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ModulePath</strong></code><span class="doc-sig-links"><a href="#t-ModulePath" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L53" title="View source at line 53">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ModulePath</strong></code><span class="doc-sig-links"><a href="#t-ModulePath" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L59" title="View source at line 59">Source</a></span></div>
 <div class="doc-body">
 
 A module path such as `app/main`.
@@ -161,7 +161,7 @@ A module path such as `app/main`.
 </article>
 
 <article class="doc-entry" id="t-RuleSite">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RuleSite</strong></code><span class="doc-sig-links"><a href="#t-RuleSite" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L142" title="View source at line 142">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RuleSite</strong></code><span class="doc-sig-links"><a href="#t-RuleSite" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L148" title="View source at line 148">Source</a></span></div>
 <div class="doc-body">
 
 Where a rule's code runs: the module that declares the rule, and the
@@ -176,7 +176,7 @@ of a rule body that runs as Cinch code; a helper that needs it states
 </article>
 
 <article class="doc-entry" id="t-Scheme">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Scheme</strong></code><span class="doc-sig-links"><a href="#t-Scheme" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L69" title="View source at line 69">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Scheme</strong></code><span class="doc-sig-links"><a href="#t-Scheme" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L75" title="View source at line 75">Source</a></span></div>
 <div class="doc-body">
 
 A rendered type scheme.
@@ -187,7 +187,7 @@ A rendered type scheme.
 </article>
 
 <article class="doc-entry" id="t-Span">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Span</strong></code><span class="doc-sig-links"><a href="#t-Span" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L73" title="View source at line 73">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Span</strong></code><span class="doc-sig-links"><a href="#t-Span" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L79" title="View source at line 79">Source</a></span></div>
 <div class="doc-body">
 
 A source position: line, then column.
@@ -198,7 +198,7 @@ A source position: line, then column.
 </article>
 
 <article class="doc-entry" id="t-TypeExpr">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TypeExpr</strong></code><span class="doc-sig-links"><a href="#t-TypeExpr" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L65" title="View source at line 65">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TypeExpr</strong></code><span class="doc-sig-links"><a href="#t-TypeExpr" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L71" title="View source at line 71">Source</a></span></div>
 <div class="doc-body">
 
 A Cinch type as data, as reflection tables give it and `quote-type { T }`
@@ -213,7 +213,7 @@ takes one; no builder turns arbitrary text into one.
 </article>
 
 <article class="doc-entry" id="t-TypeId">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TypeId</strong></code><span class="doc-sig-links"><a href="#t-TypeId" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L57" title="View source at line 57">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TypeId</strong></code><span class="doc-sig-links"><a href="#t-TypeId" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L63" title="View source at line 63">Source</a></span></div>
 <div class="doc-body">
 
 A resolved nominal type identity.
@@ -226,7 +226,7 @@ A resolved nominal type identity.
 # Values
 
 <article class="doc-entry" id="v-attr-keyed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-keyed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-Attr" title="data/reflect.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-AttrArg" title="data/reflect.AttrArg">AttrArg</a></code><span class="doc-sig-links"><a href="#v-attr-keyed" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L226" title="View source at line 226">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-keyed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-Attr" title="data/reflect.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-AttrArg" title="data/reflect.AttrArg">AttrArg</a></code><span class="doc-sig-links"><a href="#v-attr-keyed" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L230" title="View source at line 230">Source</a></span></div>
 <div class="doc-body">
 
 The value of `key = value` in the first attribute named `name` in
@@ -236,15 +236,15 @@ The value of `key = value` in the first attribute named `name` in
 </article>
 
 <article class="doc-entry" id="v-current-module">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">current-module</strong>: (<span class="tok-variable">site</span>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-RuleSite" title="data/reflect.RuleSite">RuleSite</a>) <span class="tok-operator">=&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-ModulePath" title="data/reflect.ModulePath">ModulePath</a></code><span class="doc-sig-links"><a href="#v-current-module" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L144" title="View source at line 144">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">current-module</strong>: (<span class="tok-variable">site</span>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-RuleSite" title="data/reflect.RuleSite">RuleSite</a>) <span class="tok-operator">=&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-ModulePath" title="data/reflect.ModulePath">ModulePath</a></code><span class="doc-sig-links"><a href="#v-current-module" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L150" title="View source at line 150">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-current-span">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">current-span</strong>: (<span class="tok-variable">site</span>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-RuleSite" title="data/reflect.RuleSite">RuleSite</a>) <span class="tok-operator">=&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-Span" title="data/reflect.Span">Span</a></code><span class="doc-sig-links"><a href="#v-current-span" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L147" title="View source at line 147">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">current-span</strong>: (<span class="tok-variable">site</span>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-RuleSite" title="data/reflect.RuleSite">RuleSite</a>) <span class="tok-operator">=&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-Span" title="data/reflect.Span">Span</a></code><span class="doc-sig-links"><a href="#v-current-span" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L153" title="View source at line 153">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-has-attr-in">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">has-attr-in</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-Attr" title="data/reflect.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-has-attr-in" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L200" title="View source at line 200">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">has-attr-in</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-Attr" title="data/reflect.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-has-attr-in" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L204" title="View source at line 204">Source</a></span></div>
 <div class="doc-body">
 
 Whether `attrs` holds the attribute `key`. A key names an attribute
@@ -256,27 +256,27 @@ its bare flag arguments joined by a dash (`"json-flatten"` is
 </article>
 
 <article class="doc-entry" id="v-module-path">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">module-path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-ModulePath" title="data/reflect.ModulePath">ModulePath</a></code><span class="doc-sig-links"><a href="#v-module-path" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L151" title="View source at line 151">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">module-path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-ModulePath" title="data/reflect.ModulePath">ModulePath</a></code><span class="doc-sig-links"><a href="#v-module-path" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L156" title="View source at line 156">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-module-path-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">module-path-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-ModulePath" title="data/reflect.ModulePath">ModulePath</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-module-path-name" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L154" title="View source at line 154">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">module-path-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-ModulePath" title="data/reflect.ModulePath">ModulePath</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-module-path-name" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L159" title="View source at line 159">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-span-column">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-column</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-Span" title="data/reflect.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-span-column" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L165" title="View source at line 165">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-column</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-Span" title="data/reflect.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-span-column" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L170" title="View source at line 170">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-span-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-Span" title="data/reflect.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-span-line" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L161" title="View source at line 161">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-Span" title="data/reflect.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-span-line" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L166" title="View source at line 166">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-symbol-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symbol-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/symbol/" title="Symbol">Symbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-symbol-name" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L158" title="View source at line 158">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">symbol-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/symbol/" title="Symbol">Symbol</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-symbol-name" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L163" title="View source at line 163">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-type-expr-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-expr-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-TypeExpr" title="data/reflect.TypeExpr">TypeExpr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-type-expr-text" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L182" title="View source at line 182">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">type-expr-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-TypeExpr" title="data/reflect.TypeExpr">TypeExpr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-type-expr-text" title="Permalink">#</a><a href="/packages/stdlib/data/reflect/source/#L186" title="View source at line 186">Source</a></span></div>
 </article>
 
 # Instances

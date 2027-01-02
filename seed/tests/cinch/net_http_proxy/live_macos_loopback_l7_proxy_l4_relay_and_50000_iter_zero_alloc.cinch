@@ -23,6 +23,7 @@ import net/http/proxy/pool (
   attach-fd, release-idle, select-backend)
 import net/http/proxy/forward
 import prim/atomic
+import mem/heap (no-alloc)
 
 copy-str-to-dma: String -> I64 -> [MVar] U32
 copy-str-to-dma s dst = do

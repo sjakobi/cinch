@@ -1,0 +1,1 @@
+twice (\b -> if b then False else spin b) True

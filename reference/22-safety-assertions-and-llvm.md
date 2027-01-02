@@ -12,12 +12,14 @@ For complete attribute grammar, attachment positions, argument validation, and c
 Per-definition assertions sit immediately before a function signature or top-level equation. Module-wide inner attributes (`#![profile("jpl")]` and `#![deny-warnings]`) sit at the top of a file (for the implicit root module) or at the start of a nested `module` block:
 
 ```cinch
+import mem/heap (no-alloc)
+
 #[recursion("none")]
 #[no-alloc]
 identity-word: U32 -> U32
 ```
 
-In source code, write arguments in parentheses (`#[recursion("none")]`), with a compact `=` (`#[recursion="none"]`), or as a space-separated string literal (`#[recursion "none"]`). All three forms reach the same checker rules.
+In source code, write arguments in parentheses (`#[recursion("none")]`), with a compact `=` (`#[recursion="none"]`), or as a space-applied Cinch expression (`#[recursion "none"]`, `#[heap-promote Deny]`, `#[heap/heap-promote heap/Warn]`). All forms reach the same checker rules.
 
 # Verification semantics
 
@@ -27,14 +29,14 @@ Each safety assertion runs a dedicated static analysis over the definition (see 
   - `"none"` verifies that the definition participates in no self- or mutual-recursion cycle.
   - `"tail"` (and `#[stack("constant")]`) verifies that every self or mutual recursive call sits in tail position.
   - `"bounded(b)"` requires a verified bound: either a structural descent on a named argument or size index, or a numeric depth bound proved by a literal counter ladder or call-graph analysis. The checker refuses bounds it cannot establish; for example, `#[recursion("bounded(3)")]` fails on a function whose only established bound is structural in an argument of unknown size, or on a mutual-recursion cycle with no proved depth bound.
-- **Allocation bounds (`#[no-alloc]`, `#[alloc("once")]`):**
-  The checker tracks every allocation site by kind: data-constructor allocation, local closure, memo thunk, `Mut` cell, string literal, `Bytes` buffer, and foreign aggregate. `#[no-alloc]` forbids all of them (as well as calls to functions that allocate); `#[alloc("once")]` permits at most one allocation site per call and forbids allocation inside closures.
+- **Allocation contracts (`mem/heap`: `no-alloc`, `in-place`, `allow-alloc`, `global-heap`, `heap-promote`):**
+  Allocator attributes are normal sealed `meta/attr` Datalog tables (`Table Closed (Attached a)`) exported by `mem/heap`—resolved strictly through ordinary module imports (`import mem/heap (no-alloc, in-place, allow-alloc, heap-promote, Warn, Deny)` or qualified `#[heap/no-alloc]`, `#[heap/heap-promote heap/Deny]`) and queryable from `data/query` and `meta insert`. The checker tracks every allocation site by kind: data-constructor allocation, local closure, memo thunk, `Mut` cell, string literal, `Bytes` buffer, and foreign aggregate. `#[no-alloc]` (and module-wide `#![no-alloc]`) verifies **0 bytes** allocated on the caller's heap across all unexempted paths (unannotated zero-alloc helpers and non-escaping `heap/fixed` stack scratch pass automatically). `#[allow-alloc]` (`[OnFunction, OnBranch]`) exempts a setup function inside `#![no-alloc]` or a cold fallback/error branch (`if` branch, `case` arm, guard, or clause) inside `#[no-alloc]` on any ADT or effect. `#[in-place]` verifies Perceus functional-in-place reuse: every constructor matches a uniquely destructured input cell and every consuming container update receives an unaliased container. For typed promotion lints (`heap-promote : Table Closed (Attached LintLevel)` with `#[heap-promote Allow|Warn|Deny]`), `W-BUMP-DIVERGES`, and `meta/alloc-sites`, see [Chapter 25](25-allocators.md). Legacy `#[allow(alloc)]`, `#[warn(heap-promote)]`, and `#[deny(heap-promote)]` are retired.
 - **Structural metrics (`#[max-complexity(n)]`, `#[max-lines(n)]`):**
   Cyclomatic complexity counts decision branches plus one; line count measures the checked body's source line span.
 - **Defensive runtime checks (`#[assert-min(n)]`, `#[checked-params]`):**
   `#[assert-min(n)]` counts runtime `decide` checks in the body (compile-time-folded proof obligations such as `decide (2 < 5)` do not count). `#[checked-params]` requires every parameter to pass through a refutable `case` match or runtime `decide` before its first use.
 - **Hygiene, pointers, and warnings (`#[no-macros]`, `#[no-raw-ptr]`, `#[deny-warnings]`):**
-  `#[no-macros]` rejects any AST node carrying generated-AST provenance (`ExpSite`) from a `meta rule` or quotation. `#[no-raw-ptr]` forbids raw pointers and opaque types in the signature and foreign pointer operations in the body. `#[deny-warnings]` promotes in-scope warnings to errors.
+  `#[no-macros]` rejects any AST node carrying generated-AST provenance (`ExpSite`) from a `meta rule` or quotation. `#[no-raw-ptr]` forbids raw pointers (`RawPtr`, `RawOps`, `slab/from-range`) and opaque types in the signature and foreign pointer operations in the body (while permitting `slab/from-static` over opaque `StaticRegion`). `#[deny-warnings]` promotes in-scope warnings to errors.
 - **Instrumentation and constant-time guards (`#[no-instrument]`, `#[constant-time]`):**
   Automatic tracing or middleware wrappers (`compiler/WrapFn`) can violate tight allocation limits, recurse inside hooks, or leak timing on cryptographic secrets. `#[no-instrument]` prevents any wrapper from attaching to that function, and `#[constant-time]` also rejects `[Telemetry]` sinks so secret data cannot leak through instrumentation. Wrappers attached to normal functions must still preserve the target function's allocation, linearity, and totality contracts.
 
@@ -66,6 +68,8 @@ Advisory hints such as `#[inline(always)]` or `#[unroll(4)]` never appear in `sa
 
 <!-- cinch:run exit=0 -->
 ```cinch
+import mem/heap (no-alloc)
+
 #[recursion("none")]
 #[no-alloc]
 identity-word: U32 -> U32
@@ -103,6 +107,8 @@ A violated assertion names the attribute, the rule, and the offending construct:
 
 <!-- cinch:reject contains="asserts the no-allocation rule (JPL rule 3): the constructor" -->
 ```cinch
+import mem/heap (no-alloc)
+
 #[no-alloc]
 cons1: List Nat -> List Nat
 cons1 xs = Cons 1 xs
@@ -121,7 +127,7 @@ main: Int
 main = loopy 2
 ```
 
-Similarly, `#[alloc("once")]` identifies any second allocation site (`is constructed here as well`) or allocation inside a closure (`is constructed under a closure here`), and `#[max-complexity]` / `#[max-lines]` report the measured figure against the declared cap.
+Similarly, `#[in-place]` identifies any fresh constructor allocation without a matching unique input cell (`requires a 1:1 in-place reuse credit`) or aliased consuming update, and `#[max-complexity]` / `#[max-lines]` report the measured figure against the declared cap.
 
 # Must-use `Result` values
 
@@ -166,7 +172,7 @@ Placing `#![profile("jpl")]` at the top of a module (or start of a nested `modul
 | Recursion | Non-recursive, tail-recursive, or statically bounded (`recursion`/`stack` proof required for recursive definitions). |
 | Totality & cancellation | Rejects `#[diverges]` except a top-level `#[diverges] #[recursion("tail")] #[stack("constant")]` run loop calling only total bounded callees, or a scoped cancellable bounded-tick background loop. |
 | Blocking FFI | Rejects raw `[Blocking]` foreign calls directly. |
-| Allocation | No heap allocation unless the definition explicitly asserts `#[alloc("once")]` (initialization pattern). |
+| Allocation | Zero heap allocation (`#[no-alloc]`) unless the definition explicitly marks `#[in-place]` or opts a startup/error path out with `#[allow-alloc]` (`mem/heap`). |
 | Complexity & size | Cyclomatic complexity at most `10`; body at most `60` source lines. |
 | Runtime checks | At least `2` runtime `decide` checks in each exported definition (compile-time folded checks do not count). |
 | Macros & pointers | No generated-AST (`ExpSite`) provenance, no raw pointers or opaque types in signatures, and no foreign pointer operations. |

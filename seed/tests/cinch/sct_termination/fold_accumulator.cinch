@@ -1,0 +1,10 @@
+-- expect: refuse "terminat"
+data Tree
+  | Node: List Tree -> Tree
+
+spec spin: Tree -> Tree
+spin tree = case tree of
+  Node children -> foldl (\acc child -> spin acc) tree children
+
+main: Int
+main = 0

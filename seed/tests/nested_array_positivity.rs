@@ -4,6 +4,16 @@ mod common;
 use common::source_frontend::check_sources;
 use serde::Deserialize;
 
+#[test]
+fn nested_positivity_tracks_each_parameter_of_the_same_wrapper() {
+    let suite = "nested_array_positivity";
+    let name = "nested_positivity_tracks_each_parameter_of_the_same_wrapper";
+    check_sources(common::cinch_corpus::source(suite, name), "Main.cinch").unwrap();
+    let negative = common::cinch_corpus::source(suite, &format!("{name}_2"));
+    let error = check_sources(negative, "Main.cinch").unwrap_err();
+    assert!(error.contains("positivity"), "{error}");
+}
+
 /// One source verdict with a required semantic diagnostic for every refusal.
 #[derive(Deserialize)]
 struct Case {

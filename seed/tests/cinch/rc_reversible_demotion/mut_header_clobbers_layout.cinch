@@ -1,0 +1,44 @@
+-- expect: refuse "Disproved" "validated: true"
+-- Negative mutation #3: corrupts the upper mask in `hdr-demote` (clearing bit 35,
+-- the LSB of `kind`), proving `by bv_decide` catches header metadata clobbering.
+
+import data/bool
+import data/machine
+
+rc-mask: U64
+rc-mask = 0x7FFFFFFFF
+
+-- BUG: mask shifts by 36 instead of 35, clobbering bit 35 (`kind` LSB)!
+buggy-upper-mask: U64
+buggy-upper-mask = 0xFFFFFFF000000000
+
+kind-mask: U64
+kind-mask = 0x1F
+
+layout-mask: U64
+layout-mask = 0xFFFFFF
+
+hdr-pack: U64 -> U64 -> U64 -> U64
+hdr-pack rc-bits kind layout =
+  let
+    r = bit-and-u64 rc-bits rc-mask
+    k = wrapping-shl-u64 (bit-and-u64 kind kind-mask) 35
+    l = wrapping-shl-u64 (bit-and-u64 layout layout-mask) 40
+  in bit-or-u64 l (bit-or-u64 k r)
+
+hdr-kind: U64 -> U64
+hdr-kind h = bit-and-u64 (wrapping-shr-u64 h 35) kind-mask
+
+buggy-demote: U64 -> U64
+buggy-demote h = bit-or-u64 (bit-and-u64 h buggy-upper-mask) 1
+
+proof buggy-demote-preserves-kind:
+  (kind: U64) ->
+  (layout: U64) ->
+  (hk: Eq (le-u64 kind kind-mask) True) ->
+  (hl: Eq (le-u64 layout layout-mask) True) ->
+  Eq (hdr-kind (buggy-demote (hdr-pack 0x7FFFFFFFF kind layout))) kind
+buggy-demote-preserves-kind kind layout hk hl = by bv_decide
+
+main: Int
+main = 0

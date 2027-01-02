@@ -1,19 +1,23 @@
 -- | Wireform's XSLT subset over XML value trees.
 
-import text/xml/value as value
-import data/list as list
 import algebra/semigroup
 import data/bytes
+import data/list as list
 import data/nat
 import data/result
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
 import text/scan (string-strip)
-import text/xml (QualifiedName, Qualified, SaxAttribute, SaxAttr)
+import text/xml (Qualified, QualifiedName, SaxAttr, SaxAttribute)
 import text/xml/path
 import text/xml/value (
-  Document, ValueDoc, Element, Text, CdataValue, CommentValue, value-encode-node, value-encode-html,
-  value-root, value-children, value-name, value-local, value-attribute, value-text,
-  value-from-children)
+  CdataValue, CommentValue, Document, Element, Text, ValueDoc, value-attribute, value-children,
+  value-encode-html, value-encode-node, value-from-children, value-local, value-name, value-root,
+  value-text
+)
+import text/xml/value as value
 
 export Stylesheet, OutputMethod, Output, HtmlOutput, TextOutput
 export parse-stylesheet, transform, transform-bytes

@@ -9,11 +9,8 @@
 -- `X-Forwarded-*` headers, applying optional request rewrites and response modifiers, and
 -- plugging directly into `Effect.Http.Server` handlers and `ServeMux`.
 
-import text/http as text-http
-import crypto/tls as crypto-tls
-import effect/http as effect-http
-import data/string as string
 import crypto/tls (config-default)
+import crypto/tls as crypto-tls
 import data/bool
 import data/bytes
 import data/bytes/build as build
@@ -21,19 +18,27 @@ import data/list
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import effect/http (render-error, MkHttpRequest, Response, status, reason, request, request-tls)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import effect/http (MkHttpRequest, Response, reason, render-error, request, request-tls, status)
+import effect/http as effect-http
 import effect/http/server (Handler)
 import effect/tls as effect-tls
-import text/http hiding (ProtoError, Map, Version)
+import text/http hiding (Map, ProtoError, Version)
+import text/http as text-http
 import text/show (nat-to-string)
 
 export dump-request, dump-response
 export chunked-encode, chunked-decode
 export strip-hop-by-hop-headers
-export ProxyTarget (..), ProxyTarget (..), proxy-target-scheme, proxy-target-host, proxy-target-port, proxy-target-base-path
+export ProxyTarget (..), ProxyTarget (..), proxy-target-scheme, proxy-target-host,
+  proxy-target-port, proxy-target-base-path
 export ReverseProxy (..), reverse-proxy-single-host, reverse-proxy-target
-export reverse-proxy-with-rewrite, reverse-proxy-with-modify-response, reverse-proxy-with-error-handler
+export reverse-proxy-with-rewrite, reverse-proxy-with-modify-response,
+  reverse-proxy-with-error-handler
 export reverse-proxy-with-tls, reverse-proxy-with-client-ip
 export reverse-proxy-forward, reverse-proxy-forward-tls, reverse-proxy-handler
 

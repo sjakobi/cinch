@@ -1,0 +1,10 @@
+-- expect: refuse "phantom"
+
+-- Declaring `#[role(phantom)]` on a type parameter actually stored in a
+-- constructor field is unsound and must be rejected by the role checker.
+#[role(phantom)]
+data UnsoundPhantom a
+  | MkUnsound a
+
+main: Int
+main = 0

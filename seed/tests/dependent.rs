@@ -247,6 +247,15 @@ fn mutual_data_cycle_through_a_record_runs() {
 }
 
 #[test]
+fn mutual_data_interleaved_cycles() {
+    expect_ok(
+        "interleaved-cycles",
+        common::cinch_corpus::source("dependent", "mutual_data_interleaved_cycles"),
+        42,
+    );
+}
+
+#[test]
 fn mutual_data_rejections_remain() {
     // Nothing widened: a negative occurrence inside a cycle, a group
     // occurrence nested inside another type constructor, a negative

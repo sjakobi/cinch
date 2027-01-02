@@ -1,0 +1,10 @@
+-- expect: refuse "terminat"
+get: Array Nat -> Nat -> Option Nat
+get a i = Some i
+scan: Array Nat -> Nat -> Nat
+scan items i = case get items i of
+  None -> i
+  Some item -> scan items (i + 1)
+
+main: Int
+main = 0

@@ -1,0 +1,84 @@
+-- expect: run 0
+import data/bool
+import data/bytes as bytes
+import data/machine
+import data/path (from-string)
+import data/result
+import data/string (from-bytes, to-bytes)
+import effect/clock (monotonic-ns)
+import effect/file as file
+import effect/fs as fs
+import effect/net (accept, close, connect, listen, listener-close, read, write)
+import engine/sim/faults (clean)
+import engine/sim/runtime as sim
+
+run-scenario: U64 -> [IO] Result LoadError U64
+run-scenario seed = do
+  rt <- sim/new seed clean
+  sim/with-sim-runtime rt (do
+    let p-dur = from-string "/virtual/durable.txt"
+    let p-vol = from-string "/virtual/volatile.txt"
+    _ <- monotonic-ns
+    w1 <- fs/write p-dur (to-bytes "kept")
+    case w1 of
+      Err _ -> Err (LoadError 10)
+      Ok _ -> do
+        opened <- file/create p-vol
+        case opened of
+          Err _ -> Err (LoadError 1)
+          Ok vh -> do
+            w2 <- file/write vh (to-bytes "lost")
+            case w2 of
+              Err _ -> Err (LoadError 11)
+              Ok _ -> do
+                sim/crash-power-loss! rt
+                r-vol <- fs/read p-vol
+                let check-lost = case r-vol of
+                      Err fs/NotFound -> True
+                      _ -> False
+                r-dur <- fs/read p-dur
+                let check-kept = case r-dur of
+                      Ok bs -> case from-bytes bs of
+                        Some "kept" -> True
+                        _ -> False
+                      _ -> False
+                ls <- listen "127.0.0.1" 9000
+                check-tcp <- case ls of
+                  Err _ -> False
+                  Ok l -> do
+                    cs <- connect "127.0.0.1" 9000
+                    case cs of
+                      Err _ -> do
+                        lc <- listener-close l
+                        case lc of _ -> False
+                      Ok ch -> do
+                        accepted <- accept l
+                        case accepted of
+                          Err _ -> do
+                            c1 <- close ch
+                            lc <- listener-close l
+                            case (c1, lc) of _ -> False
+                          Ok sh -> do
+                            nw <- write ch (to-bytes "sim-tcp")
+                            nr <- read sh 16
+                            c1 <- close ch
+                            c2 <- close sh
+                            lc <- listener-close l
+                            case (nw, c1, c2, lc, nr) of
+                              (Ok _, _, _, _, Ok bs) -> case from-bytes bs of
+                                Some "sim-tcp" -> True
+                                _ -> False
+                              _ -> False
+                case check-lost && check-kept && check-tcp of
+                  True -> do
+                    th <- sim/trace-hash rt
+                    Ok th
+                  False -> Err (LoadError 2))
+
+main: [IO] Int
+main = do
+  r1 <- run-scenario 12345
+  r2 <- run-scenario 12345
+  case (r1, r2) of
+    (Ok h1, Ok h2) -> if eq-u64 h1 h2 then 0 else 1
+    _ -> 2

@@ -9,6 +9,7 @@ import net/quic/stream (
 import net/quic/conn (Conn, initiate-key-update, send-datagram, recv-datagram)
 import net/quic/endpoint (Endpoint, alloc-scid, lookup-dcid, on-datagram-existing, poll-gso-burst)
 import net/quic/spec
+import mem/heap (no-alloc)
 
 #[no-alloc]
 probe-stream-no-alloc: Table -> U32 -> I64 -> U32 -> [MVar] U32

@@ -1,0 +1,22 @@
+-- expect: run 0
+
+data Token
+  | MkToken: Int %1 -> Token
+
+data Step h a
+  | Yielded: h %1 -> a -> Step h a
+  | Done: a -> Step h a
+
+run-step: Step Token Int -> Int
+run-step s = case s of
+  Yielded tok x -> case tok of
+    MkToken v -> v + x
+  Done x -> x
+
+main: Int
+main =
+  let
+    a = run-step (Yielded (MkToken 40) 2)
+    b = run-step (Done 10)
+  in
+    if a == 42 && b == 10 then 0 else 1

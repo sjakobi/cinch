@@ -1,0 +1,15 @@
+-- expect: run 0
+import data/query as query
+import data/table (Open, Table, open)
+
+nums: Table Open Int
+nums = open
+
+meta insert nums [0]
+meta insert nums $ do
+  n <- nums
+  query/guard (n < 70)
+  pure (n + 1)
+
+main: Int
+main = if query/count nums == 71 then 0 else 1

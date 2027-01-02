@@ -1,0 +1,22 @@
+-- expect: refuse "consumed"
+
+data %aff Coin
+  | Coin: Bool -> Coin
+
+peek: Ref Coin -> Bool
+peek _ = True
+
+id-ref: forall {r: Region}. Ref r Coin -> Ref r Coin
+id-ref r = r
+
+spend: Coin %aff -> Bool
+spend (Coin b) = b
+
+test: Coin %aff -> Bool
+test a | spend a = True
+test b | peek watched = True
+  where watched = id-ref b
+test _ = False
+
+main: Int
+main = 0

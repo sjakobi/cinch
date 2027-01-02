@@ -17,8 +17,8 @@
 import data/bool
 import data/core
 import data/machine
-import prim/atomic
 import engine/types
+import prim/atomic
 
 export BumpArena (..)
 export bump-arena-new, bump-arena-destroy, bump-arena-is-valid
@@ -71,7 +71,6 @@ data BumpArena = {
   arena-total-bytes: U64,
   arena-data-base: U64,
   arena-cap: U64,
-
 }
 #[inline(always)]
 #[no-alloc]

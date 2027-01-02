@@ -10,7 +10,8 @@ import cinch/parse/pattern (
   expect-punct-t, expect-word-t, finish-app, fold-by-terms, forget-atom-types, forget-token-groups
 )
 import cinch/parse/pattern (
-  group-opens, handler-returns, infix-expression, is-any-tree-close, is-builtin-tactic-name
+  group-opens, handler-returns, infix-expression, inline-attribute, is-any-tree-close,
+  is-builtin-tactic-name
 )
 import cinch/parse/pattern (
   is-param-builtin-tactic-name, join-strings-with, let-patterns, local-spine, lower-by-steps
@@ -62,11 +63,13 @@ import data/string hiding (
 )
 import data/string as string
 import text/lex (
-  LToken, TChar, TCon, TEOF, TFloat, TInt, TLArrowOpt, TOp, TOpticDot, TPrimFrag, TPunct, TStr,
+  LToken, TAttr, TChar, TCon, TEOF, TFloat, TInt, TLArrowOpt, TOp, TOpticDot, TPrimFrag, TPunct,
+  TStr,
   TTickName, TTickType, TVar, TWord, Token, lt-token, lt-virtual, span-col, span-end, span-start
 )
 import text/lex as lex
 import text/lex/token (Span)
+import text/scan (string-drop, string-starts-with)
 import text/show (char-string, nat-to-string)
 
 export MachineDraft, MkMachineDraft, at-boundary, dedup-strs, empty-machine-draft, encode-fair-lists
@@ -670,7 +673,6 @@ section raw = case raw of
     ([], _) -> raw
     (args, body) -> ELam (expr-span raw) (reverse args) body
 
-#[diverges]
 section-body: List Pat -> Expr -> (List Pat, Expr)
 section-body args e = case e of
   EVar sp "_" ->
@@ -687,7 +689,6 @@ section-body args e = case e of
     (ps, tail) -> (ps, ERecordInit sp path None tail)
   _ -> (args, e)
 
-#[diverges]
 section-pair: List Pat -> (Expr -> Expr -> Expr) -> Expr -> Expr -> (List Pat, Expr)
 section-pair args build a b = case section-body args a of
   (next, x) -> case section-body next b of (ps, y) -> (ps, build x y)
@@ -973,6 +974,13 @@ parse-atom-base fuel toks src fix =
   if fuel == 0 then PBad
   else case toks of
     t : rest -> case lt-token t of
+      TAttr text ->
+        let after = case rest of
+              semi : more | lt-virtual semi && is-punct-t (lt-token semi) ";" -> more
+              _ -> rest
+        in case parse-expr-f (fuel - 1) after src fix of
+          POk inner more -> POk (EAttr (span-join (sp-of t) (expr-span inner)) text inner) more
+          PBad -> PBad
       TOpticDot -> parse-optic-literal (fuel - 1) (sp-of t) rest src fix
       TInt s -> POk (ELitInt (sp-of t) s) rest
       TFloat s -> POk (ELitFloat (sp-of t) s) rest
@@ -1668,11 +1676,39 @@ parse-bindings-f fuel toks src fix acc =
     t : rest -> case lt-token t of
       TPunct p ->
         if p == ";" then parse-bindings-f (fuel - 1) rest src fix acc
-        else if p == "}" then POk (reverse acc) rest
+        else if p == "}" then POk (finalize-local-queries (reverse acc)) rest
         else binding-step (fuel - 1) toks src fix acc
-      TEOF -> POk (reverse acc) toks
+      TEOF -> POk (finalize-local-queries (reverse acc)) toks
       _ -> binding-step (fuel - 1) toks src fix acc
-    [] -> POk (reverse acc) []
+    [] -> POk (finalize-local-queries (reverse acc)) []
+
+local-query-names: List LocalSyntax -> List String
+local-query-names bs = case bs of
+  [] -> []
+  b : rest ->
+    let tail = local-query-names rest in
+    case b of
+      LocalSignature _ n _ | string-starts-with "$query$" n -> string-drop 7 n : tail
+      LocalFunction (PVar _ n) _ | string-starts-with "$query$" n -> string-drop 7 n : tail
+      LocalStrict (PVar _ n) _ | string-starts-with "$query$" n -> string-drop 7 n : tail
+      _ -> tail
+
+finalize-local-queries: List LocalSyntax -> List LocalSyntax
+finalize-local-queries bs =
+  let qnames = local-query-names bs in
+  case qnames of
+    [] -> bs
+    _ -> map (\b -> case b of
+      LocalSignature sp n ty | string-starts-with "$query$" n -> LocalSignature sp (string-drop 7 n) ty
+      LocalFunction (PVar sp n) rhs ->
+        let clean = if string-starts-with "$query$" n then string-drop 7 n else n in
+        if elem clean qnames then LocalFunction (PVar sp clean) (ETemplateScope sp "__cinch_query__" rhs)
+        else b
+      LocalStrict (PVar sp n) rhs ->
+        let clean = if string-starts-with "$query$" n then string-drop 7 n else n in
+        if elem clean qnames then LocalStrict (PVar sp clean) (ETemplateScope sp "__cinch_query__" rhs)
+        else b
+      _ -> b) bs
 
 #[decreases(fuel)]
 binding-step: Nat -> List LToken -> Bytes -> List (String, Fix) -> List LocalSyntax -> Ps (List LocalSyntax)
@@ -1683,6 +1719,11 @@ binding-step fuel toks src fix acc =
     PBad -> case recover-decl toks of
       (sp, tail) ->
         parse-bindings-f (fuel - 1) tail src fix ((LocalStrict (PUnmodeled sp (slice-src src sp)) (EUnmodeled sp (slice-src src sp))) : acc)
+
+has-local-query-fn-sig: List LToken -> Bool
+has-local-query-fn-sig toks = case toks of
+  _ : colon : _ | is-colon-t (lt-token colon) -> True
+  _ -> False
 
 #[decreases(fuel)]
 parse-local: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps LocalSyntax
@@ -1698,13 +1739,25 @@ parse-local fuel toks src fix =
           PBad -> PBad)
         other -> PBad)
       [] -> PBad)
-    PBad -> (case parse-value-name toks of
-      POk name rest -> (case expect-colon-t rest of
-        POk annotation input -> (case parse-type input src of
-          POk ty remaining -> POk (LocalSignature (list-start-span toks) name ty) remaining
-          PBad -> PBad)
+    PBad -> (case toks of
+      kw : rest-q | (case lt-token kw of TVar "query" -> not (has-local-query-fn-sig toks); _ -> False) ->
+        (case parse-value-name rest-q of
+          POk qname after-q -> (case expect-colon-t after-q of
+            POk _ input -> (case parse-type input src of
+              POk ty remaining -> POk (LocalSignature (sp-of kw) ("$query$" <> qname) ty) remaining
+              PBad -> PBad)
+            PBad -> (case parse-strict-local (fuel - 1) rest-q src fix of
+              POk (LocalFunction (PVar psp nm) rhs) remaining -> POk (LocalFunction (PVar psp ("$query$" <> nm)) rhs) remaining
+              POk (LocalStrict (PVar psp nm) rhs) remaining -> POk (LocalStrict (PVar psp ("$query$" <> nm)) rhs) remaining
+              _ -> parse-strict-local (fuel - 1) toks src fix))
+          PBad -> parse-strict-local (fuel - 1) toks src fix)
+      _ -> case parse-value-name toks of
+        POk name rest -> (case expect-colon-t rest of
+          POk annotation input -> (case parse-type input src of
+            POk ty remaining -> POk (LocalSignature (list-start-span toks) name ty) remaining
+            PBad -> PBad)
+          PBad -> parse-strict-local (fuel - 1) toks src fix)
         PBad -> parse-strict-local (fuel - 1) toks src fix)
-      PBad -> parse-strict-local (fuel - 1) toks src fix)
 
 starts-record-binding: List LToken -> Bool
 starts-record-binding toks = case toks of
@@ -1811,6 +1864,22 @@ alt-step fuel toks src fix acc =
 #[decreases(fuel)]
 parse-alt: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
 parse-alt fuel toks src fix =
+  if fuel == 0 then PBad
+  else case toks of
+    t : rest -> case lt-token t of
+      TAttr text ->
+        let after = case rest of
+              semi : more | lt-virtual semi && is-punct-t (lt-token semi) ";" -> more
+              _ -> rest
+        in case parse-alt (fuel - 1) after src fix of
+          POk (p, body) tail -> POk (p, EAttr (span-join (sp-of t) (expr-span body)) text body) tail
+          PBad -> PBad
+      _ -> parse-alt-body (fuel - 1) toks src fix
+    [] -> PBad
+
+#[decreases(fuel)]
+parse-alt-body: Nat -> List LToken -> Bytes -> List (String, Fix) -> Ps (Pat, Expr)
+parse-alt-body fuel toks src fix =
   if fuel == 0 then PBad
   else case parse-pat toks src of
     POk p rest -> case rest of

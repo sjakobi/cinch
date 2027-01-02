@@ -5,18 +5,21 @@
 -- CRCs use a precomputed Slice-by-8 MSB-first table. Every in-place buffer mutation is threaded
 -- strictly through linear `%1` ownership.
 
-import data/string as string
-import data/bytes as bytes
-import data/bool as bool
 import algebra/arithmetic
 import algebra/bits
-import data/bytes hiding (set, len)
+import data/bool as bool
+import data/bytes hiding (len, set)
+import data/bytes as bytes
 import data/list hiding (sum)
 import data/machine
-import data/nat hiding (rem, add)
+import data/nat hiding (add, rem)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-clear, sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, sb-finish)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-clear, sb-finish, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import text/show (nat-to-string)
 
 export Error, BadHeader, BadBlock, Truncated, ChecksumMismatch, error-message, decompress
@@ -427,9 +430,9 @@ crc-loop8 tab out i end crc = with (add = WrappingAddI64) in
       w1 = swap-bytes-u32 (load-le32-safe out (i + 4))
       c0 = crc ^ w0
       a = crc-tab-load tab 7168 (c0 >> 24) ^ crc-tab-load tab 6144 (c0 >> 16)
-      b = crc-tab-load tab 5120 (c0 >> 8)  ^ crc-tab-load tab 4096 c0
+      b = crc-tab-load tab 5120 (c0 >> 8) ^ crc-tab-load tab 4096 c0
       c = crc-tab-load tab 3072 (w1 >> 24) ^ crc-tab-load tab 2048 (w1 >> 16)
-      d = crc-tab-load tab 1024 (w1 >> 8)  ^ crc-tab-load tab 0 w1
+      d = crc-tab-load tab 1024 (w1 >> 8) ^ crc-tab-load tab 0 w1
       next-crc = (a ^ b) ^ (c ^ d)
     in crc-loop8 tab out (i + 8) end next-crc
   else crc-loop1 tab out i end crc

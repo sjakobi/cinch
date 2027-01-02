@@ -1,0 +1,17 @@
+-- expect: run 0
+import data/query as query
+import data/table (Open, Table, open)
+
+data UserId = { id: Int }
+data PostId = { id: Int }
+data Entry = { author: UserId, post: PostId }
+
+entries: Table Open Entry
+entries = open
+meta insert entries [Entry { author = UserId { id = 12 }, post = PostId { id = 34 } }]
+
+main: Int
+main =
+  case query/one entries of
+    Some row -> if row.author.id == 12 && row.post.id == 34 then 0 else 1
+    None -> 2

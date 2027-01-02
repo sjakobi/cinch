@@ -8,9 +8,14 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// Locate the Stage 3 self-hosted compiler executable.
-/// Checks `CINCH_TEST_COMPILER`, then `<repo>/build/modules/cinch`, then
-/// `<repo>/build/bootstrap/stage3/cinch`.
+/// In a stage run, CINCH_TEST_COMPILER is the compilation wrapper. CLI
+/// subcommands such as doc and fmt need the matching standalone binary.
 pub fn stage3_compiler() -> PathBuf {
+    if let Some(dir) = std::env::var_os("CINCH_TEST_STANDALONE") {
+        let cli = PathBuf::from(dir).join("cinch");
+        assert!(cli.is_file(), "missing staged CLI at {}", cli.display());
+        return cli;
+    }
     if let Some(p) = std::env::var_os("CINCH_TEST_COMPILER") {
         let pb = PathBuf::from(p);
         if pb.is_file() {

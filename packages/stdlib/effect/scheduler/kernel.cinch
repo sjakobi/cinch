@@ -1,0 +1,257 @@
+-- | Single-source-of-truth executable Dekker `Waker` and generational
+-- `PollSlot` state-transition kernel shared by:
+--   1. `effect/scheduler` (runtime custom-scheduler wakeup tokens),
+--   2. `effect/scheduler/spec` (compile-time TLA+ model checking),
+--   3. `seed/runtime/src/waker.rs` and `seed/runtime/src/sched/reactor.rs`
+--      (mirroring these exact bit layouts and state transitions).
+--
+-- Every safety invariant below is proved directly over all bit-vector states
+-- via `by bv_decide` (SAT + independently checked LRAT certificate). Breaking
+-- any wakeup or generation-isolation guard fails compilation immediately.
+
+import data/bool
+import data/machine
+import mem/heap (no-alloc)
+
+export state-empty, state-armed, state-woken
+export waker-arm, waker-should-park, waker-wake-next, waker-wake-should-notify
+export tag-empty, tag-ready, tag-waiting
+export gen-mask, waker-mask
+export slot-pack, slot-gen, slot-tag, slot-waker
+export slot-clear-ready, slot-try-park, slot-on-edge, slot-cancel-wait, slot-close-bump-gen
+export slot-edge-should-wake
+
+-- =========================================================================
+-- 1. Dekker one-shot Waker transitions (`EMPTY = 0`, `ARMED = 1`, `WOKEN = 2`)
+-- =========================================================================
+
+#[inline(always)]
+#[no-alloc]
+state-empty: U8
+state-empty = 0
+
+#[inline(always)]
+#[no-alloc]
+state-armed: U8
+state-armed = 1
+
+#[inline(always)]
+#[no-alloc]
+state-woken: U8
+state-woken = 2
+
+-- | Transition a `Waker` state when the waiter attempts to arm and park.
+-- `EMPTY -> ARMED`; `ARMED -> ARMED`; `WOKEN -> WOKEN` (pre-wake preserved).
+#[inline(always)]
+#[no-alloc]
+waker-arm: U8 -> U8
+waker-arm st =
+  if eq-u8 st state-empty then state-armed
+  else st
+
+-- | True iff the waiter won `EMPTY -> ARMED` and must suspend.
+#[inline(always)]
+#[no-alloc]
+waker-should-park: U8 -> Bool
+waker-should-park st-before-arm = eq-u8 st-before-arm state-empty
+
+-- | Next state after a waker publishes a wake token (`WOKEN` is absorbing).
+#[inline(always)]
+#[no-alloc]
+waker-wake-next: U8 -> U8
+waker-wake-next st = state-woken
+
+-- | True iff `wake` transitioned `ARMED -> WOKEN` and must invoke `wake_fn`.
+#[inline(always)]
+#[no-alloc]
+waker-wake-should-notify: U8 -> Bool
+waker-wake-should-notify st-before-wake = eq-u8 st-before-wake state-armed
+
+-- | `WOKEN` is strictly absorbing under `arm`.
+proof waker-woken-absorbing-on-arm:
+  Eq (waker-arm state-woken) state-woken
+waker-woken-absorbing-on-arm = by bv_decide
+
+-- | No lost wakeup: starting from `EMPTY`, across both atomic orderings
+-- (`arm` then `wake`, OR `wake` then `arm`), either the waiter skips parking
+-- (`waker-should-park == False`) or the waker emits a notification
+-- (`waker-wake-should-notify == True`).
+proof waker-no-lost-wakeup:
+  (Eq (waker-should-park state-empty) False
+    || Eq (waker-wake-should-notify (waker-arm state-empty)) True)
+  &&
+  (Eq (waker-should-park (waker-wake-next state-empty)) False
+    || Eq (waker-wake-should-notify state-empty) True)
+waker-no-lost-wakeup = by bv_decide
+
+-- | Single notification: two sequential `wake` calls from any valid state
+-- (`EMPTY`, `ARMED`, or `WOKEN`) never both yield `waker-wake-should-notify == True`.
+proof waker-single-notification:
+  (st: U8) ->
+  (h: Eq (le-u8 st state-woken) True) ->
+  Eq (waker-wake-should-notify st) False
+  || Eq (waker-wake-should-notify (waker-wake-next st)) False
+waker-single-notification st h = by bv_decide
+
+-- =========================================================================
+-- 2. Generational 64-bit `PollSlot` bit-packing & transitions
+--    bits 63..40 : 24-bit fd generation (`0 .. 0xFFFFFF`)
+--    bits 39..38 : 2-bit tag (`0 = EMPTY`, `1 = READY`, `2 = WAITING`)
+--    bits 37..0  : 38-bit waker id (`0 .. 0x3FFFFFFFFF`)
+-- =========================================================================
+
+#[inline(always)]
+#[no-alloc]
+tag-empty: U64
+tag-empty = 0
+
+#[inline(always)]
+#[no-alloc]
+tag-ready: U64
+tag-ready = 1
+
+#[inline(always)]
+#[no-alloc]
+tag-waiting: U64
+tag-waiting = 2
+
+#[inline(always)]
+#[no-alloc]
+gen-mask: U64
+gen-mask = 0xFFFFFF
+
+#[inline(always)]
+#[no-alloc]
+waker-mask: U64
+waker-mask = 0x3FFFFFFFFF
+
+#[inline(always)]
+#[no-alloc]
+slot-pack: U64 -> U64 -> U64 -> U64
+slot-pack gen tag waker-id =
+  let
+    g = wrapping-shl-u64 (bit-and-u64 gen gen-mask) 40
+    t = wrapping-shl-u64 (bit-and-u64 tag 3) 38
+    w = bit-and-u64 waker-id waker-mask
+  in bit-or-u64 g (bit-or-u64 t w)
+
+#[inline(always)]
+#[no-alloc]
+slot-gen: U64 -> U64
+slot-gen slot = bit-and-u64 (wrapping-shr-u64 slot 40) gen-mask
+
+#[inline(always)]
+#[no-alloc]
+slot-tag: U64 -> U64
+slot-tag slot = bit-and-u64 (wrapping-shr-u64 slot 38) 3
+
+#[inline(always)]
+#[no-alloc]
+slot-waker: U64 -> U64
+slot-waker slot = bit-and-u64 slot waker-mask
+
+-- | Clear a cached `READY` edge back to `EMPTY` before retrying a non-blocking
+-- syscall; leaves `EMPTY` and `WAITING` untouched.
+#[inline(always)]
+#[no-alloc]
+slot-clear-ready: U64 -> U64
+slot-clear-ready slot =
+  if eq-u64 (slot-tag slot) tag-ready then slot-pack (slot-gen slot) tag-empty 0
+  else slot
+
+-- | Attempt to register `waker-id` for generation `expect-gen`.
+-- Succeeds (`EMPTY -> WAITING`) only when generation matches and tag is `EMPTY`.
+#[inline(always)]
+#[no-alloc]
+slot-try-park: U64 -> U64 -> U64 -> U64
+slot-try-park slot expect-gen waker-id =
+  if eq-u64 (slot-gen slot) (bit-and-u64 expect-gen gen-mask)
+     && eq-u64 (slot-tag slot) tag-empty
+  then slot-pack (slot-gen slot) tag-waiting waker-id
+  else slot
+
+-- | Process a kernel readiness edge for `event-gen`.
+-- Stale events (`event-gen != slot-gen slot`) are ignored completely.
+#[inline(always)]
+#[no-alloc]
+slot-on-edge: U64 -> U64 -> U64
+slot-on-edge slot event-gen =
+  if eq-u64 (slot-gen slot) (bit-and-u64 event-gen gen-mask)
+  then slot-pack (slot-gen slot) tag-ready 0
+  else slot
+
+-- | True iff `slot-on-edge` must wake `slot-waker slot`.
+#[inline(always)]
+#[no-alloc]
+slot-edge-should-wake: U64 -> U64 -> Bool
+slot-edge-should-wake slot event-gen =
+  eq-u64 (slot-gen slot) (bit-and-u64 event-gen gen-mask)
+  && eq-u64 (slot-tag slot) tag-waiting
+
+-- | Cancel a specific waiter (`waker-id`) on timeout/cancellation without
+-- clobbering a concurrent `READY` edge or another generation.
+#[inline(always)]
+#[no-alloc]
+slot-cancel-wait: U64 -> U64 -> U64 -> U64
+slot-cancel-wait slot expect-gen waker-id =
+  if eq-u64 (slot-gen slot) (bit-and-u64 expect-gen gen-mask)
+     && eq-u64 (slot-tag slot) tag-waiting
+     && eq-u64 (slot-waker slot) (bit-and-u64 waker-id waker-mask)
+  then slot-pack (slot-gen slot) tag-empty 0
+  else slot
+
+-- | Advance the descriptor generation on `close` and clear any waiter/edge.
+#[inline(always)]
+#[no-alloc]
+slot-close-bump-gen: U64 -> U64
+slot-close-bump-gen slot =
+  let next-gen = bit-and-u64 (wrapping-add-u64 (slot-gen slot) 1) gen-mask in
+  slot-pack next-gen tag-empty 0
+
+-- | Bit-packing roundtrip across all valid 24-bit gens, 2-bit tags, 38-bit wakers.
+proof slot-pack-roundtrip:
+  (gen: U64) -> (tag: U64) -> (wid: U64) ->
+  (hg: Eq (le-u64 gen gen-mask) True) ->
+  (ht: Eq (le-u64 tag 3) True) ->
+  (hw: Eq (le-u64 wid waker-mask) True) ->
+  Eq (slot-gen (slot-pack gen tag wid)) gen
+  && Eq (slot-tag (slot-pack gen tag wid)) tag
+  && Eq (slot-waker (slot-pack gen tag wid)) wid
+slot-pack-roundtrip gen tag wid hg ht hw = by bv_decide
+
+-- | Generation isolation: a stale edge carrying `event-gen != slot-gen slot`
+-- NEVER mutates the slot and NEVER triggers a wake.
+proof slot-stale-edge-isolated:
+  (slot: U64) -> (event-gen: U64) ->
+  (h: Eq (ne-u64 (slot-gen slot) (bit-and-u64 event-gen gen-mask)) True) ->
+  Eq (slot-on-edge slot event-gen) slot
+  && Eq (slot-edge-should-wake slot event-gen) False
+slot-stale-edge-isolated slot event-gen h = by bv_decide
+
+-- | Closing a descriptor advances generation (for non-wrapping gens) and clears tag/waker.
+proof slot-close-clears-state:
+  (slot: U64) ->
+  Eq (slot-tag (slot-close-bump-gen slot)) tag-empty
+  && Eq (slot-waker (slot-close-bump-gen slot)) 0
+slot-close-clears-state slot = by bv_decide
+
+-- | Cancel safety: cancelling a waiter preserves any `READY` edge that raced ahead.
+proof slot-cancel-preserves-ready:
+  (slot: U64) -> (expect-gen: U64) -> (wid: U64) ->
+  (h: Eq (slot-tag slot) tag-ready) ->
+  Eq (slot-cancel-wait slot expect-gen wid) slot
+slot-cancel-preserves-ready slot expect-gen wid h = by bv_decide
+
+-- | Race freedom between `slot-on-edge` and `slot-try-park`:
+-- from an `EMPTY` slot matching `gen`, if `slot-on-edge` runs before
+-- `slot-try-park`, the tag stays `READY` (caller retries instead of parking).
+proof slot-edge-before-park-stays-ready:
+  (gen: U64) -> (wid: U64) ->
+  Eq (slot-tag (slot-try-park (slot-on-edge (slot-pack gen tag-empty 0) gen) gen wid)) tag-ready
+slot-edge-before-park-stays-ready gen wid = by bv_decide
+
+-- | If `slot-try-park` runs before `slot-on-edge`, the edge wakes the waiter.
+proof slot-park-before-edge-wakes:
+  (gen: U64) -> (wid: U64) ->
+  Eq (slot-edge-should-wake (slot-try-park (slot-pack gen tag-empty 0) gen wid) gen) True
+slot-park-before-edge-wakes gen wid = by bv_decide

@@ -1,0 +1,3 @@
+case timeout 10 (worker 0) of
+  Some result -> result
+  None -> 0

@@ -277,3 +277,23 @@ fn a_record_literal_checks_fields_at_the_expected_context() {
         common::cinch_corpus::source("type_data_families", "a_record_literal_checks_fields_at_the_expected_context"),
     );
 }
+
+#[test]
+fn nested_family_results_select_wide_and_word_calling_conventions() {
+    // The first equation reduces through a nullary family. The catch-all
+    // equation for the other argument must still produce a single word.
+    let source = common::cinch_corpus::source(
+        "type_data_families", "nested_family_results_select_wide_and_word_calling_conventions",
+    );
+    let ir = common::source_frontend::emit_ir(source).expect("emit nested family calls");
+    for (name, ty) in [("preserve", "i128"), ("fallback", "i64")] {
+        let signature = format!(".{name}\"({ty} ");
+        assert!(
+            ir.lines().any(|line| {
+                line.starts_with("define ") && line.contains(&format!(" {ty} @")) && line.contains(&signature)
+            }),
+            "missing {ty} argument and return type for {name}"
+        );
+    }
+    assert_eq!(common::source_frontend::run_source(source).unwrap(), 42);
+}

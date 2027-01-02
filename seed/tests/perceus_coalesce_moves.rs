@@ -4,26 +4,33 @@ use common::cinch_corpus;
 use common::external_frontend;
 use common::source_frontend::{emit_ir, run_source};
 
-fn fn_block<'a>(ir: &'a str, needle: &str) -> &'a str {
+fn find_fn_block<'a>(ir: &'a str, needle: &str) -> Option<&'a str> {
     let mut offset = 0usize;
-    let start = ir
-        .lines()
-        .find_map(|line| {
-            let line_start = offset;
-            offset += line.len() + 1;
-            if line.starts_with("define ") && line.contains(needle) {
-                Some(line_start)
-            } else {
-                None
-            }
-        })
-        .unwrap_or_else(|| panic!("missing function {needle} in IR"));
+    let start = ir.lines().find_map(|line| {
+        let line_start = offset;
+        offset += line.len() + 1;
+        if line.starts_with("define ") && line.contains(needle) {
+            Some(line_start)
+        } else {
+            None
+        }
+    })?;
     let body = &ir[start..];
-    let end = body
-        .find("\n}\n")
-        .map(|i| i + 3)
-        .unwrap_or(body.len());
-    &body[..end]
+    let end = body.find("\n}\n").map(|i| i + 3).unwrap_or(body.len());
+    Some(&body[..end])
+}
+
+fn fn_block<'a>(ir: &'a str, needle: &str) -> &'a str {
+    if let Some(block) = find_fn_block(ir, needle) {
+        return block;
+    }
+    if let Some(stem) = needle.strip_suffix('"') {
+        let borrowed = format!("{stem}#b\"");
+        if let Some(block) = find_fn_block(ir, &borrowed) {
+            return block;
+        }
+    }
+    panic!("missing function {needle} in IR");
 }
 
 fn count_rc_ops(fn_ir: &str) -> (usize, usize) {
@@ -64,6 +71,26 @@ fn perceus_moves_and_coalesce_run_parity() {
 }
 
 #[test]
+fn constant_return_stays_writable_for_unchecked_reuse() {
+    let src = cinch_corpus::source("perceus_coalesce_moves", "constant_return");
+    assert_eq!(run_source(src).expect("run constant return"), 42);
+}
+
+#[test]
+fn shared_return_propagates_through_both_callers() {
+    let src = cinch_corpus::source("perceus_coalesce_moves", "shared_return_diamond");
+    assert_eq!(run_source(src).expect("run shared return diamond"), 42);
+    if external_frontend::configured().unwrap().is_some() {
+        let ir = emit_ir(src).expect("emit shared return diamond");
+        let update = fn_block(&ir, "Main.update\"");
+        assert!(
+            update.contains("@cinch.typed.rc.unique("),
+            "updating a possibly shared return needs a runtime uniqueness check:\n{update}"
+        );
+    }
+}
+
+#[test]
 fn stage3_ir_eliminates_last_use_let_and_ctor_dups() {
     if external_frontend::configured()
         .expect("external frontend check")
@@ -76,7 +103,9 @@ fn stage3_ir_eliminates_last_use_let_and_ctor_dups() {
     let src = cinch_corpus::source("perceus_coalesce_moves", "moves_and_coalesce");
     let ir = emit_ir(src).expect("emit IR");
 
-    let build_trmc = fn_block(&ir, "Main.build$2dtree#trmc\"");
+    let build_trmc = find_fn_block(&ir, "Main.build$2dtree#trmc\"")
+        .or_else(|| find_fn_block(&ir, "Main.build$2dtree#b\""))
+        .unwrap_or_else(|| panic!("missing function Main.build$2dtree#trmc/#b in IR"));
     let (bt_dups, _) = count_obj_rc_ops(build_trmc);
     assert_eq!(
         bt_dups,
@@ -115,7 +144,7 @@ fn stage3_ir_eliminates_last_use_let_and_ctor_dups() {
     );
 
     // Multi-increment batching (`CoalesceRC`): `Triple t t t` batches 2 retains into 1 `dup.obj.n(..., i64 2)`.
-    let share_three = fn_block(&ir, "Main.share$2dthree$2dways\"");
+    let share_three = fn_block(&ir, "Main.share$2dthree$2dways");
     assert!(
         share_three.contains("@cinch.typed.rc.dup.obj.n(i64 %arg0, i64 2)"),
         "share-three-ways should batch two retains into one dup.obj.n(..., 2):\n{share_three}"

@@ -1,0 +1,173 @@
+-- A true bit permits passing immutable backing storage at this position.
+-- Borrowing alone says nothing about either mutation or returning aliases.
+import cinch/core/grind/simplex (erased-pattern)
+import cinch/core/ops (CoreClause, CoreDefinition)
+import cinch/core/syntax (
+  CApply, CApplyEff, CLocal, CLet, CUse, CLambda, CRecursiveFunctions, CRecursiveValues,
+  CSpawn, CPVar, CPWild, CorePattern, CoreTerm, any-runtime-child
+)
+import cinch/nominal (GlobalSymbol, dotted-owner)
+import cinch/runtime-ir/alloc (unwrap-rodata-term)
+import cinch/runtime-ir/llvm (term-uses)
+import cinch/runtime-ir/plan (Writer, arguments, head, named, program-ownership, writer-program)
+import data/bool (not)
+import data/hash-map as hash-map
+import data/hash-map (HashMap)
+import data/list as list
+import data/list (any, elem, length-nat, map)
+
+export byte-readers, escapes, read-mask, reader-mask, worker-readers
+
+-- None permits all visible bodies. Under module lowering both the
+-- summary edge and its use by a worker must stay in the same module.
+data Readers = {
+  masks: HashMap String (list/List Bool),
+  caller: Option String,
+}
+
+worker-readers: Writer -> Readers
+worker-readers w =
+  let plan = program-ownership (writer-program w) in
+  Readers plan.byte-readers (if plan.allow-cross-module then None else Some w.context.queue.field3)
+
+-- Encoded source identities have the form m.<home>.<member>. The
+-- entry point alone has an unqualified key. Unknown scopes fail closed.
+home: String -> String
+home key = if key == "main" then "m.Main" else dotted-owner "" key
+
+visible: Option String -> String -> Bool
+visible caller name = case caller of
+  None -> True
+  Some key ->
+    let owner = home key in
+    owner /= "" && owner == home name
+
+reader-mask: Readers -> String -> Nat -> list/List Bool
+reader-mask readers name count = case hash-map/lookup name readers.masks of
+  Some mask | length-nat mask == count && visible readers.caller name -> mask
+  _ -> []
+
+-- The mask describes non-retaining, read-only operands of a saturated
+-- intrinsic. Never infer this property from a function's spelling in
+-- source code. Partial applications can carry the pointer away.
+read-mask: String -> Nat -> list/List Bool
+read-mask name count =
+  if count == 1 && (name == "cinch.runtime.bytesLen" || name == "cinch.runtime.bytesLenI64") then [True]
+  else if count == 2 then
+    case name of
+      "cinch.runtime.bytesEq" -> [True, True]
+      "cinch.runtime.bytesCompare" -> [True, True]
+      "cinch.runtime.bytesGet" -> [True, False]
+      "cinch.runtime.bytesGetU8" -> [True, False]
+      "cinch.runtime.bytesGetU8At" -> [True, False]
+      "cinch.runtime.bytesLoadLe32" -> [True, False]
+      "cinch.runtime.bytesLoadLe32At" -> [True, False]
+      "cinch.runtime.bytesLoadLe64" -> [True, False]
+      "cinch.runtime.bytesLoadLe64At" -> [True, False]
+      "cinch.runtime.bytesLoadU128" -> [True, False]
+      "cinch.runtime.bytesLoadU128At" -> [True, False]
+      _ -> []
+  else if count == 5 && name == "cinch.runtime.bytesCopy" then [False, True, False, False, False]
+  else []
+
+alias: list/List Nat -> CoreTerm -> Bool
+alias ids term = case unwrap-rodata-term term of
+  CLocal _ _ id _ [] -> elem id ids
+  _ -> False
+
+-- Follow copies by binder identity, never by source name. A use in any
+-- other position is an escape unless the consumer explicitly permits it.
+#[diverges]
+escapes: Readers -> list/List Nat -> CoreTerm -> Bool
+escapes readers ids term = case term of
+  CLocal _ _ id _ _ -> elem id ids
+  CLet _ _ id _ _ rhs body | alias ids rhs -> escapes readers (id : ids) body
+  CApply _ _ _ _ -> call-escapes readers ids term
+  CApplyEff _ _ _ _ _ -> call-escapes readers ids term
+  CLambda _ _ _ _ -> captured ids term
+  CRecursiveFunctions _ _ _ _ -> captured ids term
+  CRecursiveValues _ _ _ _ _ -> captured ids term
+  CSpawn _ _ _ _ -> captured ids term
+  _ -> any-runtime-child (escapes readers ids) term
+
+captured: list/List Nat -> CoreTerm -> Bool
+captured ids term = any (\id -> term-uses id term) ids
+
+#[diverges]
+call-escapes: Readers -> list/List Nat -> CoreTerm -> Bool
+call-escapes readers ids term = case head term of
+  CUse _ _ (GlobalSymbol name) "intrinsic" _ ->
+    let args = arguments term [] in
+    argument-escapes readers ids (read-mask name (length-nat args)) args
+  CUse _ _ (GlobalSymbol name) "value" _ ->
+    let args = arguments term [] in
+    argument-escapes readers ids (reader-mask readers name (length-nat args)) args
+  _ -> any-runtime-child (escapes readers ids) term
+
+#[diverges]
+argument-escapes: Readers -> list/List Nat -> list/List Bool -> list/List CoreTerm -> Bool
+argument-escapes readers ids mask args = case (mask, args) of
+  (read : rest, arg : more) ->
+    (not (read && alias ids arg) && escapes readers ids arg) || argument-escapes readers ids rest more
+  _ -> any (escapes readers ids) args
+
+-- Start with all plain Bytes parameters. Exclude dictionaries and staged
+-- equations so a mask always indexes the arguments of a single direct call.
+candidate: CorePattern -> Bool
+candidate pat = case pat of
+  CPVar _ ty _ _ -> named ty "Bytes"
+  CPWild _ ty -> named ty "Bytes"
+  _ -> False
+
+initial: CoreDefinition -> list/List Bool
+initial d = case (d.givens, d.clauses) of
+  ([], (CoreClause _ pats _) : _) | any candidate pats -> map candidate pats
+  _ -> []
+
+byte-readers: Bool -> list/List CoreDefinition -> HashMap String (list/List Bool)
+byte-readers cross definitions = seed-readers cross definitions [] hash-map/empty
+
+seed-readers: Bool -> list/List CoreDefinition -> list/List CoreDefinition -> HashMap String (list/List Bool) -> HashMap String (list/List Bool)
+seed-readers cross defs pending readers = case defs of
+  [] -> settle cross pending readers
+  d : rest -> case initial d of
+    [] -> seed-readers cross rest pending readers
+    mask -> seed-readers cross rest (d : pending) (hash-map/insert d.name mask readers)
+
+-- Greatest fixed point. Each changed round clears at least one bit.
+-- Cycles of readers survive, but a write anywhere in a cycle propagates
+-- back through every parameter that can reach it, including permutations.
+#[diverges]
+settle: Bool -> list/List CoreDefinition -> HashMap String (list/List Bool) -> HashMap String (list/List Bool)
+settle cross defs readers = case refine-readers cross defs readers False of
+  (next, True) -> settle cross defs next
+  (next, False) -> next
+
+refine-readers: Bool -> list/List CoreDefinition -> HashMap String (list/List Bool) -> Bool -> (HashMap String (list/List Bool), Bool)
+refine-readers cross defs readers changed = case defs of
+  [] -> (readers, changed)
+  d : rest -> case hash-map/lookup d.name readers of
+    Some mask ->
+      let scoped = Readers readers (if cross then None else Some d.name) in
+      let next = check-clauses scoped mask d.clauses in
+      if next == mask then refine-readers cross rest readers changed
+      else refine-readers cross rest (hash-map/insert d.name next readers) True
+    None -> refine-readers cross rest readers changed
+
+check-clauses: Readers -> list/List Bool -> list/List CoreClause -> list/List Bool
+check-clauses readers mask clauses = case clauses of
+  [] -> mask
+  (CoreClause _ pats body) : rest ->
+    if length-nat mask == length-nat pats && not (any erased-pattern pats) then
+      check-clauses readers (check-params readers body mask pats) rest
+    else []
+
+check-params: Readers -> CoreTerm -> list/List Bool -> list/List CorePattern -> list/List Bool
+check-params readers body mask pats = case (mask, pats) of
+  (bit : bits, pat : rest) ->
+    let safe = bit && (case pat of
+          CPVar _ ty id _ -> named ty "Bytes" && not (escapes readers [id] body)
+          CPWild _ ty -> named ty "Bytes"
+          _ -> False)
+    in safe : check-params readers body bits rest
+  _ -> []

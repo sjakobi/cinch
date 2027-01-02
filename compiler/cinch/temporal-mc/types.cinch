@@ -257,7 +257,6 @@ display-ident text = case export-global text of
   Ok decoded -> short-ident decoded
   Err _ -> short-ident text
 
-#[diverges]
 short-ident-from: String -> Nat -> Nat -> String
 short-ident-from text idx start =
   let len = length text in
@@ -271,7 +270,6 @@ short-ident-from text idx start =
 ends-with-dot: String -> String -> Bool
 ends-with-dot text suffix = text == suffix || short-ident text == suffix
 
-#[diverges]
 string-contains-at: String -> String -> Nat -> Nat -> Bool
 string-contains-at haystack needle idx limit =
   if idx > limit then False
@@ -588,7 +586,6 @@ mc-finite-sum xss = case xss of
       Err msg -> Err msg
       Ok more -> Ok (elems <> more)
 
-#[diverges]
 unmangle-dash-from: String -> Nat -> Nat -> list/List String -> String
 unmangle-dash-from text idx start acc =
   let len = length text in

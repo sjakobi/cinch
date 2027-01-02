@@ -1,0 +1,105 @@
+-- | A bounded read-copy-update store for fixed-width arrays of U64.
+-- A reader pins a version only while copying it. The caller owns an
+-- ordinary immutable array and never needs to signal a quiescent state.
+import data/array as array
+import data/bool as bool
+import data/list (List, reverse)
+import data/machine
+import effect/concurrent/atomic (
+  AtomicU64, Relaxed, SeqCst, u64-cas, u64-fetch-sub, u64-load,
+  u64-new, u64-store, u64-swap)
+
+export Store, new, try-read, try-publish, Publication, Published, Busy, WrongWidth
+
+-- Each nonzero count includes a writer's reservation or the current
+-- version's publication reference, plus one reference per pinned reader.
+-- A retired version can have just readers. Only zero permits reuse.
+data Version = { refs: AtomicU64, words: List AtomicU64 }
+data Store | Versions AtomicU64 (Array Version) Nat
+data Publication | Published | Busy | WrongWidth
+
+cells: List U64 -> List AtomicU64 -> [MVar] (List AtomicU64)
+cells initial acc = case initial of
+  [] -> reverse acc
+  value : rest -> do
+    cell <- u64-new value
+    cells rest (cell : acc)
+
+#[decreases(n)]
+pool: Nat -> List U64 -> List Version -> [MVar] (Array Version)
+pool n initial acc = if n == 0 then array/from-list acc else do
+  refs <- u64-new (if n == 1 then 1 else 0)
+  words <- cells initial []
+  pool (n - 1) initial (Version refs words : acc)
+
+-- | Provision at least two versions, including the initially published
+-- one. Extra versions allow readers and writers to overlap.
+new: U32 -> Array U64 -> [MVar] (Option Store)
+new capacity initial = if capacity < 2 then None else do
+  current <- u64-new 0
+  versions <- pool (u32-to-nat capacity) (array/to-list initial) []
+  Some (Versions current versions (array/length initial))
+
+release: Version -> [MVar] Unit
+release version = do
+  _ <- u64-fetch-sub version.refs 1 SeqCst
+  ()
+
+copy-out: List AtomicU64 -> List U64 -> [MVar] (Array U64)
+copy-out words acc = case words of
+  [] -> array/from-list (reverse acc)
+  cell : rest -> do
+    value <- u64-load cell Relaxed
+    copy-out rest (value : acc)
+
+-- | None means the pin or validation failed. A stale index can point
+-- at a slot already reserved by another writer. Never read its payload
+-- until the index has been validated *after* obtaining a reference.
+try-read: Store -> [MVar] (Option (Array U64))
+try-read (Versions current versions _) = do
+  index <- u64-load current SeqCst
+  case array/get versions (u32-to-nat (wrapping-u64-to-u32 index)) of
+    None -> None
+    Some version -> do
+      refs <- u64-load version.refs SeqCst
+      if refs == 0 || refs == bit-not-u64 0 then None else do
+        pinned <- u64-cas version.refs refs (wrapping-add-u64 refs 1) SeqCst SeqCst
+        if bool/not pinned then None else do
+          active <- u64-load current SeqCst
+          result <- if active == index then Some (copy-out version.words []) else None
+          _ <- release version
+          result
+
+copy-in: List AtomicU64 -> List U64 -> [MVar] Unit
+copy-in words values = case (words, values) of
+  (cell : more, value : rest) -> do
+    _ <- u64-store cell value Relaxed
+    copy-in more rest
+  _ -> ()
+
+-- A successful reservation is private until the exchange. Its reference
+-- transfers to the publication. Drop the displaced publication reference
+-- only after the exchange, leaving existing readers undisturbed.
+#[decreases(left)]
+publish: AtomicU64 -> Array Version -> List U64 -> U32 -> Nat -> [MVar] Publication
+publish current versions values index left =
+  if left == 0 then Busy else
+    case array/get versions (u32-to-nat index) of
+      None -> Busy
+      Some version -> do
+        reserved <- u64-cas version.refs 0 1 SeqCst SeqCst
+        if bool/not reserved then publish current versions values (wrapping-add-u32 index 1) (left - 1) else do
+          _ <- copy-in version.words values
+          old <- u64-swap current (u32-to-u64 index) SeqCst
+          case array/get versions (u32-to-nat (wrapping-u64-to-u32 old)) of
+            Some prior -> do
+              _ <- release prior
+              Published
+            None -> Published
+
+-- | Scan the pool once. Busy means no slot was claimed during the scan,
+-- even if a reader released one of the earlier slots in the meantime.
+try-publish: Store -> Array U64 -> [MVar] Publication
+try-publish (Versions current versions width) values =
+  if array/length values /= width then WrongWidth
+  else publish current versions (array/to-list values) 0 (array/length versions)

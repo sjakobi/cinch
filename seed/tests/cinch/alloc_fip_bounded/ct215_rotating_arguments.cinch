@@ -1,14 +1,15 @@
 import data/list
 import data/int
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 walk: List Int -> List Int
 walk xs = case xs of
   Nil -> Nil
   Cons x rest -> Cons (x + 1) (walk rest)
 
 #[diverges]
-#[alloc("in-place")]
+#[in-place]
 rotate: Bool -> List Int -> List Int -> List Int
 rotate again xs ys = if again then rotate False ys xs else walk xs
 

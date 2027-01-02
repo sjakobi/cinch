@@ -24,6 +24,7 @@ export size, is-empty, map, filter, fold
 -- (decision D105). `map-insert` keeps the left subtree strictly
 -- smaller and the right strictly greater, so a repeated key replaces
 -- the stored value in place.
+#[role(_, representational)]
 data Map k v
   | Tip: Map k v
   | Bin: k -> v -> Map k v -> Map k v -> Map k v

@@ -10,7 +10,7 @@
 import algebra/semigroup
 import cinch/ast (
   ContractClause, ContractFormula, DContract, DFun, DMachine, Decl, Expr, Module, Program,
-  decl-spine, decls-of, module-decls, module-name-index
+  decls-of, module-decls, module-name-index
 )
 import cinch/base-artifact (discover-base-interfaces)
 import cinch/check (check-and-retain)
@@ -172,7 +172,6 @@ try-load-first-interfaces candidates = case candidates of
     Ok loaded -> loaded
     Err _ -> try-load-first-interfaces rest
 
-#[diverges]
 ancestor-base-candidates: String -> Nat -> list/List String -> list/List String
 ancestor-base-candidates dir depth acc =
   if depth == 0 then reverse acc
@@ -311,10 +310,10 @@ inject-where-in-modules: String -> Expr -> list/List Module -> (list/List Module
 inject-where-in-modules wanted pred-expr ms = case ms of
   [] -> ([], False)
   (Module sp mod-name decls) : rest ->
-    case module-has-machine mod-name wanted (decls-of decls) of
+    case module-has-machine mod-name wanted decls of
       Some actual-name ->
         let synth = DContract zero-span "safety" "__cinch_model_trace_where__" actual-name [ContractFormula zero-span "always" pred-expr] in
-        let updated = decl-spine sp (decls-of decls <> [synth]) in
+        let updated = decls <> [synth] in
         ((Module sp mod-name updated) : rest, True)
       None ->
         let (rest2, found) = inject-where-in-modules wanted pred-expr rest in

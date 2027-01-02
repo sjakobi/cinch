@@ -1,2 +1,2 @@
 import data/symbol (intern)
-import data/string (concat)
+import data/string as string

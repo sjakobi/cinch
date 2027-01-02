@@ -1,0 +1,287 @@
+{
+  "main": "37a56b19ddb5389ce179ed78b07a9e8535c9193a",
+  "candidate": "dc388f05b93cf57cf0ecf2115fd5187c2ba7f66f",
+  "platform": "AMD EPYC 9V74, x86_64 Linux, 5 vCPUs, 4 CPU quota",
+  "tools": ["clang 20.1.8", "rustc 1.100.0"],
+  "count": 12000000,
+  "workers": 1,
+  "window": "discarded",
+  "mode": "source",
+  "rng_seed": 675,
+  "bootstrap_seed_sha256": "25fc4714bc9a085544c7768ca76feddf8be44812e5097569398fc48ae69f9185",
+  "runtime_sha256": "28babbb6e43dcff2b586fd94347a6f93e8b0dd6aa4163fad6d776bf72f2e022d",
+  "metadata_sha256": "239a0b80be27a775b60ed79df9edfd32e3413d64f779a5dabd1fb8a65abee256",
+  "compiler_bytes": {
+    "base": 35672984,
+    "new": 35678576
+  },
+  "source_sha256": {
+    "plain": "ef9bf3162f84d5711fbecaadcc913fd4e9e31e91d10f5a4b064d002c34a39872",
+    "forced": "3ee9ea47497acbc5e809971cb851e16a7e005c34fe479ef5d34e4a6a5a3f9302",
+    "never": "534b5035010c0806c64a3206d5f8c15fe17b9df21e29ed2d2fcc09c7b6e772b9",
+    "mono": "ad6406ad12159bf7a064d5adc860418f844cbe48db9c4cc52ff4caab057b47fb"
+  },
+  "pinned_builds": {
+    "compiler": {
+      "base": "f3277069e00b21ac5c91e77755bb301bcba487a7dcda549526383c68ec41889d",
+      "new": "b7e86646767bb4cbff187a593dd503dd9fd55ae67e4c248fd4e0eb8e35b64495"
+    },
+    "objects": "05b88aaa685dcab1e4a39c86420f8776f429d6fcca96b2346278801d40af5629",
+    "runs": {
+      "base-generic": {
+        "clean_ns": [18509664063, 14969841130, 13714195040, 16929981944, 18041531550, 16767409710, 14632872294, 13086186049],
+        "emit_ns": [15588745620, 12534515341, 11236123998, 13288705593, 14547323258, 13832044590, 11711354425, 11335021773],
+        "edit_ns": [962647840, 337128996, 329514389, 330888154, 515522944, 284092359, 739177226, 266981690],
+        "cpu_ns": [16756860000, 14077307000, 12881523000, 15498863000, 16868513000, 14741272000, 13791246000, 12295193000]
+      },
+      "base-mono": {
+        "clean_ns": [17379279517, 13198869411, 13473727908, 13248191569, 12540149855, 14600430230, 13937282164, 11553394819],
+        "emit_ns": [13812641607, 11601194559, 11061238099, 11270096153, 10264332493, 11129368628, 10730478755, 9993197171],
+        "edit_ns": [718905926, 294162296, 294402942, 537368986, 1283036243, 1123952375, 304393126, 379967400],
+        "cpu_ns": [16188671000, 12286851000, 12728334000, 12603324000, 11501569000, 13558185000, 12909022000, 11014939000]
+      },
+      "new-generic": {
+        "clean_ns": [17027320501, 18991718618, 13216662463, 15027544175, 15815336265, 14368214535, 14627729882, 14861654189],
+        "emit_ns": [14098647224, 15513666526, 10845489608, 11963050350, 13177645268, 11878944634, 12819663794, 11313118471],
+        "edit_ns": [371264395, 315785040, 773194235, 1379400606, 1058712566, 279323354, 282963031, 303517400],
+        "cpu_ns": [15921436000, 17153852000, 12661727000, 14242907000, 15106200000, 13278212000, 13875934000, 13715021000]
+      },
+      "new-mono": {
+        "clean_ns": [17265695263, 14379030393, 13718032379, 13982757533, 11617844968, 13933754021, 15241685436, 15039126087],
+        "emit_ns": [13670681327, 10896352948, 11009312975, 11123648053, 9991999745, 12304707001, 9560534356, 12078134493],
+        "edit_ns": [332004685, 286870671, 340178596, 637279577, 274781304, 344586992, 847656205, 286653779],
+        "cpu_ns": [15739839000, 13055285000, 12691297000, 13053148000, 10974061000, 12654337000, 14433911000, 14109609000]
+      }
+    },
+    "orders": [
+      ["base-mono", "new-mono", "base-generic", "new-generic"],
+      ["new-generic", "base-generic", "new-mono", "base-mono"],
+      ["base-generic", "new-generic", "base-mono", "new-mono"],
+      ["new-mono", "base-mono", "new-generic", "base-generic"],
+      ["base-generic", "new-generic", "new-mono", "base-mono"],
+      ["base-mono", "new-mono", "new-generic", "base-generic"],
+      ["new-mono", "base-mono", "new-generic", "base-generic"],
+      ["base-generic", "new-generic", "base-mono", "new-mono"]
+    ]
+  },
+  "pinned_runtime": {
+    "count": 12000000,
+    "cpu": 2,
+    "runs": {
+      "base-generic": [33082064, 42617948, 36395497, 66049016, 31664527, 48280460, 55005432, 45680569, 39962087, 63632511, 38163338, 34390422, 38486092, 42496992, 59401428, 52193403, 57097451, 35540843, 57457661, 45751254, 65094121, 49623653, 42884623, 34581315, 67570561, 56881232, 34603198, 32381510, 36111453, 34661351, 40834285],
+      "base-mono": [43374879, 47525643, 103122413, 46147494, 38382407, 41002628, 46708772, 45473958, 51732950, 37618491, 38402266, 36884295, 29533071, 40232888, 45341940, 47784764, 39682948, 70633266, 60410192, 41610995, 31024882, 66808153, 40426430, 35615059, 32432305, 50472830, 40723075, 54067433, 34940930, 36107672, 52879812],
+      "new-generic": [49298749, 40571558, 62011049, 38427871, 36794975, 36007208, 35655876, 48502683, 39240755, 35590787, 48232548, 36820874, 55424909, 41769855, 35839652, 46721758, 39918248, 45092998, 49676531, 40464687, 48122657, 83423511, 40178282, 46315490, 50858843, 45568692, 41012831, 35943767, 48803267, 46214631, 50719407],
+      "new-mono": [36752824, 33864924, 54317974, 34575421, 29897565, 54808110, 46968011, 73361386, 36811570, 60103492, 42667943, 48795712, 50449034, 37376267, 45358460, 41755123, 42013553, 36600416, 50739158, 36911052, 50605157, 55042783, 45769275, 40123355, 57480411, 45518547, 44373117, 49047770, 42457244, 60944141, 55211663],
+      "forced": [35089530, 39373210, 47707826, 27874736, 51058789, 64605567, 52340763, 61756301, 52089195, 37958380, 44340096, 37049530, 36383381, 41078139, 41730697, 41303729, 38756672, 185460532, 34629312, 39999951, 46511007, 49623482, 39990032, 69784277, 46265621, 42972879, 37354030, 48376518, 55498292, 44284240, 43471193],
+      "never": [32838896, 36240889, 31193951, 24934367, 41250511, 39079443, 37513803, 35923176, 95881720, 28609897, 30597174, 34790914, 31094313, 36209018, 42660258, 38782600, 33337127, 30132604, 38095027, 49698424, 46386661, 32679633, 34270954, 33209249, 55412782, 41221750, 38090754, 26050213, 37974862, 37365752, 33114045],
+      "rust": [34359653, 40828287, 36736930, 38500929, 51722134, 44908480, 29279377, 78371874, 33765718, 32128211, 38034254, 39677492, 53237970, 39865911, 39072680, 37404580, 48927689, 37021738, 92013935, 41719458, 52379482, 37022353, 51468819, 39357483, 47610973, 44395231, 43509034, 115089077, 38860774, 33839681, 34809573],
+      "cpp": [38429343, 36233408, 33531832, 28110954, 30306133, 39496048, 35135939, 41360956, 59451683, 70992410, 32938267, 46989871, 36872241, 45166425, 36637002, 40408118, 39100373, 38755436, 60319105, 51271417, 38085782, 47787229, 45141873, 48655098, 57418829, 52906373, 33010644, 58865161, 58269602, 42737679, 51064708]
+    },
+    "binary": {
+      "base-generic": "6486f0ddc6070ca1d9343f96591ae9ecdd50c5b663ae17de40c81d0bb4288f71",
+      "base-mono": "be143c5cf6a8bd8204158008977faa4e87b0e4ba8e8014eb7909aed28a307407",
+      "new-generic": "6486f0ddc6070ca1d9343f96591ae9ecdd50c5b663ae17de40c81d0bb4288f71",
+      "new-mono": "be143c5cf6a8bd8204158008977faa4e87b0e4ba8e8014eb7909aed28a307407",
+      "forced": "6486f0ddc6070ca1d9343f96591ae9ecdd50c5b663ae17de40c81d0bb4288f71",
+      "never": "d448de4f1c6f5e1c79f21fcab32cc7b1bb7db69ed74b72f77fb19bfe0e0a2a89",
+      "rust": "abf4d899369881baaf0bf8f0e9dc98b9f8d82cc1578be4709b5f1cb463ca98b1",
+      "cpp": "0d7e913d4e8d1cd9a5ea1eb6e088a87bd1c55faed3b55a8309a0892701fbe25e"
+    },
+    "order": [
+      ["base-mono", "new-generic", "never", "cpp", "base-generic", "rust", "new-mono", "forced"],
+      ["base-generic", "forced", "new-generic", "rust", "base-mono", "never", "new-mono", "cpp"],
+      ["forced", "base-mono", "cpp", "rust", "new-mono", "new-generic", "never", "base-generic"],
+      ["rust", "base-generic", "new-generic", "base-mono", "forced", "new-mono", "cpp", "never"],
+      ["cpp", "base-generic", "base-mono", "new-mono", "new-generic", "forced", "never", "rust"],
+      ["rust", "base-mono", "cpp", "forced", "new-mono", "new-generic", "base-generic", "never"],
+      ["new-generic", "base-mono", "never", "new-mono", "forced", "base-generic", "cpp", "rust"],
+      ["new-generic", "cpp", "base-mono", "never", "rust", "forced", "new-mono", "base-generic"],
+      ["rust", "new-mono", "base-generic", "new-generic", "forced", "cpp", "base-mono", "never"],
+      ["base-mono", "forced", "new-mono", "never", "rust", "base-generic", "cpp", "new-generic"],
+      ["new-mono", "base-mono", "never", "forced", "cpp", "new-generic", "base-generic", "rust"],
+      ["new-mono", "new-generic", "base-generic", "never", "forced", "base-mono", "cpp", "rust"],
+      ["new-mono", "forced", "base-generic", "never", "cpp", "new-generic", "base-mono", "rust"],
+      ["new-mono", "never", "base-generic", "base-mono", "forced", "new-generic", "cpp", "rust"],
+      ["never", "forced", "rust", "new-generic", "cpp", "base-mono", "base-generic", "new-mono"],
+      ["forced", "base-generic", "cpp", "rust", "never", "new-generic", "new-mono", "base-mono"],
+      ["base-mono", "forced", "base-generic", "new-generic", "new-mono", "rust", "never", "cpp"],
+      ["base-generic", "base-mono", "cpp", "rust", "new-mono", "never", "forced", "new-generic"],
+      ["forced", "new-generic", "base-mono", "never", "cpp", "rust", "base-generic", "new-mono"],
+      ["new-mono", "forced", "base-generic", "base-mono", "rust", "new-generic", "cpp", "never"],
+      ["base-mono", "new-mono", "rust", "new-generic", "base-generic", "never", "cpp", "forced"],
+      ["base-generic", "new-mono", "forced", "new-generic", "base-mono", "never", "cpp", "rust"],
+      ["never", "base-generic", "rust", "base-mono", "new-generic", "forced", "cpp", "new-mono"],
+      ["new-generic", "rust", "new-mono", "cpp", "never", "base-mono", "base-generic", "forced"],
+      ["base-mono", "new-generic", "cpp", "rust", "forced", "base-generic", "new-mono", "never"],
+      ["base-mono", "base-generic", "cpp", "never", "rust", "forced", "new-mono", "new-generic"],
+      ["new-mono", "rust", "base-mono", "new-generic", "never", "base-generic", "cpp", "forced"],
+      ["new-mono", "new-generic", "never", "base-generic", "cpp", "base-mono", "rust", "forced"],
+      ["new-mono", "never", "base-generic", "rust", "cpp", "forced", "new-generic", "base-mono"],
+      ["new-mono", "forced", "cpp", "base-generic", "never", "new-generic", "base-mono", "rust"],
+      ["never", "rust", "base-generic", "new-generic", "forced", "new-mono", "base-mono", "cpp"]
+    ]
+  },
+  "exploratory_builds_and_runtime": {
+    "compiler": {
+      "base": "f3277069e00b21ac5c91e77755bb301bcba487a7dcda549526383c68ec41889d",
+      "new": "b7e86646767bb4cbff187a593dd503dd9fd55ae67e4c248fd4e0eb8e35b64495"
+    },
+    "objects": "05b88aaa685dcab1e4a39c86420f8776f429d6fcca96b2346278801d40af5629",
+    "runs": {
+      "base-generic": {
+        "clean_ns": [25967298462, 18142185371, 15804170755],
+        "emit_ns": [21708763985, 14472219311, 13791770848],
+        "edit_ns": [435205937, 477535783, 806781131],
+        "samples_ns": [31724396, 62123702, 55980134, 61110022, 63779313, 50437773, 127903849, 122888580, 70047842, 66853681, 60743217, 33483297, 73190924, 49542909, 90069393],
+        "cpu_ns": [35949871000, 26341009000, 24771401000],
+        "text": 1458,
+        "exe": 43799784,
+        "sha": "6486f0ddc6070ca1d9343f96591ae9ecdd50c5b663ae17de40c81d0bb4288f71",
+        "object": "82c8c3d1f5ce1b291507f636500d2fe7ab1ca79c7b77283568745f222a3bf354"
+      },
+      "base-mono": {
+        "clean_ns": [15792108237, 16142066774, 14582883220],
+        "emit_ns": [13214116283, 11768315127, 12728369237],
+        "edit_ns": [375604485, 398714656, 296353928],
+        "samples_ns": [74550683, 63033690, 55863677, 49103868, 68443329, 74307136, 55704522, 141255078, 173331840, 73905817, 124085129, 67979557, 70665315, 41434594, 74746668],
+        "cpu_ns": [23990500000, 24679326000, 22117729000],
+        "text": 1282,
+        "exe": 43799656,
+        "sha": "be143c5cf6a8bd8204158008977faa4e87b0e4ba8e8014eb7909aed28a307407",
+        "object": "1a5d2d934eb43fd0eaa7c6359a209b81f4dd6ed52539d951b07793e3c7f39d19"
+      },
+      "new-generic": {
+        "clean_ns": [27147780814, 20982816469, 24944331129],
+        "emit_ns": [23061276493, 18014437927, 21266713294],
+        "edit_ns": [368808435, 382964183, 777344113],
+        "samples_ns": [67880711, 79340757, 67535260, 48594231, 48388909, 109385091, 220681923, 62901049, 57093901, 79922782, 34976465, 102068679, 98833889, 88174071, 59737000],
+        "cpu_ns": [36663503000, 31246114000, 36414816000],
+        "text": 1458,
+        "exe": 43799784,
+        "sha": "6486f0ddc6070ca1d9343f96591ae9ecdd50c5b663ae17de40c81d0bb4288f71",
+        "object": "82c8c3d1f5ce1b291507f636500d2fe7ab1ca79c7b77283568745f222a3bf354"
+      },
+      "new-mono": {
+        "clean_ns": [19550943902, 20057566913, 17209007804],
+        "emit_ns": [16343397758, 15848830121, 13909044841],
+        "edit_ns": [888724584, 467271068, 436092370],
+        "samples_ns": [69886470, 122245893, 50113553, 43395174, 53352422, 115924193, 74491496, 75141660, 133077551, 86654086, 58109818, 70721015, 42308228, 58776699, 65892051],
+        "cpu_ns": [28954033000, 31746203000, 25190610000],
+        "text": 1282,
+        "exe": 43799656,
+        "sha": "be143c5cf6a8bd8204158008977faa4e87b0e4ba8e8014eb7909aed28a307407",
+        "object": "1a5d2d934eb43fd0eaa7c6359a209b81f4dd6ed52539d951b07793e3c7f39d19"
+      }
+    },
+    "orders": [
+      ["base-generic", "new-generic", "new-mono", "base-mono"],
+      ["base-generic", "base-mono", "new-mono", "new-generic"],
+      ["base-generic", "new-mono", "base-mono", "new-generic"]
+    ]
+  },
+  "exploratory_policies": {
+    "plain": {
+      "clean_ns": [23487964729, 20230457997, 36206180014],
+      "emit_ns": [19495203678, 16444481254, 30422200401],
+      "edit_ns": [465562858, 790751416, 1974849863],
+      "samples_ns": [147764838, 60184106, 37933138, 61497897, 38757373, 54395476, 64267108, 130315786, 85985961, 69580301, 135831621, 57373192, 138979288, 461705441, 94436175],
+      "text": 1458,
+      "exe": 43799784,
+      "sha": "6486f0ddc6070ca1d9343f96591ae9ecdd50c5b663ae17de40c81d0bb4288f71",
+      "object": "82c8c3d1f5ce1b291507f636500d2fe7ab1ca79c7b77283568745f222a3bf354"
+    },
+    "forced": {
+      "clean_ns": [23423443205, 23820570045, 40537395414],
+      "emit_ns": [21599574732, 21714139902, 32927409231],
+      "edit_ns": [390184188, 606109644, 533399031],
+      "samples_ns": [110840802, 30569476, 124272205, 53556907, 115399985, 66426839, 106494370, 111663390, 45416501, 99929239, 70712483, 132174200, 279538022, 71123283, 47860142],
+      "text": 1458,
+      "exe": 43799784,
+      "sha": "6486f0ddc6070ca1d9343f96591ae9ecdd50c5b663ae17de40c81d0bb4288f71",
+      "object": "82c8c3d1f5ce1b291507f636500d2fe7ab1ca79c7b77283568745f222a3bf354"
+    },
+    "never": {
+      "clean_ns": [18595265506, 21114794354, 40845398558],
+      "emit_ns": [13913721890, 18418720134, 33614830442],
+      "edit_ns": [727943064, 1152660763, 1447203343],
+      "samples_ns": [161495192, 53443889, 85315901, 71853596, 32644414, 41909910, 82487274, 137534579, 83268405, 65452313, 123067561, 78443222, 100995730, 104559992, 83846608],
+      "text": 1426,
+      "exe": 43799784,
+      "sha": "d448de4f1c6f5e1c79f21fcab32cc7b1bb7db69ed74b72f77fb19bfe0e0a2a89",
+      "object": "f5e3cebd7fa5f4a088e9a6e46d7181b56b33ea703bc7d6c43930cbff37faf44c"
+    },
+    "mono": {
+      "clean_ns": [20956079778, 23937083874, 38415289156],
+      "emit_ns": [17674290131, 20899522984, 33860624872],
+      "edit_ns": [1549251338, 378602960, 1076196620],
+      "samples_ns": [93207262, 96849683, 45473008, 74165420, 35093386, 37005418, 115367148, 118215523, 103993253, 60646429, 126533580, 80611579, 86031985, 383653148, 139486431],
+      "text": 1282,
+      "exe": 43799656,
+      "sha": "be143c5cf6a8bd8204158008977faa4e87b0e4ba8e8014eb7909aed28a307407",
+      "object": "1a5d2d934eb43fd0eaa7c6359a209b81f4dd6ed52539d951b07793e3c7f39d19"
+    },
+    "rust": {
+      "samples_ns": [146012875, 34901033, 62726160, 61588503, 56555056, 61505657, 159020904, 90301157, 76522946, 65379983, 111159800, 67447471, 166205576, 302996627, 100531227]
+    },
+    "cpp": {
+      "samples_ns": [106183991, 52058761, 44216182, 90146134, 82399130, 39107748, 62395490, 90387011, 65228594, 89871419, 90931992, 95689608, 92764484, 161764576, 77150819]
+    }
+  },
+  "pinned_during_builds": {
+    "count": 12000000,
+    "cpu": 2,
+    "runs": {
+      "base-generic": [33081830, 33006666, 30788805, 28502600, 29700420, 38358234, 36328155, 40653121, 41961156, 48868636, 49250549, 65829241, 54102153, 37261566, 53788916, 29400927, 31611266, 33342215, 36590163, 89908012, 37910724, 65712323, 32303911, 117799186, 38219579, 36990213, 33881776, 39511592, 81868365, 48075330, 31518377],
+      "base-mono": [33185936, 32797732, 33946247, 51968797, 30682705, 33579827, 34838238, 36042686, 83413478, 48053743, 40664620, 46504944, 39478264, 58238812, 53588996, 30146507, 30799117, 31477785, 96566510, 92913795, 164887133, 55474529, 32801059, 71355261, 38412279, 68184503, 35239835, 44763569, 162765916, 30999816, 31444956],
+      "new-generic": [33655802, 33367950, 31875227, 30570798, 30871990, 36845483, 36673048, 34787261, 83476056, 34246984, 120197442, 111460435, 43893993, 52924070, 77564170, 29104351, 30437043, 37016342, 57647661, 65123556, 35380989, 29772162, 48658827, 89844682, 32235137, 31818217, 34935879, 41127448, 55513610, 31760472, 35014397],
+      "new-mono": [33624384, 32888379, 32085583, 30877959, 31219461, 31490139, 30036715, 30623797, 33839067, 53602884, 27296010, 92125939, 36121330, 37341045, 37490443, 30493519, 30629011, 29113685, 80560331, 114515592, 30334078, 33412749, 54523944, 52657766, 103900054, 60293363, 34412614, 40880907, 57794594, 30861037, 31696324],
+      "forced": [33238865, 32864043, 33592807, 30441504, 32916110, 31962938, 32292794, 33387939, 142408036, 53269724, 57722579, 45091456, 37303279, 55405395, 79432213, 29927778, 30437564, 50061586, 43504195, 44320139, 70359444, 75725023, 55684930, 68730522, 35040097, 32143736, 44595236, 58012798, 47680039, 33586949, 43276048],
+      "never": [34432637, 33694380, 30270026, 29672088, 31902959, 33753437, 31592843, 36414084, 48851571, 36407317, 43414719, 38832832, 40162554, 38719361, 52531999, 29471333, 61294196, 23781309, 62185755, 76110443, 65302297, 51349343, 30554580, 55270727, 81953683, 31824426, 32058978, 40807567, 59009910, 35903495, 30986706],
+      "rust": [33257532, 36493393, 33582170, 31540665, 31508125, 32951173, 34650866, 32131853, 33705176, 53207611, 84682663, 39590923, 42004728, 52323745, 52120720, 29230922, 32217156, 31095291, 42797953, 89899044, 53944341, 53937702, 41319492, 92061818, 37123420, 48095113, 33947073, 41376552, 75320120, 32917262, 31277533],
+      "cpp": [33847318, 33424223, 36651501, 30461854, 28054918, 31713354, 34478356, 36379181, 65666305, 47029946, 50325093, 39943463, 38347422, 51463361, 55895429, 29310772, 31393000, 32454844, 58185308, 90108714, 47532842, 42859188, 52281731, 65770500, 38057976, 44528464, 53797216, 49256387, 78869176, 34739273, 32711402]
+    },
+    "binary": {
+      "base-generic": "6486f0ddc6070ca1d9343f96591ae9ecdd50c5b663ae17de40c81d0bb4288f71",
+      "base-mono": "be143c5cf6a8bd8204158008977faa4e87b0e4ba8e8014eb7909aed28a307407",
+      "new-generic": "6486f0ddc6070ca1d9343f96591ae9ecdd50c5b663ae17de40c81d0bb4288f71",
+      "new-mono": "be143c5cf6a8bd8204158008977faa4e87b0e4ba8e8014eb7909aed28a307407",
+      "forced": "6486f0ddc6070ca1d9343f96591ae9ecdd50c5b663ae17de40c81d0bb4288f71",
+      "never": "d448de4f1c6f5e1c79f21fcab32cc7b1bb7db69ed74b72f77fb19bfe0e0a2a89",
+      "rust": "abf4d899369881baaf0bf8f0e9dc98b9f8d82cc1578be4709b5f1cb463ca98b1",
+      "cpp": "0d7e913d4e8d1cd9a5ea1eb6e088a87bd1c55faed3b55a8309a0892701fbe25e"
+    },
+    "order": [
+      ["base-mono", "new-generic", "never", "cpp", "base-generic", "rust", "new-mono", "forced"],
+      ["base-generic", "forced", "new-generic", "rust", "base-mono", "never", "new-mono", "cpp"],
+      ["forced", "base-mono", "cpp", "rust", "new-mono", "new-generic", "never", "base-generic"],
+      ["rust", "base-generic", "new-generic", "base-mono", "forced", "new-mono", "cpp", "never"],
+      ["cpp", "base-generic", "base-mono", "new-mono", "new-generic", "forced", "never", "rust"],
+      ["rust", "base-mono", "cpp", "forced", "new-mono", "new-generic", "base-generic", "never"],
+      ["new-generic", "base-mono", "never", "new-mono", "forced", "base-generic", "cpp", "rust"],
+      ["new-generic", "cpp", "base-mono", "never", "rust", "forced", "new-mono", "base-generic"],
+      ["rust", "new-mono", "base-generic", "new-generic", "forced", "cpp", "base-mono", "never"],
+      ["base-mono", "forced", "new-mono", "never", "rust", "base-generic", "cpp", "new-generic"],
+      ["new-mono", "base-mono", "never", "forced", "cpp", "new-generic", "base-generic", "rust"],
+      ["new-mono", "new-generic", "base-generic", "never", "forced", "base-mono", "cpp", "rust"],
+      ["new-mono", "forced", "base-generic", "never", "cpp", "new-generic", "base-mono", "rust"],
+      ["new-mono", "never", "base-generic", "base-mono", "forced", "new-generic", "cpp", "rust"],
+      ["never", "forced", "rust", "new-generic", "cpp", "base-mono", "base-generic", "new-mono"],
+      ["forced", "base-generic", "cpp", "rust", "never", "new-generic", "new-mono", "base-mono"],
+      ["base-mono", "forced", "base-generic", "new-generic", "new-mono", "rust", "never", "cpp"],
+      ["base-generic", "base-mono", "cpp", "rust", "new-mono", "never", "forced", "new-generic"],
+      ["forced", "new-generic", "base-mono", "never", "cpp", "rust", "base-generic", "new-mono"],
+      ["new-mono", "forced", "base-generic", "base-mono", "rust", "new-generic", "cpp", "never"],
+      ["base-mono", "new-mono", "rust", "new-generic", "base-generic", "never", "cpp", "forced"],
+      ["base-generic", "new-mono", "forced", "new-generic", "base-mono", "never", "cpp", "rust"],
+      ["never", "base-generic", "rust", "base-mono", "new-generic", "forced", "cpp", "new-mono"],
+      ["new-generic", "rust", "new-mono", "cpp", "never", "base-mono", "base-generic", "forced"],
+      ["base-mono", "new-generic", "cpp", "rust", "forced", "base-generic", "new-mono", "never"],
+      ["base-mono", "base-generic", "cpp", "never", "rust", "forced", "new-mono", "new-generic"],
+      ["new-mono", "rust", "base-mono", "new-generic", "never", "base-generic", "cpp", "forced"],
+      ["new-mono", "new-generic", "never", "base-generic", "cpp", "base-mono", "rust", "forced"],
+      ["new-mono", "never", "base-generic", "rust", "cpp", "forced", "new-generic", "base-mono"],
+      ["new-mono", "forced", "cpp", "base-generic", "never", "new-generic", "base-mono", "rust"],
+      ["never", "rust", "base-generic", "new-generic", "forced", "new-mono", "base-mono", "cpp"]
+    ]
+  }
+}

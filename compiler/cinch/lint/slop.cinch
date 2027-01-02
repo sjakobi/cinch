@@ -345,7 +345,6 @@ summarize-do-stmts stmts =
     let (calls, _) = collect-expr-calls st [] 0
     in join "+" calls) stmts)
 
-#[diverges]
 emit-dup-do-findings: LintUnit -> List (String, String, Span) -> List String -> List LintFinding
 emit-dup-do-findings u items seen = case items of
   [] -> []
@@ -397,7 +396,6 @@ bind-pats-alpha ps env nxt = case ps of
   PVar _ n : rest -> bind-pats-alpha rest ((n, nxt) : env) (nxt + 1)
   _ : rest -> bind-pats-alpha rest env nxt
 
-#[diverges]
 alpha-expr: Expr -> List (String, Nat) -> Nat -> (String, Nat)
 alpha-expr e env n =
   let n1 = n + 1
@@ -428,7 +426,6 @@ alpha-expr e env n =
       in ("P(" <> sx <> "." <> fld <> ")", n2)
     _ -> ("O", n1)
 
-#[diverges]
 emit-clone-groups: List (String, String, String, String, Span) -> List String -> List LintFinding
 emit-clone-groups items seen = case items of
   [] -> []

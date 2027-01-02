@@ -111,13 +111,13 @@
 -- system's vocabulary, and the `STM` label marks code that runs
 -- transactions. The class instances for `STM` live here with the type.
 
+import category/alternative
+import category/applicative
+import category/functor
+import category/monad
 import data/list as list
 import data/machine
 import data/option hiding (map)
-import category/functor
-import category/applicative
-import category/monad
-import category/alternative
 
 export STM, Sequencing, atomically, atomically-or-cancel, retry, or-else, check
 export stm-pure, stm-bind, map, stm-then

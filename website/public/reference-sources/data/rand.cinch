@@ -21,21 +21,25 @@
 -- PCG draw on amd64, where the reference's mutable generator takes about 2 ns. The arithmetic itself is one
 -- 128-bit multiply-add and the DXSM fold.
 
-import data/chacha8 as chacha8
+import data/array as array
 import data/bool as bool
 import data/bytes
 import data/bytes/word
-import data/array as array
 import data/chacha8 (ChaCha8)
+import data/chacha8 as chacha8
 import data/float
 import data/list
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/wide (u64-to-u128, wrapping-u128-to-u64, wrapping-shl-u128, wrapping-shr-u128, bit-or-u128, wrapping-mul-u128, wrapping-add-u128)
+import data/wide (
+  bit-or-u128, u64-to-u128, wrapping-add-u128, wrapping-mul-u128, wrapping-shl-u128,
+  wrapping-shr-u128, wrapping-u128-to-u64
+)
 
 export Source, source-uint64
-export Pcg (..), PcgError, BadEncoding, pcg-error-message, pcg-new, pcg-seed, pcg-uint64, pcg-marshal, pcg-unmarshal
+export Pcg (..), PcgError, BadEncoding, pcg-error-message, pcg-new, pcg-seed, pcg-uint64,
+  pcg-marshal, pcg-unmarshal
 export uint64, int64, uint32, int32, uint64-n, int64-n, uint32-n, int32-n
 export float64, float32, perm, shuffle, norm-float64, exp-float64
 export Zipf (..), zipf-new, zipf-uint64

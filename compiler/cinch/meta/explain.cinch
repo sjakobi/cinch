@@ -49,7 +49,6 @@ data TraceFrame
   | ExpandNode: String -> String -> Nat -> TraceFrame
   | PrintPremise: String -> String -> List (String, MetaVal) -> Nat -> TraceFrame
 
-#[diverges]
 drain-trace-stack: MetaInspection -> List TraceFrame -> Nat -> List String -> List String
 drain-trace-stack insp stack budget acc =
   if budget == 0 then reverse acc

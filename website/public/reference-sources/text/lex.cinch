@@ -59,37 +59,41 @@
 -- carrying tokens, so a refusal means malformed input, not a form
 -- this module has not learned.
 
-import text/lex/token as token
-import data/nat as nat
-import data/bytes as bytes
-import data/string as string
-import text/lex/token (Span, span-start, span-end, span-line, span-col
-  , Token, TVar, TCon, TOp, TInt, TFloat, TStr, TChar, TWord, TPunct, TAttr, TInnerAttr
-  , TColon, TQualSlash, TProjDot, TOpticDot, TLArrowOpt, TPrimFrag, TTickName, TTickType, TEOF
-  , LToken, mk-ltoken, lt-span, lt-virtual, lt-token
-  , ErrorKind, TabInIndentation, UnterminatedComment, UnterminatedString, UnterminatedChar
-  , BadEscape, MalformedUnicodeEscape, NonScalarEscape, MalformedNumber, UnexpectedChar, MalformedTick
-  , LayoutTooShallow, MismatchedDelimiter, UnclosedDelimiter, InWithoutLet, InCrossesDelimiter
-  , RefusedAttr, RefusedPrim, RefusedTickName, HeaderWhere
-  , Error, error-span, error-kind, error-message
-  , Lexed, Tokens, Fail, kind-name, spelling, render)
 import data/bool
-import data/bytes (new, len-i64, get-u8, load-le32, load-le64, copy-range)
+import data/bytes (copy-range, get-u8, len-i64, load-le32, load-le64, new)
+import data/bytes as bytes
 import data/char (
-  to-u32, from-u32, code, from-code, is-ascii-digit, digit-value, hex-digit-value, is-ascii-alpha)
+  code, digit-value, from-code, from-u32, hex-digit-value, is-ascii-alpha, is-ascii-digit, to-u32
+)
 import data/list
 import data/machine (
-  eq-u8, ne-u8, lt-u8, bit-or-u8, bit-and-u8, wrapping-sub-u8, u8-to-i64, u8-to-u32, u8-to-u64, u8-to-nat,
-  eq-u32, le-u32, bit-or-u32, bit-xor-u32, wrapping-add-u32, wrapping-mul-u32, trailing-zeros-u32, u32-to-i64, u32-to-nat,
-  eq-u64, lt-u64, le-u64, bit-and-u64, bit-or-u64, wrapping-add-u64, wrapping-sub-u64, wrapping-mul-u64, wrapping-shr-u64, wrapping-shl-u64, saturating-sub-u64, checked-u64-to-i64,
-  eq-i64, lt-i64, le-i64, gt-i64, ge-i64, wrapping-add-i64, wrapping-sub-i64, wrapping-i64-to-u8, wrapping-i64-to-u64, wrapping-u64-to-i64
+  bit-and-u64, bit-and-u8, bit-or-u32, bit-or-u64, bit-or-u8, bit-xor-u32, checked-u64-to-i64,
+  eq-i64, eq-u32, eq-u64, eq-u8, ge-i64, gt-i64, le-i64, le-u32, le-u64, lt-i64, lt-u64, lt-u8,
+  ne-u8, saturating-sub-u64, trailing-zeros-u32, u32-to-i64, u32-to-nat, u8-to-i64, u8-to-nat,
+  u8-to-u32, u8-to-u64, wrapping-add-i64, wrapping-add-u32, wrapping-add-u64, wrapping-i64-to-u64,
+  wrapping-i64-to-u8, wrapping-mul-u32, wrapping-mul-u64, wrapping-shl-u64, wrapping-shr-u64,
+  wrapping-sub-i64, wrapping-sub-u64, wrapping-sub-u8, wrapping-u64-to-i64
 )
-import prim/machine (target-big-endian)
-import data/nat (div, rem, to-i64, checked-to-i64)
-import data/option (Option, None, Some)
+import data/nat (checked-to-i64, div, rem, to-i64)
+import data/nat as nat
+import data/option (None, Option, Some)
 import data/string (
-  String, copy-bytes-into, empty, pack, char-at, concat-all, from-bytes, from-bytes-range,
-  from-u64, slice, utf8-at, utf8-scalar-at, utf8-encode-into, utf8-encode-width)
+  String, char-at, concat-all, copy-bytes-into, empty, from-bytes, from-bytes-range, from-u64, pack,
+  slice, utf8-at, utf8-encode-into, utf8-encode-width, utf8-scalar-at
+)
+import data/string as string
+import prim/machine (target-big-endian)
+import text/lex/token (
+  BadEscape, Error, ErrorKind, Fail, HeaderWhere, InCrossesDelimiter, InWithoutLet, LToken,
+  LayoutTooShallow, Lexed, MalformedNumber, MalformedTick, MalformedUnicodeEscape,
+  MismatchedDelimiter, NonScalarEscape, RefusedAttr, RefusedPrim, RefusedTickName, Span, TAttr,
+  TChar, TColon, TCon, TEOF, TFloat, TInnerAttr, TInt, TLArrowOpt, TOp, TOpticDot, TPrimFrag,
+  TProjDot, TPunct, TQualSlash, TStr, TTickName, TTickType, TVar, TWord, TabInIndentation, Token,
+  Tokens, UnclosedDelimiter, UnexpectedChar, UnterminatedChar, UnterminatedComment,
+  UnterminatedString, error-kind, error-message, error-span, kind-name, lt-span, lt-token,
+  lt-virtual, mk-ltoken, render, span-col, span-end, span-line, span-start, spelling
+)
+import text/lex/token as token
 
 -- The vocabulary is re-exported so a caller imports one module for both
 -- the token kind and the scanner.
@@ -97,9 +101,9 @@ export Span, span-start, span-end, span-line, span-col
 export Token, TVar, TCon, TOp, TInt, TFloat, TStr, TChar, TWord, TPunct, TAttr, TInnerAttr
 export TColon, TQualSlash, TProjDot, TOpticDot, TLArrowOpt, TPrimFrag, TTickName, TTickType, TEOF
 export LToken, mk-ltoken, lt-span, lt-virtual, lt-token
-export ErrorKind, TabInIndentation, UnterminatedComment, UnterminatedString,
-  UnterminatedChar, BadEscape, MalformedUnicodeEscape, NonScalarEscape, MalformedNumber, UnexpectedChar, MalformedTick,
-  LayoutTooShallow, MismatchedDelimiter, UnclosedDelimiter, InWithoutLet,
+export ErrorKind, TabInIndentation, UnterminatedComment, UnterminatedString, UnterminatedChar,
+  BadEscape, MalformedUnicodeEscape, NonScalarEscape, MalformedNumber, UnexpectedChar,
+  MalformedTick, LayoutTooShallow, MismatchedDelimiter, UnclosedDelimiter, InWithoutLet,
   InCrossesDelimiter, RefusedAttr, RefusedPrim, RefusedTickName, HeaderWhere
 export Error, error-span, error-kind, error-message
 export Lexed, Tokens, Fail

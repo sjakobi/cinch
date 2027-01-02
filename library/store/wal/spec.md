@@ -48,7 +48,7 @@ Exhaustively model-checked at compile time (`max_states = 65536`,
 # Types
 
 <article class="doc-entry" id="t-AbsWalState">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AbsWalState</strong></code><span class="doc-sig-links"><a href="#t-AbsWalState" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L291" title="View source at line 291">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AbsWalState</strong></code><span class="doc-sig-links"><a href="#t-AbsWalState" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L290" title="View source at line 290">Source</a></span></div>
 <div class="doc-body">
 
 Pure abstract durable log state without volatile disk cache, ack lag,
@@ -83,7 +83,7 @@ Operational phase of the WAL node (`WalRunning` or `WalCrashed`).
 # Values
 
 <article class="doc-entry" id="v-abs-wal-append">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-wal-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-abs-wal-append" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L309" title="View source at line 309">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-wal-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-abs-wal-append" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L307" title="View source at line 307">Source</a></span></div>
 <div class="doc-body">
 
 Abstract append: stage one record (`abs-staged + 1`).
@@ -92,7 +92,7 @@ Abstract append: stage one record (`abs-staged + 1`).
 </article>
 
 <article class="doc-entry" id="v-abs-wal-commit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-wal-commit</strong>: ((<a class="doc-type-link tok-constructor" href="/packages/stdlib/algebra/arithmetic/#t-InRange" title="algebra/arithmetic.InRange">InRange</a> 1) 3) <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-abs-wal-commit" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L318" title="View source at line 318">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-wal-commit</strong>: ((<a class="doc-type-link tok-constructor" href="/packages/stdlib/algebra/arithmetic/#t-InRange" title="algebra/arithmetic.InRange">InRange</a> 1) 3) <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-abs-wal-commit" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L316" title="View source at line 316">Source</a></span></div>
 <div class="doc-body">
 
 Abstract group commit: durably commit any contiguous prefix `k` in
@@ -102,7 +102,7 @@ Abstract group commit: durably commit any contiguous prefix `k` in
 </article>
 
 <article class="doc-entry" id="v-abs-wal-crash">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-wal-crash</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-abs-wal-crash" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L326" title="View source at line 326">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-wal-crash</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-abs-wal-crash" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L324" title="View source at line 324">Source</a></span></div>
 <div class="doc-body">
 
 Abstract crash: take the log offline and drop all uncommitted staged
@@ -112,7 +112,7 @@ records while preserving `abs-durable`.
 </article>
 
 <article class="doc-entry" id="v-abs-wal-init">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-wal-init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-abs-wal-init" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L301" title="View source at line 301">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-wal-init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-abs-wal-init" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L299" title="View source at line 299">Source</a></span></div>
 <div class="doc-body">
 
 Initial empty online `AbstractDurableLog`.
@@ -121,7 +121,7 @@ Initial empty online `AbstractDurableLog`.
 </article>
 
 <article class="doc-entry" id="v-abs-wal-recover">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-wal-recover</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-abs-wal-recover" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L333" title="View source at line 333">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">abs-wal-recover</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-abs-wal-recover" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L331" title="View source at line 331">Source</a></span></div>
 <div class="doc-body">
 
 Abstract recovery: restore online operation at the exact durable prefix.
@@ -148,7 +148,7 @@ True when the WAL node is in `WalRunning`.
 </article>
 
 <article class="doc-entry" id="v-model-init">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">model-init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-model-init" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L92" title="View source at line 92">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">model-init</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-model-init" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L91" title="View source at line 91">Source</a></span></div>
 <div class="doc-body">
 
 Initial empty WAL state: running on segment `0`, all LSNs `0`, no torn tail.
@@ -157,7 +157,7 @@ Initial empty WAL state: running on segment `0`, all LSNs `0`, no torn tail.
 </article>
 
 <article class="doc-entry" id="v-model-invariants">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">model-invariants</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-model-invariants" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L277" title="View source at line 277">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">model-invariants</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-model-invariants" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L276" title="View source at line 276">Source</a></span></div>
 <div class="doc-body">
 
 Complete M10 durability, contiguous-prefix, and torn-tail safety invariant:
@@ -175,7 +175,7 @@ Complete M10 durability, contiguous-prefix, and torn-tail safety invariant:
 </article>
 
 <article class="doc-entry" id="v-step-ack">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-ack</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-ack" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L167" title="View source at line 167">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-ack</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-ack" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L166" title="View source at line 166">Source</a></span></div>
 <div class="doc-body">
 
 Acknowledge committed LSNs to clients (`acked-lsn := durable-lsn`).
@@ -186,7 +186,7 @@ prior to `fsync` completion.
 </article>
 
 <article class="doc-entry" id="v-step-append">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-append" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L111" title="View source at line 111">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-append" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L110" title="View source at line 110">Source</a></span></div>
 <div class="doc-body">
 
 Stage a new WAL record in the 4 KiB-aligned RAM group-commit batch buffer
@@ -196,7 +196,7 @@ Stage a new WAL record in the 4 KiB-aligned RAM group-commit batch buffer
 </article>
 
 <article class="doc-entry" id="v-step-crash-clean">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-crash-clean</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-crash-clean" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L204" title="View source at line 204">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-crash-clean</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-crash-clean" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L203" title="View source at line 203">Source</a></span></div>
 <div class="doc-body">
 
 Clean power-loss crash (`crash_clean`): wipes volatile RAM batch buffer
@@ -207,7 +207,7 @@ and un-fsynced disk write cache (`appended-lsn := durable-lsn`,
 </article>
 
 <article class="doc-entry" id="v-step-crash-torn-sector">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-crash-torn-sector</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-crash-torn-sector" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L225" title="View source at line 225">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-crash-torn-sector</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-crash-torn-sector" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L224" title="View source at line 224">Source</a></span></div>
 <div class="doc-body">
 
 Adversarial torn-sector power-loss crash (`crash_torn_sector`): when an
@@ -220,7 +220,7 @@ blocks (`<= durable-lsn`) remain untouched.
 </article>
 
 <article class="doc-entry" id="v-step-fsync">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-fsync</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-fsync" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L148" title="View source at line 148">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-fsync</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-fsync" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L147" title="View source at line 147">Source</a></span></div>
 <div class="doc-body">
 
 Issue `fsync`/`fdatasync`, atomically promoting all written blocks in
@@ -230,7 +230,7 @@ volatile disk cache to durable storage (`durable-lsn := written-lsn`).
 </article>
 
 <article class="doc-entry" id="v-step-recover">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-recover</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-recover" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L245" title="View source at line 245">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-recover</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-recover" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L244" title="View source at line 244">Source</a></span></div>
 <div class="doc-body">
 
 Crash recovery (`recover`): sequentially validates segment headers and
@@ -242,7 +242,7 @@ acknowledged LSNs, and returns to `WalRunning`.
 </article>
 
 <article class="doc-entry" id="v-step-rotate">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-rotate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-rotate" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L185" title="View source at line 185">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-rotate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-rotate" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L184" title="View source at line 184">Source</a></span></div>
 <div class="doc-body">
 
 Rotate WAL from segment `0` to segment `1` once `durable-lsn >= 2` and no
@@ -252,7 +252,7 @@ uncommitted writes are pending, chaining `(durable-lsn + 1, durable-crc)`.
 </article>
 
 <article class="doc-entry" id="v-step-write-cache">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-write-cache</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-write-cache" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L130" title="View source at line 130">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">step-write-cache</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a></code><span class="doc-sig-links"><a href="#v-step-write-cache" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L129" title="View source at line 129">Source</a></span></div>
 <div class="doc-body">
 
 Issue ONE 4 KiB-aligned `pwrite` of the staged batch into disk's volatile
@@ -262,7 +262,7 @@ write cache (`written-lsn := appended-lsn`). Still un-fsynced!
 </article>
 
 <article class="doc-entry" id="v-stutter-measure">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stutter-measure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-stutter-measure" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L360" title="View source at line 360">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stutter-measure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-stutter-measure" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L358" title="View source at line 358">Source</a></span></div>
 <div class="doc-body">
 
 Strictly decreasing stuttering measure for concrete internal steps that
@@ -275,7 +275,7 @@ leave `wal-view` unchanged:
 </article>
 
 <article class="doc-entry" id="v-view">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-view" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L348" title="View source at line 348">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">view</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-ModelState" title="store/wal/spec.ModelState">ModelState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/wal/spec/#t-AbsWalState" title="store/wal/spec.AbsWalState">AbsWalState</a></code><span class="doc-sig-links"><a href="#v-view" title="Permalink">#</a><a href="/packages/stdlib/store/wal/spec/source/#L346" title="View source at line 346">Source</a></span></div>
 <div class="doc-body">
 
 Abstraction projection mapping concrete `WalModelState` onto `AbsWalState`.

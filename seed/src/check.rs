@@ -3055,6 +3055,11 @@ impl crate::repr::TypeReprs for Checker {
     }
 
     fn adt(&self, name: &str, args: &[Ty]) -> crate::repr::AdtRepr {
+        if name == "In" {
+            if let [_, inner] = args {
+                return crate::repr::AdtRepr::Base(inner.clone());
+            }
+        }
         if self.uni.is_type_family(name) {
             let reduced = self.uni.zonk(&Ty::Adt(name.into(), args.to_vec()));
             if !matches!(&reduced, Ty::Adt(n, _) if n.as_str() == name) {
@@ -5534,7 +5539,7 @@ fn former_of(name: &str) -> Option<crate::types::Former> {
 pub(crate) fn intrinsic_type_spelling(name: &str) -> bool {
     former_of(name).is_some() || matches!(name,
         "Nat" | "Int" | "Bool" | "Unit" | "Bytes" | "Symbol" | "Type" | "Prop" | "Region" | "Row"
-        | "True" | "False" | "Not" | "CVoid" | "Thunk" | "Lazy" | "Later" | "%1" | "%aff" | "Ref" | "Mut" | "RawPtr" | "Borrowed"
+        | "True" | "False" | "Not" | "CVoid" | "Thunk" | "Lazy" | "Later" | "%1" | "%aff" | "Ref" | "Mut" | "In" | "Global" | "RawPtr" | "Borrowed"
         | "Retained" | "Owned" | "Out" | "MaybeNull" | "Sing" | "Same" | "Task" | "Scope" | "Runtime")
 }
 
@@ -6625,11 +6630,12 @@ struct HandlerBytes {
 /// ([`Checker::signature_key`]): the three of the embedded family through
 /// the registry, and the transaction provider at its defining module,
 /// which ships as source.
-const SEQ_CLASSES: [&str; 4] = [
+const SEQ_CLASSES: [&str; 5] = [
     crate::known::DIRECT_SEQUENCING,
     crate::known::RESULT_SEQUENCING,
     crate::known::OPTION_SEQUENCING,
     crate::known::STM_SEQUENCING,
+    crate::known::QUERY_SEQUENCING,
 ];
 
 /// Resolved sequencing mode for a `do` block (`surface-syntax-v2-proposal.md` §7.8).
@@ -7323,6 +7329,11 @@ fn escape_regions(ty: &Ty, out: &mut Vec<String>) {
         }
     };
     match ty {
+        Ty::Region(r) => {
+            if r.as_str() != "Global" {
+                note(r, out);
+            }
+        }
         Ty::Ref(r, inner) | Ty::Mut(r, inner) => {
             note(r, out);
             escape_regions(inner, out);
@@ -7480,7 +7491,12 @@ fn callee_writes_opaque(core: &ECore) -> bool {
         }
         // The platform ops mutate the filesystem and the process table:
         // conservatively an opaque write.
-        ECore::Prim(crate::core::PrimOp::Platform(_) | crate::core::PrimOp::Alloc { .. }) => true,
+        ECore::Prim(
+            crate::core::PrimOp::Platform(_)
+            | crate::core::PrimOp::Heap { .. }
+            | crate::core::PrimOp::HeapCtorIn { .. }
+            | crate::core::PrimOp::HeapPromoteIn { .. },
+        ) => true,
         _ => false,
     }
 }
@@ -8019,7 +8035,7 @@ struct EvCallClosures {
 }
 
 /// Candidate `#[diverges]` definition recorded during `check_fn_body` for
-/// post-SCC / post-propagation `redundant-diverges` warning analysis.
+/// post-SCC / post-propagation `redundant-diverges` analysis.
 #[derive(Clone, Debug)]
 struct RedundantDivergesCandidate {
     key: String,
@@ -8027,7 +8043,6 @@ struct RedundantDivergesCandidate {
     module: String,
     name: String,
     span: ast::Span,
-    deny_warnings: bool,
     self_ok: bool,
     arity: usize,
     calls: Option<Vec<LogicalCallSite>>,
@@ -8375,6 +8390,12 @@ struct Checker {
     /// Each logical definition's logical references, for the mutual
     /// recursion check (a looping function must not inhabit a `Prop`).
     logical_refs: HashMap<(String, String), Vec<(String, String)>>,
+    /// Replayed contracts and checked bodies for the runtime projection.
+    imported_invocations: HashMap<String, crate::interface::JsonValue>,
+    effect_bodies: HashMap<String, EffectBody>,
+    /// Verified result fields and list elements, indexed by helper identity.
+    list_contracts: HashMap<GlobalId, (usize, ListContract)>,
+    structural_results: HashMap<GlobalId, (usize, ResultFacts)>,
     /// Per-definition arity and outgoing logical call-site origins for
     /// mutual-SCC size-change termination (SCT) verification.
     logical_call_sites: HashMap<(String, String), (usize, Vec<LogicalCallSite>)>,
@@ -8681,6 +8702,9 @@ struct Checker {
     codata_types: HashSet<(String, String)>,
     /// Declared base multiplicity (`%1` or `%aff`) of nominal types by `(module, type name)`.
     type_mults: HashMap<(String, String), Mult>,
+    /// Explicit `#[role(...)]` parameter variances keyed by `"module.TypeName"`
+    /// (`Some(1)` = representational/covariant, `Some(2)` = contravariant, `Some(3)` = phantom, `None` = nominal).
+    pub(crate) type_param_roles: HashMap<String, Vec<Option<u8>>>,
     /// Modules declaring at least one `opaque data`, whose default export surface hides private constructors.
     opaque_data_modules: HashSet<String>,
     /// Module-private constructors introduced by `opaque data`, keyed by `(module, ctor_name)`.
@@ -8742,6 +8766,7 @@ struct Checker {
     current_declaration: String,
     /// Active function symbol (`Module.fn`) during `check_equations`, used when `record_call_spans_demand` is true.
     current_check_fn: String,
+    convert_target_hint: Option<Ty>,
     record_call_spans_demand: bool,
     meta_call_spans: RefCell<HashMap<(String, String), std::collections::VecDeque<ast::Span>>>,
     scoped_type_env: RefCell<Vec<Env>>,
@@ -8896,10 +8921,17 @@ struct Checker {
     /// carrying `#![test-only]` (relational AOP proposal section 3).
     wrap_test_build: bool,
     /// P20: module-scope safety state (`#[profile "jpl"]`,
-    /// `#[deny-warnings]`, `#[global-allocator(...)]` on the module header).
+    /// `#[deny-warnings]`, `#![no-alloc]`, `#![warn/deny(heap-promote)]`).
     module_safety: HashMap<String, ModuleSafety>,
-    /// Declaration-level `#[global-allocator("alloc"|"free"|"realloc")]` hooks.
-    global_alloc_hooks: Vec<GlobalAllocHookDecl>,
+    /// Top-level `#[global-heap]` binding declaration (at most one per program).
+    global_heap_decl: Option<GlobalHeapDecl>,
+    /// Active lexical `Handle r` locals bound by `place` / `heap/in-heap` steering.
+    active_heap_handles: Vec<(crate::intern::Interned, LocalId)>,
+    /// Heap promotion sites emitted during elaboration of the current definition
+    /// (for `#[warn(heap-promote)]` / `#[deny(heap-promote)]`).
+    cur_heap_promotes: Vec<(ast::Span, String)>,
+    /// Module/decl `#[warn(...)]` lints (`(code, target)`).
+    warn_lints: HashSet<(String, Option<String>)>,
     /// P20: the verified per-definition records for the group checks.
     safety_records: Vec<SafetyRecord>,
     /// P20: satisfied assertion facts per definition, for the
@@ -9062,6 +9094,8 @@ struct Checker {
     /// Forwarding edges recorded directly at `Term::App` in the current definition:
     /// `(callee_id, callee_visible_pos, caller_formal)`.
     cur_def_formal_edges: Vec<(GlobalId, usize, usize)>,
+    /// Actual computations supplied to a Concurrent formal in this body.
+    cur_forwarded_tasks: Vec<ECore>,
     pending_fn_formals: HashMap<GlobalId, (HashMap<LocalId, Vec<usize>>, Vec<(LocalId, usize)>, Vec<(GlobalId, usize, usize)>, usize)>,
     /// Visible parameter count (`value_params.len()`) recorded per checked definition.
     def_visible_arity: HashMap<GlobalId, usize>,
@@ -9224,7 +9258,7 @@ struct Checker {
     runtime_refs: HashMap<(String, String), Vec<(String, String)>>,
     runtime_call_sites: HashMap<(String, String), (usize, Vec<LogicalCallSite>)>,
     runtime_refs_dirty: bool,
-    /// `#[diverges]` definitions probed non-fatally for `redundant-diverges`.
+    /// `#[diverges]` definitions checked for redundant annotations.
     redundant_diverges_candidates: Vec<RedundantDivergesCandidate>,
     /// M1.2c: entry module names for host `main` root authority gating.
     entry_modules: HashSet<String>,
@@ -9753,6 +9787,10 @@ impl Checker {
             pending_refs: Vec::new(),
             definition_refs: HashMap::new(),
             logical_refs: HashMap::new(),
+            imported_invocations: HashMap::new(),
+            effect_bodies: HashMap::new(),
+            list_contracts: HashMap::new(),
+            structural_results: HashMap::new(),
             logical_call_sites: HashMap::new(),
             logical_refs_dirty: false,
             erasure_bodies: HashMap::new(),
@@ -9864,6 +9902,7 @@ impl Checker {
             effect_bindings: HashMap::new(),
             codata_types: HashSet::new(),
             type_mults: HashMap::new(),
+            type_param_roles: HashMap::new(),
             opaque_data_modules: HashSet::new(),
             opaque_data_ctors: HashSet::new(),
             auto_unbox_candidates: Vec::new(),
@@ -9887,6 +9926,7 @@ impl Checker {
             instance_searches: RefCell::new(Vec::new()),
             current_declaration: String::new(),
             current_check_fn: String::new(),
+            convert_target_hint: None,
             record_call_spans_demand: false,
             meta_call_spans: RefCell::new(HashMap::new()),
             scoped_type_env: RefCell::new(Vec::new()),
@@ -9956,7 +9996,10 @@ impl Checker {
             pending_wrap_orders: Vec::new(),
             wrap_test_build: false,
             module_safety: HashMap::new(),
-            global_alloc_hooks: Vec::new(),
+            global_heap_decl: None,
+            active_heap_handles: Vec::new(),
+            cur_heap_promotes: Vec::new(),
+            warn_lints: HashSet::new(),
             safety_records: Vec::new(),
             safety_facts: HashMap::new(),
             contract_facts: HashMap::new(),
@@ -10008,6 +10051,7 @@ impl Checker {
             recent_field_call_heads: Vec::new(),
             ev_formal_reads: RefCell::new(Vec::new()),
             cur_def_formal_edges: Vec::new(),
+            cur_forwarded_tasks: Vec::new(),
             pending_fn_formals: HashMap::new(),
             def_visible_arity: HashMap::new(),
             def_direct_write: HashMap::new(),
@@ -10506,6 +10550,7 @@ impl Checker {
         let saved_ev_uses_len = self.ev_uses.borrow().len();
         let saved_ev_formal_reads_len = self.ev_formal_reads.borrow().len();
         let saved_cur_def_edges_len = self.cur_def_formal_edges.len();
+        let saved_forwarded = self.cur_forwarded_tasks.len();
         let saved_recent_call_head = self.recent_call_head.clone();
         let saved_recent_field_call_heads = self.recent_field_call_heads.clone();
         let saved_ev_derivs = self.ev_derivs.clone();
@@ -10617,6 +10662,7 @@ impl Checker {
         self.ev_uses.borrow_mut().truncate(saved_ev_uses_len);
         self.ev_formal_reads.borrow_mut().truncate(saved_ev_formal_reads_len);
         self.cur_def_formal_edges.truncate(saved_cur_def_edges_len);
+        self.cur_forwarded_tasks.truncate(saved_forwarded);
         self.recent_call_head = saved_recent_call_head;
         self.recent_field_call_heads = saved_recent_field_call_heads;
         self.ev_derivs = saved_ev_derivs;
@@ -10857,6 +10903,7 @@ impl Checker {
         self.recent_field_call_heads.clear();
         self.ev_formal_reads.get_mut().clear();
         self.cur_def_formal_edges.clear();
+        self.cur_forwarded_tasks.clear();
         self.pending_fn_formals.clear();
         self.ev_uses.get_mut().clear();
         self.tactic_memo.get_mut().clear();
@@ -14089,7 +14136,7 @@ impl Checker {
         if is_capability_class(class)
             || matches!(
                 class,
-                "Copy" | "Kernel" | "Boxed" | "Direct" | "Concurrent" | "ParSafe"
+                "Copy" | "Kernel" | "Boxed" | "Direct" | "Concurrent" | "ParSafe" | "Apart" | "ReprInto"
             )
         {
             crate::repr::Class::Raw
@@ -15192,6 +15239,9 @@ impl Checker {
                 return self.param_usage.get(name.as_str()).copied().unwrap_or(Mult::Many);
             }
             Ty::Via(inner, _) => return self.type_mult_walk(inner, seen, fuel, unknown),
+            Ty::Adt(name, args) if name.as_str() == "In" && args.len() == 2 => {
+                return self.type_mult_walk(&args[1], seen, fuel, unknown);
+            }
             Ty::Later { clock: None, inner } => {
                 return Mult::Aff.join_runtime(self.type_mult_walk(inner, seen, fuel, unknown));
             }
@@ -15476,7 +15526,7 @@ impl Checker {
                     || self.value_may_hide_scope_with(cod, seen, fuel - 1, rigid_param_hides)
             }
             Ty::Adt(name, args) => {
-                if is_capability_class(name) || name == "Scope" || name == "Copy" || name == "AtomicCell" || name == "SelectCell" || name == "Kernel" || name == "Boxed" { return false; }
+                if is_capability_class(name) || name == "Scope" || name == "Copy" || name == "AtomicCell" || name == "SelectCell" || name == "Kernel" || name == "Boxed" || name == "Apart" || name == "ReprInto" { return false; }
                 if name == "Task" { return true; }
                 if matches!(name.as_str(), "Array" | "FixedArray" | "Tensor" | "Columnar" | "TVar" | "MVarCell" | "RwLockCell" | "ChannelCell") {
                     return args.iter().any(|arg| {
@@ -18312,6 +18362,9 @@ impl Checker {
             Ty::Adt(ref name, ref args) if name == "Sing" => {
                 args.first().is_some_and(|b| self.is_immortal_enum_ty(b))
             }
+            Ty::Adt(ref name, ref args) if name == "In" => {
+                args.get(1).is_some_and(|b| self.is_immortal_enum_ty(b))
+            }
             Ty::Adt(ref name, ref args) => {
                 let Some(kind) = self.known_type(name) else { return false };
                 if let Some(r) = kind.refine.as_ref() {
@@ -18690,6 +18743,13 @@ impl Checker {
                     Ok(())
                 }
             }
+            Ty::Adt(name, args) if name.as_str() == "In" => {
+                if let Some(base) = args.get(1) {
+                    self.boxed_structural(base, scope)
+                } else {
+                    Ok(())
+                }
+            }
             Ty::Adt(name, _) if name.as_str() == "FixedArray" => Err(format!(
                 "unboxed `FixedArray` type `{ty}` does not satisfy `Boxed`; wrap it explicitly in `Box`"
             )),
@@ -18718,6 +18778,17 @@ impl Checker {
                     ParamKind::Type,
                     ParamKind::Type,
                 ],
+                methods: Vec::new(),
+                defaults: Vec::new(),
+                laws: Vec::new(),
+            });
+        }
+        if owner == "<builtin>" && matches!(name, "Apart" | "ReprInto") {
+            return Some(SigInfo {
+                module: "<builtin>".into(),
+                name: name.into(),
+                params: vec!["a".into(), "b".into()],
+                param_kinds: vec![ParamKind::Type, ParamKind::Type],
                 methods: Vec::new(),
                 defaults: Vec::new(),
                 laws: Vec::new(),
@@ -18794,7 +18865,7 @@ impl Checker {
                     *name,
                     "Copy" | "Share" | "Kernel" | "Boxed" | "Runtime" | "Direct" | "Concurrent"
                         | "ParSafe" | "Represent" | "Is" | "Compose" | "Each" | "Ix"
-                        | "Nonempty" | "HasField"
+                        | "Nonempty" | "HasField" | "Apart" | "ReprInto"
                 ) {
                     return Ok(self.signature_at("<builtin>", name).unwrap());
                 }
@@ -19304,7 +19375,9 @@ impl Checker {
     ) -> Result<Ty> {
         if matches!(expect, Some(ParamKind::Region)) {
             let name = self.region_arg(ty, vars, "a nominal Region argument")?;
-            self.note_kind(&name, ParamKind::Region);
+            if name != "Global" {
+                self.note_kind(&name, ParamKind::Region);
+            }
             return Ok(Ty::Region(name.into()));
         }
         if matches!(expect, Some(ParamKind::Row)) {
@@ -19667,7 +19740,7 @@ impl Checker {
                 ParamKind::Type
             }
             Ty::Adt(..) if t.closure_parts().is_some() => ParamKind::Type,
-            Ty::Adt(name, _) if name == "Sing" || name == "Same" => ParamKind::Type,
+            Ty::Adt(name, _) if name == "Sing" || name == "Same" || name == "In" => ParamKind::Type,
             Ty::Adt(name, _)
                 if name.starts_with(crate::promote::PROMOTED_FN_PREFIX)
                     || name.starts_with(crate::promote::PROMOTED_FNREF_PREFIX) =>
@@ -20683,7 +20756,7 @@ impl Checker {
                 } else {
                     let class = resolver.uni.zonk_class(&request.class);
                     if self.collecting_declarations && !self.provisional_declarations && self.declaration_seed.is_none()
-                        && class.class != "Copy" && class.class != "Kernel" && class.class != "Boxed" && !self.is_capability(&class.class) {
+                        && class.class != "Copy" && class.class != "Kernel" && class.class != "Boxed" && class.class != "Apart" && class.class != "ReprInto" && !self.is_capability(&class.class) {
                         self.declaration_needs_headers.set(true);
                         return Err(Error::at(request.span, "index declaration evidence needs the complete instance headers"));
                     }
@@ -22707,6 +22780,19 @@ impl Checker {
     /// site.
     pub(crate) fn termination_vocab(&self, module: &str, quals: &[ast::Name], name: &ast::Name, site: Option<ast::Span>) -> Option<&'static str> {
         let value = self.resolve_call_head(module, quals, name)?;
+        // Polymorphic array primitives enter the seed as TopFn units.
+        // Consult the checked intrinsic manifest, including for array
+        // modules outside the implicit prelude closure. A source module
+        // defining an ordinary function with this name confers no facts.
+        if value.module == "data/array" && matches!(value.name.as_str(), "get" | "length") {
+            let (_, entry) = self.module_foreign.iter().find(|(home, entry)|
+                home == &value.module && entry.symbol == value.name && entry.kind == "intrinsic")?;
+            return match entry.external.as_str() {
+                "cinch.runtime.arrayGet" => Some("data/array.get"),
+                "cinch.runtime.arrayLen" => Some("data/array.length"),
+                _ => None,
+            };
+        }
         let (canonical, home) = Self::termination_vocab_home(&value.name, &value.module)?;
         let declared_at_home = value.module == home
             || (!self.prelude_default.is_empty() && value.module == self.prelude_default);
@@ -23511,6 +23597,8 @@ impl Checker {
             ("data/bytes.len-i64", "data/bytes.len-i64"),
             ("data/string.length", "data/string.length"),
             ("data/list.length", "data/list.length"),
+            ("data/list.length-nat", "data/list.length-nat"),
+            ("prim/machine.wrapping-i64-to-u64", "wrapping-i64-to-u64"),
             ("data/nat.from-i64", "data/nat.from-i64"),
             ("data/nat.to-i64", "data/nat.to-i64"),
             ("data/nat.from-int", "data/nat.from-int"),
@@ -23882,13 +23970,27 @@ impl Checker {
     }
 
     /// A region argument of a builtin applied type (`Io r`, `Scope r s`,
-    /// `Task s x a`): a `forall`-bound region variable.
+    /// `Task s x a`, `In r a`, `Handle r`): a `forall`-bound region variable or
+    /// the builtin root region `Global`.
     fn region_arg(&self, t: &ast::Type, vars: &[String], what: &str) -> Result<String> {
         let (name, span) = match t {
             ast::Type::Var(name, _) => (name.text.clone(), name.span),
-            ast::Type::Con(path, span) if path.segments.len() == 1 => (path.segments[0].text.clone(), *span),
+            ast::Type::Con(path, span) => {
+                let parts = path.parts();
+                if parts.as_slice() == ["Global"] {
+                    return Ok("Global".to_string());
+                }
+                if path.segments.len() == 1 {
+                    (path.segments[0].text.clone(), *span)
+                } else {
+                    return Err(Error::at(*span, format!("{what} must be a region variable or `Global`")));
+                }
+            }
             other => return Err(Error::at(other.span(), format!("{what} must be a region variable"))),
         };
+        if name == "Global" {
+            return Ok(name);
+        }
         if !vars.contains(&name) {
             return Err(Error::at(span, format!("unknown region variable {name}")));
         }
@@ -24154,6 +24256,20 @@ impl Checker {
                     return Err(Error::at(
                         head_span,
                         "Ref and Mut must be fully applied as `Ref r a` and `Mut r a`",
+                    ));
+                }
+                (["In"], [Arg::Ty(r), Arg::Ty(a)]) => {
+                    let region = self.region_arg(r, vars, "In's region argument")?;
+                    if region != "Global" {
+                        self.note_kind(&region, ParamKind::Region);
+                    }
+                    let inner = self.conv_type(a, vars)?;
+                    return Ok(Ty::in_region(region, inner));
+                }
+                (["In"], _) => {
+                    return Err(Error::at(
+                        head_span,
+                        "In must be fully applied as `In r a`",
                     ));
                 }
                 (["Runtime"], [Arg::Ty(r)]) => {
@@ -24603,6 +24719,13 @@ impl Checker {
                         *span,
                         "Same must be applied to two arguments (`Same a b`)",
                     )),
+                    ["In"] => Err(Error::at(
+                        *span,
+                        "In must be fully applied as `In r a`",
+                    )),
+                    ["Global"] if !vars.contains(&"Global".to_string()) => {
+                        Ok(Ty::Region("Global".into()))
+                    }
                     [name] => {
                         // A capitalized parameter name (`signature
                         // Functor F`): a type variable in a constructor's
@@ -28524,10 +28647,30 @@ impl Checker {
     /// transfer rule) but never the reverse (an instance at `Sorted`
     /// must not apply to unsorted lists).
     fn lattice_match(&self, head: &[Ty], want: &[Ty], trial: &mut Unifier) -> bool {
+        self.lattice_match_for_class("", head, want, trial)
+    }
+
+    pub(crate) fn lattice_match_for_class(
+        &self,
+        class_name: &str,
+        head: &[Ty],
+        want: &[Ty],
+        trial: &mut Unifier,
+    ) -> bool {
         if head.len() != want.len() {
             return false;
         }
-        for (h, w) in head.iter().zip(want) {
+        let is_directional_convert = matches!(
+            class_name,
+            "data/convert.From"
+                | "data/convert.TryFrom"
+                | "data/convert.As"
+                | "From"
+                | "TryFrom"
+                | "As"
+        );
+        for (idx, (h, w)) in head.iter().zip(want).enumerate() {
+            let allow_weakening = !is_directional_convert || idx == 0;
             let hr = self.refine_view(h);
             let wr = self.refine_view(w);
             match (&hr, &wr) {
@@ -28540,6 +28683,9 @@ impl Checker {
                     if trial.unify_prop(&hv.pred, &wv.pred).is_ok() {
                         continue;
                     }
+                    if !allow_weakening {
+                        return false;
+                    }
                     let is_float = wv.base.as_ref().is_some_and(|b| self.is_float_ty_in(trial, b))
                         || hv.base.as_ref().is_some_and(|b| self.is_float_ty_in(trial, b));
                     if !pred_implies_for_base(&wv.pred, &hv.pred, is_float) {
@@ -28548,6 +28694,9 @@ impl Checker {
                 }
                 (Some(_), None) => return false,
                 (None, Some(wv)) => {
+                    if !allow_weakening {
+                        return false;
+                    }
                     // A plain head at a refined want: the container's
                     // own methods at the point (the transfer rule). The
                     // head's type is the want's container.
@@ -28564,6 +28713,489 @@ impl Checker {
             }
         }
         true
+    }
+
+    pub(crate) fn strip_outer_refine_ty(&self, ty: &Ty) -> Ty {
+        let mut cur = ty.clone();
+        for _ in 0..8 {
+            if let Some(rv) = self.refine_view(&cur) {
+                if let Some(base) = rv.base {
+                    cur = base;
+                    continue;
+                }
+            }
+            break;
+        }
+        cur
+    }
+
+    fn is_unboxed_wrapper_type(&self, info: &TypeKind) -> bool {
+        if info.ctors.len() != 1 || info.opaque {
+            return false;
+        }
+        let key = (info.module.clone(), info.name.clone());
+        if self.unboxed_ctors.contains_key(&fn_id(&info.module, &info.ctors[0].0)) {
+            return true;
+        }
+        if self.layout_recipes.get(&key).is_some_and(|r| r.repr.unboxed) {
+            return true;
+        }
+        if self.type_layouts.get(&key).is_some_and(|l| l.repr == "unboxed") {
+            return true;
+        }
+        if let Some(scx) = self.fold_scx.as_ref() {
+            if let Some(iface) = scx.world_interfaces().find(|i| i.module == info.module) {
+                if iface.layouts.iter().any(|l| l.name == info.name && l.repr == "unboxed") {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    fn is_ctor_public_for_repr(&self, info: &TypeKind, cname: &str) -> bool {
+        if info.module == self.current_module || self.same_family_as_current(&info.module) {
+            return true;
+        }
+        if self
+            .opaque_data_ctors
+            .contains(&(info.module.clone(), cname.to_string()))
+        {
+            return false;
+        }
+        self.ctor_export_gate(&info.module, cname, ast::Span::new(1, 1))
+            .is_ok()
+    }
+
+    fn is_field_projection_exported(&self, module: &str, fname: &str) -> bool {
+        if module == self.current_module || self.same_family_as_current(module) {
+            return true;
+        }
+        if self.surface_def(module, fname).is_some() {
+            return true;
+        }
+        if let Some(scx) = self.fold_scx.as_ref() {
+            if let Some(iface) = scx.world_interfaces().find(|i| i.module == module) {
+                if iface.exports.values.iter().any(|v| v.name == fname) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    fn home_has_from_instance(&self, home: &str, src: &Ty, dst: &Ty, uni: &Unifier) -> bool {
+        let src_b = self.strip_outer_refine_ty(&uni.zonk(src));
+        let dst_b = self.strip_outer_refine_ty(&uni.zonk(dst));
+        for cls in ["data/convert.From", "From"] {
+            let Some(idxs) = self.resolution_class_indices(cls) else {
+                continue;
+            };
+            for &i in idxs {
+                let inst = &self.resolution_instances()[i];
+                if inst.module != home || inst.target.args.len() != 2 {
+                    continue;
+                }
+                let mut trial = uni.clone();
+                let mut fresh = HashMap::new();
+                for p in &inst.params {
+                    fresh.insert(p.clone(), trial.fresh());
+                }
+                let target = Self::subst_full_class(
+                    &inst.target,
+                    &fresh,
+                    &HashMap::new(),
+                    &HashMap::new(),
+                );
+                let h0 = self.strip_outer_refine_ty(&target.args[0]);
+                let h1 = self.strip_outer_refine_ty(&target.args[1]);
+                if trial.unify(&h0, &src_b).is_ok() && trial.unify(&h1, &dst_b).is_ok() {
+                    if let Some(rv) = self.refine_view(&target.args[0]) {
+                        if let Some(sv) = self.refine_view(&uni.zonk(src)) {
+                            if trial.unify_prop(&rv.pred, &sv.pred).is_ok()
+                                || pred_implies_for_base(&sv.pred, &rv.pred, false)
+                            {
+                                return true;
+                            }
+                        }
+                        continue;
+                    }
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    fn ty_mentions_named_param(ty: &Ty, param: &str) -> bool {
+        match ty {
+            Ty::Param(p) => p == param,
+            Ty::Tuple(xs) => xs.iter().any(|x| Self::ty_mentions_named_param(x, param)),
+            Ty::Fun(d, _, _, r) => {
+                Self::ty_mentions_named_param(d, param) || Self::ty_mentions_named_param(r, param)
+            }
+            Ty::Pi { dom, cod, .. } | Ty::Sigma { dom, cod, .. } => {
+                Self::ty_mentions_named_param(dom, param) || Self::ty_mentions_named_param(cod, param)
+            }
+            Ty::Adt(_, args) => args.iter().any(|a| Self::ty_mentions_named_param(a, param)),
+            Ty::App(f, a) => {
+                Self::ty_mentions_named_param(f, param)
+                    || a.iter().any(|x| Self::ty_mentions_named_param(x, param))
+            }
+            Ty::Ref(_, inner)
+            | Ty::Mut(_, inner)
+            | Ty::Via(inner, _)
+            | Ty::Qual(_, inner)
+            | Ty::Thunk { inner, .. }
+            | Ty::Later { inner, .. }
+            | Ty::Lazy { inner, .. } => Self::ty_mentions_named_param(inner, param),
+            Ty::Forall(sc) => {
+                !sc.params.iter().any(|p| p == param) && Self::ty_mentions_named_param(&sc.ty, param)
+            }
+            Ty::Prp(pt) => format!("{pt}").contains(param),
+            Ty::Idx(it) => format!("{it}").contains(param),
+            _ => false,
+        }
+    }
+
+    /// Syntactic variance of `param` in `ty`: `0` = unused, `1` = covariant,
+    /// `2` = contravariant, `3` = invariant / inside refinement or type family.
+    fn param_variance_in_ty(&self, param: &str, polarity: u8, ty: &Ty, fuel: usize) -> u8 {
+        if fuel == 0 {
+            return 3;
+        }
+        let combine = |a: u8, b: u8| -> u8 {
+            if a == 0 {
+                b
+            } else if b == 0 || a == b {
+                a
+            } else {
+                3
+            }
+        };
+        let flip = |p: u8| -> u8 {
+            match p {
+                1 => 2,
+                2 => 1,
+                other => other,
+            }
+        };
+        match ty {
+            Ty::Param(p) if p == param => polarity,
+            Ty::Tuple(xs) => xs.iter().fold(0, |acc, x| {
+                combine(acc, self.param_variance_in_ty(param, polarity, x, fuel - 1))
+            }),
+            Ty::Fun(d, _, _, r) => combine(
+                self.param_variance_in_ty(param, flip(polarity), d, fuel - 1),
+                self.param_variance_in_ty(param, polarity, r, fuel - 1),
+            ),
+            Ty::Adt(name, args) if name.as_str() == "refined" && args.len() == 2 => {
+                if Self::ty_mentions_named_param(&args[0], param) {
+                    3
+                } else {
+                    self.param_variance_in_ty(param, polarity, &args[1], fuel - 1)
+                }
+            }
+            Ty::Sigma { dom, cod, .. } => {
+                if Self::ty_mentions_named_param(cod, param) {
+                    3
+                } else {
+                    self.param_variance_in_ty(param, polarity, dom, fuel - 1)
+                }
+            }
+            Ty::Adt(name, args) => {
+                if self.uni.is_type_family(name) {
+                    return if Self::ty_mentions_named_param(ty, param) {
+                        3
+                    } else {
+                        0
+                    };
+                }
+                if matches!(name.as_str(), "Array") {
+                    return args.iter().fold(0, |acc, x| {
+                        combine(acc, self.param_variance_in_ty(param, polarity, x, fuel - 1))
+                    });
+                }
+                let Ok(sub_info) = self.lookup_known_type(name) else {
+                    return if Self::ty_mentions_named_param(ty, param) {
+                        3
+                    } else {
+                        0
+                    };
+                };
+                let key = format!("{}.{}", sub_info.module, sub_info.name);
+                if let Some(roles) = self.type_param_roles.get(&key) {
+                    let mut acc = 0;
+                    for (i, arg) in args.iter().enumerate() {
+                        let av = self.param_variance_in_ty(param, polarity, arg, fuel - 1);
+                        if av == 0 {
+                            continue;
+                        }
+                        let step = match roles.get(i).copied().flatten() {
+                            Some(1) => av,
+                            Some(2) => self.param_variance_in_ty(param, flip(polarity), arg, fuel - 1),
+                            Some(3) => 0,
+                            _ => 3,
+                        };
+                        acc = combine(acc, step);
+                    }
+                    return acc;
+                }
+                // Covariant standard containers with public constructors
+                args.iter().fold(0, |acc, x| {
+                    let v = self.param_variance_in_ty(param, polarity, x, fuel - 1);
+                    if v == 0 {
+                        acc
+                    } else if !sub_info.opaque
+                        && !sub_info.ctors.is_empty()
+                        && sub_info
+                            .ctors
+                            .iter()
+                            .all(|(cn, _)| self.is_ctor_public_for_repr(&sub_info, cn))
+                    {
+                        combine(acc, v)
+                    } else {
+                        3
+                    }
+                })
+            }
+            _ => {
+                if Self::ty_mentions_named_param(ty, param) {
+                    3
+                } else {
+                    0
+                }
+            }
+        }
+    }
+
+    fn nominal_param_role(&self, info: &TypeKind, idx: usize) -> Option<u8> {
+        let key = format!("{}.{}", info.module, info.name);
+        if let Some(roles) = self.type_param_roles.get(&key) {
+            return roles.get(idx).copied().flatten();
+        }
+        if let Some(scx) = self.fold_scx.as_ref() {
+            for iface in scx.world_interfaces() {
+                if let Some(texp) = iface.exports.types.iter().find(|t| {
+                    t.roles.is_some()
+                        && (t.identity == info.identity
+                            || (iface.module == info.module && t.name == info.name))
+                }) {
+                    if let Some(roles) = &texp.roles {
+                        return match roles.get(idx).map(String::as_str) {
+                            Some("representational" | "covariant") => Some(1),
+                            Some("contravariant") => Some(2),
+                            Some("phantom") => Some(3),
+                            _ => None,
+                        };
+                    }
+                }
+            }
+        }
+        if info.opaque
+            || info.ctors.is_empty()
+            || !info
+                .ctors
+                .iter()
+                .all(|(cn, _)| self.is_ctor_public_for_repr(info, cn))
+        {
+            return None;
+        }
+        let mut param_name: Option<String> = None;
+        let mut acc_var: u8 = 0;
+        for (cname, _) in &info.ctors {
+            let Ok(ctor) = self.ctor_of_type(info, cname) else {
+                return None;
+            };
+            let ValueKind::Ctor {
+                field_tys,
+                field_erased,
+                ty_params,
+                ..
+            } = &ctor.kind
+            else {
+                return None;
+            };
+            let Some(pname) = ty_params.get(idx) else {
+                return None;
+            };
+            param_name = Some(pname.clone());
+            for (fty, erased) in field_tys.iter().zip(field_erased) {
+                if *erased {
+                    continue;
+                }
+                let fv = self.param_variance_in_ty(pname, 1, fty, 12);
+                acc_var = if acc_var == 0 {
+                    fv
+                } else if fv == 0 || acc_var == fv {
+                    acc_var
+                } else {
+                    3
+                };
+            }
+        }
+        let _ = param_name?;
+        match acc_var {
+            1 => Some(1),
+            2 => Some(2),
+            // Unused (`0`) phantom parameters default to `nominal` (`None`) unless `#[role(phantom)]` is written.
+            _ => None,
+        }
+    }
+
+    #[crate::grows_stack]
+    pub(crate) fn repr_into_holds<B>(
+        &self,
+        from_ty: &Ty,
+        to_ty: &Ty,
+        scope: &[(B, ClassApp)],
+        uni: &Unifier,
+        fuel: usize,
+    ) -> bool {
+        if fuel == 0 {
+            return false;
+        }
+        let fz = uni.zonk(from_ty);
+        let tz = uni.zonk(to_ty);
+        if fz == tz {
+            return true;
+        }
+        // Lexical `ReprInto` givens
+        for (_, g) in scope {
+            let gz = uni.zonk_class(g);
+            if gz.class == "ReprInto"
+                && gz.args.len() == 2
+                && uni.zonk(&gz.args[0]) == fz
+                && uni.zonk(&gz.args[1]) == tz
+            {
+                return true;
+            }
+        }
+        // Refinement weakening / forgetting
+        let fr = self.refine_view(&fz);
+        let tr = self.refine_view(&tz);
+        if let (Some(fv), Some(tv)) = (&fr, &tr) {
+            if let (Some(fb), Some(tb)) = (&fv.base, &tv.base) {
+                let is_float =
+                    self.is_float_ty_in(uni, fb) || self.is_float_ty_in(uni, tb);
+                if (fv.pred == tv.pred || pred_implies_for_base(&fv.pred, &tv.pred, is_float))
+                    && self.repr_into_holds(fb, tb, scope, uni, fuel - 1)
+                {
+                    return true;
+                }
+            }
+        }
+        if let (Some(fv), None) = (&fr, &tr) {
+            if let Some(fb) = &fv.base {
+                if self.repr_into_holds(fb, &tz, scope, uni, fuel - 1) {
+                    return true;
+                }
+            }
+        }
+        // Structural congruence across type constructors
+        match (&fz, &tz) {
+            (Ty::Tuple(as_), Ty::Tuple(bs)) if as_.len() == bs.len() => {
+                if as_
+                    .iter()
+                    .zip(bs)
+                    .all(|(a, b)| self.repr_into_holds(a, b, scope, uni, fuel - 1))
+                {
+                    return true;
+                }
+            }
+            (Ty::Fun(d1, m1, e1, r1), Ty::Fun(d2, m2, e2, r2)) => {
+                if m1 == m2
+                    && uni.zonk_row(e1) == uni.zonk_row(e2)
+                    && self.repr_into_holds(d2, d1, scope, uni, fuel - 1)
+                    && self.repr_into_holds(r1, r2, scope, uni, fuel - 1)
+                {
+                    return true;
+                }
+            }
+            (Ty::Adt(n1, args1), Ty::Adt(n2, args2))
+                if args1.len() == args2.len()
+                    && (n1 == n2
+                        || (self.lookup_known_type(n1).ok().map(|k| k.identity)
+                            == self.lookup_known_type(n2).ok().map(|k| k.identity)
+                            && self.lookup_known_type(n1).is_ok())) =>
+            {
+                if n1.as_str() == "Array" && args1.len() == 1 {
+                    if self.repr_into_holds(&args1[0], &args2[0], scope, uni, fuel - 1) {
+                        return true;
+                    }
+                } else if let Ok(info) = self.lookup_known_type(n1) {
+                    let mut all_ok = !args1.is_empty();
+                    for (idx, (a1, a2)) in args1.iter().zip(args2).enumerate() {
+                        if uni.zonk(a1) == uni.zonk(a2) {
+                            continue;
+                        }
+                        let ok = match self.nominal_param_role(&info, idx) {
+                            Some(1) => self.repr_into_holds(a1, a2, scope, uni, fuel - 1),
+                            Some(2) => self.repr_into_holds(a2, a1, scope, uni, fuel - 1),
+                            Some(3) => true,
+                            _ => false,
+                        };
+                        if !ok {
+                            all_ok = false;
+                            break;
+                        }
+                    }
+                    if all_ok {
+                        return true;
+                    }
+                }
+            }
+            _ => {}
+        }
+        // Unwrap `#[repr(unboxed)]` source nominal `T args -> inner_ty -> tz`
+        if let Ty::Adt(n1, args1) = &fz {
+            if let Ok(info) = self.lookup_known_type(n1) {
+                if self.is_unboxed_wrapper_type(&info) {
+                    let cname = &info.ctors[0].0;
+                    if let Ok(ctor) = self.ctor_of_type(&info, cname) {
+                        if let Ok(parts) = self.ctor_parts(&ctor, args1) {
+                            let non_erased: Vec<_> =
+                                parts.fields.iter().filter(|(_, _, er)| !*er).collect();
+                            if let [(fname, inner_ty, _)] = non_erased.as_slice() {
+                                let authorized = self.is_ctor_public_for_repr(&info, cname)
+                                    || (info.fields.is_some()
+                                        && self.is_field_projection_exported(&info.module, fname))
+                                    || self.home_has_from_instance(&info.module, &fz, inner_ty, uni);
+                                if authorized
+                                    && self.repr_into_holds(inner_ty, &tz, scope, uni, fuel - 1)
+                                {
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Wrap `#[repr(unboxed)]` target nominal `fz -> inner_ty -> T args`
+        if let Ty::Adt(n2, args2) = &tz {
+            if let Ok(info) = self.lookup_known_type(n2) {
+                if self.is_unboxed_wrapper_type(&info) {
+                    let cname = &info.ctors[0].0;
+                    if let Ok(ctor) = self.ctor_of_type(&info, cname) {
+                        if let Ok(parts) = self.ctor_parts(&ctor, args2) {
+                            let non_erased: Vec<_> =
+                                parts.fields.iter().filter(|(_, _, er)| !*er).collect();
+                            if let [(_, inner_ty, _)] = non_erased.as_slice() {
+                                let authorized = self.is_ctor_public_for_repr(&info, cname)
+                                    || self.home_has_from_instance(&info.module, &fz, &tz, uni);
+                                if authorized
+                                    && self.repr_into_holds(&fz, inner_ty, scope, uni, fuel - 1)
+                                {
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        false
     }
 
     /// The head condition a matched target states at the want: the
@@ -29209,6 +29841,13 @@ include!("check_dictionary.rs");
 #[path = "check_dictionary_answers.rs"]
 mod check_dictionary_answers;
 include!("check_handler_loop.rs");
+include!("check_result_facts.rs");
+include!("check_necessary.rs");
+include!("check_list_metrics.rs");
+include!("check_invocation.rs");
+include!("check_invocation_summary.rs");
+include!("check_progress.rs");
+include!("check_producer.rs");
 include!("check_decls.rs");
 #[path = "check_slots.rs"]
 mod slots;

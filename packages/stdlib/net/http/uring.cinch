@@ -64,6 +64,7 @@ import engine/reactor/linux (
 import engine/reactor/linux as reactor-linux
 import engine/timer
 import engine/types
+import mem/heap (no-alloc)
 import net/http/router (
   Frozen, RouteMatch, match-dma, route-matched, route-method-connect, route-method-not-allowed,
   route-method-options, route-method-patch, route-method-trace

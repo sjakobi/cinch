@@ -1,8 +1,8 @@
 import algebra/semigroup
 import cinch/ast (
-  DClass, DData, DForeign, DFun, DInstance, DMethod, DOpaque, DPrim, DRefine, DSig, DSource,
-  DTypeFamily, Decl, TApp, TArg, TArgsEnd, TFun, TIndex, TInfix, TName, TNegate, TypeExpr,
-  TypeParam, decl-name, decls-of, type-expr-span
+  DClass, DData, DExternal, DForeign, DFun, DInstance, DInterface, DMethod, DOpaque, DPrim, DRefine,
+  DSig, DSource, DTypeFamily, Decl, TApp, TArg, TArgsEnd, TFun, TIndex, TInfix, TName, TNegate,
+  TypeExpr, TypeParam, decl-name, decls-of, type-expr-span
 )
 import cinch/contracts (declaration-references)
 import cinch/core/syntax (
@@ -37,9 +37,10 @@ import data/hash-map (HashMap, empty)
 -- Definition-owned private type facts for checked interface output.
 -- These rows grant neither constructor names nor field access to a client.
 import data/hash-map as hash-map
-import data/list (any, concat-map, elem, foldl, foldr, map)
+import data/list (any, concat-map, elem, foldl, foldr, map, reverse)
 import data/list as list
 import data/string as string
+import text/scan (string-contains)
 
 export effect-nominal, source-refinement, source-abstract-type, binding-refinements, merge-nominals,
   scheme-nominals, data-nominal, class-nominal, parameter-json, parameter-names,
@@ -105,22 +106,31 @@ class-nominal description = case (export-global (description.name), export-param
   (other, Err error) -> Err error
 
 -- Traverse checked syntax, never a search over pretty-printed names.
-combine: Result String (list/List String) -> Result String (list/List String) -> Result String (list/List String)
-combine first second = case (first, second) of
-  (Ok a, Ok b) -> Ok (a <> b)
-  (Err error, other) -> Err error
-  (other, Err error) -> Err error
 #[diverges]
-kind-references: Kind -> Result String (list/List String)
-kind-references kind = case kind of
-  KFun a b -> combine (kind-references a) (kind-references b)
-  KValue carrier -> type-references carrier
-  other -> Ok []
+kind-references-acc: Kind -> list/List String -> Result String (list/List String)
+kind-references-acc kind acc = case kind of
+  KFun a b -> case kind-references-acc a acc of
+    Err error -> Err error
+    Ok mid -> kind-references-acc b mid
+  KValue carrier -> type-references-acc carrier acc
+  other -> Ok acc
+
 #[diverges]
-quant-references: list/List Quant -> Result String (list/List String)
-quant-references quants = case quants of [] -> Ok []; q : rest -> combine (kind-references (q.kind)) (quant-references rest)
-requirement-references: list/List Requirement -> Result String (list/List String)
-requirement-references requirements = case requirements of [] -> Ok []; r : rest -> combine (type-references (r.ty)) (requirement-references rest)
+quant-references-acc: list/List Quant -> list/List String -> Result String (list/List String)
+quant-references-acc quants acc = case quants of
+  [] -> Ok acc
+  q : rest -> case kind-references-acc (q.kind) acc of
+    Err error -> Err error
+    Ok mid -> quant-references-acc rest mid
+
+#[diverges]
+requirement-references-acc: list/List Requirement -> list/List String -> Result String (list/List String)
+requirement-references-acc requirements acc = case requirements of
+  [] -> Ok acc
+  r : rest -> case type-references-acc (r.ty) acc of
+    Err error -> Err error
+    Ok mid -> requirement-references-acc rest mid
+
 kernel-effect: String -> Kind -> Bool
 kernel-effect name kind =
   ((name == "Diverge" || name == "Blocking" || name == "Global" || name == "Fail" || name == "Reentrant" || name == "ThreadAffine") && kind-equal kind KEffect)
@@ -129,11 +139,9 @@ source-effect-contract: String
 source-effect-contract = "a source effect operation table has no portable nominal contract"
 effect-kind: Kind -> Bool
 effect-kind kind = case kind of KEffect -> True; KFun argument result -> effect-kind result; other -> False
-has-dot: list/List Char -> Bool
-has-dot cs = any (\c -> code c == 46) cs
 core-effect-identity: CoreEffect -> Option String
 core-effect-identity eff = case export-global (eff.effect-name) of
-  Ok name | has-dot (unpack name) -> Some name
+  Ok name | string-contains "." name -> Some name
   Ok bare -> (case eff.effect-operations of
     op : _ -> (case export-global (op.operation-name) of
       Ok op-id -> let owner = nominal-owner op-id in
@@ -143,12 +151,12 @@ core-effect-identity eff = case export-global (eff.effect-name) of
   Err _ -> None
 effect-identity-insert: HashMap String String -> CoreEffect -> HashMap String String
 effect-identity-insert acc eff = case core-effect-identity eff of
-  Some identity -> hash-map/insert (eff.effect-name) (interface-global identity) acc
+  Some identity -> hash-map/insert-str (eff.effect-name) (interface-global identity) acc
   None -> acc
 #[diverges]
 qualify-effect-utype: HashMap String String -> UType -> UType
 qualify-effect-utype names ty = case ty of
-  UCon raw kind | effect-kind kind -> (case hash-map/lookup raw names of
+  UCon raw kind | effect-kind kind -> (case hash-map/lookup-str raw names of
     Some encoded -> map-type-immediate (\t -> qualify-effect-utype names t) (UCon encoded kind)
     None -> map-type-immediate (\t -> qualify-effect-utype names t) ty)
   other -> map-type-immediate (\t -> qualify-effect-utype names t) ty
@@ -163,74 +171,97 @@ effect-nominal identity eff = case export-parameters (eff.effect-params) of
     (JObj "kind" (JStr "effect") (JObj "parameters" (parameter-json parameters)
       (JObj "params" (parameter-names parameters) (JObj "constructors" JNull (JObj "refinement" JNull JObjEnd))))))
   Err error -> Err error
+
 #[diverges]
-type-references: UType -> Result String (list/List String)
-type-references ty = case ty of
+type-references-pair: UType -> UType -> list/List String -> Result String (list/List String)
+type-references-pair a b acc = case type-references-acc a acc of
+  Err error -> Err error
+  Ok mid -> type-references-acc b mid
+
+#[diverges]
+type-references-triple: UType -> UType -> UType -> list/List String -> Result String (list/List String)
+type-references-triple a b c acc = case type-references-acc a acc of
+  Err error -> Err error
+  Ok m1 -> case type-references-acc b m1 of
+    Err error -> Err error
+    Ok m2 -> type-references-acc c m2
+
+#[diverges]
+type-references-acc: UType -> list/List String -> Result String (list/List String)
+type-references-acc ty acc = case ty of
   UCon raw kind ->
-    if promoted-str-name raw || kind-equal kind KRegion then Ok []
+    if promoted-str-name raw || kind-equal kind KRegion then Ok acc
     else if promoted-ctor-name raw then
       if raw == promoted-nil-name || raw == promoted-cons-name || raw == "ctor:True" || raw == "ctor:False"
-      then Ok [] else Ok [raw]
+      then Ok acc else Ok (raw : acc)
     else case export-global raw of
+      Err error -> Err error
+      Ok name -> if kernel-type-name name || name == "Io" || name == "Dec" || name == "Scope" || name == "Task" || name == "Represent" || ((raw == "#kernel.MVar" || raw == "#kernel.Channel" || raw == "#kernel.STM" || raw == "#kernel.ForeignIO") && kind-equal kind KEffect) || kernel-effect name kind then kind-references-acc kind acc
+        else if effect-kind kind && bool/not (string-contains "." name) then Err source-effect-contract
+        else kind-references-acc kind (name : acc)
+  UBound id name kind -> kind-references-acc kind acc
+  URigid id name level kind -> kind-references-acc kind acc
+  UForall qs body -> case quant-references-acc (quants-list qs) acc of
     Err error -> Err error
-    Ok name -> if kernel-type-name name || name == "Io" || name == "Dec" || name == "Scope" || name == "Task" || name == "Represent" || ((raw == "#kernel.MVar" || raw == "#kernel.Channel" || raw == "#kernel.STM" || raw == "#kernel.ForeignIO") && kind-equal kind KEffect) || kernel-effect name kind then kind-references kind
-      else if effect-kind kind && bool/not (has-dot (unpack name)) then Err source-effect-contract
-      else combine (Ok [name]) (kind-references kind)
-  UBound id name kind -> kind-references kind
-  URigid id name level kind -> kind-references kind
-  UForall qs body -> combine (quant-references (quants-list qs)) (type-references body)
-  UQual qs body -> combine (uquals-references qs) (type-references body)
-  UVia inner _ -> type-references inner
-  UApp f x -> combine (type-references f) (type-references x)
-  UFun a b -> combine (type-references a) (type-references b)
-  UFunEff a row b -> combine (type-references a) (combine (type-references row) (type-references b))
-  UUsageArrow usage arrow -> if valid-type ty then type-references arrow else Err "nominal export contains a malformed usage arrow"
-  UProofFun predicate row result -> if valid-type ty then combine (type-references predicate) (combine (type-references row) (type-references result)) else Err "nominal export contains a malformed erased proof arrow"
-  UPi id name a row b -> combine (type-references a) (combine (type-references row) (type-references b))
-  URequire predicates body -> combine (type-references predicates) (type-references body)
-  URefine id name carrier predicate -> combine (type-references carrier) (type-references predicate)
+    Ok mid -> type-references-acc body mid
+  UQual qs body -> case uquals-references-acc qs acc of
+    Err error -> Err error
+    Ok mid -> type-references-acc body mid
+  UVia inner _ -> type-references-acc inner acc
+  UApp f x -> type-references-pair f x acc
+  UFun a b -> type-references-pair a b acc
+  UFunEff a row b -> type-references-triple a row b acc
+  UUsageArrow usage arrow -> if valid-type ty then type-references-acc arrow acc else Err "nominal export contains a malformed usage arrow"
+  UProofFun predicate row result -> if valid-type ty then type-references-triple predicate row result acc else Err "nominal export contains a malformed erased proof arrow"
+  UPi id name a row b -> type-references-triple a row b acc
+  URequire predicates body -> type-references-pair predicates body acc
+  URefine id name carrier predicate -> type-references-pair carrier predicate acc
   URefineFormer name ids body -> case export-global name of
-    Ok identity -> combine (Ok [identity]) (type-references body)
+    Ok identity -> type-references-acc body (identity : acc)
     Err error -> Err error
-  UIndex carrier index -> type-references carrier
-  UIndexForget value -> type-references value
-  UIndexPromote value -> type-references value
-  UIndexByteLength value -> type-references value
-  UIndexMeasure measure value -> type-references value
-  UIndexStringLength value -> type-references value
-  UIndexBorrowRead value -> type-references value
+  UIndex carrier index -> type-references-acc carrier acc
+  UIndexForget value -> type-references-acc value acc
+  UIndexPromote value -> type-references-acc value acc
+  UIndexByteLength value -> type-references-acc value acc
+  UIndexMeasure measure value -> type-references-acc value acc
+  UIndexStringLength value -> type-references-acc value acc
+  UIndexBorrowRead value -> type-references-acc value acc
   -- Executable identities are emitted as checked measure contracts by
   -- Export. Only their argument types can add nominal type dependencies.
-  UIndexCall function args -> type-references args
-  UIndexStructural function actuals args -> combine (type-references actuals) (type-references args)
-  UIndexConstructor name arrow input -> combine (type-references arrow) (type-references input)
-  UIndexMath op a b -> combine (type-references a) (type-references b)
-  UCompare relation a b -> combine (type-references a) (type-references b)
-  UPropAnd a b -> combine (type-references a) (type-references b)
-  UPropOr a b -> combine (type-references a) (type-references b)
-  UPropNot value -> type-references value
-  UPropNonZero value -> type-references value
-  UPropNonZeroPending value -> if valid-type ty then type-references value else Err "nominal export contains an invalid NonZero proposition"
-  UPropNotNull value -> type-references value
-  UPropAscii value -> type-references value
-  UPropOrdered value -> type-references value
-  UPropNotNaN value -> type-references value
-  UPropFinite value -> type-references value
-  UPropPositive value -> type-references value
-  UPropNonNegative value -> type-references value
-  URow labels -> type-references labels
-  URowJoin a b -> combine (type-references a) (type-references b)
-  UTuple fields -> type-references fields
-  USigma id name domain body -> combine (type-references domain) (type-references body)
-  UArg first rest -> combine (type-references first) (type-references rest)
-  UEnd -> Ok []
-  UPropLit value -> Ok []
+  UIndexCall function args -> type-references-acc args acc
+  UIndexStructural function actuals args -> type-references-pair actuals args acc
+  UIndexConstructor name arrow input -> type-references-pair arrow input acc
+  UIndexMath op a b -> type-references-pair a b acc
+  UCompare relation a b -> type-references-pair a b acc
+  UPropAnd a b -> type-references-pair a b acc
+  UPropOr a b -> type-references-pair a b acc
+  UPropNot value -> type-references-acc value acc
+  UPropNonZero value -> type-references-acc value acc
+  UPropNonZeroPending value -> if valid-type ty then type-references-acc value acc else Err "nominal export contains an invalid NonZero proposition"
+  UPropNotNull value -> type-references-acc value acc
+  UPropAscii value -> type-references-acc value acc
+  UPropOrdered value -> type-references-acc value acc
+  UPropNotNaN value -> type-references-acc value acc
+  UPropFinite value -> type-references-acc value acc
+  UPropPositive value -> type-references-acc value acc
+  UPropNonNegative value -> type-references-acc value acc
+  URow labels -> type-references-acc labels acc
+  URowJoin a b -> type-references-pair a b acc
+  UTuple fields -> type-references-acc fields acc
+  USigma id name domain body -> type-references-pair domain body acc
+  UArg first rest -> type-references-pair first rest acc
+  UEnd -> Ok acc
+  UPropLit value -> Ok acc
   other -> Err "nominal export contains unsupported checked syntax"
+
 #[diverges]
-uquals-references: UQuals -> Result String (list/List String)
-uquals-references qs = case qs of
-  UQEnd -> Ok []
-  UQCons name ty rest -> combine (type-references ty) (uquals-references rest)
+uquals-references-acc: UQuals -> list/List String -> Result String (list/List String)
+uquals-references-acc qs acc = case qs of
+  UQEnd -> Ok acc
+  UQCons name ty rest -> case type-references-acc ty acc of
+    Err error -> Err error
+    Ok mid -> uquals-references-acc rest mid
+
 insert: String -> list/List String -> list/List String
 insert name names = case names of
   [] -> [name]
@@ -250,31 +281,53 @@ sorted names result = case names of [] -> result; name : rest -> sorted rest (in
 -- occurrence requires the defining carrier's nominal contract.
 index-constructors: Json -> Json -> HashMap String Json -> HashMap String Json
 index-constructors row constructors index = case constructors of
-  JArr (JStr symbol) more -> index-constructors row more (hash-map/insert ("ctor:" <> symbol) row index)
+  JArr (JStr symbol) more -> index-constructors row more (hash-map/insert-str ("ctor:" <> symbol) row index)
   other -> index
 
 index-nominal: HashMap String Json -> Json -> HashMap String Json
 index-nominal index row =
   let identity = text (field "identity" row) in
-  case hash-map/lookup identity index of
+  case hash-map/lookup-str identity index of
     Some _ -> index
-    None -> index-constructors row (field "constructors" row) (hash-map/insert identity row index)
+    None -> index-constructors row (field "constructors" row) (hash-map/insert-str identity row index)
 
-index-refinement-headers: String -> Json -> HashMap String Json -> HashMap String Json
-index-refinement-headers home rows index = case rows of
+index-type-rows: String -> Json -> Nat -> HashMap String Json -> HashMap String Json -> HashMap String (Nat, String) -> (Nat, HashMap String Json, HashMap String Json, HashMap String (Nat, String))
+index-type-rows home rows pos nominals abstracts aliases = case rows of
   JArr row rest ->
-    let next = if text (field "kind" row) /= "refinement" then index
-          else if nominal-owner (text (field "identity" row)) /= home then index
-          else
-            let definition = JObj "identity" (field "identity" row) (JObj "kind" (field "kind" row) (JObj "params" (field "params" row) (JObj "parameters" (field "parameters" row) (JObj "constructors" JNull (JObj "refinement" (field "refinement" row) JObjEnd))))) in
-            if nominal-entry-valid definition then index-nominal index definition else index
-    in index-refinement-headers home rest next
-  other -> index
+    let
+      kind = text (field "kind" row)
+      identity = text (field "identity" row)
+      next-nominals =
+        if kind /= "refinement" || nominal-owner identity /= home then nominals
+        else
+          let definition = JObj "identity" (field "identity" row) (JObj "kind" (field "kind" row) (JObj "params" (field "params" row) (JObj "parameters" (field "parameters" row) (JObj "constructors" JNull (JObj "refinement" (field "refinement" row) JObjEnd))))) in
+          if nominal-entry-valid definition then index-nominal nominals definition else nominals
+      next-abstracts =
+        if (kind == "refinement" || kind == "opaque") && string/length identity > 0 then
+          case hash-map/lookup-str identity abstracts of
+            Some _ -> abstracts
+            None -> hash-map/insert-str identity row abstracts
+        else abstracts
+      next-aliases =
+        if kind == "refinement" && string/length identity > 0 then
+          let actual = text (field "name" row) in
+          if string/length actual > 0 then
+            case hash-map/lookup-str actual aliases of
+              Some _ -> aliases
+              None -> hash-map/insert-str actual (pos, identity) aliases
+          else aliases
+        else aliases
+    in index-type-rows home rest (pos + 1) next-nominals next-abstracts next-aliases
+  other -> (pos, nominals, abstracts, aliases)
 
-index-imported-nominals: HashMap String Json -> LoadedInterface -> HashMap String Json
-index-imported-nominals index iface =
-  let contracts = foldl index-nominal index (contract-nominals (iface.doc))
-  in index-refinement-headers (iface.name) (field "types" (field "exports" (iface.doc))) contracts
+index-imported-all-loop: list/List LoadedInterface -> Nat -> HashMap String Json -> HashMap String Json -> HashMap String (Nat, String) -> (HashMap String Json, HashMap String Json, HashMap String (Nat, String))
+index-imported-all-loop interfaces pos nominals abstracts aliases = case interfaces of
+  [] -> (nominals, abstracts, aliases)
+  iface : rest ->
+    let contracts = foldl index-nominal nominals (contract-nominals (iface.doc))
+    in case index-type-rows (iface.name) (field "types" (field "exports" (iface.doc))) pos contracts abstracts aliases of
+      (next-pos, next-nom, next-abs, next-al) ->
+        index-imported-all-loop rest next-pos next-nom next-abs next-al
 
 source-effect-nominal: String -> list/List CoreEffect -> Result String Json
 source-effect-nominal name effects = case effects of
@@ -320,36 +373,61 @@ constructor-parent symbol datas = case datas of
     then export-global (core-data-name d)
     else constructor-parent symbol rest
 
+-- Descending list of `(identity, row)` pairs so ascending sorted input
+-- inserts at the head in O(1), then reverses into ascending `JArr` in O(K).
+insert-nominal-desc: String -> Json -> list/List (String, Json) -> Result String (list/List (String, Json))
+insert-nominal-desc row-id row rows = case rows of
+  [] -> Ok [(row-id, row)]
+  (first-id, first) : rest ->
+    let order = string/compare row-id first-id in
+    if order == 0 then (if json-eq row first then Ok rows else Err "conflicting defining nominal contracts")
+    else if order > 0 then Ok ((row-id, row) : rows)
+    else case insert-nominal-desc row-id row rest of
+      Ok more -> Ok ((first-id, first) : more)
+      Err error -> Err error
+
+desc-nominals-to-jarr: list/List (String, Json) -> Json -> Json
+desc-nominals-to-jarr rows acc = case rows of
+  [] -> acc
+  (_, row) : rest -> desc-nominals-to-jarr rest (JArr row acc)
+
 #[diverges]
-nominal-rows-closed: list/List String -> list/List String -> list/List Decl -> list/List CoreData -> list/List CoreClass -> list/List CoreEffect -> HashMap String Json -> Json -> Result String Json
+nominal-rows-closed: list/List String -> HashMap String Bool -> list/List Decl -> list/List CoreData -> list/List CoreClass -> list/List CoreEffect -> HashMap String Json -> list/List (String, Json) -> Result String Json
 nominal-rows-closed queue seen declarations datas classes effects imported acc = case queue of
-  [] -> Ok acc
-  name : rest -> if elem name seen then nominal-rows-closed rest seen declarations datas classes effects imported acc else
-    case hash-map/lookup name imported of
-      Some row -> case insert-nominal row acc of
-        Err error -> Err error
-        Ok next -> nominal-rows-closed rest (name : seen) declarations datas classes effects imported next
-      None | promoted-ctor-name name ->
-        case constructor-parent (strip-ctor-prefix name) datas of
+  [] -> Ok (desc-nominals-to-jarr acc JArrEnd)
+  name : rest -> case hash-map/lookup-str name seen of
+    Some _ -> nominal-rows-closed rest seen declarations datas classes effects imported acc
+    None ->
+      let seen1 = hash-map/insert-str name True seen in
+      case hash-map/lookup-str name imported of
+        Some row -> case insert-nominal-desc (text (field "identity" row)) row acc of
           Err error -> Err error
-          Ok parent -> nominal-rows-closed (parent : rest) (name : seen) declarations datas classes effects imported acc
-      None ->
-        let is-helper = is-unexported-local-type name declarations in
-        case source-nominal is-helper name declarations datas classes effects of
-          Err error -> Err error
-          Ok row -> case insert-nominal row acc of
+          Ok next -> nominal-rows-closed rest seen1 declarations datas classes effects imported next
+        None | promoted-ctor-name name ->
+          case constructor-parent (strip-ctor-prefix name) datas of
             Err error -> Err error
-            Ok next ->
-              let extra = if is-helper then usage-json-references (field "usage" row) else [] in
-              nominal-rows-closed (extra <> rest) (name : seen) declarations datas classes effects imported next
+            Ok parent -> nominal-rows-closed (parent : rest) seen1 declarations datas classes effects imported acc
+        None ->
+          let is-helper = is-unexported-local-type name declarations in
+          case source-nominal is-helper name declarations datas classes effects of
+            Err error -> Err error
+            Ok row -> case insert-nominal-desc (text (field "identity" row)) row acc of
+              Err error -> Err error
+              Ok next ->
+                let extra = if is-helper then usage-json-references (field "usage" row) else [] in
+                nominal-rows-closed (extra <> rest) seen1 declarations datas classes effects imported next
 nominal-rows: list/List String -> list/List Decl -> list/List CoreData -> list/List CoreClass -> list/List CoreEffect -> HashMap String Json -> Result String Json
 nominal-rows names declarations datas classes effects imported =
-  nominal-rows-closed names [] declarations datas classes effects imported JArrEnd
+  nominal-rows-closed names empty declarations datas classes effects imported []
 scheme-nominals: Scheme -> list/List Decl -> list/List CoreData -> list/List CoreClass -> list/List CoreEffect -> HashMap String Json -> Result String Json
-scheme-nominals scheme declarations datas classes effects imported = case combine (quant-references (scheme-params scheme))
-  (combine (requirement-references (scheme-requirements scheme)) (type-references (scheme-body scheme))) of
+scheme-nominals scheme declarations datas classes effects imported =
+  case quant-references-acc (scheme-params scheme) [] of
     Err error -> Err error
-    Ok names -> nominal-rows (sorted names []) declarations datas classes effects imported
+    Ok qrefs -> case requirement-references-acc (scheme-requirements scheme) qrefs of
+      Err error -> Err error
+      Ok rrefs -> case type-references-acc (scheme-body scheme) rrefs of
+        Err error -> Err error
+        Ok names -> nominal-rows (sorted names []) declarations datas classes effects imported
 
 defining-refinement: String -> list/List Decl -> Option Decl
 defining-refinement name declarations = case declarations of
@@ -510,45 +588,78 @@ source-abstract-type declarations name = case source-refinement declarations nam
     None -> find-source-type-family declarations name
 source-refinement: list/List Decl -> String -> Option (Result String Json)
 source-refinement declarations name = case defining-refinement name declarations of None -> None; Some declaration -> Some (refinement-nominal declarations declaration)
-insert-nominal: Json -> Json -> Result String Json
-insert-nominal row rows = case rows of
-  JArr first rest -> let order = string/compare (text (field "identity" row)) (text (field "identity" first)) in
+insert-nominal-keyed: String -> Json -> Json -> Result String Json
+insert-nominal-keyed row-id row rows = case rows of
+  JArr first rest -> let order = string/compare row-id (text (field "identity" first)) in
     if order == 0 then (if json-eq row first then Ok rows else Err "conflicting defining nominal contracts")
     else if order < 0 then Ok (JArr row rows)
-    else case insert-nominal row rest of Ok more -> Ok (JArr first more); Err error -> Err error
+    else case insert-nominal-keyed row-id row rest of Ok more -> Ok (JArr first more); Err error -> Err error
   JArrEnd -> Ok (JArr row JArrEnd)
   other -> Err "invalid defining nominal closure"
+
+insert-nominal: Json -> Json -> Result String Json
+insert-nominal row rows = insert-nominal-keyed (text (field "identity" row)) row rows
+
 merge-nominals: Json -> Json -> Result String Json
 merge-nominals first second = case first of
-  JArr row rest -> (case insert-nominal row second of Ok next -> merge-nominals rest next; Err error -> Err error)
   JArrEnd -> Ok second
+  JArr row rest -> case second of
+    JArrEnd -> case merge-nominals rest JArrEnd of
+      Ok more -> Ok (JArr row more)
+      Err error -> Err error
+    JArr srow srest ->
+      let order = string/compare (text (field "identity" row)) (text (field "identity" srow)) in
+      if order == 0 then
+        if json-eq row srow then
+          case merge-nominals rest srest of
+            Ok more -> Ok (JArr srow more)
+            Err error -> Err error
+        else Err "conflicting defining nominal contracts"
+      else if order < 0 then
+        case merge-nominals rest second of
+          Ok more -> Ok (JArr row more)
+          Err error -> Err error
+      else
+        case merge-nominals first srest of
+          Ok more -> Ok (JArr srow more)
+          Err error -> Err error
+    other -> Err "invalid defining nominal closure"
   other -> Err "invalid defining nominal closure"
+
 #[diverges]
-referenced-refinements: list/List Decl -> HashMap String Decl -> list/List String -> list/List String -> Result String Json
+referenced-refinements: list/List Decl -> HashMap String Decl -> list/List String -> HashMap String Bool -> Result String Json
 referenced-refinements declarations refinements names seen = case names of
   [] -> Ok JArrEnd
-  name : rest -> if elem name seen then referenced-refinements declarations refinements rest seen else
-    (case hash-map/lookup name refinements of
-      None -> referenced-refinements declarations refinements rest (name : seen)
-      Some declaration -> case declaration of
-        DRefine sp actual params binder predicate -> let refs = (declaration-references [DData sp actual params [], DSig sp actual predicate] <>
-          (case binder.kind of Some carrier -> declaration-references [DSig sp actual carrier]; None -> [])) in
-          case (refinement-nominal declarations declaration, referenced-refinements declarations refinements (refs <> rest) (name : seen)) of
-            (Ok row, Ok more) -> insert-nominal row more
-            (Err error, other) -> Err error
-            (other, Err error) -> Err error
-        other -> Err "invalid checked refinement provenance")
+  name : rest -> case hash-map/lookup-str name seen of
+    Some _ -> referenced-refinements declarations refinements rest seen
+    None ->
+      let seen1 = hash-map/insert-str name True seen in
+      (case hash-map/lookup-str name refinements of
+        None -> referenced-refinements declarations refinements rest seen1
+        Some declaration -> case declaration of
+          DRefine sp actual params binder predicate -> let refs = (declaration-references [DData sp actual params [], DSig sp actual predicate] <>
+            (case binder.kind of Some carrier -> declaration-references [DSig sp actual carrier]; None -> [])) in
+            case (refinement-nominal declarations declaration, referenced-refinements declarations refinements (refs <> rest) seen1) of
+              (Ok row, Ok more) -> insert-nominal row more
+              (Err error, other) -> Err error
+              (other, Err error) -> Err error
+          other -> Err "invalid checked refinement provenance")
 -- Every query name a declaration answers for, paired with the references
 -- the walk below used to emit for it. The order is the walk's order.
 #[diverges]
 reference-entries: Decl -> list/List (String, list/List String)
 reference-entries declaration = case declaration of
+  DExternal _ _ _ _ _ -> []
+  DSource _ _ _ -> []
+  DInterface _ _ _ _ -> []
   DClass sp actual params members -> concat-map reference-entries (decls-of members)
   DInstance sp flag actual params head-type members ->
     (actual, declaration-references [DData sp actual params [], DSig sp actual head-type]) : (concat-map reference-entries (decls-of members))
   DData sp actual params constructors -> constructor-reference-entries constructors
   other -> case decl-name declaration of
-    Some actual -> [(actual, declaration-references [declaration])]
+    Some actual -> case declaration-references [declaration] of
+      [] -> []
+      refs -> [(actual, refs)]
     None -> []
 -- One entry per distinct constructor name, first occurrence winning: the
 -- walk this replaces stopped at the first matching constructor.
@@ -572,20 +683,61 @@ data DeclarationReferences = {
   opaques: HashMap String Decl,
   type-families: HashMap String Decl,
   imported-nominals: HashMap String Json,
+  imported-abstract-types: HashMap String Json,
+  imported-refinement-aliases: HashMap String (Nat, String),
 }
+
+decl-may-have-ref-entries: Decl -> Bool
+decl-may-have-ref-entries declaration = case declaration of
+  DExternal _ _ _ _ _ -> False
+  DSource _ _ _ -> False
+  DInterface _ _ _ _ -> False
+  _ -> True
+
+chunk-decls-loop: Nat -> Nat -> list/List Decl -> list/List Decl -> list/List (list/List Decl) -> list/List (list/List Decl)
+chunk-decls-loop width remaining items group acc = case items of
+  [] -> case group of
+    [] -> reverse acc
+    _ -> reverse (reverse group : acc)
+  first : rest ->
+    if remaining <= 1 then chunk-decls-loop width width rest [] (reverse (first : group) : acc)
+    else chunk-decls-loop width (remaining - 1) rest (first : group) acc
+
+scan-decl-tables: list/List Decl -> Nat -> HashMap String Decl -> HashMap String (Nat, TypeExpr) -> HashMap String Decl -> HashMap String Decl -> list/List Decl -> Nat -> (HashMap String Decl, HashMap String (Nat, TypeExpr), HashMap String Decl, HashMap String Decl, list/List Decl, Nat)
+scan-decl-tables declarations position refinements signatures opaques type-families kept-rev kept-n = case declarations of
+  [] -> (refinements, signatures, opaques, type-families, reverse kept-rev, kept-n)
+  declaration : rest ->
+    let
+      next-ref = index-refinement declaration refinements
+      next-sig = index-signature declaration position signatures
+      next-opq = index-opaque declaration opaques
+      next-tf = index-type-family declaration type-families
+    in if decl-may-have-ref-entries declaration then
+      scan-decl-tables rest (position + 1) next-ref next-sig next-opq next-tf (declaration : kept-rev) (kept-n + 1)
+    else
+      scan-decl-tables rest (position + 1) next-ref next-sig next-opq next-tf kept-rev kept-n
+
+build-decl-ref-tables: list/List Decl -> (HashMap String (list/List String), HashMap String Decl, HashMap String (Nat, TypeExpr), HashMap String Decl, HashMap String Decl)
+build-decl-ref-tables declarations =
+  case scan-decl-tables declarations 0 empty empty empty empty [] 0 of
+    (refinements, signatures, opaques, type-families, kept, kept-n) ->
+      let references =
+            if kept-n >= 32 then
+              let chunks = chunk-decls-loop 16 16 kept [] []
+                  batches = parMap (\batch -> concat-map reference-entries batch) chunks
+              in foldl (\acc entries -> reference-index-insert entries acc) empty batches
+            else
+              foldl (\acc d -> reference-index-insert (reference-entries d) acc) empty kept
+      in (references, refinements, signatures, opaques, type-families)
+
 declaration-reference-index: list/List Decl -> list/List LoadedInterface -> DeclarationReferences
 declaration-reference-index declarations interfaces =
-  let imported = foldl index-imported-nominals empty interfaces
-  in reference-index-of declarations 0 (DeclarationReferences empty empty empty empty empty imported)
-reference-index-of: list/List Decl -> Nat -> DeclarationReferences -> DeclarationReferences
-reference-index-of declarations position index = case declarations of
-  [] -> index
-  declaration : rest -> case index of
-    DeclarationReferences references refinements signatures opaques type-families imported ->
-      reference-index-of rest (position + 1)
-        (DeclarationReferences (reference-index-insert (reference-entries declaration) references)
-          (index-refinement declaration refinements) (index-signature declaration position signatures)
-          (index-opaque declaration opaques) (index-type-family declaration type-families) imported)
+  let ((imported, imp-abstracts, imp-aliases), (references, refinements, signatures, opaques, type-families)) =
+        parBoth
+          (\() -> index-imported-all-loop interfaces 0 empty empty empty)
+          (\() -> build-decl-ref-tables declarations)
+  in DeclarationReferences references refinements signatures opaques type-families imported imp-abstracts imp-aliases
+
 index-refinement: Decl -> HashMap String Decl -> HashMap String Decl
 index-refinement declaration refinements = case declaration of
   DRefine sp actual params binder predicate ->
@@ -611,46 +763,50 @@ index-type-family declaration type-families = case declaration of
       Err error -> named
   other -> type-families
 first-declaration: String -> Decl -> HashMap String Decl -> HashMap String Decl
-first-declaration name declaration index = case hash-map/lookup name index of
+first-declaration name declaration index = case hash-map/lookup-str name index of
   Some first -> index
-  None -> hash-map/insert name declaration index
+  None -> hash-map/insert-str name declaration index
 index-signature: Decl -> Nat -> HashMap String (Nat, TypeExpr) -> HashMap String (Nat, TypeExpr)
 index-signature declaration position signatures = case declaration of
-  DSig sp name ty -> case hash-map/lookup name signatures of
+  DSig sp name ty -> case hash-map/lookup-str name signatures of
     Some first -> signatures
-    None -> hash-map/insert name (position, ty) signatures
-  DPrim sp name ty spec-opt bodies -> case hash-map/lookup name signatures of
+    None -> hash-map/insert-str name (position, ty) signatures
+  DPrim sp name ty spec-opt bodies -> case hash-map/lookup-str name signatures of
     Some first -> signatures
-    None -> hash-map/insert name (position, ty) signatures
+    None -> hash-map/insert-str name (position, ty) signatures
   other -> signatures
 indexed-abstract-type: list/List Decl -> DeclarationReferences -> String -> Option (Result String Json)
 indexed-abstract-type declarations index name = case index of
-  DeclarationReferences references refinements signatures opaques type-families imported -> case hash-map/lookup name refinements of
+  DeclarationReferences references refinements signatures opaques type-families imported _ _ -> case hash-map/lookup-str name refinements of
     Some declaration -> Some (refinement-nominal declarations declaration)
-    None -> case hash-map/lookup name opaques of
+    None -> case hash-map/lookup-str name opaques of
       Some declaration -> Some (opaque-nominal declarations declaration)
-      None -> case hash-map/lookup name type-families of
+      None -> case hash-map/lookup-str name type-families of
         Some declaration -> Some (type-family-nominal declaration)
         None -> None
 reference-index-insert: list/List (String, list/List String) -> HashMap String (list/List String) -> HashMap String (list/List String)
-reference-index-insert entries index = foldl (\acc (name, refs) -> hash-map/insert name (reference-names-of name acc <> refs) acc) index entries
+reference-index-insert entries index = foldl (\acc (name, refs) -> case refs of
+  [] -> acc
+  _ -> hash-map/insert-str name (reference-names-of name acc <> refs) acc) index entries
 reference-names-of: String -> HashMap String (list/List String) -> list/List String
-reference-names-of name index = case hash-map/lookup name index of Some refs -> refs; None -> []
+reference-names-of name index = case hash-map/lookup-str name index of Some refs -> refs; None -> []
 binding-reference-names: String -> DeclarationReferences -> list/List String
 binding-reference-names name index = case index of
-  DeclarationReferences references refinements signatures opaques type-families imported -> reference-names-of name references
+  DeclarationReferences references refinements signatures opaques type-families imported _ _ -> reference-names-of name references
 binding-source-type: DeclarationReferences -> String -> Option TypeExpr
 binding-source-type index name = case index of
-  DeclarationReferences references refinements signatures opaques type-families imported ->
+  DeclarationReferences references refinements signatures opaques type-families imported _ _ ->
     case earliest-signature signatures (name : (string/concat "m." name) : (reference-names-of name references)) None of
       Some (position, ty) -> Some ty
       None -> None
 earliest-signature: HashMap String (Nat, TypeExpr) -> list/List String -> Option (Nat, TypeExpr) -> Option (Nat, TypeExpr)
-earliest-signature signatures names best = foldl (\acc name -> case hash-map/lookup name signatures of
+earliest-signature signatures names best = foldl (\acc name -> case hash-map/lookup-str name signatures of
     None -> acc
     Some (position, ty) -> case acc of
       Some (previous, prior) -> if position < previous then Some (position, ty) else acc
       None -> Some (position, ty)) best names
 binding-refinements: list/List Decl -> DeclarationReferences -> String -> Result String Json
 binding-refinements declarations index name = case index of
-  DeclarationReferences references refinements signatures opaques type-families imported -> referenced-refinements declarations refinements (binding-reference-names name index) []
+  DeclarationReferences references refinements signatures opaques type-families imported _ _ ->
+    if hash-map/is-empty refinements then Ok JArrEnd
+    else referenced-refinements declarations refinements (reference-names-of name references) empty

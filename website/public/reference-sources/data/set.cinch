@@ -17,9 +17,8 @@
 -- with P34; the operations' semantics are unchanged and no test
 -- constructs a node by hand). A hand-built `Bin` tree is still a
 -- correct search tree for every operation (`set-member`,
--- `set-to-list`, `set-size` never read heights), and `set-insert`
--- repairs the heights along the path it rebuilds; heights a hand-built
--- node lies about may cost it a rebalance, never correctness.
+-- `set-to-list`, `set-size` never read heights). Wrong heights in it
+-- can only leave it unbalanced.
 --
 -- Named refusals (boundaries this module deliberately does not
 -- cross):
@@ -44,11 +43,14 @@
 import data/list as list
 import data/machine
 
-export Set, Tip, Bin, empty, insert, member, to-list, size, from-list
+export Set, empty, insert, member, to-list, size, from-list
 export delete, is-empty, union, intersection, difference, subset
 export map, filter, fold
 
 -- The ordered set: a height-augmented AVL tree over `Ord a`.
+-- Constructors `Tip` and `Bin` stay private so callers cannot forge unsorted
+-- trees, and `#[role(nominal)]` pins the element role in interface metadata.
+#[role(nominal)]
 data Set a
   | Tip: Set a
   | Bin: U64 -> a -> Set a -> Set a -> Set a
@@ -62,9 +64,7 @@ set-height s = case s of
   Tip -> 0
   Bin h _ _ _ -> h
 
--- The node with its height computed from the subtrees: every
--- rebuild on the insert path goes through here, so heights stay
--- honest over the shapes `set-insert` builds.
+-- The node with its height computed from the subtrees.
 bin: forall a. a -> Set a -> Set a -> Set a
 bin x l r = case lt-u64 (set-height l) (set-height r) of
   True -> Bin (wrapping-add-u64 1 (set-height r)) x l r
@@ -101,13 +101,22 @@ rotate-left x l r = case r of
       Tip -> bin x l r
       Bin _ z rll rrr -> bin z (bin x l rll) (bin y rrr rr)
 
+-- `Bin h y l r` after an insertion into `l`. While `l` is lower than `h`, the
+-- node keeps its height and its balance. Skipping `balance` then lets the
+-- compiler reuse the node's memory.
+grown-left: forall a. U64 -> a -> Set a -> Set a -> Set a
+grown-left h y l r = if lt-u64 (set-height l) h then Bin h y l r else balance y l r
+
+grown-right: forall a. U64 -> a -> Set a -> Set a -> Set a
+grown-right h y l r = if lt-u64 (set-height r) h then Bin h y l r else balance y l r
+
 insert: forall a. (ord: Ord a) => a -> Set a -> Set a
 insert x s = case s of
   Tip -> bin x Tip Tip
-  Bin _ y l r ->
-    if x < y then balance y (insert x l) r
-    else if y < x then balance y l (insert x r)
-    else bin x l r
+  Bin h y l r ->
+    if x < y then grown-left h y (insert x l) r
+    else if y < x then grown-right h y l (insert x r)
+    else Bin h x l r
 
 member: forall a. (ord: Ord a) => a -> Set a -> Bool
 member x s = case s of

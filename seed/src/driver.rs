@@ -1892,6 +1892,12 @@ fn scan_source_tokens_inner(
     // wraps loads no module and contributes no dependency (modules
     // specification section 11; surface syntax v2 section 14 spells the
     // condition as an attribute).
+    let has_query_fn_sig = tokens.windows(2).any(|w| {
+        matches!(
+            (&w[0].tok, &w[1].tok),
+            (lexer::Tok::VarId(q), lexer::Tok::Colon) if q == "query"
+        )
+    });
     let mut pending_when: Option<bool> = None;
     let mut i = 0usize;
 
@@ -2006,6 +2012,28 @@ fn scan_source_tokens_inner(
                 for name in ["effect/throw", "data/trace", "data/option", "data/list"] {
                     if !target.iter().any(|m| m == name) {
                         target.push(name.to_owned());
+                    }
+                }
+                i += 1;
+            }
+            tok if ((matches!(tok, lexer::Tok::Meta)
+                && matches!(tokens.get(i + 1).map(|t| &t.tok), Some(lexer::Tok::VarId(w)) if w == "insert"))
+                || (at_decl_boundary
+                    && !has_query_fn_sig
+                    && matches!(tok, lexer::Tok::VarId(q) if q == "query")
+                    && matches!(tokens.get(i + 1).map(|t| &t.tok), Some(lexer::Tok::VarId(_))))) =>
+            {
+                if brace_depth == 1 && block_stack.is_empty() {
+                    has_top_level_non_module = true;
+                }
+                if base_declares_module("data/query") {
+                    let target = if let Some(&(block_idx, _)) = block_stack.last() {
+                        &mut module_blocks[block_idx].derive_imports
+                    } else {
+                        &mut root_derive_imports
+                    };
+                    if !target.iter().any(|m| m == "data/query") {
+                        target.push("data/query".to_owned());
                     }
                 }
                 i += 1;
@@ -2308,6 +2336,19 @@ fn implicit_rule_imports(decl: &crate::ast::Decl, out: &mut Vec<String>) {
                 push(base_declares_module(&module).then_some(module));
             }
             implicit_rule_imports(inner, out);
+        }
+        Decl::Meta(crate::ast::MetaDecl::Insert { .. }) => {
+            push(base_declares_module("data/query").then(|| "data/query".to_string()));
+        }
+        Decl::ValueSig { modifier: Some(m), .. } if m.text == "query" => {
+            push(base_declares_module("data/query").then(|| "data/query".to_string()));
+        }
+        Decl::Equation { modifier, eq } => {
+            if modifier.as_ref().is_some_and(|m| m.text == "query")
+                || crate::rel_engine::equation_has_local_query(eq)
+            {
+                push(base_declares_module("data/query").then(|| "data/query".to_string()));
+            }
         }
         _ => {}
     }
@@ -9575,7 +9616,10 @@ fn driver_with_profile_opts_impl(
     let closed_build = matches!(mode, Mode::Build | Mode::Run | Mode::EmitIr)
         && (emit_modules.is_empty() || base_artifact.is_some())
         && opts.package_objects.is_empty();
-    if closed_build && std::env::var_os("CINCH_NO_PRUNE").is_none() {
+    let whole_latch_build = lowering_scope == crate::interface::LoweringScope::Whole
+        && matches!(mode, Mode::Build | Mode::Run | Mode::EmitIr)
+        && (emit_modules.is_empty() || base_artifact.is_some());
+    if (closed_build && std::env::var_os("CINCH_NO_PRUNE").is_none()) || whole_latch_build {
         let mut roots: Vec<String> = Vec::new();
         let mut mentioned: Vec<String> = Vec::new();
         for rule in &program.rewrites {
@@ -9597,7 +9641,20 @@ fn driver_with_profile_opts_impl(
             .filter(|m| !project_order.contains(m))
             .cloned()
             .collect();
-        crate::simplify::prune_excluding(&mut program, &roots, &prelude_modules);
+        if closed_build && std::env::var_os("CINCH_NO_PRUNE").is_none() {
+            crate::simplify::prune_excluding(&mut program, &roots, &prelude_modules);
+        }
+        if whole_latch_build {
+            crate::simplify::fold_inactive_runtime_latch(
+                &mut program,
+                &mut foreign,
+                &roots,
+                &prelude_modules,
+            );
+            if closed_build && std::env::var_os("CINCH_NO_PRUNE").is_none() {
+                crate::simplify::prune_excluding(&mut program, &roots, &prelude_modules);
+            }
+        }
         trim_allocator();
     }
     drop(project_order);
@@ -10545,6 +10602,9 @@ fn write_object(
     // out of line.
     let opt_level = opts.opt_level.unwrap_or(2);
     assemble.arg(format!("-O{opt_level}")).arg("-c").arg(&ir_path).arg("-o").arg(&out);
+    if opt_level >= 2 && std::env::var("CINCH_THINLTO").ok().as_deref() == Some("1") {
+        assemble.arg("-flto=thin");
+    }
     // Each unit in its own section on ELF, so a consumer's
     // `--gc-sections` keeps only what it reaches (Mach-O's subsections do
     // the same by default).
@@ -11780,20 +11840,9 @@ modules = [{ path = "main.cinch" }]
 mod draft_03_m1_2c_exec_tests {
     use super::*;
 
-    fn compile_and_run_d03_with_ir(
-        src: &str,
-        c_src: Option<&str>,
-        threads_list: &[&str],
-    ) -> String {
-        let tmp = scratch_dir("d03-m12c-exec").unwrap();
-        let profile = crate::core::TargetProfile::native();
+    fn check_d03(src: &str, profile: &crate::core::TargetProfile) -> Result<crate::core::Program> {
         let core_src = crate::cinch_corpus::source("src_driver", "compile_and_run_d03_with_ir");
         let prelude_src = crate::cinch_corpus::source("src_driver", "compile_and_run_d03_with_ir_2");
-        let common_c = r#"
-#include <stdint.h>
-int64_t cinch_test_add(int64_t a, int64_t b) { return a + b; }
-int64_t cinch_test_eq(int64_t a, int64_t b) { return a == b ? 1 : 0; }
-"#;
         let base_fix = crate::parser::FixityTable::new();
         let core_toks = crate::layout::layout(crate::lexer::lex(core_src).unwrap()).unwrap();
         let core_parsed = crate::parser::parse_modules_with_root(
@@ -11825,15 +11874,30 @@ int64_t cinch_test_eq(int64_t a, int64_t b) { return a == b ? 1 : 0; }
         let mut scx = StagingCx::default();
         scx.entry_modules = vec!["Main".to_string()];
         let hashes = HashMap::new();
-        let (program, _ifaces, _report, _) = crate::check::check_program_multi_full(
+        crate::check::check_program_multi_full(
             &prelude_mods,
             &main_parsed.modules,
             &hashes,
             &scx,
             &[],
-            &profile,
+            profile,
         )
-        .expect("typecheck Draft 0.3 exec test");
+        .map(|(program, _, _, _)| program)
+    }
+
+    fn compile_and_run_d03_with_ir(
+        src: &str,
+        c_src: Option<&str>,
+        threads_list: &[&str],
+    ) -> String {
+        let tmp = scratch_dir("d03-m12c-exec").unwrap();
+        let profile = crate::core::TargetProfile::native();
+        let common_c = r#"
+#include <stdint.h>
+int64_t cinch_test_add(int64_t a, int64_t b) { return a + b; }
+int64_t cinch_test_eq(int64_t a, int64_t b) { return a == b ? 1 : 0; }
+"#;
+        let program = check_d03(src, &profile).expect("typecheck Draft 0.3 exec test");
 
         let (mut program, _opt) = crate::specialize::optimize(&program, &profile)
             .expect("specialize");
@@ -11927,52 +11991,24 @@ int64_t cinch_test_eq(int64_t a, int64_t b) { return a == b ? 1 : 0; }
 
     #[test]
     fn m1_2c_exec_run_blocking_with_cancel_and_fast_drop() {
-        let c_src = r#"
-#include <pthread.h>
-#include <stdint.h>
-
-static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t g_cv = PTHREAD_COND_INITIALIZER;
-static int g_cancelled = 0;
-static int64_t g_hook_calls = 0;
-
-void test_reset_cancel(void) {
-    pthread_mutex_lock(&g_mu);
-    g_cancelled = 0;
-    g_hook_calls = 0;
-    pthread_mutex_unlock(&g_mu);
-}
-
-void test_trigger_cancel(void) {
-    pthread_mutex_lock(&g_mu);
-    g_cancelled = 1;
-    g_hook_calls += 1;
-    pthread_cond_broadcast(&g_cv);
-    pthread_mutex_unlock(&g_mu);
-}
-
-int64_t test_wait_until_cancelled(void) {
-    pthread_mutex_lock(&g_mu);
-    while (!g_cancelled) {
-        pthread_cond_wait(&g_cv, &g_mu);
-    }
-    pthread_mutex_unlock(&g_mu);
-    return 99;
-}
-
-int64_t test_fast_ok(int64_t v) {
-    return v;
-}
-
-int64_t test_hook_calls(void) {
-    pthread_mutex_lock(&g_mu);
-    int64_t c = g_hook_calls;
-    pthread_mutex_unlock(&g_mu);
-    return c;
-}
-"#;
+        // A hook and an opaque foreign wait do not establish that the hook
+        // wakes the worker. Exercise the real wakeup in runtime/tests/sched.rs.
         let src = crate::cinch_corpus::source("src_driver", "m1_2c_exec_run_blocking_with_cancel_and_fast_drop");
-        compile_and_run_d03(src, Some(c_src), &["1", "4"]);
+        let err = check_d03(src, &crate::core::TargetProfile::native())
+            .err().expect("unproved foreign wakeup");
+        assert!(err.to_string().contains("E-TASK-SHUTDOWN"), "{err}");
+
+        // Outside a cancellable scope the foreign call is allowed. Check
+        // the generated code and the unused hook's lifetime on both pools.
+        let fast = crate::cinch_corpus::source("src_driver", "blocking_fast_drop");
+        let c_src = r#"
+#include <stdint.h>
+static int64_t calls = 0;
+void test_trigger_cancel(void) { calls += 1; }
+int64_t test_hook_calls(void) { return calls; }
+int64_t test_fast_ok(int64_t v) { return v; }
+"#;
+        compile_and_run_d03(fast, Some(c_src), &["1", "4"]);
     }
 
     #[test]

@@ -71,8 +71,8 @@ fib-main-decl = DFun sp "main" (list/Cons fib-main-clause list/Nil)
 fib-main-sig: Decl
 fib-main-sig = DSig sp "main" (TName sp "Int")
 
-fib-decls: Decl
-fib-decls = decl-spine sp (list/Cons fib-sig (list/Cons fib-decl (list/Cons fib-main-sig (list/Cons fib-main-decl list/Nil))))
+fib-decls: list/List Decl
+fib-decls = (list/Cons fib-sig (list/Cons fib-decl (list/Cons fib-main-sig (list/Cons fib-main-decl list/Nil))))
 
 fib-ast: Program
 fib-ast = Program sp (list/Cons (Module sp "Main" fib-decls) list/Nil)
@@ -96,8 +96,8 @@ arith-main-decl = DFun sp "main" (list/Cons arith-main-clause list/Nil)
 arith-main-sig: Decl
 arith-main-sig = DSig sp "main" (TName sp "Int")
 
-arith-decls: Decl
-arith-decls = decl-spine sp (list/Cons arith-main-sig (list/Cons arith-main-decl list/Nil))
+arith-decls: list/List Decl
+arith-decls = (list/Cons arith-main-sig (list/Cons arith-main-decl list/Nil))
 
 arith-ast: Program
 arith-ast = Program sp (list/Cons (Module sp "Main" arith-decls) list/Nil)
@@ -129,8 +129,8 @@ pick-main-decl = DFun sp "main" (list/Cons pick-main-clause list/Nil)
 pick-main-sig: Decl
 pick-main-sig = DSig sp "main" (TName sp "Int")
 
-pick-decls: Decl
-pick-decls = decl-spine sp (list/Cons pick-sig (list/Cons pick-decl (list/Cons pick-main-sig (list/Cons pick-main-decl list/Nil))))
+pick-decls: list/List Decl
+pick-decls = (list/Cons pick-sig (list/Cons pick-decl (list/Cons pick-main-sig (list/Cons pick-main-decl list/Nil))))
 
 pick-ast: Program
 pick-ast = Program sp (list/Cons (Module sp "Main" pick-decls) list/Nil)
@@ -146,8 +146,8 @@ bad-main-clause = (list/Nil, EUnmodeled sp "a surface form outside the fragment"
 bad-main-decl: Decl
 bad-main-decl = DFun sp "main" (list/Cons bad-main-clause list/Nil)
 
-bad-decls: Decl
-bad-decls = decl-spine sp (list/Cons bad-main-decl list/Nil)
+bad-decls: list/List Decl
+bad-decls = (list/Cons bad-main-decl list/Nil)
 
 bad-ast: Program
 bad-ast = Program sp (list/Cons (Module sp "Main" bad-decls) list/Nil)

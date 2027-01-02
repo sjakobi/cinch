@@ -17,14 +17,13 @@
 -- the type), so no method faults (design/no-faults.md section 3); a
 -- range stops where its codes leave the type.
 
-import data/core (Option, Some, None)
-import data/list
 import algebra/arithmetic
+import data/core (None, Option, Some)
+import data/list
 import relation/eq
 import relation/ord
 
 export Enum, succ, pred, to, from, from-to, from-then-to
-
 
 signature Enum a
   succ: a -> a

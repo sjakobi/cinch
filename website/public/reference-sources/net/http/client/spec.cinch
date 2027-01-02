@@ -130,25 +130,24 @@ proto-eq a b = proto-rank a == proto-rank b
 data ModelState = {
   phase: Phase,
   proto: Proto,
-  method-idempotent: Bool,       -- True = GET/HEAD/PUT, False = POST
-  bytes-sent: Bool,              -- True once request bytes hit the wire on current attempt
-  scheme-https: Bool,            -- True = https://, False = http://
-  origin-id: Nat,                -- 0 = initial origin, 1 = cross-origin redirect target
-  has-auth: Bool,                -- True while Authorization / Cookie is attached
-  auth-leaked: Bool,             -- ghost: True if has-auth && origin-id /= 0 reaches CSending
-  downgrade-followed: Bool,      -- ghost: True if scheme-https drops True -> False on redirect
+  method-idempotent: Bool, -- True = GET/HEAD/PUT, False = POST
+  bytes-sent: Bool, -- True once request bytes hit the wire on current attempt
+  scheme-https: Bool, -- True = https://, False = http://
+  origin-id: Nat, -- 0 = initial origin, 1 = cross-origin redirect target
+  has-auth: Bool, -- True while Authorization / Cookie is attached
+  auth-leaked: Bool, -- ghost: True if has-auth && origin-id /= 0 reaches CSending
+  downgrade-followed: Bool, -- ghost: True if scheme-https drops True -> False on redirect
   non-idempotent-replayed: Bool, -- ghost: True if !method-idempotent && bytes-sent retries
-  poisoned-reuse: Bool,          -- ghost: True if unclosed/dirty/eof/smuggled slot returned to pool
-  slot-held: Bool,               -- pool slot lease (must be False in CIdle & terminals)
-  pool-active: Nat,              -- bounded active leases: 0 or 1, matches slot-held
-  keep-alive: Bool,              -- response permits keep-alive reuse
-  eof-body: Bool,                -- response is close-delimited (EOF-framed)
-  body-rem: Nat,                 -- remaining unread response body units (0..2)
-  smuggle-seen: Bool,            -- True if malicious TE+CL response was observed
-  redirect-hops: Nat,            -- bounded 0..2 (max_hops = 2)
-  retries: Nat,                  -- bounded 0..1 (max_retries = 1)
-  terminal-entered: Bool,        -- ghost: True once CCompleted | CFailed | CTimedOut entered
-
+  poisoned-reuse: Bool, -- ghost: True if unclosed/dirty/eof/smuggled slot returned to pool
+  slot-held: Bool, -- pool slot lease (must be False in CIdle & terminals)
+  pool-active: Nat, -- bounded active leases: 0 or 1, matches slot-held
+  keep-alive: Bool, -- response permits keep-alive reuse
+  eof-body: Bool, -- response is close-delimited (EOF-framed)
+  body-rem: Nat, -- remaining unread response body units (0..2)
+  smuggle-seen: Bool, -- True if malicious TE+CL response was observed
+  redirect-hops: Nat, -- bounded 0..2 (max_hops = 2)
+  retries: Nat, -- bounded 0..1 (max_retries = 1)
+  terminal-entered: Bool, -- ghost: True once CCompleted | CFailed | CTimedOut entered
 }
 hc-model-init: ModelState
 hc-model-init = ModelState {
@@ -869,7 +868,6 @@ data AbsExchangePhase
 
 data AbsExchangeState = {
   abs-phase: AbsExchangePhase,
-
 }
 abs-exchange-init: AbsExchangeState
 abs-exchange-init = AbsExchangeState { abs-phase = Init }

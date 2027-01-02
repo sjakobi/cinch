@@ -11,25 +11,30 @@
 -- ECDH yields the shared point's x-coordinate. Crypto.Ecdsa signs and verifies
 -- over this module.
 
-import data/bool as bool
-import data/bytes as bytes
 import algebra/arithmetic
 import algebra/bits
 import crypto/modinv
+import data/bool as bool
 import data/bytes hiding (set)
+import data/bytes as bytes
 import data/bytes/word
 import data/machine
 import data/nat hiding (sub)
 import data/result
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, slice)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-clear, sb-len, sb-new, slice
+)
 import data/wide
 
 export Error, InvalidPrivateKey, InvalidPublicKey, InvalidScalar, error-message
 export PrivateKey (..), PublicKey (..), private-key, private-key-bytes, p256-public-key-of
 export private-key-precompute, base-mult-for
 export public-key, public-key-bytes, public-key-compressed, public-key-coordinates, ecdh
-export Scalar (..), scalar, scalar-reduce, scalar-bytes, scalar-is-zero, scalar-mul, scalar-add, scalar-inverse
-export private-scalar, P256Point (..), public-point, p256-base-mult, p256-point-mult, p256-point-add, point-is-identity, point-x-scalar
+export Scalar (..), scalar, scalar-reduce, scalar-bytes, scalar-is-zero, scalar-mul, scalar-add,
+  scalar-inverse
+export private-scalar, P256Point (..), public-point, p256-base-mult, p256-point-mult,
+  p256-point-add, point-is-identity, point-x-scalar
 
 -- ---------------------------------------------------------------------
 -- Errors and keys.
@@ -253,7 +258,6 @@ data Fe = {
   fe-limb-b: U64,
   fe-limb-c: U64,
   fe-limb-d: U64,
-
 }
 
 -- | A field element from its low and high 128-bit halves.
@@ -471,7 +475,6 @@ data Sc = {
   sc-limb-b: U64,
   sc-limb-c: U64,
   sc-limb-d: U64,
-
 }
 
 -- | A scalar from its low and high 128-bit halves.
@@ -643,7 +646,6 @@ data Point = {
   point-x: Fe,
   point-y: Fe,
   point-z: Fe,
-
 }
 
 -- | The identity.

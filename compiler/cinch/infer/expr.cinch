@@ -2,7 +2,8 @@ import data/list as list
 import data/string as string
 import cinch/nominal (GlobalSymbol, interface-global, global-data-core-cons, global-data-core-list, global-data-core-nil, global-data-core-option, global-data-core-some, global-data-core-none, global-data-core-ok, global-data-core-err, global-data-fromlist-fromlist, global-data-fromlist-fromlist-from-list, global-stage-code)
 import cinch/ast
-import cinch/type/syntax (Quant, KFun, KProp, KRegion, KRow, KType, KValue, Kind, Store, UApp, UArg, UBound, UCompare, UCon, UEnd, UError, UForall, UFun, UFunEff, UIndex, UMeta, UPi, UProofFun, UPropAnd, UPropAscii, UPropFinite, UPropLit, UPropNonNegative, UPropNonZero, UPropNot, UPropNotNaN, UPropNotNull, UPropOr, UPropOrdered, UPropPositive, UQual, UQCons, UQEnd, UQuals, URefine, URequire, URigid, URow, USigma, UTuple, UType, UVia, add-error, borrow-constructor-kind, cell, core-list-type, escapes, index-of-type, mapped, quants-list, quants-of, store-error-count, type-all-ids, type-text, value-kind)
+import cinch/type/syntax (Quant, KFun, KProp, KRegion, KRow, KType, KValue, Kind, Store, UApp, UArg, UBound, UCompare, UCon, UEnd, UError, UForall, UFun, UFunEff, UIndex, UMeta, UPi, UProofFun, UPropAnd, UPropAscii, UPropFinite, UPropLit, UPropNonNegative, UPropNonZero, UPropNot, UPropNotNaN, UPropNotNull, UPropOr, UPropOrdered, UPropPositive, UQual, UQCons, UQEnd, UQuals, URefine, URequire, URigid, URow, USigma, UTuple, UType, UVia, add-error, borrow-constructor-kind, cell, core-list-type, escapes, has-nullary-family, in-type-parts, index-of-type, lookup-family, mapped, quants-list, quants-of, store-error-count, type-all-ids, type-text, value-kind)
+import cinch/type/mismatch (record-field-errors)
 import cinch/type/pretty (apply-app-spine, display-type-text, enter-level, fresh-id, promoted-fn-kind, repr-type-key, restore-level, store-active-reprs)
 import cinch/type/subst (ascii-carrier, borrow-type-parts, float-carrier, fresh-meta, include-effects, instantiate-params, kind-equal, length-carrier, make-index-math, normalize, ordered-carrier, refinement-view, same-shape, store-errors, substitute-rigid-types, type-kind, typed-index-carrier, unify, union-effects)
 import cinch/type (scheme-params, MkScheme, Requirement, Scheme, arrow-shape, closure-parts, qualified-closure, clocked-later-parts, clocked-later-type, erased-value-arrow, finish-numbers, generalize-application-with, later-parts, later-type, lazy-parts, lazy-type, make-same-type, make-sing-type, mono, open-pi, open-qualified, open-scheme, open-sigma, pending-comparison, pending-container, record-closed-quote-origin, scheme-body, scheme-requirements, scheme-runtime-arity, sing-type-parts, store-collect-goals, store-current-decl, store-intrinsic-origins, store-raw-goals, store-with-goals, substitute-bound, thunk-parts, thunk-type, uquals-list, with-active-reprs)
@@ -15,7 +16,7 @@ import cinch/proof-goals (GoalFailed, GoalHole, StepFailed, StepSkipped, TacticS
 import data/nat (from-int, to-int, saturating-sub)
 import text/show (int-to-string, nat-to-string)
 import text/scan (string-drop, string-contains, string-starts-with, string-strip)
-import cinch/core/syntax (CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar, CDecision, CEArgumentsEnd, CEGiven, CENeeded, CErasedApply, CError, CForget, CGuard, CHandle, CHandler, CHandlerEnd, CHandlerOperation, CIf, CInt, CJoin, CLambda, CLet, CLocal, CMemoScope, CMethod, CPProof, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProofComb, CProofRef, CProofRefl, CProofSearch, CProved, CQualElim, CQualIntro, CQualifiedUse, CRecursiveBinding, CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefineProof, CRequire, CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreEffect, CoreEvidence, CoreGiven, CoreOperation, CoreTerm, core-effects, core-type, handler-body-direct, handler-clause-type, handler-is-evidence, handler-operation-scheme, handler-parts, handler-residual, handler-type, mutable-borrow)
+import cinch/core/syntax (CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar, CDecision, CEArgumentsEnd, CEGiven, CENeeded, CErasedApply, CError, CForget, CGuard, CHandle, CHandler, CHandlerEnd, CHandlerOperation, CIf, CInt, CJoin, CLambda, CLet, CLocal, CMemoScope, CMethod, CPProof, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProofComb, CProofRef, CProofRefl, CProofSearch, CProved, CQualElim, CQualIntro, CQualifiedUse, CRecursiveBinding, CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefineProof, CRequire, CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreEffect, CoreEvidence, CoreGiven, CoreOperation, CoreTerm, core-effects, core-type, handler-body-direct, handler-clause-type, handler-is-evidence, handler-operation-scheme, handler-parts, handler-residual, handler-type, mutable-borrow)
 import cinch/core/ops (abstract-term, alternative-covers-using, borrowed-carrier, copy-out-type, map-term-types, normalize-pattern-types, normalize-term-types, recursive-value-writes, scope-region-closed, scope-type, task-result-type, task-type, thunk-function-parts)
 import cinch/core/obligations (erasable-value-argument, replace-utype)
 import cinch/core/contract-ops (reflexive-equality)
@@ -33,21 +34,22 @@ import algebra/semigroup
 import data/hash-map as hash-map
 import cinch/mutation-core (MutationSymbols, reflected-core, closed-mutation-code)
 import cinch/closed-mutation (quotation-key, quotation-handle, quotation-source-present)
-import cinch/elaboration (CheckedBinding, ConstructorFamilies, MkCheckedBinding, MkErasedBinding, MkGivenBinding, MkLocalBinding, MkMemoBinding, MkProofDefinition, MkSyntaxBinding, MkValueBinding, checked-name, checked-role, checked-scheme, lookup-binding, mutation-global-bindings, primitive-type, same-type, source-method-symbol)
+import cinch/elaboration (CheckedBinding, ConstructorFamilies, MkCheckedBinding, MkErasedBinding, MkGivenBinding, MkLocalBinding, MkMemoBinding, MkProofDefinition, MkSyntaxBinding, MkValueBinding, checked-name, checked-role, checked-scheme, has-binding, lookup-binding, lookup-binding-scheme, lookup-memo-binding, mutation-global-bindings, primitive-type, same-type, source-method-symbol)
 import data/list (elem, map, foldr)
 import cinch/infer/context (RecordShape, TypeContext, byte-length-binding, canonical-ctor-name, checked-class-type, context-aliases, context-records, context-total-observation, expect-type, field, function-type, implicit-row-regions, index-number, inferred-forall-parameters, is-codata-carrier, latent-regions, literal-type, lookup-promoted-fn-in, math-carrier, predicate-base-carrier, proof-context, quant-locals, quantifiers-ok, record-proposition-type, region-names, region-parameters, root-name, string-length-binding)
 import cinch/infer/type-conv (desugar-elided-borrows-local, desugar-elided-borrows-nested, domains, later-or-clocked-inner, lookup-typed-field, peel-pure-index-arrow, record-storage-name, record-typed-fields, result-type, ty-contains-erased-universe)
 import cinch/infer/borrow-elab (call-arg-borrow-escapes, try-auto-borrow-arg)
 import cinch/infer/promoted (convert, convert-effect, parameters)
-import cinch/infer/imports (literal-case-value, LocalStep, MemoLocal, StrictValueStep, actual-types, annotation-substitution, arrow-parts, bind-arrow-pattern, bind-pattern, bind-pattern-refined, bind-qual-givens, bind-sing-pattern, check-borrow-binding, check-local-steps, check-pure-let-term, check-recursive-pure-values, checked-literal, checked-local-signature, comparison-refinement, duplicate-names, env-givens, env-inventory, expected-constructor, gadt-refine-match, group-signature, group-signatures, handler-patterns-simple, handling-context, indexed, introduce-facts, normalized-intrinsic-origins, open-memo-locals, opened-locals, pair-types, pattern-names, prepend-sing-rebinds, proof-branch, proof-facts, provider-owners, refine-env-locals, reify-argument, rigid-ids, select-provider, sing-ctor-promoted-kind, source-handler-clause, source-handler-shape, source-operation-names, substitute-rigids, synthesizes-qual, term-annotation-parameters, term-error, tuple-type, types-coverage-apart, unbound-annotation-regions, value-locals, wrap-sing-rebinds)
-import cinch/infer/singleton (MatrixComplete, application-spine, arrow-row-of, bind-group-values, bind-local-term, check-contextual-float-literal, check-contextual-literal, check-discard, checked-float-literal, decision-syntax-head, discharge-call, disproved-predicate, emit-sing-eq-bool, ensure-coverage, env-metas, erased-argument-domain, expr-at, fresh-tuple-elements, has-kernel-evidence, hint-application-result, law-domain-text, let-binding, let-chain-mentions, let-result-escapes, local-step-terms, matrix-coverage, memo-allocation-terms, memo-demand-term, memo-links, method-arrow-at, obligation-text, par-method-head, par-spelling-of, parallel-callback-literal, parallel-callback-refusal, parallel-safe-row, prepend-proof-facts, proof-abort-narrowing, proof-case-env, proof-case-rest-env, proof-env-after-term, proof-env-after-writes, proof-let-env, reify-bisim-argument, relocate-local-index, schedule-memo-steps, stale-evidence-message, strict-syntactic-value, strict-value-pure, strict-value-scheme, par-method-head?)
-import cinch/infer/record (apply-argument-lets, apply-runtime-argument, bisim-delay-body, codata-observations-of, collect-case-alt-pats, collection-list, core-pat-to-index, decision-boolean, decision-call-name, decision-carrier, decision-copy-out, decision-failure, decision-index, decision-local, decision-math-operator, decision-operand-timeout, decision-operator, introduce-refinement, lookup-value, lookup-written-field, matched-proof-citation, negate-float-text, obs-field-names, project-comparison, projection-syntax-head, proof-citation-direction, proof-spine-list, proof-with-citation, record-construction-error, record-expression-fields, record-expression-labels, reduce-bisim-utype, refine-inferred, simp-citation-plan, simp-proof-citation, subst-index-in-utype, unwind-proof-app)
+import cinch/infer/imports (is-query-do-context, resolve-query-provider-bind, rewrite-query-do-final, literal-case-value, LocalStep, MemoLocal, StrictValueStep, actual-types, annotation-substitution, arrow-parts, bind-arrow-pattern, bind-pattern, bind-pattern-refined, bind-qual-givens, bind-sing-pattern, check-borrow-binding, check-local-steps, check-pure-let-term, check-recursive-pure-values, checked-literal, checked-local-signature, comparison-refinement, duplicate-names, env-givens, env-inventory, expected-constructor, gadt-refine-match, group-signature, group-signatures, handler-patterns-simple, handling-context, indexed, introduce-facts, normalized-intrinsic-origins, open-memo-locals, opened-locals, pair-types, pattern-names, prepend-sing-rebinds, proof-branch, proof-facts, provider-owners, refine-env-locals, reify-argument, rigid-ids, select-provider, sing-ctor-promoted-kind, source-handler-clause, source-handler-shape, source-operation-names, substitute-rigids, synthesizes-qual, term-annotation-parameters, term-error, tuple-type, types-coverage-apart, unbound-annotation-regions, value-locals, wrap-sing-rebinds)
+import cinch/infer/singleton (MatrixComplete, application-spine, arrow-row-of, bind-group-values, bind-local-term, check-contextual-float-literal, check-contextual-literal, check-discard, checked-float-literal, decision-syntax-head, discharge-call, disproved-predicate, emit-sing-eq-bool, ensure-coverage, env-metas, erased-argument-domain, expr-at, fresh-tuple-elements, has-kernel-evidence, hint-application-result, law-domain-text, let-binding, let-chain-mentions, let-result-escapes, local-step-terms, matrix-coverage, memo-allocation-terms, memo-demand-term, memo-links, method-arrow-at, obligation-text, par-method-head, par-spelling-of, parallel-callback-literal, parallel-callback-refusal, parallel-safe-row, prepend-proof-facts, proof-abort-narrowing, proof-case-env, proof-case-rest-env, proof-env-after-term, proof-env-after-writes, proof-let-env, retained-witness-env, reify-bisim-argument, relocate-local-index, schedule-memo-steps, stale-evidence-message, strict-syntactic-value, strict-value-pure, strict-value-scheme, par-method-head?)
+import cinch/infer/record (apply-argument-lets, apply-runtime-argument, bisim-delay-body, check-retype-cast, codata-observations-of, collect-case-alt-pats, collection-list, core-pat-to-index, decision-boolean, decision-call-name, decision-carrier, decision-copy-out, decision-failure, decision-index, decision-local, decision-math-operator, decision-operand-timeout, decision-operator, introduce-refinement, lookup-value, lookup-written-field, matched-proof-citation, negate-float-text, obs-field-names, project-comparison, projection-syntax-head, proof-citation-direction, proof-spine-list, proof-with-citation, record-construction-error, record-expression-fields, record-expression-labels, reduce-bisim-utype, refine-inferred, should-defer-convert-dom, simp-citation-plan, simp-proof-citation, subst-index-in-utype, unwind-proof-app)
 import cinch/infer/pattern (curried-closure, CheckThunkHooks, PELater, PEObsFun, PEProp, ProofElim, RecordUpdateHooks, RecursiveDefinition, RecursiveMember, active-fact-names, application-spine-spans, apply-unwrapped-sing-args, auto-force-thunk, auto-force-thunk-for, bisim-reflexive-eq, check-auto-thunk, check-capability-escape, check-concurrent-forwarder-arity, check-sing-value, clock-quant-pairs, collect-goal-context, core-value-binding, delayed-observations, ensure-match-coverage, expression-spine-valid, fixed-array-kind, goal-expr-label, goals-diff, has-projection-head, infer-conc-builtin, infer-record-update-with, inferred-lambda-effects, is-core-error, is-nil-list, join-field-path, last-failure-reason, later-combinator-head, lookup-expression-value, lookup-place-path-type, lookup-record-field-type, measured-case-binding, memo-demand-head, method-arrows, method-callback-slots, obs-elim-outcome, open-recursive-members, or-else-branch-steps, or-else-success-status, order-recursive-members, ordered-recursive-bindings, ownership-syntax-head, par-map-array-call, par-operation-name, par-syntax-at-head, patterns-names, place-projection-chain, poly-elim-all, proof-spine1, proof-spine2, ptr-decay-pointee, qual-evidence-holes, quotation-global-environment, range-expression, record-initializer-lets, record-local-name, record-value-arguments, record-value-hole, recursive-graph, recursive-guard-error, recursive-memo-graph, recursive-memo-names, recursive-names, recursive-observation-order, refl-failure, rigid-region-ids, scheme-expects-sing, scoped-let, search-proof, search-proof-extended, snapshot-proof-goal, spawn-body-check, subsume-term, take-types, task-syntax-at-head, task-wanted, thunk-syntax-operation, todo-proof, type-contains-rigid-id, unify-proof-against-expected, winning-step-name, with-region)
 import cinch/infer/bisim (align-handler-row, checked-quotation-origin-present, checked-recursive-closures, comparable, comparable-names, conjuncts, forget-predicates, handled-do-error, handler-answer-type, handler-opening-scope, hint-record-receiver, infer-record-projection-with, inferred-if-result, is-capability-target, later-combinator-call, maybe-upgrade-finite-float-app, ownership-syntax-call, par-syntax-head, prime-lambda-domains, record-projection-pattern, recursive-dependency-graph, recursive-function-exports, recursive-group-bindings, recursive-knot-name, recursive-use-graph, recursive-value-spine, remaining-conjunction, source-effect, source-handler-lambda-type, synthesizes-polytype, take-supply, task-syntax-head)
 
 import cinch/infer/resource (check-using-bind, infer-cause-scope, infer-forward-trace, infer-take-trace, infer-try-catch)
 import cinch/infer/decision (DecisionHooks, check-try-bind, decision-unary, infer-decision-with, infer-decision-expected-with)
 import cinch/infer/proof-elim (proof-elim-erased-argument-checked, proof-elim-infer-proof-elim, proof-elim-proof-goal, proof-elim-proof-goal-authorized)
+import cinch/infer/heap (HeapHooks, check-in-directed, close-row-metas, forget-in-any, infer-place, is-heap-place-name, poly-leaks-region, wrap-allow-alloc)
 export check, check-required, erased-argument-checked, infer, infer-closed-quotation
 
 infer-forall-annotation: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Expr -> TypeExpr -> TypeExpr -> Store -> (CoreTerm, Store)
@@ -464,7 +466,11 @@ raw-collection classes kinds families env locals sp fields element st = let list
 -- Range endpoints and the enumeration keep their ordinary checked
 -- dictionaries. An expected collection type selects the FromList instance.
 infer-collection: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Expr -> Bool -> Option UType -> Store -> (CoreTerm, Store)
-infer-collection classes kinds families env locals sp fields is-map expected st = case fresh-meta KType st of
+infer-collection classes kinds families env locals sp fields is-map raw-expected st =
+  let expected = case raw-expected of
+        Some ty -> case in-type-parts (normalize st ty) of Some (_, inner) -> Some inner; None -> Some ty
+        None -> None in
+  case fresh-meta KType st of
   (element, fresh) -> (case (case expected of Some ty -> (ty, fresh); None -> fresh-meta KType fresh) of
     (result, next) -> let owner-name = if is-map then interface-global "data/from-map.FromMap" else global-data-fromlist-fromlist in
       let method-name = if is-map then interface-global "data/from-map.FromMap.from-map" else global-data-fromlist-fromlist-from-list in
@@ -577,9 +583,12 @@ check-poly-intro classes kinds families env locals expr expected st = case expec
         (pairs, opened) -> case check classes kinds families env locals expr (substitute-bound pairs inner) opened of
           (body, checked) ->
             let restored = restore-level outer checked
-                pure = include-effects sp (core-effects body) (URow UEnd) restored
-            in if store-error-count pure > store-error-count restored then
-              (CPolyIntro sp expected (rigid-ids pairs) body, add-error sp "a polymorphic value must be pure to build: it is built once per representation its uses reach" restored)
+                reported = (if store-error-count checked > store-error-count opened && poly-leaks-region pairs checked body then
+                  add-error sp "region escape: a scoped region escapes its rank-2 quantifier" restored
+                  else restored)
+                pure = include-effects sp (core-effects body) (URow UEnd) reported
+            in if store-error-count pure > store-error-count reported then
+              (CPolyIntro sp expected (rigid-ids pairs) body, add-error sp "a polymorphic value must be pure to build: it is built once per representation its uses reach" reported)
             else (CPolyIntro sp expected (rigid-ids pairs) body, pure)
   other -> check classes kinds families env locals expr expected st
 -- A variable, or a call, whose declared type is a polytype once its
@@ -646,9 +655,10 @@ infer-sing-eq sp classes kinds families env locals e1 e2 st =
           in case emit-sing-eq-bool sp kinds families env carrier (CCast sp carrier t1) (CCast sp carrier t2) s3 of
             (eq-term, s4) ->
               let same-ty = make-same-type nv1 nv2 in
-              let opt-con = case lookup-binding global-data-core-some env of Some _ -> global-data-core-option; None -> "m.data/core.Option" in
-              let some-sym = case lookup-binding global-data-core-some env of Some _ -> global-data-core-some; None -> "m.data/core.Some" in
-              let none-sym = case lookup-binding global-data-core-none env of Some _ -> global-data-core-none; None -> "m.data/core.None" in
+              let has-some = has-binding global-data-core-some env in
+              let opt-con = if has-some then global-data-core-option else "m.data/core.Option" in
+              let some-sym = if has-some then global-data-core-some else "m.data/core.Some" in
+              let none-sym = if has-binding global-data-core-none env then global-data-core-none else "m.data/core.None" in
               let opt-ty = UApp (UCon opt-con (KFun KType KType)) same-ty
                   refl-term = CCast sp same-ty (CUse sp (make-same-type nv1 nv1) (GlobalSymbol "Refl") "constructor" [nv1])
                   some-term = CApply sp opt-ty (CUse sp (UFun same-ty opt-ty) (GlobalSymbol some-sym) "constructor" [same-ty]) refl-term
@@ -704,10 +714,61 @@ infer-sing-args-list classes kinds families env locals args st = case args of
         (ts, cvs, all-sing, s2) -> (term : ts, (normalize s2 c, normalize s2 v) : cvs, all-sing, s2)
       None -> ([], [], False, s1)
 
+type-might-be-sing-head: Store -> UType -> Bool
+type-might-be-sing-head st ty = case ty of
+  UCon name _ -> case lookup-family name (st.type-family-map) of Some _ -> True; None -> False
+  UApp f _ -> type-might-be-sing-head st f
+  _ -> True
+
+type-might-be-sing: Store -> UType -> Bool
+type-might-be-sing st ty = case sing-type-parts ty of
+  Some _ -> True
+  None -> case thunk-parts ty of
+    Some _ -> True
+    None -> case ty of
+      UCon name _ -> has-nullary-family name (st.type-family-map)
+      UApp f _ -> type-might-be-sing-head st f
+      UFun _ _ -> False
+      UFunEff _ _ _ -> False
+      UPi _ _ _ _ _ -> False
+      UProofFun _ _ _ -> False
+      UTuple _ -> False
+      USigma _ _ _ _ -> False
+      URefine _ _ base _ -> type-might-be-sing st base
+      URequire _ body -> type-might-be-sing st body
+      UVia base _ -> type-might-be-sing st base
+      UQual _ body -> type-might-be-sing st body
+      UForall _ body -> type-might-be-sing st body
+      _ -> True
+
+expr-might-infer-sing: list/List CheckedBinding -> Store -> Expr -> Bool
+expr-might-infer-sing env st e = case e of
+  ELitInt _ _ -> False
+  ELitFloat _ _ -> False
+  ELitStr _ _ -> False
+  ELitBytes _ _ -> False
+  ELitChar _ _ -> False
+  ELitSym _ _ -> False
+  EUnit _ -> False
+  ELam _ _ _ -> False
+  EList _ _ -> False
+  EMap _ _ -> False
+  ERecord _ _ _ -> False
+  ETuple _ _ -> False
+  ERange _ _ -> False
+  EQuote _ _ -> False
+  EVar _ name -> case lookup-binding-scheme name env of
+    Some sc -> type-might-be-sing st (normalize st (scheme-body sc))
+    None -> False
+  ECon _ cname (EArgsEnd _) -> case lookup-binding-scheme cname env of
+    Some sc -> type-might-be-sing st (normalize st (scheme-body sc))
+    None -> False
+  _ -> True
+
 try-infer-sing-lifted-app: Span -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> Store -> Option (CoreTerm, Store)
 try-infer-sing-lifted-app sp classes kinds families env locals expr st =
   case application-spine expr [] of
-    (EVar at fname, [a, b]) | elem (diagnostic-member-name fname) ["+", "-", "*"] ->
+    (EVar at fname, [a, b]) | expr-might-infer-sing env st a && expr-might-infer-sing env st b && elem (diagnostic-member-name fname) ["+", "-", "*"] ->
       let op = diagnostic-member-name fname in
       (case infer-sing-args-list classes kinds families env locals [a, b] st of
         ([ta, tb], [(c1, v1), (c2, v2)], True, s1) | store-error-count s1 == store-error-count st ->
@@ -717,11 +778,12 @@ try-infer-sing-lifted-app sp classes kinds families env locals expr st =
               pval = normalize s2 (make-index-math op (normalize s2 v1) (normalize s2 v2))
           in Some (CCast sp (make-sing-type carrier pval) raw-op, s2)
         other -> None)
-    (EVar at fname, args) | not (is-nil-list args) ->
-      case lookup-binding fname env of
-        Some b | not (scheme-expects-sing (checked-scheme b)) ->
-          case lookup-promoted-fn-in kinds fname of
-            Some (canon, arity, ret-idx) | length-nat args == arity ->
+    (EVar at fname, first : rest) ->
+      let args = first : rest in
+      case lookup-promoted-fn-in kinds fname of
+        Some (canon, arity, ret-idx) | length-nat args == arity && expr-might-infer-sing env st first ->
+          case lookup-binding-scheme fname env of
+            Some sc | not (scheme-expects-sing sc) ->
               case infer-sing-args-list classes kinds families env locals args st of
                 (terms, cvs, True, s1) | store-error-count s1 == store-error-count st ->
                   case lookup-expression-value at kinds fname env s1 of
@@ -742,21 +804,23 @@ try-infer-sing-lifted-app sp classes kinds families env locals expr st =
 
 try-infer-sing-lifted-con: Span -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> String -> Expr -> Store -> Option (CoreTerm, Store)
 try-infer-sing-lifted-con sp classes kinds families env locals cname args-spine st =
-  let args = exprs-of args-spine in
-  if is-nil-list args then None
-  else case lookup-binding cname env of
-    Some b | not (scheme-expects-sing (checked-scheme b)) ->
-      case infer-sing-args-list classes kinds families env locals args st of
-        (terms, cvs, True, s1) | store-error-count s1 == store-error-count st ->
-          case lookup-expression-value sp kinds cname env s1 of
-            (ctor-term, s2) -> case apply-unwrapped-sing-args sp ctor-term terms cvs s2 of
-              (call-term, s3) ->
-                let ret-carrier = normalize s3 (core-type call-term) in
-                let arg-vals = map (\p -> case p of (_, v) -> v) cvs in
-                let pval = normalize s3 (apply-app-spine (UCon (canonical-ctor-name cname) (sing-ctor-promoted-kind arg-vals)) arg-vals) in
-                Some (CCast sp (make-sing-type ret-carrier pval) call-term, s3)
+  case exprs-of args-spine of
+    [] -> None
+    first : rest ->
+      if not (expr-might-infer-sing env st first) then None
+      else case lookup-binding-scheme cname env of
+        Some sc | not (scheme-expects-sing sc) ->
+          case infer-sing-args-list classes kinds families env locals (first : rest) st of
+            (terms, cvs, True, s1) | store-error-count s1 == store-error-count st ->
+              case lookup-expression-value sp kinds cname env s1 of
+                (ctor-term, s2) -> case apply-unwrapped-sing-args sp ctor-term terms cvs s2 of
+                  (call-term, s3) ->
+                    let ret-carrier = normalize s3 (core-type call-term) in
+                    let arg-vals = map (\p -> case p of (_, v) -> v) cvs in
+                    let pval = normalize s3 (apply-app-spine (UCon (canonical-ctor-name cname) (sing-ctor-promoted-kind arg-vals)) arg-vals) in
+                    Some (CCast sp (make-sing-type ret-carrier pval) call-term, s3)
+            other -> None
         other -> None
-    other -> None
 
 -- Resolve visible applications against the same fresh instantiation used
 -- by ordinary calls. Inferred quantifiers stay in Core but consume no @T.
@@ -773,23 +837,30 @@ visible-arguments kinds locals qs actuals args st = case args of
 visible-application: list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> list/List TypeExpr -> Store -> (CoreTerm, Store)
 visible-application classes kinds env locals head args st = case head of
   ETypeApp _ input arg -> visible-application classes kinds env locals input (arg : args) st
-  EVar sp name -> case (lookup-binding name env, lookup-expression-value sp kinds name env st) of
-    (Some binding, (term, opened)) ->
+  EVar sp name -> case (lookup-binding-scheme name env, lookup-expression-value sp kinds name env st) of
+    (Some sc, (term, opened)) ->
       let actuals = case term of
             CUse _ _ _ _ ts -> ts
             CLocal _ _ _ _ ts -> ts
             CMethod _ _ _ _ _ ts _ -> ts
             CQualifiedUse _ _ _ _ ts _ -> ts
             _ -> []
-          checked = visible-arguments kinds (value-locals env locals) (scheme-params (checked-scheme binding)) actuals args opened
+          checked = visible-arguments kinds (value-locals env locals) (scheme-params sc) actuals args opened
       in discharge-call classes sp env term checked
     (_, result) -> result
   _ -> term-error (expr-span head) "visible type arguments require a named function" st
 
+heap-hooks: Unit -> HeapHooks
+heap-hooks _ = HeapHooks infer check check-unrefined infer-collection infer-record-construction
+
 #[diverges]
 infer-raw: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> Store -> (CoreTerm, Store)
 infer-raw classes kinds families env locals expr st = case expr of
+  EAttr sp attr inner -> case infer-raw classes kinds families env locals inner st of
+    (term, checked) -> (wrap-allow-alloc sp attr term, checked)
   ETypeApp _ head arg -> visible-application classes kinds env locals head [arg] st
+  EApp sp (EApp _ (EVar _ fn) h-expr) body-expr | is-heap-place-name fn ->
+    infer-place (heap-hooks ()) classes kinds families env locals sp h-expr body-expr None st
   EApp sp (EApp _ (EVar _ "#try-catch") body) arms -> infer-try-catch (DecisionHooks infer check) classes kinds families env locals sp body arms None st
   EApp sp (EApp _ (EVar _ "#with-cause") cause) body ->
     infer-cause-scope (DecisionHooks infer check) classes kinds families env locals sp cause body None st
@@ -816,6 +887,7 @@ infer-raw classes kinds families env locals expr st = case expr of
   ELitInt s text -> case fresh-meta KType st of (ty, ss) -> checked-literal s ty text ss
   ELitFloat s text -> case fresh-meta KType st of (ty, ss) -> checked-float-literal s ty text ss
   ELitStr s text -> (CString s (literal-type kinds "String") text, st)
+  ELitBytes s buf -> (CBytes s (primitive-type "Bytes") buf, st)
   ELitChar s text -> (CChar s (primitive-type "Char") text, st)
   ELitSym s text -> (CSymbol s (primitive-type "Symbol") text, st)
   EUnit s -> (CUnit s (primitive-type "Unit"), st)
@@ -897,10 +969,13 @@ infer-raw classes kinds families env locals expr st = case expr of
   other -> term-error (expr-span expr) "expression needs effect, dictionary or dependent elaboration" st
 #[diverges]
 check: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> UType -> Store -> (CoreTerm, Store)
-check classes kinds families env locals expr expected st = case normalize st expected of
-  UForall qs inner -> check-poly-intro classes kinds families env locals expr (UForall qs inner) st
-  UQual qs inner -> check-qual-intro classes kinds families env locals expr (UQual qs inner) st
-  other -> check-monotype classes kinds families env locals expr expected st
+check classes kinds families env locals expr expected st = case expr of
+  EAttr sp attr inner -> case check classes kinds families env locals inner expected st of
+    (term, checked) -> (wrap-allow-alloc sp attr term, checked)
+  other-expr -> case normalize st expected of
+    UForall qs inner -> check-poly-intro classes kinds families env locals expr (UForall qs inner) st
+    UQual qs inner -> check-qual-intro classes kinds families env locals expr (UQual qs inner) st
+    other -> check-monotype classes kinds families env locals expr expected st
 #[diverges]
 check-monotype: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> UType -> Store -> (CoreTerm, Store)
 check-monotype classes kinds families env locals expr expected st = case expr of
@@ -908,13 +983,16 @@ check-monotype classes kinds families env locals expr expected st = case expr of
   ELetRec sp bindings body -> scoped-let sp (infer-recursive-group classes kinds families env locals sp bindings body (Some expected)) st
   other -> case thunk-parts (normalize st expected) of
     Some (row, inner) -> check-auto-thunk (CheckThunkHooks infer-raw check) classes kinds families env locals expr expected row inner st
-    None -> (case refinement-view (normalize st expected) of
-      URefine id name carrier predicate -> check-refined classes kinds families env locals expr expected carrier st
-      other -> case type-kind other of
-        KProp -> case proof-goal classes kinds families env locals expr other st of
-          Some elaborated -> elaborated
-          None -> check-unrefined classes kinds families env locals expr expected st
-        kind -> check-unrefined classes kinds families env locals expr expected st)
+    None -> case in-type-parts (normalize st expected) of
+      Some (region, inner-expected) ->
+        check-in-directed (heap-hooks ()) False classes kinds families env locals expr region inner-expected st
+      None -> (case refinement-view (normalize st expected) of
+        URefine id name carrier predicate -> check-refined classes kinds families env locals expr expected carrier st
+        other -> case type-kind other of
+          KProp -> case proof-goal classes kinds families env locals expr other st of
+            Some elaborated -> elaborated
+            None -> check-unrefined classes kinds families env locals expr expected st
+          kind -> check-unrefined classes kinds families env locals expr expected st)
 check-unrefined: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> UType -> Store -> (CoreTerm, Store)
 check-unrefined classes kinds families env locals expr expected st = case expr of
   EVar s fn-name | (fn-name == "_") ->
@@ -996,14 +1074,17 @@ check-inferred classes kinds families env locals expr expected st =
     None -> case (if qualified-closure (normalize st expected) then infer classes kinds families env locals expr st
                   else infer-expected classes kinds families env locals expr expected st) of
       (term, ss) -> case auto-force-thunk-for (expr-span expr) env expr expected term ss of
-        (forced, ready) -> case subsume-term (expr-span expr) forced expected ready of
-          (result, done) -> if store-error-count done == store-error-count ready then (result, done)
-            else case slot-issue (context-aliases kinds) (normalize ready (core-type forced)) (normalize ready expected) [] of
-              "" -> (case expr of
-                EVar at name | requires-direct-call (normalize ready (core-type forced)) && not (requires-direct-call (normalize ready expected)) ->
-                  (result, add-error at (diagnostic-member-name name <> " must be applied directly to discharge its argument obligations") done)
-                _ -> (result, done))
-              message -> (result, add-error (expr-span expr) ("type mismatch: " <> message) ready)
+        (forced, ready) ->
+          if check-retype-cast env (env-givens env) (normalize ready (core-type forced)) (normalize ready expected) ready then
+            (CCast (expr-span expr) expected forced, ready)
+          else case subsume-term (expr-span expr) forced expected ready of
+            (result, done) -> if store-error-count done == store-error-count ready then (result, done)
+              else case slot-issue (context-aliases kinds) (normalize ready (core-type forced)) (normalize ready expected) [] of
+                "" -> (case expr of
+                  EVar at name | requires-direct-call (normalize ready (core-type forced)) && not (requires-direct-call (normalize ready expected)) ->
+                    (result, add-error at (diagnostic-member-name name <> " must be applied directly to discharge its argument obligations") done)
+                  _ -> (result, done))
+                message -> (result, add-error (expr-span expr) ("type mismatch: " <> message) ready)
 
 -- A failed nominal unification can otherwise report only its innermost
 -- differing argument. Use the declaration order only to recover labels.
@@ -1045,6 +1126,10 @@ apply-spine-at classes kinds families env locals fun args st = case args of
 #[diverges]
 infer-expected: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> UType -> Store -> (CoreTerm, Store)
 infer-expected classes kinds families env locals expr expected st = case expr of
+  EAttr sp attr inner -> case infer-expected classes kinds families env locals inner expected st of
+    (term, checked) -> (wrap-allow-alloc sp attr term, checked)
+  EApp sp (EApp _ (EVar _ fn) h-expr) body-expr | is-heap-place-name fn ->
+    infer-place (heap-hooks ()) classes kinds families env locals sp h-expr body-expr (Some expected) st
   EApp sp (EApp _ (EVar _ "#try-catch") body) arms -> infer-try-catch (DecisionHooks infer check) classes kinds families env locals sp body arms (Some expected) st
   EApp sp (EApp _ (EVar _ "#with-cause") cause) body ->
     infer-cause-scope (DecisionHooks infer check) classes kinds families env locals sp cause body (Some expected) st
@@ -1185,8 +1270,7 @@ check-refined-binding classes kinds families env locals sp at name rest body exp
   other ->
     if let-result-escapes value then (case value of
       CLet s ty id display sc rhs inner ->
-        let binding = MkLocalBinding display sc id level
-            bound = proof-let-env env binding id sc rhs st
+        let bound = retained-witness-env env id sc level rhs st
         in case check-refined-binding classes kinds families bound locals sp at name rest body expected level (eligible && strict-value-pure value st) (map-term-types (relocate-local-index id level) (normalize-term-types st inner)) st of
           (result, done) -> (CLet s expected id display sc rhs result, done)
       other -> term-error at "dependent let result has no retained witness scope" st)
@@ -1286,14 +1370,16 @@ apply-open-argument rem classes kinds families original locals sp fun arg st =
       other -> case erased-argument-checked classes kinds families env locals sp arg predicate st of
         (witness, checked) -> discharge-call classes sp env (CErasedApply sp result effects fun witness) checked
     UPi id name domain effects result ->
-      let (value, checked) = case try-auto-borrow-arg kinds env arg domain (call-arg-borrow-escapes st domain result rem) st of
-            Some b -> b; None -> check classes kinds families env locals arg domain st
-      in apply-source-argument classes kinds families env locals sp fun arg value st checked
+      let (arg-dom, st1) = if should-defer-convert-dom fun domain result st then fresh-meta KType st else (domain, st)
+          (value, checked) = case try-auto-borrow-arg kinds env arg arg-dom (call-arg-borrow-escapes st1 arg-dom result rem) st1 of
+            Some b -> b; None -> check classes kinds families env locals arg arg-dom st1
+      in apply-source-argument classes kinds families env locals sp fun arg value st1 checked
     other -> case arrow-parts sp (core-type fun) st of
       (a, row, b, sf) ->
-        let (value, checked) = case try-auto-borrow-arg kinds env arg a (call-arg-borrow-escapes sf a b rem) sf of
-              Some br -> br; None -> check classes kinds families env locals arg a sf
-        in apply-source-argument classes kinds families env locals sp fun arg value sf checked
+        let (arg-dom, sf1) = if should-defer-convert-dom fun a b sf then fresh-meta KType sf else (a, sf)
+            (value, checked) = case try-auto-borrow-arg kinds env arg arg-dom (call-arg-borrow-escapes sf1 arg-dom b rem) sf1 of
+              Some br -> br; None -> check classes kinds families env locals arg arg-dom sf1
+        in apply-source-argument classes kinds families env locals sp fun arg value sf1 checked
 apply-source-argument: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> CoreTerm -> Expr -> CoreTerm -> Store -> Store -> (CoreTerm, Store)
 apply-source-argument classes kinds families env locals sp fun arg value before checked =
   if not (let-chain-mentions (type-all-ids (normalize checked (core-type fun))) value) then
@@ -1365,7 +1451,7 @@ infer-handle classes kinds families env locals sp body handled-by st = case infe
       EHandler at label clauses -> infer-source-handler classes kinds families env locals at label clauses (core-type value) output fresh
       other -> infer classes kinds families env locals handled-by fresh) of
       (h, next) -> case handler-parts (normalize next (core-type h)) of
-        Some (label, input, result, row) -> let matched = align-handler-row sp label (core-effects value) (unify sp input (core-type value) next) in
+        Some (label, input, result, row) -> let matched = close-row-metas sp (core-effects value) (align-handler-row sp label (core-effects value) (unify sp input (core-type value) next)) in
           case handler-residual (normalize matched label) (normalize matched (core-effects value)) of
             Some residual -> case source-effect (normalize matched label) (kinds.effects) of
               Some declaration ->
@@ -1384,9 +1470,9 @@ infer-handle classes kinds families env locals sp body handled-by st = case infe
 -- named parameters have the same capability type.
 infer-supplied: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Expr -> Expr -> Store -> (CoreTerm, Store)
 infer-supplied classes kinds families env locals sp head fields st = case (head, record-expression-fields fields) of
-  (EVar at name, Some supplies) -> (case lookup-binding name env of
-    Some binding -> (case lookup-value at name env st of
-      (callee, opened) -> let requirements = scheme-requirements (checked-scheme binding) in
+  (EVar at name, Some supplies) -> (case lookup-binding-scheme name env of
+    Some sc -> (case lookup-value at name env st of
+      (callee, opened) -> let requirements = scheme-requirements sc in
         let apply = supply-context classes kinds families env locals sp name supplies requirements in
         (case callee of
           CQualifiedUse pos ty owner role actuals holes -> apply holes (\evidence -> CQualifiedUse pos ty owner role actuals evidence) opened
@@ -1471,8 +1557,7 @@ infer-let-binding classes kinds families env locals sp at name rest body level w
   other ->
     if let-result-escapes value then (case value of
       CLet s ty id display sc rhs inner ->
-        let binding = MkLocalBinding display sc id level
-            bound = proof-let-env env binding id sc rhs st
+        let bound = retained-witness-env env id sc level rhs st
         in case infer-let-binding classes kinds families bound locals sp at name rest body level wanted (eligible && strict-value-pure value st) (map-term-types (relocate-local-index id level) (normalize-term-types st inner)) st of
           (result, done) -> (CLet s (core-type result) id display sc rhs result, done)
       other -> term-error at "dependent let result has no retained witness scope" st)
@@ -1483,8 +1568,8 @@ infer-let-binding classes kinds families env locals sp at name rest body level w
             (result, done) -> (bind-local-term at (core-type result) id name scheme (abstract-term st pairs value) result, done)
 infer-memo-demand: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Expr -> Store -> (CoreTerm, Store)
 infer-memo-demand classes kinds families env locals sp input st = case input of
-  EVar at name -> (case lookup-binding name env of
-    Some (MkMemoBinding source ty id) -> (memo-demand-term sp (normalize st ty) (CLocal at ty id source []), st)
+  EVar at name -> (case lookup-memo-binding name env of
+    Some (source, ty, id) -> (memo-demand-term sp (normalize st ty) (CLocal at ty id source []), st)
     other -> check-memo-demand classes kinds families env locals sp input st)
   other -> check-memo-demand classes kinds families env locals sp input st
 check-memo-demand: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Expr -> Store -> (CoreTerm, Store)
@@ -1653,7 +1738,7 @@ infer-operator classes kinds families env locals sp op a b st =
                 in (CCast sp (make-sing-type carrier pval) raw-op, s1)
               None -> term-error sp "singleton-lifted arithmetic expects both operands to be `Sing`" sb
         other ->
-          let first = project-comparison sp inferred sa in
+          let first = project-comparison sp (forget-in-any sp inferred sa) sa in
           -- A literal's fresh carrier must see the checked right operand
           -- before defaulting. Keep the existing Int fallback for two
           -- unresolved operands and never admit a non-mathematical carrier.
@@ -1679,7 +1764,7 @@ infer-operator classes kinds families env locals sp op a b st =
                   None -> term-error sp "division needs checked NonZero evidence for its divisor" ready)
               else (operation, ready)
   else if elem op ["==", "/="] then case infer classes kinds families env locals a st of
-    (inferred, sa) -> let first = project-comparison sp inferred sa in case check classes kinds families env locals b (core-type first) sa of
+    (inferred, sa) -> let first = project-comparison sp (forget-in-any sp inferred sa) sa in case check classes kinds families env locals b (core-type first) sa of
       (second, sb) -> (CPrimitive sp (primitive-type "Bool") op (CArgument sp first (CArgument sp second (CArgumentsEnd sp))),
         if comparable (normalize sb (core-type first)) then sb else case normalize sb (core-type first) of
           UMeta id KType -> pending-comparison sp (core-type first) comparable-names sb
@@ -1867,8 +1952,12 @@ parallel-callback classes kinds families env locals arg expected op st =
 check-do: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Expr -> UType -> Store -> (CoreTerm, Store)
 check-do classes kinds families env locals sp statements expected st = case select-provider (env-givens env) of
   Err message -> term-error sp message st
-  Ok owner -> let direct = owner == "effect/sequencing.DirectSequencing" && length-nat (provider-owners (env-givens env)) == 0 in
-    check-do-statements direct owner classes kinds families env locals sp statements expected st
+  Ok owner ->
+    let direct0 = owner == "effect/sequencing.DirectSequencing" && length-nat (provider-owners (env-givens env)) == 0
+        is-qdo = direct0 && is-query-do-context env statements (normalize st expected)
+        eff-owner = if is-qdo then "data/query.QuerySequencing" else owner
+        direct = direct0 && not is-qdo
+    in check-do-statements direct eff-owner classes kinds families env locals sp statements expected st
 #[diverges]
 check-do-statements: Bool -> String -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Expr -> UType -> Store -> (CoreTerm, Store)
 check-do-statements direct owner classes kinds families env locals sp statements expected st = case statements of
@@ -1876,7 +1965,9 @@ check-do-statements direct owner classes kinds families env locals sp statements
     EBind at name rhs -> term-error at "a do block must end in an expression" st
     EDoLet at simple bindings -> term-error at "a do block must end in an expression" st
     ELet at bindings (EUnit end) -> term-error at "a do block must end in an expression" st
-    other -> check classes kinds families env locals other expected st)
+    other ->
+      let final-expr = if owner == "data/query.QuerySequencing" then rewrite-query-do-final env other else other
+      in check classes kinds families env locals final-expr expected st)
   EArg at (EBind location "#meta" rhs) rest ->
     let pack = EVar location (interface-global "effect/throw.metadata-segment") in
     case infer classes kinds families env locals (EApp location pack rhs) st of
@@ -1907,12 +1998,12 @@ check-provider-bind: String -> list/List (String, Kind) -> TypeContext -> Constr
 check-provider-bind owner classes kinds families env locals sp name value rest expected st =
   let binder = if name == "_" then PWild sp else PVar sp name
       continuation = ELam sp [binder] (EDo sp rest)
-      method = EVar sp (interface-global (string/concat owner ".bind"))
-  in check classes kinds families env locals (EApp sp (EApp sp method value) continuation) expected st
+      (method, coerced) = resolve-query-provider-bind owner env sp value
+  in check classes kinds families env locals (EApp sp (EApp sp method coerced) continuation) expected st
 bind-do-value: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Span -> String -> CoreTerm -> Expr -> UType -> Store -> (CoreTerm, Store)
 bind-do-value classes kinds families env locals sp at name value rest expected st = case value of
   CLet location ty id display scheme rhs inner -> if let-result-escapes value then
-    (case bind-do-value classes kinds families (proof-let-env env (MkLocalBinding display scheme id (st.level)) id scheme rhs st) locals sp at name inner rest expected st of
+    (case bind-do-value classes kinds families (retained-witness-env env id scheme (st.level) rhs st) locals sp at name inner rest expected st of
       (body, done) -> (CLet location expected id display scheme rhs body, done))
     else finish-do-value classes kinds families env locals sp at name value rest expected st
   other -> finish-do-value classes kinds families env locals sp at name value rest expected st
@@ -1984,7 +2075,7 @@ record-initializers classes kinds families env locals declared fields st = case 
     None -> (env, [], add-error (expr-span expression) "record initializer has no declared field type" st)
     Some expected | record-proposition-type expected -> record-initializers classes kinds families env locals declared rest st
     Some expected -> (case check classes kinds families env locals expression expected st of
-      (value, checked) -> (case fresh-id checked of
+      (value, checked) -> (case fresh-id (record-field-errors label st checked) of
         (id, ready) -> let name = record-local-name label in let sc = mono expected in
           (case let-binding (expr-span expression) env name sc id (ready.level) value ready of
             (binding, prepared) ->
@@ -2014,8 +2105,11 @@ infer-record-construction classes kinds families env locals sp name fields wante
             None -> term-error sp "record constructor fields disagree with the checked declaration" ready)))
     None -> infer-record-update-with (RecordUpdateHooks infer check) classes kinds families env locals sp owner declared observations fields wanted st)
   None -> term-error sp (if name == "" then "anonymous record needs an expected record type" else "record construction has no defining field contract") st
+infer-strip-in: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> Store -> (CoreTerm, Store)
+infer-strip-in classes kinds families env locals expr st = case infer classes kinds families env locals expr st of
+  (term, checked) -> (forget-in-any (expr-span expr) term checked, checked)
 infer-record-projection: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Expr -> String -> Store -> (CoreTerm, Store)
-infer-record-projection classes kinds families env locals sp value label st = infer-record-projection-with (RecordUpdateHooks infer check) classes kinds families env locals sp value label st
+infer-record-projection classes kinds families env locals sp value label st = infer-record-projection-with (RecordUpdateHooks infer-strip-in check) classes kinds families env locals sp value label st
 -- The declared contracts are already parsed, and each one's identity is
 -- the hash its own load derived: the set is admitted from the pair, so
 -- elaboration neither re-encodes nor re-parses an interface.

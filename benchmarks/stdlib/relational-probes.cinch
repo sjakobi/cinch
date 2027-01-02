@@ -1,0 +1,70 @@
+-- 100,000 first-row lookups and 100,000 membership tests. Every group
+-- of 40 keys includes 32 hits and 8 misses. Check the full result.
+import data/nat as nat
+import data/query as q
+import data/table as t
+import data/table (Closed, Table, from-list)
+
+data Entry = { code: Int, weight: Nat } deriving (Eq)
+
+entries: Table Closed Entry
+entries = from-list
+  [ Entry { code = 0, weight = 1 }
+  , Entry { code = 1, weight = 2 }
+  , Entry { code = 2, weight = 3 }
+  , Entry { code = 3, weight = 4 }
+  , Entry { code = 4, weight = 5 }
+  , Entry { code = 5, weight = 6 }
+  , Entry { code = 6, weight = 7 }
+  , Entry { code = 7, weight = 8 }
+  , Entry { code = 8, weight = 9 }
+  , Entry { code = 9, weight = 10 }
+  , Entry { code = 10, weight = 11 }
+  , Entry { code = 11, weight = 12 }
+  , Entry { code = 12, weight = 13 }
+  , Entry { code = 13, weight = 14 }
+  , Entry { code = 14, weight = 15 }
+  , Entry { code = 15, weight = 16 }
+  , Entry { code = 16, weight = 17 }
+  , Entry { code = 17, weight = 18 }
+  , Entry { code = 18, weight = 19 }
+  , Entry { code = 19, weight = 20 }
+  , Entry { code = 20, weight = 21 }
+  , Entry { code = 21, weight = 22 }
+  , Entry { code = 22, weight = 23 }
+  , Entry { code = 23, weight = 24 }
+  , Entry { code = 24, weight = 25 }
+  , Entry { code = 25, weight = 26 }
+  , Entry { code = 26, weight = 27 }
+  , Entry { code = 27, weight = 28 }
+  , Entry { code = 28, weight = 29 }
+  , Entry { code = 29, weight = 30 }
+  , Entry { code = 30, weight = 31 }
+  , Entry { code = 31, weight = 32 }
+  ]
+
+keys: Table Closed Int
+keys = from-list [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+
+weight: Int -> Option Nat
+weight k = q/one $ do
+  row <- q/by (.code) k entries
+  pure row.weight
+
+contains: Int -> Bool
+contains k = t/member k keys
+
+#[decreases(n)]
+total: Nat -> Nat -> Nat
+total n acc =
+  if n == 0 then acc
+  else
+    let k = nat/to-int (nat/rem n 40)
+        w = case weight k of
+          None -> 0
+          Some v -> v
+        bonus = if contains k then 1 else 0
+    in total (n - 1) (acc + w + bonus)
+
+main: Int
+main = if total 100000 0 == 1400000 then 0 else 1

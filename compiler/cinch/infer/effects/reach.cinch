@@ -1,0 +1,36 @@
+-- Keep the SCC proof graph intact. The policy graph is a subgraph for
+-- the runtime invocation judgment only. Never feed it into logical checks.
+import algebra/semigroup
+import cinch/core/ops (CoreDefinition)
+import cinch/document (Json)
+import cinch/index (graph-neighbors, graph-walk, reverse-graph-edges)
+import cinch/infer/effects/invocation (invoked)
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list as list
+
+export action-reach
+
+action-reach: HashMap String Json -> HashMap String (List String) -> HashMap String CoreDefinition -> HashMap String (List String) -> List String -> List String -> List (String, List String) -> (HashMap String (List String), HashMap String (List String), List (String, List String))
+action-reach rules possible indexed fwd names roots outside =
+  let live = \name -> case hash-map/lookup name possible of
+        None -> False
+        Some _ -> True
+      step = \pair name -> case pair of
+        (edges, callers) -> case hash-map/lookup name indexed of
+          None -> pair
+          Some d ->
+            let refs = list/filter (\target -> live target && invoked rules indexed d target) (graph-neighbors fwd name)
+            in (hash-map/insert name refs edges, reverse-graph-edges name refs callers)
+      (direct, reverse) = list/foldl step (hash-map/empty, hash-map/empty) names
+      -- Imported callees live outside the local SCC graph. Their
+      -- callers become runtime roots only for demanded references.
+      external = \pair -> case pair of
+        (name, refs) -> case hash-map/lookup name indexed of
+          None -> Some pair
+          Some d -> case list/filter (invoked rules indexed d) refs of
+            [] -> None
+            used -> Some (name, used)
+      imports = list/filter-map external outside
+      (reach, _) = graph-walk reverse (roots <> list/map (\pair -> case pair of (name, _) -> name) imports)
+  in (reach, direct, imports)

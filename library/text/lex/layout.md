@@ -25,7 +25,7 @@ discipline, so a change to one never rewrites the other.
 # Values
 
 <article class="doc-entry" id="v-tokens">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tokens</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Lexed" title="text/lex/token.Lexed">Lexed</a></code><span class="doc-sig-links"><a href="#v-tokens" title="Permalink">#</a><a href="/packages/stdlib/text/lex/layout/source/#L726" title="View source at line 726">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tokens</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Lexed" title="text/lex/token.Lexed">Lexed</a></code><span class="doc-sig-links"><a href="#v-tokens" title="Permalink">#</a><a href="/packages/stdlib/text/lex/layout/source/#L728" title="View source at line 728">Source</a></span></div>
 <div class="doc-body">
 
 The pass entry: the stream, and a state at the root with nothing

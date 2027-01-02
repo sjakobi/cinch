@@ -1,0 +1,186 @@
+import data/bytes as bytes
+import data/nat as nat
+import data/machine (u32-to-nat, wrapping-i64-to-u32, saturating-sub-u64)
+import data/string (from-u64, to-bytes, concat-all)
+import effect/clock (monotonic-ns)
+
+-- Hand-written target of a specialized Datalog rule for byte escape.
+-- Edge words are (callee slot, caller slot). Blocked starts with slot 0.
+-- All sizes below are fixed, positive and fit U32. The compiler must check
+-- these conditions for real inputs before selecting this representation.
+word: Bytes -> Nat -> Nat
+word b i =
+  let off = 4 * i in
+  if off + 4 <= bytes/len b then u32-to-nat (bytes/load-le32 b off) else 0
+
+put: Bytes -> Nat -> Nat -> Unit
+put b i v =
+  let off = 4 * i in
+  if off + 4 <= bytes/len b && v <= 4294967295 then
+    bytes/store-le32 b off (wrapping-i64-to-u32 (nat/to-i64 v))
+  else ()
+
+seen: Bytes -> Nat -> Bool
+seen b i = if i < bytes/len b then bytes/get b i == 1 else False
+
+mark: Bytes -> Nat -> Unit
+mark b i = if i < bytes/len b then bytes/set b i 1 else ()
+
+-- Test data. A cycle in either order, a star, or two independent cycles.
+#[decreases(left)]
+fill-edges: String -> Bytes -> Nat -> Nat -> Nat -> Unit
+fill-edges shape edges n half left =
+  if left == 0 then () else
+  let i = left - 1 in
+  let x = if shape == "reverse" && left <= n then n - left else i in
+  let src = if shape == "star" then 0 else x in
+  let dst = if shape == "split" && x + 1 == half then 0
+            else if x + 1 == n then (if shape == "split" then half else 0)
+            else x + 1 in
+  let _ = put edges (2 * i) src in
+  let _ = put edges (2 * i + 1) dst in
+  fill-edges shape edges n half i
+
+-- Compare an in-place scan with an indexed worklist on the same buffers.
+#[decreases(left)]
+scan: Bytes -> Bytes -> Nat -> Nat -> Bool -> Bool
+scan edges bits i left changed =
+  if left == 0 then changed else
+  let x = word edges i in
+  let y = word edges (i + 1) in
+  let add = seen bits x && (if seen bits y then False else True) in
+  let _ = if add then mark bits y else () in
+  scan edges bits (i + 2) (left - 1) (changed || add)
+
+-- At most n-1 additions after the seed, plus the final unchanged scan.
+#[decreases(left)]
+sweeps: Bytes -> Bytes -> Nat -> Nat -> Bytes
+sweeps edges bits n left =
+  if left == 0 then bytes/new 0
+  else if scan edges bits 0 n False then sweeps edges bits n (left - 1)
+  else bits
+
+-- Build a compressed sparse row index. Reuse the cumulative ends as
+-- insertion cursors. The last offset is the edge count.
+#[decreases(left)]
+count-edges: Bytes -> Bytes -> Nat -> Unit
+count-edges edges offsets left =
+  if left == 0 then () else
+  let i = left - 1 in
+  let x = word edges (2 * i) in
+  let _ = put offsets x (word offsets x + 1) in
+  count-edges edges offsets i
+
+#[decreases(left)]
+prefix: Bytes -> Nat -> Nat -> Nat -> Unit
+prefix offsets i left acc =
+  if left == 0 then put offsets i acc else
+  let end = acc + word offsets i in
+  let _ = put offsets i end in
+  prefix offsets (i + 1) (left - 1) end
+
+#[decreases(left)]
+scatter: Bytes -> Bytes -> Bytes -> Nat -> Unit
+scatter edges offsets rows left =
+  if left == 0 then () else
+  let i = left - 1 in
+  let x = word edges (2 * i) in
+  let end = word offsets x in
+  if end == 0 then () else
+    let _ = put offsets x (end - 1) in
+    let _ = put rows (end - 1) (word edges (2 * i + 1)) in
+    scatter edges offsets rows i
+
+#[decreases(left)]
+visit: Bytes -> Bytes -> Bytes -> Nat -> Nat -> Nat -> Nat
+visit rows bits queue i left tail =
+  if left == 0 then tail else
+  let y = word rows i in
+  let next = if seen bits y then tail else
+        let _ = mark bits y in
+        let _ = put queue tail y in tail + 1 in
+  visit rows bits queue (i + 1) (left - 1) next
+
+#[decreases(left)]
+drain: Bytes -> Bytes -> Bytes -> Bytes -> Nat -> Nat -> Nat -> Bytes
+drain offsets rows bits queue pos tail left =
+  if pos == tail then bits
+  else if left == 0 then bytes/new 0 else
+  let x = word queue pos in
+  let start = word offsets x in
+  let end = word offsets (x + 1) in
+  if end < start then bytes/new 0 else
+  let next = visit rows bits queue start (end - start) tail in
+  drain offsets rows bits queue (pos + 1) next (left - 1)
+
+-- Rebuild from the original seed on handoff. This also handles a cycle
+-- whose first members were already marked in a speculative scan.
+#[noinline]
+indexed-solve: Bytes -> Nat -> Bytes
+indexed-solve edges n =
+  let bits = bytes/new n in
+  let _ = mark bits 0 in
+  let offsets = bytes/new (4 * (n + 1)) in
+  let rows = bytes/new (4 * n) in
+  let queue = bytes/new (4 * n) in
+  let _ = count-edges edges offsets n in
+  let _ = prefix offsets 0 n 0 in
+  let _ = scatter edges offsets rows n in
+  let _ = put queue 0 0 in
+  drain offsets rows bits queue 0 1 n
+
+#[noinline]
+solve: Nat -> Bytes -> Nat -> Bytes
+solve mode edges n =
+  if mode == 1 then indexed-solve edges n else
+  let bits = bytes/new n in
+  let _ = mark bits 0 in
+  if mode == 0 then sweeps edges bits n n
+  else if scan edges bits 0 n False && scan edges bits 0 n False then indexed-solve edges n
+  else bits
+
+#[decreases(left)]
+check: Bytes -> Nat -> Nat -> Bool
+check bits limit left =
+  if left == 0 then True else
+  let i = left - 1 in
+  if seen bits i == (i < limit) then check bits limit i else False
+
+-- Each line reports graph, size, first mode, then elapsed nanoseconds for
+-- the three modes in cyclic order. 0 = scan, 1 = indexed, 2 = hybrid.
+measure: forall (r: Region). (io: Io r) => String -> Nat -> Nat -> [IO] Bool
+measure shape half first = do
+  let n = half + half
+  let edges = bytes/new (8 * n)
+  let _ = fill-edges shape edges n half n
+  let second = if first == 2 then 0 else first + 1
+  let third = if second == 2 then 0 else second + 1
+  start <- monotonic-ns
+  let a = solve first edges n
+  mid <- monotonic-ns
+  let b = solve second edges n
+  next <- monotonic-ns
+  let c = solve third edges n
+  end <- monotonic-ns
+  let t1 = from-u64 (saturating-sub-u64 mid start)
+  let t2 = from-u64 (saturating-sub-u64 next mid)
+  let t3 = from-u64 (saturating-sub-u64 end next)
+  let limit = if shape == "split" then half else n
+  ioWrite (to-bytes (concat-all [shape, " ", nat-to-string n, " ", nat-to-string first, " ", t1, " ", t2, " ", t3, "\n"]))
+  bytes/len a == n && bytes/content-eq a b && bytes/content-eq a c && check a limit n
+
+suite: forall (r: Region). (io: Io r) => Nat -> [IO] Bool
+suite first = do
+  a <- measure "reverse" 512 first
+  b <- measure "reverse" 1024 first
+  c <- measure "forward" 32768 first
+  d <- measure "star" 32768 first
+  e <- measure "split" 32768 first
+  a && b && c && d && e
+
+main: [IO] Int
+main = with (io = newIO ()) in do
+  a <- suite 0
+  b <- suite 1
+  c <- suite 2
+  if a && b && c then 0 else 1

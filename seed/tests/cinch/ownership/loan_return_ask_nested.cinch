@@ -1,0 +1,31 @@
+-- expect: refuse "consumed"
+
+#[direct]
+effect Ask a
+  ask: Unit -> [Ask a] a
+
+data %aff Coin
+  | Coin: Bool -> Coin
+
+spend: Coin %aff -> Bool
+spend (Coin b) = b
+
+peek: Ref Coin -> Bool
+peek _ = True
+
+reply: forall a. Bool -> [Ask a] a
+reply _ = ask @a ()
+
+both: Bool -> Bool -> Bool
+both a b = if a then b else False
+
+coerce: forall a. a -> Bool
+coerce _ = False
+
+test: Bool -> Coin %aff -> [Ask Bool] Bool
+test c x = both (if c then case c of { _ | coerce (reply (peek x)) -> False; _ -> spend x } else True) (peek x)
+
+main: Int
+main = handle (if test True (Coin True) then 1 else 0) with Ask Bool
+  return x -> x
+  ask _ resume k -> k False

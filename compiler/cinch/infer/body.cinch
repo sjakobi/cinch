@@ -17,7 +17,7 @@ import cinch/layout (fixed-array-parts, is-value-repr)
 import cinch/load (InterfaceSet, LoadedInterface, admitted-packed-function, contract-usage-nominals)
 import cinch/native-mutation (NativePool, native-materialized-value-contracts)
 import cinch/nominal (
-  interface-global, qualify-resolved, resolved-entry-valid, resolved-measures, resolved-nominals,
+  interface-global, qualify-resolved, resolved-entry-valid, resolved-entry-valid-cached, resolved-measures, resolved-nominals,
   resolved-text
 )
 import cinch/nominal (global-stage-declarations, global-stage-name, stage-private-owner)
@@ -26,7 +26,8 @@ import cinch/promote
 import cinch/total
 import cinch/type (
   Scheme, map-scheme-types, mono, qualified, scheme-arity, scheme-body, scheme-params,
-  scheme-requirements, type-family-patterns-overlap, with-families-and-promoted, with-type-families
+  scheme-requirements, store-clear-errors, type-family-patterns-overlap, with-families-and-promoted,
+  with-type-families
 )
 import cinch/type/pretty (empty-store)
 import cinch/type/subst (
@@ -61,7 +62,7 @@ import cinch/elaboration (binding-table-empty, binding-table-extend, binding-tab
 import cinch/elaboration (checked-name)
 import cinch/elaboration (checked-role)
 import cinch/elaboration (core-value-identity)
-import data/list (any, elem, filter-map, foldl)
+import data/list (any, elem, filter-map, foldl, map)
 
 import cinch/elaboration (lookup-binding)
 import cinch/elaboration (zero)
@@ -99,14 +100,14 @@ export NominalStep, add-binding, applied-family, byte-length-body, check-definin
   check-imported-constructor, check-imported-contract, check-imported-foreign-scheme,
   check-imported-refinements, check-imported-value, checked-imported-classes, class-kinds,
   clause-index, collect-body-contracts, collect-family-metadata, collect-nominal-kinds,
-  collect-nominal-rows, context-add-total, context-native-transitions, context-with-import-indexes,
-  context-with-native-transitions, core-value-scheme, decl-has-hint, decl-trust-contract,
-  erase-intrinsic-param-guards, foreign-opaque-names, imported-foreign-row, imported-foreign-value,
-  imported-runtime-class-kinds, indexed-clauses, json-length, json-rows, method-slot-valid,
-  native-transition-instance, prepare-import-syntax, prepare-instance-syntax, qualify-foreign-type,
-  register-foreign, register-imported-core-value, register-total-value, reverse-prepend,
-  source-instance-nominals, source-native-transition-contracts, split-body-context,
-  stage-generated-context, typed-class
+  collect-nominal-rows, context-add-total, context-add-total-indexed, context-native-transitions,
+  context-with-import-indexes, context-with-native-transitions, core-value-scheme, decl-has-hint,
+  decl-trust-contract, erase-intrinsic-param-guards, foreign-opaque-names, imported-foreign-row,
+  imported-foreign-value, imported-runtime-class-kinds, index-total-observations, indexed-clauses,
+  json-length, json-rows, method-slot-valid, native-transition-instance, prepare-import-syntax,
+  prepare-instance-syntax, qualify-foreign-type, register-foreign, register-imported-core-value,
+  register-total-value, reverse-prepend, source-instance-nominals,
+  source-native-transition-contracts, split-body-context, stage-generated-context, typed-class
 
 ctor-field-pdks: TypeContext -> TypeExpr -> PromotedDataKind
 ctor-field-pdks kinds ty = case ty of
@@ -121,24 +122,6 @@ register-promoted-ctors kinds owner cs = case cs of
   (cname, ty) : rest ->
     let info = PromotedCtorInfo (canonical-ctor-name cname) (canonical-identity owner) (ctor-field-pdks kinds ty) in
     register-promoted-ctors (context-add-promoted-ctor info kinds) owner rest
-collect-pdk-and-promoted: list/List Decl -> TypeContext -> TypeContext
-collect-pdk-and-promoted ds kinds = case ds of
-  [] -> kinds
-  (DData s name ps cs) : rest ->
-    let pdks = param-data-kinds-of kinds ps
-        k1 = if has-any-pdk pdks then context-add-data-param-kinds name pdks kinds else kinds
-    in collect-pdk-and-promoted rest (register-promoted-ctors k1 name cs)
-  (DTypeFamily s name ps rkind closed eqs) : rest ->
-    let pdks = param-data-kinds-of kinds ps
-        k1 = if has-any-pdk pdks then context-add-data-param-kinds name pdks kinds else kinds
-    in collect-pdk-and-promoted rest k1
-  (DDataFamily s name ps) : rest ->
-    let pdks = param-data-kinds-of kinds ps
-        k1 = if has-any-pdk pdks then context-add-data-param-kinds name pdks kinds else kinds
-    in collect-pdk-and-promoted rest k1
-  (DDataInstance s owner pat-args cs) : rest ->
-    collect-pdk-and-promoted rest (register-promoted-ctors kinds owner cs)
-  _ : rest -> collect-pdk-and-promoted rest kinds
 convert-family-lhs-args: TypeContext -> list/List (String, UType) -> list/List Kind -> list/List (Option PromotedDataKind) -> list/List TypeExpr -> Store -> (list/List UType, Store)
 convert-family-lhs-args kinds locals ks pdks args st = case args of
   [] -> ([], st)
@@ -448,40 +431,13 @@ compile-promoted-clauses cs = case cs of
       None -> None)
     None -> None
 
-index-sig-returns-nat: list/List Decl -> HashMap String Bool -> HashMap String Bool
-index-sig-returns-nat ds acc = case ds of
-  [] -> acc
-  (DSig _ n ty) : rest -> case hash-map/lookup n acc of
-    Some _ -> index-sig-returns-nat rest acc
-    None -> index-sig-returns-nat rest (hash-map/insert n (sig-returns-nat ty) acc)
-  _ : rest -> index-sig-returns-nat rest acc
-
-collect-promoted-rejections: list/List Decl -> TypeContext -> TypeContext
-collect-promoted-rejections ds kinds = case ds of
-  [] -> kinds
-  (DForeign _ _ _ symbol fname _) : rest ->
-    let next = if byte-length-binding fname kinds then kinds else case array-or-ad-canonical symbol of
-          Some _ -> kinds
-          None -> context-add-promoted-rejection fname ("cannot promote foreign function `" <> diagnostic-member-name fname <> "` to the type level") kinds in
-    collect-promoted-rejections rest next
-  (DSig _ name ty) : rest ->
-    let next = case type-effect-names ty of
-          [] -> kinds
-          eff : _ -> context-add-promoted-rejection name ("cannot promote effectful function `" <> diagnostic-member-name name <> "` (effect " <> eff <> ") to the type level") kinds in
-    collect-promoted-rejections rest next
-  _ : rest -> collect-promoted-rejections rest kinds
-
-collect-promoted-fns: list/List Decl -> list/List Decl -> TypeContext -> TypeContext
-collect-promoted-fns all ds kinds =
-  collect-promoted-fns-indexed (clause-index all) (index-sig-returns-nat all hash-map/empty) hash-map/empty ds kinds
-
 collect-promoted-fns-indexed: HashMap String (list/List (list/List Pat, Expr)) -> HashMap String Bool -> HashMap String Nat -> list/List Decl -> TypeContext -> TypeContext
 collect-promoted-fns-indexed clauses nat-sigs seen ds kinds = case ds of
   [] -> kinds
   (DFun _ name cs) : rest ->
     if indexed name seen then collect-promoted-fns-indexed clauses nat-sigs seen rest kinds
     else
-      let seen1 = hash-map/insert name 0 seen in
+      let seen1 = hash-map/insert-str name 0 seen in
       let next = case lookup-promoted-rejection kinds name of
             Some _ -> kinds
             None -> case lookup-promoted-fn-in kinds name of
@@ -494,21 +450,63 @@ collect-promoted-fns-indexed clauses nat-sigs seen ds kinds = case ds of
                     let arity = length-nat ps in
                     case compile-promoted-clauses all-cs of
                       Some pclauses ->
-                        let ret-nat = case hash-map/lookup name nat-sigs of Some b -> b; None -> False in
+                        let ret-nat = case hash-map/lookup-str name nat-sigs of Some b -> b; None -> False in
                         let fn = PromotedFn (canonical-identity name) arity ret-nat pclauses in
                         context-add-promoted-fn fn kinds
                       None -> kinds in
       collect-promoted-fns-indexed clauses nat-sigs seen1 rest next
   _ : rest -> collect-promoted-fns-indexed clauses nat-sigs seen rest kinds
 
+family-metadata-scan: list/List Decl -> TypeContext -> HashMap String Bool -> list/List Decl -> list/List Decl -> list/List Decl -> (TypeContext, HashMap String Bool, list/List Decl, list/List Decl, list/List Decl)
+family-metadata-scan ds kinds nat-sigs funs-rev tf-rev di-rev = case ds of
+  [] -> (kinds, nat-sigs, funs-rev, tf-rev, di-rev)
+  d : rest -> case d of
+    DForeign _ _ _ symbol fname _ ->
+      let next = if byte-length-binding fname kinds then kinds else case array-or-ad-canonical symbol of
+            Some _ -> kinds
+            None -> context-add-promoted-rejection fname ("cannot promote foreign function `" <> diagnostic-member-name fname <> "` to the type level") kinds in
+      family-metadata-scan rest next nat-sigs funs-rev tf-rev di-rev
+    DSig _ name ty ->
+      let next-sigs = case hash-map/lookup-str name nat-sigs of
+            Some _ -> nat-sigs
+            None -> hash-map/insert-str name (sig-returns-nat ty) nat-sigs
+          next-k = case type-effect-names ty of
+            [] -> kinds
+            eff : _ -> context-add-promoted-rejection name ("cannot promote effectful function `" <> diagnostic-member-name name <> "` (effect " <> eff <> ") to the type level") kinds in
+      family-metadata-scan rest next-k next-sigs funs-rev tf-rev di-rev
+    DData _ name ps cs ->
+      let pdks = param-data-kinds-of kinds ps
+          k1 = if has-any-pdk pdks then context-add-data-param-kinds name pdks kinds else kinds in
+      family-metadata-scan rest (register-promoted-ctors k1 name cs) nat-sigs funs-rev tf-rev di-rev
+    DTypeFamily _ name ps _ _ _ ->
+      let pdks = param-data-kinds-of kinds ps
+          k1 = if has-any-pdk pdks then context-add-data-param-kinds name pdks kinds else kinds in
+      family-metadata-scan rest k1 nat-sigs funs-rev (d : tf-rev) di-rev
+    DTypeInstance _ _ _ _ ->
+      family-metadata-scan rest kinds nat-sigs funs-rev (d : tf-rev) di-rev
+    DDataFamily _ name ps ->
+      let pdks = param-data-kinds-of kinds ps
+          k1 = if has-any-pdk pdks then context-add-data-param-kinds name pdks kinds else kinds in
+      family-metadata-scan rest k1 nat-sigs funs-rev tf-rev di-rev
+    DDataInstance _ owner _ cs ->
+      family-metadata-scan rest (register-promoted-ctors kinds owner cs) nat-sigs funs-rev tf-rev (d : di-rev)
+    DFun _ _ _ ->
+      family-metadata-scan rest kinds nat-sigs (d : funs-rev) tf-rev di-rev
+    _ -> family-metadata-scan rest kinds nat-sigs funs-rev tf-rev di-rev
+
 collect-family-metadata: list/List Decl -> TypeContext -> Store -> (TypeContext, Store)
 collect-family-metadata ds kinds st =
-  let k0 = collect-promoted-rejections ds kinds
-      k1 = collect-pdk-and-promoted ds k0
-      k2 = collect-promoted-fns ds ds k1
+  let (k1, nat-sigs, funs-rev, tf-rev, di-rev) = family-metadata-scan ds kinds hash-map/empty [] [] []
+      k2 = case funs-rev of
+        [] -> k1
+        _ : _ -> collect-promoted-fns-indexed (index-clauses-backwards funs-rev hash-map/empty) nat-sigs hash-map/empty (reverse funs-rev) k1
       s0 = with-families-and-promoted (context-type-families k2) (context-promoted-fns k2) st
-  in case collect-type-family-rules ds k2 s0 of
-    (k3, s1) -> collect-data-family-instances ds k3 s1
+      (k3, s1) = case tf-rev of
+        [] -> (k2, s0)
+        _ : _ -> collect-type-family-rules (reverse tf-rev) k2 s0
+  in case di-rev of
+    [] -> (k3, s1)
+    _ : _ -> collect-data-family-instances (reverse di-rev) k3 s1
 -- The first binding named `name`. Below the module environment's cache
 -- entry the name index gives its position in the list and the entry's
 -- tree gives the binding at that position. The entry seals what is below
@@ -544,47 +542,110 @@ contract-parameters rows = case rows of
 refinement-contract-key: Json -> String
 refinement-contract-key row = let template = field "refinement" row in
   concat-all [contract-part (contract-parameters (field "parameters" row)), contract-part (contract-text (field "binder" template)), contract-part (contract-text (field "carrier" template)), contract-part (contract-text (field "predicate" template))]
-check-refinement-row: Span -> Json -> HashMap String String -> Store -> (HashMap String String, Store)
-check-refinement-row sp row seen st = case (field "kind" row, field "identity" row) of
-  (JStr kind, JStr identity) -> if kind /= "refinement" then (seen, st)
-    else let key = refinement-contract-key row in
-      case hash-map/lookup identity seen of
-        None -> (hash-map/insert identity key seen, st)
-        Some prior -> (seen, if key == prior then st else add-error sp "conflicting defining refinement contracts" st)
-  other -> (seen, st)
-check-refinement-rows: Span -> Json -> HashMap String String -> Store -> (HashMap String String, Store)
-check-refinement-rows sp rows seen st = case rows of
-  JArr row rest -> case check-refinement-row sp row seen st of (more, checked) -> check-refinement-rows sp rest more checked
-  other -> (seen, st)
-check-instance-refinements: Span -> Json -> HashMap String String -> Store -> (HashMap String String, Store)
-check-instance-refinements sp rows seen st = case rows of
-  JArr row rest -> case check-refinement-rows sp (resolved-nominals row) seen st of
-    (more, checked) -> case check-conditional-refinements sp (field "method_contracts" row) more checked of
-      (all, done) -> check-instance-refinements sp rest all done
-  other -> (seen, st)
-check-type-refinements: Span -> Json -> HashMap String String -> Store -> (HashMap String String, Store)
-check-type-refinements sp rows seen st = case rows of
-  JArr row rest -> case check-refinement-row sp row seen st of
-    (public, checked) -> case check-instance-refinements sp (field "ctors" row) public checked of
-      (more, done) -> check-type-refinements sp rest more done
-  other -> (seen, st)
-check-signature-refinements: Span -> Json -> HashMap String String -> Store -> (HashMap String String, Store)
-check-signature-refinements sp rows seen st = case rows of
-  JArr row rest -> case check-instance-refinements sp (field "methods" row) seen st of
-    (more, done) -> check-signature-refinements sp rest more done
-  other -> (seen, st)
-check-imported-refinements: list/List Decl -> HashMap String String -> Store -> (HashMap String String, Store)
-check-imported-refinements ds seen st = case ds of
+nominal-rows-of: Json -> Json
+nominal-rows-of metadata = case field "resolved" metadata of
+  JNull -> JArrEnd
+  row -> case field "measures" row of
+    JNull -> field "nominals" row
+    JArrEnd -> field "nominals" row
+    _ -> resolved-nominals metadata
+
+collect-refinement-row: Span -> Json -> list/List (Span, String, String) -> list/List (Span, String, String)
+collect-refinement-row sp row acc = case (field "kind" row, field "identity" row) of
+  (JStr kind, JStr identity) | kind == "refinement" -> (sp, identity, refinement-contract-key row) : acc
+  other -> acc
+
+collect-refinement-rows: Span -> Json -> list/List (Span, String, String) -> list/List (Span, String, String)
+collect-refinement-rows sp rows acc = case rows of
+  JArr row rest -> collect-refinement-rows sp rest (collect-refinement-row sp row acc)
+  other -> acc
+
+collect-conditional-refinements: Span -> Json -> list/List (Span, String, String) -> list/List (Span, String, String)
+collect-conditional-refinements sp rows acc = case rows of
+  JArr row rest ->
+    let checked = field "checked" row
+        a1 = collect-refinement-rows sp (nominal-rows-of (field "head" checked)) acc
+        a2 = collect-refinement-rows sp (nominal-rows-of (field "implementation" checked)) a1
+    in collect-conditional-refinements sp rest a2
+  other -> acc
+
+collect-instance-refinements: Span -> Json -> list/List (Span, String, String) -> list/List (Span, String, String)
+collect-instance-refinements sp rows acc = case rows of
+  JArr row rest ->
+    let a1 = collect-refinement-rows sp (nominal-rows-of row) acc
+        a2 = collect-conditional-refinements sp (field "method_contracts" row) a1
+    in collect-instance-refinements sp rest a2
+  other -> acc
+
+collect-type-refinements: Span -> Json -> list/List (Span, String, String) -> list/List (Span, String, String)
+collect-type-refinements sp rows acc = case rows of
+  JArr row rest ->
+    let a1 = collect-refinement-row sp row acc
+        a2 = collect-instance-refinements sp (field "ctors" row) a1
+    in collect-type-refinements sp rest a2
+  other -> acc
+
+collect-signature-refinements: Span -> Json -> list/List (Span, String, String) -> list/List (Span, String, String)
+collect-signature-refinements sp rows acc = case rows of
+  JArr row rest -> collect-signature-refinements sp rest (collect-instance-refinements sp (field "methods" row) acc)
+  other -> acc
+
+collect-decl-refinements-batch: list/List Decl -> list/List (Span, String, String) -> list/List (Span, String, String)
+collect-decl-refinements-batch ds acc = case ds of
+  [] -> reverse acc
+  (DExternal sp _ _ _ metadata) : rest ->
+    let a1 = collect-refinement-row sp metadata acc
+        a2 = collect-refinement-rows sp (nominal-rows-of metadata) a1
+    in collect-decl-refinements-batch rest a2
+  (DInterface sp _ _ metadata) : rest ->
+    let exports = field "exports" metadata
+        a1 = collect-type-refinements sp (field "types" exports) acc
+        a2 = collect-instance-refinements sp (field "values" exports) a1
+        a3 = collect-signature-refinements sp (field "signatures" exports) a2
+        a4 = collect-instance-refinements sp (field "instances" exports) a3
+    in collect-decl-refinements-batch rest a4
+  _ : rest -> collect-decl-refinements-batch rest acc
+
+chunk-weighted-decls: Nat -> (Decl -> Nat) -> list/List Decl -> Nat -> list/List Decl -> list/List (list/List Decl) -> list/List (list/List Decl)
+chunk-weighted-decls budget weight ds cur-w cur acc = case ds of
+  [] -> case cur of
+    [] -> reverse acc
+    _ : _ -> reverse (reverse cur : acc)
+  d : rest ->
+    let w = weight d in
+    if w == 0 then chunk-weighted-decls budget weight rest cur-w cur acc
+    else if cur-w > 0 && cur-w + w > budget then
+      chunk-weighted-decls budget weight rest w [d] (reverse cur : acc)
+    else
+      chunk-weighted-decls budget weight rest (cur-w + w) (d : cur) acc
+
+apply-refinement-entries: list/List (Span, String, String) -> HashMap String String -> Store -> (HashMap String String, Store)
+apply-refinement-entries entries seen st = case entries of
   [] -> (seen, st)
-  (DExternal sp name category syntax metadata) : rest -> case check-refinement-row sp metadata seen st of
-    (public, checked) -> case check-refinement-rows sp (resolved-nominals metadata) public checked of
-      (all, done) -> check-imported-refinements rest all done
-  (DInterface sp name hash metadata) : rest -> case check-type-refinements sp (field "types" (field "exports" metadata)) seen st of
-    (public, checked) -> case check-instance-refinements sp (field "values" (field "exports" metadata)) public checked of
-      (values, sv) -> case check-signature-refinements sp (field "signatures" (field "exports" metadata)) values sv of
-        (methods, sm) -> case check-instance-refinements sp (field "instances" (field "exports" metadata)) methods sm of
-          (all, done) -> check-imported-refinements rest all done
-  other : rest -> check-imported-refinements rest seen st
+  (sp, identity, key) : rest -> case hash-map/lookup-str identity seen of
+    None -> apply-refinement-entries rest (hash-map/insert-str identity key seen) st
+    Some prior -> apply-refinement-entries rest seen (if key == prior then st else add-error sp "conflicting defining refinement contracts" st)
+
+apply-refinement-chunks: list/List (list/List (Span, String, String)) -> HashMap String String -> Store -> (HashMap String String, Store)
+apply-refinement-chunks chunks seen st = case chunks of
+  [] -> (seen, st)
+  entries : rest -> case apply-refinement-entries entries seen st of
+    (next-seen, next-st) -> apply-refinement-chunks rest next-seen next-st
+
+refinement-decl-weight: Decl -> Nat
+refinement-decl-weight d = case d of
+  DInterface _ _ _ _ -> 16
+  DExternal _ _ _ _ _ -> 1
+  _ -> 0
+
+check-imported-refinements: list/List Decl -> HashMap String String -> Store -> (HashMap String String, Store)
+check-imported-refinements ds seen st =
+  let chunks = chunk-weighted-decls 64 refinement-decl-weight ds 0 [] [] in
+  case chunks of
+    [] -> (seen, st)
+    [single] -> apply-refinement-entries (collect-decl-refinements-batch single []) seen st
+    _ -> apply-refinement-chunks (parMap (\batch -> collect-decl-refinements-batch batch []) chunks) seen st
+
 register-private-refinement: Span -> String -> Json -> TypeContext -> Store -> (TypeContext, Store)
 register-private-refinement sp name row kinds st = case field "kind" row of
   JStr kind -> if kind /= "refinement" then (kinds, st)
@@ -611,19 +672,151 @@ collect-nominal-row sp name row kinds st = case imported-kinds kinds (field "par
           other -> kind-arrow qs in
     case register-nominal-kind sp name expected kinds parsed of
       (registered, checked) -> register-private-refinement sp name row registered checked
-collect-nominal-kinds: NominalIndex -> list/List Decl -> TypeContext -> Store -> (TypeContext, Store)
-collect-nominal-kinds index ds kinds st = case ds of
+nominal-memo-in-list: Json -> list/List Json -> Bool
+nominal-memo-in-list row rows = case rows of
+  [] -> False
+  prior : rest -> json-eq prior row || nominal-memo-in-list row rest
+
+nominal-memo-has: String -> Json -> HashMap String (list/List Json) -> Bool
+nominal-memo-has identity row memo = case hash-map/lookup-str identity memo of
+  Some rows -> nominal-memo-in-list row rows
+  None -> False
+
+nominal-memo-insert: String -> Json -> HashMap String (list/List Json) -> HashMap String (list/List Json)
+nominal-memo-insert identity row memo = case hash-map/lookup-str identity memo of
+  Some rows -> hash-map/insert-str identity (row : rows) memo
+  None -> hash-map/insert-str identity [row] memo
+
+collect-nominal-rows-memo: Span -> Json -> TypeContext -> Store -> HashMap String (list/List Json) -> (TypeContext, Store, HashMap String (list/List Json))
+collect-nominal-rows-memo sp rows kinds st memo = case rows of
+  JArr row rest -> case field "identity" row of
+    JStr identity ->
+      if nominal-memo-has identity row memo then
+        collect-nominal-rows-memo sp rest kinds st memo
+      else
+        let before-errs = store-error-count st in
+        case collect-nominal-row sp (interface-global identity) row kinds st of
+          (more, done) ->
+            let next-memo = if store-error-count done == before-errs then nominal-memo-insert identity row memo else memo in
+            collect-nominal-rows-memo sp rest more done next-memo
+    other -> (kinds, add-error sp "invalid resolved nominal identity" st, memo)
+  JArrEnd -> (kinds, st, memo)
+  other -> (kinds, add-error sp "invalid resolved nominal contracts" st, memo)
+
+collect-nominal-kinds-memo: NominalIndex -> list/List Decl -> TypeContext -> Store -> HashMap String (list/List Json) -> (TypeContext, Store)
+collect-nominal-kinds-memo index ds kinds st memo = case ds of
   [] -> (kinds, st)
   (DExternal s name category scheme metadata) : rest -> case resolved-text metadata of
-    None -> collect-nominal-kinds index rest kinds st
-    Some text -> if resolved-entry-valid metadata then
-      (case collect-nominal-rows s (resolved-nominals metadata) kinds st of (ks, sk) -> collect-nominal-kinds index rest ks sk)
-      else collect-nominal-kinds index rest kinds (add-error s "invalid resolved nominal contract" st)
-  (DInterface sp name hash metadata) : rest -> case (case hash-map/lookup name (index.projections) of
+    None -> collect-nominal-kinds-memo index rest kinds st memo
+    Some text -> if resolved-entry-valid-cached memo metadata then
+      (case collect-nominal-rows-memo s (nominal-rows-of metadata) kinds st memo of
+        (ks, sk, next-memo) -> collect-nominal-kinds-memo index rest ks sk next-memo)
+      else collect-nominal-kinds-memo index rest kinds (add-error s "invalid resolved nominal contract" st) memo
+  (DInterface sp name hash metadata) : rest -> case (case hash-map/lookup-str name (index.projections) of
     Some entry -> interface-nominal-kinds sp (entry.projected-rows) (entry.projected-plan) metadata kinds st
     None -> walk-interface-nominals sp (contract-usage-nominals metadata) metadata kinds st) of
-    (closed, done) -> collect-nominal-kinds index rest closed done
-  d : rest -> collect-nominal-kinds index rest kinds st
+    (closed, done) -> collect-nominal-kinds-memo index rest closed done memo
+  d : rest -> collect-nominal-kinds-memo index rest kinds st memo
+
+data NominalWorkItem
+  | NwiStep: Span -> NominalStep -> NominalWorkItem
+  | NwiInterface: Span -> String -> Json -> NominalWorkItem
+
+project-chunk-nominal-rows: Span -> Json -> HashMap String (list/List Json) -> list/List NominalWorkItem -> Option (HashMap String (list/List Json), list/List NominalWorkItem)
+project-chunk-nominal-rows sp rows memo acc = case rows of
+  JArr row rest -> case field "identity" row of
+    JStr identity ->
+      if nominal-memo-has identity row memo then
+        project-chunk-nominal-rows sp rest memo acc
+      else case project-nominal-row row [] of
+        Some [step] -> project-chunk-nominal-rows sp rest (nominal-memo-insert identity row memo) (NwiStep sp step : acc)
+        _ -> None
+    other -> None
+  JArrEnd -> Some (memo, acc)
+  other -> None
+
+collect-nominal-chunk: list/List Decl -> HashMap String (list/List Json) -> list/List NominalWorkItem -> Option (list/List NominalWorkItem)
+collect-nominal-chunk ds memo acc = case ds of
+  [] -> Some (reverse acc)
+  (DExternal s _ _ _ metadata) : rest -> case resolved-text metadata of
+    None -> collect-nominal-chunk rest memo acc
+    Some _ ->
+      if resolved-entry-valid-cached memo metadata then
+        case project-chunk-nominal-rows s (nominal-rows-of metadata) memo acc of
+          Some (next-memo, next-acc) -> collect-nominal-chunk rest next-memo next-acc
+          None -> None
+      else None
+  (DInterface sp name _ metadata) : rest ->
+    collect-nominal-chunk rest memo (NwiInterface sp name metadata : acc)
+  _ : rest -> collect-nominal-chunk rest memo acc
+
+apply-nominal-plan-seen: Span -> list/List NominalStep -> TypeContext -> Store -> HashMap String Kind -> (TypeContext, Store, HashMap String Kind)
+apply-nominal-plan-seen sp steps kinds st seen = case steps of
+  [] -> (kinds, st, seen)
+  step : rest -> case step of
+    ClosedNominalKind name k -> case hash-map/lookup-str name seen of
+      Some prior | kind-equal prior k -> apply-nominal-plan-seen sp rest kinds st seen
+      _ ->
+        let before = store-error-count st in
+        case register-nominal-kind sp name k kinds st of
+          (next, checked) ->
+            let next-seen = if store-error-count checked == before then hash-map/insert-str name k seen else seen in
+            apply-nominal-plan-seen sp rest next checked next-seen
+    ContextualNominalKind name row -> case collect-nominal-row sp name row kinds st of
+      (next, checked) -> apply-nominal-plan-seen sp rest next checked seen
+
+apply-nominal-work-items: NominalIndex -> list/List NominalWorkItem -> TypeContext -> Store -> HashMap String Kind -> (TypeContext, Store, HashMap String Kind)
+apply-nominal-work-items index items kinds st seen = case items of
+  [] -> (kinds, st, seen)
+  item : rest -> case item of
+    NwiStep sp step -> case step of
+      ClosedNominalKind name k -> case hash-map/lookup-str name seen of
+        Some prior | kind-equal prior k -> apply-nominal-work-items index rest kinds st seen
+        _ ->
+          let before = store-error-count st in
+          case register-nominal-kind sp name k kinds st of
+            (next, checked) ->
+              let next-seen = if store-error-count checked == before then hash-map/insert-str name k seen else seen in
+              apply-nominal-work-items index rest next checked next-seen
+      ContextualNominalKind name row -> case collect-nominal-row sp name row kinds st of
+        (next, checked) -> apply-nominal-work-items index rest next checked seen
+    NwiInterface sp name metadata -> case hash-map/lookup-str name (index.projections) of
+      Some entry -> case entry.projected-plan of
+        Some plan -> case apply-nominal-plan-seen sp plan kinds st seen of
+          (registered, checked, next-seen) | store-error-count checked == store-error-count st ->
+            apply-nominal-work-items index rest registered checked next-seen
+          _ -> case walk-interface-nominals sp (entry.projected-rows) metadata kinds st of
+            (closed, done) -> apply-nominal-work-items index rest closed done seen
+        None -> case walk-interface-nominals sp (entry.projected-rows) metadata kinds st of
+          (closed, done) -> apply-nominal-work-items index rest closed done seen
+      None -> case walk-interface-nominals sp (contract-usage-nominals metadata) metadata kinds st of
+        (closed, done) -> apply-nominal-work-items index rest closed done seen
+
+apply-nominal-chunks: NominalIndex -> list/List (Option (list/List NominalWorkItem)) -> TypeContext -> Store -> HashMap String Kind -> Option (TypeContext, Store)
+apply-nominal-chunks index chunks kinds st seen = case chunks of
+  [] -> Some (kinds, st)
+  None : _ -> None
+  Some items : rest -> case apply-nominal-work-items index items kinds st seen of
+    (next-kinds, next-st, next-seen) -> apply-nominal-chunks index rest next-kinds next-st next-seen
+
+nominal-decl-weight: Decl -> Nat
+nominal-decl-weight d = case d of
+  DExternal _ _ _ _ _ -> 1
+  DInterface _ _ _ _ -> 1
+  _ -> 0
+
+collect-nominal-kinds: NominalIndex -> list/List Decl -> TypeContext -> Store -> (TypeContext, Store)
+collect-nominal-kinds index ds kinds st =
+  let chunks = chunk-weighted-decls 64 nominal-decl-weight ds 0 [] [] in
+  case chunks of
+    [] -> (kinds, st)
+    [_] -> collect-nominal-kinds-memo index ds kinds st hash-map/empty
+    _ ->
+      let results = parMap (\batch -> collect-nominal-chunk batch hash-map/empty []) chunks
+          before-errs = store-error-count st
+      in case apply-nominal-chunks index results kinds st hash-map/empty of
+        Some (final-kinds, final-st) | store-error-count final-st == before-errs -> (final-kinds, final-st)
+        _ -> collect-nominal-kinds-memo index ds kinds st hash-map/empty
 
 interface-nominal-kinds: Span -> list/List Json -> Option (list/List NominalStep) -> Json -> TypeContext -> Store -> (TypeContext, Store)
 interface-nominal-kinds sp rows projected document kinds st = case projected of
@@ -710,9 +903,9 @@ project-constructor-kinds row backwards = project-nominal-array project-nominal-
 compact-nominal-plan: list/List NominalStep -> HashMap String Kind -> list/List NominalStep
 compact-nominal-plan steps seen = case steps of
   [] -> []
-  (ClosedNominalKind name k) : rest -> case hash-map/lookup name seen of
+  (ClosedNominalKind name k) : rest -> case hash-map/lookup-str name seen of
     Some prior | kind-equal prior k -> compact-nominal-plan rest seen
-    other -> (ClosedNominalKind name k) : (compact-nominal-plan rest (hash-map/insert name k seen))
+    other -> (ClosedNominalKind name k) : (compact-nominal-plan rest (hash-map/insert-str name k seen))
   step : rest -> step : (compact-nominal-plan rest seen)
 prepare-interface-nominal-plan: list/List Json -> Json -> Option (list/List NominalStep)
 prepare-interface-nominal-plan usage document = let exports = field "exports" document in
@@ -805,13 +998,19 @@ imported-typed-class sp owner rows classes kinds st = case (imported-class-row o
 imported-runtime-class-kinds: list/List (String, Json) -> TypeContext -> Store -> (TypeContext, Store)
 imported-runtime-class-kinds rows kinds st = case rows of
   [] -> (kinds, st)
-  (owner, row) : rest -> case imported-kinds kinds (field "parameters" row) (empty-store "imported class parameters") of
-    (params, checked) -> case store-errors checked of
-      [] -> let kind = kind-arrow params in
-        (case context-kind owner kinds of
-          None -> imported-runtime-class-kinds rest (context-add-kind owner kind kinds) st
-          Some old -> imported-runtime-class-kinds rest kinds (if kind-equal old kind then st else add-error zero "imported class kind disagrees with its defining parameters" st))
-      other -> imported-runtime-class-kinds rest kinds st
+  (owner, row) : rest ->
+    let params-json = field "parameters" row
+        kind-opt = case closed-parameter-kind params-json hash-map/empty of
+          Some k -> Some k
+          None -> case imported-kinds kinds params-json (empty-store "imported class parameters") of
+            (params, checked) -> case store-errors checked of
+              [] -> Some (kind-arrow params)
+              other -> None
+    in case kind-opt of
+      Some kind -> (case context-kind owner kinds of
+        None -> imported-runtime-class-kinds rest (context-add-kind owner kind kinds) st
+        Some old -> imported-runtime-class-kinds rest kinds (if kind-equal old kind then st else add-error zero "imported class kind disagrees with its defining parameters" st))
+      None -> imported-runtime-class-kinds rest kinds st
 checked-imported-classes: list/List (String, Json) -> ImportedClasses -> list/List (String, Kind) -> TypeContext -> list/List CoreClass -> HashMap String Bool -> list/List CoreClass
 checked-imported-classes remaining rows classes kinds descriptions seen = case remaining of
   [] -> descriptions
@@ -820,7 +1019,7 @@ checked-imported-classes remaining rows classes kinds descriptions seen = case r
         (local-kinds, prepared) -> case store-errors prepared of
           [] -> (case imported-typed-class zero owner rows classes local-kinds prepared of
             (Some description, checked) -> case store-errors checked of
-              [] -> checked-imported-classes rest rows classes kinds (description : descriptions) (hash-map/insert owner True seen)
+              [] -> checked-imported-classes rest rows classes kinds (description : descriptions) (hash-map/insert-str owner True seen)
               other -> checked-imported-classes rest rows classes kinds descriptions seen
             other -> checked-imported-classes rest rows classes kinds descriptions seen)
           other -> checked-imported-classes rest rows classes kinds descriptions seen)
@@ -828,7 +1027,7 @@ class-kinds: list/List (String, Json) -> TypeContext -> HashMap String Bool -> l
 class-kinds rows kinds seen found = case rows of
   [] -> found
   (name, row) : rest -> case context-kind name kinds of
-    Some kind | not (referenced name seen) -> class-kinds rest kinds (hash-map/insert name True seen) ((name, kind) : found)
+    Some kind | not (referenced name seen) -> class-kinds rest kinds (hash-map/insert-str name True seen) ((name, kind) : found)
     other -> class-kinds rest kinds seen found
 method-slot-valid: String -> String -> Nat -> ImportedClasses -> Bool
 method-slot-valid owner name slot rows = case imported-class-row owner rows of
@@ -884,13 +1083,13 @@ project-interface iface =
   in NominalProjection iface rows (prepare-interface-nominal-plan rows (iface.doc)) (project-tables (iface.doc))
 add-projection: NominalIndex -> NominalProjection -> NominalIndex
 add-projection index entry =
-  NominalIndex (hash-map/insert (entry.projected-interface.name) entry (index.projections))
+  NominalIndex (hash-map/insert-str (entry.projected-interface.name) entry (index.projections))
 projected-usage: NominalIndex -> String -> Json -> list/List Json
-projected-usage index name doc = case hash-map/lookup name (index.projections) of
+projected-usage index name doc = case hash-map/lookup-str name (index.projections) of
   Some entry -> entry.projected-rows
   None -> contract-usage-nominals doc
 interface-tables: NominalIndex -> String -> Json -> ArrayList RuntimeTable
-interface-tables index name doc = case hash-map/lookup name (index.projections) of
+interface-tables index name doc = case hash-map/lookup-str name (index.projections) of
   Some entry -> entry.projected-tables
   None -> project-tables doc
 project-interfaces: list/List LoadedInterface -> NominalIndex
@@ -923,10 +1122,10 @@ prepare-instance-syntax rows parsed = prepare-resolved-rows "id" rows parsed
 prepare-resolved-rows: String -> Json -> HashMap String ImportedSyntax -> HashMap String ImportedSyntax
 prepare-resolved-rows key rows parsed = case rows of
   JArr row rest -> (case (field key row, resolved-text row) of
-    (JStr identity, Some text) -> (case hash-map/lookup identity parsed of
+    (JStr identity, Some text) -> (case hash-map/lookup-str identity parsed of
       Some (QualifiedImport prior ty) | json-eq prior (field "resolved" row) -> prepare-resolved-rows key rest parsed
       other -> let entry = prepare-resolved-row row text in
-        prepare-resolved-rows key rest (hash-map/insert identity entry parsed))
+        prepare-resolved-rows key rest (hash-map/insert-str identity entry parsed))
     other -> prepare-resolved-rows key rest parsed)
   other -> parsed
 prepare-resolved-row: Json -> String -> ImportedSyntax
@@ -946,10 +1145,10 @@ prepare-import-syntax materialized declarations parsed = case declarations of
   (DExternal sp name category syntax metadata) : rest -> case (field "symbol" metadata, resolved-text metadata) of
     (JStr symbol, Some text) -> (case syntax of
       Some qualified | materialized && elem category ["value", "constructor", "method"] ->
-        prepare-import-syntax materialized rest (hash-map/insert symbol (QualifiedImport (field "resolved" metadata) qualified) parsed)
-      other -> (case hash-map/lookup symbol parsed of
+        prepare-import-syntax materialized rest (hash-map/insert-str symbol (QualifiedImport (field "resolved" metadata) qualified) parsed)
+      other -> (case hash-map/lookup-str symbol parsed of
         Some (ParsedImport prior result) | (prior == text) -> prepare-import-syntax materialized rest parsed
-        previous -> prepare-import-syntax materialized rest (hash-map/insert symbol (ParsedImport text (read-import-scheme text)) parsed)))
+        previous -> prepare-import-syntax materialized rest (hash-map/insert-str symbol (ParsedImport text (read-import-scheme text)) parsed)))
     other -> prepare-import-syntax materialized rest parsed
   other : rest -> prepare-import-syntax materialized rest parsed
 source-native-transition-contracts: Option NativePool -> list/List Decl -> Store -> (HashMap String Json, Store)
@@ -979,23 +1178,27 @@ context-with-native-transitions contracts context = case context of
       in TypeContext handling kinds aliases active current effects source-classes payloads fams
 -- A checked native-contract row is a body annotation, not an imported body.
 native-transition-contract: HashMap String Json -> String -> Json -> Bool
-native-transition-contract transitions name metadata = case hash-map/lookup name transitions of
-  Some pair -> case (field "category" pair, field "native_contract" pair) of
-    (JStr category, JNull) -> False
-    (JStr category, declared) -> (category == "function" || category == "primitive") && json-eq metadata declared
-    other -> False
-  None -> False
--- Only the full defining factory header can retire imported authority.
-native-transition-instance: HashMap String Json -> Json -> Bool
-native-transition-instance transitions row = case field "id" row of
-  JStr identity -> case hash-map/lookup (interface-global identity) transitions of
-    Some pair -> case (field "category" pair, field "header" pair, field "native_contract" pair) of
-      (JStr "instance", JNull, declared) -> False
-      (JStr "instance", header, JNull) -> False
-      (JStr "instance", header, declared) -> json-eq row header
+native-transition-contract transitions name metadata =
+  if hash-map/is-empty transitions then False
+  else case hash-map/lookup-str name transitions of
+    Some pair -> case (field "category" pair, field "native_contract" pair) of
+      (JStr category, JNull) -> False
+      (JStr category, declared) -> (category == "function" || category == "primitive") && json-eq metadata declared
       other -> False
     None -> False
-  other -> False
+-- Only the full defining factory header can retire imported authority.
+native-transition-instance: HashMap String Json -> Json -> Bool
+native-transition-instance transitions row =
+  if hash-map/is-empty transitions then False
+  else case field "id" row of
+    JStr identity -> case hash-map/lookup-str (interface-global identity) transitions of
+      Some pair -> case (field "category" pair, field "header" pair, field "native_contract" pair) of
+        (JStr "instance", JNull, declared) -> False
+        (JStr "instance", header, JNull) -> False
+        (JStr "instance", header, declared) -> json-eq row header
+        other -> False
+      None -> False
+    other -> False
 context-with-import-indexes: HashMap String ImportedSyntax -> HashMap String (list/List Json) -> TypeContext -> TypeContext
 context-with-import-indexes parsed foreign-rows context = case context of
   TypeContext handling kinds (aliases, refinements, prior, previous-foreign, records) active observers effects source-classes payloads fams ->
@@ -1043,61 +1246,227 @@ check-imported-contract kinds sp name category sc metadata st = if valid-type (s
   (if category == "constructor" then check-imported-constructor kinds sp name sc metadata st else check-imported-value sp sc metadata st)
   else st
 -- | Read an independently checked total-body observation.
+index-total-observations-loop: list/List ByteObservation -> HashMap String BodyBinding -> HashMap String BodyBinding
+index-total-observations-loop observers acc = case observers of
+  [] -> acc
+  (TotalObservation name binding) : rest -> case hash-map/lookup-str name acc of
+    Some _ -> index-total-observations-loop rest acc
+    None -> index-total-observations-loop rest (hash-map/insert-str name binding acc)
+  _ : rest -> index-total-observations-loop rest acc
+
+index-total-observations: TypeContext -> HashMap String BodyBinding
+index-total-observations context = case context of
+  TypeContext _ _ _ _ observers _ _ _ _ -> index-total-observations-loop observers hash-map/empty
+
+context-add-total-indexed: Span -> BodyBinding -> TypeContext -> HashMap String BodyBinding -> Store -> (TypeContext, HashMap String BodyBinding, Store)
+context-add-total-indexed sp binding context seen st =
+  let name = binding-name binding in
+  case hash-map/lookup-str name seen of
+    Some prior -> (context, seen, if binding-equal prior binding then st else add-error sp "conflicting defining total body declarations" st)
+    None -> case context of
+      TypeContext handling kinds aliases active observers effects source-classes payloads fams ->
+        (TypeContext handling kinds aliases active ((TotalObservation name binding) : observers) effects source-classes payloads fams,
+         hash-map/insert-str name binding seen, st)
+
 context-add-total: Span -> BodyBinding -> TypeContext -> Store -> (TypeContext, Store)
 context-add-total sp binding context st = case context-total-observation (binding-name binding) context of
   Some prior -> (context, if binding-equal prior binding then st else add-error sp "conflicting defining total body declarations" st)
   None -> (case context of TypeContext handling kinds aliases active observers effects source-classes payloads fams -> (TypeContext handling kinds aliases active ((TotalObservation (binding-name binding) binding) : observers) effects source-classes payloads fams, st))
-collect-total-metadata: Option InterfaceSet -> Span -> String -> String -> Json -> list/List (String, Kind) -> TypeContext -> Store -> (TypeContext, Store)
-collect-total-metadata admitted sp name native metadata classes kinds st = case field "keyed_ordering" metadata of
-  JNull -> collect-closed-body admitted sp name native metadata classes kinds st
+
+collect-total-metadata: Option InterfaceSet -> Span -> String -> String -> Json -> list/List (String, Kind) -> TypeContext -> HashMap String BodyBinding -> Store -> (TypeContext, HashMap String BodyBinding, Store)
+collect-total-metadata admitted sp name native metadata classes kinds seen st = case field "keyed_ordering" metadata of
+  JNull -> collect-closed-body admitted sp name native metadata classes kinds seen st
   doc -> (case read-keyed-ordering native doc of
-    Some function -> collect-defining-body sp name native metadata classes kinds function st
-    None -> (kinds, add-error sp "invalid defining keyed ordering body" st))
-collect-defining-body: Span -> String -> String -> Json -> list/List (String, Kind) -> TypeContext -> TotalFunction -> Store -> (TypeContext, Store)
-collect-defining-body sp name native metadata classes kinds function st = case imported-scheme sp classes kinds (TName sp "Int") metadata st of
+    Some function -> collect-defining-body sp name native metadata classes kinds seen function st
+    None -> (kinds, seen, add-error sp "invalid defining keyed ordering body" st))
+collect-defining-body: Span -> String -> String -> Json -> list/List (String, Kind) -> TypeContext -> HashMap String BodyBinding -> TotalFunction -> Store -> (TypeContext, HashMap String BodyBinding, Store)
+collect-defining-body sp name native metadata classes kinds seen function st = case imported-scheme sp classes kinds (TName sp "Int") metadata st of
   (sc, checked) -> (case check-body-binding name native "external" sc function of
-    Some binding -> context-add-total sp binding kinds checked
-    None -> (kinds, add-error sp "executable body disagrees with its complete defining declaration" checked))
-collect-closed-body: Option InterfaceSet -> Span -> String -> String -> Json -> list/List (String, Kind) -> TypeContext -> Store -> (TypeContext, Store)
-collect-closed-body admitted sp name native metadata classes kinds st = case field "total_body" metadata of
-  JNull -> (kinds, st)
+    Some binding -> context-add-total-indexed sp binding kinds seen checked
+    None -> (kinds, seen, add-error sp "executable body disagrees with its complete defining declaration" checked))
+collect-closed-body: Option InterfaceSet -> Span -> String -> String -> Json -> list/List (String, Kind) -> TypeContext -> HashMap String BodyBinding -> Store -> (TypeContext, HashMap String BodyBinding, Store)
+collect-closed-body admitted sp name native metadata classes kinds seen st = case field "total_body" metadata of
+  JNull -> (kinds, seen, st)
   doc ->
     let prior = (case admitted of Some interfaces -> admitted-packed-function native doc interfaces; None -> None) in
     case prior of
-      Some function -> collect-defining-body sp name native metadata classes kinds function st
+      Some function -> collect-defining-body sp name native metadata classes kinds seen function st
       None -> case check-total-function doc native of
-        Some function -> collect-defining-body sp name native metadata classes kinds function st
-        None -> diagnose-closed-body sp native doc kinds st
+        Some function -> collect-defining-body sp name native metadata classes kinds seen function st
+        None -> case diagnose-closed-body sp native doc kinds st of (ks, err-st) -> (ks, seen, err-st)
 -- Keep the existing refusal distinctions off the successful path.
 diagnose-closed-body: Span -> String -> Json -> TypeContext -> Store -> (TypeContext, Store)
 diagnose-closed-body sp native doc kinds st = case check-total-graph doc of
   Some graph -> if not (total-graph-for-roots graph [native]) then (kinds, add-error sp "total body contains unrelated definitions" st)
     else (kinds, add-error sp "total body has no actual defining value identity" st)
   None -> (kinds, add-error sp "invalid defining total body graph" st)
-collect-private-measures: Option InterfaceSet -> Span -> Json -> list/List (String, Kind) -> TypeContext -> Store -> (TypeContext, Store)
-collect-private-measures admitted sp rows classes kinds st = case rows of
+collect-private-measures: Option InterfaceSet -> Span -> Json -> list/List (String, Kind) -> TypeContext -> HashMap String BodyBinding -> Store -> (TypeContext, HashMap String BodyBinding, Store)
+collect-private-measures admitted sp rows classes kinds seen st = case rows of
   JArr row rest -> (case field "identity" row of
-    JStr native -> (case collect-total-metadata admitted sp (interface-global native) native row classes kinds st of
-      (more, checked) -> collect-private-measures admitted sp rest classes more checked)
-    other -> (kinds, add-error sp "defining measure has no identity" st))
-  JArrEnd -> (kinds, st)
-  other -> (kinds, add-error sp "invalid defining measure declarations" st)
-collect-body-contracts: HashMap String Json -> Option InterfaceSet -> list/List Decl -> list/List (String, Kind) -> TypeContext -> Store -> (TypeContext, Store)
-collect-body-contracts transitions admitted ds classes kinds st = case ds of
+    JStr native -> (case collect-total-metadata admitted sp (interface-global native) native row classes kinds seen st of
+      (more, next-seen, checked) -> collect-private-measures admitted sp rest classes more next-seen checked)
+    other -> (kinds, seen, add-error sp "defining measure has no identity" st))
+  JArrEnd -> (kinds, seen, st)
+  other -> (kinds, seen, add-error sp "invalid defining measure declarations" st)
+
+has-nonempty-measures: Json -> Bool
+has-nonempty-measures j = case j of
+  JArrEnd -> False
+  _ -> True
+
+has-conditional-mc-measures: Json -> Bool
+has-conditional-mc-measures rows = case rows of
+  JArr row rest ->
+    let checked = field "checked" row in
+    has-nonempty-measures (resolved-measures (field "head" checked))
+      || has-nonempty-measures (resolved-measures (field "implementation" checked))
+      || has-conditional-mc-measures rest
+  _ -> False
+
+has-conditional-instance-measures: HashMap String Json -> Json -> Bool
+has-conditional-instance-measures transitions rows = case rows of
+  JArr row rest ->
+    if native-transition-instance transitions row then has-conditional-instance-measures transitions rest
+    else has-conditional-mc-measures (field "method_contracts" row) || has-conditional-instance-measures transitions rest
+  _ -> False
+
+filter-body-contract-decls: HashMap String Json -> list/List Decl -> list/List Decl -> list/List Decl
+filter-body-contract-decls transitions ds acc = case ds of
+  [] -> reverse acc
+  d : rest -> case d of
+    DExternal _ name category _ metadata ->
+      if category == "native-contract" && native-transition-contract transitions name metadata then
+        filter-body-contract-decls transitions rest acc
+      else if has-nonempty-measures (resolved-measures metadata) then
+        filter-body-contract-decls transitions rest (d : acc)
+      else case (field "total_body" metadata, field "keyed_ordering" metadata) of
+        (JNull, JNull) -> filter-body-contract-decls transitions rest acc
+        _ -> filter-body-contract-decls transitions rest (d : acc)
+    DInterface _ _ _ metadata ->
+      if has-conditional-instance-measures transitions (field "instances" (field "exports" metadata)) then
+        filter-body-contract-decls transitions rest (d : acc)
+      else filter-body-contract-decls transitions rest acc
+    _ -> filter-body-contract-decls transitions rest acc
+
+store-unchanged: Store -> Nat -> Nat -> Nat -> Nat -> Bool
+store-unchanged s1 base-next base-prom-len base-num-len base-orig-len =
+  s1.next == base-next
+    && store-error-count s1 == 0
+    && length-nat (s1.promoted) == base-prom-len
+    && length-nat (s1.numbers) == base-num-len
+    && length-nat (s1.intrinsic-origins) == base-orig-len
+
+pre-defining-body: Span -> String -> String -> Json -> list/List (String, Kind) -> TypeContext -> TotalFunction -> Store -> Nat -> Nat -> Nat -> Nat -> Option BodyBinding
+pre-defining-body sp name native metadata classes kinds function base-st base-next base-prom-len base-num-len base-orig-len =
+  case imported-scheme sp classes kinds (TName sp "Int") metadata base-st of
+    (sc, s1) ->
+      if store-unchanged s1 base-next base-prom-len base-num-len base-orig-len then
+        check-body-binding name native "external" sc function
+      else None
+
+pre-total-metadata: Option InterfaceSet -> Span -> String -> String -> Json -> list/List (String, Kind) -> TypeContext -> Store -> Nat -> Nat -> Nat -> Nat -> Option (Option BodyBinding)
+pre-total-metadata admitted sp name native metadata classes kinds base-st base-next base-prom-len base-num-len base-orig-len =
+  case field "keyed_ordering" metadata of
+    JNull -> case field "total_body" metadata of
+      JNull -> Some None
+      doc ->
+        let prior = case admitted of Some interfaces -> admitted-packed-function native doc interfaces; None -> None
+            fn-opt = case prior of Some f -> Some f; None -> check-total-function doc native in
+        case fn-opt of
+          Some function -> case pre-defining-body sp name native metadata classes kinds function base-st base-next base-prom-len base-num-len base-orig-len of
+            Some b -> Some (Some b)
+            None -> None
+          None -> None
+    doc -> case read-keyed-ordering native doc of
+      Some function -> case pre-defining-body sp name native metadata classes kinds function base-st base-next base-prom-len base-num-len base-orig-len of
+        Some b -> Some (Some b)
+        None -> None
+      None -> None
+
+pre-private-measures: Option InterfaceSet -> Span -> Json -> list/List (String, Kind) -> TypeContext -> Store -> Nat -> Nat -> Nat -> Nat -> list/List (Span, BodyBinding) -> Option (TypeContext, list/List (Span, BodyBinding))
+pre-private-measures admitted sp rows classes kinds base-st base-next base-prom-len base-num-len base-orig-len acc = case rows of
+  JArr row rest -> case field "identity" row of
+    JStr native -> case pre-total-metadata admitted sp (interface-global native) native row classes kinds base-st base-next base-prom-len base-num-len base-orig-len of
+      Some (Some binding) ->
+        let next-kinds = case context-add-total sp binding kinds base-st of (k1, _) -> k1 in
+        pre-private-measures admitted sp rest classes next-kinds base-st base-next base-prom-len base-num-len base-orig-len ((sp, binding) : acc)
+      Some None -> pre-private-measures admitted sp rest classes kinds base-st base-next base-prom-len base-num-len base-orig-len acc
+      None -> None
+    _ -> None
+  JArrEnd -> Some (kinds, acc)
+  _ -> None
+
+pre-body-contracts-batch: Option InterfaceSet -> list/List (String, Kind) -> TypeContext -> Store -> Nat -> Nat -> Nat -> Nat -> list/List Decl -> list/List (Span, BodyBinding) -> Option (list/List (Span, BodyBinding))
+pre-body-contracts-batch admitted classes kinds base-st base-next base-prom-len base-num-len base-orig-len ds acc = case ds of
+  [] -> Some (reverse acc)
+  d : rest -> case d of
+    DExternal sp name category _ metadata ->
+      case pre-private-measures admitted sp (resolved-measures metadata) classes kinds base-st base-next base-prom-len base-num-len base-orig-len acc of
+        None -> None
+        Some (with-private, a1) -> case (field "total_body" metadata, field "keyed_ordering" metadata) of
+          (JNull, JNull) -> pre-body-contracts-batch admitted classes kinds base-st base-next base-prom-len base-num-len base-orig-len rest a1
+          _ -> if category /= "value" then None
+            else case field "symbol" metadata of
+              JStr native -> case pre-total-metadata admitted sp name native metadata classes with-private base-st base-next base-prom-len base-num-len base-orig-len of
+                Some (Some binding) -> pre-body-contracts-batch admitted classes kinds base-st base-next base-prom-len base-num-len base-orig-len rest ((sp, binding) : a1)
+                Some None -> pre-body-contracts-batch admitted classes kinds base-st base-next base-prom-len base-num-len base-orig-len rest a1
+                None -> None
+              _ -> None
+    _ -> None
+
+apply-total-bindings-indexed: list/List (Span, BodyBinding) -> TypeContext -> HashMap String BodyBinding -> Store -> (TypeContext, HashMap String BodyBinding, Store)
+apply-total-bindings-indexed items kinds seen st = case items of
+  [] -> (kinds, seen, st)
+  (sp, binding) : rest -> case context-add-total-indexed sp binding kinds seen st of
+    (next-k, next-seen, next-st) -> apply-total-bindings-indexed rest next-k next-seen next-st
+
+apply-body-contract-chunks: list/List (Option (list/List (Span, BodyBinding))) -> TypeContext -> HashMap String BodyBinding -> Store -> Option (TypeContext, Store)
+apply-body-contract-chunks chunks kinds seen st = case chunks of
+  [] -> Some (kinds, st)
+  None : _ -> None
+  Some items : rest -> case apply-total-bindings-indexed items kinds seen st of
+    (next-k, next-seen, next-st) -> apply-body-contract-chunks rest next-k next-seen next-st
+
+collect-body-contracts-serial: HashMap String Json -> Option InterfaceSet -> list/List Decl -> list/List (String, Kind) -> TypeContext -> HashMap String BodyBinding -> Store -> (TypeContext, Store)
+collect-body-contracts-serial transitions admitted ds classes kinds seen st = case ds of
   [] -> (kinds, st)
   (DExternal sp name category syntax metadata) : rest ->
-    if category == "native-contract" && native-transition-contract transitions name metadata then collect-body-contracts transitions admitted rest classes kinds st else
-    (case collect-private-measures admitted sp (resolved-measures metadata) classes kinds st of
-      (with-private, checked) -> (case (field "total_body" metadata, field "keyed_ordering" metadata) of
-        (JNull, JNull) -> collect-body-contracts transitions admitted rest classes with-private checked
+    if category == "native-contract" && native-transition-contract transitions name metadata then collect-body-contracts-serial transitions admitted rest classes kinds seen st else
+    (case collect-private-measures admitted sp (resolved-measures metadata) classes kinds seen st of
+      (with-private, seen1, checked) -> (case (field "total_body" metadata, field "keyed_ordering" metadata) of
+        (JNull, JNull) -> collect-body-contracts-serial transitions admitted rest classes with-private seen1 checked
         doc -> if category /= "value" then (kinds, add-error sp "total bodies require actual external value declarations" checked)
           else (case field "symbol" metadata of
-            JStr native -> (case collect-total-metadata admitted sp name native metadata classes with-private checked of
-              (more, done) -> collect-body-contracts transitions admitted rest classes more done)
+            JStr native -> (case collect-total-metadata admitted sp name native metadata classes with-private seen1 checked of
+              (more, seen2, done) -> collect-body-contracts-serial transitions admitted rest classes more seen2 done)
             other -> (kinds, add-error sp "total body has no actual exported symbol" checked))))
-  (DInterface sp name hash metadata) : rest -> case collect-conditional-instance-measures transitions sp (field "instances" (field "exports" metadata)) classes kinds st of
-    (more, done) -> collect-body-contracts transitions admitted rest classes more done
-  other : rest -> collect-body-contracts transitions admitted rest classes kinds st
+  (DInterface sp name hash metadata) : rest -> case collect-conditional-instance-measures transitions sp (field "instances" (field "exports" metadata)) classes kinds seen st of
+    (more, seen1, done) -> collect-body-contracts-serial transitions admitted rest classes more seen1 done
+  other : rest -> collect-body-contracts-serial transitions admitted rest classes kinds seen st
+
+body-contract-decl-weight: Decl -> Nat
+body-contract-decl-weight _ = 1
+
+collect-body-contracts: HashMap String Json -> Option InterfaceSet -> list/List Decl -> list/List (String, Kind) -> TypeContext -> Store -> (TypeContext, Store)
+collect-body-contracts transitions admitted ds classes kinds st =
+  let work = filter-body-contract-decls transitions ds [] in
+  case work of
+    [] -> (kinds, st)
+    _ : _ ->
+      let seen0 = index-total-observations kinds in
+      if length-nat work < 8 then
+        collect-body-contracts-serial transitions admitted work classes kinds seen0 st
+      else
+        let base-st = store-clear-errors st
+            base-next = st.next
+            base-prom-len = length-nat (st.promoted)
+            base-num-len = length-nat (st.numbers)
+            base-orig-len = length-nat (st.intrinsic-origins)
+            chunks = chunk-weighted-decls 8 body-contract-decl-weight work 0 [] []
+            parts = parMap (\batch -> pre-body-contracts-batch admitted classes kinds base-st base-next base-prom-len base-num-len base-orig-len batch []) chunks
+        in case apply-body-contract-chunks parts kinds seen0 st of
+          Some res -> res
+          None -> collect-body-contracts-serial transitions admitted work classes kinds seen0 st
 register-total-value: Span -> String -> Scheme -> TypeContext -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
 register-total-value sp name sc kinds env st = case context-total-observation name kinds of
   Some binding -> if not (binding-matches name "external" sc binding) then (env, add-error sp "actual imported value disagrees with defining total body scheme" st)
@@ -1224,7 +1593,7 @@ matching-imported-foreign rows = case rows of
 imported-foreign-row: String -> TypeContext -> Option Json
 imported-foreign-row identity context = case context of
   TypeContext handling kinds (aliases, refinements, parsed, foreign-rows, records) active observers effects source-classes payloads fams ->
-    (case hash-map/lookup identity foreign-rows of
+    (case hash-map/lookup-str identity foreign-rows of
       Some rows -> matching-imported-foreign rows
       None -> None)
 -- | Keep defining total bodies and legacy display-only values on their existing paths without granting new intrinsic authority.
@@ -1400,10 +1769,10 @@ clause-index ds = index-clauses-backwards (reverse ds) hash-map/empty
 index-clauses-backwards: list/List Decl -> HashMap String (list/List (list/List Pat, Expr)) -> HashMap String (list/List (list/List Pat, Expr))
 index-clauses-backwards ds index = case ds of
   [] -> index
-  (DFun s name cs) : rest -> index-clauses-backwards rest (hash-map/insert name (cs <> indexed-clauses name index) index)
+  (DFun s name cs) : rest -> index-clauses-backwards rest (hash-map/insert-str name (cs <> indexed-clauses name index) index)
   other : rest -> index-clauses-backwards rest index
 indexed-clauses: String -> HashMap String (list/List (list/List Pat, Expr)) -> list/List (list/List Pat, Expr)
-indexed-clauses name index = case hash-map/lookup name index of Some cs -> cs; None -> []
+indexed-clauses name index = case hash-map/lookup-str name index of Some cs -> cs; None -> []
 usage-json-rows: list/List Json -> Json
 usage-json-rows rows = case rows of
   [] -> JArrEnd
@@ -1428,22 +1797,15 @@ collect-instance-nominals sp rows kinds st = case rows of
       (all, done) -> collect-instance-nominals sp rest all done
   JArrEnd -> (kinds, st)
   other -> (kinds, add-error sp "invalid instance contract array" st)
-check-conditional-refinements: Span -> Json -> HashMap String String -> Store -> (HashMap String String, Store)
-check-conditional-refinements sp rows seen st = case rows of
+collect-conditional-measures: Span -> Json -> list/List (String, Kind) -> TypeContext -> HashMap String BodyBinding -> Store -> (TypeContext, HashMap String BodyBinding, Store)
+collect-conditional-measures sp rows classes kinds seen st = case rows of
   JArr row rest -> let checked = field "checked" row in
-    case check-refinement-rows sp (resolved-nominals (field "head" checked)) seen st of
-      (head, sh) -> case check-refinement-rows sp (resolved-nominals (field "implementation" checked)) head sh of
-        (actual, sa) -> check-conditional-refinements sp rest actual sa
-  other -> (seen, st)
-collect-conditional-measures: Span -> Json -> list/List (String, Kind) -> TypeContext -> Store -> (TypeContext, Store)
-collect-conditional-measures sp rows classes kinds st = case rows of
-  JArr row rest -> let checked = field "checked" row in
-    case collect-private-measures None sp (resolved-measures (field "head" checked)) classes kinds st of
-      (head, sh) -> case collect-private-measures None sp (resolved-measures (field "implementation" checked)) classes head sh of
-        (actual, sa) -> collect-conditional-measures sp rest classes actual sa
-  other -> (kinds, st)
-collect-conditional-instance-measures: HashMap String Json -> Span -> Json -> list/List (String, Kind) -> TypeContext -> Store -> (TypeContext, Store)
-collect-conditional-instance-measures transitions sp rows classes kinds st = case rows of
-  JArr row rest -> if native-transition-instance transitions row then collect-conditional-instance-measures transitions sp rest classes kinds st else case collect-conditional-measures sp (field "method_contracts" row) classes kinds st of
-    (more, done) -> collect-conditional-instance-measures transitions sp rest classes more done
-  other -> (kinds, st)
+    case collect-private-measures None sp (resolved-measures (field "head" checked)) classes kinds seen st of
+      (head, seen1, sh) -> case collect-private-measures None sp (resolved-measures (field "implementation" checked)) classes head seen1 sh of
+        (actual, seen2, sa) -> collect-conditional-measures sp rest classes actual seen2 sa
+  other -> (kinds, seen, st)
+collect-conditional-instance-measures: HashMap String Json -> Span -> Json -> list/List (String, Kind) -> TypeContext -> HashMap String BodyBinding -> Store -> (TypeContext, HashMap String BodyBinding, Store)
+collect-conditional-instance-measures transitions sp rows classes kinds seen st = case rows of
+  JArr row rest -> if native-transition-instance transitions row then collect-conditional-instance-measures transitions sp rest classes kinds seen st else case collect-conditional-measures sp (field "method_contracts" row) classes kinds seen st of
+    (more, seen1, done) -> collect-conditional-instance-measures transitions sp rest classes more seen1 done
+  other -> (kinds, seen, st)

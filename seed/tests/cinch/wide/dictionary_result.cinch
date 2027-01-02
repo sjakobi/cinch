@@ -1,0 +1,7 @@
+-- expect: run 0
+-- modules: fixture/widen.cinch
+import fixture/widen
+import data/wide as wide
+
+main: Int
+main = if wide/eq-u128 (read-sample ()) 18446744073709551637 then 0 else 1

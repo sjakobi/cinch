@@ -61,7 +61,7 @@ Start at [chapter 2](02-values-and-layout.md) for literal, layout, and operator 
 
 | Chapter | What it covers |
 | --- | --- |
-| [18. Compile-time rules, queries, and macros](18-staging-and-macros.md) | Query compiler facts with `meta` rules and custom lints, pin inputs with `snapshot`, and generate typed code with `quote-*`. |
+| [18. Compile-time rules, queries, and macros](18-staging-and-macros.md) | Query compile-time and runtime tables with `data/table` and `data/query`, write recursive `query` fixed points, define typed `meta/attr` attributes, and generate checked declarations with `meta insert` and `quote-*`. |
 | [19. Laws, rewrites, and performance](19-rewrites-and-performance.md) | Register rewrite laws with `#[rewrite]`, verify purity and linear barriers, apply attribute hints, and inspect optimizer reports. |
 | [20. Foreign code, layouts, and target profiles](20-foreign-code-and-targets.md) | Declare a foreign boundary, handle imports, exports, and blocking, and read target evidence. |
 | [21. State evolution and temporal contracts](21-upgrades-and-contracts.md) | Version live state with `Upgrade` instances, guard transitions with temporal invariants, and compose instrumentation safely. |

@@ -1,0 +1,43 @@
+import cinch/source-body-order (source-body-waves)
+import data/bool (not)
+import data/list (Cons, List, Nil)
+
+ordered: Bool
+ordered = case source-body-waves [
+  ("root", ["external"], ["root"]),
+  ("other", [], []),
+  ("left", ["root"], ["other"]),
+  ("right", [], ["root", "root"]),
+  ("last", [], ["left", "other"])
+  ] of
+  Ok [[["root"], ["other"]], [["left"], ["right"]], [["last"]]] -> True
+  _ -> False
+
+forward: Bool
+forward = case source-body-waves [
+  ("use", [], ["leaf"]),
+  ("cycle", [], ["peer"]),
+  ("peer", [], ["cycle"]),
+  ("leaf", [], [])
+  ] of
+  Ok [[["leaf"], ["cycle", "peer"]], [["use"]]] -> True
+  _ -> False
+
+duplicate: Bool
+duplicate = case source-body-waves [("x", ["x"], []), ("x", [], [])] of
+  Err "duplicate Source body scheduling identity: x" -> True
+  _ -> False
+
+self-cycle: Bool
+self-cycle = case source-body-waves [("x", ["x"], [])] of
+  Err "Source body signature-index dependency cycle: x -> x (same recursive group)" -> True
+  _ -> False
+
+mutual: Bool
+mutual = case source-body-waves [("early", ["later"], []), ("later", [], ["early"])] of
+  Err "Source body signature-index dependency cycle: early -> later (same recursive group)" -> True
+  _ -> False
+
+main: Int
+main = if not ordered then 1 else if not forward then 2 else if not duplicate then 3
+  else if not self-cycle then 4 else if not mutual then 5 else 0

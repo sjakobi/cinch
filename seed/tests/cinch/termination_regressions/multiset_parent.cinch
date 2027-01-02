@@ -1,0 +1,14 @@
+-- expect: refuse "terminat"
+data Tree
+  | Tip: Tree
+  | Fork: Tree -> Tree -> Tree
+
+visit: List Tree -> Nat
+visit pending = case pending of
+  Nil -> 0
+  Cons node rest -> case node of
+    Tip -> visit rest
+    Fork left right -> visit (Cons left (Cons node rest))
+
+main: Int
+main = 0

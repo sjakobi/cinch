@@ -20,7 +20,7 @@ import cinch/load (json-rows, nominal-owner)
 import cinch/native-mutation (native-materialized-type-contracts)
 import cinch/nominal (
   definition-member, global-data-string-string, interface-global, kernel-type-name,
-  qualify-refinement-predicate, qualify-resolved, resolved-text
+  qualify-refinement-predicate, qualify-resolved, resolved-text, source-global
 )
 import cinch/parse/type (parse-scheme)
 import cinch/promote
@@ -85,7 +85,7 @@ export array-import-binding, array-or-ad-canonical, array-quantifiers-match, bin
   elaboration-all-bindings, elaboration-proof-goals, find-data-param-kinds, foreign-defining-owner,
   has-any-pdk, identity-scheme, imported-carrier-kinds, imported-kinds, imported-observation-scheme,
   imported-refinement, infer-nat-vars-in-arg, infer-nat-vars-in-pats, infer-pat-var-kinds,
-  kernel-canonical-type, kind-arrow, kind-domains, law-class-arguments, law-local-quantifiers,
+  kernel-canonical-type, kernel-canonical-type-in, kind-arrow, kind-domains, law-class-arguments, law-local-quantifiers,
   law-type-locals, needs-inference, normalize-patterns, param-data-kinds-of, pattern-vars-to-quants,
   phantom-signature-groups, refine-phantom-data-kinds, register-imported-array,
   register-imported-mvar, register-nominal-kind, rewrite-wildcards-list, source-effect-kind,
@@ -193,6 +193,7 @@ expression-needs e = case e of
   EIf s c a b -> expression-needs c || expression-needs a || expression-needs b
   ECase s value alts -> expression-needs value || expression-needs alts
   EForget s atoms body -> True
+  EAttr s _ body -> True
   EAnn s body ty -> needs-type ty || expression-needs body
   EBin s op a b -> expression-needs a || expression-needs b
   ENeg s x -> expression-needs x
@@ -215,14 +216,18 @@ module-needs ms = case ms of
   [] -> False
   m : rest -> let ds = module-decls m in
     needs-decls ds || unknown-declaration-types ds (data-names ds) || module-needs rest
-unknown-type-names: list/List String -> list/List String -> Bool
-unknown-type-names names known = any (\name -> not (primitive name) && not (elem name known)) names
-unknown-constructor-types: list/List (String, TypeExpr) -> list/List String -> Bool
-unknown-constructor-types cs known = any (\(name, ty) -> unknown-type-names (type-names ty) known) cs
-unknown-declaration-types: list/List Decl -> list/List String -> Bool
+-- A type parameter is local to its declaration. Keep that small list
+-- separate from the shared module index so it cannot leak to a sibling.
+unknown-type-names: list/List String -> list/List String -> HashMap String () -> Bool
+unknown-type-names names params known = any (\name ->
+  not (primitive name) && not (elem name params)
+    && (case hash-map/lookup name known of Some _ -> False; None -> True)) names
+unknown-constructor-types: list/List (String, TypeExpr) -> list/List String -> HashMap String () -> Bool
+unknown-constructor-types cs params known = any (\(name, ty) -> unknown-type-names (type-names ty) params known) cs
+unknown-declaration-types: list/List Decl -> HashMap String () -> Bool
 unknown-declaration-types ds known = any (\decl -> case decl of
-  DSig s name ty -> unknown-type-names (type-names ty) known
-  DData s name ps cs -> unknown-constructor-types cs (parameter-names-for-check ps <> known)
+  DSig s name ty -> unknown-type-names (type-names ty) [] known
+  DData s name ps cs -> unknown-constructor-types cs (parameter-names-for-check ps) known
   d -> False) ds
 find-data-param-kinds: String -> String -> list/List (String, list/List (Option PromotedDataKind)) -> list/List (Option PromotedDataKind)
 find-data-param-kinds raw canon entries = case entries of
@@ -410,7 +415,6 @@ class-signature-types declarations = filter-map (\d -> case d of
 
 -- | Group only source-owned declaration signatures by their canonical defining module.
 -- Imported interface schemes never rewrite a source datatype's parameter kinds.
-#[diverges]
 phantom-signature-groups: list/List Decl -> HashMap String (list/List TypeExpr) -> HashMap String (list/List TypeExpr)
 phantom-signature-groups declarations groups = case declarations of
   [] -> groups
@@ -641,16 +645,23 @@ check-mvar-kernel-scheme sp actual wanted st =
     add-error sp ("MVar intrinsic requires its exact checked polymorphic kernel scheme and effects: " <> display-type-text (scheme-body wanted)) st
   else st
 
--- | Match both the resolved value contract and its defining foreign row against one canonical plan.
-register-imported-mvar: Span -> String -> Scheme -> list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
-register-imported-mvar sp name actual classes context env st = case context-mvar-observation name context of
+-- | Check the defining observation against the kernel plan. Public
+-- bindings additionally have a resolved value scheme, which must agree.
+-- A private dependency gets its scheme only from the checked observation.
+register-imported-mvar: Span -> String -> Option Scheme -> list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
+register-imported-mvar sp name published classes context env st = case context-mvar-observation name context of
   Some row -> (case (field "external" row, field "type" row) of
     (JStr symbol, JStr declared) -> (case mvar-plan symbol of
       Some (operation, canonical) -> (case (parse-scheme symbol (to-bytes canonical), parse-scheme name (to-bytes declared)) of
-        (Parsed expected [], Parsed cached []) -> (case make-scheme False classes context [] (kernel-canonical-type expected) st of
-          (wanted, ready) -> case make-scheme False classes context [] (kernel-canonical-type cached) ready of
+        (Parsed expected [], Parsed cached []) -> (case make-scheme False classes context [] (kernel-canonical-type-in context expected) st of
+          (wanted, ready) -> case make-scheme False classes context [] (kernel-canonical-type-in context cached) ready of
             (foreign-scheme, checked) ->
-              let matched = check-mvar-kernel-scheme sp actual wanted (check-mvar-kernel-scheme sp foreign-scheme wanted checked) in
+              let observed = check-mvar-kernel-scheme sp foreign-scheme wanted checked
+                  actual = case published of Some sc -> sc; None -> foreign-scheme
+                  matched = case published of
+                    Some sc -> check-mvar-kernel-scheme sp sc wanted observed
+                    None -> observed
+              in
               if store-error-count matched > store-error-count checked then (env, matched) else case lookup-binding name env of
                 Some prior -> (env, add-error sp "duplicate imported MVar binding" matched)
                 None -> ((MkIntrinsicBinding name actual symbol) : env, matched))
@@ -695,8 +706,8 @@ register-imported-array sp name actual classes context env st = case context-arr
   Some row -> (case (field "external" row, field "type" row) of
     (JStr symbol, JStr declared) -> (case array-or-ad-canonical symbol of
       Some canonical -> (case (parse-scheme symbol (to-bytes canonical), parse-scheme name (to-bytes declared)) of
-        (Parsed expected [], Parsed cached []) -> (case make-scheme False classes context [] (kernel-canonical-type expected) st of
-          (wanted, ready) -> case make-scheme False classes context [] (kernel-canonical-type cached) ready of
+        (Parsed expected [], Parsed cached []) -> (case make-scheme False classes context [] (kernel-canonical-type-in context expected) st of
+          (wanted, ready) -> case make-scheme False classes context [] (kernel-canonical-type-in context cached) ready of
             (foreign-scheme, checked) ->
               let matched = check-array-kernel-scheme sp actual wanted (check-array-kernel-scheme sp foreign-scheme wanted checked) in
               case lookup-binding name env of
@@ -862,7 +873,6 @@ import-data-families-json rows kinds = case rows of
       in import-data-families-json rest (context-set-data-families (upsert-data-family df (context-data-families kinds)) kinds)
     other -> import-data-families-json rest kinds
   other -> kinds
-#[diverges]
 dummy-quants: Nat -> Nat -> list/List Quant
 dummy-quants idx rem = if rem == 0 then [] else (Quant idx ("p" <> nat-to-string idx) KType False) : (dummy-quants (idx + 1) (rem - 1))
 import-promoted-ctors-json: Json -> TypeContext -> TypeContext
@@ -1255,9 +1265,50 @@ foreign-opaque-kinds sp owner rows kinds st = case rows of
   other -> (kinds, add-error sp "foreign nominal headers need an actual type table" st)
 -- | Preserve the original order of matching foreign rows. Check intrinsic
 -- support only after a source value actually names the corresponding row.
+resolve-mem-heap-type: TypeContext -> String -> String
+resolve-mem-heap-type kinds member =
+  let src-sym = source-global "mem/heap" member in
+  case context-kind src-sym kinds of
+    Some _ -> src-sym
+    None -> interface-global (string/concat "mem/heap." member)
+
+kernel-canonical-type-in: TypeContext -> TypeExpr -> TypeExpr
+kernel-canonical-type-in kinds syntax = case syntax of
+  TName sp name ->
+    if name == "List" || name == "Option" || name == "Result" then TName sp (interface-global (string/concat "data/core." name))
+    else if name == "Heap" || name == "Slab" || name == "Instance" || name == "Step" then TName sp (resolve-mem-heap-type kinds name)
+    else if name == "mem/heap.Heap" then TName sp (resolve-mem-heap-type kinds "Heap")
+    else if name == "mem/heap.Slab" then TName sp (resolve-mem-heap-type kinds "Slab")
+    else if name == "mem/heap.Instance" then TName sp (resolve-mem-heap-type kinds "Instance")
+    else if name == "mem/heap.Step" then TName sp (resolve-mem-heap-type kinds "Step")
+    else if name == "data/core.List" || name == "data/core.Option" || name == "data/core.Result" || name == "data/bytes.len" then TName sp (interface-global name)
+    else if name == definition-member "data/bytes.len" then TName sp (interface-global "data/bytes.len")
+    else syntax
+  TIndexLambda sp name body -> TIndexLambda sp name (kernel-canonical-type-in kinds body)
+  TExists sp name dom body -> TExists sp name (kernel-canonical-type-in kinds dom) (kernel-canonical-type-in kinds body)
+  TForall sp qs body -> TForall sp qs (kernel-canonical-type-in kinds body)
+  TUsing sp bounds body -> TUsing sp (kernel-canonical-type-in kinds bounds) (kernel-canonical-type-in kinds body)
+  TBound sp name ty rest -> TBound sp name (kernel-canonical-type-in kinds ty) (kernel-canonical-type-in kinds rest)
+  TInfix sp op a b -> TInfix sp op (kernel-canonical-type-in kinds a) (kernel-canonical-type-in kinds b)
+  TRefined sp predicate carrier -> TRefined sp (kernel-canonical-type-in kinds predicate) (kernel-canonical-type-in kinds carrier)
+  TNegate sp value -> TNegate sp (kernel-canonical-type-in kinds value)
+  TUsageArrow sp usage arrow -> TUsageArrow sp usage (kernel-canonical-type-in kinds arrow)
+  TFun sp domain result -> TFun sp (kernel-canonical-type-in kinds domain) (kernel-canonical-type-in kinds result)
+  TFunEff sp domain row result -> TFunEff sp (kernel-canonical-type-in kinds domain) (kernel-cell-row row) (kernel-canonical-type-in kinds result)
+  TApp sp head args -> TApp sp (kernel-canonical-type-in kinds head) (kernel-canonical-arguments-in kinds args)
+  TTuple sp fields -> TTuple sp (kernel-canonical-arguments-in kinds fields)
+  other -> syntax
+
+kernel-canonical-arguments-in: TypeContext -> TypeExpr -> TypeExpr
+kernel-canonical-arguments-in kinds args = case args of
+  TArg sp ty rest -> TArg sp (kernel-canonical-type-in kinds ty) (kernel-canonical-arguments-in kinds rest)
+  other -> args
+
 kernel-canonical-type: TypeExpr -> TypeExpr
 kernel-canonical-type syntax = case syntax of
   TName sp name -> if name == "List" || name == "Option" || name == "Result" then TName sp (interface-global (string/concat "data/core." name))
+    else if name == "Heap" || name == "Slab" || name == "Instance" || name == "Step" then TName sp (interface-global (string/concat "mem/heap." name))
+    else if name == "mem/heap.Heap" || name == "mem/heap.Slab" || name == "mem/heap.Instance" || name == "mem/heap.Step" then TName sp (interface-global name)
     else if name == "data/core.List" || name == "data/core.Option" || name == "data/core.Result" || name == "data/bytes.len" then TName sp (interface-global name)
     else if name == definition-member "data/bytes.len" then TName sp (interface-global "data/bytes.len")
     else syntax
@@ -1295,11 +1346,11 @@ array-quantifiers-match actual expected = case (actual, expected) of
   ([], []) -> True
   (a : rest, b : more) -> a.id == b.id && kind-equal (a.kind) (b.kind) && (kind-equal (a.kind) KType || kind-equal (a.kind) KRegion || kind-equal (a.kind) KRow) && array-quantifiers-match rest more
   other -> False
-data-names: list/List Decl -> list/List String
-data-names ds = filter-map (\d -> case d of
-    DData s name ps cs -> Some name
-    DDataFamily s name ps -> Some name
-    other -> None) ds
+data-names: list/List Decl -> HashMap String ()
+data-names ds = foldl (\known d -> case d of
+    DData s name ps cs -> hash-map/insert name () known
+    DDataFamily s name ps -> hash-map/insert name () known
+    other -> known) hash-map/empty ds
 type-names: TypeExpr -> list/List String
 type-names ty = case ty of
   TName s name -> [name]

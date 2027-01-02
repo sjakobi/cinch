@@ -1,0 +1,8 @@
+-- expect: check
+test: Bool -> Bool -> Bool %aff -> Bool
+test True True flag | flag = True
+test _ False flag = flag
+test _ True _ = False
+
+main: Int
+main = 0

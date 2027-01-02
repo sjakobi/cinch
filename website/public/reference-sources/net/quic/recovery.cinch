@@ -52,8 +52,10 @@ export sent-ring-head, sent-ring-tail, sent-ring-count, sent-ring-cap
 export State (..), new, new-with-max-ack-delay, destroy
 export new-raw, destroy-raw
 export set-handshake-confirmed, set-handshake-confirmed-raw, set-max-ack-delay-ns, set-app-limited
-export on-packet-sent, on-packet-sent-raw, on-ack-received, on-ack-ranges-received, on-ack-ranges-received-raw
-export pto-duration-ns, pto-duration-ns-raw, loss-time-ns, loss-time-ns-raw, next-timeout-ns, next-timeout-ns-raw
+export on-packet-sent, on-packet-sent-raw, on-ack-received, on-ack-ranges-received,
+  on-ack-ranges-received-raw
+export pto-duration-ns, pto-duration-ns-raw, loss-time-ns, loss-time-ns-raw, next-timeout-ns,
+  next-timeout-ns-raw
 export on-loss-timeout, on-loss-timeout-raw
 export rtt, rtt-raw, bytes-in-flight, bytes-in-flight-raw, pto-count
 export delivered-bytes, delivered-ns, in-flight-count
@@ -200,7 +202,6 @@ data SentPacketEntry = {
   pkt-pad0: U8,
   pkt-pad1: U16,
   pkt-pad2: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -219,7 +220,6 @@ data RttEstimator = {
   rtt-pad0: U8,
   rtt-pad1: U16,
   rtt-pad2: U32,
-
 }
 -- | Unboxed summary of an ACK or loss-timeout event, feeding BBRv2 / CUBIC
 -- directly without heap allocation.
@@ -241,7 +241,6 @@ data AckOutcome = {
   ack-out-pto-fired: U8,
   ack-out-rtt-updated: U8,
   ack-out-pad: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -361,7 +360,6 @@ load-entry-at ea = do
 --   +64 entries[cap] (48 bytes each)
 data SentPacketRing = {
   ring-base: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -522,7 +520,6 @@ sent-ring-store-status r idx st = do
 --     +448 entries[cap]        :: [SentPacketEntry; cap] (48 bytes each)
 data State = {
   base: U64,
-
 }
 #[inline(always)] #[no-alloc] off-head: U64
 off-head = 0

@@ -38,83 +38,132 @@
 -- may declare its fixity; this facade carries those facts without
 -- redeclaring them (user direction, 2026-10-30).
 
-import data/option hiding (from-list, to-list, map, from)
-import data/result hiding (from, map)
+import algebra/arithmetic
+import algebra/bits hiding (and, clear-bit, not, or, set-bit, xor)
+import category/foldable (all, any, elem, find, foldl, foldr, is-empty, length, not-elem)
 import category/functor (map)
-import category/foldable (foldr, foldl, any, all, elem, not-elem, find, length, is-empty)
-import data/list hiding (concat, length, is-empty, map, foldr, foldl, any, all, elem, not-elem, find)
-import data/enum hiding (from)
-import data/ordering
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, from-int, to-i64, from-i64, cmp, rem, div, mul, sub, add)
-import data/int hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
-import data/char
 import data/bool
-import data/machine
-import data/bytes hiding (from-list, compare, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, set, new)
-import data/map hiding (filter, map, is-empty, to-list, empty, lookup)
-import data/json
-import data/string hiding (sb-clear, sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, empty)
+import data/bytes hiding (
+  compare, find-byte-from, find-substring-from, from-list, get-u8-at, load-le64-at, load-u128-at,
+  new, set
+)
+import data/char
+import data/enum hiding (from)
 import data/from-list
 import data/from-map
-import relation/eq
-import relation/ord
-import algebra/arithmetic
-import algebra/bits hiding (clear-bit, set-bit, not, xor, or, and)
-import function/combinators
-import effect/sequencing
+import data/int hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/json
+import data/list hiding (
+  all, any, concat, elem, find, foldl, foldr, is-empty, length, map, not-elem
+)
+import data/machine
+import data/map hiding (empty, filter, is-empty, lookup, map, to-list)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64,
+  from-int, mul, mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left,
+  mul-zero-right, rem, sub, to-i64
+)
+import data/option hiding (from, from-list, map, to-list)
+import data/ordering
+import data/producer
+import data/reflect hiding (Bytes, List, Nat, Symbol, Unit)
+import data/result hiding (from, map)
+import data/string hiding (
+  compare, concat, empty, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at,
+  length, load-le64-at, load-u128-at, sb-clear, sb-is-empty, sb-len, sb-new
+)
+import data/symbol
+import data/target
 import effect/concurrent
-import effect/io
 import effect/dispose
-import effect/throw (Throwable, throwable-tag, try-result, Trace, TraceSegment, Caught, caught-error, caught-trace, ErrorReport, error-report-message, error-report-trace, error-report-payload, empty-trace)
+import effect/io
+import effect/sequencing
+import effect/throw (
+  Caught, ErrorReport, Throwable, Trace, TraceSegment, caught-error, caught-trace, empty-trace,
+  error-report-message, error-report-payload, error-report-trace, throwable-tag, try-result
+)
 import foreign/managed
 import foreign/ptr
-import data/producer
-import data/target
-import text/show
-import data/symbol
-import data/reflect hiding (List, Bytes, Symbol, Nat, Unit)
+import function/combinators
 import prelude/generated
-
+import relation/eq
+import relation/ord
+import text/show
 
 -- Operator fixities are inherited from their defining modules, with
 -- the exported bindings. The facade does not redeclare them.
 
-export Option (..), maybe, is-some, is-none, cat-options, or-else, maybe-none, maybe-some, from-none, from-some, is-some-some, is-none-some
-export Result (..), either, is-ok, is-err, map-err, partition-results, results, errors, to-option, from-option, either-err, either-ok, from-err, from-ok, is-ok-ok
-export List (..), (:), filter, lookup, sum, reverse, take, drop, nth, replicate, length-nat, head, tail, last, init, zip, zip-with, unzip, split-at, span, break, partition, find-index, elem-index, filter-map, concat-map, find-map, count, indexed, map-accum, foldl-monadic, zip3, delete-at, iterate, unfold, cycle, scanl, scanr, fold-left1, fold-right1, transpose, sort, sort-by, group-by, intersperse, intercalate, nub, subsequences, append, append-left-identity, append-right-identity, append-associative, join-lists-append, is-empty-cons, append-cons, head-cons, tail-cons
+export Option (..), maybe, is-some, is-none, cat-options, or-else, maybe-none, maybe-some,
+  from-none, from-some, is-some-some, is-none-some
+export Result (..), either, is-ok, is-err, map-err, partition-results, results, errors, to-option,
+  from-option, either-err, either-ok, from-err, from-ok, is-ok-ok
+export List (..), (:), filter, lookup, sum, reverse, take, drop, nth, replicate, length-nat, head,
+  tail, last, init, zip, zip-with, unzip, split-at, span, break, partition, find-index, elem-index,
+  filter-map, concat-map, find-map, count, indexed, map-accum, foldl-monadic, zip3, delete-at,
+  iterate, unfold, cycle, scanl, scanr, fold-left1, fold-right1, transpose, sort, sort-by, group-by,
+  intersperse, intercalate, nub, subsequences, append, append-left-identity, append-right-identity,
+  append-associative, join-lists-append, is-empty-cons, append-cons, head-cons, tail-cons
 -- The container classes own these: `map` over any functor, folds and
 -- searches over any foldable. A list-only form is `list/map` and so on.
 export map, foldr, foldl, any, all, elem, not-elem, find, length, is-empty
 export Enum, succ, pred, to, from-to, from-then-to
 export module data/ordering
-export to-int, checked-div, checked-rem, saturating-sub, saturating-sub-bounded, checked-sub, checked-from-i64, zero-le, succ-pos, succ-ne-zero
+export to-int, checked-div, checked-rem, saturating-sub, saturating-sub-bounded, checked-sub,
+  checked-from-i64, zero-le, succ-pos, succ-ne-zero
 export neg, mod-nat, add-neg-left, add-neg-right, sub-zero, sub-self, neg-neg, square-nonneg
 export module data/char
-export prim-eq, prim-ne, prim-not, prim-and, prim-or, not, and, or, xor, bool, (&&), (||), not-not, and-true-left, and-true-right, and-false-left, and-false-right, and-comm, and-assoc, or-true-left, or-true-right, or-false-left, or-false-right, or-comm, or-assoc, xor-self, xor-false-right, xor-comm, de-morgan-and, de-morgan-or
+export prim-eq, prim-ne, prim-not, prim-and, prim-or, not, and, or, xor, bool, (&&), (||), not-not,
+  and-true-left, and-true-right, and-false-left, and-false-right, and-comm, and-assoc, or-true-left,
+  or-true-right, or-false-left, or-false-right, or-comm, or-assoc, xor-self, xor-false-right,
+  xor-comm, de-morgan-and, de-morgan-or
 export module data/machine
-export len, len-i64, get, get-u8, set-u8, set-u8-at, load-le32, store-le32, load-le32-at, store-le32-at, load-le64, store-le64, store-le64-at, load-u128, store-u128, store-u128-at, match-range, bytes-data, copy-range, content-eq, from-u8s, sha256-bytes, split-spans
+export len, len-i64, get, get-u8, set-u8, set-u8-at, load-le32, store-le32, load-le32-at,
+  store-le32-at, load-le64, store-le64, store-le64-at, load-u128, store-u128, store-u128-at,
+  match-range, bytes-data, copy-range, content-eq, from-u8s, sha256-bytes, split-spans
 export Map, Tip, Bin, insert, from-pairs, delete, union, union-with, keys, values, size, fold
 export module data/json
-export String, compare-bytes-from, copy-bytes-into, pack, byte-index-from, byte-length, byte-length-i64, char-at, char-at-from, clone, concat-all, from-bytes, from-bytes-range, from-u64, from-hex-u64, join, length-from, repeat, slice, to-bytes, utf8-first, utf8-last, unpack, utf8-at, utf8-scalar-at, utf8-char, utf8-cont, utf8-encode-into, utf8-encode-width, utf8-lead-payload, utf8-min, utf8-valid-from, utf8-width, from-nat, from-symbol, substring-index, has-substring, scalar-index, has-prefix, has-suffix, char-at-width, slice-bytes, Builder, Sink, sb-with-capacity, sb-with-headroom, sb-reserve, sb-push-str, sb-push-line, sb-push-strs, sb-push-line-strs, sb-push-char, sb-push-ascii, sb-push-i64, sb-push-u64, sb-push-hex-u64, sb-push-repeat-ascii, sb-prepend-str, sb-push-builder, sb-finish, sb-finish-bytes, sb-flush-span, with-string-builder, sb-sink-new, sb-sink-span-new, sb-sink-flush, sb-sink-finish, sb-sink-push-str, sb-sink-push-line, sb-sink-push-strs, sb-sink-push-line-strs, sb-sink-push-char, sb-sink-push-ascii, sb-sink-push-i64, sb-sink-push-u64, sb-sink-push-hex-u64, with-string-sink, with-string-span-sink
+export String, compare-bytes-from, copy-bytes-into, pack, byte-index-from, byte-length,
+  byte-length-i64, char-at, char-at-from, clone, concat-all, from-bytes, from-bytes-range, from-u64,
+  from-hex-u64, join, length-from, repeat, slice, to-bytes, utf8-first, utf8-last, unpack, utf8-at,
+  utf8-scalar-at, utf8-char, utf8-cont, utf8-encode-into, utf8-encode-width, utf8-lead-payload,
+  utf8-min, utf8-valid-from, utf8-width, from-nat, from-symbol, substring-index, has-substring,
+  scalar-index, has-prefix, has-suffix, char-at-width, slice-bytes, Builder, Sink, sb-with-capacity,
+  sb-with-headroom, sb-reserve, sb-push-str, sb-push-line, sb-push-strs, sb-push-line-strs,
+  sb-push-char, sb-push-ascii, sb-push-i64, sb-push-u64, sb-push-hex-u64, sb-push-repeat-ascii,
+  sb-prepend-str, sb-push-builder, sb-finish, sb-finish-bytes, sb-flush-span, with-string-builder,
+  sb-sink-new, sb-sink-span-new, sb-sink-flush, sb-sink-finish, sb-sink-push-str, sb-sink-push-line,
+  sb-sink-push-strs, sb-sink-push-line-strs, sb-sink-push-char, sb-sink-push-ascii,
+  sb-sink-push-i64, sb-sink-push-u64, sb-sink-push-hex-u64, with-string-sink, with-string-span-sink
 export module data/from-list
 export FromMap
 export module relation/eq
 export module relation/ord
 export module algebra/arithmetic
-export Bits, shift-left, shift-right, rotate-left, rotate-right, test-bit, complement-bit, count-ones, leading-zeros, trailing-zeros, (&), (|), (^), (<<), (>>)
+export Bits, shift-left, shift-right, rotate-left, rotate-right, test-bit, complement-bit,
+  count-ones, leading-zeros, trailing-zeros, (&), (|), (^), (<<), (>>)
 export module function/combinators
 export module effect/sequencing
 export module effect/concurrent
 export module effect/io
 export module effect/dispose
 export Throwable, throwable-tag, try-result
-export Trace (..), TraceSegment (..), Caught (..), caught-error, caught-trace, ErrorReport (..), error-report-message, error-report-trace, error-report-payload, empty-trace
-export ReclaimFn, local-new, owned-new, with-managed, with-local-managed, with-owned, with-owned-mut, owned-into-raw, keep-alive, with-alive
+export Trace (..), TraceSegment (..), Caught (..), caught-error, caught-trace, ErrorReport (..),
+  error-report-message, error-report-trace, error-report-payload, empty-trace
+export ReclaimFn, local-new, owned-new, with-managed, with-local-managed, with-owned,
+  with-owned-mut, owned-into-raw, keep-alive, with-alive
 export module foreign/ptr
 export module data/producer
 export module data/target
 export module data/symbol
-export ModulePath (..), TypeId (..), TypeExpr (..), Scheme (..), Span (..), ExpId (..), AttrArg, AttrFlag, AttrKeyed, AttrString, AttrInt, AttrBool, AttrCall, AttrText, Attr (..), has-attr-in, has-attr, attr-keyed, CoreExprId (..), CoreVarId (..), CoreBlockId (..), ExprPattern (..), ExprTemplate (..), MetaDyn, DynBool, DynInt, DynString, Record, module-path, module-path-name, type-expr-text, symbol-name, span-line, span-column, RuleSite (..), current-module, current-span
+export ModulePath (..), TypeId (..), TypeExpr (..), Scheme (..), Span (..), ExpId (..), AttrArg,
+  AttrFlag, AttrKeyed, AttrString, AttrInt, AttrBool, AttrCall, AttrText, Attr (..), has-attr-in,
+  has-attr, attr-keyed, CoreExprId (..), CoreVarId (..), CoreBlockId (..), ExprPattern (..),
+  ExprTemplate (..), MetaDyn, DynBool, DynInt, DynString, Record, module-path, module-path-name,
+  type-expr-text, symbol-name, span-line, span-column, RuleSite (..), current-module, current-span
 export module prelude/generated
 
 -- The `Text.Show` surface is curated per name: the old surface's

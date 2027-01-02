@@ -1,7 +1,7 @@
+import data/array as array
 -- A leaf is one typed array. Zip composes any number of heterogeneous
 -- columns as nested pairs, sharing their buffers. Length mismatch is None.
 import data/core
-import data/array as array
 
 export column, zip, rows, columns, get
 foreign import ccall "cinch.runtime.columnarColumn" column: forall a. Array a -> Columnar a

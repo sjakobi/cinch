@@ -3315,6 +3315,10 @@
     },
     {
       "classes": "O",
+      "symbol": "data/mutable/bytes.with-mut-result"
+    },
+    {
+      "classes": "O",
       "symbol": "data/mutable/deque.clear"
     },
     {
@@ -3818,6 +3822,10 @@
       "symbol": "data/mutable/vec.clear"
     },
     {
+      "classes": "TT",
+      "symbol": "data/mutable/vec.fold"
+    },
+    {
       "classes": "O",
       "symbol": "data/mutable/vec.get"
     },
@@ -3864,6 +3872,10 @@
     {
       "classes": "T",
       "symbol": "data/mutable/vec.push"
+    },
+    {
+      "classes": "T",
+      "symbol": "data/mutable/vec.reverse"
     },
     {
       "classes": "",

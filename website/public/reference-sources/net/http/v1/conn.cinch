@@ -20,13 +20,15 @@ import engine/simd/scan
 import engine/timer
 import engine/types
 import net/http/types (
-  Status, status-switching-protocols, req-flag-keep-alive, req-flag-chunked, req-flag-has-cl,
-  req-flag-expect-continue, req-flag-upgrade)
+  Status, req-flag-chunked, req-flag-expect-continue, req-flag-has-cl, req-flag-keep-alive,
+  req-flag-upgrade, status-switching-protocols
+)
 import net/http/v1/parser (
-  max-method-len, max-target-len, ok, need-more, err-bad-chunk-crlf, RequestView,
-  request-view-has-flag, resp-flag-keep-alive, resp-body-kind-none, resp-body-kind-fixed,
-  resp-body-kind-chunked, ResponseView, response-view-has-flag, ChunkSizeResult, TrailersResult,
-  parse-request-dma, parse-response-dma, parse-chunk-size, parse-chunk-crlf, parse-trailers)
+  ChunkSizeResult, RequestView, ResponseView, TrailersResult, err-bad-chunk-crlf, max-method-len,
+  max-target-len, need-more, ok, parse-chunk-crlf, parse-chunk-size, parse-request-dma,
+  parse-response-dma, parse-trailers, request-view-has-flag, resp-body-kind-chunked,
+  resp-body-kind-fixed, resp-body-kind-none, resp-flag-keep-alive, response-view-has-flag
+)
 import prim/atomic
 import prim/simd-ext
 
@@ -349,7 +351,6 @@ data H1Conn = {
   conn-responses-sent: U32,
   conn-body-remaining: U64,
   conn-total-body-read: U64,
-
 }
 -- | 20-byte `#[repr(C, value)]` POD event returned by `h1-conn-step-dma`.
 #[repr(C, value)]
@@ -362,7 +363,6 @@ data H1StepEvent = {
   data-off: U32,
   data-len: U32,
   pad: U32,
-
 }
 -- | Initialize a fresh HTTP/1.1 connection in `ReadingHead` with keep-alive
 -- enabled and pipeline depth capped at `max-pipeline` (default 16 if 0).
@@ -920,7 +920,7 @@ write-date-header-dma base pos cap clock =
   if gt-u32 37 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
     p1 <- put4 base pos 68 97 116 101 -- "Date"
-    p2 <- put2 base p1 58 32          -- ": "
+    p2 <- put2 base p1 58 32 -- ": "
     let dst = wrapping-add-i64 base (u32-to-i64 p2)
     _c <- dma-copy-raw dst (wrapping-u64-to-i64 (coarse-date-addr clock)) 29
     put2 base (wrapping-add-u32 p2 29) 13 10
@@ -967,8 +967,8 @@ write-content-length-dma base pos cap len =
   let need = wrapping-add-u32 18 nd in -- "Content-Length: " (16) + digits + "\r\n" (2)
   if gt-u32 need (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
-    p1 <- put8 base pos 67 111 110 116 101 110 116 45  -- "Content-"
-    p2 <- put8 base p1 76 101 110 103 116 104 58 32    -- "Length: "
+    p1 <- put8 base pos 67 111 110 116 101 110 116 45 -- "Content-"
+    p2 <- put8 base p1 76 101 110 103 116 104 58 32 -- "Length: "
     let end-d = wrapping-add-u32 p2 nd
     _d <- write-u64-dec-back base end-d len nd
     put2 base end-d 13 10
@@ -979,10 +979,10 @@ write-chunked-header-dma: I64 -> U32 -> U32 -> [MVar] U32
 write-chunked-header-dma base pos cap =
   if gt-u32 28 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
-    p1 <- put8 base pos 84 114 97 110 115 102 101 114  -- "Transfer"
-    p2 <- put8 base p1 45 69 110 99 111 100 105 110    -- "-Encodin"
-    p3 <- put8 base p2 103 58 32 99 104 117 110 107    -- "g: chunk"
-    put4 base p3 101 100 13 10                               -- "ed\r\n"
+    p1 <- put8 base pos 84 114 97 110 115 102 101 114 -- "Transfer"
+    p2 <- put8 base p1 45 69 110 99 111 100 105 110 -- "-Encodin"
+    p3 <- put8 base p2 103 58 32 99 104 117 110 107 -- "g: chunk"
+    put4 base p3 101 100 13 10 -- "ed\r\n"
 
 -- | Append `"Connection: keep-alive\r\n"` (24B) or `"Connection: close\r\n"` (19B).
 #[no-alloc]
@@ -991,15 +991,15 @@ write-connection-header-dma base pos cap keep-alive =
   let need = if keep-alive then (24: U32) else 19 in
   if gt-u32 need (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
-    p1 <- put8 base pos 67 111 110 110 101 99 116 105  -- "Connecti"
-    p2 <- put4 base p1 111 110 58 32                   -- "on: "
+    p1 <- put8 base pos 67 111 110 110 101 99 116 105 -- "Connecti"
+    p2 <- put4 base p1 111 110 58 32 -- "on: "
     case keep-alive of
       True -> do
         p3 <- put8 base p2 107 101 101 112 45 97 108 105 -- "keep-ali"
-        put4 base p3 118 101 13 10                             -- "ve\r\n"
+        put4 base p3 118 101 13 10 -- "ve\r\n"
       False -> do
-        p3 <- put4 base p2 99 108 111 115                -- "clos"
-        put3 base p3 101 13 10                                 -- "e\r\n"
+        p3 <- put4 base p2 99 108 111 115 -- "clos"
+        put3 base p3 101 13 10 -- "e\r\n"
 
 -- | Append `"Content-Type: <val>\r\n"` into DMA buffer. Zero allocations.
 #[no-alloc]
@@ -1010,8 +1010,8 @@ write-content-type-dma base pos cap val-addr val-len =
   else if gt-u32 val-len (wrapping-sub-u32 rem 16) then wrapping-add-u32 cap 1
   else do
     p1 <- put8 base pos 67 111 110 116 101 110 116 45 -- "Content-"
-    p2 <- put4 base p1 84 121 112 101                 -- "Type"
-    p3 <- put2 base p2 58 32                          -- ": "
+    p2 <- put4 base p1 84 121 112 101 -- "Type"
+    p3 <- put2 base p2 58 32 -- ": "
     _c <- dma-copy-raw (wrapping-add-i64 base (u32-to-i64 p3)) val-addr val-len
     put2 base (wrapping-add-u32 p3 val-len) 13 10
 
@@ -1075,11 +1075,11 @@ write-upgrade-dma base pos cap proto-addr proto-len = do
       else if gt-u32 proto-len (wrapping-sub-u32 rem 34) then wrapping-add-u32 cap 1
       else do
         p2 <- put8 base p1 67 111 110 110 101 99 116 105 -- "Connecti"
-        p3 <- put8 base p2 111 110 58 32 85 112 103 114  -- "on: Upgr"
-        p4 <- put4 base p3 97 100 101 13                 -- "ade\r"
-        p5 <- put1 base p4 10                            -- "\n"
-        p6 <- put8 base p5 85 112 103 114 97 100 101 58  -- "Upgrade:"
-        p7 <- put1 base p6 32                            -- " "
+        p3 <- put8 base p2 111 110 58 32 85 112 103 114 -- "on: Upgr"
+        p4 <- put4 base p3 97 100 101 13 -- "ade\r"
+        p5 <- put1 base p4 10 -- "\n"
+        p6 <- put8 base p5 85 112 103 114 97 100 101 58 -- "Upgrade:"
+        p7 <- put1 base p6 32 -- " "
         _c <- dma-copy-raw (wrapping-add-i64 base (u32-to-i64 p7)) proto-addr proto-len
         put4 base (wrapping-add-u32 p7 proto-len) 13 10 13 10
 
@@ -1338,7 +1338,7 @@ write-request-line-dma base pos cap method-addr method-len target-addr target-le
         _ct <- dma-copy-raw (wrapping-add-i64 base (u32-to-i64 p1)) target-addr target-len
         let p2 = wrapping-add-u32 p1 target-len
         p3 <- put8 base p2 32 72 84 84 80 47 49 46 -- " HTTP/1."
-        put3 base p3 49 13 10                             -- "1\r\n"
+        put3 base p3 49 13 10 -- "1\r\n"
   else wrapping-add-u32 cap 1
 
 -- | Write an injection-validated `"Host: <host>[:<port>]\r\n"` header into DMA buffer,
@@ -1356,7 +1356,7 @@ write-host-header-dma base pos cap host-addr host-len port default-port =
     else if gt-u32 host-len (wrapping-sub-u32 rem overhead) then wrapping-add-u32 cap 1
     else do
       p1 <- put4 base pos 72 111 115 116 -- "Host"
-      p2 <- put2 base p1 58 32           -- ": "
+      p2 <- put2 base p1 58 32 -- ": "
       _ch <- dma-copy-raw (wrapping-add-i64 base (u32-to-i64 p2)) host-addr host-len
       let p3 = wrapping-add-u32 p2 host-len
       case add-port of
@@ -1666,7 +1666,6 @@ data H1ClientConn = {
   cc-body-remaining: U64,
   cc-total-body-read: U64,
   cc-max-body-bytes: U64,
-
 }
 -- | 24-byte `#[repr(C, value)]` POD event returned by `h1-client-conn-step-dma`.
 #[repr(C, value)]
@@ -1681,7 +1680,6 @@ data H1ClientStepEvent = {
   cev-data-off: U32,
   cev-data-len: U32,
   cev-pad1: U32,
-
 }
 -- | Initialize a fresh HTTP/1.1 client connection in `ClientIdle`.
 -- `max-1xx` defaults to `8` when `0`; `max-body-bytes == 0` disables the body cap.

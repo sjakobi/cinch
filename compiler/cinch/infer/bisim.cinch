@@ -8,7 +8,7 @@ import cinch/core/bytes (scoped-prove-refinement)
 import cinch/core/obligations (mutable-predicate-write)
 import cinch/core/ops (ProofScope, abstract-term, normalize-term-types, thunk-function-parts)
 import cinch/core/syntax (
-  CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CForget, CIf,
+  CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CError, CForget, CIf,
   CLambda, CLet, CLocal, CPrimitive, CRecursiveBinding, CRecursiveBindingsEnd, CRecursiveFunctions,
   CRefine, CString, CUnit, CUse, CoreEffect, CoreTerm, core-type, term-children
 )
@@ -393,6 +393,7 @@ handled-do-error expr = case expr of
   ELet sp bindings body -> first-guard-error (handled-do-error bindings) (handled-do-error body)
   EBinding sp name value rest -> first-guard-error (handled-do-error value) (handled-do-error rest)
   EForget sp atoms value -> handled-do-error value
+  EAttr sp _ value -> handled-do-error value
   EAnn sp value ty -> handled-do-error value
   other -> None
 take-supply: String -> list/List (String, Expr) -> Option (Expr, list/List (String, Expr))
@@ -608,6 +609,9 @@ infer-record-projection-with: RecordUpdateHooks -> list/List (String, Kind) -> T
 infer-record-projection-with hooks classes kinds families env locals sp value label st =
   let infer-fn = hooks.ru-infer in
   case infer-fn classes kinds families env locals value st of
+    -- A failed receiver already explains the whole projection chain. Keep
+    -- its diagnostic and poison term, but never silence an undiagnosed error.
+    (CError at, inferred) | store-error-count inferred > store-error-count st -> (CError at, inferred)
     (scrutinee, inferred) -> projected-field hooks classes kinds families env locals sp scrutinee label inferred
 
 -- The projection itself, once the receiver is inferred. A receiver of a

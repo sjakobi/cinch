@@ -3,7 +3,7 @@
 
 import algebra/semigroup ((<>))
 import data/reflect (Span, Symbol)
-import meta/compiler (CompilerDiagnostic, diag)
+import meta/compiler (diag)
 
 export sibling-cycle, tangle, field-leak, shallow-module, internal-frontier
 

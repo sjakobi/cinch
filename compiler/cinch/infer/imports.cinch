@@ -7,7 +7,7 @@ import cinch/nominal (GlobalSymbol)
 import cinch/ast
 import cinch/ast/codec (portable-law-syntax)
 import cinch/kinds (add-kind-declaration)
-import cinch/type/syntax (BufferLength, IntrinsicOrigin, KFun, KProp, KRow, KType, KValue, Kind, QCons, QEnd, Quant, Quants, Store, TypeFamilyRuleSet, UApp, UArg, UCompare, UCon, UEnd, UError, UForall, UFun, UFunEff, UIndex, UIndexByteLength, UIndexConstructor, UIndexForget, UIndexMath, UIndexMeasure, UIndexStringLength, UMeta, UPi, UProofFun, UPropAnd, UPropNot, UPropOr, UQCons, UQEnd, UQual, UQuals, URefine, URefineFormer, URequire, URigid, URow, URowJoin, USigma, UTuple, UType, UUsageArrow, UVia, add-error, index-of-type, integer-carrier, map-uquals, number-decimal-valid, type-free-bound, value-kind, wide-carrier)
+import cinch/type/syntax (BufferLength, IntrinsicOrigin, KFun, KProp, KRow, KType, KValue, Kind, QCons, QEnd, Quant, Quants, Store, TypeFamilyRuleSet, UApp, UArg, UCompare, UCon, UEnd, UError, UForall, UFun, UFunEff, UIndex, UIndexByteLength, UIndexConstructor, UIndexForget, UIndexMath, UIndexMeasure, UIndexStringLength, UMeta, UPi, UProofFun, UPropAnd, UPropNot, UPropOr, UQCons, UQEnd, UQual, UQuals, URefine, URefineFormer, URequire, URigid, URow, URowJoin, USigma, UTuple, UType, UUsageArrow, UVia, add-error, in-type, in-type-parts, index-of-type, integer-carrier, map-uquals, number-decimal-valid, strip-in-type, type-free-bound, value-kind, wide-carrier)
 import cinch/type/pretty (apply-app-spine, fresh-id)
 import cinch/type/subst (float-carrier, free-metas, fresh-meta, include-effects, index-runtime-admissible, kind-equal, normalize, refinement-view, same-shape, store-errors, type-kind, unify, unify-kind, valid-type)
 import cinch/type (MkScheme, Requirement, Scheme, arrow-shape, borrow-region-conflict, borrow-regions, deferral-parts, erased-value-arrow, lazy-type, make-sing-type, map-kind-types, mono, number-literal-error, open-pi, open-scheme, pattern-constructor-type, pending-number, pi-dependent, scheme-arity, scheme-body, scheme-params, scheme-requirements, shared-pattern-carrier, store-intrinsic-origins, substitute-bound, types-apart)
@@ -33,7 +33,7 @@ import cinch/export-type (export-global, diagnostic-member-name)
 import cinch/typing/context (actual-types)
 import cinch/dictionary (InstanceInventory, empty-inventory, add-factory, add-conditional, add-capability)
 import cinch/parse/type (parse-scheme)
-import cinch/nominal (interface-global, resolved-text, global-data-core-cons, global-data-core-nil)
+import cinch/nominal (object-global, interface-global, source-global, resolved-text, global-data-core-cons, global-data-core-nil)
 import cinch/document
 import text/lex/token (Span)
 import text/parse (Parsed)
@@ -60,8 +60,10 @@ import cinch/elaboration (zero)
 import cinch/infer/context (PayloadCertificate, RecordIndex, RecordShape, TypeContext, bad, canonical-ctor-name, canonical-identity, checked-class-type, checked-source-index, checked-typed-source-index, codata-name, context-family-index, context-kind, expect-declared, expect-type, field, index-number, index-tfs-list, literal-type, math-carrier, parse-decimal-int, predicate-base-carrier, predicate-index-value, proof-context, proof-domain, revoke-payload, root-name, runtime-constructors-complete)
 import cinch/infer/type-conv (domains, lookup-type-local, result-type)
 import cinch/infer/promoted (convert, convert-predicate, parameters)
+import data/bool as bool
+import text/scan (string-ends-with, string-starts-with)
 
-export literal-case-value, LocalStep, MemoLocal (..), StrictPatternStep, StrictValueStep, actual-types, annotation-substitution, arrow-parts, bind-arrow-pattern, bind-pattern, bind-pattern-refined, bind-qual-givens, bind-sing-pattern, check-borrow-binding, check-do-steps, check-local-steps, check-pure-let-term, check-recursive-pure-values, checked-literal, checked-local-signature, comparison-refinement, context-add-alias, context-add-bv-sig, context-add-data-param-kinds, context-add-kind, context-add-promoted-ctor, context-add-promoted-fn, context-add-promoted-rejection, context-corec-maps, context-data-families, context-promoted-fns, context-set-data-families, context-set-type-families, context-with-bisim-env, context-with-corec-flags, context-with-effects, context-with-source-class, contract-text, declared-cited-law, duplicate-names, duplicate-names-with, env-givens, env-inventory, expected-constructor, find-local-id, gadt-refine-match, group-signature, group-signatures, handler-patterns-simple, handling-context, implicit-method, imported-cited-law, imported-observation-fields, indexed, introduce-facts, invalidate-proof-bindings, is-corec-name, is-corec-proof-name, law-input-type, live-proof-env-after-writes, local-actuals, lookup-bisim-clauses, mapped-local, merge-mutation-state, mutation-law-member, mutation-law-syntax, normalized-intrinsic-origins, numeric-operands, open-memo-locals, opened-locals, pair-types, pattern-fields, pattern-names, poly-head, positive, prepend-sing-rebinds, proof-branch, proof-env-invalidatable, proof-facts, provider-owners, record-labels, record-shape, refine-env-locals, reify-argument, relocate-local-index-term, rigid-ids, select-provider, sing-ctor-promoted-kind, source-equation-method, source-handler-clause, source-handler-shape, source-method, source-operation-names, spine-list, step-span, step-value, substitute-rigids, synthesizes-qual, term-annotation-parameters, term-error, tuple-type, types-coverage-apart, unbound-annotation-regions, value-locals, wrap-sing-rebinds
+export is-query-do-context, resolve-query-provider-bind, rewrite-query-do-final, literal-case-value, LocalStep, MemoLocal (..), StrictPatternStep, StrictValueStep, actual-types, annotation-substitution, arrow-parts, bind-arrow-pattern, bind-pattern, bind-pattern-refined, bind-qual-givens, bind-sing-pattern, check-borrow-binding, check-do-steps, check-local-steps, check-pure-let-term, check-recursive-pure-values, checked-literal, checked-local-signature, comparison-refinement, context-add-alias, context-add-bv-sig, context-add-data-param-kinds, context-add-kind, context-add-promoted-ctor, context-add-promoted-fn, context-add-promoted-rejection, context-corec-maps, context-data-families, context-promoted-fns, context-set-data-families, context-set-type-families, context-with-bisim-env, context-with-corec-flags, context-with-effects, context-with-source-class, contract-text, declared-cited-law, duplicate-names, duplicate-names-with, env-givens, env-inventory, expected-constructor, find-local-id, gadt-refine-match, group-signature, group-signatures, handler-patterns-simple, handling-context, implicit-method, imported-cited-law, imported-observation-fields, indexed, introduce-facts, invalidate-proof-bindings, is-corec-name, is-corec-proof-name, law-input-type, live-proof-env-after-writes, local-actuals, lookup-bisim-clauses, mapped-local, merge-mutation-state, mutation-law-member, mutation-law-syntax, normalized-intrinsic-origins, numeric-operands, open-memo-locals, opened-locals, pair-types, pattern-fields, pattern-names, poly-head, positive, prepend-sing-rebinds, proof-branch, proof-env-invalidatable, proof-facts, provider-owners, record-labels, record-shape, refine-env-locals, reify-argument, relocate-local-index-term, rigid-ids, select-provider, sing-ctor-promoted-kind, source-equation-method, source-handler-clause, source-handler-shape, source-method, source-operation-names, spine-list, step-span, step-value, substitute-rigids, synthesizes-qual, term-annotation-parameters, term-error, tuple-type, types-coverage-apart, unbound-annotation-regions, value-locals, wrap-sing-rebinds
 
 payload-declaration-name: Decl -> Option String
 payload-declaration-name declaration = case declaration of
@@ -1153,15 +1155,23 @@ bind-pattern-refined classes kinds families env locals pat expected st = case pa
       (bound, pattern, refs, ss) -> (bound, CPAs s expected id name pattern, refs, ss)
   PAnn s inner annotation -> case convert False kinds (value-locals env locals) annotation st of
     (ty, sa) -> bind-pattern-refined classes kinds families env locals inner expected (unify s expected ty (expect-type s ty sa))
-  PLitInt s text | (case normalize st expected of UCon name KType -> elem name ["F32", "F64"]; other -> False) -> (env, CPWild s UError, [], add-error s "floats have no Eq instance for literal patterns" st)
-  PLitInt s text -> let actual = normalize st expected in
-    let carrier = if integer-carrier actual || wide-carrier actual || (case actual of UMeta id KType -> True; other -> False) then expected else primitive-type "Int" in
-    case checked-literal s carrier text (unify s expected carrier st) of
+  PLitInt s text | (case strip-in-type (normalize st expected) of UCon name KType -> elem name ["F32", "F64"]; other -> False) -> (env, CPWild s UError, [], add-error s "floats have no Eq instance for literal patterns" st)
+  PLitInt s text ->
+    let target = strip-in-type (normalize st expected)
+        carrier = if integer-carrier target || wide-carrier target || (case target of UMeta id KType -> True; other -> False) then target else primitive-type "Int"
+        matched = case in-type-parts (normalize st expected) of Some _ -> unify s target carrier st; None -> unify s expected carrier st in
+    case checked-literal s carrier text matched of
       (CInt at ty literal, checked) -> (env, CPInt s expected literal, [], checked)
       (other, checked) -> (env, CPWild s UError, [], checked)
-  PLitStr s text -> (env, CPString s expected text, [], unify s expected (literal-type kinds "String") st)
-  PLitChar s text -> (env, CPChar s expected text, [], unify s expected (primitive-type "Char") st)
-  PLitSym s text -> (env, CPSymbol s expected text, [], unify s expected (primitive-type "Symbol") st)
+  PLitStr s text ->
+    let target = strip-in-type (normalize st expected) in
+    (env, CPString s expected text, [], case in-type-parts (normalize st expected) of Some _ -> unify s target (literal-type kinds "String") st; None -> unify s expected (literal-type kinds "String") st)
+  PLitChar s text ->
+    let target = strip-in-type (normalize st expected) in
+    (env, CPChar s expected text, [], case in-type-parts (normalize st expected) of Some _ -> unify s target (primitive-type "Char") st; None -> unify s expected (primitive-type "Char") st)
+  PLitSym s text ->
+    let target = strip-in-type (normalize st expected) in
+    (env, CPSymbol s expected text, [], case in-type-parts (normalize st expected) of Some _ -> unify s target (primitive-type "Symbol") st; None -> unify s expected (primitive-type "Symbol") st)
   PTuple s args -> case normalize st expected of
     USigma id name domain body -> (case args of
       PArg s1 p1 (PArg s2 p2 (PArgsEnd end)) ->
@@ -1172,9 +1182,13 @@ bind-pattern-refined classes kinds families env locals pat expected st = case pa
             case bind-pattern-refined classes kinds families bound locals p2 opened checked of
               (final, pat2, refs2, done) -> (final, CPTuple s expected (CPField s1 pat1 (CPField s2 pat2 (CPDone end))), refs2, done))
       other -> (env, CPWild s UError, [], add-error s "a dependent pair pattern has two components" st))
-    other -> case pattern-fields args st of
-      (fields, sf) -> case bind-pattern-fields-refined classes kinds families env locals args fields (check-tuple-pattern-type s expected fields sf) of
-        (bound, patterns, refs, ss) -> (bound, CPTuple s expected patterns, refs, ss)
+    other -> case in-type-parts other of
+      Some (region, inner) -> case pattern-fields args st of
+        (fields, sf) -> case bind-pattern-fields-refined classes kinds families env locals args (wrap-in-pattern-fields region fields) (check-tuple-pattern-type s inner fields sf) of
+          (bound, patterns, refs, ss) -> (bound, CPTuple s expected patterns, refs, ss)
+      None -> case pattern-fields args st of
+        (fields, sf) -> case bind-pattern-fields-refined classes kinds families env locals args fields (check-tuple-pattern-type s expected fields sf) of
+          (bound, patterns, refs, ss) -> (bound, CPTuple s expected patterns, refs, ss)
   PFamilyCon sp fallback candidate args -> bind-pattern-refined classes kinds families env locals (PCon sp (expected-constructor st (shared-pattern-carrier (normalize st expected)) fallback candidate) args) expected st
   PCon s name args -> case lookup-binding name env of
     Some b ->
@@ -1226,6 +1240,10 @@ pattern-fields ps st = case ps of
   PArgsEnd s -> (UEnd, st)
   PArg s x rest -> case fresh-meta KType st of (ty, ss) -> case pattern-fields rest ss of (ys, sy) -> (UArg ty ys, sy)
   other -> bad (pat-span ps) "malformed pattern spine" st
+wrap-in-pattern-fields: UType -> UType -> UType
+wrap-in-pattern-fields region fields = case fields of
+  UArg ty tail -> UArg (in-type region ty) (wrap-in-pattern-fields region tail)
+  other -> other
 #[diverges]
 bind-pattern-fields-refined: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Pat -> UType -> Store -> (list/List CheckedBinding, CorePattern, list/List (Nat, UType), Store)
 bind-pattern-fields-refined classes kinds families env locals ps tys st = case ps of
@@ -1250,10 +1268,10 @@ indexable-constructor-pattern pat = case pat of
 bind-constructor-refined: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Pat -> UType -> list/List Nat -> Store -> (list/List CheckedBinding, CorePattern, list/List (Nat, UType), list/List Nat, UType, Store)
 bind-constructor-refined classes kinds families env locals sp ps ty local-ids st = case ps of
   PArgsEnd s -> (env, CPDone s, [], local-ids, ty, st)
-  PArg s p rest -> case normalize st ty of
+  PArg s p rest -> let current = normalize st ty in case arrow-shape current of
     UPi id name domain row result ->
-      let field-pattern = if pi-dependent ty then indexable-constructor-pattern p else p in
-      (case bind-arrow-pattern classes kinds families env locals field-pattern ty st of
+      let field-pattern = if pi-dependent current then indexable-constructor-pattern p else p in
+      (case bind-arrow-pattern classes kinds families env locals field-pattern current st of
         (bound, pattern, effects, out, checked) ->
           let next-ids = pattern-local-id pattern <> local-ids in
           case bind-constructor-refined classes kinds families bound locals sp rest out next-ids (include-effects s effects (URow UEnd) checked) of
@@ -1261,9 +1279,14 @@ bind-constructor-refined classes kinds families env locals sp ps ty local-ids st
     UProofFun predicate row result -> case bind-proof-pattern kinds env locals p predicate (include-effects s row (URow UEnd) st) of
       (bound, pattern, sb) -> case bind-constructor-refined classes kinds families bound locals sp rest result local-ids sb of
         (final, patterns, refs, all-ids, final-res, done) -> (final, CPField s pattern patterns, refs, all-ids, final-res, done)
-    UFun a b -> case bind-pattern-refined classes kinds families env locals p a st of
-      (bound, pattern, r1, sb) -> case bind-constructor-refined classes kinds families bound locals sp rest b local-ids sb of
-        (final, patterns, r2, all-ids, final-res, ss) -> (final, CPField s pattern patterns, r1 <> r2, all-ids, final-res, ss)
+    UFun a b ->
+      if erased-value-arrow current then
+        (case bind-erased-value-pattern kinds env locals p a st of
+          (bound, pattern, sb) -> case bind-constructor-refined classes kinds families bound locals sp rest b local-ids sb of
+            (final, patterns, refs, all-ids, final-res, ss) -> (final, CPField s pattern patterns, refs, all-ids, final-res, ss))
+      else case bind-pattern-refined classes kinds families env locals p a st of
+        (bound, pattern, r1, sb) -> case bind-constructor-refined classes kinds families bound locals sp rest b local-ids sb of
+          (final, patterns, r2, all-ids, final-res, ss) -> (final, CPField s pattern patterns, r1 <> r2, all-ids, final-res, ss)
     other -> (env, CPWild sp UError, [], local-ids, ty, add-error sp "too many constructor pattern arguments" st)
   other -> (env, CPWild sp UError, [], local-ids, ty, add-error sp "malformed constructor pattern spine" st)
 
@@ -1380,3 +1403,176 @@ numeric-operands env method left right st = case method of
   CMethod sp ty name owner slot actuals evidence -> numeric-method-for-types (proof-context env st)
     (normalize-term-types st method) (normalize st (core-type left)) (normalize st (core-type right))
   other -> None
+
+is-query-type-head: UType -> Bool
+is-query-type-head ty = case refinement-view ty of
+  UApp (UCon qname _) _ ->
+    qname == interface-global "prim/rel.Query"
+      || qname == interface-global "data/query.Query"
+      || string-ends-with ".Query" qname
+      || string-ends-with "$2eQuery" qname
+  _ -> False
+
+find-query-sym: list/List CheckedBinding -> list/List String -> Option String
+find-query-sym env cands = case cands of
+  [] -> None
+  c : rest -> case lookup-binding c env of
+    Some _ -> Some c
+    None -> find-query-sym env rest
+
+query-bind-sym: list/List CheckedBinding -> Option String
+query-bind-sym env = find-query-sym env
+  [ source-global "data/query" "bind"
+  , source-global "data/query" "QuerySequencing.bind"
+  , interface-global "data/query.bind"
+  , interface-global "data/query.QuerySequencing.bind"
+  ]
+
+query-sing-sym: list/List CheckedBinding -> Option String
+query-sing-sym env = find-query-sym env
+  [ source-global "data/query" "singleton"
+  , interface-global "data/query.singleton"
+  ]
+
+query-from-list-sym: list/List CheckedBinding -> String
+query-from-list-sym env = case find-query-sym env [source-global "data/query" "from-list", interface-global "data/query.from-list"] of
+  Some s -> s
+  None -> interface-global "data/query.from-list"
+
+query-into-sym: list/List CheckedBinding -> String
+query-into-sym env = case find-query-sym env
+  [ source-global "data/query" "into-query"
+  , source-global "data/query" "IntoQuery.into-query"
+  , interface-global "data/query.into-query"
+  , interface-global "data/query.IntoQuery.into-query"
+  ] of
+  Some s -> s
+  None -> interface-global "data/query.into-query"
+
+resolve-query-provider-bind: String -> list/List CheckedBinding -> Span -> Expr -> (Expr, Expr)
+resolve-query-provider-bind owner env sp value =
+  if owner == "data/query.QuerySequencing" then
+    let bsym = case query-bind-sym env of Some s -> s; None -> interface-global "data/query.bind"
+        csym = case value of EList _ _ -> query-from-list-sym env; _ -> query-into-sym env
+    in (EVar sp bsym, EApp sp (EVar sp csym) value)
+  else (EVar sp (interface-global (string/concat owner ".bind")), value)
+
+has-query-runtime-env: list/List CheckedBinding -> Bool
+has-query-runtime-env env = case query-bind-sym env of
+  Some _ -> True
+  None -> False
+
+is-pure-var-name: String -> Bool
+is-pure-var-name vname =
+  vname == "pure"
+    || vname == object-global "prelude" "pure"
+    || vname == source-global "prelude" "pure"
+    || vname == source-global "category/applicative" "pure"
+    || vname == interface-global "category/applicative.pure"
+    || vname == source-global "data/query" "QuerySequencing.pure"
+    || vname == interface-global "data/query.QuerySequencing.pure"
+    || vname == source-global "data/query" "singleton"
+    || vname == interface-global "data/query.singleton"
+
+-- A checked local shadows even the unqualified sequencing form.
+provider-pure: list/List CheckedBinding -> String -> Bool
+provider-pure env name = case lookup-binding name env of
+  Some (MkLocalBinding _ _ _ _) -> False
+  Some (MkMemoBinding _ _ _) -> False
+  _ -> is-pure-var-name name
+
+-- A fully applied query generator also disambiguates a do block whose
+-- final expression calls an ordinary function (including one named pure).
+query-generator: Expr -> Nat -> Bool
+query-generator expr n = case expr of
+  EApp _ fn _ -> query-generator fn (n + 1)
+  ETypeApp _ fn _ -> query-generator fn n
+  EVar _ name ->
+    let matches = \home member -> name == source-global home member || name == object-global home member
+    in case n of
+      3 -> matches "data/query" "by"
+      5 -> matches "prim/rel" "by-index"
+      7 -> matches "prim/rel" "by-index2-pair"
+      _ -> False
+  _ -> False
+
+is-guard-stmt: Expr -> Bool
+is-guard-stmt expr = case expr of
+  EApp _ (EVar _ gname) _ ->
+    gname == "guard"
+      || gname == source-global "data/query" "guard"
+      || gname == interface-global "data/query.guard"
+      || string-ends-with ".guard" gname
+      || string-ends-with "$2eguard" gname
+  _ -> False
+
+is-pure-final-alts: Expr -> Bool
+is-pure-final-alts alts = case alts of
+  EAlt _ _ body (EAltsEnd _) -> is-pure-final-expr body
+  EAlt _ _ body rest -> is-pure-final-expr body && is-pure-final-alts rest
+  _ -> False
+
+is-pure-final-expr: Expr -> Bool
+is-pure-final-expr expr = case expr of
+  EApp _ (EVar _ vname) _ -> is-pure-var-name vname
+  EBin _ "$" (EVar _ vname) _ -> is-pure-var-name vname
+  EIf _ _ yes no -> is-pure-final-expr yes && is-pure-final-expr no
+  ECase _ _ alts -> is-pure-final-alts alts
+  EGuarded _ _ body -> is-pure-final-expr body
+  ELet _ _ body -> is-pure-final-expr body
+  ELetScope _ body -> is-pure-final-expr body
+  _ -> False
+
+do-has-query-clue: Bool -> Expr -> Bool
+do-has-query-clue saw-step stmts = case stmts of
+  EArg _ first (EArgsEnd _) ->
+    saw-step && is-pure-final-expr first
+  EArg _ (EBind _ name rhs) rest ->
+    if name == "#meta" || string-starts-with "#try:" name || string-starts-with "#using:" name then False
+    else query-generator rhs 0 || do-has-query-clue True rest
+  EArg _ (EDoLet _ _ _) rest -> do-has-query-clue saw-step rest
+  EArg _ (ELet _ _ _) rest -> do-has-query-clue saw-step rest
+  EArg _ first rest ->
+    if is-guard-stmt first then True
+    else do-has-query-clue saw-step rest
+  _ -> False
+
+is-open-meta-type: UType -> Bool
+is-open-meta-type ty = case ty of
+  UMeta _ _ -> True
+  UApp fn _ -> is-open-meta-type fn
+  _ -> False
+
+is-query-do-context: list/List CheckedBinding -> Expr -> UType -> Bool
+is-query-do-context env stmts norm-expected =
+  if bool/not (has-query-runtime-env env) then False
+  else if is-query-type-head norm-expected then True
+  else if is-open-meta-type norm-expected then do-has-query-clue False stmts
+  else False
+
+rewrite-query-do-alts: list/List CheckedBinding -> Expr -> Expr
+rewrite-query-do-alts env alts = case alts of
+  EAlt sp pat body rest ->
+    EAlt sp pat (rewrite-query-do-final env body) (rewrite-query-do-alts env rest)
+  other -> other
+
+rewrite-query-do-final: list/List CheckedBinding -> Expr -> Expr
+rewrite-query-do-final env expr =
+  case query-sing-sym env of
+    None -> expr
+    Some sing-sym -> case expr of
+      EApp ap (EVar vp vname) arg | provider-pure env vname ->
+        EApp ap (EVar vp sing-sym) arg
+      EBin ap "$" (EVar vp vname) arg | provider-pure env vname ->
+        EApp ap (EVar vp sing-sym) arg
+      EIf ip cond yes no ->
+        EIf ip cond (rewrite-query-do-final env yes) (rewrite-query-do-final env no)
+      ECase cp scrut alts ->
+        ECase cp scrut (rewrite-query-do-alts env alts)
+      EGuarded gp cond body ->
+        EGuarded gp cond (rewrite-query-do-final env body)
+      ELet lp bs body ->
+        ELet lp bs (rewrite-query-do-final env body)
+      ELetScope lp body ->
+        ELetScope lp (rewrite-query-do-final env body)
+      _ -> expr

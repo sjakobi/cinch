@@ -6,22 +6,23 @@
 -- generic representation overhead). Custom codecs can also be generated at
 -- compile time by a `meta rule` over the reflection queries of `meta/derive`.
 
-import data/char as char
-import data/string as string
 import data/bool
 import data/char hiding (code)
+import data/char as char
 import data/generic
 import data/list
 import data/nat
 import data/option hiding (map)
-import data/string hiding (sb-is-empty, from-int, length, from-i64, concat)
-import text/json/types hiding (Tip, Bin)
+import data/string hiding (concat, from-i64, from-int, length, sb-is-empty)
+import data/string as string
+import text/json/types hiding (Bin, Tip)
 
 export SumEncoding, TaggedObject, UntaggedValue, ObjectWithSingleField, TwoElemArray
 export Options (..), default-options
 export with-field-label-modifier, with-constructor-tag-modifier
 export with-all-nullary-to-string-tag, with-omit-nothing-fields, with-allow-omitted-fields
-export with-sum-encoding, with-unwrap-unary-records, with-tag-single-constructors, with-reject-unknown-fields
+export with-sum-encoding, with-unwrap-unary-records, with-tag-single-constructors,
+  with-reject-unknown-fields
 export camel-to2, kebab-to-camel, kebab-to-snake, drop-prefix
 export opt-pair-cons, opt-series-cons, series-cons, array-encoding
 export check-unknown-keys, single-field, expect-empty-array, str-eq
@@ -50,137 +51,136 @@ data Options = {
   unwrap-unary-records: Bool,
   tag-single-constructors: Bool,
   reject-unknown-fields: Bool,
-
 }
 -- | Default aeson options.
 default-options: Options
 default-options = Options
-  { field-label-modifier      = \s -> s
-  , constructor-tag-modifier  = \s -> s
+  { field-label-modifier = \s -> s
+  , constructor-tag-modifier = \s -> s
   , all-nullary-to-string-tag = True
-  , omit-nothing-fields       = False
-  , allow-omitted-fields      = True
-  , sum-encoding              = TaggedObject "tag" "contents"
-  , unwrap-unary-records      = False
-  , tag-single-constructors   = False
-  , reject-unknown-fields     = False
+  , omit-nothing-fields = False
+  , allow-omitted-fields = True
+  , sum-encoding = TaggedObject "tag" "contents"
+  , unwrap-unary-records = False
+  , tag-single-constructors = False
+  , reject-unknown-fields = False
   }
 
 with-field-label-modifier: (String -> String) -> Options -> Options
 with-field-label-modifier f o = Options
-  { field-label-modifier      = f
-  , constructor-tag-modifier  = o.constructor-tag-modifier
+  { field-label-modifier = f
+  , constructor-tag-modifier = o.constructor-tag-modifier
   , all-nullary-to-string-tag = o.all-nullary-to-string-tag
-  , omit-nothing-fields       = o.omit-nothing-fields
-  , allow-omitted-fields      = o.allow-omitted-fields
-  , sum-encoding              = o.sum-encoding
-  , unwrap-unary-records      = o.unwrap-unary-records
-  , tag-single-constructors   = o.tag-single-constructors
-  , reject-unknown-fields     = o.reject-unknown-fields
+  , omit-nothing-fields = o.omit-nothing-fields
+  , allow-omitted-fields = o.allow-omitted-fields
+  , sum-encoding = o.sum-encoding
+  , unwrap-unary-records = o.unwrap-unary-records
+  , tag-single-constructors = o.tag-single-constructors
+  , reject-unknown-fields = o.reject-unknown-fields
   }
 
 with-constructor-tag-modifier: (String -> String) -> Options -> Options
 with-constructor-tag-modifier f o = Options
-  { field-label-modifier      = o.field-label-modifier
-  , constructor-tag-modifier  = f
+  { field-label-modifier = o.field-label-modifier
+  , constructor-tag-modifier = f
   , all-nullary-to-string-tag = o.all-nullary-to-string-tag
-  , omit-nothing-fields       = o.omit-nothing-fields
-  , allow-omitted-fields      = o.allow-omitted-fields
-  , sum-encoding              = o.sum-encoding
-  , unwrap-unary-records      = o.unwrap-unary-records
-  , tag-single-constructors   = o.tag-single-constructors
-  , reject-unknown-fields     = o.reject-unknown-fields
+  , omit-nothing-fields = o.omit-nothing-fields
+  , allow-omitted-fields = o.allow-omitted-fields
+  , sum-encoding = o.sum-encoding
+  , unwrap-unary-records = o.unwrap-unary-records
+  , tag-single-constructors = o.tag-single-constructors
+  , reject-unknown-fields = o.reject-unknown-fields
   }
 
 with-all-nullary-to-string-tag: Bool -> Options -> Options
 with-all-nullary-to-string-tag b o = Options
-  { field-label-modifier      = o.field-label-modifier
-  , constructor-tag-modifier  = o.constructor-tag-modifier
+  { field-label-modifier = o.field-label-modifier
+  , constructor-tag-modifier = o.constructor-tag-modifier
   , all-nullary-to-string-tag = b
-  , omit-nothing-fields       = o.omit-nothing-fields
-  , allow-omitted-fields      = o.allow-omitted-fields
-  , sum-encoding              = o.sum-encoding
-  , unwrap-unary-records      = o.unwrap-unary-records
-  , tag-single-constructors   = o.tag-single-constructors
-  , reject-unknown-fields     = o.reject-unknown-fields
+  , omit-nothing-fields = o.omit-nothing-fields
+  , allow-omitted-fields = o.allow-omitted-fields
+  , sum-encoding = o.sum-encoding
+  , unwrap-unary-records = o.unwrap-unary-records
+  , tag-single-constructors = o.tag-single-constructors
+  , reject-unknown-fields = o.reject-unknown-fields
   }
 
 with-omit-nothing-fields: Bool -> Options -> Options
 with-omit-nothing-fields b o = Options
-  { field-label-modifier      = o.field-label-modifier
-  , constructor-tag-modifier  = o.constructor-tag-modifier
+  { field-label-modifier = o.field-label-modifier
+  , constructor-tag-modifier = o.constructor-tag-modifier
   , all-nullary-to-string-tag = o.all-nullary-to-string-tag
-  , omit-nothing-fields       = b
-  , allow-omitted-fields      = o.allow-omitted-fields
-  , sum-encoding              = o.sum-encoding
-  , unwrap-unary-records      = o.unwrap-unary-records
-  , tag-single-constructors   = o.tag-single-constructors
-  , reject-unknown-fields     = o.reject-unknown-fields
+  , omit-nothing-fields = b
+  , allow-omitted-fields = o.allow-omitted-fields
+  , sum-encoding = o.sum-encoding
+  , unwrap-unary-records = o.unwrap-unary-records
+  , tag-single-constructors = o.tag-single-constructors
+  , reject-unknown-fields = o.reject-unknown-fields
   }
 
 with-allow-omitted-fields: Bool -> Options -> Options
 with-allow-omitted-fields b o = Options
-  { field-label-modifier      = o.field-label-modifier
-  , constructor-tag-modifier  = o.constructor-tag-modifier
+  { field-label-modifier = o.field-label-modifier
+  , constructor-tag-modifier = o.constructor-tag-modifier
   , all-nullary-to-string-tag = o.all-nullary-to-string-tag
-  , omit-nothing-fields       = o.omit-nothing-fields
-  , allow-omitted-fields      = b
-  , sum-encoding              = o.sum-encoding
-  , unwrap-unary-records      = o.unwrap-unary-records
-  , tag-single-constructors   = o.tag-single-constructors
-  , reject-unknown-fields     = o.reject-unknown-fields
+  , omit-nothing-fields = o.omit-nothing-fields
+  , allow-omitted-fields = b
+  , sum-encoding = o.sum-encoding
+  , unwrap-unary-records = o.unwrap-unary-records
+  , tag-single-constructors = o.tag-single-constructors
+  , reject-unknown-fields = o.reject-unknown-fields
   }
 
 with-sum-encoding: SumEncoding -> Options -> Options
 with-sum-encoding enc o = Options
-  { field-label-modifier      = o.field-label-modifier
-  , constructor-tag-modifier  = o.constructor-tag-modifier
+  { field-label-modifier = o.field-label-modifier
+  , constructor-tag-modifier = o.constructor-tag-modifier
   , all-nullary-to-string-tag = o.all-nullary-to-string-tag
-  , omit-nothing-fields       = o.omit-nothing-fields
-  , allow-omitted-fields      = o.allow-omitted-fields
-  , sum-encoding              = enc
-  , unwrap-unary-records      = o.unwrap-unary-records
-  , tag-single-constructors   = o.tag-single-constructors
-  , reject-unknown-fields     = o.reject-unknown-fields
+  , omit-nothing-fields = o.omit-nothing-fields
+  , allow-omitted-fields = o.allow-omitted-fields
+  , sum-encoding = enc
+  , unwrap-unary-records = o.unwrap-unary-records
+  , tag-single-constructors = o.tag-single-constructors
+  , reject-unknown-fields = o.reject-unknown-fields
   }
 
 with-unwrap-unary-records: Bool -> Options -> Options
 with-unwrap-unary-records b o = Options
-  { field-label-modifier      = o.field-label-modifier
-  , constructor-tag-modifier  = o.constructor-tag-modifier
+  { field-label-modifier = o.field-label-modifier
+  , constructor-tag-modifier = o.constructor-tag-modifier
   , all-nullary-to-string-tag = o.all-nullary-to-string-tag
-  , omit-nothing-fields       = o.omit-nothing-fields
-  , allow-omitted-fields      = o.allow-omitted-fields
-  , sum-encoding              = o.sum-encoding
-  , unwrap-unary-records      = b
-  , tag-single-constructors   = o.tag-single-constructors
-  , reject-unknown-fields     = o.reject-unknown-fields
+  , omit-nothing-fields = o.omit-nothing-fields
+  , allow-omitted-fields = o.allow-omitted-fields
+  , sum-encoding = o.sum-encoding
+  , unwrap-unary-records = b
+  , tag-single-constructors = o.tag-single-constructors
+  , reject-unknown-fields = o.reject-unknown-fields
   }
 
 with-tag-single-constructors: Bool -> Options -> Options
 with-tag-single-constructors b o = Options
-  { field-label-modifier      = o.field-label-modifier
-  , constructor-tag-modifier  = o.constructor-tag-modifier
+  { field-label-modifier = o.field-label-modifier
+  , constructor-tag-modifier = o.constructor-tag-modifier
   , all-nullary-to-string-tag = o.all-nullary-to-string-tag
-  , omit-nothing-fields       = o.omit-nothing-fields
-  , allow-omitted-fields      = o.allow-omitted-fields
-  , sum-encoding              = o.sum-encoding
-  , unwrap-unary-records      = o.unwrap-unary-records
-  , tag-single-constructors   = b
-  , reject-unknown-fields     = o.reject-unknown-fields
+  , omit-nothing-fields = o.omit-nothing-fields
+  , allow-omitted-fields = o.allow-omitted-fields
+  , sum-encoding = o.sum-encoding
+  , unwrap-unary-records = o.unwrap-unary-records
+  , tag-single-constructors = b
+  , reject-unknown-fields = o.reject-unknown-fields
   }
 
 with-reject-unknown-fields: Bool -> Options -> Options
 with-reject-unknown-fields b o = Options
-  { field-label-modifier      = o.field-label-modifier
-  , constructor-tag-modifier  = o.constructor-tag-modifier
+  { field-label-modifier = o.field-label-modifier
+  , constructor-tag-modifier = o.constructor-tag-modifier
   , all-nullary-to-string-tag = o.all-nullary-to-string-tag
-  , omit-nothing-fields       = o.omit-nothing-fields
-  , allow-omitted-fields      = o.allow-omitted-fields
-  , sum-encoding              = o.sum-encoding
-  , unwrap-unary-records      = o.unwrap-unary-records
-  , tag-single-constructors   = o.tag-single-constructors
-  , reject-unknown-fields     = b
+  , omit-nothing-fields = o.omit-nothing-fields
+  , allow-omitted-fields = o.allow-omitted-fields
+  , sum-encoding = o.sum-encoding
+  , unwrap-unary-records = o.unwrap-unary-records
+  , tag-single-constructors = o.tag-single-constructors
+  , reject-unknown-fields = b
   }
 
 -- ---------------------------------------------------------------------------

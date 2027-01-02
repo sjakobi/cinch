@@ -9,6 +9,7 @@ import engine/types
 import prim/atomic
 import store/lsm/buffer-pool
 import text/show
+import mem/heap (no-alloc)
 
 foreign import ccall "write" c-write: I32 -> I64 -> I64 -> [IO] I64
 

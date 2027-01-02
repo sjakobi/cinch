@@ -1,6 +1,6 @@
 # Standard library (`cinch/stdlib`)
 
-Standard library API reference extracted from checked compiler interfaces across **537 modules** and **21,179 indexed declarations**. Published under [`/packages/stdlib/`](/packages/stdlib/) alongside the [package catalogue](/packages/).
+Standard library API reference extracted from checked compiler interfaces across **554 modules** and **21,803 indexed declarations**. Published under [`/packages/stdlib/`](/packages/stdlib/) alongside the [package catalogue](/packages/).
 
 <form class="doc-hoogle-box" action="/packages/search/" method="get" role="search">
 <label for="lib-index-search">Search by symbol name or type signature</label>
@@ -50,6 +50,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | --- | --- | --- |
 | [category/alternative](category/alternative.md) | 2 | Empty and choice operations for admitted higher-kinded containers. |
 | [category/applicative](category/applicative.md) | 8 | Container application and value lifting for independent structure-preserving composition. |
+| [category/filterable](category/filterable.md) | 6 | Category.Filterable: effect-polymorphic filtering and applicative withering over containers. |
 | [category/foldable](category/foldable.md) | 29 | Generic folds, conversion to lists, size/emptiness, and related operations over container instances. |
 | [category/functor](category/functor.md) | 2 | Higher-kinded mapping vocabulary, distinct from the lexical do-sequencing provider mechanism. |
 | [category/monad](category/monad.md) | 4 | Container-dependent composition through the admitted higher-kinded class vocabulary. |
@@ -145,6 +146,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | [data/concurrent/once-cell](data/concurrent/once-cell.md) | 7 | A thread-safe, write-once cell with single-compute deduplication across concurrent tasks. |
 | [data/concurrent/once-cell/kernel](data/concurrent/once-cell/kernel.md) | 9 | Single-source-of-truth sans-I/O state-transition kernel for `data/concurrent/once-cell`. |
 | [data/const](data/const.md) | 3 | A constant container that retains its first parameter while ignoring the mapped value parameter. |
+| [data/convert](data/convert.md) | 49 | Coherent lossless (`From`), reflexive (`As`, `into`, `via`), fallible (`TryFrom`, `try-into`), higher-kinded (`FromK`), and zero-cost representation (`ReprInto`, `retype`) conversions backed by apartness (`#`), `Prism`/`Iso` bitvector proofs, refinement upgrades, and thin-category coherence. |
 | [data/cookie-jar](data/cookie-jar.md) | 7 | An RFC 6265 cookie jar as an immutable value: store the cookies responses set and choose the cookies a request sends. |
 | [data/core](data/core.md) | 3 | Shared declarations for List, Option, and Result. Their public homes add operations and instances; this module breaks declaration-order cycles. |
 | [data/det/grow-counter](data/det/grow-counter.md) | 5 | Monotonic additive concurrent counter (`GrowCounter`). |
@@ -154,9 +156,11 @@ Standard library API reference extracted from checked compiler interfaces across
 | [data/det/memo-map](data/det/memo-map.md) | 5 | Deterministic concurrent memoization table (`MemoMap k v`). |
 | [data/det/promise](data/det/promise.md) | 5 | Write-once deterministic single-assignment cell (`Promise a`). |
 | [data/device](data/device.md) | 36 | Host/device boundary for resident buffers, Metal GPU and multicore CPU execution, synchronization, and failure reporting. |
+| [data/distinct](data/distinct.md) | 29 | Data.Distinct: open, strategy-dispatched deduplication (nub) across sequences and byte buffers. |
+| [data/distinct/nat-bits](data/distinct/nat-bits.md) | 3 | Data.Distinct.NatBits: internal dense bitset + sparse bignum seen-set for Nat keys, isolating data/mutable/bit-set (BitSet r) from data/distinct's zero-argument BitSet strategy type. |
 | [data/elf](data/elf.md) | 131 | Bounds-checked ELF32 and ELF64 (little/big-endian) parser for headers, segments, sections, symbols, relocations, dynamic tables and zlib-compressed sections. |
 | [data/enum](data/enum.md) | 6 | Finite enumeration and the class behind inclusive range literals, including an explicit next element for a step. |
-| [data/finite](data/finite.md) | 7 | Exact finite domain enumeration for algebraic data, records, and compile-time state-machine action parameters. |
+| [data/finite](data/finite.md) | 8 | Exact finite domain enumeration for algebraic data, records, and compile-time state-machine action parameters. |
 | [data/float](data/float.md) | 91 | Binary64 mathematics: roundings, roots, exponentials, logarithms, powers, trigonometric, hyperbolic and special functions (erf, Gamma, Bessel) and FMA as branch-free kernels, bit-identical on every target. |
 | [data/from-list](data/from-list.md) | 1 | The opt-in collection-literal vocabulary used to interpret [elements] at the expected container type. |
 | [data/from-map](data/from-map.md) | 1 | The opt-in map-literal vocabulary used to interpret {key => value} at the expected container type. |
@@ -204,6 +208,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | [data/path](data/path.md) | 11 | Platform path values and composition/conversion operations used by filesystem and process APIs. |
 | [data/pe](data/pe.md) | 123 | Bounds-checked PE32, PE32+ and COFF binary parser for headers, data directories, sections, COFF symbols, imports and exports. |
 | [data/producer](data/producer.md) | 10 | Partial producer vocabulary, distinct from codata whose next observation is guaranteed productive. |
+| [data/query](data/query.md) | 29 | Relational `Query a` comprehensions, `IntoQuery` input sources, indexed `by` filters, monotone `Semilattice` summaries, stratified groupings, and derivation provenance (`labeled`, `explain`, `ProofTrace`). |
 | [data/rand](data/rand.md) | 26 | Pseudorandom sources as values (PCG and ChaCha8) and their distributions: bounded integers, floats, permutations, ziggurat normal and exponential variates, and Zipf. |
 | [data/rational](data/rational.md) | 14 | Rational numbers with explicit denominator/error policy and arithmetic operations. |
 | [data/reflect](data/reflect.md) | 25 | Reflection handles for relational metaprogramming: module paths, source spans and the rule-site capability a `meta table` column or `meta fn` parameter names. |
@@ -223,6 +228,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | [data/string-io](data/string-io.md) | 14 | In-memory string-oriented I/O utilities with explicit state and error results. |
 | [data/suffix-array](data/suffix-array.md) | 13 | Immutable O(n log n) suffix arrays over raw bytes with binary-search lookup, regex search and checked versioned binary serialization. |
 | [data/symbol](data/symbol.md) | 2 | Interned symbols: one word per name cell, identity equality, lexicographic spelling order, and String conversions. |
+| [data/table](data/table.md) | 25 | Phantom-moded relational tables (`Table Open a`, `Table Closed a`, `Table Equiv (a, a)`) and exhaustive finite lookup tables (`TotalTable k a`) with compile-time completeness checks and `O(1)` indexed lookups. |
 | [data/target](data/target.md) | 9 | Target/platform and worker vocabulary used by the compiler-supported runtime and target examples. |
 | [data/tensor](data/tensor.md) | 5 | Immutable row-major tensors with checked runtime shapes of any rank. |
 | [data/time/arithmetic](data/time/arithmetic.md) | 33 | Calendar-aware spans applied to dates, wall-clock times, date-times and instants, with explicit overflow results. |
@@ -317,6 +323,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | [text/parse](text/parse.md) | 52 | Parser combinator toolkit over the lexer/scanner vocabulary. |
 | [text/path](text/path.md) | 13 | Portable slash-path lexical operations and checked shell patterns with reusable compiled matchers and exact SIMD scans. |
 | [text/pem](text/pem.md) | 20 | Owned byte-preserving envelope blocks, persistent headers, exact malformed-input recovery and bounded payload encoding. |
+| [text/pretty](text/pretty.md) | 20 | text/pretty: Wadler-Lindig layout algebra (Doc) backed by linear data/string/Builder (text/string-builder). |
 | [text/punycode](text/punycode.md) | 5 | Punycode (RFC 3492) encoding and decoding, and ASCII-compatible host names with xn-- labels. |
 | [text/quoted-printable](text/quoted-printable.md) | 24 | Quoted-printable byte encoding and decoding with checked line wrapping, escape and malformed-input policies. |
 | [text/regex](text/regex.md) | 22 | Regular-expression parsing/matching and replacement under the module's admitted regex language. |
@@ -335,7 +342,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | [text/tab-writer](text/tab-writer.md) | 14 | Elastic tabstops: align tab-separated cells into padded columns, with escapes, HTML-aware widths, right alignment and incremental flushing. |
 | [text/tar](text/tar.md) | 50 | Read V7, USTAR, PAX and GNU tape archives and write USTAR or PAX archives, with SIMD header checksums. |
 | [text/template](text/template.md) | 23 | Data-driven text templates: pipelines, control actions, definitions, builtins and printf over dynamic values. |
-| [text/text-proto](text/text-proto.md) | 21 | Text-protocol framing: lines, canonical MIME headers, status responses and dot encoding for HTTP, SMTP and mail. |
+| [text/text-proto](text/text-proto.md) | 33 | Text-protocol framing: lines, canonical MIME headers, status responses and dot encoding for HTTP, SMTP and mail. |
 | [text/time/duration](text/time/duration.md) | 35 | ISO 8601 and friendly duration text for spans and exact durations, printing and parsing. |
 | [text/time/iso](text/time/iso.md) | 43 | ISO 8601 extended format and RFC 3339 printing and parsing for dates, times, date-times and timestamps. |
 | [text/time/rfc2822](text/time/rfc2822.md) | 8 | RFC 2822/5322 internet-message date-time printing and parsing. |
@@ -433,6 +440,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | [effect/mime](effect/mime.md) | 20 | Encoded-word and header decoding with explicit charset reader capabilities, typed errors and advanced writer continuations. |
 | [effect/multipart](effect/multipart.md) | 79 | Explicit shared multipart sessions with borrowed byte I/O capabilities. |
 | [effect/net](effect/net.md) | 53 | TCP client sockets, TCP listeners (listen/accept), UDP send, address values, named errors, and runtime effects. |
+| [effect/parallel](effect/parallel.md) | 3 | Ordered rounds of pure work. |
 | [effect/pem](effect/pem.md) | 3 | Validated envelope output through explicit advanced writer continuations, bounded chunks and linear short-write draining. |
 | [effect/process](effect/process.md) | 17 | One-shot and live subprocesses, command arguments/environment additions, pipes, exit codes, and this process's arguments. |
 | [effect/pty](effect/pty.md) | 19 | Pseudo-terminal-backed child processes, terminal I/O, and lifecycle operations. |
@@ -491,7 +499,7 @@ Standard library API reference extracted from checked compiler interfaces across
 | [engine/mem/dma-pool](engine/mem/dma-pool.md) | 22 | 4 KiB page-aligned DMA buffer pool with `%1` linear buffer ownership, zero-copy headroom/body/tailroom slice splitting, and `io_uring` `IORING_REGISTER_PBUF_RING` descriptor table export. |
 | [engine/mem/slab](engine/mem/slab.md) | 25 | Zero-allocation generational slab allocators for the Cinch engine. |
 | [engine/mem/slab/spec](engine/mem/slab/spec.md) | 17 | Compile-time formal TLA+-style model M1 (`SlabMachine`) for the generational slab allocator (`engine/mem/slab`). |
-| [engine/reactor](engine/reactor.md) | 56 | Target-selected reactor facade (`engine/reactor`). |
+| [engine/reactor](engine/reactor.md) | 58 | Target-selected reactor facade (`engine/reactor`). |
 | [engine/reactor/darwin](engine/reactor/darwin.md) | 61 | Live macOS `kqueue`, `writev`, `sendfile`, and `F_NOCACHE` reactor backend for the Cinch high-performance engine. |
 | [engine/reactor/linux](engine/reactor/linux.md) | 63 | High-throughput Linux `io_uring` reactor backend (`engine/reactor/linux`). |
 | [engine/reactor/spec](engine/reactor/spec.md) | 23 | Compile-time TLA+-style explicit-state verification of DMA buffer ownership across the Linux `io_uring` submission, async cancellation, completion, and reap lifecycle. |
@@ -536,16 +544,24 @@ Standard library API reference extracted from checked compiler interfaces across
 | Module | Exports | Purpose |
 | --- | --- | --- |
 | [meta/ast](meta/ast.md) | 0 | Builders for the syntax a deriver assembles. |
+| [meta/attr](meta/attr.md) | 4 | Zero-keyword typed attributes as sealed `Table Closed (Attached a)` values with target validation (`AttrTarget`) and optional record defaults (`attr-defaults`). |
 | [meta/attr/json](meta/attr/json.md) | 6 | The `#[json(...)]` attribute: the options of the ToJSON and FromJSON derivers. |
 | [meta/codemod](meta/codemod.md) | 19 | The contract for codemod plugins: syntax nodes in, edits out. |
 | [meta/compiler](meta/compiler.md) | 9 | Row builders for the writable `compiler/*` sinks, so a rule writes `diag/warning` instead of spelling the eight columns of a diagnostic row. |
 | [meta/derive](meta/derive.md) | 4 | Queries a deriver asks about the fields and constructors of a type. |
+| [meta/derive/convert](meta/derive/convert.md) | 0 | The visibility- and refinement-aware deriver behind `#[derive(Convert)]` and `deriving (Convert)`. |
 | [meta/derive/eq](meta/derive/eq.md) | 0 | The deriver behind `deriving (Eq)`. |
+| [meta/derive/finite](meta/derive/finite.md) | 0 | The deriver behind `deriving (Finite)`. |
 | [meta/derive/from-json](meta/derive/from-json.md) | 0 | The deriver behind `deriving (FromJSON)`. |
 | [meta/derive/generic](meta/derive/generic.md) | 0 | The deriver behind `deriving (Generic)`. |
 | [meta/derive/json-layout](meta/derive/json-layout.md) | 3 | How the ToJSON and FromJSON derivers lay out constructors under the `#[json(...)]` options. |
 | [meta/derive/show](meta/derive/show.md) | 0 | The deriver behind `deriving (Show)`. |
 | [meta/derive/to-json](meta/derive/to-json.md) | 0 | The deriver behind `deriving (ToJSON)`. |
+| [meta/lint/arch](meta/lint/arch.md) | 5 | meta/lint/arch: standard architectural (arch/) diagnostic builders for project-local lint-rules/.cinch and meta lint rules (design/lint-and-deslop.md §4). |
+| [meta/lint/hlint](meta/lint/hlint.md) | 2 | meta/lint/hlint: standard equational & structural idiom (idiom/) diagnostic builders (design/hlint-catalog.md). |
+| [meta/lint/perf](meta/lint/perf.md) | 5 | meta/lint/perf: standard runtime-hazard (perf/, sql/, test/) diagnostic builders for lint-rules/.cinch (design/lint-and-deslop.md §5). |
+| [meta/lint/slop](meta/lint/slop.md) | 5 | meta/lint/slop: standard AI-slop & verification integrity (slop/) diagnostic builders (design/lint-and-deslop.md §6). |
+| [meta/tables](meta/tables.md) | 22 | First-class `Table Closed` compiler reflection tables (`modules`, `types`, `fields`, `ctors`, `functions`, `calls`), `Table Open` compiler sinks (`diagnostics`, `value-decls`, `instance-decls`), and declarative `foreign-key` referential integrity checks. |
 | [meta/trace-registry](meta/trace-registry.md) | 0 | A rule that builds a typed trace registry from the codec instances a module declares. |
 
 ## net
@@ -637,11 +653,12 @@ Standard library API reference extracted from checked compiler interfaces across
 | --- | --- | --- |
 | [prim/atomic](prim/atomic.md) | 38 | Inline LLVM atomic operations, memory fences, CPU spin-wait hints, cache prefetch instructions, and raw DMA/shared-memory loads and stores over raw 64-bit byte addresses. |
 | [prim/machine](prim/machine.md) | 356 | Leaf inline-LLVM scalar machine primitives (fixed-width wrapping/saturating/overflow/bitwise/shift/rotate/bitscan/comparison/conversion operations and word-size bridges), re-exported through data/machine and shared directly by data/char, data/bytes, and data/string. |
+| [prim/rel](prim/rel.md) | 85 | Compiler-internal relational representations, static index probes, and fixed-point solver primitives backing data/table, data/query, and meta/attr. |
 | [prim/simd-ext](prim/simd-ext.md) | 7 | Extended 128-bit SIMD byte-shuffle, bitwise lane, and hardware Castagnoli CRC32C primitives. |
-| [prim/sys](prim/sys.md) | 19 | The syscall layer for the compile target under one name: conditional imports and re-exports select prim/sys/darwin on a Darwin target, prim/sys/linux on a Linux target, and the portable floor everywhere else, so a caller imports one module and never names an operating system. |
+| [prim/sys](prim/sys.md) | 18 | The syscall layer for the compile target under one name: conditional imports and re-exports select prim/sys/darwin on a Darwin target, prim/sys/linux on a Linux target, and the portable floor everywhere else, so a caller imports one module and never names an operating system. |
 | [prim/sys/bsd](prim/sys/bsd.md) | 18 | Direct inline-assembly syscalls for FreeBSD, NetBSD, and DragonFlyBSD (`freebsd`, `netbsd`, `dragonfly`). |
 | [prim/sys/darwin](prim/sys/darwin.md) | 19 | The Darwin half of the syscall layer: libSystem calls bound with foreign import ccall (open, read, write, close, lseek, fstat, mkdir, unlink, rename, fsync, getpid), with the -1 result mapped to a named error read from the thread error slot. |
-| [prim/sys/io](prim/sys/io.md) | 80 | Target-selected OS I/O syscall facade. |
+| [prim/sys/io](prim/sys/io.md) | 157 | Target-selected OS I/O syscall facade. |
 | [prim/sys/io/darwin](prim/sys/io/darwin.md) | 80 | High-throughput Darwin OS I/O bindings over `libSystem`. |
 | [prim/sys/io/linux](prim/sys/io/linux.md) | 157 | High-throughput Linux OS I/O syscalls, in Cinch, on the `syscall` / `svc #0` instructions. |
 | [prim/sys/io/portable](prim/sys/io/portable.md) | 59 | Portable fallback for `prim/sys/io` on targets without a native Linux or Darwin syscall backend (e.g. |

@@ -1,10 +1,11 @@
 import algebra/semigroup
+import cinch/binary as binary
 import cinch/core/ops (CoreClause, CoreDefinition, rewrite-term-equal)
 import cinch/core/syntax (
   CAlternative, CApply, CApplyEff, CCase, CCast, CChar, CDischarge, CForget, CHandle, CHandler, CHandlerEnd,
   CHandlerOperation, CIf,
   CInt, CLambda, CLet, CLocal, CMethod, CPConstructor, CPVar, CPWild, CPrimitive, CProved,
-  CQualifiedUse, CRefine, CRefineProof, CRequire, CString, CTuple, CUnit, CUse, CorePattern,
+  CQualifiedUse, CRefine, CRefineProof, CRequire, CBytes, CString, CTuple, CUnit, CUse, CorePattern,
   CoreTerm, contract-equal, core-type, term-children
 )
 import cinch/nominal (GlobalSymbol)
@@ -87,6 +88,7 @@ atom term = case term of
   CInt _ _ text -> "n" <> field text
   CChar _ _ text -> "c" <> field text
   CString _ _ text -> "s" <> field text
+  CBytes _ _ buf -> "b" <> field (binary/encode buf)
   CUnit _ _ -> "u"
   CTuple _ _ _ -> "t"
   CApply _ _ _ _ -> "a"
@@ -434,6 +436,7 @@ evaluate rel tailpos env b term k =
     CRefineProof _ _ _ inner -> evaluate rel tailpos env next inner k
     CInt _ _ _ -> k next term
     CString _ _ _ -> k next term
+    CBytes _ _ _ -> k next term
     CChar _ _ _ -> k next term
     CUnit _ _ -> k next term
     CUse _ _ _ _ _ -> k next term

@@ -1,0 +1,1019 @@
+-- Closed-world `ReprInto` graph extraction, path-sensitive refinement-upgraded
+-- `From` / `As` / `into` argument discharge, and compile-time Datalog thin-category
+-- coherence checks (`E-CONVERT-REFL`, `W-CONVERT-CYCLE`, `W-CONVERT-DIAMOND`).
+--
+-- Layer: L3 type/conversion analysis (imports <= 11 `cinch/*` modules).
+
+import algebra/semigroup
+import cinch/ast (
+  DData, DInlineHint, DOpaque, DRecord, DSource, DWrapperLayout, Decl, DInterface
+)
+import cinch/core/syntax (
+  CDischarge, CMethod, CPolyElim, CQualElim, CQualifiedUse, CUse, CoreConstructor, CoreData,
+  CoreGiven, CoreTerm, core-constructor-fields, core-data-constructors, core-data-name,
+  core-data-params, core-type
+)
+import cinch/dictionary (
+  InstanceInventory, empty-inventory, inventory-candidates, inventory-repr-graph, with-repr-graph
+)
+import cinch/dictionary/repr (
+  ReprEdge, ReprGraph, repr-into-holds,
+  variance-contravariant, variance-covariant, variance-phantom
+)
+import cinch/document (JArr, JBool, JNull, JObj, JStr, Json)
+import cinch/elaboration (
+  CheckedBinding, EnvCache, MkBodyContext, MkCheckedBinding
+)
+import cinch/export-type (defining-name)
+import cinch/infer/termination (
+  def-owner-mod, has-decl-lint, has-inline-hint, has-mod-lint, has-profile-tag
+)
+import cinch/nominal (
+  GlobalSymbol, dotted-owner, interface-global
+)
+import cinch/type (
+  Requirement, Scheme, open-qualified, scheme-body, scheme-params, scheme-requirements,
+  store-current-decl
+)
+import cinch/type/subst (normalize, refinement-view, same-shape, unify)
+import cinch/type/syntax (
+  KFun, KType, Kind, Quant, Store, UApp, UArg, UBound, UCon, UEnd, UFun, UFunEff, UMeta,
+  UPi, UProofFun, URefine, URequire, URigid, USigma, UTuple, UType, UUsageArrow, UsageZero,
+  add-error, store-error-count, type-text
+)
+import data/bool as bool
+import data/hash-map (HashMap, empty)
+import data/hash-map as hash-map
+import data/list (all, any, elem, filter, foldl, foldr, length-nat, map, reverse)
+import data/list as list
+import text/lex/token (Span)
+import text/scan (string-drop, string-ends-with, string-split-on, string-starts-with, string-strip)
+import text/show (nat-to-string)
+
+export attach-env-repr-graph, build-repr-graph
+export check-convert-coherence, check-retype-cast, should-defer-convert-dom, try-upgrade-convert-arg
+
+zero-span: Span
+zero-span = Span 0 0 1 1
+
+jfield: String -> Json -> Json
+jfield key doc = case doc of
+  JObj k v rest -> if k == key then v else jfield key rest
+  _ -> JNull
+
+jtext: Json -> String
+jtext doc = case doc of JStr s -> s; _ -> ""
+
+jstrings: Json -> list/List String
+jstrings doc = case doc of
+  JArr (JStr s) rest -> s : jstrings rest
+  _ -> []
+
+app-spine: UType -> list/List UType -> (UType, list/List UType)
+app-spine ty acc = case ty of
+  UApp f x -> app-spine f (x : acc)
+  _ -> (ty, acc)
+
+strip-outer-refine: UType -> UType
+strip-outer-refine ty = case ty of
+  URefine _ _ base _ -> strip-outer-refine base
+  _ -> case refinement-view ty of
+    URefine _ _ base _ -> base
+    _ -> ty
+
+-- ---------------------------------------------------------------------------
+-- 1. `#[role(...)]` parsing & variance inference (absence = `nominal`)
+-- ---------------------------------------------------------------------------
+
+parse-one-role: String -> Result String (Option Nat)
+parse-one-role raw =
+  let s = string-strip raw in
+  if s == "nominal" || s == "_" then Ok None
+  else if s == "representational" || s == "covariant" then Ok (Some variance-covariant)
+  else if s == "contravariant" then Ok (Some variance-contravariant)
+  else if s == "phantom" then Ok (Some variance-phantom)
+  else Err ("unknown parameter role `" <> s <> "`: expected `nominal`, `representational`, `contravariant`, `phantom`, or `_`")
+
+parse-role-items: Nat -> list/List String -> Result String (list/List (Nat, Nat, Option String))
+parse-role-items idx items = case items of
+  [] -> Ok []
+  raw : rest -> case (parse-one-role raw, parse-role-items (idx + 1) rest) of
+    (Ok (Some v), Ok more) -> Ok ((idx, v, None) : more)
+    (Ok None, Ok more) -> Ok more
+    (Err msg, _) -> Err msg
+    (_, Err msg) -> Err msg
+
+decl-type-arity: String -> list/List Decl -> Option Nat
+decl-type-arity owner ds = case ds of
+  [] -> None
+  DData _ n ps _ : rest -> if n == owner then Some (length-nat ps) else decl-type-arity owner rest
+  DRecord _ n ps _ : rest -> if n == owner then Some (length-nat ps) else decl-type-arity owner rest
+  DOpaque _ n ps _ : rest -> if n == owner then Some (length-nat ps) else decl-type-arity owner rest
+  _ : rest -> decl-type-arity owner rest
+
+collect-role-hints: list/List Decl -> HashMap String (Span, String) -> HashMap String (Span, String)
+collect-role-hints ds acc = case ds of
+  [] -> acc
+  DInlineHint sp owner (Ok value) : rest | string-starts-with "role:" value ->
+    collect-role-hints rest (hash-map/insert owner (sp, string-drop 5 value) acc)
+  _ : rest -> collect-role-hints rest acc
+
+find-core-data: String -> list/List CoreData -> Option CoreData
+find-core-data owner datas = case datas of
+  [] -> None
+  d : rest -> if core-data-name d == owner then Some d else find-core-data owner rest
+
+nth-quant: Nat -> list/List Quant -> Option Quant
+nth-quant idx qs = case qs of
+  [] -> None
+  q : rest -> if idx == 0 then Some q else nth-quant (idx - 1) rest
+
+-- Variance lattice: 0 = unused (phantom -> no fact!), 1 = covariant,
+-- 2 = contravariant, 4 = invariant/nominal.
+join-var: Nat -> Nat -> Nat
+join-var a b =
+  if a == 0 then b
+  else if b == 0 then a
+  else if a == b then a
+  else 4
+
+flip-pol: Nat -> Nat
+flip-pol pol = if pol == 1 then 2 else if pol == 2 then 1 else 4
+
+compose-pol: Nat -> Nat -> Nat
+compose-pol outer inner =
+  if inner == variance-covariant then outer
+  else if inner == variance-contravariant then flip-pol outer
+  else if inner == variance-phantom then 0
+  else 4
+
+mentions-bound: Nat -> UType -> Bool
+mentions-bound qid ty = case ty of
+  UBound id _ _ -> id == qid
+  URigid id _ _ _ -> id == qid
+  UApp a b -> mentions-bound qid a || mentions-bound qid b
+  UFun a b -> mentions-bound qid a || mentions-bound qid b
+  UFunEff a r b -> mentions-bound qid a || mentions-bound qid r || mentions-bound qid b
+  UUsageArrow _ inner -> mentions-bound qid inner
+  UPi _ _ d r b -> mentions-bound qid d || mentions-bound qid r || mentions-bound qid b
+  UProofFun p r b -> mentions-bound qid p || mentions-bound qid r || mentions-bound qid b
+  URequire p b -> mentions-bound qid p || mentions-bound qid b
+  URefine _ _ base pred -> mentions-bound qid base || mentions-bound qid pred
+  UTuple xs -> mentions-bound qid xs
+  UArg a b -> mentions-bound qid a || mentions-bound qid b
+  USigma _ _ a b -> mentions-bound qid a || mentions-bound qid b
+  _ -> False
+
+is-regular-rec-args: list/List Quant -> list/List UType -> Bool
+is-regular-rec-args qs args = case (qs, args) of
+  ([], []) -> True
+  (q : rqs, UBound bid _ _ : rargs) -> q.id == bid && is-regular-rec-args rqs rargs
+  (q : rqs, URigid bid _ _ _ : rargs) -> q.id == bid && is-regular-rec-args rqs rargs
+  _ -> False
+
+lookup-known-var: Nat -> list/List (Nat, Nat, Option String) -> Option Nat
+lookup-known-var idx rows = case rows of
+  [] -> None
+  (i, v, _) : rest -> if i == idx then Some v else lookup-known-var idx rest
+
+#[decreases(fuel)]
+type-bound-variance: Nat -> String -> list/List Quant -> HashMap String (list/List (Nat, Nat, Option String)) -> Nat -> Nat -> UType -> Nat
+type-bound-variance fuel owner own-qs known qid pol ty =
+  if fuel == 0 then 4
+  else if bool/not (mentions-bound qid ty) then 0
+  else if pol == 4 then 4
+  else case ty of
+    UBound id _ _ -> if id == qid then pol else 0
+    URigid id _ _ _ -> if id == qid then pol else 0
+    UFun d c ->
+      join-var
+        (type-bound-variance (fuel - 1) owner own-qs known qid (flip-pol pol) d)
+        (type-bound-variance (fuel - 1) owner own-qs known qid pol c)
+    UFunEff d r c ->
+      if mentions-bound qid r then 4
+      else join-var
+        (type-bound-variance (fuel - 1) owner own-qs known qid (flip-pol pol) d)
+        (type-bound-variance (fuel - 1) owner own-qs known qid pol c)
+    UUsageArrow _ inner -> type-bound-variance (fuel - 1) owner own-qs known qid pol inner
+    URefine _ _ base pred ->
+      if mentions-bound qid pred then 4
+      else type-bound-variance (fuel - 1) owner own-qs known qid pol base
+    UTuple xs -> tuple-bound-variance (fuel - 1) owner own-qs known qid pol xs
+    UApp _ _ ->
+      case app-spine ty [] of
+        (UCon head _, args) ->
+          if head == owner && pol == 1 && is-regular-rec-args own-qs args then 0
+          else if head == "Array" then
+            case args of [e] -> type-bound-variance (fuel - 1) owner own-qs known qid pol e; _ -> 4
+          else if head == "Ref" then
+            case args of
+              [reg, e] -> if mentions-bound qid reg then 4 else type-bound-variance (fuel - 1) owner own-qs known qid pol e
+              _ -> 4
+          else if head == "(->)" then
+            case args of
+              [d, c] ->
+                join-var
+                  (type-bound-variance (fuel - 1) owner own-qs known qid (flip-pol pol) d)
+                  (type-bound-variance (fuel - 1) owner own-qs known qid pol c)
+              _ -> 4
+          else
+            let rows = case hash-map/lookup head known of Some vs -> vs; None -> [] in
+            args-bound-variance (fuel - 1) owner own-qs known rows qid pol 0 args
+        _ -> 4
+    _ -> 4
+
+#[decreases(fuel)]
+tuple-bound-variance: Nat -> String -> list/List Quant -> HashMap String (list/List (Nat, Nat, Option String)) -> Nat -> Nat -> UType -> Nat
+tuple-bound-variance fuel owner own-qs known qid pol xs =
+  if fuel == 0 then 4
+  else case xs of
+    UEnd -> 0
+    UArg a rest ->
+      join-var
+        (type-bound-variance (fuel - 1) owner own-qs known qid pol a)
+        (tuple-bound-variance (fuel - 1) owner own-qs known qid pol rest)
+    _ -> if mentions-bound qid xs then 4 else 0
+
+#[decreases(fuel)]
+args-bound-variance: Nat -> String -> list/List Quant -> HashMap String (list/List (Nat, Nat, Option String)) -> list/List (Nat, Nat, Option String) -> Nat -> Nat -> Nat -> list/List UType -> Nat
+args-bound-variance fuel owner own-qs known rows qid pol idx args =
+  if fuel == 0 then 4
+  else case args of
+    [] -> 0
+    a : rest ->
+      let v-here =
+            if bool/not (mentions-bound qid a) then 0
+            else case lookup-known-var idx rows of
+              Some v ->
+                let sub-pol = compose-pol pol v in
+                if sub-pol == 0 then 0 else type-bound-variance (fuel - 1) owner own-qs known qid sub-pol a
+              None -> 4
+      in join-var v-here (args-bound-variance (fuel - 1) owner own-qs known rows qid pol (idx + 1) rest)
+
+infer-data-params-loop: String -> list/List Quant -> HashMap String (list/List (Nat, Nat, Option String)) -> list/List UType -> Option String -> Nat -> list/List Quant -> list/List (Nat, Nat, Option String)
+infer-data-params-loop owner own-qs known fields priv idx qs = case qs of
+  [] -> []
+  q : rest ->
+    let v = foldl (\acc f -> join-var acc (type-bound-variance 64 owner own-qs known (q.id) 1 f)) 0 fields
+        more = infer-data-params-loop owner own-qs known fields priv (idx + 1) rest
+    in if v == 1 || v == 2 then (idx, v, priv) : more else more
+
+-- ---------------------------------------------------------------------------
+-- 2. Module export surface & `ReprGraph` construction
+-- ---------------------------------------------------------------------------
+
+-- Map `symbol -> exposure` ("full" or "abstract") across all `DSource` modules,
+-- plus track which modules have an explicit `DSource` export list.
+collect-source-exports: list/List Decl -> (HashMap String (), HashMap String String) -> (HashMap String (), HashMap String String)
+collect-source-exports ds (mods, syms) = case ds of
+  [] -> (mods, syms)
+  DSource _ mname metadata : rest ->
+    let mods1 = hash-map/insert mname () mods
+        syms1 = collect-export-rows (jfield "exports" metadata) syms
+    in collect-source-exports rest (mods1, syms1)
+  _ : rest -> collect-source-exports rest (mods, syms)
+
+collect-export-rows: Json -> HashMap String String -> HashMap String String
+collect-export-rows rows acc = case rows of
+  JArr row rest ->
+    let sym = jtext (jfield "symbol" row)
+        exp-kind = jtext (jfield "exposure" row)
+        acc1 = if sym == "" then acc else hash-map/insert sym (if exp-kind == "" then "full" else exp-kind) acc
+    in collect-export-rows rest acc1
+  _ -> acc
+
+is-symbol-public: (HashMap String (), HashMap String String) -> String -> Bool
+is-symbol-public (mods, syms) sym =
+  let home = dotted-owner "" (defining-name sym) in
+  case hash-map/lookup home mods of
+    None -> True
+    Some _ -> case hash-map/lookup sym syms of
+      Some _ -> True
+      None -> False
+
+is-ctor-public: (HashMap String (), HashMap String String) -> String -> String -> Bool
+is-ctor-public (mods, syms) owner ctor-sym =
+  let home = dotted-owner "" (defining-name owner) in
+  case hash-map/lookup home mods of
+    None -> True
+    Some _ ->
+      (case hash-map/lookup owner syms of Some "full" -> True; _ -> False)
+        || (ctor-sym /= owner && (case hash-map/lookup ctor-sym syms of Some _ -> True; None -> False))
+
+is-type-ctors-public: (HashMap String (), HashMap String String) -> String -> list/List CoreConstructor -> Bool
+is-type-ctors-public (mods, syms) owner ctors =
+  let home = dotted-owner "" (defining-name owner) in
+  case hash-map/lookup home mods of
+    None -> True
+    Some _ ->
+      (case hash-map/lookup owner syms of Some "full" -> True; _ -> False)
+        || (bool/not (list/is-empty ctors) && all (\c -> is-ctor-public (mods, syms) owner (c.constructor-name)) ctors)
+
+collect-unboxed-set: list/List Decl -> HashMap String () -> HashMap String ()
+collect-unboxed-set ds acc = case ds of
+  [] -> acc
+  DWrapperLayout _ owner "unboxed" _ : rest ->
+    collect-unboxed-set rest (hash-map/insert owner () acc)
+  DInterface _ home _ doc : rest ->
+    let acc1 = collect-iface-unboxed home (jfield "layouts" (jfield "abi" doc)) acc in
+    collect-unboxed-set rest acc1
+  _ : rest -> collect-unboxed-set rest acc
+
+collect-iface-unboxed: String -> Json -> HashMap String () -> HashMap String ()
+collect-iface-unboxed home rows acc = case rows of
+  JArr row rest ->
+    let tname = jtext (jfield "type" row)
+        repr = jtext (jfield "repr" row)
+        acc1 = if repr == "unboxed" && tname /= "" then
+                 hash-map/insert (interface-global (home <> "." <> tname)) () acc
+               else acc
+    in collect-iface-unboxed home rest acc1
+  _ -> acc
+
+build-data-kind: list/List Quant -> Kind
+build-data-kind qs = foldr (\q acc -> KFun (q.kind) acc) KType qs
+
+applied-owner-type: String -> list/List Quant -> UType
+applied-owner-type owner qs =
+  foldl (\acc q -> UApp acc (UBound (q.id) (q.name) (q.kind))) (UCon owner (build-data-kind qs)) qs
+
+-- True when `owner`'s home module exports a projection `owner qs -> inner`
+-- or an implicit `From (owner qs) inner` instance.
+has-public-unwrap-export: (HashMap String (), HashMap String String) -> String -> UType -> list/List CheckedBinding -> Bool
+has-public-unwrap-export surface owner inner env =
+  let home = dotted-owner "" (defining-name owner)
+      raw-inner = strip-outer-refine inner
+  in any-binding-unwraps surface home owner raw-inner env
+
+any-binding-unwraps: (HashMap String (), HashMap String String) -> String -> String -> UType -> list/List CheckedBinding -> Bool
+any-binding-unwraps surface home owner raw-inner env = case env of
+  [] -> False
+  MkBodyContext _ _ _ cache : _ ->
+    any-candidate-unwraps home owner raw-inner (inventory-candidates (cache.instances))
+  b : rest ->
+    let hit = case b of
+          MkCheckedBinding sym sc role ->
+            if role == "constructor" then False
+            else if dotted-owner "" (defining-name sym) /= home then False
+            else if role == "implicit-instance" then
+              scheme-is-from-unwrap owner raw-inner sc
+            else if is-symbol-public surface sym then
+              scheme-is-proj-unwrap owner raw-inner sc
+            else False
+          _ -> False
+    in hit || any-binding-unwraps surface home owner raw-inner rest
+
+any-candidate-unwraps: String -> String -> UType -> list/List (String, Scheme) -> Bool
+any-candidate-unwraps home owner raw-inner cands = case cands of
+  [] -> False
+  (sym, sc) : rest ->
+    let hit = dotted-owner "" (defining-name sym) == home && scheme-is-from-unwrap owner raw-inner sc in
+    hit || any-candidate-unwraps home owner raw-inner rest
+
+head-matches-owner: String -> UType -> Bool
+head-matches-owner owner ty = case app-spine (strip-outer-refine ty) [] of
+  (UCon n _, _) -> n == owner || defining-name n == defining-name owner
+  _ -> False
+
+same-head-con: UType -> UType -> Bool
+same-head-con a b = case (app-spine (strip-outer-refine a) [], app-spine (strip-outer-refine b) []) of
+  ((UCon n1 _, _), (UCon n2 _, _)) -> n1 == n2 || defining-name n1 == defining-name n2
+  _ -> same-shape a b
+
+scheme-is-proj-unwrap: String -> UType -> Scheme -> Bool
+scheme-is-proj-unwrap owner raw-inner sc = case scheme-body sc of
+  UFun dom cod -> head-matches-owner owner dom && same-head-con cod raw-inner
+  UPi _ _ dom _ cod -> head-matches-owner owner dom && same-head-con cod raw-inner
+  _ -> False
+
+scheme-is-from-unwrap: String -> UType -> Scheme -> Bool
+scheme-is-from-unwrap owner raw-inner sc = case app-spine (scheme-body sc) [] of
+  (UCon cls _, [src, dst]) ->
+    defining-name cls == "data/convert.From"
+      && head-matches-owner owner src
+      && same-head-con dst raw-inner
+  _ -> False
+
+collect-iface-roles: list/List Decl -> HashMap String (list/List (Nat, Nat, Option String)) -> HashMap String (list/List (Nat, Nat, Option String))
+collect-iface-roles ds acc = case ds of
+  [] -> acc
+  DInterface _ _ _ doc : rest ->
+    let acc1 = collect-iface-type-roles (jfield "types" (jfield "exports" doc)) acc in
+    collect-iface-roles rest acc1
+  _ : rest -> collect-iface-roles rest acc
+
+collect-iface-type-roles: Json -> HashMap String (list/List (Nat, Nat, Option String)) -> HashMap String (list/List (Nat, Nat, Option String))
+collect-iface-type-roles rows acc = case rows of
+  JArr row rest ->
+    let identity = jtext (jfield "identity" row)
+        rlist = jstrings (jfield "roles" row)
+        acc1 = if identity /= "" && bool/not (list/is-empty rlist) then
+                 case parse-role-items 0 rlist of
+                   Ok parsed -> hash-map/insert (interface-global identity) parsed acc
+                   Err _ -> acc
+               else acc
+    in collect-iface-type-roles rest acc1
+  _ -> acc
+
+-- Extract imported constructors grouped by owner type from `env` so imported
+-- ADTs (like `List`, `Option`, `Result`) get `rg-params` & unboxed `ReprEdge`s
+-- even before `complete-runtime-data` runs.
+collect-env-ctors: list/List CheckedBinding -> HashMap String (list/List Scheme) -> HashMap String (list/List Scheme)
+collect-env-ctors env acc = case env of
+  [] -> acc
+  MkCheckedBinding _ sc "constructor" : rest ->
+    let acc1 = case ctor-result-owner (scheme-body sc) of
+          Some owner ->
+            let prev = case hash-map/lookup owner acc of Some xs -> xs; None -> [] in
+            hash-map/insert owner (sc : prev) acc
+          None -> acc
+    in collect-env-ctors rest acc1
+  _ : rest -> collect-env-ctors rest acc
+
+ctor-result-owner: UType -> Option String
+ctor-result-owner ty = case ty of
+  UUsageArrow _ arrow -> ctor-result-owner arrow
+  UFun _ r -> ctor-result-owner r
+  UFunEff _ _ r -> ctor-result-owner r
+  UPi _ _ _ _ r -> ctor-result-owner r
+  UProofFun _ _ r -> ctor-result-owner r
+  URequire _ r -> ctor-result-owner r
+  _ -> case app-spine ty [] of
+    (UCon owner _, _) -> Some owner
+    _ -> None
+
+ctor-scheme-fields: UType -> list/List UType
+ctor-scheme-fields ty = case ty of
+  UUsageArrow UsageZero arrow -> case arrow of
+    UFun _ r -> ctor-scheme-fields r
+    UFunEff _ _ r -> ctor-scheme-fields r
+    UPi _ _ _ _ r -> ctor-scheme-fields r
+    _ -> []
+  UUsageArrow _ arrow -> ctor-scheme-fields arrow
+  UFun d r -> d : ctor-scheme-fields r
+  UFunEff d _ r -> d : ctor-scheme-fields r
+  UPi _ _ d _ r -> d : ctor-scheme-fields r
+  UProofFun _ _ r -> ctor-scheme-fields r
+  URequire _ r -> ctor-scheme-fields r
+  _ -> []
+
+add-imported-iface-graph: (HashMap String (), HashMap String String) -> HashMap String () -> HashMap String (list/List Scheme) -> list/List CheckedBinding -> list/List Decl -> (list/List ReprEdge, HashMap String (list/List (Nat, Nat, Option String))) -> (list/List ReprEdge, HashMap String (list/List (Nat, Nat, Option String)))
+add-imported-iface-graph surface unboxed env-ctors env ds state = case ds of
+  [] -> state
+  DInterface _ _ _ doc : rest ->
+    let state1 = add-iface-types surface unboxed env-ctors env (jfield "types" (jfield "exports" doc)) state in
+    add-imported-iface-graph surface unboxed env-ctors env rest state1
+  _ : rest -> add-imported-iface-graph surface unboxed env-ctors env rest state
+
+has-private-json-ctor: Json -> Bool
+has-private-json-ctor rows = case rows of
+  JArr row rest ->
+    (case jfield "private" row of JBool True -> True; _ -> False) || has-private-json-ctor rest
+  _ -> False
+
+json-ctor-count: Json -> Nat
+json-ctor-count rows = case rows of
+  JArr _ rest -> 1 + json-ctor-count rest
+  _ -> 0
+
+find-imported-proj-target: String -> String -> list/List CheckedBinding -> Option (list/List Quant, UType, UType)
+find-imported-proj-target home owner env = case env of
+  [] -> None
+  MkCheckedBinding sym sc role : rest ->
+    if role /= "constructor" && dotted-owner "" (defining-name sym) == home then
+      case scheme-body sc of
+        UFun dom cod | head-matches-owner owner dom -> Some (scheme-params sc, dom, strip-outer-refine cod)
+        UPi _ _ dom _ cod | head-matches-owner owner dom -> Some (scheme-params sc, dom, strip-outer-refine cod)
+        _ -> find-imported-proj-target home owner rest
+    else find-imported-proj-target home owner rest
+  _ : rest -> find-imported-proj-target home owner rest
+
+find-imported-from-target: String -> list/List CheckedBinding -> Option (list/List Quant, UType, UType)
+find-imported-from-target owner env = case env of
+  [] -> None
+  MkCheckedBinding _ sc "implicit-instance" : rest ->
+    case app-spine (scheme-body sc) [] of
+      (UCon cls _, [src, dst]) | defining-name cls == "data/convert.From" && head-matches-owner owner src ->
+        Some (scheme-params sc, src, strip-outer-refine dst)
+      _ -> find-imported-from-target owner rest
+  _ : rest -> find-imported-from-target owner rest
+
+add-iface-types: (HashMap String (), HashMap String String) -> HashMap String () -> HashMap String (list/List Scheme) -> list/List CheckedBinding -> Json -> (list/List ReprEdge, HashMap String (list/List (Nat, Nat, Option String))) -> (list/List ReprEdge, HashMap String (list/List (Nat, Nat, Option String)))
+add-iface-types surface unboxed env-ctors env rows (edges, params) = case rows of
+  JArr row rest ->
+    let identity = jtext (jfield "identity" row)
+        owner = interface-global identity
+        home = dotted-owner "" identity
+        exposure = jtext (jfield "exposure" row)
+        ctors-json = jfield "ctors" row
+        all-public = exposure == "full" && bool/not (has-private-json-ctor ctors-json)
+        ctor-schemes = case hash-map/lookup owner env-ctors of Some cs -> cs; None -> []
+        params1 =
+          case hash-map/lookup owner params of
+            Some _ -> params
+            None ->
+              if all-public && bool/not (list/is-empty ctor-schemes) then
+                let qs = case ctor-schemes of sc0 : _ -> scheme-params sc0; [] -> []
+                    all-fields = list/concat-map (\sc -> ctor-scheme-fields (scheme-body sc)) ctor-schemes
+                    inferred = infer-data-params-loop owner qs params all-fields None 0 qs
+                in if list/is-empty inferred then params else hash-map/insert owner inferred params
+              else params
+        edges1 =
+          case hash-map/lookup owner unboxed of
+            None -> edges
+            Some _ ->
+              if all-public && json-ctor-count ctors-json == 1 then
+                case ctor-schemes of
+                  [sc] ->
+                    case ctor-scheme-fields (scheme-body sc) of
+                      [payload] ->
+                        let qs = scheme-params sc
+                            owner-ty = applied-owner-type owner qs
+                            inner = strip-outer-refine payload
+                        in ReprEdge qs owner-ty inner None : ReprEdge qs payload owner-ty None : edges
+                      _ -> edges
+                  _ -> edges
+              else if json-ctor-count ctors-json <= 1 then
+                case find-imported-proj-target home owner env of
+                  Some (qs, dom, cod) -> ReprEdge qs dom cod None : edges
+                  None -> case find-imported-from-target owner env of
+                    Some (qs, dom, cod) -> ReprEdge qs dom cod None : edges
+                    None -> edges
+              else edges
+    in add-iface-types surface unboxed env-ctors env rest (edges1, params1)
+  _ -> (edges, params)
+
+add-local-data-graph: (HashMap String (), HashMap String String) -> HashMap String (Span, String) -> HashMap String () -> list/List CheckedBinding -> list/List CoreData -> (list/List ReprEdge, HashMap String (list/List (Nat, Nat, Option String))) -> (list/List ReprEdge, HashMap String (list/List (Nat, Nat, Option String)))
+add-local-data-graph surface role-hints unboxed env datas (edges, params) = case datas of
+  [] -> (edges, params)
+  d : rest ->
+    let owner = core-data-name d
+        home = dotted-owner "" (defining-name owner)
+        ctors = core-data-constructors d
+        qs = core-data-params d
+        ctors-pub = is-type-ctors-public surface owner ctors
+        priv-opt = if ctors-pub || home == "" then None else Some home
+        params1 =
+          case hash-map/lookup owner role-hints of
+            Some (_, raw) ->
+              case parse-role-items 0 (string-split-on "," raw) of
+                Ok parsed -> hash-map/insert owner parsed params
+                Err _ -> params
+            None ->
+              case hash-map/lookup owner params of
+                Some _ -> params
+                None ->
+                  let all-fields = list/concat-map core-constructor-fields ctors
+                      inferred = infer-data-params-loop owner qs params all-fields priv-opt 0 qs
+                  in if list/is-empty inferred then params else hash-map/insert owner inferred params
+        edges1 =
+          case (hash-map/lookup owner unboxed, ctors) of
+            (Some _, [ctor]) ->
+              case core-constructor-fields ctor of
+                [payload] ->
+                  let cqs = scheme-params (ctor.constructor-scheme)
+                      use-qs = if list/is-empty cqs then qs else cqs
+                      owner-ty = applied-owner-type owner use-qs
+                      inner = strip-outer-refine payload
+                      ctor-pub = is-ctor-public surface owner (ctor.constructor-name) && ctors-pub
+                      wrap-priv = if ctor-pub || home == "" then None else Some home
+                      unwrap-pub = ctor-pub || has-public-unwrap-export surface owner inner env
+                      unwrap-priv = if unwrap-pub || home == "" then None else Some home
+                  in ReprEdge use-qs owner-ty inner unwrap-priv : ReprEdge use-qs payload owner-ty wrap-priv : edges
+                _ -> edges
+            _ -> edges
+    in add-local-data-graph surface role-hints unboxed env rest (edges1, params1)
+
+build-repr-graph: list/List Decl -> list/List CoreData -> list/List CheckedBinding -> ReprGraph
+build-repr-graph ds datas env =
+  let surface = collect-source-exports ds (empty, empty)
+      role-hints = collect-role-hints ds empty
+      unboxed = collect-unboxed-set ds empty
+      iface-roles = collect-iface-roles ds empty
+      env-ctors = collect-env-ctors env empty
+      (edges1, params1) = add-imported-iface-graph surface unboxed env-ctors env ds ([], iface-roles)
+      -- Run two passes over `datas` so nested local container variances propagate cleanly.
+      (_, params2) = add-local-data-graph surface role-hints unboxed env datas ([], params1)
+      (edges3, params3) = add-local-data-graph surface role-hints unboxed env datas (edges1, params2)
+  in ReprGraph edges3 params3
+
+attach-env-repr-graph: ReprGraph -> list/List CheckedBinding -> list/List CheckedBinding
+attach-env-repr-graph graph env = case env of
+  [] -> []
+  MkBodyContext ctx names table (EnvCache inv guarded givens pc) : rest ->
+    MkBodyContext ctx names table (EnvCache (with-repr-graph graph inv) guarded givens pc) : rest
+  b : rest -> b : attach-env-repr-graph graph rest
+
+-- ---------------------------------------------------------------------------
+-- 3. Path-sensitive refinement upgrade for `into` / `as` / `from`
+-- ---------------------------------------------------------------------------
+
+maybe-convert-symbol: String -> Bool
+maybe-convert-symbol sym =
+  string-starts-with "i.data$2fconvert$2e" sym
+    || string-starts-with "m.data$2fconvert." sym
+    || string-starts-with "data/convert." sym
+
+is-retype-decl-symbol: String -> Bool
+is-retype-decl-symbol raw =
+  raw == "m.data$2fconvert.retype"
+    || raw == "i.data$2fconvert$2eretype"
+    || raw == "data/convert.retype"
+    || (string-ends-with "retype" raw && defining-name raw == "data/convert.retype")
+
+is-convert-upgrade-callee: CoreTerm -> Bool
+is-convert-upgrade-callee fun = case fun of
+  CPolyElim _ _ inner _ -> is-convert-upgrade-callee inner
+  CQualElim _ _ inner _ -> is-convert-upgrade-callee inner
+  CDischarge _ _ _ _ inner -> is-convert-upgrade-callee inner
+  CQualifiedUse _ _ (GlobalSymbol sym) _ _ _ ->
+    maybe-convert-symbol sym && (let d = defining-name sym in d == "data/convert.into" || d == "data/convert.As.as" || d == "data/convert.From.from")
+  CUse _ _ (GlobalSymbol sym) _ _ ->
+    maybe-convert-symbol sym && (let d = defining-name sym in d == "data/convert.into" || d == "data/convert.As.as" || d == "data/convert.From.from")
+  CMethod _ _ sym owner _ _ _ ->
+    (maybe-convert-symbol owner || maybe-convert-symbol sym)
+      && (let d = defining-name sym
+              o = defining-name owner
+          in o == "data/convert.As" || o == "data/convert.From" || d == "data/convert.As.as" || d == "data/convert.From.from")
+  _ -> False
+
+should-defer-convert-dom: CoreTerm -> UType -> UType -> Store -> Bool
+should-defer-convert-dom fun domain result st =
+  is-convert-upgrade-callee fun
+    && (case normalize st domain of UMeta _ _ -> True; _ -> False)
+    && (case normalize st result of UMeta _ _ -> False; _ -> True)
+
+has-unrefined-from: list/List (String, Scheme) -> UType -> UType -> Store -> Bool
+has-unrefined-from cands val-ty target-ty st =
+  if same-shape val-ty target-ty then True
+  else case cands of
+    [] -> False
+    (_, sc) : rest ->
+      let hit = case app-spine (scheme-body sc) [] of
+            (UCon cls _, [_, _]) | defining-name cls == "data/convert.From" ->
+              let (opened-body, _, _, opened-st) = open-qualified False sc st in
+              case app-spine opened-body [] of
+                (_, [csrc, cdst]) ->
+                  (case refinement-view (normalize opened-st csrc) of
+                    URefine _ _ _ _ -> False
+                    _ ->
+                      let base-err = store-error-count opened-st
+                          t1 = unify zero-span csrc val-ty opened-st
+                          t2 = unify zero-span cdst target-ty t1
+                      in store-error-count t2 == base-err)
+                _ -> False
+            _ -> False
+      in hit || has-unrefined-from rest val-ty target-ty st
+
+find-refined-from-source: (list/List CheckedBinding -> Span -> UType -> CoreTerm -> Store -> (CoreTerm, Store))
+  -> list/List CheckedBinding -> Span -> list/List (String, Scheme) -> UType -> UType -> CoreTerm -> Store -> Option (CoreTerm, Store)
+find-refined-from-source intro-ref env sp cands val-ty target-ty value st = case cands of
+  [] -> None
+  (_, sc) : rest ->
+    let attempt = case app-spine (scheme-body sc) [] of
+          (UCon cls _, [_, _]) | defining-name cls == "data/convert.From" ->
+            let (opened-body, _, _, opened-st) = open-qualified False sc st in
+            case app-spine opened-body [] of
+              (_, [csrc, cdst]) ->
+                case refinement-view (normalize opened-st csrc) of
+                  URefine rid rname rbase rpred ->
+                    let base-err = store-error-count opened-st
+                        t1 = unify zero-span rbase val-ty opened-st
+                        t2 = unify zero-span cdst target-ty t1
+                    in if store-error-count t2 /= base-err then None
+                       else
+                         let expected-ref = normalize t2 (URefine rid rname rbase rpred)
+                             (upgraded, checked) = intro-ref env sp expected-ref value t2
+                         in if store-error-count checked == base-err then Some (upgraded, checked)
+                            else None
+                  _ -> None
+              _ -> None
+          _ -> None
+    in case attempt of
+      Some ok -> Some ok
+      None -> find-refined-from-source intro-ref env sp rest val-ty target-ty value st
+
+try-upgrade-convert-arg: (list/List CheckedBinding -> Span -> UType -> CoreTerm -> Store -> (CoreTerm, Store))
+  -> list/List CheckedBinding -> Span -> CoreTerm -> UType -> UType -> CoreTerm -> Store -> (CoreTerm, Store)
+try-upgrade-convert-arg intro-ref env sp fun domain result value st =
+  if bool/not (is-convert-upgrade-callee fun) then (value, st)
+  else
+    let norm-dom = normalize st domain
+        norm-res = normalize st result
+        val-ty = normalize st (core-type value)
+        dom-is-meta = case norm-dom of UMeta _ _ -> True; _ -> False
+        res-is-meta = case norm-res of UMeta _ _ -> True; _ -> False
+        val-is-refined = case refinement-view val-ty of URefine _ _ _ _ -> True; _ -> False
+    in if bool/not dom-is-meta || res-is-meta || val-is-refined then (value, st)
+       else
+         let cands = inventory-candidates (env-inventory-from env) in
+         if has-unrefined-from cands val-ty norm-res st then (value, st)
+         else case find-refined-from-source intro-ref env sp cands val-ty norm-res value st of
+           Some pair -> pair
+           None -> (value, st)
+
+env-inventory-from: list/List CheckedBinding -> InstanceInventory
+env-inventory-from env = case env of
+  [] -> empty-inventory
+  MkBodyContext _ _ _ cache : _ -> cache.instances
+  _ : rest -> env-inventory-from rest
+
+check-retype-cast: list/List CheckedBinding -> list/List CoreGiven -> UType -> UType -> Store -> Bool
+check-retype-cast env givens actual wanted st =
+  is-retype-decl-symbol (store-current-decl st)
+    && repr-into-holds 16 (inventory-repr-graph (env-inventory-from env)) givens actual wanted st
+
+-- ---------------------------------------------------------------------------
+-- 4. Compile-time Datalog thin-category coherence (`E-CONVERT-REFL`,
+--    `W-CONVERT-CYCLE`, `W-CONVERT-DIAMOND`)
+-- ---------------------------------------------------------------------------
+
+data FromEdgeRow = {
+  fe-src: String,
+  fe-dst: String,
+  fe-src-ty: UType,
+  fe-dst-ty: UType,
+  fe-local: Bool,
+  fe-span: Span,
+  fe-name: String,
+}
+
+req-is-irreflexive-after-unify: list/List Requirement -> Store -> Bool
+req-is-irreflexive-after-unify reqs st = case reqs of
+  [] -> False
+  req : rest ->
+    let hit = case app-spine (normalize st (req.ty)) [] of
+          (UCon cls _, [a, b]) ->
+            let d = defining-name cls in
+            (d == "Apart" || d == "data/convert.From" || d == "data/convert.TryFrom")
+              && same-shape (strip-outer-refine a) (strip-outer-refine b)
+          _ -> False
+    in hit || req-is-irreflexive-after-unify rest st
+
+check-non-reflexive-instances: list/List (Span, String, Scheme) -> Store -> Store
+check-non-reflexive-instances items st = case items of
+  [] -> st
+  (sp, iname, sc) : rest ->
+    let st1 = case app-spine (scheme-body sc) [] of
+          (UCon cls _, [_, _]) ->
+            let d = defining-name cls in
+            if d == "data/convert.From" || d == "data/convert.TryFrom" then
+              let (opened, reqs, _, ost) = open-qualified False sc st in
+              case app-spine opened [] of
+                (_, [s, t]) ->
+                  let base-err = store-error-count ost
+                      trial = unify zero-span (strip-outer-refine s) (strip-outer-refine t) ost
+                  in if store-error-count trial == base-err && bool/not (req-is-irreflexive-after-unify reqs trial) then
+                       let short-cls = if d == "data/convert.From" then "From" else "TryFrom" in
+                       add-error sp ("E-CONVERT-REFL: reflexive `" <> short-cls <> "` instance `" <> defining-name iname <> "` is forbidden (`" <> type-text (scheme-body sc) <> "`); self-conversions belong exclusively to `As` (`As_Refl`)") st
+                     else st
+                _ -> st
+            else st
+          _ -> st
+    in check-non-reflexive-instances rest st1
+
+canon-node-key: UType -> Option String
+canon-node-key ty = case strip-outer-refine ty of
+  UBound _ _ _ -> None
+  URigid _ _ _ _ -> None
+  UMeta _ _ -> None
+  _ -> Some (type-text ty)
+
+collect-from-edges: list/List (Span, String, Scheme) -> list/List (String, Scheme) -> HashMap String () -> list/List FromEdgeRow
+collect-from-edges locals all-cands local-set =
+  let local-rows = collect-local-froms locals []
+      imp-rows = collect-imported-froms all-cands local-set []
+  in local-rows <> imp-rows
+
+collect-local-froms: list/List (Span, String, Scheme) -> list/List FromEdgeRow -> list/List FromEdgeRow
+collect-local-froms items acc = case items of
+  [] -> reverse acc
+  (sp, name, sc) : rest ->
+    let acc1 = case app-spine (scheme-body sc) [] of
+          (UCon cls _, [s, t]) | defining-name cls == "data/convert.From" ->
+            case (canon-node-key s, canon-node-key t) of
+              (Some ks, Some kt) | ks /= kt -> FromEdgeRow ks kt s t True sp name : acc
+              _ -> acc
+          _ -> acc
+    in collect-local-froms rest acc1
+
+collect-imported-froms: list/List (String, Scheme) -> HashMap String () -> list/List FromEdgeRow -> list/List FromEdgeRow
+collect-imported-froms items local-set acc = case items of
+  [] -> reverse acc
+  (name, sc) : rest ->
+    let acc1 =
+          case hash-map/lookup name local-set of
+            Some _ -> acc
+            None -> case app-spine (scheme-body sc) [] of
+              (UCon cls _, [s, t]) | defining-name cls == "data/convert.From" ->
+                case (canon-node-key s, canon-node-key t) of
+                  (Some ks, Some kt) | ks /= kt -> FromEdgeRow ks kt s t False zero-span name : acc
+                  _ -> acc
+              _ -> acc
+    in collect-imported-froms rest local-set acc1
+
+collect-witness-pairs: String -> list/List (Span, String, Scheme) -> list/List (String, Scheme) -> HashMap String ()
+collect-witness-pairs target-cls locals all-cands =
+  let m1 = foldl (\acc (_, _, sc) -> add-witness-scheme target-cls sc acc) empty locals
+  in foldl (\acc (_, sc) -> add-witness-scheme target-cls sc acc) m1 all-cands
+
+add-witness-scheme: String -> Scheme -> HashMap String () -> HashMap String ()
+add-witness-scheme target-cls sc acc = case app-spine (scheme-body sc) [] of
+  (UCon cls _, [a, b]) | target-cls == "data/convert.Iso" && defining-name cls == target-cls ->
+    case (canon-node-key a, canon-node-key b) of
+      (Some ka, Some kb) -> hash-map/insert (ka <> " -> " <> kb) () (hash-map/insert (kb <> " -> " <> ka) () acc)
+      _ -> acc
+  (UCon cls _, [a, b, c]) | target-cls == "data/convert.FromCommutes" && defining-name cls == target-cls ->
+    case (canon-node-key a, canon-node-key b, canon-node-key c) of
+      (Some ka, Some kb, Some kc) -> hash-map/insert (ka <> " -> " <> kb <> " -> " <> kc) () acc
+      _ -> acc
+  _ -> acc
+
+-- Semi-naive transitive closure over `From` edges `(src, dst)`.
+pair-key: String -> String -> String
+pair-key a b = a <> "\t" <> b
+
+#[decreases(fuel)]
+tc-fixpoint: Nat -> list/List (String, String) -> list/List (String, String) -> HashMap String () -> HashMap String ()
+tc-fixpoint fuel base delta reached =
+  if fuel == 0 || list/is-empty delta then reached
+  else
+    let (next-delta, next-reached) = tc-step base delta ([], reached) in
+    tc-fixpoint (fuel - 1) base next-delta next-reached
+
+tc-step: list/List (String, String) -> list/List (String, String) -> (list/List (String, String), HashMap String ()) -> (list/List (String, String), HashMap String ())
+tc-step base delta state = case delta of
+  [] -> state
+  (a, b) : rest ->
+    let state1 = tc-extend-from a b base state in
+    tc-step base rest state1
+
+tc-extend-from: String -> String -> list/List (String, String) -> (list/List (String, String), HashMap String ()) -> (list/List (String, String), HashMap String ())
+tc-extend-from a b edges (delta-acc, reached) = case edges of
+  [] -> (delta-acc, reached)
+  (x, c) : rest ->
+    if b == x && a /= c then
+      let k = pair-key a c in
+      case hash-map/lookup k reached of
+        Some _ -> tc-extend-from a b rest (delta-acc, reached)
+        None -> tc-extend-from a b rest ((a, c) : delta-acc, hash-map/insert k () reached)
+    else tc-extend-from a b rest (delta-acc, reached)
+
+lint-code-alias: String -> String
+lint-code-alias code =
+  if code == "convert-cycle" then "convert_cycle"
+  else if code == "convert-diamond" then "convert_diamond"
+  else code
+
+has-convert-mod-lint: String -> String -> String -> String -> list/List Decl -> Bool
+has-convert-mod-lint owner-mod home pfx code ds =
+  let alt = lint-code-alias code
+      on-mod = \m -> has-mod-lint m pfx code ds || (alt /= code && has-mod-lint m pfx alt ds)
+  in on-mod owner-mod
+       || (home /= owner-mod && on-mod home)
+       || ((owner-mod == "Main" || home == "Main") && on-mod "")
+
+has-convert-decl-lint: String -> String -> String -> list/List Decl -> Bool
+has-convert-decl-lint decl-key pfx code ds =
+  let alt = lint-code-alias code
+  in decl-key /= ""
+       && (has-decl-lint decl-key pfx code ds || (alt /= code && has-decl-lint decl-key pfx alt ds))
+
+emit-convert-lint: Bool -> String -> list/List Decl -> String -> String -> Span -> String -> (list/List (String, String), Store) -> (list/List (String, String), Store)
+emit-convert-lint is-jpl home ds lint-code decl-key sp msg (warns, st) =
+  let owner-mod = if decl-key == "" then home else def-owner-mod home decl-key
+      decl-warned = has-convert-decl-lint decl-key "warn:" lint-code ds
+      allowed = has-convert-decl-lint decl-key "allow:" lint-code ds
+            || (bool/not decl-warned && has-convert-mod-lint owner-mod home "mod-allow:" lint-code ds)
+  in if allowed then (warns, st)
+     else
+       let denied = has-convert-mod-lint owner-mod home "mod-deny:" lint-code ds
+                 || has-convert-decl-lint decl-key "deny:" lint-code ds
+                 || has-profile-tag ("mod-deny-warnings:" <> owner-mod) ds
+                 || has-profile-tag "mod-deny-warnings:" ds
+                 || (decl-key /= "" && has-inline-hint decl-key "deny-warnings" ds)
+                 || is-jpl
+                 || has-profile-tag ("mod-jpl:" <> owner-mod) ds
+                 || has-profile-tag "mod-jpl:" ds
+       in if denied then (warns, add-error sp (msg <> " (denied by lint policy)") st)
+          else ((owner-mod, msg) : warns, st)
+
+check-cycles-loop: Bool -> String -> list/List Decl -> HashMap String () -> HashMap String () -> list/List FromEdgeRow -> HashMap String () -> (list/List (String, String), Store) -> (list/List (String, String), Store)
+check-cycles-loop is-jpl home ds reached isos rows reported state = case rows of
+  [] -> state
+  row : rest ->
+    if bool/not (row.fe-local) then check-cycles-loop is-jpl home ds reached isos rest reported state
+    else
+      let a = row.fe-src
+          b = row.fe-dst
+          cyc-key = if a < b then a <> " <-> " <> b else b <> " <-> " <> a
+      in case (hash-map/lookup (pair-key b a) reached, hash-map/lookup (a <> " -> " <> b) isos, hash-map/lookup cyc-key reported) of
+        (Some _, None, None) ->
+          let msg = "W-CONVERT-CYCLE: mutual `From` conversions between `" <> a <> "` and `" <> b <> "` form a cycle without a verified `Iso " <> a <> " " <> b <> "` instance"
+              state1 = emit-convert-lint is-jpl home ds "convert-cycle" (row.fe-name) (row.fe-span) msg state
+          in check-cycles-loop is-jpl home ds reached isos rest (hash-map/insert cyc-key () reported) state1
+        _ -> check-cycles-loop is-jpl home ds reached isos rest reported state
+
+check-diamonds-loop: Bool -> String -> list/List Decl -> ReprGraph -> HashMap String () -> list/List FromEdgeRow -> list/List FromEdgeRow -> HashMap String () -> Store -> (list/List (String, String), Store) -> (list/List (String, String), Store)
+check-diamonds-loop is-jpl home ds rgraph commutes all-edges rows reported ref-st state = case rows of
+  [] -> state
+  ab : rest ->
+    let (reported1, state1) = check-diamonds-from-ab is-jpl home ds rgraph commutes all-edges ab all-edges reported ref-st state in
+    check-diamonds-loop is-jpl home ds rgraph commutes all-edges rest reported1 ref-st state1
+
+find-direct-edge: String -> String -> list/List FromEdgeRow -> Option FromEdgeRow
+find-direct-edge a c edges = case edges of
+  [] -> None
+  e : rest -> if e.fe-src == a && e.fe-dst == c then Some e else find-direct-edge a c rest
+
+check-diamonds-from-ab: Bool -> String -> list/List Decl -> ReprGraph -> HashMap String () -> list/List FromEdgeRow -> FromEdgeRow -> list/List FromEdgeRow -> HashMap String () -> Store -> (list/List (String, String), Store) -> (HashMap String (), (list/List (String, String), Store))
+check-diamonds-from-ab is-jpl home ds rgraph commutes all-edges ab cands reported ref-st state = case cands of
+  [] -> (reported, state)
+  bc : rest ->
+    if ab.fe-dst /= bc.fe-src || ab.fe-src == bc.fe-dst then
+      check-diamonds-from-ab is-jpl home ds rgraph commutes all-edges ab rest reported ref-st state
+    else
+      let a = ab.fe-src
+          b = ab.fe-dst
+          c = bc.fe-dst
+          tri-key = a <> " -> " <> b <> " -> " <> c
+      in case (find-direct-edge a c all-edges, hash-map/lookup tri-key commutes, hash-map/lookup tri-key reported) of
+        (Some ac, None, None) | ab.fe-local || bc.fe-local || ac.fe-local ->
+          let is-repr-id = repr-into-holds 16 rgraph [] (ab.fe-src-ty) (bc.fe-dst-ty) ref-st
+                           && repr-into-holds 16 rgraph [] (ab.fe-src-ty) (ab.fe-dst-ty) ref-st
+                           && repr-into-holds 16 rgraph [] (bc.fe-src-ty) (bc.fe-dst-ty) ref-st
+          in if is-repr-id then
+               check-diamonds-from-ab is-jpl home ds rgraph commutes all-edges ab rest (hash-map/insert tri-key () reported) ref-st state
+             else
+               let anchor = if ac.fe-local then ac else if ab.fe-local then ab else bc
+                   msg = "W-CONVERT-DIAMOND: conversion diamond `" <> a <> " -> " <> b <> " -> " <> c <> "` vs direct `" <> a <> " -> " <> c <> "` has no `FromCommutes " <> a <> " " <> b <> " " <> c <> "` proof"
+                   state1 = emit-convert-lint is-jpl home ds "convert-diamond" (anchor.fe-name) (anchor.fe-span) msg state
+               in check-diamonds-from-ab is-jpl home ds rgraph commutes all-edges ab rest (hash-map/insert tri-key () reported) ref-st state1
+        _ -> check-diamonds-from-ab is-jpl home ds rgraph commutes all-edges ab rest reported ref-st state
+
+check-parsed-roles-sound:
+  Span ->
+  String ->
+  list/List Quant ->
+  HashMap String (list/List (Nat, Nat, Option String)) ->
+  list/List UType ->
+  list/List (Nat, Nat, Option String) ->
+  Store ->
+  Store
+check-parsed-roles-sound sp owner qs known fields roles st = case roles of
+  [] -> st
+  (idx, role, _) : rest ->
+    let st1 = case nth-quant idx qs of
+          None -> st
+          Some q ->
+            let v = foldl (\acc f -> join-var acc (type-bound-variance 64 owner qs known (q.id) 1 f)) 0 fields
+            in if role == variance-phantom && v /= 0 then
+                 add-error sp ("`#[role(phantom)]` on `" <> defining-name owner <> "` parameter #" <> nat-to-string (idx + 1) <> " is unsound because the parameter occurs in a represented constructor field") st
+               else if role == variance-covariant && bool/not (v == 0 || v == 1) then
+                 add-error sp ("`#[role(representational)]` on `" <> defining-name owner <> "` parameter #" <> nat-to-string (idx + 1) <> " is unsound because the parameter occurs in a contravariant, nominal, or refined position") st
+               else if role == variance-contravariant && bool/not (v == 0 || v == 2) then
+                 add-error sp ("`#[role(contravariant)]` on `" <> defining-name owner <> "` parameter #" <> nat-to-string (idx + 1) <> " is unsound because the parameter occurs in a covariant, nominal, or refined position") st
+               else st
+    in check-parsed-roles-sound sp owner qs known fields rest st1
+
+check-role-attributes: list/List Decl -> list/List CoreData -> ReprGraph -> Store -> Store
+check-role-attributes ds datas rgraph st = case ds of
+  [] -> st
+  DInlineHint sp owner (Ok value) : rest | string-starts-with "role:" value ->
+    let raw = string-drop 5 value
+        parts = string-split-on "," raw
+        st1 = case parse-role-items 0 parts of
+          Err msg -> add-error sp msg st
+          Ok parsed -> case decl-type-arity owner ds of
+            Some arity | length-nat parts /= arity ->
+              add-error sp ("`#[role(...)]` on `" <> defining-name owner <> "` has " <> nat-to-string (length-nat parts) <> " item(s), expected " <> nat-to-string arity) st
+            _ -> case find-core-data owner datas of
+              None -> st
+              Some d ->
+                let ctors = core-data-constructors d in
+                if list/is-empty ctors then st
+                else
+                  let all-fields = list/concat-map core-constructor-fields ctors
+                  in check-parsed-roles-sound sp owner (core-data-params d) (rgraph.rg-params) all-fields parsed st
+    in check-role-attributes rest datas rgraph st1
+  _ : rest -> check-role-attributes rest datas rgraph st
+
+check-convert-coherence: Bool -> String -> list/List Decl -> list/List CoreData -> InstanceInventory -> list/List (Span, String, Scheme) -> Store -> (list/List (String, String), Store)
+check-convert-coherence is-jpl home ds datas inventory locals st0 =
+  let st1 = check-role-attributes ds datas (inventory-repr-graph inventory) st0
+      st2 = check-non-reflexive-instances locals st1
+  in if store-error-count st2 /= store-error-count st0 then ([], st2)
+     else
+       let local-set = foldl (\acc (_, n, _) -> hash-map/insert n () acc) empty locals
+           all-cands = inventory-candidates inventory
+           edges = collect-from-edges locals all-cands local-set
+       in if list/is-empty edges then ([], st2)
+          else
+            let pairs = map (\e -> (e.fe-src, e.fe-dst)) edges
+                init-reached = foldl (\acc (a, b) -> hash-map/insert (pair-key a b) () acc) empty pairs
+                reached = tc-fixpoint (length-nat pairs + 2) pairs pairs init-reached
+                isos = collect-witness-pairs "data/convert.Iso" locals all-cands
+                commutes = collect-witness-pairs "data/convert.FromCommutes" locals all-cands
+                (warns1, st3) = check-cycles-loop is-jpl home ds reached isos edges empty ([], st2)
+                (warns2, st4) = check-diamonds-loop is-jpl home ds (inventory-repr-graph inventory) commutes edges edges empty st3 (warns1, st3)
+            in (reverse warns2, st4)

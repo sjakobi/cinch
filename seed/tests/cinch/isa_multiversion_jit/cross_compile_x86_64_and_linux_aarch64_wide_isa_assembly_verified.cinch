@@ -1,6 +1,7 @@
 import prim/wide
 import prim/simd-ext
 import prim/machine
+import mem/heap (no-alloc)
 
 #[multiversion]
 #[no-alloc]

@@ -1,0 +1,592 @@
+-- Meta.Derive.Convert: the deriver behind `deriving (Convert)` and
+-- `#[derive(Convert)]`.
+--
+-- Inspects a single-constructor, single-field wrapper's module export list,
+-- field refinement `{ x: Base | P x }`, and `#[repr(unboxed)]` layout to emit
+-- the exact coherent subset of conversions:
+--
+--   1. Public constructor, unrefined (`export UserId (..)`):
+--      `Convert T`, `From T Base`, `From Base T`, and `Iso T Base`.
+--   2. Public constructor, refined (`export Port (..)` over `{ p: U16 | p >= 1 }`):
+--      `Convert T`, `From T Base`, `From { p: U16 | p >= 1 } T`,
+--      `type instance TryError Base T = RefineError`, `TryFrom Base T`,
+--      and `Prism T Base`.
+--   3. Private constructor, public record projection (`export Email, raw`):
+--      `Convert T` and one-way `From T Base` (`Base -> T` stays private).
+--   4. Private constructor and private fields (`export SecretKey`):
+--      `Convert T` only (opaque outside its defining module).
+
+import algebra/arithmetic ((*), (+), (-))
+import algebra/semigroup ((<>))
+import data/bool (not, (&&), (||))
+import data/char (digit-value, is-ascii-space)
+import data/convert (Convert, From, Iso, Prism, RefineError, TryError, TryFrom, from, retype, try-from)
+import data/core
+import data/list hiding (Cons, List, Nil)
+import data/list as list
+import data/reflect (Attr, AttrFlag, TypeExpr, has-attr-in, module-path-name, type-expr-text)
+import data/string hiding (concat, concat-all, length, sb-is-empty)
+import data/string as string
+import data/symbol (intern, sym-name)
+import meta/ast as ast
+import meta/compiler (decl, diag, package)
+import meta/derive (
+  ctors-of, derived-instance-name, erased-field-error, erased-fields, fields-of, source-instance
+)
+import relation/eq ((/=), (==))
+import relation/ord ((<), (<=), (>), (>=))
+
+export convert-decls
+
+scoped meta rule derive-convert = do
+  req <- compiler/DeriveRequest
+  guard (req.signature == 'data/convert/Convert)
+  guard (none? (source-instance req.signature req.target))
+  guard (none? (erased-fields req.target))
+  ty <- meta/types { symbol = req.target }
+  ctors <- sort-by (.index) (ctors-of package ty.symbol)
+  guard (is-single-field-wrapper ctors)
+  fields <- sort-by (.index) (fields-of package ty.symbol)
+  mod-row <- meta/modules { path = req.target_module }
+  item <- convert-decls ty ctors fields mod-row.exports
+  insert compiler/InstanceDecl (decl/in req.target_module req.span item)
+
+scoped meta rule refuse-erased-convert = do
+  req <- compiler/DeriveRequest
+  guard (req.signature == 'data/convert/Convert)
+  f <- erased-fields req.target
+  insert compiler/Diagnostic (erased-field-error req f)
+
+scoped meta rule refuse-shape-convert = do
+  req <- compiler/DeriveRequest
+  guard (req.signature == 'data/convert/Convert)
+  guard (none? (source-instance req.signature req.target))
+  guard (none? (erased-fields req.target))
+  ty <- meta/types { symbol = req.target }
+  ctors <- sort-by (.index) (ctors-of package ty.symbol)
+  guard (not (is-single-field-wrapper ctors))
+  insert compiler/Diagnostic (shape-error req ty)
+
+is-single-field-wrapper: list/List MetaCtors -> Bool
+is-single-field-wrapper ctors = case ctors of
+  list/Cons c list/Nil -> length-nat c.arg_types == 1
+  _ -> False
+
+shape-error: CompilerDeriveRequest -> MetaTypes -> CompilerDiagnostic
+shape-error req ty =
+  diag/error
+    "E-DERIVE-CONVERT-SHAPE"
+    req.span
+    ("`Convert` requires a single-constructor, single-field wrapper type; `" <> ty.name <> "` does not have exactly one constructor of one non-erased field")
+    |> diag/for-symbol req.target
+
+data FieldSpec
+  | UnrefinedField TypeExpr
+  | RefinedField String TypeExpr String TypeExpr
+
+has-export: String -> list/List Symbol -> Bool
+has-export name exports = any (\s -> sym-name s == name) exports
+
+meta convert-decls:
+  MetaTypes ->
+  list/List MetaCtors ->
+  list/List MetaFields ->
+  list/List Symbol ->
+  list/List InstanceDeclAst
+meta convert-decls ty ctors fields exports = case ctors of
+  list/Cons c list/Nil -> case c.arg_types of
+    list/Cons raw-fty list/Nil ->
+      let
+        full-marker = string/concat ty.name "(..)"
+        ctor-exported =
+          has-export full-marker exports
+            || (c.name /= ty.name && has-export c.name exports)
+        proj-exported =
+          c.is_record_ctor
+            && (case fields of
+              list/Cons f list/Nil -> has-export f.name exports
+              _ -> False)
+        unboxed = has-repr-unboxed ty.attrs
+        fspec = classify-field-type raw-fty
+        base-ty = field-base-type fspec
+        marker = marker-instance ty
+        unwrap-list =
+          if ctor-exported || proj-exported then
+            [unwrap-instance ty c base-ty unboxed]
+          else list/Nil
+        wrap-list =
+          if not ctor-exported then list/Nil
+          else case fspec of
+            UnrefinedField bty ->
+              [ wrap-unrefined-instance ty c bty unboxed
+              , iso-instance ty bty
+              ]
+            RefinedField binder bty pred-txt rty ->
+              [ wrap-refined-instance ty c rty unboxed
+              , try-from-refined-instance ty c binder bty pred-txt
+              , prism-instance ty bty
+              ]
+      in list/Cons marker (append unwrap-list wrap-list)
+    _ -> list/Nil
+  _ -> list/Nil
+
+has-repr-unboxed: list/List Attr -> Bool
+has-repr-unboxed attrs =
+  has-attr-in attrs "repr-unboxed"
+    || any (\a -> a.name == "repr" && elem (AttrFlag "unboxed") a.args) attrs
+
+field-base-type: FieldSpec -> TypeExpr
+field-base-type fspec = case fspec of
+  UnrefinedField bty -> bty
+  RefinedField _ bty _ _ -> bty
+
+meta marker-instance: MetaTypes -> InstanceDeclAst
+meta marker-instance ty = quote-instance
+  instance $(derived-instance-name "Convert" ty.name): Convert $(ty.applied_type)
+
+meta case-of: ExprAst -> list/List AltAst -> ExprAst
+meta case-of scrut alts = quote-value
+  case $(scrut) of
+    $(# alts alts)
+
+meta unwrap-body: Bool -> MetaCtors -> ExprAst -> ExprAst
+meta unwrap-body unboxed c x-var =
+  if unboxed then quote-value { retype $(x-var) }
+  else
+    let
+      val-var = ast/var "v"
+      pat = ast/pat-ctor (intern c.name) [val-var]
+    in case-of x-var [ast/alt pat val-var]
+
+meta wrap-body: Bool -> MetaCtors -> ExprAst -> ExprAst
+meta wrap-body unboxed c x-var =
+  if unboxed then quote-value { retype $(x-var) }
+  else ast/apply (ast/con (intern c.name)) [x-var]
+
+meta unwrap-instance: MetaTypes -> MetaCtors -> TypeExpr -> Bool -> InstanceDeclAst
+meta unwrap-instance ty c base-ty unboxed =
+  let
+    x-var = ast/var "x"
+    body = unwrap-body unboxed c x-var
+  in quote-instance
+    instance $(derived-instance-name "FromUnwrap" ty.name): From $(ty.applied_type) $(base-ty)
+      from $(x-var) = $(body)
+
+meta wrap-unrefined-instance: MetaTypes -> MetaCtors -> TypeExpr -> Bool -> InstanceDeclAst
+meta wrap-unrefined-instance ty c base-ty unboxed =
+  let
+    x-var = ast/var "x"
+    body = wrap-body unboxed c x-var
+  in quote-instance
+    instance $(derived-instance-name "FromWrap" ty.name): From $(base-ty) $(ty.applied_type)
+      from $(x-var) = $(body)
+
+meta wrap-refined-instance: MetaTypes -> MetaCtors -> TypeExpr -> Bool -> InstanceDeclAst
+meta wrap-refined-instance ty c refined-ty _unboxed =
+  let
+    x-var = ast/var "x"
+    body = ast/apply (ast/con (intern c.name)) [x-var]
+  in quote-instance
+    instance $(derived-instance-name "FromRefined" ty.name): From $(refined-ty) $(ty.applied_type)
+      from $(x-var) = $(body)
+
+meta iso-instance: MetaTypes -> TypeExpr -> InstanceDeclAst
+meta iso-instance ty base-ty = quote-instance
+  instance $(derived-instance-name "Iso" ty.name): Iso $(ty.applied_type) $(base-ty)
+
+meta prism-instance: MetaTypes -> TypeExpr -> InstanceDeclAst
+meta prism-instance ty base-ty = quote-instance
+  instance $(derived-instance-name "Prism" ty.name): Prism $(ty.applied_type) $(base-ty)
+
+meta try-from-refined-instance: MetaTypes -> MetaCtors -> String -> TypeExpr -> String -> InstanceDeclAst
+meta try-from-refined-instance ty c binder base-ty pred-txt =
+  let
+    mod-pfx = module-path-name ty.module <> "/"
+    b-var = ast/var binder
+    pred-cs = trim-chars (unpack pred-txt)
+    fuel = length-nat pred-cs + 16
+    pred-ast = pred-tree-to-ast (parse-pred-tree fuel 0 mod-pfx pred-cs)
+    constructed = ast/apply (ast/con (intern c.name)) [b-var]
+    msg = ast/string-lit (string/concat-all [ty.name, " refinement failed: ", pred-txt])
+  in quote-instance
+    type instance TryError $(base-ty) $(ty.applied_type) = RefineError
+    instance $(derived-instance-name "TryFrom" ty.name): TryFrom $(base-ty) $(ty.applied_type)
+      try-from $(b-var) =
+        if $(pred-ast) then Ok $(constructed)
+        else Err (RefineError $(msg))
+
+-- ---------------------------------------------------------------------------
+-- Refinement `{ binder: Base | Pred }` splitter & expression AST builder
+-- ---------------------------------------------------------------------------
+
+classify-field-type: TypeExpr -> FieldSpec
+classify-field-type raw-fty =
+  let cs = trim-chars (unpack (type-expr-text raw-fty))
+  in case strip-enclosing '{' '}' cs of
+    None -> UnrefinedField raw-fty
+    Some inner -> case split-top-colon inner 0 False list/Nil of
+      None -> UnrefinedField raw-fty
+      Some (b-cs, after-colon) -> case split-top-pipe after-colon 0 False list/Nil of
+        None -> UnrefinedField raw-fty
+        Some (base-cs, pred-cs) ->
+          let
+            binder = pack (trim-chars b-cs)
+            base-txt = pack (trim-chars base-cs)
+            pred-txt = pack (trim-chars pred-cs)
+          in if binder == "" || base-txt == "" || pred-txt == "" then UnrefinedField raw-fty
+             else RefinedField binder (TypeExpr base-txt) pred-txt raw-fty
+
+trim-chars: list/List Char -> list/List Char
+trim-chars cs = reverse (drop-leading-ws (reverse (drop-leading-ws cs)))
+
+drop-leading-ws: list/List Char -> list/List Char
+drop-leading-ws cs = case cs of
+  list/Nil -> list/Nil
+  list/Cons c rest -> if is-ascii-space c then drop-leading-ws rest else cs
+
+strip-enclosing: Char -> Char -> list/List Char -> Option (list/List Char)
+strip-enclosing open-ch close-ch cs = case cs of
+  list/Cons first rest | first == open-ch ->
+    case reverse rest of
+      list/Cons last-ch rev-mid | last-ch == close-ch ->
+        let inner = reverse rev-mid
+        in if balanced-at-top inner 0 False then Some (trim-chars inner) else None
+      _ -> None
+  _ -> None
+
+balanced-at-top: list/List Char -> Nat -> Bool -> Bool
+balanced-at-top cs depth in-str = case cs of
+  list/Nil -> depth == 0 && not in-str
+  list/Cons c (list/Cons _ rest) | in-str && c == '\\' -> balanced-at-top rest depth True
+  list/Cons c rest | c == '"' -> balanced-at-top rest depth (not in-str)
+  list/Cons _ rest | in-str -> balanced-at-top rest depth True
+  list/Cons c rest | is-open-delim c -> balanced-at-top rest (depth + 1) False
+  list/Cons c rest | is-close-delim c ->
+    if depth == 0 then False else balanced-at-top rest (depth - 1) False
+  list/Cons _ rest -> balanced-at-top rest depth False
+
+is-open-delim: Char -> Bool
+is-open-delim c = c == '(' || c == '[' || c == '{'
+
+is-close-delim: Char -> Bool
+is-close-delim c = c == ')' || c == ']' || c == '}'
+
+split-top-colon: list/List Char -> Nat -> Bool -> list/List Char -> Option (list/List Char, list/List Char)
+split-top-colon cs depth in-str acc = case cs of
+  list/Nil -> None
+  list/Cons c (list/Cons esc rest) | in-str && c == '\\' ->
+    split-top-colon rest depth True (list/Cons esc (list/Cons '\\' acc))
+  list/Cons c rest | c == '"' ->
+    split-top-colon rest depth (not in-str) (list/Cons '"' acc)
+  list/Cons c rest | in-str ->
+    split-top-colon rest depth True (list/Cons c acc)
+  list/Cons c rest | is-open-delim c ->
+    split-top-colon rest (depth + 1) False (list/Cons c acc)
+  list/Cons c rest | is-close-delim c ->
+    split-top-colon rest (if depth == 0 then 0 else depth - 1) False (list/Cons c acc)
+  list/Cons c rest | depth == 0 && c == ':' ->
+    Some (reverse acc, rest)
+  list/Cons c rest ->
+    split-top-colon rest depth False (list/Cons c acc)
+
+split-top-pipe: list/List Char -> Nat -> Bool -> list/List Char -> Option (list/List Char, list/List Char)
+split-top-pipe cs depth in-str acc = case cs of
+  list/Nil -> None
+  list/Cons c (list/Cons esc rest) | in-str && c == '\\' ->
+    split-top-pipe rest depth True (list/Cons esc (list/Cons '\\' acc))
+  list/Cons c rest | c == '"' ->
+    split-top-pipe rest depth (not in-str) (list/Cons '"' acc)
+  list/Cons c rest | in-str ->
+    split-top-pipe rest depth True (list/Cons c acc)
+  list/Cons c rest | is-open-delim c ->
+    split-top-pipe rest (depth + 1) False (list/Cons c acc)
+  list/Cons c rest | is-close-delim c ->
+    split-top-pipe rest (if depth == 0 then 0 else depth - 1) False (list/Cons c acc)
+  list/Cons a (list/Cons b rest) | depth == 0 && a == '|' && b == '|' ->
+    split-top-pipe rest 0 False (list/Cons '|' (list/Cons '|' acc))
+  list/Cons c rest | depth == 0 && c == '|' ->
+    Some (reverse acc, rest)
+  list/Cons c rest ->
+    split-top-pipe rest depth False (list/Cons c acc)
+
+-- Pure `PredTree` representation and single self-recursive `meta` lowers to `ExprAst`
+-- without any `meta` stage mutual-recursion cycle.
+data PredTree
+  | POr PredTree PredTree
+  | PAnd PredTree PredTree
+  | PCmp String PredTree PredTree
+  | PAdd PredTree PredTree
+  | PSub PredTree PredTree
+  | PMul PredTree PredTree
+  | PApp PredTree PredTree
+  | PNegNat Nat
+  | PNeg PredTree
+  | PStr String
+  | PNat Nat
+  | PBool Bool
+  | PUnit
+  | PVar String
+
+parse-pred-tree: Nat -> Nat -> String -> list/List Char -> PredTree
+parse-pred-tree fuel mode mod-pfx raw =
+  let cs = trim-chars raw
+  in if fuel == 0 then PBool True
+     else
+       let next-fuel = fuel - 1
+       in if mode == 1 then
+         case strip-enclosing '(' ')' cs of
+           Some inner -> parse-pred-tree next-fuel 0 mod-pfx inner
+           None -> case cs of
+             list/Cons c rest | c == '-' && not (is-empty rest) ->
+               case parse-nat-chars rest 0 of
+                 Some mag -> PNegNat mag
+                 None -> PNeg (parse-pred-tree next-fuel 1 mod-pfx rest)
+             list/Cons c rest | c == '"' -> PStr (unescape-str-lit rest list/Nil)
+             _ -> case parse-nat-chars cs 0 of
+               Some n -> PNat n
+               None ->
+                 let tok = pack cs
+                 in if tok == "True" then PBool True
+                    else if tok == "False" then PBool False
+                    else if tok == "()" then PUnit
+                    else PVar (strip-home-prefix mod-pfx tok)
+       else
+         case strip-enclosing '(' ')' cs of
+           Some inner -> parse-pred-tree next-fuel 0 mod-pfx inner
+           None -> case split-top-op2 cs '|' '|' 0 False list/Nil of
+             Some (l, r) ->
+               POr (parse-pred-tree next-fuel 0 mod-pfx l) (parse-pred-tree next-fuel 0 mod-pfx r)
+             None -> case split-top-op2 cs '&' '&' 0 False list/Nil of
+               Some (l, r) ->
+                 PAnd (parse-pred-tree next-fuel 0 mod-pfx l) (parse-pred-tree next-fuel 0 mod-pfx r)
+               None -> case split-top-cmp cs 0 False list/Nil of
+                 Some (op, l, r) ->
+                   PCmp op (parse-pred-tree next-fuel 0 mod-pfx l) (parse-pred-tree next-fuel 0 mod-pfx r)
+                 None -> case split-last-additive cs 0 False True list/Nil None of
+                   Some (op, l, r) ->
+                     if op == '+' then
+                       PAdd (parse-pred-tree next-fuel 0 mod-pfx l) (parse-pred-tree next-fuel 0 mod-pfx r)
+                     else
+                       PSub (parse-pred-tree next-fuel 0 mod-pfx l) (parse-pred-tree next-fuel 0 mod-pfx r)
+                   None -> case split-top-op1 cs '*' 0 False list/Nil of
+                     Some (l, r) ->
+                       PMul (parse-pred-tree next-fuel 0 mod-pfx l) (parse-pred-tree next-fuel 0 mod-pfx r)
+                     None ->
+                       let parts = split-top-ws cs 0 False list/Nil list/Nil
+                       in case parts of
+                         list/Nil -> PBool True
+                         list/Cons hd tl ->
+                           foldl
+                             (\fn-t arg-cs -> PApp fn-t (parse-pred-tree next-fuel 1 mod-pfx arg-cs))
+                             (parse-pred-tree next-fuel 1 mod-pfx hd)
+                             tl
+
+meta build-cmp-ast: String -> ExprAst -> ExprAst -> ExprAst
+meta build-cmp-ast op la ra =
+  if op == "==" then quote-value { $(la) == $(ra) }
+  else if op == "/=" then quote-value { $(la) /= $(ra) }
+  else if op == "<=" then quote-value { $(la) <= $(ra) }
+  else if op == ">=" then quote-value { $(la) >= $(ra) }
+  else if op == "<" then quote-value { $(la) < $(ra) }
+  else quote-value { $(la) > $(ra) }
+
+meta pred-tree-to-ast: PredTree -> ExprAst
+meta pred-tree-to-ast t = case t of
+  POr l r ->
+    let
+      la = pred-tree-to-ast l
+      ra = pred-tree-to-ast r
+    in quote-value { $(la) || $(ra) }
+  PAnd l r ->
+    let
+      la = pred-tree-to-ast l
+      ra = pred-tree-to-ast r
+    in quote-value { $(la) && $(ra) }
+  PCmp op l r ->
+    build-cmp-ast op (pred-tree-to-ast l) (pred-tree-to-ast r)
+  PAdd l r ->
+    let
+      la = pred-tree-to-ast l
+      ra = pred-tree-to-ast r
+    in quote-value { $(la) + $(ra) }
+  PSub l r ->
+    let
+      la = pred-tree-to-ast l
+      ra = pred-tree-to-ast r
+    in quote-value { $(la) - $(ra) }
+  PMul l r ->
+    let
+      la = pred-tree-to-ast l
+      ra = pred-tree-to-ast r
+    in quote-value { $(la) * $(ra) }
+  PApp f x ->
+    ast/app (pred-tree-to-ast f) (pred-tree-to-ast x)
+  PNegNat mag ->
+    quote-value { -$(mag) }
+  PNeg inner ->
+    let ia = pred-tree-to-ast inner
+    in quote-value { 0 - $(ia) }
+  PStr s ->
+    ast/string-lit s
+  PNat n ->
+    quote-value { $(n) }
+  PBool b ->
+    ast/bool-lit b
+  PUnit ->
+    quote-value { () }
+  PVar v ->
+    ast/var v
+
+strip-home-prefix: String -> String -> String
+strip-home-prefix pfx tok =
+  let
+    pcs = unpack pfx
+    tcs = unpack tok
+  in case drop-prefix-chars pcs tcs of
+    Some rest -> pack rest
+    None -> tok
+
+drop-prefix-chars: list/List Char -> list/List Char -> Option (list/List Char)
+drop-prefix-chars pfx cs = case pfx of
+  list/Nil -> Some cs
+  list/Cons p pr -> case cs of
+    list/Cons c cr | p == c -> drop-prefix-chars pr cr
+    _ -> None
+
+parse-nat-chars: list/List Char -> Nat -> Option Nat
+parse-nat-chars cs acc = case cs of
+  list/Nil -> None
+  _ -> parse-nat-loop cs acc
+
+parse-nat-loop: list/List Char -> Nat -> Option Nat
+parse-nat-loop cs acc = case cs of
+  list/Nil -> Some acc
+  list/Cons c rest -> case digit-value c of
+    Some d -> parse-nat-loop rest (acc * 10 + d)
+    None -> None
+
+unescape-str-lit: list/List Char -> list/List Char -> String
+unescape-str-lit cs acc = case cs of
+  list/Nil -> pack (reverse acc)
+  list/Cons c list/Nil | c == '"' -> pack (reverse acc)
+  list/Cons a (list/Cons b rest) | a == '\\' && b == 'n' -> unescape-str-lit rest (list/Cons '\n' acc)
+  list/Cons a (list/Cons b rest) | a == '\\' && b == 't' -> unescape-str-lit rest (list/Cons '\t' acc)
+  list/Cons a (list/Cons c rest) | a == '\\' -> unescape-str-lit rest (list/Cons c acc)
+  list/Cons c rest -> unescape-str-lit rest (list/Cons c acc)
+
+split-top-op2:
+  list/List Char -> Char -> Char -> Nat -> Bool -> list/List Char ->
+  Option (list/List Char, list/List Char)
+split-top-op2 cs c1 c2 depth in-str acc = case cs of
+  list/Nil -> None
+  list/Cons c (list/Cons esc rest) | in-str && c == '\\' ->
+    split-top-op2 rest c1 c2 depth True (list/Cons esc (list/Cons '\\' acc))
+  list/Cons c rest | c == '"' ->
+    split-top-op2 rest c1 c2 depth (not in-str) (list/Cons '"' acc)
+  list/Cons c rest | in-str ->
+    split-top-op2 rest c1 c2 depth True (list/Cons c acc)
+  list/Cons c rest | is-open-delim c ->
+    split-top-op2 rest c1 c2 (depth + 1) False (list/Cons c acc)
+  list/Cons c rest | is-close-delim c ->
+    split-top-op2 rest c1 c2 (if depth == 0 then 0 else depth - 1) False (list/Cons c acc)
+  list/Cons a (list/Cons b rest) | depth == 0 && a == c1 && b == c2 ->
+    Some (reverse acc, rest)
+  list/Cons c rest ->
+    split-top-op2 rest c1 c2 depth False (list/Cons c acc)
+
+split-top-op1:
+  list/List Char -> Char -> Nat -> Bool -> list/List Char ->
+  Option (list/List Char, list/List Char)
+split-top-op1 cs target depth in-str acc = case cs of
+  list/Nil -> None
+  list/Cons c (list/Cons esc rest) | in-str && c == '\\' ->
+    split-top-op1 rest target depth True (list/Cons esc (list/Cons '\\' acc))
+  list/Cons c rest | c == '"' ->
+    split-top-op1 rest target depth (not in-str) (list/Cons '"' acc)
+  list/Cons c rest | in-str ->
+    split-top-op1 rest target depth True (list/Cons c acc)
+  list/Cons c rest | is-open-delim c ->
+    split-top-op1 rest target (depth + 1) False (list/Cons c acc)
+  list/Cons c rest | is-close-delim c ->
+    split-top-op1 rest target (if depth == 0 then 0 else depth - 1) False (list/Cons c acc)
+  list/Cons c rest | depth == 0 && c == target ->
+    Some (reverse acc, rest)
+  list/Cons c rest ->
+    split-top-op1 rest target depth False (list/Cons c acc)
+
+split-top-cmp:
+  list/List Char -> Nat -> Bool -> list/List Char ->
+  Option (String, list/List Char, list/List Char)
+split-top-cmp cs depth in-str acc = case cs of
+  list/Nil -> None
+  list/Cons c (list/Cons esc rest) | in-str && c == '\\' ->
+    split-top-cmp rest depth True (list/Cons esc (list/Cons '\\' acc))
+  list/Cons c rest | c == '"' ->
+    split-top-cmp rest depth (not in-str) (list/Cons '"' acc)
+  list/Cons c rest | in-str ->
+    split-top-cmp rest depth True (list/Cons c acc)
+  list/Cons c rest | is-open-delim c ->
+    split-top-cmp rest (depth + 1) False (list/Cons c acc)
+  list/Cons c rest | is-close-delim c ->
+    split-top-cmp rest (if depth == 0 then 0 else depth - 1) False (list/Cons c acc)
+  list/Cons a (list/Cons b rest) | depth == 0 && a == '=' && b == '=' -> Some ("==", reverse acc, rest)
+  list/Cons a (list/Cons b rest) | depth == 0 && a == '/' && b == '=' -> Some ("/=", reverse acc, rest)
+  list/Cons a (list/Cons b rest) | depth == 0 && a == '<' && b == '=' -> Some ("<=", reverse acc, rest)
+  list/Cons a (list/Cons b rest) | depth == 0 && a == '>' && b == '=' -> Some (">=", reverse acc, rest)
+  list/Cons a (list/Cons b rest) | depth == 0 && a == '-' && b == '>' ->
+    split-top-cmp rest 0 False (list/Cons '>' (list/Cons '-' acc))
+  list/Cons c rest | depth == 0 && c == '<' -> Some ("<", reverse acc, rest)
+  list/Cons c rest | depth == 0 && c == '>' -> Some (">", reverse acc, rest)
+  list/Cons c rest ->
+    split-top-cmp rest depth False (list/Cons c acc)
+
+split-last-additive:
+  list/List Char -> Nat -> Bool -> Bool -> list/List Char ->
+  Option (Char, list/List Char, list/List Char) ->
+  Option (Char, list/List Char, list/List Char)
+split-last-additive cs depth in-str unary-ok acc found = case cs of
+  list/Nil -> found
+  list/Cons c (list/Cons esc rest) | in-str && c == '\\' ->
+    split-last-additive rest depth True False (list/Cons esc (list/Cons '\\' acc)) found
+  list/Cons c rest | c == '"' ->
+    split-last-additive rest depth (not in-str) False (list/Cons '"' acc) found
+  list/Cons c rest | in-str ->
+    split-last-additive rest depth True False (list/Cons c acc) found
+  list/Cons c rest | is-open-delim c ->
+    split-last-additive rest (depth + 1) False True (list/Cons c acc) found
+  list/Cons c rest | is-close-delim c ->
+    split-last-additive rest (if depth == 0 then 0 else depth - 1) False False (list/Cons c acc) found
+  list/Cons c rest | is-ascii-space c ->
+    split-last-additive rest depth False unary-ok (list/Cons c acc) found
+  list/Cons a (list/Cons b rest) | a == '-' && b == '>' ->
+    split-last-additive rest depth False True (list/Cons '>' (list/Cons '-' acc)) found
+  list/Cons c rest | depth == 0 && not unary-ok && c == '+' ->
+    split-last-additive rest 0 False True (list/Cons '+' acc) (Some ('+', reverse acc, rest))
+  list/Cons c rest | depth == 0 && not unary-ok && c == '-' ->
+    split-last-additive rest 0 False True (list/Cons '-' acc) (Some ('-', reverse acc, rest))
+  list/Cons c rest ->
+    let next-unary = c == '+' || c == '-' || c == '*'
+    in split-last-additive rest depth False next-unary (list/Cons c acc) found
+
+split-top-ws:
+  list/List Char -> Nat -> Bool -> list/List Char -> list/List (list/List Char) ->
+  list/List (list/List Char)
+split-top-ws cs depth in-str cur out = case cs of
+  list/Nil ->
+    let final = if is-empty cur then out else list/Cons (reverse cur) out
+    in reverse final
+  list/Cons c (list/Cons esc rest) | in-str && c == '\\' ->
+    split-top-ws rest depth True (list/Cons esc (list/Cons '\\' cur)) out
+  list/Cons c rest | c == '"' ->
+    split-top-ws rest depth (not in-str) (list/Cons '"' cur) out
+  list/Cons c rest | in-str ->
+    split-top-ws rest depth True (list/Cons c cur) out
+  list/Cons c rest | is-open-delim c ->
+    split-top-ws rest (depth + 1) False (list/Cons c cur) out
+  list/Cons c rest | is-close-delim c ->
+    split-top-ws rest (if depth == 0 then 0 else depth - 1) False (list/Cons c cur) out
+  list/Cons c rest | depth == 0 && is-ascii-space c ->
+    if is-empty cur then split-top-ws rest 0 False list/Nil out
+    else split-top-ws rest 0 False list/Nil (list/Cons (reverse cur) out)
+  list/Cons c rest ->
+    split-top-ws rest depth False (list/Cons c cur) out

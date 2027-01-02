@@ -1,21 +1,24 @@
 -- | SASL PLAIN (RFC 4616), EXTERNAL (RFC 4422), ANONYMOUS (RFC 4505), and
 -- CRAM-MD5 (RFC 2195) client & server authentication primitives.
 
-import data/bytes as bytes
-import data/string as string
 import algebra/arithmetic
 import crypto/constant-time (bytes-equal)
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
+import data/bytes-builder (finish, push-bytes, push-u8, with-capacity)
 import data/bytes/build as build
-import data/bytes-builder (with-capacity, push-u8, push-bytes, finish)
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import text/digest (Md5, bytes)
 import text/hex (encode)
 
@@ -37,7 +40,6 @@ data Credentials = {
   authzid: Option String,
   authcid: String,
   password: String,
-
 }
 has-nul-byte: Bytes -> I64 -> I64 -> Bool
 has-nul-byte b i n =

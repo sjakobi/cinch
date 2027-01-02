@@ -11,12 +11,11 @@
 -- runtime and returns `Option`. Forging is impossible: the refinement is
 -- only accepted where it is proved.
 
-import data/list as list
+import algebra/semigroup
+import category/applicative
 import category/foldable as foldable
 import category/traversable
-import category/applicative
-import algebra/semigroup
-
+import data/list as list
 
 type NonEmpty a = { xs: list/List a | NotNull xs }
 

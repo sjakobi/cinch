@@ -1,0 +1,12 @@
+-- expect: check
+import category/foldable (Foldable, fold-until, FoldStep, More, Halt)
+import data/list
+data Tree
+  | Node: List Tree -> Tree
+
+visit: Tree -> Tree
+visit tree = case tree of
+  Node children -> fold-until (\acc child -> Halt (visit child)) tree children
+
+main: Int
+main = 0

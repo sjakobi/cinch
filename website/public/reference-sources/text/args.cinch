@@ -28,24 +28,22 @@
 --   `--name=` with an empty value: the value is the empty string
 --     (an occurrence, not a refusal).
 
-import data/string as string
 import data/bool
 import data/char
 import data/list
 import data/nat
 import data/option hiding (map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, from-int, length, from-i64, concat, sb-len)
+import data/string hiding (concat, from-i64, from-int, length, sb-is-empty, sb-len)
+import data/string as string
 
 import algebra/semigroup
-
 
 export ArgSpec, FlagSpec, ValueSpec, Required
 export OptVal (..), opt-name, opt-value
 export Args (..), options, values
 export Error, UnknownOption, MissingValue, UnexpectedValue, MissingRequired
 export parse, render-error, render-argv
-
 
 -- One option's spec: a flag (no value), a value option, or a
 -- required wrapper around either.
@@ -213,5 +211,3 @@ render-one: String -> Option String -> String
 render-one n v = case v of
   None -> string/concat "--" n
   Some x -> string/concat "--" (string/concat n (string/concat "=" x))
-
-

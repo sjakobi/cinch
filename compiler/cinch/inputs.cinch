@@ -44,7 +44,7 @@ embedded-homes =
   "category/traversable", "data/identity", "data/const", "data/compose",
   "data/non-empty", "data/sorted", "data/non-zero", "data/ascii",
   "data/set", "data/hash", "text/codec", "data/hash-map",
-  "effect/reader", "effect/arena", "effect/allocator", "effect/throw",
+  "effect/reader", "mem/exhausted", "mem/heap", "mem/slab", "effect/throw",
   "algebra/commutative", "data/finite", "effect/test/property", "effect/test/mutate"]
 field: String -> Json -> Json
 field name doc = case doc of

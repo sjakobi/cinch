@@ -9,6 +9,7 @@ import engine/types
 import net/http/web-socket/frame
 import net/http/web-socket/hub (Hub, new-standalone, destroy, connect, conn-stats, subscribe, fanout-local)
 import prim/atomic
+import mem/heap (no-alloc)
 
 copy-str-to-dma: String -> I64 -> [MVar] U32
 copy-str-to-dma s dst = do

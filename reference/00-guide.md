@@ -36,6 +36,7 @@ For a complete program, see [Reading a signature in the editor](27-language-serv
 - [05 · Numbers, primitives, symbols, and text](05-numbers-and-primitives.md): choosing unbounded or fixed-width numbers, overflow policies, UTF-8 text, and byte buffers
 - [07 · Modules, signatures, instances, and packages](07-modules-and-packages.md): organizing files into modules, controlling exports, and writing type-class instances
 - [20 · Compiler-provided vocabulary](20-compiler-vocabulary.md): built-in types, values, special forms, and reserved compiler namespaces
+- [34 · Generic conversions and zero-cost coercions](34-generic-conversions.md): `From`, `TryFrom`, `As`, `FromK`/`AsK`, apartness (`s # t`), `Iso`/`Prism` laws, refinement-upgraded narrowing, coherence audits, `ReprInto`/`retype`, `#[role(...)]`, and `deriving (Convert)`
 
 ## Safety, effects, and memory
 - [06 · Refinements, narrowing, and obligations](06-refinements.md): enforcing bounds and invariants at compile time with refinement types
@@ -50,11 +51,11 @@ For a complete program, see [Reading a signature in the editor](27-language-serv
 
 ## Systems programming and optimization
 - [12 · Rewrites, laws, and optimization](12-rewrites-and-optimization.md): turning verified laws into compiler optimizations and inspecting optimizer reports
-- [14 · Relational metaprogramming, quotations, and AOP](14-staging-and-macros.md): writing compile-time queries, custom lints, code generators, and safe function wrappers
+- [14 · Relational metaprogramming, Datalog, and wrapping](14-staging-and-macros.md): querying `Table Open` and `Table Closed` relations at runtime and compile time, recursive `query` fixed points, typed `meta/attr` attributes, `meta insert` rules, quotations, and safe function wrappers
 - [15 · FFI, representation, and inline primitives](15-ffi-layout-and-attributes.md): calling C code safely, controlling ABI layout, and writing inline primitives
-- [23 · Attributes and pragmas](23-attributes-and-pragmas.md): complete index of compiler-owned `#[...]` attributes
+- [23 · Attributes and pragmas](23-attributes-and-pragmas.md): complete index of compiler-owned `#[...]` attributes and user-defined typed `meta/attr` attributes
 - [24 · Type layout and runtime representation](24-type-layout.md): C layout, alignment, packing, transparent wrappers, and FFI boundaries
-- [25 · Allocators and heap tuning](25-allocators.md): runtime memory variables, leak checking, heap caps, and `effect/arena` budgets
+- [25 · Allocators and heap tuning](25-allocators.md): runtime memory variables, leak checking, heap caps, composable `mem/heap` strategies, destination-typed `In r a` allocation, and `#[global-heap]`
 - [31 · How memory layout works](31-memory-layout.md): representation classes, niche fusion, bit-packing, pointer tagging, and block headers
 
 ## Status

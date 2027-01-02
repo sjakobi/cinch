@@ -1,0 +1,16 @@
+-- source: src/first.cinch
+import ops
+direct = 1 + 2 + 3
+-- source: src/ordinary.cinch
+ordinary = 1 + 2 + 3
+-- source: src/last.cinch
+import relay
+indirect = 1 + 2 + 3
+-- source: src/relay.cinch
+import ops
+export module ops
+-- source: src/ops.cinch
+export (+)
+infixr 6 +
+(+): Int -> Int -> Int
+(+) x y = x

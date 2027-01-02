@@ -1,7 +1,10 @@
 -- | Typed access to structured exception traces.
-import data/list (List, filter-map, concat-map)
-import data/option (Option, None)
-import effect/throw (Trace, MkTrace, TraceSegment, Metadata, ErasedAttachment, MkAttachment, AttachmentValue, Witness, witnesses, strip-witnesses)
+import data/list (List, concat-map, filter-map)
+import data/option (None, Option)
+import effect/throw (
+  AttachmentValue, ErasedAttachment, Metadata, MkAttachment, MkTrace, Trace, TraceSegment, Witness,
+  strip-witnesses, witnesses
+)
 
 export visit-witnesses, FromAttachment, from-attachment, metas
 

@@ -1,6 +1,8 @@
+-- expect: run 42
 import data/list as list
-import data/result
-import effect/allocator
+import data/result (Err, Ok, Result)
+import mem/heap (Continue, Done, Exhausted, Step, try-with-heap)
+import mem/heap as heap
 
 build: Int -> list/List Int
 build n =
@@ -12,29 +14,17 @@ sum-list xs = case xs of
   list/Nil -> 0
   list/Cons h t -> h + sum-list t
 
-repeat-reset: forall (r: Region). Allocator r -> Int -> Int -> Int
-repeat-reset alloc n acc =
-  if n <= 0 then acc
-  else
-    let xs = build 20 in
-    let s = sum-list xs in
-    let _ = alloc-reset alloc in
-    repeat-reset alloc (n - 1) (acc + s)
-
-is-ok-total: Result BudgetError Int -> Bool
-is-ok-total r = case r of
-  Ok total -> total == 10500
-  Err Exhausted -> False
-
-is-exhausted: Result BudgetError Int -> Bool
+is-exhausted: Result Exhausted Int -> Bool
 is-exhausted r = case r of
   Ok _ -> False
   Err Exhausted -> True
 
 main: Int
 main =
-  let ok-res = with-fixed-buffer-allocator 4096 (\alloc ->
-    repeat-reset alloc 50 0) in
-  let oom-res = with-fixed-buffer-allocator 256 (\_alloc ->
-    sum-list (build 100)) in
-  if is-ok-total ok-res && is-exhausted oom-res then 42 else 1
+  let total = heap/loop (heap/fixed (4096: Usize)) (50, 0) (\(n, acc) ->
+    if n <= 0 then Done acc
+    else
+      let s = sum-list (build 20) in
+      Continue (n - 1, acc + s)) in
+  let oom-res = try-with-heap (heap/fixed (256: Usize)) (sum-list (build 100)) in
+  if total == 10500 && is-exhausted oom-res then 42 else 1

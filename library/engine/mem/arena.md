@@ -47,7 +47,7 @@ Handle to a pre-allocated DMA-backed bump arena.
 # Values
 
 <article class="doc-entry" id="v-bump-arena-alloc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-alloc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-alloc" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L130" title="View source at line 130">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-alloc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-alloc" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L129" title="View source at line 129">Source</a></span></div>
 <div class="doc-body">
 
 Bump-allocate `size-bytes` aligned to power-of-two `align-bytes`
@@ -59,7 +59,7 @@ insufficient capacity remains. Zero heap allocation.
 </article>
 
 <article class="doc-entry" id="v-bump-arena-base-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-base-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-base-addr" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L90" title="View source at line 90">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-base-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-base-addr" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L89" title="View source at line 89">Source</a></span></div>
 <div class="doc-body">
 
 Return the 64-byte-aligned base byte address of the arena payload region.
@@ -68,7 +68,7 @@ Return the 64-byte-aligned base byte address of the arena payload region.
 </article>
 
 <article class="doc-entry" id="v-bump-arena-capacity">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-capacity</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-capacity" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L96" title="View source at line 96">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-capacity</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-capacity" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L95" title="View source at line 95">Source</a></span></div>
 <div class="doc-body">
 
 Return the total usable byte capacity of `arena`.
@@ -77,7 +77,7 @@ Return the total usable byte capacity of `arena`.
 </article>
 
 <article class="doc-entry" id="v-bump-arena-destroy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-IoError" title="engine/types.IoError">IoError</a></code><span class="doc-sig-links"><a href="#v-bump-arena-destroy" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L120" title="View source at line 120">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-IoError" title="engine/types.IoError">IoError</a></code><span class="doc-sig-links"><a href="#v-bump-arena-destroy" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L119" title="View source at line 119">Source</a></span></div>
 <div class="doc-body">
 
 Unmap the DMA region backing `arena`.
@@ -86,7 +86,7 @@ Unmap the DMA region backing `arena`.
 </article>
 
 <article class="doc-entry" id="v-bump-arena-is-valid">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-is-valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bump-arena-is-valid" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L84" title="View source at line 84">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-is-valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bump-arena-is-valid" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L83" title="View source at line 83">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` if `arena` holds a valid mapped DMA region.
@@ -95,7 +95,7 @@ Return `True` if `arena` holds a valid mapped DMA region.
 </article>
 
 <article class="doc-entry" id="v-bump-arena-mark">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-mark</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-mark" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L159" title="View source at line 159">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-mark</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-mark" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L158" title="View source at line 158">Source</a></span></div>
 <div class="doc-body">
 
 Snapshot the current bump cursor offset (bytes used) for a later
@@ -105,7 +105,7 @@ Snapshot the current bump cursor offset (bytes used) for a later
 </article>
 
 <article class="doc-entry" id="v-bump-arena-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a></code><span class="doc-sig-links"><a href="#v-bump-arena-new" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L102" title="View source at line 102">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a></code><span class="doc-sig-links"><a href="#v-bump-arena-new" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L101" title="View source at line 101">Source</a></span></div>
 <div class="doc-body">
 
 Pre-allocate a DMA-backed bump arena with `cap-bytes` usable bytes.
@@ -116,7 +116,7 @@ Returns an invalid arena (`bump-arena-is-valid a == False`) if
 </article>
 
 <article class="doc-entry" id="v-bump-arena-remaining">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-remaining</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-remaining" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L197" title="View source at line 197">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-remaining</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-remaining" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L196" title="View source at line 196">Source</a></span></div>
 <div class="doc-body">
 
 Return the number of unallocated bytes remaining in `arena`.
@@ -125,7 +125,7 @@ Return the number of unallocated bytes remaining in `arena`.
 </article>
 
 <article class="doc-entry" id="v-bump-arena-reset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-bump-arena-reset" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L183" title="View source at line 183">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-bump-arena-reset" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L182" title="View source at line 182">Source</a></span></div>
 <div class="doc-body">
 
 Reset the entire bump arena in O(1) via a single 64-bit zero store to
@@ -135,7 +135,7 @@ the cursor. Zero heap allocation.
 </article>
 
 <article class="doc-entry" id="v-bump-arena-rewind">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-rewind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bump-arena-rewind" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L167" title="View source at line 167">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-rewind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-bump-arena-rewind" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L166" title="View source at line 166">Source</a></span></div>
 <div class="doc-body">
 
 Rewind the bump cursor back to a previously saved `mark` (`<= used`).
@@ -145,7 +145,7 @@ Returns `False` if `arena` is invalid or `mark > used`. Zero heap allocation.
 </article>
 
 <article class="doc-entry" id="v-bump-arena-used">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-used</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-used" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L191" title="View source at line 191">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bump-arena-used</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/mem/arena/#t-BumpArena" title="engine/mem/arena.BumpArena">BumpArena</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-bump-arena-used" title="Permalink">#</a><a href="/packages/stdlib/engine/mem/arena/source/#L190" title="View source at line 190">Source</a></span></div>
 <div class="doc-body">
 
 Return the number of bytes currently allocated from `arena`.

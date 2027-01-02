@@ -22,7 +22,7 @@ extraction without loading an entire archive into memory.
 # Types
 
 <article class="doc-entry" id="t-StreamError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StreamError</strong></code><span class="doc-sig-links"><a href="#t-StreamError" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L26" title="View source at line 26">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StreamError</strong></code><span class="doc-sig-links"><a href="#t-StreamError" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L31" title="View source at line 31">Source</a></span></div>
 <div class="doc-body">
 
 Errors produced by streaming zip reading or writing.
@@ -32,7 +32,7 @@ Errors produced by streaming zip reading or writing.
 </article>
 
 <article class="doc-entry" id="t-StreamReader">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StreamReader</strong></code><span class="doc-sig-links"><a href="#t-StreamReader" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L94" title="View source at line 94">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StreamReader</strong></code><span class="doc-sig-links"><a href="#t-StreamReader" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L99" title="View source at line 99">Source</a></span></div>
 <div class="doc-body">
 
 Random-access zip reader holding the positional source, archive size, parsed central directory entries, and archive comment.
@@ -42,7 +42,7 @@ Random-access zip reader holding the positional source, archive size, parsed cen
 </article>
 
 <article class="doc-entry" id="t-StreamWriter">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StreamWriter</strong></code><span class="doc-sig-links"><a href="#t-StreamWriter" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L46" title="View source at line 46">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StreamWriter</strong></code><span class="doc-sig-links"><a href="#t-StreamWriter" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L51" title="View source at line 51">Source</a></span></div>
 <div class="doc-body">
 
 Streaming zip writer holding only the sink, current byte offset, reversed central-directory records, comment, and closed flag.
@@ -54,7 +54,7 @@ Streaming zip writer holding only the sink, current byte offset, reversed centra
 # Values
 
 <article class="doc-entry" id="v-stream-close">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-close</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamError" title="effect/zip.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a>)</code><span class="doc-sig-links"><a href="#v-stream-close" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L76" title="View source at line 76">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-close</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamError" title="effect/zip.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a>)</code><span class="doc-sig-links"><a href="#v-stream-close" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L81" title="View source at line 81">Source</a></span></div>
 <div class="doc-body">
 
 Write the central directory and EOCD/Zip64 trailer records to finish the zip archive.
@@ -63,7 +63,7 @@ Write the central directory and EOCD/Zip64 trailer records to finish the zip arc
 </article>
 
 <article class="doc-entry" id="v-stream-comment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamReader" title="effect/zip.StreamReader">StreamReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-stream-comment" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L103" title="View source at line 103">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamReader" title="effect/zip.StreamReader">StreamReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-stream-comment" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L108" title="View source at line 108">Source</a></span></div>
 <div class="doc-body">
 
 Archive-level comment.
@@ -72,7 +72,7 @@ Archive-level comment.
 </article>
 
 <article class="doc-entry" id="v-stream-entries">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamReader" title="effect/zip.StreamReader">StreamReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a></code><span class="doc-sig-links"><a href="#v-stream-entries" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L99" title="View source at line 99">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamReader" title="effect/zip.StreamReader">StreamReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a></code><span class="doc-sig-links"><a href="#v-stream-entries" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L104" title="View source at line 104">Source</a></span></div>
 <div class="doc-body">
 
 Entries in central directory order.
@@ -81,7 +81,7 @@ Entries in central directory order.
 </article>
 
 <article class="doc-entry" id="v-stream-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamError" title="effect/zip.StreamError">StreamError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-stream-error-message" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L35" title="View source at line 35">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamError" title="effect/zip.StreamError">StreamError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-stream-error-message" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L40" title="View source at line 40">Source</a></span></div>
 <div class="doc-body">
 
 Render a streaming zip error as text.
@@ -90,7 +90,7 @@ Render a streaming zip error as text.
 </article>
 
 <article class="doc-entry" id="v-stream-open">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/section/#t-ByteReaderAt" title="effect/stream/section.ByteReaderAt">ByteReaderAt</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamError" title="effect/zip.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamReader" title="effect/zip.StreamReader">StreamReader</a></code><span class="doc-sig-links"><a href="#v-stream-open" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L165" title="View source at line 165">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/section/#t-ByteReaderAt" title="effect/stream/section.ByteReaderAt">ByteReaderAt</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamError" title="effect/zip.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamReader" title="effect/zip.StreamReader">StreamReader</a></code><span class="doc-sig-links"><a href="#v-stream-open" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L170" title="View source at line 170">Source</a></span></div>
 <div class="doc-body">
 
 Open a zip archive over a positional `ByteReaderAt` of known `total-size`, reading only the EOCD and central directory.
@@ -99,7 +99,7 @@ Open a zip archive over a positional `ByteReaderAt` of known `total-size`, readi
 </article>
 
 <article class="doc-entry" id="v-stream-open-entry">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-open-entry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamReader" title="effect/zip.StreamReader">StreamReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamError" title="effect/zip.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-stream-open-entry" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L207" title="View source at line 207">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-open-entry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamReader" title="effect/zip.StreamReader">StreamReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamError" title="effect/zip.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-stream-open-entry" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L212" title="View source at line 212">Source</a></span></div>
 <div class="doc-body">
 
 Read, decompress, and verify a single `ZipEntry` on demand using only positional reads for that entry.
@@ -108,7 +108,7 @@ Read, decompress, and verify a single `ZipEntry` on demand using only positional
 </article>
 
 <article class="doc-entry" id="v-stream-set-comment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-set-comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a></code><span class="doc-sig-links"><a href="#v-stream-set-comment" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L59" title="View source at line 59">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-set-comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a></code><span class="doc-sig-links"><a href="#v-stream-set-comment" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L64" title="View source at line 64">Source</a></span></div>
 <div class="doc-body">
 
 Set the archive-level comment written in the EOCD record on close.
@@ -117,7 +117,7 @@ Set the archive-level comment written in the EOCD record on close.
 </article>
 
 <article class="doc-entry" id="v-stream-write-file">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-write-file</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamError" title="effect/zip.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a>)</code><span class="doc-sig-links"><a href="#v-stream-write-file" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L64" title="View source at line 64">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-write-file</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamError" title="effect/zip.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a>)</code><span class="doc-sig-links"><a href="#v-stream-write-file" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L69" title="View source at line 69">Source</a></span></div>
 <div class="doc-body">
 
 Encode one `ZipFile` and stream its local header, payload, and data descriptor immediately to the `ByteWriter`.
@@ -126,7 +126,7 @@ Encode one `ZipFile` and stream its local header, payload, and data descriptor i
 </article>
 
 <article class="doc-entry" id="v-stream-writer">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-writer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a></code><span class="doc-sig-links"><a href="#v-stream-writer" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L51" title="View source at line 51">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-writer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a></code><span class="doc-sig-links"><a href="#v-stream-writer" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L56" title="View source at line 56">Source</a></span></div>
 <div class="doc-body">
 
 Create a streaming zip writer targeting `writer`.
@@ -135,7 +135,7 @@ Create a streaming zip writer targeting `writer`.
 </article>
 
 <article class="doc-entry" id="v-stream-writer-sink">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-writer-sink</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a></code><span class="doc-sig-links"><a href="#v-stream-writer-sink" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L55" title="View source at line 55">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-writer-sink</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/zip/#t-StreamWriter" title="effect/zip.StreamWriter">StreamWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a></code><span class="doc-sig-links"><a href="#v-stream-writer-sink" title="Permalink">#</a><a href="/packages/stdlib/effect/zip/source/#L60" title="View source at line 60">Source</a></span></div>
 <div class="doc-body">
 
 Recover the underlying `ByteWriter` from a `ZipStreamWriter`.

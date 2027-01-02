@@ -1,24 +1,27 @@
 import data/machine
 import engine/types
 import prim/atomic
-  roundtrip: U8 -> [IO, MVar] U32
-  roundtrip value =
-    let base = engine-dma-alloc 4096 4096 in
-    if eq-u64 base 0 then 1 else
-      let address = wrapping-u64-to-i64 base in
-      let written = raw-store-u8 address value in
-      let saved = raw-load-u8 address in
-      let freed = engine-dma-free base 4096 in
-      if eq-u8 saved value then 1 else 0
-  stale: U8 -> [IO, MVar] U32
-  stale value =
-    let base = engine-dma-alloc 4096 4096 in
-    if eq-u64 base 0 then 1 else
-      let address = wrapping-u64-to-i64 base in
-      let freed = engine-dma-free base 4096 in
-      let written = raw-store-u8 address value in
-      1
-  forged: I64 -> [MVar] U32
-  forged address =
-    let written = raw-store-u8 address 7 in
+
+roundtrip: U8 -> [IO, MVar] U32
+roundtrip value = do
+  base <- engine-dma-alloc 4096 4096
+  if eq-u64 base 0 then 1 else do
+    let address = wrapping-u64-to-i64 base
+    _ <- raw-store-u8 address value
+    saved <- raw-load-u8 address
+    _ <- engine-dma-free base 4096
+    if eq-u8 saved value then 1 else 0
+
+stale: U8 -> [IO, MVar] U32
+stale value = do
+  base <- engine-dma-alloc 4096 4096
+  if eq-u64 base 0 then 1 else do
+    let address = wrapping-u64-to-i64 base
+    _ <- engine-dma-free base 4096
+    _ <- raw-store-u8 address value
     1
+
+forged: I64 -> [MVar] U32
+forged address = do
+  _ <- raw-store-u8 address 7
+  1

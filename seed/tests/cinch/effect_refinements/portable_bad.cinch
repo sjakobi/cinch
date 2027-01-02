@@ -1,0 +1,15 @@
+module Bridge
+  import Api (twice)
+  export twice
+module Client
+  import Bridge as a
+  #[diverges]
+  spin: Bool -> Bool
+  spin flag = spin flag
+
+  #[deny(undeclared-diverges)]
+  test: Bool -> Bool
+  test y = a/twice (\x -> if x then False else spin x) True
+module main
+  main: Int
+  main = 0

@@ -29,7 +29,7 @@ Domain, and writes Expires only for years from 1601.
 # Types
 
 <article class="doc-entry" id="t-Cookie">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Cookie</strong></code><span class="doc-sig-links"><a href="#t-Cookie" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L51" title="View source at line 51">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Cookie</strong></code><span class="doc-sig-links"><a href="#t-Cookie" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L54" title="View source at line 54">Source</a></span></div>
 <div class="doc-body">
 
 A cookie: name, value, whether the value was quoted, path, domain, expiry (Unix seconds), the raw Expires
@@ -41,7 +41,7 @@ and the attributes that were not understood.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L116" title="View source at line 116">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L119" title="View source at line 119">Source</a></span></div>
 <div class="doc-body">
 
 Why a cookie line or cookie was refused.
@@ -51,7 +51,7 @@ Why a cookie line or cookie was refused.
 </article>
 
 <article class="doc-entry" id="t-SameSite">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SameSite</strong></code><span class="doc-sig-links"><a href="#t-SameSite" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L36" title="View source at line 36">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SameSite</strong></code><span class="doc-sig-links"><a href="#t-SameSite" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L39" title="View source at line 39">Source</a></span></div>
 <div class="doc-body">
 
 The SameSite attribute.
@@ -63,7 +63,7 @@ The SameSite attribute.
 # Values
 
 <article class="doc-entry" id="v-ascii-lower">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ascii-lower</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ascii-lower" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L203" title="View source at line 203">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ascii-lower</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ascii-lower" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L206" title="View source at line 206">Source</a></span></div>
 <div class="doc-body">
 
 ASCII lower case, or None when the text has a non-ASCII byte.
@@ -72,7 +72,7 @@ ASCII lower case, or None when the text has a non-ASCII byte.
 </article>
 
 <article class="doc-entry" id="v-cookie-unparsed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cookie-unparsed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-cookie-unparsed" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L112" title="View source at line 112">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cookie-unparsed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-cookie-unparsed" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L115" title="View source at line 115">Source</a></span></div>
 <div class="doc-body">
 
 The attributes that were not understood, in order.
@@ -81,7 +81,7 @@ The attributes that were not understood, in order.
 </article>
 
 <article class="doc-entry" id="v-domain">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">domain</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-domain" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L76" title="View source at line 76">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">domain</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-domain" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L79" title="View source at line 79">Source</a></span></div>
 <div class="doc-body">
 
 The Domain attribute.
@@ -90,7 +90,7 @@ The Domain attribute.
 </article>
 
 <article class="doc-entry" id="v-domain-valid">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">domain-valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-domain-valid" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L567" title="View source at line 567">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">domain-valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-domain-valid" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L570" title="View source at line 570">Source</a></span></div>
 <div class="doc-body">
 
 Whether a domain is a valid cookie domain: a host name (letters, digits, hyphens, labels of 1 to 63 bytes,
@@ -100,7 +100,7 @@ at least one letter, at most 255 bytes, an optional leading dot) or an IPv4 addr
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Error" title="text/cookie.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L129" title="View source at line 129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Error" title="text/cookie.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L132" title="View source at line 132">Source</a></span></div>
 <div class="doc-body">
 
 A readable description of an error.
@@ -109,7 +109,7 @@ A readable description of an error.
 </article>
 
 <article class="doc-entry" id="v-expires">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expires</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-expires" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L80" title="View source at line 80">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expires</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-expires" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L83" title="View source at line 83">Source</a></span></div>
 <div class="doc-body">
 
 The expiry in Unix seconds.
@@ -118,7 +118,7 @@ The expiry in Unix seconds.
 </article>
 
 <article class="doc-entry" id="v-http-only">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">http-only</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-http-only" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L96" title="View source at line 96">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">http-only</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-http-only" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L99" title="View source at line 99">Source</a></span></div>
 <div class="doc-body">
 
 The HttpOnly attribute.
@@ -127,7 +127,7 @@ The HttpOnly attribute.
 </article>
 
 <article class="doc-entry" id="v-is-ipv4">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-ipv4</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-ipv4" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L591" title="View source at line 591">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-ipv4</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-ipv4" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L594" title="View source at line 594">Source</a></span></div>
 <div class="doc-body">
 
 Whether text is a dotted-decimal IPv4 address (four fields of 0 to 255 without leading zeros).
@@ -136,7 +136,7 @@ Whether text is a dotted-decimal IPv4 address (four fields of 0 to 255 without l
 </article>
 
 <article class="doc-entry" id="v-max-age">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-age</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-max-age" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L88" title="View source at line 88">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-age</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-max-age" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L91" title="View source at line 91">Source</a></span></div>
 <div class="doc-body">
 
 Max-Age: positive seconds, 0 for none, -1 for delete now.
@@ -145,7 +145,7 @@ Max-Age: positive seconds, 0 for none, -1 for delete now.
 </article>
 
 <article class="doc-entry" id="v-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-name" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L60" title="View source at line 60">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-name" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L63" title="View source at line 63">Source</a></span></div>
 <div class="doc-body">
 
 The name.
@@ -154,7 +154,7 @@ The name.
 </article>
 
 <article class="doc-entry" id="v-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L56" title="View source at line 56">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L59" title="View source at line 59">Source</a></span></div>
 <div class="doc-body">
 
 A cookie with only a name and value.
@@ -163,7 +163,7 @@ A cookie with only a name and value.
 </article>
 
 <article class="doc-entry" id="v-parse">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Error" title="text/cookie.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a>)</code><span class="doc-sig-links"><a href="#v-parse" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L265" title="View source at line 265">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Error" title="text/cookie.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a>)</code><span class="doc-sig-links"><a href="#v-parse" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L268" title="View source at line 268">Source</a></span></div>
 <div class="doc-body">
 
 Parse a Cookie header line into its name-value pairs; any malformed pair refuses the line.
@@ -172,7 +172,7 @@ Parse a Cookie header line into its name-value pairs; any malformed pair refuses
 </article>
 
 <article class="doc-entry" id="v-parse-set">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-set</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Error" title="text/cookie.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a></code><span class="doc-sig-links"><a href="#v-parse-set" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L306" title="View source at line 306">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-set</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Error" title="text/cookie.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a></code><span class="doc-sig-links"><a href="#v-parse-set" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L309" title="View source at line 309">Source</a></span></div>
 <div class="doc-body">
 
 Parse a Set-Cookie header line.
@@ -181,7 +181,7 @@ Parse a Set-Cookie header line.
 </article>
 
 <article class="doc-entry" id="v-partitioned">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partitioned</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-partitioned" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L104" title="View source at line 104">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partitioned</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-partitioned" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L107" title="View source at line 107">Source</a></span></div>
 <div class="doc-body">
 
 The Partitioned attribute.
@@ -190,7 +190,7 @@ The Partitioned attribute.
 </article>
 
 <article class="doc-entry" id="v-path">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-path" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L72" title="View source at line 72">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">path</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-path" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L75" title="View source at line 75">Source</a></span></div>
 <div class="doc-body">
 
 The Path attribute.
@@ -199,7 +199,7 @@ The Path attribute.
 </article>
 
 <article class="doc-entry" id="v-quoted">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quoted</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-quoted" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L68" title="View source at line 68">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quoted</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-quoted" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L71" title="View source at line 71">Source</a></span></div>
 <div class="doc-body">
 
 Whether the value was quoted.
@@ -208,7 +208,7 @@ Whether the value was quoted.
 </article>
 
 <article class="doc-entry" id="v-raw">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-raw" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L108" title="View source at line 108">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-raw" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L111" title="View source at line 111">Source</a></span></div>
 <div class="doc-body">
 
 The raw Set-Cookie line.
@@ -217,7 +217,7 @@ The raw Set-Cookie line.
 </article>
 
 <article class="doc-entry" id="v-raw-expires">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-expires</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-raw-expires" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L84" title="View source at line 84">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raw-expires</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-raw-expires" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L87" title="View source at line 87">Source</a></span></div>
 <div class="doc-body">
 
 The raw Expires text.
@@ -226,7 +226,7 @@ The raw Expires text.
 </article>
 
 <article class="doc-entry" id="v-read">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a></code><span class="doc-sig-links"><a href="#v-read" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L288" title="View source at line 288">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a></code><span class="doc-sig-links"><a href="#v-read" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L291" title="View source at line 291">Source</a></span></div>
 <div class="doc-body">
 
 Read a Cookie header line leniently: malformed pairs are skipped; a non-empty filter keeps only that name.
@@ -235,7 +235,7 @@ Read a Cookie header line leniently: malformed pairs are skipped; a non-empty fi
 </article>
 
 <article class="doc-entry" id="v-same-site">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">same-site</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-SameSite" title="text/cookie.SameSite">SameSite</a></code><span class="doc-sig-links"><a href="#v-same-site" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L100" title="View source at line 100">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">same-site</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-SameSite" title="text/cookie.SameSite">SameSite</a></code><span class="doc-sig-links"><a href="#v-same-site" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L103" title="View source at line 103">Source</a></span></div>
 <div class="doc-body">
 
 The SameSite attribute.
@@ -244,7 +244,7 @@ The SameSite attribute.
 </article>
 
 <article class="doc-entry" id="v-secure">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">secure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-secure" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L92" title="View source at line 92">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">secure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-secure" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L95" title="View source at line 95">Source</a></span></div>
 <div class="doc-body">
 
 The Secure attribute.
@@ -253,7 +253,7 @@ The Secure attribute.
 </article>
 
 <article class="doc-entry" id="v-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-string" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L624" title="View source at line 624">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-string" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L627" title="View source at line 627">Source</a></span></div>
 <div class="doc-body">
 
 The cookie as a Set-Cookie value (empty when the name is invalid).
@@ -262,7 +262,7 @@ The cookie as a Set-Cookie value (empty when the name is invalid).
 </article>
 
 <article class="doc-entry" id="v-time-format">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">time-format</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-time-format" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L461" title="View source at line 461">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">time-format</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-time-format" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L464" title="View source at line 464">Source</a></span></div>
 <div class="doc-body">
 
 Unix seconds as "Mon, 02 Jan 2006 15:04:05 GMT".
@@ -271,7 +271,7 @@ Unix seconds as "Mon, 02 Jan 2006 15:04:05 GMT".
 </article>
 
 <article class="doc-entry" id="v-time-parse">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">time-parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-time-parse" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L487" title="View source at line 487">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">time-parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-time-parse" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L490" title="View source at line 490">Source</a></span></div>
 <div class="doc-body">
 
 Parse "Mon, 02 Jan 2006 15:04:05 MST" or "Mon, 02-Jan-2006 15:04:05 MST" to Unix seconds.
@@ -280,7 +280,7 @@ Parse "Mon, 02 Jan 2006 15:04:05 MST" or "Mon, 02-Jan-2006 15:04:05 MST" to Unix
 </article>
 
 <article class="doc-entry" id="v-valid">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Error" title="text/cookie.Error">Error</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-valid" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L666" title="View source at line 666">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Error" title="text/cookie.Error">Error</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-valid" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L669" title="View source at line 669">Source</a></span></div>
 <div class="doc-body">
 
 Check a cookie: a token name, an expiry from 1601 when set, value and path bytes, a valid domain, and Secure
@@ -290,7 +290,7 @@ when Partitioned.
 </article>
 
 <article class="doc-entry" id="v-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-value" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L64" title="View source at line 64">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/cookie/#t-Cookie" title="text/cookie.Cookie">Cookie</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-value" title="Permalink">#</a><a href="/packages/stdlib/text/cookie/source/#L67" title="View source at line 67">Source</a></span></div>
 <div class="doc-body">
 
 The value.

@@ -12,6 +12,7 @@ import prim/atomic
 import store/wal/format (flag-data, status-bad-crc, record-total-len, write-record-raw, format-block-raw)
 import store/wal/engine (DiskOps, sim-disk-ops, durable-chain-crc)
 import stream/log/partition (
+import mem/heap (no-alloc)
   part-status-ok, sparse-index-count, record-decode-dma, Partition, hwm, durable-end-pos, wal, index,
   produce-stage, fetch-dma, fetch-splice-plan)
 

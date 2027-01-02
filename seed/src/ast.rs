@@ -723,13 +723,34 @@ impl TokenTree {
     }
 }
 
-/// One `#[name(args)]` or `#![name(args)]` attribute.
+/// Validated canonical `mem/heap` typed-attribute semantics, populated
+/// exclusively by `rel_engine` after module-scoped resolution to
+/// `mem/heap/{no-alloc,in-place,allow-alloc,global-heap,heap-promote}`.
+/// Never set by the lexer or parser, so user-defined attributes with the
+/// same bare name can never collide with or forge `mem/heap` semantics.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ResolvedHeapAttr {
+    NoAlloc,
+    InPlace,
+    AllowAlloc,
+    GlobalHeap,
+    HeapPromoteAllow,
+    HeapPromoteWarn,
+    HeapPromoteDeny,
+    /// Resolved to `mem/heap/heap-promote`, but payload did not evaluate to a
+    /// `mem/heap.LintLevel` constructor (the emitted `check-attr-payload`
+    /// witness reports the real type error during typechecking).
+    HeapPromoteInvalid,
+}
+
+/// One `#[name(args)]`, `#[name expr]`, or `#![...]` attribute.
 #[derive(crate::StackClone, Debug)]
 pub struct Attribute {
-    /// The dotted attribute name (`repr`, `meta`, ...).
+    /// The dotted/slashed attribute name (`repr`, `heap/no-alloc`, ...).
     pub path: Vec<Name>,
     pub args: Option<String>,
     pub span: Span,
+    pub resolved_heap: Option<ResolvedHeapAttr>,
 }
 
 impl Attribute {
@@ -961,6 +982,8 @@ pub enum Term {
     Int(String, Span),
     Float(String, Span),
     Str(String, Span),
+    /// Immutable compiler-generated binary constant, already in runtime byte order.
+    Bytes(Vec<u8>, Span),
     Char(String, Span),
     Sym(String, Span),
     Unit(Span),
@@ -1079,7 +1102,7 @@ impl Term {
             Term::Con(p) => p.span(),
             Term::Int(_, s)
             | Term::Float(_, s)
-            | Term::Str(_, s)
+            | Term::Str(_, s) | Term::Bytes(_, s)
             | Term::Char(_, s) | Term::Sym(_, s)
             | Term::Unit(s)
             | Term::Hole(s)
@@ -1430,7 +1453,7 @@ impl Term {
                 target.visit_mut(visit);
                 witness.visit_types_mut(visit);
             }
-            Term::Var(..) | Term::Con(..) | Term::Int(..) | Term::Float(..) | Term::Str(..) | Term::Char(..)
+            Term::Var(..) | Term::Con(..) | Term::Int(..) | Term::Float(..) | Term::Str(..) | Term::Bytes(..) | Term::Char(..)
             | Term::Sym(..) | Term::Unit(..) | Term::Hole(..) | Term::SeqOp(..)
             | Term::MacroCall { .. } | Term::SpliceHole { .. } => {}
         }
@@ -1552,6 +1575,10 @@ impl Decl {
                 MetaDecl::Snapshot { options, source, .. } => {
                     for (_, val) in options { val.visit_types_mut(visit); }
                     if let Some(src) = source { src.visit_types_mut(visit); }
+                }
+                MetaDecl::Insert { table, rows, .. } => {
+                    table.visit_types_mut(visit);
+                    rows.visit_types_mut(visit);
                 }
             },
             Decl::ValueSig { ty, .. } => ty.visit_mut(visit),
@@ -1752,6 +1779,8 @@ pub struct InstDecl {
     pub target: Type,
     pub methods: Vec<Equation>,
     pub method_sigs: Vec<(Name, Type)>,
+    /// Prefix attributes on method signatures or equations, grouped at checking.
+    pub method_attrs: Vec<(Name, Vec<Attribute>)>,
     pub repr_builders: Vec<ReprBuilder>,
     pub repr_justifies: Vec<ReprJustify>,
     pub repr_specializes: Vec<ReprSpecialize>,
@@ -2058,6 +2087,11 @@ pub enum MetaDecl {
         source: Option<Term>,
         span: Span,
     },
+    Insert {
+        table: Term,
+        rows: Term,
+        span: Span,
+    },
 }
 
 impl MetaDecl {
@@ -2072,7 +2106,8 @@ impl MetaDecl {
             | MetaDecl::FnSig { span, .. }
             | MetaDecl::Fact { span, .. }
             | MetaDecl::UseMeta { span, .. }
-            | MetaDecl::Snapshot { span, .. } => *span,
+            | MetaDecl::Snapshot { span, .. }
+            | MetaDecl::Insert { span, .. } => *span,
             MetaDecl::FnEq { eq } => eq.span,
         }
     }
@@ -2406,7 +2441,7 @@ pub fn collect_term_refs(t: &Term, out: &mut Vec<RefSite>) {
         Term::Con(p) => out.push(ref_of_path(RefKind::Value, &p.segments, p.span())),
         Term::Int(_, _)
         | Term::Float(_, _)
-        | Term::Str(_, _)
+        | Term::Str(_, _) | Term::Bytes(_, _)
         | Term::Char(_, _) | Term::Sym(_, _)
         | Term::Unit(_)
         | Term::Hole(_)
@@ -2940,6 +2975,10 @@ pub fn collect_decl_refs(d: &Decl, out: &mut Vec<RefSite>) {
                     out.push(ref_of_path(RefKind::Type, &t.segments, t.span()));
                 }
                 if let Some(s) = source { collect_term_refs(s, out); }
+            }
+            MetaDecl::Insert { table, rows, .. } => {
+                collect_term_refs(table, out);
+                collect_term_refs(rows, out);
             }
         },
         Decl::Prop(p) => {
@@ -3713,7 +3752,7 @@ fn hyg_type_scoped(t: &Type, cx: &mut HygCx, sc: &mut HygScope) -> Result<Type> 
 }
 
 #[crate::grows_stack]
-fn pat_names(p: &Pat, names: &mut Vec<Name>) {
+pub(crate) fn pat_names(p: &Pat, names: &mut Vec<Name>) {
     match p {
         Pat::Var(n, _) => names.push(n.clone()),
         Pat::As(n, inner, _) => { names.push(n.clone()); pat_names(inner, names); }
@@ -4120,6 +4159,7 @@ fn hyg_term_scoped(t: &Term, cx: &mut HygCx, sc: &mut HygScope) -> Result<Term> 
         Term::Int(v, s) => Term::Int(v.clone(), *s),
         Term::Float(v, s) => Term::Float(v.clone(), *s),
         Term::Str(v, s) => Term::Str(v.clone(), *s),
+        Term::Bytes(v, s) => Term::Bytes(v.clone(), *s),
         Term::Char(v, s) => Term::Char(v.clone(), *s),
         Term::Sym(v, s) => Term::Sym(v.clone(), *s),
         Term::Unit(s) => Term::Unit(*s),
@@ -4825,6 +4865,11 @@ fn hyg_decl_scoped(d: &Decl, cx: &mut HygCx, sc: &mut HygScope) -> Result<Decl> 
                         span: *span,
                     }
                 }
+                MetaDecl::Insert { table, rows, span } => MetaDecl::Insert {
+                    table: hyg_term(table, cx, sc)?,
+                    rows: hyg_term(rows, cx, sc)?,
+                    span: *span,
+                },
             };
             Decl::Meta(meta)
         }
@@ -4864,7 +4909,19 @@ fn hyg_decl_scoped(d: &Decl, cx: &mut HygCx, sc: &mut HygScope) -> Result<Decl> 
             tf.params = params;
             Decl::TypeFamily(tf)
         }
-        Decl::TypeInstance(ti) => Decl::TypeInstance(ti.clone()),
+        Decl::TypeInstance(ti) => {
+            let mut ti = ti.clone();
+            if let Type::Con(fam, _) = hyg_type(&Type::Con(ti.family.clone(), ti.span), cx, sc)? {
+                ti.family = fam;
+            }
+            let mut args = Vec::with_capacity(ti.lhs_args.len());
+            for a in &ti.lhs_args {
+                args.push(hyg_type(a, cx, sc)?);
+            }
+            ti.lhs_args = args;
+            ti.rhs = hyg_type(&ti.rhs, cx, sc)?;
+            Decl::TypeInstance(ti)
+        }
         Decl::Effect(e) => {
             let mut e = e.clone();
             let type_start = sc.types.len();
@@ -5369,7 +5426,7 @@ fn subst_holes_inst(i: &InstDecl, vals: &[Term]) -> InstDecl {
 pub fn subst_holes(t: &Term, vals: &[Term]) -> Term {
     match t {
         Term::SpliceHole { idx, .. } => vals[*idx].clone(),
-        Term::Var(_) | Term::Con(_) | Term::Int(_, _) | Term::Float(_, _) | Term::Str(_, _) | Term::Char(_, _) | Term::Sym(_, _)
+        Term::Var(_) | Term::Con(_) | Term::Int(_, _) | Term::Float(_, _) | Term::Str(_, _) | Term::Bytes(_, _) | Term::Char(_, _) | Term::Sym(_, _)
         | Term::Unit(_) | Term::Hole(_) | Term::SeqOp(_, _) => t.clone(),
         Term::App(f, args, s) => {
             // A spliced head that is itself an application takes the
@@ -5802,8 +5859,14 @@ pub fn subst_holes_decl(d: &Decl, vals: &[Term]) -> Decl {
         }
         Decl::Import(_) | Decl::Export(_) | Decl::Fixity(_)
         | Decl::Foreign(_) | Decl::Static(_) | Decl::OpaqueType(_)
-        | Decl::Prop(_) | Decl::TypeFamily(_) | Decl::TypeInstance(_)
+        | Decl::Prop(_) | Decl::TypeFamily(_)
         | Decl::Effect(_) => d.clone(),
+        Decl::TypeInstance(ti) => {
+            let mut ti = ti.clone();
+            ti.lhs_args = ti.lhs_args.iter().map(|a| subst_holes_type(a, vals)).collect();
+            ti.rhs = subst_holes_type(&ti.rhs, vals);
+            Decl::TypeInstance(ti)
+        }
         Decl::Data(data) => {
             let mut data = data.clone();
             data.body = match &data.body {
@@ -5881,6 +5944,11 @@ pub fn subst_holes_decl(d: &Decl, vals: &[Term]) -> Decl {
                     options: options.iter().map(|(k, v)| (k.clone(), subst_holes(v, vals))).collect(),
                     table: table.clone(),
                     source: source.as_ref().map(|s| subst_holes(s, vals)),
+                    span: *span,
+                },
+                MetaDecl::Insert { table, rows, span } => MetaDecl::Insert {
+                    table: subst_holes(table, vals),
+                    rows: subst_holes(rows, vals),
                     span: *span,
                 },
                 MetaDecl::Lattice { .. } | MetaDecl::Attr { .. } | MetaDecl::FnSig { .. } => meta.clone(),
@@ -6116,7 +6184,7 @@ fn collect_template_holes_with_macros(t: &mut Term, holes: &mut Vec<HoleExpr>, m
         | Term::Con(_)
         | Term::Int(_, _)
         | Term::Float(_, _)
-        | Term::Str(_, _)
+        | Term::Str(_, _) | Term::Bytes(_, _)
         | Term::Char(_, _) | Term::Sym(_, _)
         | Term::Unit(_)
         | Term::Hole(_)
@@ -6417,8 +6485,13 @@ fn collect_decl_holes_inner(d: &mut Decl, holes: &mut Vec<HoleExpr>, name_holes:
         | Decl::OpaqueType(_)
         | Decl::Prop(_)
         | Decl::TypeFamily(_)
-        | Decl::TypeInstance(_)
         | Decl::Effect(_) => {}
+        Decl::TypeInstance(ti) => {
+            for a in &mut ti.lhs_args {
+                collect_type_holes(a, holes);
+            }
+            collect_type_holes(&mut ti.rhs, holes);
+        }
         Decl::ValueSig { name, ty, .. } => {
             lift_name_splice(name, holes, name_holes);
             collect_type_holes(ty, holes);
@@ -6564,6 +6637,10 @@ fn collect_decl_holes_inner(d: &mut Decl, holes: &mut Vec<HoleExpr>, name_holes:
             MetaDecl::Snapshot { options, source, .. } => {
                 for (_, val) in options { collect_template_holes_with_macros(val, holes, false); }
                 if let Some(s) = source { collect_template_holes_with_macros(s, holes, false); }
+            }
+            MetaDecl::Insert { table, rows, .. } => {
+                collect_template_holes_with_macros(table, holes, false);
+                collect_template_holes_with_macros(rows, holes, false);
             }
             MetaDecl::Lattice { .. } | MetaDecl::Attr { .. } => {}
         },

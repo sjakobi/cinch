@@ -1,0 +1,64 @@
+-- | A bounded single-producer, single-consumer FIFO of U64 values.
+-- Only one task may use each endpoint at a time. Endpoint types distinguish
+-- the roles but do not prevent a caller from copying an endpoint.
+import data/array as array
+import data/machine (u32-to-nat, u32-to-u64, wrapping-add-u64, wrapping-u64-to-u32)
+import effect/concurrent/atomic (
+  Acquire, AtomicU64, Relaxed, Release, u64-load, u64-new, u64-store)
+import lock-free/word (zeroed-cells)
+
+export Producer, Consumer, ring, offer, poll
+
+data Ring = {
+  cells: Array AtomicU64,
+  last: U64,
+  read: AtomicU64,
+  write: AtomicU64,
+}
+
+data Producer | SendEnd Ring
+data Consumer | ReceiveEnd Ring
+
+-- | Return None for zero capacity. One extra slot disambiguates full and
+-- empty. Indices stay in [0, capacity] without wrapping a sequence counter.
+ring: U32 -> [MVar] (Option (Producer, Consumer))
+ring capacity =
+  if capacity == 0 then None
+  else do
+    cells <- zeroed-cells (u32-to-nat capacity + 1)
+    reader <- u64-new 0
+    writer <- u64-new 0
+    let shared = Ring cells (u32-to-u64 capacity) reader writer
+    Some (SendEnd shared, ReceiveEnd shared)
+
+advance: U64 -> U64 -> U64
+advance last index = if index == last then 0 else wrapping-add-u64 index 1
+
+-- | Return False when full. Acquire pairs with the reader's release
+-- before reusing a slot. Only the producer advances the write cursor.
+offer: Producer -> U64 -> [MVar] Bool
+offer (SendEnd q) value = do
+  index <- u64-load q.write Relaxed
+  let next = advance q.last index
+  reader <- u64-load q.read Acquire
+  if next == reader then False else
+    case array/get q.cells (u32-to-nat (wrapping-u64-to-u32 index)) of
+      None -> False
+      Some cell -> do
+        _ <- u64-store cell value Relaxed
+        _ <- u64-store q.write next Release
+        True
+
+-- | Return None when empty. Acquire observes the published payload.
+-- Only the consumer advances the read cursor, after retrieving the word.
+poll: Consumer -> [MVar] (Option U64)
+poll (ReceiveEnd q) = do
+  index <- u64-load q.read Relaxed
+  writer <- u64-load q.write Acquire
+  if index == writer then None else
+    case array/get q.cells (u32-to-nat (wrapping-u64-to-u32 index)) of
+      None -> None
+      Some cell -> do
+        value <- u64-load cell Relaxed
+        _ <- u64-store q.read (advance q.last index) Release
+        Some value

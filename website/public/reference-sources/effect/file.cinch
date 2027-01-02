@@ -2,9 +2,6 @@
 -- permissions (`chmod`), working directory (`getwd`/`chdir`), and `Effect.Stream`
 -- / `Effect.Stream.Section` adapters under `[IO]`.
 
-import effect/fs as fs
-import effect/stream as stream
-import prim/sys as sys
 import data/bool
 import data/bytes
 import data/list
@@ -13,16 +10,27 @@ import data/nat
 import data/option hiding (from-list, map)
 import data/path (Path, from-string, to-string)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import effect/fs (NotFound, PermissionDenied, AlreadyExists, NotADirectory, IsADirectory, InvalidName, IoError)
-import effect/stream (ByteReader, ByteWriter, SystemError)
-import effect/stream/section (ByteReaderAt, reader-at, SeekOrigin, Start, Current, End)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import effect/dispose (Dispose)
+import effect/fs (
+  AlreadyExists, InvalidName, IoError, IsADirectory, NotADirectory, NotFound, PermissionDenied
+)
+import effect/fs as fs
+import effect/stream (ByteReader, ByteWriter, SystemError)
+import effect/stream as stream
+import effect/stream/section (ByteReaderAt, Current, End, SeekOrigin, Start, reader-at)
 import effect/throw (Throw)
-import prim/sys hiding (NotFound, PermissionDenied, AlreadyExists, NotADirectory, IsADirectory, InvalidName, IoError)
+import prim/sys hiding (
+  AlreadyExists, InvalidName, IoError, IsADirectory, NotADirectory, NotFound, PermissionDenied
+)
+import prim/sys as sys
 
 export File (..), file-handle
-export open-flag-read, open-flag-write, open-flag-create, open-flag-truncate, open-flag-append, open-flag-excl
+export open-flag-read, open-flag-write, open-flag-create, open-flag-truncate, open-flag-append,
+  open-flag-excl
 export open, create, open-flags, read, write, seek, read-at
 export flush, truncate, close
 export reader, writer, reader-at

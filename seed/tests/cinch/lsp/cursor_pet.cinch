@@ -1,0 +1,5 @@
+shape Person = { person: Int }
+shape Pet = { pet: Int }
+read-name: Pet -> Int
+read-name receiver = receiver.
+broken = (

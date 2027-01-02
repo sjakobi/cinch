@@ -90,5 +90,29 @@ big-roundtrip = case native-declaration-document global big-list-decl of
         Some again -> if json-eq row again then 0 else 13
         None -> 14
       other -> 15
+-- A tagged seed table can include unsupported declarations. Decode the
+-- plain carrier but never drop a constructor binder or accept a foreign owner.
+seed-data: String -> Json -> Json
+seed-data constructor binders =
+  let carrier = array [JStr "TCon", JStr "T", JStr "AtomicCell"]
+      result = array [JStr "TCon", JStr "T", JStr secret]
+      ty = array [JStr "TArrow", JNull, carrier, result]
+      ctor = array [JStr constructor, binders, ty]
+  in array [JStr "DData", JStr secret, JArrEnd, JNull, array [ctor], JArrEnd]
+
+tagged: Int
+tagged =
+  let name = interface-global "Wire.MkSecret"
+      rows = array [seed-data name JArrEnd, seed-data name (array [JStr "a"]), seed-data (interface-global "Other.MkSecret") JArrEnd]
+      doc = document rows
+      exports = field "exports" doc
+      table = replace-field "schema" (JNum 2) (field "native_module" exports)
+      seed = replace-field "unsupported_headers" JArrEnd table
+      complete = replace-field "exports" (replace-field "native_module" seed exports) doc
+  in case native-source-closure sp complete of
+    Ok [DData _ identity [] [(ctor, TFun _ (TName _ "AtomicCell") (TName _ result))]] ->
+      if identity == secret && result == secret && ctor == name then 0 else 18
+    _ -> 19
+
 main: Unit -> Int
-main unit = if roundtrip /= 0 then roundtrip else if refusals /= 0 then refusals else big-roundtrip
+main unit = if roundtrip /= 0 then roundtrip else if refusals /= 0 then refusals else if tagged /= 0 then tagged else big-roundtrip

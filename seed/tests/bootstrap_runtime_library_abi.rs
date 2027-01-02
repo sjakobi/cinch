@@ -60,7 +60,7 @@ fn library_abi_entries_describe_actual_workers_and_owned_closure_accessors() {
         (Json::Arr(vec![root("wrap", &[], "Library.one"), root("unwrap", &[], "Library.one.object-closure")]), 5, common::cinch_corpus::source("bootstrap_runtime_library_abi", "library_abi_entries_describe_actual_workers_and_owned_closure_accessors_3")),
         (Json::Arr(vec![root("wrap", &[], "")]), 5, common::cinch_corpus::source("bootstrap_runtime_library_abi", "library_abi_entries_describe_actual_workers_and_owned_closure_accessors_4")),
         (Json::Arr(vec![root("wrap", &[], "cinch.typed.forged")]), 5, "collides with typed workers"),
-        (Json::Arr(vec![root("identity", &[3], "Library.invalid")]), 5, "checked physical parameter/result shape"),
+        (Json::Arr(vec![root("identity", &[255], "Library.invalid")]), 5, "checked physical parameter/result shape"),
         (Json::Arr(vec![root("missing", &[], "Library.missing")]), 5, "no checked definition"),
     ];
     for (index, (roots, _, _)) in cases.iter().enumerate() {
@@ -71,7 +71,8 @@ fn library_abi_entries_describe_actual_workers_and_owned_closure_accessors() {
     let output = Command::new(&emitter).current_dir(&dir).env("CINCH_HEAP_LIMIT", "256M").env("CINCH_RC_DEBUG", "1").env("CINCH_LEAK_CHECK", "1").output().unwrap();
     assert!(output.status.success(), "ABI emitter: {}\n{}", String::from_utf8_lossy(&output.stderr), dir.display());
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("live=0 immortal=0 leaked=0"), "{stderr}");
+    // The compiler interns immortal constants. Only the emitted caller below must finish with no live blocks.
+    assert!(stderr.split_whitespace().any(|field| field == "leaked=0"), "{stderr}");
     println!("library ABI emitter: {}", stderr.trim());
     for (index, (_, wanted, message)) in cases.iter().enumerate() {
         let status = common::read_output(&dir, &format!("output-{index}.status"));
@@ -94,7 +95,16 @@ fn library_abi_entries_describe_actual_workers_and_owned_closure_accessors() {
     let mut ir = common::read_output(&dir, "output-0.ll");
     assert!(!ir.contains("define i32 @main("));
     let public = ir.lines().filter(|line| line.starts_with("define i64 ")).map(defined_symbol).collect::<Vec<_>>();
-    let expected = units.as_arr().unwrap().iter().flat_map(|unit| ["symbol", "closure_entry"].map(|key| unit.get(key).and_then(Json::as_str).unwrap().to_string())).collect::<std::collections::BTreeSet<_>>();
+    let mut expected = std::collections::BTreeSet::new();
+    for unit in units.as_arr().unwrap() {
+        for key in ["symbol", "closure_entry"] {
+            expected.insert(unit.get(key).and_then(Json::as_str).unwrap().to_string());
+        }
+        if let Some(lent) = unit.get("lent_entry") {
+            assert_eq!(lent.as_str().unwrap(), format!("{}.lent", unit.get("symbol").and_then(Json::as_str).unwrap()));
+            expected.insert(lent.as_str().unwrap().to_string());
+        }
+    }
     assert_eq!(public.len(), expected.len(), "every ABI symbol is defined exactly once");
     assert_eq!(public.into_iter().collect::<std::collections::BTreeSet<_>>(), expected, "only real ABI bridges/accessors are public");
     // Blocks describe themselves (design/self-describing-blocks.md): the

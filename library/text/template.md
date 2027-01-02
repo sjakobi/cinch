@@ -32,7 +32,7 @@ search for delimiters and HTML escaping scan sixteen bytes at a time.
 # Types
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L125" title="View source at line 125">Source</a></span></div>
 <div class="doc-body">
 
 A failure: parsing ("template: name:line: problem") or executing ("template: name: problem").
@@ -42,7 +42,7 @@ A failure: parsing ("template: name:line: problem") or executing ("template: nam
 </article>
 
 <article class="doc-entry" id="t-Function">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Function</strong></code><span class="doc-sig-links"><a href="#t-Function" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L138" title="View source at line 138">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Function</strong></code><span class="doc-sig-links"><a href="#t-Function" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L145" title="View source at line 145">Source</a></span></div>
 <div class="doc-body">
 
 A user function: its arguments in order give a value or an error message.
@@ -52,7 +52,7 @@ A user function: its arguments in order give a value or an error message.
 </article>
 
 <article class="doc-entry" id="t-MissingKey">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">MissingKey</strong></code><span class="doc-sig-links"><a href="#t-MissingKey" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L129" title="View source at line 129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">MissingKey</strong></code><span class="doc-sig-links"><a href="#t-MissingKey" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L136" title="View source at line 136">Source</a></span></div>
 <div class="doc-body">
 
 What a missing map key evaluates to.
@@ -62,7 +62,7 @@ What a missing map key evaluates to.
 </article>
 
 <article class="doc-entry" id="t-Template">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Template</strong></code><span class="doc-sig-links"><a href="#t-Template" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L143" title="View source at line 143">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Template</strong></code><span class="doc-sig-links"><a href="#t-Template" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L150" title="View source at line 150">Source</a></span></div>
 <div class="doc-body">
 
 A template set: its name, delimiters, missing-key mode, functions and the parsed templates by name.
@@ -72,7 +72,7 @@ A template set: its name, delimiters, missing-key mode, functions and the parsed
 </article>
 
 <article class="doc-entry" id="t-Value">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Value</strong></code><span class="doc-sig-links"><a href="#t-Value" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L46" title="View source at line 46">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Value</strong></code><span class="doc-sig-links"><a href="#t-Value" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L53" title="View source at line 53">Source</a></span></div>
 <div class="doc-body">
 
 A dynamic value: lists and maps are spines, and map entries are kept in increasing key order.
@@ -84,7 +84,7 @@ A dynamic value: lists and maps are spines, and map entries are kept in increasi
 # Values
 
 <article class="doc-entry" id="v-delims">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">delims</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a></code><span class="doc-sig-links"><a href="#v-delims" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L152" title="View source at line 152">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">delims</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a></code><span class="doc-sig-links"><a href="#v-delims" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L159" title="View source at line 159">Source</a></span></div>
 <div class="doc-body">
 
 Set the delimiters used by later parses; empty strings restore the defaults.
@@ -93,7 +93,7 @@ Set the delimiters used by later parses; empty strings restore the defaults.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Error" title="text/template.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L125" title="View source at line 125">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Error" title="text/template.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L132" title="View source at line 132">Source</a></span></div>
 <div class="doc-body">
 
 Render an error.
@@ -102,7 +102,7 @@ Render an error.
 </article>
 
 <article class="doc-entry" id="v-execute">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">execute</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Error" title="text/template.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-execute" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L227" title="View source at line 227">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">execute</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Error" title="text/template.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-execute" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L234" title="View source at line 234">Source</a></span></div>
 <div class="doc-body">
 
 Execute the main template with data.
@@ -111,7 +111,7 @@ Execute the main template with data.
 </article>
 
 <article class="doc-entry" id="v-execute-named">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">execute-named</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Error" title="text/template.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-execute-named" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L231" title="View source at line 231">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">execute-named</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Error" title="text/template.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-execute-named" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L238" title="View source at line 238">Source</a></span></div>
 <div class="doc-body">
 
 Execute a named template of the set with data.
@@ -120,7 +120,7 @@ Execute a named template of the set with data.
 </article>
 
 <article class="doc-entry" id="v-from-json">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-json</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a></code><span class="doc-sig-links"><a href="#v-from-json" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L88" title="View source at line 88">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-json</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a></code><span class="doc-sig-links"><a href="#v-from-json" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L95" title="View source at line 95">Source</a></span></div>
 <div class="doc-body">
 
 Convert a JSON value: null, booleans, integers, floats, strings, arrays and objects.
@@ -129,7 +129,7 @@ Convert a JSON value: null, booleans, integers, floats, strings, arrays and obje
 </article>
 
 <article class="doc-entry" id="v-funcs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">funcs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Function" title="text/template.Function">Function</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a></code><span class="doc-sig-links"><a href="#v-funcs" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L161" title="View source at line 161">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">funcs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Function" title="text/template.Function">Function</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a></code><span class="doc-sig-links"><a href="#v-funcs" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L168" title="View source at line 168">Source</a></span></div>
 <div class="doc-body">
 
 Add functions (later entries replace earlier ones with the same name).
@@ -138,7 +138,7 @@ Add functions (later entries replace earlier ones with the same name).
 </article>
 
 <article class="doc-entry" id="v-html-escape">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">html-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-html-escape" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L1951" title="View source at line 1951">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">html-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-html-escape" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L1958" title="View source at line 1958">Source</a></span></div>
 <div class="doc-body">
 
 Escape for HTML text: quotes, "&", "<" and ">" become references and NUL becomes U+FFFD. Plain runs are found
@@ -148,7 +148,7 @@ sixteen bytes at a time.
 </article>
 
 <article class="doc-entry" id="v-is-true">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-true</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-true" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L101" title="View source at line 101">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-true</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-true" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L108" title="View source at line 108">Source</a></span></div>
 <div class="doc-body">
 
 Truth: false for nil, false, zero, the empty string and empty lists and maps.
@@ -157,7 +157,7 @@ Truth: false for nil, false, zero, the empty string and empty lists and maps.
 </article>
 
 <article class="doc-entry" id="v-js-escape">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">js-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-js-escape" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L1968" title="View source at line 1968">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">js-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-js-escape" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L1975" title="View source at line 1975">Source</a></span></div>
 <div class="doc-body">
 
 Escape for JavaScript strings: backslash and quotes get backslashes; "<", ">", "&", "=" and ASCII controls
@@ -167,7 +167,7 @@ become \u00XX; non-printable code points become \uXXXX.
 </article>
 
 <article class="doc-entry" id="v-list">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">list</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a></code><span class="doc-sig-links"><a href="#v-list" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L67" title="View source at line 67">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">list</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a></code><span class="doc-sig-links"><a href="#v-list" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L74" title="View source at line 74">Source</a></span></div>
 <div class="doc-body">
 
 A list value from elements in order.
@@ -176,7 +176,7 @@ A list value from elements in order.
 </article>
 
 <article class="doc-entry" id="v-map">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">map</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a></code><span class="doc-sig-links"><a href="#v-map" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L71" title="View source at line 71">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">map</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a></code><span class="doc-sig-links"><a href="#v-map" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L78" title="View source at line 78">Source</a></span></div>
 <div class="doc-body">
 
 A map value from entries in any order; a repeated key keeps its last value.
@@ -185,7 +185,7 @@ A map value from entries in any order; a repeated key keeps its last value.
 </article>
 
 <article class="doc-entry" id="v-missing-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">missing-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-MissingKey" title="text/template.MissingKey">MissingKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a></code><span class="doc-sig-links"><a href="#v-missing-key" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L157" title="View source at line 157">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">missing-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-MissingKey" title="text/template.MissingKey">MissingKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a></code><span class="doc-sig-links"><a href="#v-missing-key" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L164" title="View source at line 164">Source</a></span></div>
 <div class="doc-body">
 
 Set the missing-key mode.
@@ -194,7 +194,7 @@ Set the missing-key mode.
 </article>
 
 <article class="doc-entry" id="v-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-name" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L169" title="View source at line 169">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-name" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L176" title="View source at line 176">Source</a></span></div>
 <div class="doc-body">
 
 The set's main name.
@@ -203,7 +203,7 @@ The set's main name.
 </article>
 
 <article class="doc-entry" id="v-names">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">names</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-names" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L173" title="View source at line 173">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">names</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-names" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L180" title="View source at line 180">Source</a></span></div>
 <div class="doc-body">
 
 Names of the templates defined so far.
@@ -212,7 +212,7 @@ Names of the templates defined so far.
 </article>
 
 <article class="doc-entry" id="v-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L148" title="View source at line 148">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L155" title="View source at line 155">Source</a></span></div>
 <div class="doc-body">
 
 An empty set named name, with "{{" and "}}" delimiters.
@@ -221,7 +221,7 @@ An empty set named name, with "{{" and "}}" delimiters.
 </article>
 
 <article class="doc-entry" id="v-parse">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Error" title="text/template.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a></code><span class="doc-sig-links"><a href="#v-parse" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L182" title="View source at line 182">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Error" title="text/template.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Template" title="text/template.Template">Template</a></code><span class="doc-sig-links"><a href="#v-parse" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L189" title="View source at line 189">Source</a></span></div>
 <div class="doc-body">
 
 Parse text as the main template, adding the templates it defines. A body that is only white space does not
@@ -231,7 +231,7 @@ replace a template that already has one.
 </article>
 
 <article class="doc-entry" id="v-sprintf">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sprintf</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-sprintf" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L1533" title="View source at line 1533">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sprintf</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/template/#t-Value" title="text/template.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-sprintf" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L1540" title="View source at line 1540">Source</a></span></div>
 <div class="doc-body">
 
 Format arguments by a format string: verbs %v %d %b %o %O %x %X %c %q %U %e %E %f %F %g %G %s %t %T and %%,
@@ -242,7 +242,7 @@ flags "-+# 0", widths and precisions (including "*"). Problems are written in pl
 </article>
 
 <article class="doc-entry" id="v-url-query-escape">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">url-query-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-url-query-escape" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L1991" title="View source at line 1991">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">url-query-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-url-query-escape" title="Permalink">#</a><a href="/packages/stdlib/text/template/source/#L1998" title="View source at line 1998">Source</a></span></div>
 <div class="doc-body">
 
 Escape for a URL query component: letters, digits and "-_.~" stay, a space becomes "+", other bytes become %XX.

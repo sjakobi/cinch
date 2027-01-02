@@ -1,0 +1,20 @@
+-- expect: refuse "multiplicity %aff"
+data %aff Token
+  | Token: Bool -> Token
+
+consume: Token %aff -> Bool
+consume (Token flag) = flag
+
+#[diverges]
+spin: Bool -> Bool
+spin flag = spin flag
+
+#[diverges]
+test: Token %aff -> Bool
+test t = case t of
+  x | consume x -> spin True
+  y | consume y -> spin False
+  _ -> False
+
+main: Int
+main = 0

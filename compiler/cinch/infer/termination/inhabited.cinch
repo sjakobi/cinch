@@ -63,7 +63,6 @@ data-uninhabited datas seen name candidates = case candidates of
     else data-uninhabited datas seen name rest
 
 -- | The type a definition finally returns, under its binders and arrows.
-#[diverges]
 final-result: UType -> UType
 final-result ty = case ty of
   UUsageArrow _ arrow -> final-result arrow
@@ -107,13 +106,13 @@ is-variable id ty = case ty of
 
 -- | Refuse each marked definition whose return type has no values, and
 -- each use of `Nonempty` evidence at such a type.
-check-inhabited: list/List CoreData -> list/List String -> list/List CoreDefinition -> Store -> Store
+check-inhabited: list/List CoreData -> (String -> Bool) -> list/List CoreDefinition -> Store -> Store
 check-inhabited datas marked defs st = case defs of
   [] -> st
   d : rest ->
     let next = check-inhabited datas marked rest st in
     let evidenced = check-evidence datas (concat-map evidence-parts (concat-map (\c -> term-evidence ((c: CoreClause).field2)) (d.clauses))) next in
-    if elem (d.name) marked then check-marked datas d evidenced else evidenced
+    if marked (d.name) then check-marked datas d evidenced else evidenced
 
 check-marked: list/List CoreData -> CoreDefinition -> Store -> Store
 check-marked datas d st =

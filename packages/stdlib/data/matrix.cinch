@@ -129,7 +129,6 @@ map-tail xss = case xss of
     Nil -> Nil
     Cons x xs -> Cons xs (map-tail rs)
 
-#[diverges]
 transpose-rows: forall a. List (List a) -> List (List a)
 transpose-rows xss = case xss of
   Nil -> Nil
@@ -360,7 +359,6 @@ column-max xs = case xs of
     let width = string/length s in
     if width > rest then width else rest
 
-#[diverges]
 column-widths: List (List String) -> List Nat
 column-widths cells = case cells of
   Nil -> Nil

@@ -1,0 +1,17 @@
+-- expect: check
+import data/option
+
+data %1 Token
+  | Token: Bool -> Token
+
+consume: Token %1 -> Bool
+consume (Token flag) = flag
+
+test: Option Bool -> Token %1 -> Bool
+test o t = case o of
+  Some _ | consume t -> True
+  None | consume t -> True
+  _ -> False
+
+main: Int
+main = 0

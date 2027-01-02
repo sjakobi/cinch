@@ -8,8 +8,23 @@ h: Nat -> Nat
 i: Nat -> Nat
 #[trim=on ]
 j: Nat -> Nat
+#[heap/no-alloc]
+k: Nat -> Nat
+#[heap/heap-promote heap/Deny]
+l: Nat -> Nat
+#[route Get "/users"]
+m: Nat -> Nat
+#[foo (Bar 1)]
+n: Nat -> Nat
+#[foo Opts { x = 1 }]
+o: Nat -> Nat
 f = 1
 g = 2
 h = 3
 i = 4
 j = 5
+k = 6
+l = 7
+m = 8
+n = 9
+o = 10

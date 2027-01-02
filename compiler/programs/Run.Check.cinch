@@ -53,7 +53,7 @@ at line col = Span 0 0 line col
 
 -- One module named `Main` holding `ds`.
 program-of: list/List Decl -> Program
-program-of ds = Program (at 1 1) (list/Cons (Module (at 1 1) "Main" (decl-spine (at 1 1) ds)) list/Nil)
+program-of ds = Program (at 1 1) (list/Cons (Module (at 1 1) "Main" ds) list/Nil)
 
 one-decl: Decl -> list/List Decl
 one-decl d = list/Cons d list/Nil

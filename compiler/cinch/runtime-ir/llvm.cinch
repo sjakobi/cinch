@@ -44,9 +44,9 @@ import cinch/runtime-ir/plan (
   char-word, class-bindings, constructor, data-declaration, decimal-bytes, decision-word-type,
   definition-all-parameters, definition-context, definition-parameters,
   definition-value-dependencies, display-global-name, empty-queue, erased-kind, former-kind, fresh,
-  global, head, imm-word-bound, immediate-literal, insn-parts, insn2, insn4, insn5, insn6,
+  global, head, imm-word-bound, immediate-literal, insn-parts, insn2, insn3, insn4, insn5, insn6,
   inttoptr-word, irrefutable-fields, is-val-class, is-value-type, join, line, line-label, list-null,
-  local, named, number, pattern-type, program-ownership, program-wasm32, quant-word-class,
+  local, named, number, pattern-type, program-ownership, program-wasm32, program-word-bits, quant-word-class,
   raw-integer, refuse, representation, row-guarded, runtime-givens, runtime-source-class,
   runtime-source-set-trace, runtime-source-slots, shared-global, specialized-name,
   strict-value-field, symbol, term-can-yield, type-arg-list, type-head, type-value-size-align,
@@ -61,7 +61,7 @@ import cinch/type/subst (kind-equal, type-kind, typed-index-admissible, valid-ty
 import cinch/type/syntax (
   KProp, KRegion, KType, Quant, UApp, UBound, UCon, UEnd, UFun, UFunEff, UIndex, UIndexByteLength,
   UIndexForget, UIndexMath, UIndexMeasure, UIndexPromote, UIndexStringLength, UPi, UProofFun,
-  URefine, URequire, URow, UType, UUsageArrow, type-free-bound, value-carrier, value-kind
+  URefine, URequire, URow, UType, UUsageArrow, UsageZero, type-free-bound, value-carrier, value-kind
 )
 import cinch/unpack-match (
   lower-unpacked-patterns, lower-unpacked-patterns-with-source, needs-unpacked-patterns
@@ -81,9 +81,10 @@ import text/show (int-to-string, nat-to-string)
 
 export StaticAddress, StaticBits, StaticWord, static-pointer-operand, static-operand,
   static-aggregate, actual-pairs, all-i64-llvms, alts-have-heap-reuse-alloc, any-arm-guarded,
-  apply-ret-needs-sret, arm-has-heap-reuse-alloc, best-discriminating-pos, branch-direct-cmp,
-  branch-select-i1, branch-unwrap-not, builtin-classes, can-sink-reset-reuse, check-niche-range,
-  check-not-sentinels, class-methods-of, class-owner, class-vector, closure-word-classes,
+  apply-argument-buffer, apply-ret-needs-sret, apply-with-result-buffer, arm-has-heap-reuse-alloc,
+  best-discriminating-pos, branch-direct-cmp, branch-select-i1, branch-unwrap-not, builtin-classes,
+  can-sink-reset-reuse, check-niche-range, check-not-sentinels, class-methods-of, class-owner,
+  class-vector, closure-word-classes,
   combine-scoped-count, concrete-scheme, constant-word, constructor-context, constructor-supported,
   constructor-tag, constructor-tag-for, constructor-tag-for-ptr, constructor-tag-inline,
   continue-if-cmp, count-line-class-obj, count-line-leaf, count-op, ctor-allocates-uniform-heap,
@@ -165,7 +166,7 @@ method-reference name owner slot info = case program-callable-bindings info of
     Some bindings -> any (\binding -> checked-method-matches binding name owner slot) bindings
     None -> False
 program-ptr-bytes: ProgramInfo -> Nat
-program-ptr-bytes info = if program-wasm32 info then 4 else 8
+program-ptr-bytes info = if program-word-bits info == 32 then 4 else 8
 val-size-words: Nat -> Nat
 val-size-words sz = if sz == 0 then 1 else (sz + 7) / 8
 val-class-words: Nat -> Nat
@@ -401,7 +402,6 @@ static-prefix-words description = if description-escaped description then 1 else
 -- A payload's per-word codes from its per-field classes: a wide field
 -- is two raw words, so it adds two uncounted codes. Only an object
 -- payload expands; a word position refuses code 3 instead (wide-refusal).
-#[diverges]
 repeat-zero: Nat -> list/List Nat -> list/List Nat
 repeat-zero n acc = if n == 0 then acc else 0 : (repeat-zero (n - 1) acc)
 word-codes: list/List Nat -> list/List Nat
@@ -436,6 +436,11 @@ apply-quant: UType -> Quant -> UType
 apply-quant result q = UApp result (UBound (q.id) (q.name) (q.kind))
 constructor-shape: RuntimeContext -> UType -> UType -> Bool
 constructor-shape context result ty = case ty of
+  UUsageArrow UsageZero arrow -> case arrow of
+    UFun _ more -> constructor-shape context result more
+    UPi _ _ _ (URow UEnd) more -> constructor-shape context result more
+    other -> False
+  UUsageArrow _ arrow -> constructor-shape context result arrow
   UFun domain more -> word-type context domain && constructor-shape context result more
   UPi id name domain (URow UEnd) more -> word-type context domain && constructor-shape context result more
   UProofFun predicate (URow UEnd) more -> valid-type predicate && kind-equal (type-kind predicate) KProp
@@ -474,6 +479,11 @@ same-data-head ty owner = case type-head ty of
   other -> False
 gadt-constructor-shape: RuntimeContext -> String -> UType -> Bool
 gadt-constructor-shape context owner ty = case ty of
+  UUsageArrow UsageZero arrow -> case arrow of
+    UFun _ more -> gadt-constructor-shape context owner more
+    UPi _ _ _ (URow UEnd) more -> gadt-constructor-shape context owner more
+    other -> False
+  UUsageArrow _ arrow -> gadt-constructor-shape context owner arrow
   UFun domain more -> word-type context domain && gadt-constructor-shape context owner more
   UPi id name domain (URow UEnd) more -> word-type context domain && gadt-constructor-shape context owner more
   UProofFun predicate (URow UEnd) more -> valid-type predicate && kind-equal (type-kind predicate) KProp
@@ -683,29 +693,27 @@ inline-external-arity: String -> Option Nat
 inline-external-arity name =
   let dname = display-global-name name in
   if dname == "effect/throw.try-result" || dname == "effect/throw.try-throw"
-    || dname == "effect/arena.with-arena"
     || dname == "data/mutable.run-mut"
-    || dname == "effect/allocator.with-global-allocator"
-    || dname == "effect/allocator.with-bump-allocator"
-    || dname == "effect/allocator.alloc-used-bytes"
-    || dname == "effect/allocator.alloc-peak-bytes"
-    || dname == "effect/allocator.alloc-count"
-    || dname == "effect/allocator.alloc-reset"
-    || dname == "effect/allocator.evacuate-global"
+    || dname == "cinch.runtime.heapCacheLineBytes" || dname == "cinch.runtime.heapGlobalHandle"
+    || dname == "cinch.runtime.slabCapacity"
+    || dname == "cinch.runtime.heapSpecDefault" || dname == "cinch.runtime.heapSpecSystem"
+    || dname == "cinch.runtime.heapSpecBumpOver" || dname == "cinch.runtime.heapSpecFixed"
+    || dname == "cinch.runtime.heapSpecFixedOn" || dname == "cinch.runtime.heapSpecPool"
+    || dname == "cinch.runtime.heapSpecPoolOn" || dname == "cinch.runtime.heapSpecSynchronized"
+    || dname == "cinch.runtime.heapSpecZeroOnFree" || dname == "cinch.runtime.heapCreate"
     || dname == "effect/reader.asks" || dname == "effect/reader.asks-tagged" then Some 1
-  else if dname == "effect/arena.abort" || dname == "effect/arena.with-arena-budget"
-    || dname == "effect/allocator.with-fixed-buffer-allocator"
-    || dname == "effect/allocator.with-pool-allocator"
-    || dname == "effect/allocator.with-budget-allocator"
-    || dname == "effect/allocator.alloc-bytes"
-    || dname == "effect/allocator.in-allocator"
-    || dname == "effect/allocator.evacuate"
+  else if dname == "cinch.runtime.slabFromStatic" || dname == "cinch.runtime.slabFromRange"
+    || dname == "cinch.runtime.slabFromRangeUncached" || dname == "cinch.runtime.slabLoadUsize"
+    || dname == "cinch.runtime.heapSpecLimit" || dname == "cinch.runtime.heapWith"
+    || dname == "cinch.runtime.heapIn" || dname == "mem/heap.with-heap"
     || dname == "effect/reader.run" || dname == "effect/reader.run-tagged"
     || dname == "effect/reader.local" || dname == "effect/reader.local-tagged"
     || dname == "effect/reader.with-reader" || dname == "effect/reader.with-tagged-reader" then Some 2
-  else if dname == "effect/allocator.with-custom-allocator"
-    || dname == "effect/allocator.alloc-raw" then Some 3
-  else if dname == "effect/allocator.free-raw" then Some 4
+  else if dname == "cinch.runtime.slabStoreUsize" || dname == "cinch.runtime.heapMeasure"
+    || dname == "cinch.runtime.heapOpen" || dname == "cinch.runtime.heapUse"
+    || dname == "cinch.runtime.heapLoop" then Some 3
+  else if dname == "cinch.runtime.heapSpecFromRaw" || dname == "cinch.runtime.heapTryWith" then Some 4
+  else if dname == "cinch.runtime.heapSpecFromSlab" || dname == "cinch.runtime.heapSpecFromSlabOn" then Some 5
   else None
 
 inline-external-term-arity: CoreTerm -> Option Nat
@@ -906,6 +914,38 @@ imported-method-unit w name owner slot actuals factory factory-actuals =
 closure-word-classes: list/List Nat -> Nat -> list/List Nat
 closure-word-classes params ret-class =
   word-codes params <> (if apply-ret-needs-sret ret-class then [0] else [])
+-- The apply stub borrows argv only until it returns. Mark this scratch
+-- space and any result loaded immediately as frame slots so loops reuse them.
+apply-argument-buffer: Writer -> Nat -> (Writer, String)
+apply-argument-buffer w count =
+  let (ready, argv) = fresh w "%fslot.argv"
+  in (insn5 ready "  " argv " = alloca [" (nat-to-string count) " x i64], align 8", argv)
+-- The last slot of argv carries the result pointer for wide scalars
+-- and unboxed records larger than one word. Count physical argument
+-- words, including any dictionaries, before appending that slot.
+apply-with-result-buffer: Writer -> String -> String -> Nat -> Nat -> (Writer, String)
+apply-with-result-buffer w function argv arg-words ret-class =
+  let sz = val-class-size ret-class
+      al = val-class-align ret-class
+      indirect = sz > 16 || al > 16
+      -- Match the stub's store, even for a record smaller than two words.
+      (reserve, load) = if ret-class == 3 then
+        (" = alloca i128, align 8", " = load i128, ptr ")
+        else (" = alloca { i64, i64 }, align 8", " = load { i64, i64 }, ptr ")
+      (w1, retbuf) = fresh w (if indirect then "%retbuf" else "%fslot.retbuf")
+      (w2, outw) = fresh w1 "%outw"
+      (w3, outslot) = fresh w2 "%ptr"
+      (w4, ignored) = fresh w3 "%v"
+      slot = if indirect then insn6 w4 "  " retbuf " = alloca [" (nat-to-string sz) " x i8], align " (nat-to-string al)
+        else insn3 w4 "  " retbuf reserve
+      addr = insn5 slot "  " outw " = ptrtoint ptr " retbuf " to i64"
+      ptr = insn6 addr "  " outslot " = getelementptr i64, ptr " argv ", i64 " (nat-to-string arg-words)
+      called = insn-parts (insn4 ptr "  store i64 " outw ", ptr " outslot)
+        ["  ", ignored, " = call i64 @__apply(i64 ", function, ", i64 ",
+         nat-to-string (arg-words + 1), ", ptr ", argv, ")"]
+  in if indirect then (called, retbuf)
+    else let (w5, result) = fresh called "%v"
+         in (insn5 w5 "  " result load retbuf ", align 8", result)
 request-shape-for: Span -> list/List Nat -> Nat -> Writer -> (Writer, BlockShape)
 request-shape-for sp classes ret-class w =
   (w, shape-description 2 0 (closure-word-classes classes ret-class))
@@ -955,6 +995,9 @@ other-builtin-classes name = case fast-bytes-intrinsic name of
           else if name == "b.pollCancel" then [0]
           else if name == "cinch.runtime.bytesGet" then [1, 2]
           else if name == "cinch.runtime.bytesNew" then [2]
+          else if name == "cinch.runtime.bytesGrow" then [1, 0, 0]
+          else if name == "cinch.runtime.bytesNewAligned" || name == "cinch.runtime.bytesTryNewAligned" then [0, 0]
+          else if name == "cinch.runtime.bytesTryNew" then [0]
           else if name == "cinch.runtime.natFromI64" then [0]
           else if name == "cinch.runtime.natToI64" then [2]
           else if name == "cinch.runtime.textF64ToDecimal" then [0]
@@ -1001,8 +1044,8 @@ final-result ty = case arrow-shape (base ty) of
 -- continuation closure.
 instance-named: String -> list/List CoreInstance -> Option CoreInstance
 instance-named name instances = find (\first -> name == first.name) instances
-has-strict-values: Writer -> CoreInstance -> list/List CoreDictionaryField -> Bool
-has-strict-values w owner fields = any (strict-value-field w owner) fields
+has-strict-values: CoreInstance -> list/List CoreDictionaryField -> Bool
+has-strict-values owner fields = any (strict-value-field owner) fields
 instance-binding: String -> ProgramInfo -> Option CheckedBinding
 instance-binding name info = case program-callable-bindings info of
   CallableBindings methods externals instances bodies natives -> hash-map/lookup name instances
@@ -1027,11 +1070,11 @@ static-instance-method-call w name owner slot actuals evidence = case evidence o
     (case instance-named factory ((writer-program w).instances) of
       Some candidate ->
         let req-count = length-nat (scheme-requirements (candidate.scheme)) in
-        if evidence-args-length subdicts /= req-count || has-strict-values w candidate (candidate.fields) then None else
+        if evidence-args-length subdicts /= req-count || has-strict-values candidate (candidate.fields) then None else
         (case class-owner (scheme-body (candidate.scheme)) of
           Some actual | owner == actual ->
             (case field-at slot (candidate.fields) of
-              Some field | not (strict-value-field w candidate field) ->
+              Some field | not (strict-value-field candidate field) ->
                 (case method-at slot (class-methods-of owner w) of
                   Some member -> case method-own-classes w member actuals of
                     Some own-codes -> case scheme-classes (w.context) (scheme-params (candidate.scheme)) factory-actuals of
@@ -1148,8 +1191,24 @@ static-pointer-operand w address = case w.globals.source-trace of
   _ -> let (done, result) = fresh w "%imm" in
     (insn5 done "  " result " = ptrtoint ptr " address " to i64", result)
 
+is-ascii-digits-from: Bytes -> Nat -> Bool
+is-ascii-digits-from bs idx =
+  if idx < len bs then
+    let b = get bs idx in
+    b >= 48 && b <= 57 && is-ascii-digits-from bs (idx + 1)
+  else True
+
+is-llvm-int-literal: String -> Bool
+is-llvm-int-literal word =
+  let bs = to-bytes word in
+  if 0 < len bs then
+    let b0 = get bs 0 in
+    if b0 == 45 then 1 < len bs && is-ascii-digits-from bs 1
+    else b0 >= 48 && b0 <= 57 && is-ascii-digits-from bs 1
+  else False
+
 static-operand: String -> Bool
-static-operand word = string-starts-with "ptrtoint (ptr " word
+static-operand word = string-starts-with "ptrtoint (ptr " word || is-llvm-int-literal word
 
 -- Only single-word constant addresses reach this path. Use the same
 -- immortal header and optional escaped descriptor as static closures.
@@ -1211,15 +1270,26 @@ is-source-dict-name: String -> Bool
 is-source-dict-name name =
   let bs = to-bytes name in
   len bs > 2 && get bs 0 == 109 && get bs 1 == 46
-library-monomorphic-instance: CoreInstance -> Bool
-library-monomorphic-instance inst =
+-- Match dictionary-map. Only strict fields store their result in the slot.
+-- A method, including one taking only evidence, stores a closure instead.
+instance-field-dict-supported: RuntimeContext -> CoreInstance -> CoreDictionaryField -> Bool
+instance-field-dict-supported ctx owner field =
+  if not (strict-value-field owner field) then True else
+  let ty = scheme-body (field.field-definition.scheme) in
+  not (wide-type ctx (final-result ty))
+    && not (wide-type ctx ty)
+    && not (is-value-type ctx ty)
+library-monomorphic-instance: ProgramInfo -> CoreInstance -> Bool
+library-monomorphic-instance info inst =
   is-source-dict-name (inst.name)
     && repr-param-count (scheme-params (inst.scheme)) == 0
     && list-null (scheme-requirements (inst.scheme))
+    && (let ctx = RuntimeContext info [] [] empty-queue NoInline in
+        all (instance-field-dict-supported ctx inst) (inst.fields))
 is-published-monomorphic-dict: ProgramInfo -> String -> list/List Nat -> Bool
 is-published-monomorphic-dict info name classes = case classes of
   [] -> (case instance-named name (info.instances) of
-    Some inst -> library-monomorphic-instance inst
+    Some inst -> library-monomorphic-instance info inst
     None -> False)
   other -> False
 data-inline-tags-only: Writer -> UType -> Bool
@@ -1382,7 +1452,6 @@ check-niche-range unsigned lo hi excluded value failed w =
       w2 = (if hi < max-bound then continue-if-cmp w1 "i64" le-pred value (niche-word-literal unsigned hi) failed else w1)
   in check-not-sentinels excluded value failed w2
 
-#[diverges]
 niche-pow2: Nat -> Int
 niche-pow2 n = if n == 0 then 1 else 2 * niche-pow2 (n - 1)
 
@@ -1467,7 +1536,6 @@ group-strings-by-byte pos items acc = case items of
         byte-val = if pos < len bs then get bs pos else 0
     in group-strings-by-byte pos rest (add-byte-bucket byte-val (text, body) acc)
 
-#[diverges]
 best-discriminating-pos: Nat -> Nat -> Nat -> Nat -> list/List (String, CoreTerm) -> (Nat, Nat)
 best-discriminating-pos pos limit best-pos best-distinct items =
   if pos >= limit then (best-pos, best-distinct)
@@ -1627,6 +1695,8 @@ arm-has-heap-reuse-alloc w arity term =
     CCast sp ty body -> arm-has-heap-reuse-alloc w arity body
     CRequire sp ty body -> arm-has-heap-reuse-alloc w arity body
     CDischarge sp ty ev _ body -> arm-has-heap-reuse-alloc w arity body
+    CPrimitive _ _ "allow-alloc" (CArgument _ body (CArgumentsEnd _)) -> arm-has-heap-reuse-alloc w arity body
+    CPrimitive _ _ "heap-ctor-in" (CArgument _ _ (CArgument _ inner (CArgumentsEnd _))) -> arm-has-heap-reuse-alloc w arity inner
     CTuple sp ty fields -> arg-spine-len fields == arity
     other -> case head term of
       CUse sp ty (GlobalSymbol name) role actuals | role == "constructor" ->

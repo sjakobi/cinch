@@ -191,11 +191,13 @@ fn wasm32_target_pointer_and_usize_width() {
 fn repr_value_small_in_regs_and_no_alloc() {
     let src = common::cinch_corpus::source("unboxed_ptr", "repr_value_small_in_regs_and_no_alloc");
 
-    let ir = emit_ir(src).expect("emit IR");
+    let ir = emit_driver_ir("repr_value_small", src).expect("emit IR");
     let def8 = define_of(&ir, "Main.addSmall");
     assert!(def8.contains("i64 @\"") && def8.contains("(i64 "), "8-byte value should pass/return in i64: {def8}");
     let def16 = define_of(&ir, "Main.addVec2");
     assert!(def16.contains("{ i64, i64 } @\"") && def16.contains("({ i64, i64 } "), "16-byte value should pass/return in {{ i64, i64 }}: {def16}");
+    let body8 = body_of(&ir, "Main.addSmall");
+    assert!(!body8.contains("@cinch_alloc"), "no heap alloc in addSmall: {body8}");
     let body16 = body_of(&ir, "Main.addVec2");
     assert!(!body16.contains("@cinch_alloc"), "no heap alloc in addVec2: {body16}");
 
@@ -551,4 +553,47 @@ fn niche_pod_storage() {
     let fields: Vec<_> = sample.fields.iter().map(|f| (f.offset, f.size)).collect();
     assert_eq!(fields, [(0, 4), (4, 2), (6, 2)]);
     assert_eq!(run_source(src).expect("round-trip both payloads and sentinels"), 0);
+}
+
+#[test]
+fn same_fields_have_distinct_boxed_and_value_abis() {
+    let src = common::cinch_corpus::source(
+        "unboxed_ptr", "same_fields_have_distinct_boxed_and_value_abis",
+    );
+    let ir = emit_ir(src).expect("emit mixed record layouts");
+    let boxed = define_of(&ir, "Main.flipBox");
+    let pair = define_of(&ir, "Main.flipPair");
+    assert!(boxed.contains("i64 @\"") && boxed.contains("(i64 "), "{boxed}");
+    assert!(pair.contains("{ i64, i64 } @\"") && pair.contains("({ i64, i64 } "), "{pair}");
+    assert_eq!(run_source(src).expect("run mixed record layouts"), 0);
+}
+
+#[test]
+fn fixed_array_layout_without_named_value_records() {
+    let src = common::cinch_corpus::source(
+        "unboxed_ptr", "fixed_array_layout_without_named_value_records",
+    );
+    let ir = emit_ir(src).expect("emit standalone fixed array");
+    let fill = define_of(&ir, "Main.fill");
+    assert!(fill.contains("sret([32 x i8])") && fill.contains("align 8"), "{fill}");
+    assert_eq!(run_source(src).expect("run standalone fixed array"), 0);
+}
+
+#[test]
+fn large_fixed_array_field_alignment_and_tail_padding() {
+    // Checking a layout must scale with the field count, even when the
+    // value is much too large to materialize on the stack.
+    let src = common::cinch_corpus::source(
+        "unboxed_ptr", "large_fixed_array_field_alignment_and_tail_padding",
+    );
+    let interfaces = check_source_interfaces(src, "Main.cinch").expect("large array layout");
+    let block = interfaces
+        .iter()
+        .find(|iface| iface.module == "Main")
+        .and_then(|iface| iface.layouts.iter().find(|row| row.name == "Block"))
+        .expect("Block layout");
+    assert_eq!(block.fields[1].offset, 67_108_872);
+    assert_eq!(block.fields[2].offset, 67_108_880);
+    assert_eq!(block.align, 8);
+    assert_eq!(block.size, 67_108_888);
 }

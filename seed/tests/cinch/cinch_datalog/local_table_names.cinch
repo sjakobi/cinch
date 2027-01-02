@@ -1,0 +1,16 @@
+-- expect: run 0
+import data/query as query
+import data/table (Open, Table, open as start)
+
+items: Table Open Int
+items = start
+meta insert items [42]
+
+open-keyed: Int -> Int
+open-keyed x = x + 1
+
+answer: Int
+answer = open-keyed 41
+
+main: Int
+main = if query/one items == Some answer then 0 else 1

@@ -101,14 +101,39 @@ function sourceHash(file) {
 }
 const interfaceFile = (directory, name) => path.join(directory, name + '.cinchif');
 function collect_interfaces(compiler, output, work) {
-  const names = Object.keys(sources()).filter((name) => name !== FACADE);
-  writeFileSync(path.join(work, 'main.cinch'), names.map((name, index) => `import ${name} as m${index}\n`).join('') + '\nmain: Int\nmain = 0\n');
-  const env = { ...process.env, CINCH_ROOT: ROOT, CINCH_BASE: LIBRARY, CINCH_STORE: path.join(work, 'store'), RUST_MIN_STACK: '67108864' };
-  console.log(`Checking ${names.length + 1} modules`);
-  const checked = run(compiler, ['check', 'main.cinch'], { cwd: work, env });
-  if (checked.status) throw new Error(`The compiler rejected the standard library:\n${checked.stderr}`);
-  const unpacked = run('bash', [path.join(ROOT, 'tooling/bootstrap.sh'), 'inspect-package', path.join(work, 'build/main.cpk'), 'editable', output], { stdio: ['ignore', 'ignore', 'pipe'] });
-  if (unpacked.status) throw new Error(`Cannot unpack the checked interfaces:\n${unpacked.stderr}`);
+  const allNames = Object.keys(sources()).filter((name) => name !== FACADE);
+  const isSpec = (name) => name.endsWith('/spec') || name === 'data/sql/kernel' || name === 'engine/security/dos';
+  const isHeavy = (name) => isSpec(name) || /^(net|store|engine|consensus|stream|crypto)\//.test(name);
+  const ordered = [
+    ...allNames.filter((name) => !isHeavy(name)),
+    ...allNames.filter((name) => isHeavy(name) && !isSpec(name)),
+    ...allNames.filter(isSpec),
+  ];
+  const env = { ...process.env, CINCH_ROOT: ROOT, CINCH_BASE: LIBRARY, CINCH_STORE: path.join(work, 'store'), RUST_MIN_STACK: '268435456' };
+  mkdirSync(output, { recursive: true });
+  let batchNum = 0;
+  while (true) {
+    const remaining = ordered.filter((name) => !existsSync(interfaceFile(output, name)));
+    if (!remaining.length) break;
+    const limit = isSpec(remaining[0]) ? 1 : isHeavy(remaining[0]) ? 2 : 40;
+    const batch = [];
+    for (const name of remaining) {
+      if (batch.length >= limit) break;
+      if (batch.length > 0 && (isSpec(name) !== isSpec(batch[0]) || isHeavy(name) !== isHeavy(batch[0]))) break;
+      batch.push(name);
+    }
+    batchNum++;
+    const cpkPath = path.join(work, 'build/main.cpk');
+    rmSync(cpkPath, { force: true });
+    writeFileSync(path.join(work, 'main.cinch'), batch.map((name, index) => `import ${name} as m${index}\n`).join('') + '\nmain: Int\nmain = 0\n');
+    console.log(`Checking stdlib batch ${batchNum} (${batch.length} roots, ${remaining.length} remaining of ${allNames.length + 1})`);
+    const checked = process.platform === 'linux'
+      ? run('bash', ['-c', 'ulimit -s unlimited 2>/dev/null || true; exec "$@"', '--', compiler, 'check', 'main.cinch'], { cwd: work, env })
+      : run(compiler, ['check', 'main.cinch'], { cwd: work, env });
+    if (checked.status) throw new Error(`The compiler rejected stdlib batch ${batchNum} (${batch[0]}…):\n${checked.stderr}`);
+    const unpacked = run('bash', [path.join(ROOT, 'tooling/bootstrap.sh'), 'inspect-package', cpkPath, 'editable', output], { env, stdio: ['ignore', 'ignore', 'pipe'] });
+    if (unpacked.status) throw new Error(`Cannot unpack checked interfaces (batch ${batchNum}):\n${unpacked.stderr}`);
+  }
 }
 function load_interfaces(directory) {
   return Object.fromEntries(Object.entries(sources()).map(([name, file]) => {
@@ -137,10 +162,11 @@ function link_tables(interfaces) {
     for (const item of exports.signatures.filter(isPublicClass)) declare(item.identity, anchor('class', item.name));
     for (const value of exports.values) symbols[value.symbol] ??= `${STDLIB_BASE}/${ctf.split_identity(value.symbol).module}/#${anchor('value', value.name)}`;
   }
+  const PRIM_REL_HOMES = { Open: 'data/table', Closed: 'data/table', Equiv: 'data/table', Table: 'data/table', TotalTable: 'data/table', WritableTable: 'data/table', Query: 'data/query', ProofStep: 'data/query', ProofTrace: 'data/query' };
   const links = { ...BUILTIN_TYPE_LINKS }, shared = new Map();
   for (const [identity, modules] of pages) {
-    const { module, name } = ctf.split_identity(identity), home = 'data/' + name.toLowerCase();
-    const page = module === 'data/core' && modules.has(home) ? home : modules.has(module) ? module : [...modules.keys()][0];
+    const { module, name } = ctf.split_identity(identity), home = module === 'prim/rel' ? PRIM_REL_HOMES[name] : 'data/' + name.toLowerCase();
+    const page = (module === 'data/core' || module === 'prim/rel') && home && modules.has(home) ? home : modules.has(module) ? module : [...modules.keys()][0];
     links[identity] = symbols[identity] = `${STDLIB_BASE}/${page}/#${modules.get(page)}`;
     shared.set(name, [...(shared.get(name) ?? []), identity]);
   }

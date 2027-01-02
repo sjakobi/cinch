@@ -2,27 +2,39 @@
 -- (`ByteReader` and `ByteWriter`), providing streaming reader
 -- and `NewWriter` so archives larger than memory stream entry by entry.
 
-import text/tar as tar
-import effect/stream as stream
-import data/string as string
-import data/nat as nat
 import data/bool
 import data/bytes
 import data/int hiding (rem)
 import data/list
 import data/machine
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/nat as nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import effect/stream (ByteReader, ByteWriter, StreamError, UnexpectedEnd, InvalidCount, read-exact, write-all)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import effect/stream (
+  ByteReader, ByteWriter, InvalidCount, StreamError, UnexpectedEnd, read-exact, write-all
+)
+import effect/stream as stream
 import text/tar (
-  Header, Error, Truncated, BadPax, error-message, is-zero-block, parse-header-block,
-  parse-pax-records, tar-apply-pax, tar-apply-long, entry-has-data, encode-header-blocks)
+  BadPax, Error, Header, Truncated, encode-header-blocks, entry-has-data, error-message,
+  is-zero-block, parse-header-block, parse-pax-records, tar-apply-long, tar-apply-pax
+)
+import text/tar as tar
 
-export StreamError, StreamIo, StreamFormat, StreamWriteTooLong, StreamIncompleteEntry, StreamClosed, stream-error-message
+export StreamError, StreamIo, StreamFormat, StreamWriteTooLong, StreamIncompleteEntry, StreamClosed,
+  stream-error-message
 export StreamReader (..), stream-reader, stream-next, stream-read, stream-read-all
-export StreamWriter (..), stream-writer, stream-writer-sink, stream-write-header, stream-write, stream-write-entry, stream-close
+export StreamWriter (..), stream-writer, stream-writer-sink, stream-write-header, stream-write,
+  stream-write-entry, stream-close
 
 -- | Errors produced by streaming tar reading or writing.
 data StreamError

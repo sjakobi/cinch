@@ -1067,7 +1067,14 @@ fn primitive_requires_heap_argument(op: PrimOp, position: usize) -> bool {
         PrimOp::Stm { op, .. } => matches!(op, crate::stm::StmOp::CellNew
             | crate::stm::StmOp::CellCast | crate::stm::StmOp::CellAddr) && position == 0,
         PrimOp::Slots { op: crate::slots::SlotOp::Write, .. } => position == 2,
-        PrimOp::Slots { op: crate::slots::SlotOp::EnsureUnique | crate::slots::SlotOp::RunMut, .. } => position == 0,
+        PrimOp::Slots {
+            op: crate::slots::SlotOp::EnsureUnique
+                | crate::slots::SlotOp::RunMut
+                | crate::slots::SlotOp::Grow
+                | crate::slots::SlotOp::TryGrow
+                | crate::slots::SlotOp::NewLike,
+            ..
+        } => position == 0,
         PrimOp::Managed { op, .. } => match op {
             crate::managed::ManagedOp::New
             | crate::managed::ManagedOp::LocalNew
@@ -1076,7 +1083,7 @@ fn primitive_requires_heap_argument(op: PrimOp, position: usize) -> bool {
             _ => false,
         },
         PrimOp::Platform(crate::core::PlatformOp::BytesEnsureUnique) => position == 0,
-        PrimOp::Delay | PrimOp::Bytes(crate::core::BytesOp::Data) => position == 0,
+        PrimOp::Delay | PrimOp::Bytes(crate::core::BytesOp::Data | crate::core::BytesOp::Grow) => position == 0,
         PrimOp::Conc(
             crate::core::ConcOp::Spawn
             | crate::core::ConcOp::WithBackground
@@ -1105,15 +1112,20 @@ fn primitive_requires_heap_argument(op: PrimOp, position: usize) -> bool {
             crate::core::ParOp::Tabulate => position == 1,
             crate::core::ParOp::MapArray => position == 0,
         },
-        PrimOp::Alloc { op, .. } => match op {
-            crate::core::AllocOp::WithGlobal | crate::core::AllocOp::WithBump => position < 2,
-            crate::core::AllocOp::WithFixedBuffer
-            | crate::core::AllocOp::WithPool
-            | crate::core::AllocOp::WithBudget => (1..=4).contains(&position),
-            crate::core::AllocOp::WithCustom => position < 4,
-            crate::core::AllocOp::CapIn | crate::core::AllocOp::CapEvacuate => position == 1,
-            _ => false,
-        },
+        PrimOp::Heap { op, .. } => {
+            use crate::core::HeapOp::*;
+            match op {
+                SpecBumpOver | SpecFixedOn | SpecPoolOn | SpecSynchronized | SpecZeroOnFree
+                | Create => position == 0,
+                SpecLimit => position == 1,
+                SpecFromSlab => position >= 1,
+                SpecFromSlabOn | SpecFromRaw | With | TryWith | Measure | Open | Use | In
+                | Loop => true,
+                _ => false,
+            }
+        }
+        PrimOp::HeapCtorIn { .. } => position >= 2,
+        PrimOp::HeapPromoteIn { .. } => position == 1,
         _ => false,
     }
 }

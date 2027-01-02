@@ -50,22 +50,24 @@
 --   HTML/XML entity escaping and other serializations: printing is the
 --     RFC 3986 text form, nothing else.
 
+import data/bool
+import data/bytes hiding (from-list)
 import data/bytes as bytes
-import data/string as string
-import relation/eq
-import relation/ord
+import data/char
+import data/ip-addr
+import data/list
 import data/nat
 import data/option hiding (map)
 import data/result hiding (from, map)
-import data/list
-import data/bytes hiding (from-list)
-import data/bool
-import data/char
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import data/ip-addr
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import relation/eq
+import relation/ord
 
 import algebra/semigroup
-
 
 export Uri, MkUri
 export parse, to-string, normalize, uri-resolve

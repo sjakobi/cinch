@@ -1,20 +1,23 @@
+import algebra/arithmetic
+import data/bool
+import data/bytes
+import data/bytes as bytes
+import data/bytes-builder (BytesBuilder, finish, push-bytes, push-u64-le, push-u8)
+import data/bytes-builder as bytes-builder
+import data/mutable (run-mut)
+import data/mutable/var (Var, modify, read, write)
 -- Streaming binary records. A one-byte token precedes each scalar or
 -- boundary. Counts, tags and UTF-8 byte lengths are little-endian I64s.
 -- Fields are named so an optional lookup can leave the next field unread.
 import data/mutable/var as var
-import data/bytes-builder as bytes-builder
-import algebra/arithmetic
-import data/bool
-import data/bytes as bytes
-import data/bytes
-import data/bytes-builder (BytesBuilder, push-u8, push-u64-le, push-bytes, finish)
-import data/mutable (run-mut)
-import data/mutable/var (Var, read, write, modify)
 import data/nat (checked-from-i64)
-import data/option (Some, None)
+import data/option (None, Some)
 import data/result (Result)
 import data/serde
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-len,
+  sb-new
+)
 import effect/throw (Throw, throw, try-result)
 import prim/machine (eq-u8, wrapping-i64-to-u64, wrapping-u64-to-i64)
 import relation/eq

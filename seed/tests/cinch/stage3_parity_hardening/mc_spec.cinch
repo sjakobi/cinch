@@ -1,0 +1,88 @@
+import data/bool
+import data/machine
+import data/option
+import CounterKernel
+
+export CounterState (..), counter-init, act-advance, act-reset, counter-valid
+export AbsCounter (..), abs-init, abs-start, abs-finish, counter-view, counter-rank
+
+data CounterState = {
+  word: U64,
+}
+
+counter-init: CounterState
+counter-init = CounterState { word = pack-slot phase-idle 0 }
+
+act-advance: CounterState -> Option CounterState
+act-advance s =
+  let p = slot-phase s.word in
+  if eq-u64 p phase-idle || eq-u64 p phase-active then
+    Some (CounterState { word = try-advance s.word })
+  else None
+
+act-reset: CounterState -> Option CounterState
+act-reset s =
+  if eq-u64 (slot-phase s.word) phase-done then
+    Some (CounterState { word = try-reset s.word })
+  else None
+
+counter-valid: CounterState -> Bool
+counter-valid s =
+  let p = slot-phase s.word in
+  eq-u64 p phase-idle || eq-u64 p phase-active || eq-u64 p phase-done
+
+data AbsCounter
+  | AbsIdle
+  | AbsBusy
+
+abs-init: AbsCounter
+abs-init = AbsIdle
+
+abs-start: AbsCounter -> Option AbsCounter
+abs-start a = case a of
+  AbsIdle -> Some AbsBusy
+  AbsBusy -> None
+
+abs-finish: AbsCounter -> Option AbsCounter
+abs-finish a = case a of
+  AbsBusy -> Some AbsIdle
+  AbsIdle -> None
+
+machine AbsCounterMachine
+  state = AbsCounter
+  init = abs-init
+  actions = [abs-start, abs-finish]
+  max_states = 16
+
+#[refines(AbsCounterMachine)]
+#[measure(counter-rank)]
+counter-view: CounterState -> AbsCounter
+counter-view s =
+  if eq-u64 (slot-phase s.word) phase-idle then AbsIdle else AbsBusy
+
+counter-rank: CounterState -> Nat
+counter-rank s =
+  let
+    p = slot-phase s.word
+    base = if eq-u64 p phase-active then 1 else 0
+    bonus = if eq-u64 p phase-idle then 0 else 1
+  in base + bonus
+
+machine CounterMachine
+  state = CounterState
+  init = counter-init
+  actions = [act-advance, act-reset]
+  fair = [act-advance, act-reset]
+  max_states = 64
+
+#[invariant(CounterMachine)]
+counterPhaseInBounds: CounterState -> Bool
+counterPhaseInBounds = (\s -> counter-valid s)
+
+#[deadlock-free(CounterMachine)]
+counterDeadlockFree: CounterState -> Bool
+counterDeadlockFree = (\s -> True)
+
+#[liveness(CounterMachine, to = (\s -> eq-u64 (slot-phase s.word) phase-idle), fair = [act-advance, act-reset])]
+counterAlwaysResets: CounterState -> Bool
+counterAlwaysResets = (\s -> ne-u64 (slot-phase s.word) phase-idle)

@@ -12,7 +12,7 @@ import cinch/core/syntax (
   CRecursiveFunctions, CRecursiveValues, CRefine, CRequire, CScope
 )
 import cinch/core/syntax (
-  CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreData, CorePattern, CoreTerm
+  CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreData, CorePattern, CoreTerm
 )
 import cinch/lambda-set/analysis (
   LssDefInfo, lss-ext-supported, lss-imported-summary, lss-index-defs-info
@@ -221,6 +221,7 @@ lss-sum-eval defs-info provider env scan term = case term of
     (v, scan)
   CInt _ _ _ -> (lss-sum-bot, scan)
   CString _ _ _ -> (lss-sum-bot, scan)
+  CBytes _ _ _ -> (lss-sum-bot, scan)
   CChar _ _ _ -> (lss-sum-bot, scan)
   CSymbol _ _ _ -> (lss-sum-bot, scan)
   CUnit _ _ -> (lss-sum-bot, scan)

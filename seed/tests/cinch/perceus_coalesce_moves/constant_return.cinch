@@ -1,0 +1,44 @@
+-- expect: run 42
+data Tree
+  | Leaf: Int -> Tree
+  | Unary: Tree -> Tree
+  | Fork: Tree -> Tree -> Tree
+
+-- Constant input lets the optimizer specialize the last read. A
+-- constructor that reaches unchecked reuse must remain writable.
+#[inline(never)]
+relay: Tree -> Tree
+relay t = t
+
+#[inline(never)]
+left: Tree -> Tree
+left t = relay t
+
+#[inline(never)]
+right: Tree -> Tree
+right t = relay t
+
+#[inline(never)]
+choose: Bool -> Tree -> Tree
+choose flag t = if flag then left t else right t
+
+#[inline(never)]
+update: Bool -> Tree -> Tree
+update flag t =
+  let r = choose flag t
+  in case r of
+    Leaf x -> Leaf (x + 2)
+    Unary sub -> Unary sub
+    Fork a b -> Fork b a
+
+value: Tree -> Int
+value t = case t of
+  Leaf x -> x
+  Unary sub -> value sub
+  Fork a b -> value a + value b
+
+main: Int
+main =
+  let t = Leaf 20
+      changed = update True t
+  in value changed + value t

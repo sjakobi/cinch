@@ -1,14 +1,15 @@
 import data/list
 import data/int
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 walk: List Int -> List Int
 walk xs = case xs of
   Nil -> Nil
   Cons x rest -> Cons (x + 1) (walk rest)
 
 -- Only xs can carry the consumed list. The flag selects the resource.
-#[alloc("in-place")]
+#[in-place]
 via: Bool -> List Int -> List Int
 via flag xs =
   let selected = if flag then xs else Nil in

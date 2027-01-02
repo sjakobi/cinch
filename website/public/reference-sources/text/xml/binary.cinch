@@ -2,8 +2,11 @@
 
 import data/bytes
 import data/result
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare)
-import text/base64/encoding (standard-encoding, strict, encode-bytes, decode-text)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-len,
+  sb-new
+)
+import text/base64/encoding (decode-text, encode-bytes, standard-encoding, strict)
 import text/scan (string-words)
 import text/xml/codec
 import text/xml/value

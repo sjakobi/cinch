@@ -9,15 +9,18 @@
 -- state, so a retained state replays exactly. The encoding records the seed and the number of outputs used
 -- within the current reseed period, plus any bytes a partial read left unread.
 
-import data/bool as bool
 import algebra/arithmetic
 import algebra/bits
+import data/bool as bool
 import data/bytes hiding (set)
 import data/bytes/build as build
 import data/machine
 import data/nat hiding (rem)
 import data/result
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, slice)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-clear, sb-len, sb-new, slice
+)
 import data/wide
 
 export ChaCha8 (..), Cha8Error, Cha8SeedSize, Cha8BadEncoding, Cha8BadReadBuffer, error-message

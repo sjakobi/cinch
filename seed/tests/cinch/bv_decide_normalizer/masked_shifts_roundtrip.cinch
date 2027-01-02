@@ -1,0 +1,91 @@
+-- expect: check
+
+import data/bool
+import data/machine
+
+-- Multi-field 64-bit bit-packing using wrapping-shl-u64 / wrapping-shr-u64
+-- (whose LLVM bodies emit `and i32 %amt, 63; zext i32 %m to i64` inside `BvLimited`).
+pack-triple: U64 -> U64 -> U64 -> U64
+pack-triple hi mid lo =
+  let
+    h = wrapping-shl-u64 (bit-and-u64 hi 0xFFFFFF) 40
+    m = wrapping-shl-u64 (bit-and-u64 mid 0x3) 38
+    l = bit-and-u64 lo 0x3FFFFFFFFF
+  in bit-or-u64 h (bit-or-u64 m l)
+
+unpack-hi: U64 -> U64
+unpack-hi w = bit-and-u64 (wrapping-shr-u64 w 40) 0xFFFFFF
+
+unpack-mid: U64 -> U64
+unpack-mid w = bit-and-u64 (wrapping-shr-u64 w 38) 0x3
+
+unpack-lo: U64 -> U64
+unpack-lo w = bit-and-u64 w 0x3FFFFFFFFF
+
+proof pack-triple-roundtrip:
+  (hi: U64) -> (mid: U64) -> (lo: U64) ->
+  (hhi: Eq (le-u64 hi 0xFFFFFF) True) ->
+  (hmid: Eq (le-u64 mid 3) True) ->
+  (hlo: Eq (le-u64 lo 0x3FFFFFFFFF) True) ->
+  Eq (unpack-hi (pack-triple hi mid lo)) hi
+  && Eq (unpack-mid (pack-triple hi mid lo)) mid
+  && Eq (unpack-lo (pack-triple hi mid lo)) lo
+pack-triple-roundtrip hi mid lo hhi hmid hlo = by bv_decide
+
+-- Shift-by-0 and modulo-64 masked constant shift identities.
+proof shift-zero-u64:
+  (x: U64) ->
+  Eq (wrapping-shl-u64 x 0) x
+  && Eq (wrapping-shr-u64 x 0) x
+shift-zero-u64 x = by bv_decide
+
+proof shift-masked-const-u64:
+  (x: U64) ->
+  Eq (wrapping-shl-u64 x 64) x
+  && Eq (wrapping-shr-u64 x 64) x
+  && Eq (wrapping-shl-u64 x 104) (wrapping-shl-u64 x 40)
+  && Eq (wrapping-shr-u64 x 104) (wrapping-shr-u64 x 40)
+shift-masked-const-u64 x = by bv_decide
+
+-- Consecutive constant shifts fold cleanly.
+proof consecutive-shifts-u64:
+  (x: U64) ->
+  Eq (wrapping-shl-u64 (wrapping-shl-u64 x 8) 16) (wrapping-shl-u64 x 24)
+  && Eq (wrapping-shr-u64 (wrapping-shr-u64 x 12) 20) (wrapping-shr-u64 x 32)
+consecutive-shifts-u64 x = by bv_decide
+
+-- Variable masked shifts: redundant mask elimination and bounded shift-amount shrinking.
+proof masked-variable-shifts-u64:
+  (x: U64) -> (n: U32) ->
+  Eq (wrapping-shl-u64 x (bit-and-u32 n 63)) (wrapping-shl-u64 x n)
+  && Eq (wrapping-shr-u64 x (bit-and-u32 n 63)) (wrapping-shr-u64 x n)
+  && Eq (wrapping-shl-u64 0 n) 0
+  && Eq (wrapping-shr-u64 0 n) 0
+masked-variable-shifts-u64 x n = by bv_decide
+
+proof narrow-masked-variable-shift-roundtrip:
+  (x: U64) -> (n: U32) ->
+  Eq (wrapping-shr-u64 (wrapping-shl-u64 (bit-and-u64 x 0xFF) (bit-and-u32 n 7)) (bit-and-u32 n 7))
+     (bit-and-u64 x 0xFF)
+narrow-masked-variable-shift-roundtrip x n = by bv_decide
+
+-- Arithmetic right shift (BvAshr) on constants and zero/all-ones.
+proof ashr-i64-identities:
+  (x: I64) -> (n: U32) ->
+  Eq (wrapping-shr-i64 x 0) x
+  && Eq (wrapping-shr-i64 0 n) 0
+  && Eq (wrapping-shr-i64 (wrapping-sub-i64 0 1) n) (wrapping-sub-i64 0 1)
+  && Eq (wrapping-shr-i64 (wrapping-sub-i64 0 16) 2) (wrapping-sub-i64 0 4)
+ashr-i64-identities x n = by bv_decide
+
+-- 32-bit masked shifts and rotations.
+proof masked-shifts-and-rotates-u32:
+  (x: U32) -> (n: U32) ->
+  Eq (wrapping-shl-u32 x (bit-and-u32 n 31)) (wrapping-shl-u32 x n)
+  && Eq (wrapping-shr-u32 x 32) x
+  && Eq (rotate-left-u32 (rotate-left-u32 x 11) 21) x
+  && Eq (rotate-right-u32 (rotate-right-u32 x 7) 25) x
+masked-shifts-and-rotates-u32 x n = by bv_decide
+
+main: Int
+main = 0

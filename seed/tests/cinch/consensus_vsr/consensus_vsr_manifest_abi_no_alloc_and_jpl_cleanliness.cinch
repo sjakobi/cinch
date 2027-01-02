@@ -2,6 +2,7 @@
 import data/machine
 import consensus/vsr/protocol
 import consensus/vsr/replica
+import mem/heap (no-alloc)
 
 #[no-alloc]
 probe-protocol: I64 -> I64 -> [MVar] U32

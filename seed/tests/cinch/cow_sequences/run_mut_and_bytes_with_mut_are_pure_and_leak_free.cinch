@@ -1,3 +1,4 @@
+-- expect: run 42
 import data/mutable/vec as vec
 import data/mutable/bytes as mutable-bytes
 import data/mutable (run-mut, Vec, with-mut, with-mut-result)
@@ -6,8 +7,8 @@ import data/machine
 import data/option hiding (from-list)
 
 sum-via-mut: Int -> Int
-sum-via-mut n = run-mut (\u -> do
-  v <- vec/new ()
+sum-via-mut n = run-mut (do
+  v <- vec/new
   _ <- push-loop v 1 n
   _ <- vec/reverse v
   vec/fold (\acc x -> acc + x) 0 v)
@@ -23,19 +24,24 @@ byte-eq: Bytes -> Nat -> U8 -> Bool
 byte-eq b i expected =
   if i < len b then eq-u8 (get-u8 b i) expected else False
 
+initialize: Bytes -> Bytes
+initialize b = with-mut b (\mb -> do
+  _ <- mutable-bytes/fill mb (7: U8)
+  _ <- mutable-bytes/set mb 2 (99: U8)
+  ())
+
+edit: Bytes -> (Bytes, Option U8)
+edit b = with-mut-result b (\mb -> do
+  prev <- mutable-bytes/get mb 2
+  _ <- mutable-bytes/set mb 1 (42: U8)
+  prev)
+
 main: Int
 main =
   let s = sum-via-mut 10 in
-  let b0 = new 4 in
-  let b1 = with-mut b0 (\mb -> do
-    _ <- mutable-bytes/fill mb (7: U8)
-    _ <- mutable-bytes/set mb 2 (99: U8)
-    ()) in
+  let b1 = initialize (new 4) in
   -- Shared snapshot: b1 stays [7, 7, 99, 7] while b2 becomes [7, 42, 99, 7]
-  let pair = with-mut-result b1 (\mb -> do
-    prev <- mutable-bytes/get mb 2
-    _ <- mutable-bytes/set mb 1 (42: U8)
-    prev) in
+  let pair = edit b1 in
   case pair of
     (b2, prev-opt) ->
       let ok-sum = s == 55 in

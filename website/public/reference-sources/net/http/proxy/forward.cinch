@@ -27,24 +27,27 @@
 --     relay over `Engine.Reactor.Darwin` non-blocking sockets with hysteresis
 --     backpressure and POSIX `shutdown(fd, SHUT_WR)` half-close propagation.
 
-import engine/reactor/linux as linux
 import data/bool
 import data/core
 import data/machine
 import engine/reactor/darwin (recv-dma, send-dma)
 import engine/reactor/linux (iosqe-io-link)
+import engine/reactor/linux as linux
 import engine/simd/scan
 import engine/types
-import net/http/types (
-  hdr-connection, hdr-proxy-authenticate, hdr-proxy-authorization, hdr-te, hdr-transfer-encoding,
-  hdr-upgrade, hdr-via, known-header-match-dma, req-flag-chunked, req-flag-upgrade)
-import net/http/v1/parser (
-  ok, RequestView, request-view-has-header, request-view-has-flag, request-view-header-at)
-import net/http/v1/conn (
-  write-chunked-header-dma, write-connection-header-dma, write-header-raw-dma, write-crlf-dma,
-  write-bytes-dma)
 import net/http/proxy/maglev as maglev
 import net/http/proxy/pool as pool
+import net/http/types (
+  hdr-connection, hdr-proxy-authenticate, hdr-proxy-authorization, hdr-te, hdr-transfer-encoding,
+  hdr-upgrade, hdr-via, known-header-match-dma, req-flag-chunked, req-flag-upgrade
+)
+import net/http/v1/conn (
+  write-bytes-dma, write-chunked-header-dma, write-connection-header-dma, write-crlf-dma,
+  write-header-raw-dma
+)
+import net/http/v1/parser (
+  RequestView, ok, request-view-has-flag, request-view-has-header, request-view-header-at
+)
 import prim/atomic
 
 -- Proxy error codes & status mapping
@@ -757,7 +760,6 @@ data RingMeta = {
   high-water: U32,
   low-water: U32,
   read-paused: U32,
-
 }
 #[no-alloc]
 ring-init: I64 -> I64 -> U32 -> U32 -> U32 -> [MVar] Unit
@@ -898,7 +900,6 @@ data SplicePairPlan = {
   sqe-out: IoSqe,
   splice-flags: U32,
   chunk-len: U32,
-
 }
 -- | Build a portable, `#[no-alloc]` linked pipe-pair splice plan
 -- (`src-fd -> pipe-wr-fd -> pipe-rd-fd -> dst-fd`).

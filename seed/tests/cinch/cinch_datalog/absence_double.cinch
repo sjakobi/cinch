@@ -1,0 +1,12 @@
+-- expect: run 0
+import data/bool (not)
+import data/query as q
+import data/table (Open, Table, open)
+
+entries: Table Open Int
+entries = open
+
+meta insert entries (if not (not (q/any? entries)) then [1] else [])
+
+main: Int
+main = if q/count entries == 0 then 0 else 1

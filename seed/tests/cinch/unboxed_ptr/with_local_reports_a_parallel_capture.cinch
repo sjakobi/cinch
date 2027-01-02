@@ -1,0 +1,8 @@
+-- expect: refuse "exclusive" "parallel callback"
+
+main: Int
+main =
+  if withLocal True (\slot ->
+       case parBoth (\() -> copyOut slot) (\() -> True) of
+         (x, _) -> x)
+  then 42 else 0

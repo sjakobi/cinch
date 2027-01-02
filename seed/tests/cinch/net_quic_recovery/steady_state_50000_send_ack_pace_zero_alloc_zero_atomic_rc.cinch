@@ -11,6 +11,7 @@ import net/quic/recovery (pn-space-app, on-ack-received, pto-duration-ns, bytes-
 import net/quic/bbr (on-ack, pacing-rate, CubicState, cubic-new, cubic-destroy, cubic-on-ack)
 import net/quic/pacer (can-send-now, burst-budget, next-send-time-ns)
 import prim/atomic
+import mem/heap (no-alloc)
 
 #[inline(always)] #[no-alloc] d-addr: U64 -> U64 -> I64
 d-addr base off = wrapping-u64-to-i64 (wrapping-add-u64 base off)

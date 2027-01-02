@@ -1,0 +1,9 @@
+-- expect: refuse "E-META-STRATIFY"
+import data/bool (not)
+import data/query as q
+import data/table (Open, Table, open)
+
+entries: Table Open Int
+entries = open
+
+meta insert entries (let found = q/any? entries in if not found then [1] else [])

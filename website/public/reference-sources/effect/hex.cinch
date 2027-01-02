@@ -5,17 +5,21 @@
 -- Dump sinks buffer a partial sixteen-byte row until explicitly finished.
 -- No adapter closes or flushes its underlying descriptor or sink.
 
-import effect/stream as stream
-import effect/stream (
-  ByteReader, ByteWriter, StreamError, UnexpectedEnd, InvalidCount, EncodingError, Closed, read,
-  reader-from-bytes, write-all)
-import text/hex
 import data/bytes
 import data/machine
 import data/nat
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, join)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, join, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
+import effect/stream (
+  ByteReader, ByteWriter, Closed, EncodingError, InvalidCount, StreamError, UnexpectedEnd, read,
+  reader-from-bytes, write-all
+)
+import effect/stream as stream
+import text/hex
 
 export Writer, writer, write, writer-sink, encoding-writer
 export reader

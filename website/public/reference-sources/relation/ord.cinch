@@ -12,14 +12,13 @@
 -- booleans. `Down` is the order-reversing newtype, and its instances
 -- live here with the type.
 
-import relation/eq
 import data/ordering
+import relation/eq
 
 infix 3 <, <=, >, >=
 
 export Ord, (<), (<=), (>), (>=)
 export comparing, Down (..)
-
 
 signature Ord a
   (<): a -> a -> Bool

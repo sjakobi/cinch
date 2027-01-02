@@ -13,28 +13,35 @@
 -- SIMD SHAKE128/SHAKE256 matrix and noise expansion.
 -- Effect.Crypto draws seeds and randomness from the operating system.
 
-import crypto/constant-time as constant-time
-import data/bool as bool
-import data/nat as nat
-import data/bytes as bytes
 import algebra/arithmetic
 import algebra/bits
 import crypto/constant-time (bytes-equal)
+import crypto/constant-time as constant-time
+import data/bool as bool
 import data/bytes hiding (set)
+import data/bytes as bytes
 import data/bytes/build as build
-import data/wide
 import data/machine
 import data/nat hiding (rem)
+import data/nat as nat
 import data/result
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, slice)
-import prim/wide (Avx2, Avx512Bw, ArmSme2, ArmSmeFa64)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-clear, sb-len, sb-new, slice
+)
+import data/wide
+import prim/wide (ArmSme2, ArmSmeFa64, Avx2, Avx512Bw)
 import text/sha3
 import text/show (nat-to-string)
 
-export Parameters, MlKem768, MlKem1024, mlkem-shared-key-size, mlkem-seed-size, mlkem-encapsulation-key-size, mlkem-ciphertext-size
-export Error, InvalidSeedSize, InvalidEncapsulationKey, InvalidCiphertextSize, InvalidRandomnessSize, mlkem-error-message
-export DecapsulationKey (..), mlkem-decapsulation-key, mlkem-decapsulation-key-bytes, mlkem-decapsulation-key-parameters, mlkem-encapsulation-key-of
-export EncapsulationKey (..), mlkem-encapsulation-key, mlkem-encapsulation-key-bytes, mlkem-encapsulation-key-parameters
+export Parameters, MlKem768, MlKem1024, mlkem-shared-key-size, mlkem-seed-size,
+  mlkem-encapsulation-key-size, mlkem-ciphertext-size
+export Error, InvalidSeedSize, InvalidEncapsulationKey, InvalidCiphertextSize,
+  InvalidRandomnessSize, mlkem-error-message
+export DecapsulationKey (..), mlkem-decapsulation-key, mlkem-decapsulation-key-bytes,
+  mlkem-decapsulation-key-parameters, mlkem-encapsulation-key-of
+export EncapsulationKey (..), mlkem-encapsulation-key, mlkem-encapsulation-key-bytes,
+  mlkem-encapsulation-key-parameters
 export mlkem-encapsulate-with, mlkem-decapsulate
 
 -- ---------------------------------------------------------------------
@@ -1122,7 +1129,6 @@ load-lane buf off = if 0 <= off && off <= 496 && 512 <= len-i64 buf then load-u1
 -- | Checked `U128` store at machine `I64` byte offset into a 512-byte polynomial buffer.
 store-lane: Bytes -> I64 -> U128 -> Unit
 store-lane buf off v = if 0 <= off && off <= 496 && 512 <= len-i64 buf then store-u128-at buf off v else ()
-
 
 -- | Hardware in-place 256-point ML-KEM forward NTT + Barrett + caddq (`buf-ptr`).
 prim mlkem-ntt-hw: I64 -> U32

@@ -1,0 +1,10 @@
+import effect/concurrent
+
+main: {{row}} Int
+main = with-background (do
+  answer <- withScope (\s -> do
+    first <- spawn s (\u -> Ok ())
+    joinAllOrCancel s first)
+  case answer of
+    Ok x -> x
+    Err e -> (e: Unit)) 0

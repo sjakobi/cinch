@@ -1,0 +1,22 @@
+-- expect: check
+import data/option (Option, None, Some)
+import data/result (Result, Ok, Err)
+import category/monad (Monad, (>>=))
+#[diverges]
+spin: Nat -> Nat
+spin x = spin x
+
+#[deny(undeclared-diverges)]
+skip: Nat -> Option Nat
+skip x =
+  (None: Option Nat) >>= (\n ->
+  Some (spin n))
+
+#[deny(undeclared-diverges)]
+recover: Nat -> Result Nat Nat
+recover x =
+  (Err x: Result Nat Nat) >>= (\n ->
+  Ok (spin n))
+
+main: Int
+main = 0

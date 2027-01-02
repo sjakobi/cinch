@@ -1,0 +1,17 @@
+-- expect: run 0
+import data/bytes as bytes
+import data/path (from-string)
+import data/result
+import data/string (from-bytes, to-bytes)
+import effect/fs as fs
+
+main: [IO] Int
+main = do
+  let p = from-string "__TMP_FILE__"
+  case fs/write p (to-bytes "hello-direct") of
+    Err _ -> 1
+    Ok _ -> case fs/read p of
+      Err _ -> 2
+      Ok bs -> case from-bytes bs of
+        Some "hello-direct" -> 0
+        _ -> 3

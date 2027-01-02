@@ -23,7 +23,7 @@ gob-RPC request/response framing over Text.Gob values.
 # Types
 
 <article class="doc-entry" id="t-CodecKind">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CodecKind</strong></code><span class="doc-sig-links"><a href="#t-CodecKind" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L92" title="View source at line 92">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CodecKind</strong></code><span class="doc-sig-links"><a href="#t-CodecKind" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L106" title="View source at line 106">Source</a></span></div>
 <div class="doc-body">
 
 Wire protocol and serialization format for an RPC channel or message.
@@ -33,7 +33,7 @@ Wire protocol and serialization format for an RPC channel or message.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L128" title="View source at line 128">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L142" title="View source at line 142">Source</a></span></div>
 <div class="doc-body">
 
 Structured RPC error carrying a numeric error code, message, and optional JSON detail payload.
@@ -43,7 +43,7 @@ Structured RPC error carrying a numeric error code, message, and optional JSON d
 </article>
 
 <article class="doc-entry" id="t-FrameError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FrameError</strong></code><span class="doc-sig-links"><a href="#t-FrameError" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L185" title="View source at line 185">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FrameError</strong></code><span class="doc-sig-links"><a href="#t-FrameError" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L199" title="View source at line 199">Source</a></span></div>
 <div class="doc-body">
 
 Named errors produced by binary frame encoding, frame decoding, or gob-RPC serialization.
@@ -53,7 +53,7 @@ Named errors produced by binary frame encoding, frame decoding, or gob-RPC seria
 </article>
 
 <article class="doc-entry" id="t-GobRpcRequest">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">GobRpcRequest</strong></code><span class="doc-sig-links"><a href="#t-GobRpcRequest" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L660" title="View source at line 660">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">GobRpcRequest</strong></code><span class="doc-sig-links"><a href="#t-GobRpcRequest" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L674" title="View source at line 674">Source</a></span></div>
 <div class="doc-body">
 
 A binary gob-framed RPC request carrying method name, sequence number, and argument GobValue.
@@ -63,7 +63,7 @@ A binary gob-framed RPC request carrying method name, sequence number, and argum
 </article>
 
 <article class="doc-entry" id="t-GobRpcResponse">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">GobRpcResponse</strong></code><span class="doc-sig-links"><a href="#t-GobRpcResponse" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L677" title="View source at line 677">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">GobRpcResponse</strong></code><span class="doc-sig-links"><a href="#t-GobRpcResponse" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L691" title="View source at line 691">Source</a></span></div>
 <div class="doc-body">
 
 A binary gob-framed RPC response carrying sequence number and either an RpcError or result GobValue.
@@ -73,7 +73,7 @@ A binary gob-framed RPC response carrying sequence number and either an RpcError
 </article>
 
 <article class="doc-entry" id="t-Id">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Id</strong></code><span class="doc-sig-links"><a href="#t-Id" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L59" title="View source at line 59">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Id</strong></code><span class="doc-sig-links"><a href="#t-Id" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L73" title="View source at line 73">Source</a></span></div>
 <div class="doc-body">
 
 Correlation identifier matching an RPC response back to its originating request.
@@ -83,7 +83,7 @@ Correlation identifier matching an RPC response back to its originating request.
 </article>
 
 <article class="doc-entry" id="t-Request">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Request</strong></code><span class="doc-sig-links"><a href="#t-Request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L209" title="View source at line 209">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Request</strong></code><span class="doc-sig-links"><a href="#t-Request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L223" title="View source at line 223">Source</a></span></div>
 <div class="doc-body">
 
 A JSON-RPC request or notification carrying method name, parameters, optional id, and codec kind.
@@ -93,7 +93,7 @@ A JSON-RPC request or notification carrying method name, parameters, optional id
 </article>
 
 <article class="doc-entry" id="t-Response">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Response</strong></code><span class="doc-sig-links"><a href="#t-Response" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L261" title="View source at line 261">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Response</strong></code><span class="doc-sig-links"><a href="#t-Response" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L275" title="View source at line 275">Source</a></span></div>
 <div class="doc-body">
 
 A JSON-RPC response carrying a correlation identifier and either an error or JSON result.
@@ -105,7 +105,7 @@ A JSON-RPC response carrying a correlation identifier and either an error or JSO
 # Values
 
 <article class="doc-entry" id="v-codec-eq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">codec-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-CodecKind" title="text/rpc.CodecKind">CodecKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-CodecKind" title="text/rpc.CodecKind">CodecKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-codec-eq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L101" title="View source at line 101">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">codec-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-CodecKind" title="text/rpc.CodecKind">CodecKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-CodecKind" title="text/rpc.CodecKind">CodecKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-codec-eq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L115" title="View source at line 115">Source</a></span></div>
 <div class="doc-body">
 
 Compare two RPC codec kinds for equality.
@@ -114,7 +114,7 @@ Compare two RPC codec kinds for equality.
 </article>
 
 <article class="doc-entry" id="v-default-max-frame-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">default-max-frame-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-default-max-frame-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L201" title="View source at line 201">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">default-max-frame-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-default-max-frame-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L215" title="View source at line 215">Source</a></span></div>
 <div class="doc-body">
 
 Default maximum binary frame size in bytes (16 MiB).
@@ -123,7 +123,7 @@ Default maximum binary frame size in bytes (16 MiB).
 </article>
 
 <article class="doc-entry" id="v-err-internal-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-internal-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-err-internal-error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L124" title="View source at line 124">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-internal-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-err-internal-error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L138" title="View source at line 138">Source</a></span></div>
 <div class="doc-body">
 
 Standard JSON-RPC 2.0 internal error code (-32603).
@@ -132,7 +132,7 @@ Standard JSON-RPC 2.0 internal error code (-32603).
 </article>
 
 <article class="doc-entry" id="v-err-invalid-params">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-invalid-params</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-err-invalid-params" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L120" title="View source at line 120">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-invalid-params</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-err-invalid-params" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L134" title="View source at line 134">Source</a></span></div>
 <div class="doc-body">
 
 Standard JSON-RPC 2.0 invalid params error code (-32602).
@@ -141,7 +141,7 @@ Standard JSON-RPC 2.0 invalid params error code (-32602).
 </article>
 
 <article class="doc-entry" id="v-err-invalid-request">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-invalid-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-err-invalid-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L112" title="View source at line 112">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-invalid-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-err-invalid-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L126" title="View source at line 126">Source</a></span></div>
 <div class="doc-body">
 
 Standard JSON-RPC 2.0 invalid request error code (-32600).
@@ -150,7 +150,7 @@ Standard JSON-RPC 2.0 invalid request error code (-32600).
 </article>
 
 <article class="doc-entry" id="v-err-method-not-found">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-method-not-found</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-err-method-not-found" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L116" title="View source at line 116">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-method-not-found</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-err-method-not-found" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L130" title="View source at line 130">Source</a></span></div>
 <div class="doc-body">
 
 Standard JSON-RPC 2.0 method not found error code (-32601).
@@ -159,7 +159,7 @@ Standard JSON-RPC 2.0 method not found error code (-32601).
 </article>
 
 <article class="doc-entry" id="v-err-parse-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-parse-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-err-parse-error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L108" title="View source at line 108">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-parse-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-err-parse-error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L122" title="View source at line 122">Source</a></span></div>
 <div class="doc-body">
 
 Standard JSON-RPC 2.0 parse error code (-32700).
@@ -168,7 +168,7 @@ Standard JSON-RPC 2.0 parse error code (-32700).
 </article>
 
 <article class="doc-entry" id="v-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L133" title="View source at line 133">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L147" title="View source at line 147">Source</a></span></div>
 <div class="doc-body">
 
 Construct an RpcError with no attached detail payload.
@@ -177,7 +177,7 @@ Construct an RpcError with no attached detail payload.
 </article>
 
 <article class="doc-entry" id="v-error-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-error-code" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L161" title="View source at line 161">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-error-code" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L175" title="View source at line 175">Source</a></span></div>
 <div class="doc-body">
 
 Return the signed 64-bit error code of an RpcError.
@@ -186,7 +186,7 @@ Return the signed 64-bit error code of an RpcError.
 </article>
 
 <article class="doc-entry" id="v-error-eq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-error-eq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L179" title="View source at line 179">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-error-eq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L193" title="View source at line 193">Source</a></span></div>
 <div class="doc-body">
 
 Compare two RpcError values for structural equality.
@@ -195,7 +195,7 @@ Compare two RpcError values for structural equality.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L165" title="View source at line 165">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L179" title="View source at line 179">Source</a></span></div>
 <div class="doc-body">
 
 Return the human-readable error message of an RpcError.
@@ -204,7 +204,7 @@ Return the human-readable error message of an RpcError.
 </article>
 
 <article class="doc-entry" id="v-error-with-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-with-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-error-with-data" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L137" title="View source at line 137">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-with-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-error-with-data" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L151" title="View source at line 151">Source</a></span></div>
 <div class="doc-body">
 
 Construct an RpcError with an attached JSON detail payload.
@@ -213,7 +213,7 @@ Construct an RpcError with an attached JSON detail payload.
 </article>
 
 <article class="doc-entry" id="v-frame-decode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-frame-decode" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L638" title="View source at line 638">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-frame-decode" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L652" title="View source at line 652">Source</a></span></div>
 <div class="doc-body">
 
 Decode one 4-byte big-endian length-prefixed frame from a streaming byte buffer, enforcing max-size.
@@ -223,7 +223,7 @@ Returns the extracted payload paired with any trailing unread bytes.
 </article>
 
 <article class="doc-entry" id="v-frame-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-frame-encode" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L622" title="View source at line 622">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-frame-encode" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L636" title="View source at line 636">Source</a></span></div>
 <div class="doc-body">
 
 Wrap a payload in a 4-byte big-endian length-prefixed frame, enforcing max-size (0 disables custom cap).
@@ -232,7 +232,7 @@ Wrap a payload in a 4-byte big-endian length-prefixed frame, enforcing max-size 
 </article>
 
 <article class="doc-entry" id="v-frame-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-frame-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L194" title="View source at line 194">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-frame-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L208" title="View source at line 208">Source</a></span></div>
 <div class="doc-body">
 
 Render a readable diagnostic message for an RpcFrameError.
@@ -241,7 +241,7 @@ Render a readable diagnostic message for an RpcFrameError.
 </article>
 
 <article class="doc-entry" id="v-gob-infer-type">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gob-infer-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-GobType" title="text/gob.GobType">GobType</a></code><span class="doc-sig-links"><a href="#v-gob-infer-type" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L703" title="View source at line 703">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gob-infer-type</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-GobType" title="text/gob.GobType">GobType</a></code><span class="doc-sig-links"><a href="#v-gob-infer-type" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L717" title="View source at line 717">Source</a></span></div>
 <div class="doc-body">
 
 Infer a compatible GobType descriptor directly from a runtime GobValue.
@@ -250,7 +250,7 @@ Infer a compatible GobType descriptor directly from a runtime GobValue.
 </article>
 
 <article class="doc-entry" id="v-gobrpc-decode-request">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-decode-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-gobrpc-decode-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L782" title="View source at line 782">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-decode-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-gobrpc-decode-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L796" title="View source at line 796">Source</a></span></div>
 <div class="doc-body">
 
 Decode one 4-byte length-prefixed GobRpcRequest frame from a buffer, enforcing max-size.
@@ -260,7 +260,7 @@ Returns the decoded request paired with any remaining unread bytes.
 </article>
 
 <article class="doc-entry" id="v-gobrpc-decode-request-payload">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-decode-request-payload</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a></code><span class="doc-sig-links"><a href="#v-gobrpc-decode-request-payload" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L767" title="View source at line 767">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-decode-request-payload</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a></code><span class="doc-sig-links"><a href="#v-gobrpc-decode-request-payload" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L781" title="View source at line 781">Source</a></span></div>
 <div class="doc-body">
 
 Decode a single already-deframed GobRpcRequest gob payload.
@@ -269,7 +269,7 @@ Decode a single already-deframed GobRpcRequest gob payload.
 </article>
 
 <article class="doc-entry" id="v-gobrpc-decode-response">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-decode-response</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-gobrpc-decode-response" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L862" title="View source at line 862">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-decode-response</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-gobrpc-decode-response" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L876" title="View source at line 876">Source</a></span></div>
 <div class="doc-body">
 
 Decode one 4-byte length-prefixed GobRpcResponse frame from a buffer, enforcing max-size.
@@ -279,7 +279,7 @@ Returns the decoded response paired with any remaining unread bytes.
 </article>
 
 <article class="doc-entry" id="v-gobrpc-decode-response-payload">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-decode-response-payload</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a></code><span class="doc-sig-links"><a href="#v-gobrpc-decode-response-payload" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L830" title="View source at line 830">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-decode-response-payload</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a></code><span class="doc-sig-links"><a href="#v-gobrpc-decode-response-payload" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L844" title="View source at line 844">Source</a></span></div>
 <div class="doc-body">
 
 Decode a single already-deframed GobRpcResponse gob payload.
@@ -288,7 +288,7 @@ Decode a single already-deframed GobRpcResponse gob payload.
 </article>
 
 <article class="doc-entry" id="v-gobrpc-encode-request">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-encode-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-gobrpc-encode-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L748" title="View source at line 748">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-encode-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-gobrpc-encode-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L762" title="View source at line 762">Source</a></span></div>
 <div class="doc-body">
 
 Encode a GobRpcRequest into a 4-byte length-prefixed gob frame with the default maximum frame size.
@@ -297,7 +297,7 @@ Encode a GobRpcRequest into a 4-byte length-prefixed gob frame with the default 
 </article>
 
 <article class="doc-entry" id="v-gobrpc-encode-request-limit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-encode-request-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-gobrpc-encode-request-limit" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L752" title="View source at line 752">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-encode-request-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-gobrpc-encode-request-limit" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L766" title="View source at line 766">Source</a></span></div>
 <div class="doc-body">
 
 Encode a GobRpcRequest into a 4-byte length-prefixed gob frame enforcing max-size.
@@ -306,7 +306,7 @@ Encode a GobRpcRequest into a 4-byte length-prefixed gob frame enforcing max-siz
 </article>
 
 <article class="doc-entry" id="v-gobrpc-encode-response">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-encode-response</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-gobrpc-encode-response" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L790" title="View source at line 790">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-encode-response</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-gobrpc-encode-response" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L804" title="View source at line 804">Source</a></span></div>
 <div class="doc-body">
 
 Encode a GobRpcResponse into a 4-byte length-prefixed gob frame with the default maximum frame size.
@@ -315,7 +315,7 @@ Encode a GobRpcResponse into a 4-byte length-prefixed gob frame with the default
 </article>
 
 <article class="doc-entry" id="v-gobrpc-encode-response-limit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-encode-response-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-gobrpc-encode-response-limit" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L794" title="View source at line 794">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-encode-response-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-FrameError" title="text/rpc.FrameError">FrameError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-gobrpc-encode-response-limit" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L808" title="View source at line 808">Source</a></span></div>
 <div class="doc-body">
 
 Encode a GobRpcResponse into a 4-byte length-prefixed gob frame enforcing max-size.
@@ -324,7 +324,7 @@ Encode a GobRpcResponse into a 4-byte length-prefixed gob frame enforcing max-si
 </article>
 
 <article class="doc-entry" id="v-gobrpc-request-body">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-request-body</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a></code><span class="doc-sig-links"><a href="#v-gobrpc-request-body" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L673" title="View source at line 673">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-request-body</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a></code><span class="doc-sig-links"><a href="#v-gobrpc-request-body" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L687" title="View source at line 687">Source</a></span></div>
 <div class="doc-body">
 
 Return the argument GobValue of a GobRpcRequest.
@@ -333,7 +333,7 @@ Return the argument GobValue of a GobRpcRequest.
 </article>
 
 <article class="doc-entry" id="v-gobrpc-request-method">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-request-method</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-gobrpc-request-method" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L665" title="View source at line 665">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-request-method</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-gobrpc-request-method" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L679" title="View source at line 679">Source</a></span></div>
 <div class="doc-body">
 
 Return the method name of a GobRpcRequest.
@@ -342,7 +342,7 @@ Return the method name of a GobRpcRequest.
 </article>
 
 <article class="doc-entry" id="v-gobrpc-request-seq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-request-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-gobrpc-request-seq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L669" title="View source at line 669">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-request-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcRequest" title="text/rpc.GobRpcRequest">GobRpcRequest</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-gobrpc-request-seq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L683" title="View source at line 683">Source</a></span></div>
 <div class="doc-body">
 
 Return the sequence identifier of a GobRpcRequest.
@@ -351,7 +351,7 @@ Return the sequence identifier of a GobRpcRequest.
 </article>
 
 <article class="doc-entry" id="v-gobrpc-response-result">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-response-result</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a></code><span class="doc-sig-links"><a href="#v-gobrpc-response-result" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L686" title="View source at line 686">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-response-result</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a></code><span class="doc-sig-links"><a href="#v-gobrpc-response-result" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L700" title="View source at line 700">Source</a></span></div>
 <div class="doc-body">
 
 Return the result outcome of a GobRpcResponse.
@@ -360,7 +360,7 @@ Return the result outcome of a GobRpcResponse.
 </article>
 
 <article class="doc-entry" id="v-gobrpc-response-seq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-response-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-gobrpc-response-seq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L682" title="View source at line 682">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gobrpc-response-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-GobRpcResponse" title="text/rpc.GobRpcResponse">GobRpcResponse</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-gobrpc-response-seq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L696" title="View source at line 696">Source</a></span></div>
 <div class="doc-body">
 
 Return the sequence identifier of a GobRpcResponse.
@@ -369,7 +369,7 @@ Return the sequence identifier of a GobRpcResponse.
 </article>
 
 <article class="doc-entry" id="v-id-eq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">id-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-id-eq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L68" title="View source at line 68">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">id-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-id-eq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L82" title="View source at line 82">Source</a></span></div>
 <div class="doc-body">
 
 Compare two RPC correlation identifiers for exact equality.
@@ -378,7 +378,7 @@ Compare two RPC correlation identifiers for exact equality.
 </article>
 
 <article class="doc-entry" id="v-id-from-json">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">id-from-json</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a></code><span class="doc-sig-links"><a href="#v-id-from-json" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L82" title="View source at line 82">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">id-from-json</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a></code><span class="doc-sig-links"><a href="#v-id-from-json" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L96" title="View source at line 96">Source</a></span></div>
 <div class="doc-body">
 
 Parse a Json scalar into an RpcId, rejecting floats, booleans, arrays, and objects.
@@ -387,7 +387,7 @@ Parse a Json scalar into an RpcId, rejecting floats, booleans, arrays, and objec
 </article>
 
 <article class="doc-entry" id="v-id-to-json">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">id-to-json</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-id-to-json" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L75" title="View source at line 75">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">id-to-json</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-id-to-json" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L89" title="View source at line 89">Source</a></span></div>
 <div class="doc-body">
 
 Convert an RpcId into its wire Json representation.
@@ -396,7 +396,7 @@ Convert an RpcId into its wire Json representation.
 </article>
 
 <article class="doc-entry" id="v-internal-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">internal-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-internal-error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L157" title="View source at line 157">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">internal-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-internal-error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L171" title="View source at line 171">Source</a></span></div>
 <div class="doc-body">
 
 Construct a standard JSON-RPC 2.0 internal error (-32603).
@@ -405,7 +405,7 @@ Construct a standard JSON-RPC 2.0 internal error (-32603).
 </article>
 
 <article class="doc-entry" id="v-invalid-params">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">invalid-params</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-invalid-params" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L153" title="View source at line 153">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">invalid-params</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-invalid-params" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L167" title="View source at line 167">Source</a></span></div>
 <div class="doc-body">
 
 Construct a standard JSON-RPC 2.0 invalid params error (-32602).
@@ -414,7 +414,7 @@ Construct a standard JSON-RPC 2.0 invalid params error (-32602).
 </article>
 
 <article class="doc-entry" id="v-invalid-request">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">invalid-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-invalid-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L145" title="View source at line 145">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">invalid-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-invalid-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L159" title="View source at line 159">Source</a></span></div>
 <div class="doc-body">
 
 Construct a standard JSON-RPC 2.0 invalid request error (-32600).
@@ -423,7 +423,7 @@ Construct a standard JSON-RPC 2.0 invalid request error (-32600).
 </article>
 
 <article class="doc-entry" id="v-jsonrpc-decode-batch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-decode-batch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a>)</code><span class="doc-sig-links"><a href="#v-jsonrpc-decode-batch" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L584" title="View source at line 584">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-decode-batch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a>)</code><span class="doc-sig-links"><a href="#v-jsonrpc-decode-batch" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L598" title="View source at line 598">Source</a></span></div>
 <div class="doc-body">
 
 Decode a non-empty JSON-RPC 2.0 batch array where every element must be a valid request.
@@ -432,7 +432,7 @@ Decode a non-empty JSON-RPC 2.0 batch array where every element must be a valid 
 </article>
 
 <article class="doc-entry" id="v-jsonrpc-decode-batch-items">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-decode-batch-items</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a>))</code><span class="doc-sig-links"><a href="#v-jsonrpc-decode-batch-items" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L565" title="View source at line 565">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-decode-batch-items</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a>))</code><span class="doc-sig-links"><a href="#v-jsonrpc-decode-batch-items" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L579" title="View source at line 579">Source</a></span></div>
 <div class="doc-body">
 
 Decode a JSON-RPC 2.0 batch array preserving per-item validation errors for server dispatch.
@@ -442,7 +442,7 @@ Returns Parse error on invalid JSON and Invalid Request on empty arrays or non-a
 </article>
 
 <article class="doc-entry" id="v-jsonrpc-decode-batch-responses">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-decode-batch-responses</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a>)</code><span class="doc-sig-links"><a href="#v-jsonrpc-decode-batch-responses" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L603" title="View source at line 603">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-decode-batch-responses</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a>)</code><span class="doc-sig-links"><a href="#v-jsonrpc-decode-batch-responses" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L617" title="View source at line 617">Source</a></span></div>
 <div class="doc-body">
 
 Decode a JSON-RPC 2.0 batch response array from UTF-8 JSON bytes.
@@ -451,7 +451,7 @@ Decode a JSON-RPC 2.0 batch response array from UTF-8 JSON bytes.
 </article>
 
 <article class="doc-entry" id="v-jsonrpc-decode-request">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-decode-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-decode-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L480" title="View source at line 480">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-decode-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-decode-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L494" title="View source at line 494">Source</a></span></div>
 <div class="doc-body">
 
 Decode a single JSON-RPC 1.0 or 2.0 request from UTF-8 JSON bytes.
@@ -460,7 +460,7 @@ Decode a single JSON-RPC 1.0 or 2.0 request from UTF-8 JSON bytes.
 </article>
 
 <article class="doc-entry" id="v-jsonrpc-decode-response">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-decode-response</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-decode-response" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L548" title="View source at line 548">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-decode-response</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-decode-response" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L562" title="View source at line 562">Source</a></span></div>
 <div class="doc-body">
 
 Decode a single JSON-RPC 1.0 or 2.0 response from UTF-8 JSON bytes.
@@ -469,7 +469,7 @@ Decode a single JSON-RPC 1.0 or 2.0 response from UTF-8 JSON bytes.
 </article>
 
 <article class="doc-entry" id="v-jsonrpc-encode-batch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-encode-batch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-encode-batch" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L554" title="View source at line 554">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-encode-batch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-encode-batch" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L568" title="View source at line 568">Source</a></span></div>
 <div class="doc-body">
 
 Encode a list of JSON-RPC requests into a newline-terminated JSON-RPC 2.0 batch array.
@@ -478,7 +478,7 @@ Encode a list of JSON-RPC requests into a newline-terminated JSON-RPC 2.0 batch 
 </article>
 
 <article class="doc-entry" id="v-jsonrpc-encode-batch-responses">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-encode-batch-responses</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-encode-batch-responses" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L590" title="View source at line 590">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-encode-batch-responses</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-encode-batch-responses" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L604" title="View source at line 604">Source</a></span></div>
 <div class="doc-body">
 
 Encode a list of JSON-RPC 2.0 responses into a newline-terminated JSON batch array.
@@ -487,7 +487,7 @@ Encode a list of JSON-RPC 2.0 responses into a newline-terminated JSON batch arr
 </article>
 
 <article class="doc-entry" id="v-jsonrpc-encode-request">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-encode-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-encode-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L426" title="View source at line 426">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-encode-request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-encode-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L440" title="View source at line 440">Source</a></span></div>
 <div class="doc-body">
 
 Encode an RpcRequest as newline-delimited JSON-RPC 1.0 or 2.0 bytes.
@@ -496,7 +496,7 @@ Encode an RpcRequest as newline-delimited JSON-RPC 1.0 or 2.0 bytes.
 </article>
 
 <article class="doc-entry" id="v-jsonrpc-encode-response">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-encode-response</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-encode-response" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L497" title="View source at line 497">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-encode-response</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-encode-response" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L511" title="View source at line 511">Source</a></span></div>
 <div class="doc-body">
 
 Encode an RpcResponse as newline-delimited JSON-RPC 2.0 bytes.
@@ -505,7 +505,7 @@ Encode an RpcResponse as newline-delimited JSON-RPC 2.0 bytes.
 </article>
 
 <article class="doc-entry" id="v-jsonrpc-encode-response-with">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-encode-response-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-CodecKind" title="text/rpc.CodecKind">CodecKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-encode-response-with" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L501" title="View source at line 501">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-encode-response-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-CodecKind" title="text/rpc.CodecKind">CodecKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-encode-response-with" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L515" title="View source at line 515">Source</a></span></div>
 <div class="doc-body">
 
 Encode an RpcResponse using either JSON-RPC 1.0 or JSON-RPC 2.0 wire format.
@@ -514,7 +514,7 @@ Encode an RpcResponse using either JSON-RPC 1.0 or JSON-RPC 2.0 wire format.
 </article>
 
 <article class="doc-entry" id="v-jsonrpc-is-batch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-is-batch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-is-batch" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L348" title="View source at line 348">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jsonrpc-is-batch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-jsonrpc-is-batch" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L362" title="View source at line 362">Source</a></span></div>
 <div class="doc-body">
 
 Return True when the first non-whitespace byte of the payload is '[' (indicating a JSON-RPC batch).
@@ -523,7 +523,7 @@ Return True when the first non-whitespace byte of the payload is '[' (indicating
 </article>
 
 <article class="doc-entry" id="v-method-not-found">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-not-found</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-method-not-found" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L149" title="View source at line 149">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">method-not-found</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-method-not-found" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L163" title="View source at line 163">Source</a></span></div>
 <div class="doc-body">
 
 Construct a standard JSON-RPC 2.0 method not found error (-32601).
@@ -532,7 +532,7 @@ Construct a standard JSON-RPC 2.0 method not found error (-32601).
 </article>
 
 <article class="doc-entry" id="v-notification">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">notification</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a></code><span class="doc-sig-links"><a href="#v-notification" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L222" title="View source at line 222">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">notification</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a></code><span class="doc-sig-links"><a href="#v-notification" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L236" title="View source at line 236">Source</a></span></div>
 <div class="doc-body">
 
 Construct a JSON-RPC 2.0 notification (carrying no correlation identifier).
@@ -541,7 +541,7 @@ Construct a JSON-RPC 2.0 notification (carrying no correlation identifier).
 </article>
 
 <article class="doc-entry" id="v-parse-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-parse-error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L141" title="View source at line 141">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a></code><span class="doc-sig-links"><a href="#v-parse-error" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L155" title="View source at line 155">Source</a></span></div>
 <div class="doc-body">
 
 Construct a standard JSON-RPC 2.0 parse error (-32700).
@@ -550,7 +550,7 @@ Construct a standard JSON-RPC 2.0 parse error (-32700).
 </article>
 
 <article class="doc-entry" id="v-request">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a></code><span class="doc-sig-links"><a href="#v-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L214" title="View source at line 214">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a></code><span class="doc-sig-links"><a href="#v-request" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L228" title="View source at line 228">Source</a></span></div>
 <div class="doc-body">
 
 Construct a JSON-RPC 2.0 request with an explicit correlation identifier.
@@ -559,7 +559,7 @@ Construct a JSON-RPC 2.0 request with an explicit correlation identifier.
 </article>
 
 <article class="doc-entry" id="v-request-codec">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-codec</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-CodecKind" title="text/rpc.CodecKind">CodecKind</a></code><span class="doc-sig-links"><a href="#v-request-codec" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L238" title="View source at line 238">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-codec</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-CodecKind" title="text/rpc.CodecKind">CodecKind</a></code><span class="doc-sig-links"><a href="#v-request-codec" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L252" title="View source at line 252">Source</a></span></div>
 <div class="doc-body">
 
 Return the wire codec kind associated with an RpcRequest.
@@ -568,7 +568,7 @@ Return the wire codec kind associated with an RpcRequest.
 </article>
 
 <article class="doc-entry" id="v-request-eq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-request-eq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L254" title="View source at line 254">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-request-eq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L268" title="View source at line 268">Source</a></span></div>
 <div class="doc-body">
 
 Compare two RpcRequest values for structural equality.
@@ -577,7 +577,7 @@ Compare two RpcRequest values for structural equality.
 </article>
 
 <article class="doc-entry" id="v-request-id">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a></code><span class="doc-sig-links"><a href="#v-request-id" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L234" title="View source at line 234">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a></code><span class="doc-sig-links"><a href="#v-request-id" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L248" title="View source at line 248">Source</a></span></div>
 <div class="doc-body">
 
 Return the optional correlation identifier of an RpcRequest (None indicates a notification).
@@ -586,7 +586,7 @@ Return the optional correlation identifier of an RpcRequest (None indicates a no
 </article>
 
 <article class="doc-entry" id="v-request-is-notification">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-is-notification</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-request-is-notification" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L242" title="View source at line 242">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-is-notification</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-request-is-notification" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L256" title="View source at line 256">Source</a></span></div>
 <div class="doc-body">
 
 Return True when the request is a notification expecting no response.
@@ -595,7 +595,7 @@ Return True when the request is a notification expecting no response.
 </article>
 
 <article class="doc-entry" id="v-request-method">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-method</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-request-method" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L226" title="View source at line 226">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-method</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-request-method" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L240" title="View source at line 240">Source</a></span></div>
 <div class="doc-body">
 
 Return the method name of an RpcRequest.
@@ -604,7 +604,7 @@ Return the method name of an RpcRequest.
 </article>
 
 <article class="doc-entry" id="v-request-params">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-params</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-request-params" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L230" title="View source at line 230">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-params</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-request-params" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L244" title="View source at line 244">Source</a></span></div>
 <div class="doc-body">
 
 Return the JSON parameters payload of an RpcRequest.
@@ -613,7 +613,7 @@ Return the JSON parameters payload of an RpcRequest.
 </article>
 
 <article class="doc-entry" id="v-request-v1">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-v1</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a></code><span class="doc-sig-links"><a href="#v-request-v1" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L218" title="View source at line 218">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">request-v1</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Request" title="text/rpc.Request">Request</a></code><span class="doc-sig-links"><a href="#v-request-v1" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L232" title="View source at line 232">Source</a></span></div>
 <div class="doc-body">
 
 Construct a JSON-RPC 1.0 request with an explicit correlation identifier.
@@ -622,7 +622,7 @@ Construct a JSON-RPC 1.0 request with an explicit correlation identifier.
 </article>
 
 <article class="doc-entry" id="v-response-eq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">response-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-response-eq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L282" title="View source at line 282">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">response-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-response-eq" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L296" title="View source at line 296">Source</a></span></div>
 <div class="doc-body">
 
 Compare two RpcResponse values for structural equality.
@@ -631,7 +631,7 @@ Compare two RpcResponse values for structural equality.
 </article>
 
 <article class="doc-entry" id="v-response-err">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">response-err</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a></code><span class="doc-sig-links"><a href="#v-response-err" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L270" title="View source at line 270">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">response-err</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a></code><span class="doc-sig-links"><a href="#v-response-err" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L284" title="View source at line 284">Source</a></span></div>
 <div class="doc-body">
 
 Construct an error RpcResponse carrying a structured RpcError.
@@ -640,7 +640,7 @@ Construct an error RpcResponse carrying a structured RpcError.
 </article>
 
 <article class="doc-entry" id="v-response-id">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">response-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a></code><span class="doc-sig-links"><a href="#v-response-id" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L274" title="View source at line 274">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">response-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a></code><span class="doc-sig-links"><a href="#v-response-id" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L288" title="View source at line 288">Source</a></span></div>
 <div class="doc-body">
 
 Return the correlation identifier of an RpcResponse.
@@ -649,7 +649,7 @@ Return the correlation identifier of an RpcResponse.
 </article>
 
 <article class="doc-entry" id="v-response-ok">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">response-ok</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a></code><span class="doc-sig-links"><a href="#v-response-ok" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L266" title="View source at line 266">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">response-ok</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Id" title="text/rpc.Id">Id</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a></code><span class="doc-sig-links"><a href="#v-response-ok" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L280" title="View source at line 280">Source</a></span></div>
 <div class="doc-body">
 
 Construct a successful RpcResponse carrying a JSON result value.
@@ -658,7 +658,7 @@ Construct a successful RpcResponse carrying a JSON result value.
 </article>
 
 <article class="doc-entry" id="v-response-result">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">response-result</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-response-result" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L278" title="View source at line 278">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">response-result</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Response" title="text/rpc.Response">Response</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-response-result" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L292" title="View source at line 292">Source</a></span></div>
 <div class="doc-body">
 
 Return the Result outcome of an RpcResponse.
@@ -667,7 +667,7 @@ Return the Result outcome of an RpcResponse.
 </article>
 
 <article class="doc-entry" id="v-rpc-error-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rpc-error-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-rpc-error-data" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L169" title="View source at line 169">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rpc-error-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/rpc/#t-Error" title="text/rpc.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/json/#t-Json" title="data/json.Json">Json</a></code><span class="doc-sig-links"><a href="#v-rpc-error-data" title="Permalink">#</a><a href="/packages/stdlib/text/rpc/source/#L183" title="View source at line 183">Source</a></span></div>
 <div class="doc-body">
 
 Return the optional JSON detail payload of an RpcError.

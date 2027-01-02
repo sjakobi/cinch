@@ -20,26 +20,29 @@
 --     `DECR`, `EXPIRE`, `TTL`, `EXISTS`, `MGET`, `MSET`, `HELLO`, `QUIT`) over
 --     DMA buffers with zero heap allocations.
 
-import store/kv/engine as engine
 import data/bool
 import data/core
 import data/machine
 import data/option
 import engine/reactor/darwin (recv-dma, send-dma)
 import engine/ring/spsc (
-  PopEnvelope, CoreMesh, pop-envelope-empty, pop-envelope-is-some, pop-envelope-msg, core-mesh-send,
-  core-mesh-recv-unboxed)
+  CoreMesh, PopEnvelope, core-mesh-recv-unboxed, core-mesh-send, pop-envelope-empty,
+  pop-envelope-is-some, pop-envelope-msg
+)
 import engine/types
 import prim/atomic
 import store/kv/engine (
-  err-full, err-not-int, err-oob, Shard, owner-core, shard-set-now-ms, parse-i64-dma, shard-get,
-  shard-exists, shard-ttl, shard-incr, shard-decr, shard-set, shard-set-px, shard-del, shard-pexpire,
-  shard-expire)
+  Shard, err-full, err-not-int, err-oob, owner-core, parse-i64-dma, shard-decr, shard-del,
+  shard-exists, shard-expire, shard-get, shard-incr, shard-pexpire, shard-set, shard-set-now-ms,
+  shard-set-px, shard-ttl
+)
+import store/kv/engine as engine
 import store/kv/resp (
-  need-more, err-buf-overflow, cmd-get, cmd-set, cmd-del, cmd-mget, cmd-mset, cmd-incr, cmd-decr,
-  cmd-expire, cmd-ttl, cmd-exists, cmd-ping, cmd-hello, cmd-quit, CmdView, load-arg, load-cmd,
-  extract-pipeline-batch, write-ok, write-pong, write-null-v2, write-null-v3, write-int,
-  write-bulk-raw, write-array-header, write-map-header)
+  CmdView, cmd-decr, cmd-del, cmd-exists, cmd-expire, cmd-get, cmd-hello, cmd-incr, cmd-mget,
+  cmd-mset, cmd-ping, cmd-quit, cmd-set, cmd-ttl, err-buf-overflow, extract-pipeline-batch,
+  load-arg, load-cmd, need-more, write-array-header, write-bulk-raw, write-int, write-map-header,
+  write-null-v2, write-null-v3, write-ok, write-pong
+)
 
 -- Cross-core message kinds, reply kinds, and slot geometry constants
 export msg-req, msg-reply
@@ -203,9 +206,9 @@ resp-write-err-generic: I64 -> U32 -> U32 -> [MVar] U32
 resp-write-err-generic base pos cap =
   if gt-u32 14 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
-    p1 <- sv-put4 base pos 45 69 82 82       -- "-ERR"
-    p2 <- sv-put4 base p1 32 105 110 118     -- " inv"
-    p3 <- sv-put4 base p2 97 108 105 100     -- "alid"
+    p1 <- sv-put4 base pos 45 69 82 82 -- "-ERR"
+    p2 <- sv-put4 base p1 32 105 110 118 -- " inv"
+    p3 <- sv-put4 base p2 97 108 105 100 -- "alid"
     p4 <- sv-put1 base p3 13
     sv-put1 base p4 10
 
@@ -215,11 +218,11 @@ resp-write-err-not-int: I64 -> U32 -> U32 -> [MVar] U32
 resp-write-err-not-int base pos cap =
   if gt-u32 21 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
-    p1 <- sv-put4 base pos 45 69 82 82       -- "-ERR"
-    p2 <- sv-put4 base p1 32 110 111 116     -- " not"
-    p3 <- sv-put4 base p2 32 97 110 32       -- " an "
-    p4 <- sv-put4 base p3 105 110 116 101    -- "inte"
-    p5 <- sv-put4 base p4 103 101 114 13     -- "ger\r"
+    p1 <- sv-put4 base pos 45 69 82 82 -- "-ERR"
+    p2 <- sv-put4 base p1 32 110 111 116 -- " not"
+    p3 <- sv-put4 base p2 32 97 110 32 -- " an "
+    p4 <- sv-put4 base p3 105 110 116 101 -- "inte"
+    p5 <- sv-put4 base p4 103 101 114 13 -- "ger\r"
     sv-put1 base p5 10
 
 -- | Write `-ERR shard full\r\n` (17 bytes) into TX DMA buffer (`#[no-alloc]`).
@@ -228,10 +231,10 @@ resp-write-err-full: I64 -> U32 -> U32 -> [MVar] U32
 resp-write-err-full base pos cap =
   if gt-u32 17 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
-    p1 <- sv-put4 base pos 45 69 82 82       -- "-ERR"
-    p2 <- sv-put4 base p1 32 115 104 97      -- " sha"
-    p3 <- sv-put4 base p2 114 100 32 102     -- "rd f"
-    p4 <- sv-put4 base p3 117 108 108 13     -- "ull\r"
+    p1 <- sv-put4 base pos 45 69 82 82 -- "-ERR"
+    p2 <- sv-put4 base p1 32 115 104 97 -- " sha"
+    p3 <- sv-put4 base p2 114 100 32 102 -- "rd f"
+    p4 <- sv-put4 base p3 117 108 108 13 -- "ull\r"
     sv-put1 base p4 10
 
 -- | Write a RESP2 (`$-1\r\n`) or RESP3 (`_\r\n`) null based on `proto-ver`.
@@ -250,17 +253,17 @@ resp-write-hello base pos cap proto-ver =
   if gt-u32 48 (saturating-sub-u32 cap pos) then wrapping-add-u32 cap 1
   else do
     p0 <- if ge-u8 proto-ver 3 then write-map-header base pos cap 2 else write-array-header base pos cap 4
-    p1 <- sv-put4 base p0 36 54 13 10        -- "$6\r\n"
-    p2 <- sv-put4 base p1 115 101 114 118    -- "serv"
-    p3 <- sv-put4 base p2 101 114 13 10      -- "er\r\n"
-    p4 <- sv-put4 base p3 36 53 13 10        -- "$5\r\n"
-    p5 <- sv-put4 base p4 99 105 110 99      -- "cinc"
-    p6 <- sv-put1 base p5 104                -- "h"
+    p1 <- sv-put4 base p0 36 54 13 10 -- "$6\r\n"
+    p2 <- sv-put4 base p1 115 101 114 118 -- "serv"
+    p3 <- sv-put4 base p2 101 114 13 10 -- "er\r\n"
+    p4 <- sv-put4 base p3 36 53 13 10 -- "$5\r\n"
+    p5 <- sv-put4 base p4 99 105 110 99 -- "cinc"
+    p6 <- sv-put1 base p5 104 -- "h"
     p7 <- sv-put1 base p6 13
     p8 <- sv-put1 base p7 10
-    p9 <- sv-put4 base p8 36 53 13 10        -- "$5\r\n"
-    p10 <- sv-put4 base p9 112 114 111 116   -- "prot"
-    p11 <- sv-put4 base p10 111 13 10 58     -- "o\r\n:"
+    p9 <- sv-put4 base p8 36 53 13 10 -- "$5\r\n"
+    p10 <- sv-put4 base p9 112 114 111 116 -- "prot"
+    p11 <- sv-put4 base p10 111 13 10 58 -- "o\r\n:"
     let vch = if ge-u8 proto-ver 3 then 51 else 50
     p12 <- sv-put1 base p11 vch
     p13 <- sv-put1 base p12 13
@@ -305,7 +308,6 @@ data XCorePool = {
   xp-cores: U32,
   -- | Number of pre-allocated request/reply slots owned by each origin core.
   xp-slots-per-core: U32,
-
 }
 -- | Initialize freelist links for one origin core `c`.
 init-xcore-core-links: I64 -> U32 -> U32 -> U32 -> U32 -> [MVar] Unit
@@ -455,7 +457,6 @@ data MeshServer = {
   ks-mesh: CoreMesh,
   -- | Pre-allocated DMA pool for cross-core request/reply payloads.
   ks-xpool: XCorePool,
-
 }
 -- | Construct a per-core `KvMeshServer` handle (allocated once at worker startup).
 #[inline(always)]
@@ -497,7 +498,6 @@ data ConnResult = {
   local-ops: U32,
   -- | Number of commands forwarded cross-core via `CoreMesh` SPSC.
   remote-ops: U32,
-
 }
 -- | Construct an empty `KvConnResult` (`#[no-alloc]`).
 #[inline(always)]

@@ -1,0 +1,10 @@
+-- expect: refuse "E-DERIVE-CONVERT-SHAPE"
+import data/convert (Convert)
+
+data Color
+  | Red
+  | Blue
+  deriving (Convert)
+
+main: Int
+main = 0

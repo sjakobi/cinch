@@ -101,7 +101,6 @@ data RingHeader = {
   padding-m10: U64,
   padding-m11: U64,
   padding-m12: U64,
-
 }
 -- | Native compile-time cache-line isolation proof directly from `SpscRingHeader`'s
 -- `#[repr(C, align(128))]` layout: producer `head` (CL 0), consumer `tail` (CL 1),
@@ -134,7 +133,6 @@ data Ring = {
   padding-h9: U64,
   padding-h10: U64,
   padding-h11: U64,
-
 }
 #[inline(always)]
 spsc-make-handle: I64 -> I64 -> I64 -> U64 -> Ring
@@ -162,7 +160,6 @@ data PopEnvelope = {
   pop-w3: U64,
   pop-w4: U64,
   pop-w5: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -554,7 +551,6 @@ data CoreMesh = {
   mesh-cap: I64,
   mesh-ring-stride: I64,
   mesh-bytes: U64,
-
 }
 init-mesh-rings: I64 -> U64 -> I64 -> I64 -> I64 -> [MVar] Unit
 init-mesh-rings base cap stride i total =

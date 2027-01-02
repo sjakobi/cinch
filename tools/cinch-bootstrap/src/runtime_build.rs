@@ -10,7 +10,7 @@ use crate::bootstrap::runtime_abi_manifest as source_manifest;
 pub const RUNTIME_BUILD_RECEIPT_SCHEMA: &str = "cinch-runtime-build@1";
 // The semantic ABI remains the shared fourteen-source pin. This private guard
 // additionally fixes Cargo/module wiring and every compiled runtime input.
-const AUDITED_BUILD_INPUTS: &str = "88dd1344e5cbdd7246b2b0a5d5de96e36165d5861c55e0f3d0aabe4a98bacba6";
+const AUDITED_BUILD_INPUTS: &str = "0da833201ba081c893d06a606c02df5fbf4d86eeaf759b94a5c3723628b0b728";
 const RECIPE: &str = "cinch-native-runtime-controlled-release@1";
 
 #[derive(Clone, Debug)]
@@ -339,7 +339,17 @@ pub fn build_native_runtime(_repo: &Path, runtime_sources: &BTreeMap<String, Vec
     let status = Command::new(&cargo).args(&command[1..]).current_dir(&snapshot).env_clear().envs(&environment)
         .stdout(log.try_clone().map_err(|error| error.to_string())?).stderr(log)
         .status().map_err(|error| error.to_string())?;
-    if !status.success() { return Err(format!("actual native runtime build failed: {}; {}", status, log_path.display())); }
+    if !status.success() {
+        let detail = fs::read_to_string(&log_path)
+            .ok()
+            .map(|text| {
+                let lines: Vec<&str> = text.lines().collect();
+                let start = lines.len().saturating_sub(40);
+                format!("\n{}", lines[start..].join("\n"))
+            })
+            .unwrap_or_default();
+        return Err(format!("actual native runtime build failed: {}; {}{}", status, log_path.display(), detail));
+    }
     let produced = target_dir.join(target).join("release/libcinchruntime.a");
     let mut header = [0u8; 8];
     { use std::io::Read; fs::File::open(&produced).map_err(|error| error.to_string())?.read_exact(&mut header).map_err(|error| error.to_string())?; }

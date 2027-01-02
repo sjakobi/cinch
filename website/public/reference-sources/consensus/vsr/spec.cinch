@@ -209,7 +209,6 @@ data State = {
   -- | Ghost safety/monotonicity monitor: stays `True` iff Agreement, Quorum Safety,
   -- and View Monotonicity all hold on every transition.
   safety-ok: Bool,
-
 }
 -- | Initial state of M12 `VsrMachine`: all 3 replicas `Normal` in view `0`, empty logs.
 init: State
@@ -574,7 +573,6 @@ data AbsLogState = {
   abs-c1: InRange 0 2 Nat,
   -- | Irreversibly committed command at log index 2 (`0 = empty`, `1 = A`, `2 = B`).
   abs-c2: InRange 0 2 Nat,
-
 }
 -- | Initial empty `AbstractReplicatedLog`.
 abs-log-init: AbsLogState

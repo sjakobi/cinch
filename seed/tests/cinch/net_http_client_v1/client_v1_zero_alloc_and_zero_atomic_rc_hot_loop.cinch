@@ -9,6 +9,7 @@ import net/http/types as http-types
 import net/http/v1/parser (ok, parse-response-dma)
 import net/http/v1/conn
 import prim/atomic
+import mem/heap (no-alloc)
 
 copy-bytes-to-dma: Bytes -> Nat -> I64 -> Nat -> [MVar] Unit
 copy-bytes-to-dma b i dst n =

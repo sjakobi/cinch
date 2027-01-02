@@ -1,0 +1,11 @@
+-- expect: check
+import prim/machine (le-u16)
+
+ordered: U16 -> Bool
+ordered x = le-u16 x x
+
+proof reflexive: (x: U16) -> Eq (ordered x) True
+reflexive x = by bv_decide
+
+main: Int
+main = 0

@@ -31,7 +31,7 @@ timestamps and drive network I/O externally (see `Effect.Tls` for sockets).
 # Types
 
 <article class="doc-entry" id="t-Alert">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Alert</strong></code><span class="doc-sig-links"><a href="#t-Alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L356" title="View source at line 356">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Alert</strong></code><span class="doc-sig-links"><a href="#t-Alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L395" title="View source at line 395">Source</a></span></div>
 <div class="doc-body">
 
 TLS 1.3 alert descriptions (RFC 8446 section 6).
@@ -41,7 +41,7 @@ TLS 1.3 alert descriptions (RFC 8446 section 6).
 </article>
 
 <article class="doc-entry" id="t-Certificate">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Certificate</strong></code><span class="doc-sig-links"><a href="#t-Certificate" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L587" title="View source at line 587">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Certificate</strong></code><span class="doc-sig-links"><a href="#t-Certificate" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L626" title="View source at line 626">Source</a></span></div>
 <div class="doc-body">
 
 A leaf certificate chain paired with its private signing key.
@@ -50,7 +50,7 @@ A leaf certificate chain paired with its private signing key.
 </article>
 
 <article class="doc-entry" id="t-CipherSuite">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CipherSuite</strong></code><span class="doc-sig-links"><a href="#t-CipherSuite" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L135" title="View source at line 135">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CipherSuite</strong></code><span class="doc-sig-links"><a href="#t-CipherSuite" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L174" title="View source at line 174">Source</a></span></div>
 <div class="doc-body">
 
 Supported modern AEAD cipher suites across TLS 1.3 (RFC 8446) and safe-subset TLS 1.2 (ECDHE + AEAD only).
@@ -60,7 +60,7 @@ Supported modern AEAD cipher suites across TLS 1.3 (RFC 8446) and safe-subset TL
 </article>
 
 <article class="doc-entry" id="t-Client">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Client</strong></code><span class="doc-sig-links"><a href="#t-Client" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3082" title="View source at line 3082">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Client</strong></code><span class="doc-sig-links"><a href="#t-Client" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3120" title="View source at line 3120">Source</a></span></div>
 <div class="doc-body">
 
 Immutable sans-I/O TLS 1.3 / safe-subset TLS 1.2 client state machine.
@@ -69,7 +69,7 @@ Immutable sans-I/O TLS 1.3 / safe-subset TLS 1.2 client state machine.
 </article>
 
 <article class="doc-entry" id="t-Config">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Config</strong></code><span class="doc-sig-links"><a href="#t-Config" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L755" title="View source at line 755">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Config</strong></code><span class="doc-sig-links"><a href="#t-Config" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L793" title="View source at line 793">Source</a></span></div>
 <div class="doc-body">
 
 Configuration for TLS 1.3 and safe-subset TLS 1.2 client and server handshakes.
@@ -78,7 +78,7 @@ Configuration for TLS 1.3 and safe-subset TLS 1.2 client and server handshakes.
 </article>
 
 <article class="doc-entry" id="t-ConnectionState">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ConnectionState</strong></code><span class="doc-sig-links"><a href="#t-ConnectionState" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1143" title="View source at line 1143">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ConnectionState</strong></code><span class="doc-sig-links"><a href="#t-ConnectionState" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1181" title="View source at line 1181">Source</a></span></div>
 <div class="doc-body">
 
 Snapshot of negotiated parameters for a TLS 1.3 connection.
@@ -87,7 +87,7 @@ Snapshot of negotiated parameters for a TLS 1.3 connection.
 </article>
 
 <article class="doc-entry" id="t-Curve">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Curve</strong></code><span class="doc-sig-links"><a href="#t-Curve" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L229" title="View source at line 229">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Curve</strong></code><span class="doc-sig-links"><a href="#t-Curve" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L268" title="View source at line 268">Source</a></span></div>
 <div class="doc-body">
 
 Named key-exchange groups supported for TLS 1.3 (ECDHE, hybrid PQ/T, pure ML-KEM) and TLS 1.2 (classical ECDHE).
@@ -97,7 +97,7 @@ Named key-exchange groups supported for TLS 1.3 (ECDHE, hybrid PQ/T, pure ML-KEM
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L491" title="View source at line 491">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L530" title="View source at line 530">Source</a></span></div>
 <div class="doc-body">
 
 Structured errors returned by TLS 1.3 key schedule, record, and handshake operations.
@@ -107,7 +107,7 @@ Structured errors returned by TLS 1.3 key schedule, record, and handshake operat
 </article>
 
 <article class="doc-entry" id="t-Feature">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Feature</strong></code><span class="doc-sig-links"><a href="#t-Feature" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L718" title="View source at line 718">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Feature</strong></code><span class="doc-sig-links"><a href="#t-Feature" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L756" title="View source at line 756">Source</a></span></div>
 <div class="doc-body">
 
 Coarse-grained TLS protocol and algorithm features that can be disabled via `tls-config-disable-feature`.
@@ -117,7 +117,7 @@ Coarse-grained TLS protocol and algorithm features that can be disabled via `tls
 </article>
 
 <article class="doc-entry" id="t-FeaturePolicy">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FeaturePolicy</strong></code><span class="doc-sig-links"><a href="#t-FeaturePolicy" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L651" title="View source at line 651">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FeaturePolicy</strong></code><span class="doc-sig-links"><a href="#t-FeaturePolicy" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L690" title="View source at line 690">Source</a></span></div>
 <div class="doc-body">
 
 Futureproof feature and cryptographic hardening policy for TLS connections.
@@ -128,7 +128,7 @@ Futureproof feature and cryptographic hardening policy for TLS connections.
 </article>
 
 <article class="doc-entry" id="t-Output">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Output</strong> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#t-Output" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1176" title="View source at line 1176">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Output</strong> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#t-Output" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1214" title="View source at line 1214">Source</a></span></div>
 <div class="doc-body">
 
 Output produced by feeding incoming wire bytes into a client or server state machine.
@@ -137,7 +137,7 @@ Output produced by feeding incoming wire bytes into a client or server state mac
 </article>
 
 <article class="doc-entry" id="t-Server">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Server</strong></code><span class="doc-sig-links"><a href="#t-Server" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3939" title="View source at line 3939">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Server</strong></code><span class="doc-sig-links"><a href="#t-Server" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3977" title="View source at line 3977">Source</a></span></div>
 <div class="doc-body">
 
 Immutable sans-I/O TLS 1.3 / safe-subset TLS 1.2 server state machine.
@@ -146,7 +146,7 @@ Immutable sans-I/O TLS 1.3 / safe-subset TLS 1.2 server state machine.
 </article>
 
 <article class="doc-entry" id="t-SignatureScheme">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SignatureScheme</strong></code><span class="doc-sig-links"><a href="#t-SignatureScheme" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L288" title="View source at line 288">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SignatureScheme</strong></code><span class="doc-sig-links"><a href="#t-SignatureScheme" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L327" title="View source at line 327">Source</a></span></div>
 <div class="doc-body">
 
 TLS `SignatureScheme` values supported for TLS 1.3 `CertificateVerify` and TLS 1.2 `ServerKeyExchange`.
@@ -156,7 +156,7 @@ TLS `SignatureScheme` values supported for TLS 1.3 `CertificateVerify` and TLS 1
 </article>
 
 <article class="doc-entry" id="t-TrafficKeyMaterial">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TrafficKeyMaterial</strong></code><span class="doc-sig-links"><a href="#t-TrafficKeyMaterial" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1198" title="View source at line 1198">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TrafficKeyMaterial</strong></code><span class="doc-sig-links"><a href="#t-TrafficKeyMaterial" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1236" title="View source at line 1236">Source</a></span></div>
 <div class="doc-body">
 
 Negotiated traffic key material exported from an established TLS 1.3 or TLS 1.2 connection
@@ -166,7 +166,7 @@ for zero-copy userspace (`Net.Tls.Fast`) or Linux kernel (`Net.Tls.Ktls`) offloa
 </article>
 
 <article class="doc-entry" id="t-Version">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Version</strong></code><span class="doc-sig-links"><a href="#t-Version" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L105" title="View source at line 105">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Version</strong></code><span class="doc-sig-links"><a href="#t-Version" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L144" title="View source at line 144">Source</a></span></div>
 <div class="doc-body">
 
 Supported TLS protocol versions.
@@ -178,7 +178,7 @@ Supported TLS protocol versions.
 # Values
 
 <article class="doc-entry" id="v-alert-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">alert-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Alert" title="crypto/tls.Alert">Alert</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-alert-code" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L407" title="View source at line 407">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">alert-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Alert" title="crypto/tls.Alert">Alert</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-alert-code" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L446" title="View source at line 446">Source</a></span></div>
 <div class="doc-body">
 
 Return the 8-bit wire code of a `TlsAlert`.
@@ -187,7 +187,7 @@ Return the 8-bit wire code of a `TlsAlert`.
 </article>
 
 <article class="doc-entry" id="v-alert-from-code">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">alert-from-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Alert" title="crypto/tls.Alert">Alert</a></code><span class="doc-sig-links"><a href="#v-alert-from-code" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L435" title="View source at line 435">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">alert-from-code</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Alert" title="crypto/tls.Alert">Alert</a></code><span class="doc-sig-links"><a href="#v-alert-from-code" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L474" title="View source at line 474">Source</a></span></div>
 <div class="doc-body">
 
 Decode an 8-bit wire alert description code into a `TlsAlert`.
@@ -196,7 +196,7 @@ Decode an 8-bit wire alert description code into a `TlsAlert`.
 </article>
 
 <article class="doc-entry" id="v-alert-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">alert-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Alert" title="crypto/tls.Alert">Alert</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-alert-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L463" title="View source at line 463">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">alert-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Alert" title="crypto/tls.Alert">Alert</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-alert-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L502" title="View source at line 502">Source</a></span></div>
 <div class="doc-body">
 
 Render a readable name for a `TlsAlert`.
@@ -205,7 +205,7 @@ Render a readable name for a `TlsAlert`.
 </article>
 
 <article class="doc-entry" id="v-certificate">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">certificate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-Certificate" title="crypto/x509.Certificate">Certificate</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-PrivateKey" title="crypto/x509.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a></code><span class="doc-sig-links"><a href="#v-certificate" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L592" title="View source at line 592">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">certificate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-Certificate" title="crypto/x509.Certificate">Certificate</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-PrivateKey" title="crypto/x509.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a></code><span class="doc-sig-links"><a href="#v-certificate" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L631" title="View source at line 631">Source</a></span></div>
 <div class="doc-body">
 
 Construct a `TlsCertificate` from a certificate chain (leaf first) and private key.
@@ -214,7 +214,7 @@ Construct a `TlsCertificate` from a certificate chain (leaf first) and private k
 </article>
 
 <article class="doc-entry" id="v-certificate-chain">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">certificate-chain</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-Certificate" title="crypto/x509.Certificate">Certificate</a></code><span class="doc-sig-links"><a href="#v-certificate-chain" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L596" title="View source at line 596">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">certificate-chain</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-Certificate" title="crypto/x509.Certificate">Certificate</a></code><span class="doc-sig-links"><a href="#v-certificate-chain" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L635" title="View source at line 635">Source</a></span></div>
 <div class="doc-body">
 
 Return the certificate chain (leaf first) of a `TlsCertificate`.
@@ -223,7 +223,7 @@ Return the certificate chain (leaf first) of a `TlsCertificate`.
 </article>
 
 <article class="doc-entry" id="v-certificate-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">certificate-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-PrivateKey" title="crypto/x509.PrivateKey">PrivateKey</a></code><span class="doc-sig-links"><a href="#v-certificate-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L601" title="View source at line 601">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">certificate-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-PrivateKey" title="crypto/x509.PrivateKey">PrivateKey</a></code><span class="doc-sig-links"><a href="#v-certificate-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L640" title="View source at line 640">Source</a></span></div>
 <div class="doc-body">
 
 Return the private signing key of a `TlsCertificate`.
@@ -232,7 +232,7 @@ Return the private signing key of a `TlsCertificate`.
 </article>
 
 <article class="doc-entry" id="v-cipher-suite-equal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-equal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-equal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L196" title="View source at line 196">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-equal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-equal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L235" title="View source at line 235">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` when two `TlsCipherSuite` values are equal.
@@ -241,7 +241,7 @@ Return `True` when two `TlsCipherSuite` values are equal.
 </article>
 
 <article class="doc-entry" id="v-cipher-suite-from-id">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-from-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-from-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L169" title="View source at line 169">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-from-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-from-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L208" title="View source at line 208">Source</a></span></div>
 <div class="doc-body">
 
 Decode a 16-bit wire identifier into a supported `TlsCipherSuite`.
@@ -250,7 +250,7 @@ Decode a 16-bit wire identifier into a supported `TlsCipherSuite`.
 </article>
 
 <article class="doc-entry" id="v-cipher-suite-id">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L156" title="View source at line 156">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L195" title="View source at line 195">Source</a></span></div>
 <div class="doc-body">
 
 Return the 16-bit wire identifier of a `TlsCipherSuite`.
@@ -259,7 +259,7 @@ Return the 16-bit wire identifier of a `TlsCipherSuite`.
 </article>
 
 <article class="doc-entry" id="v-cipher-suite-is-aead">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-is-aead</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-is-aead" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L208" title="View source at line 208">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-is-aead</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-is-aead" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L247" title="View source at line 247">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` for every AEAD cipher suite (always `True` for every supported suite).
@@ -268,7 +268,7 @@ Return `True` for every AEAD cipher suite (always `True` for every supported sui
 </article>
 
 <article class="doc-entry" id="v-cipher-suite-key-bits">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-key-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-key-bits" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L221" title="View source at line 221">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-key-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-key-bits" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L260" title="View source at line 260">Source</a></span></div>
 <div class="doc-body">
 
 Return the symmetric AEAD key bit-width (`128` or `256`) of a `TlsCipherSuite`.
@@ -277,7 +277,7 @@ Return the symmetric AEAD key bit-width (`128` or `256`) of a `TlsCipherSuite`.
 </article>
 
 <article class="doc-entry" id="v-cipher-suite-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-name" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L183" title="View source at line 183">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-name" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L222" title="View source at line 222">Source</a></span></div>
 <div class="doc-body">
 
 Return the IANA standard name of a `TlsCipherSuite`.
@@ -286,7 +286,7 @@ Return the IANA standard name of a `TlsCipherSuite`.
 </article>
 
 <article class="doc-entry" id="v-cipher-suite-uses-rsa-auth">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-uses-rsa-auth</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-uses-rsa-auth" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L213" title="View source at line 213">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-uses-rsa-auth</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-uses-rsa-auth" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L252" title="View source at line 252">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` when a TLS 1.2 cipher suite uses RSA authentication.
@@ -295,7 +295,7 @@ Return `True` when a TLS 1.2 cipher suite uses RSA authentication.
 </article>
 
 <article class="doc-entry" id="v-cipher-suite-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-version" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L200" title="View source at line 200">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cipher-suite-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a></code><span class="doc-sig-links"><a href="#v-cipher-suite-version" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L239" title="View source at line 239">Source</a></span></div>
 <div class="doc-body">
 
 Return the `TlsVersion` to which a `TlsCipherSuite` belongs.
@@ -304,7 +304,7 @@ Return the `TlsVersion` to which a `TlsCipherSuite` belongs.
 </article>
 
 <article class="doc-entry" id="v-client-close">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-close</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-client-close" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3197" title="View source at line 3197">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-close</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-client-close" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3235" title="View source at line 3235">Source</a></span></div>
 <div class="doc-body">
 
 Emit an encrypted `close_notify` alert from a `TlsClient` and mark it closed.
@@ -313,7 +313,7 @@ Emit an encrypted `close_notify` alert from a `TlsClient` and mark it closed.
 </article>
 
 <article class="doc-entry" id="v-client-export-keying-material">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-export-keying-material</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-client-export-keying-material" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3103" title="View source at line 3103">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-export-keying-material</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-client-export-keying-material" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3141" title="View source at line 3141">Source</a></span></div>
 <div class="doc-body">
 
 Export keying material from an established `TlsClient` (RFC 8446 section 7.5 for TLS 1.3; RFC 5705 for TLS 1.2).
@@ -322,7 +322,7 @@ Export keying material from an established `TlsClient` (RFC 8446 section 7.5 for
 </article>
 
 <article class="doc-entry" id="v-client-feed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a>)</code><span class="doc-sig-links"><a href="#v-client-feed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3210" title="View source at line 3210">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a>)</code><span class="doc-sig-links"><a href="#v-client-feed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3248" title="View source at line 3248">Source</a></span></div>
 <div class="doc-body">
 
 Feed incoming wire bytes into a `TlsClient`, processing all complete TLS records.
@@ -331,7 +331,7 @@ Feed incoming wire bytes into a `TlsClient`, processing all complete TLS records
 </article>
 
 <article class="doc-entry" id="v-client-handshake-complete">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-handshake-complete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-client-handshake-complete" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3087" title="View source at line 3087">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-handshake-complete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-client-handshake-complete" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3125" title="View source at line 3125">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` if a `TlsClient` has completed the TLS handshake.
@@ -340,7 +340,7 @@ Return `True` if a `TlsClient` has completed the TLS handshake.
 </article>
 
 <article class="doc-entry" id="v-client-key-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-key-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-client-key-update" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3176" title="View source at line 3176">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-key-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-client-key-update" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3214" title="View source at line 3214">Source</a></span></div>
 <div class="doc-body">
 
 Initiate a TLS 1.3 `KeyUpdate` from an established `TlsClient` and advance its write keys.
@@ -349,7 +349,7 @@ Initiate a TLS 1.3 `KeyUpdate` from an established `TlsClient` and advance its w
 </article>
 
 <article class="doc-entry" id="v-client-send">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-send</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-client-send" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3166" title="View source at line 3166">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-send</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-client-send" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3204" title="View source at line 3204">Source</a></span></div>
 <div class="doc-body">
 
 Encrypt application data for transmission by an established `TlsClient`.
@@ -358,7 +358,7 @@ Encrypt application data for transmission by an established `TlsClient`.
 </article>
 
 <article class="doc-entry" id="v-client-start">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-start</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-client-start" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3134" title="View source at line 3134">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-start</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-client-start" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3172" title="View source at line 3172">Source</a></span></div>
 <div class="doc-body">
 
 Start a new TLS client handshake using `cfg` and at least 32 bytes of `entropy`, returning `(client, client_hello_wire_bytes)`.
@@ -367,7 +367,7 @@ Start a new TLS client handshake using `cfg` and at least 32 bytes of `entropy`,
 </article>
 
 <article class="doc-entry" id="v-client-state">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a></code><span class="doc-sig-links"><a href="#v-client-state" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3095" title="View source at line 3095">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a></code><span class="doc-sig-links"><a href="#v-client-state" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3133" title="View source at line 3133">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the negotiated `TlsConnectionState` of a `TlsClient`.
@@ -376,7 +376,7 @@ Inspect the negotiated `TlsConnectionState` of a `TlsClient`.
 </article>
 
 <article class="doc-entry" id="v-client-traffic-keys">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-traffic-keys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a></code><span class="doc-sig-links"><a href="#v-client-traffic-keys" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3113" title="View source at line 3113">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">client-traffic-keys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Client" title="crypto/tls.Client">Client</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a></code><span class="doc-sig-links"><a href="#v-client-traffic-keys" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3151" title="View source at line 3151">Source</a></span></div>
 <div class="doc-body">
 
 Extract active traffic keys, static/fixed IVs, negotiated version, and sequence numbers from an established `TlsClient`.
@@ -385,7 +385,7 @@ Extract active traffic keys, static/fixed IVs, negotiated version, and sequence 
 </article>
 
 <article class="doc-entry" id="v-config-alpn">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-alpn</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-config-alpn" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L936" title="View source at line 936">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-alpn</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-config-alpn" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L974" title="View source at line 974">Source</a></span></div>
 <div class="doc-body">
 
 Return the configured list of ALPN protocols.
@@ -394,7 +394,7 @@ Return the configured list of ALPN protocols.
 </article>
 
 <article class="doc-entry" id="v-config-certificate">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-certificate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a></code><span class="doc-sig-links"><a href="#v-config-certificate" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L916" title="View source at line 916">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-certificate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a></code><span class="doc-sig-links"><a href="#v-config-certificate" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L954" title="View source at line 954">Source</a></span></div>
 <div class="doc-body">
 
 Return the configured local certificate chain and key, if any.
@@ -403,7 +403,7 @@ Return the configured local certificate chain and key, if any.
 </article>
 
 <article class="doc-entry" id="v-config-cipher-suites">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-cipher-suites</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a></code><span class="doc-sig-links"><a href="#v-config-cipher-suites" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L924" title="View source at line 924">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-cipher-suites</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a></code><span class="doc-sig-links"><a href="#v-config-cipher-suites" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L962" title="View source at line 962">Source</a></span></div>
 <div class="doc-body">
 
 Return the configured list of cipher suites.
@@ -412,7 +412,7 @@ Return the configured list of cipher suites.
 </article>
 
 <article class="doc-entry" id="v-config-client-default">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-client-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-client-default" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L777" title="View source at line 777">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-client-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-client-default" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L815" title="View source at line 815">Source</a></span></div>
 <div class="doc-body">
 
 Default TLS client configuration: prefers TLS 1.3 with safe-subset TLS 1.2 fallback (`[Tls13, Tls12]`).
@@ -421,7 +421,7 @@ Default TLS client configuration: prefers TLS 1.3 with safe-subset TLS 1.2 fallb
 </article>
 
 <article class="doc-entry" id="v-config-curves">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-curves</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a></code><span class="doc-sig-links"><a href="#v-config-curves" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L928" title="View source at line 928">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-curves</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a></code><span class="doc-sig-links"><a href="#v-config-curves" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L966" title="View source at line 966">Source</a></span></div>
 <div class="doc-body">
 
 Return the configured list of ECDHE/KEM key-exchange groups.
@@ -430,7 +430,7 @@ Return the configured list of ECDHE/KEM key-exchange groups.
 </article>
 
 <article class="doc-entry" id="v-config-default">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-default" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L760" title="View source at line 760">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-default" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L798" title="View source at line 798">Source</a></span></div>
 <div class="doc-body">
 
 Default TLS configuration: TLS 1.3 only, prefers post-quantum hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` first with P-384/X25519/P-256 fallback, ML-DSA + P-384 + classical signatures.
@@ -439,7 +439,7 @@ Default TLS configuration: TLS 1.3 only, prefers post-quantum hybrid `X25519MLKE
 </article>
 
 <article class="doc-entry" id="v-config-disable-aes128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-aes128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-aes128" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1029" title="View source at line 1029">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-aes128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-aes128" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1067" title="View source at line 1067">Source</a></span></div>
 <div class="doc-body">
 
 Subtractive kill-switch: disable all 128-bit cipher suites in one call.
@@ -448,7 +448,7 @@ Subtractive kill-switch: disable all 128-bit cipher suites in one call.
 </article>
 
 <article class="doc-entry" id="v-config-disable-chacha20">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-chacha20</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-chacha20" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1035" title="View source at line 1035">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-chacha20</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-chacha20" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1073" title="View source at line 1073">Source</a></span></div>
 <div class="doc-body">
 
 Subtractive kill-switch: disable all ChaCha20-Poly1305 cipher suites in one call.
@@ -457,7 +457,7 @@ Subtractive kill-switch: disable all ChaCha20-Poly1305 cipher suites in one call
 </article>
 
 <article class="doc-entry" id="v-config-disable-cipher-suite">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-cipher-suite</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-cipher-suite" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L970" title="View source at line 970">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-cipher-suite</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-cipher-suite" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1008" title="View source at line 1008">Source</a></span></div>
 <div class="doc-body">
 
 Subtractive kill-switch: remove `suite` from the configured cipher suites.
@@ -466,7 +466,7 @@ Subtractive kill-switch: remove `suite` from the configured cipher suites.
 </article>
 
 <article class="doc-entry" id="v-config-disable-curve">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-curve</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-curve" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L976" title="View source at line 976">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-curve</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-curve" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1014" title="View source at line 1014">Source</a></span></div>
 <div class="doc-body">
 
 Subtractive kill-switch: remove `curve` from the configured ECDHE/KEM groups.
@@ -475,7 +475,7 @@ Subtractive kill-switch: remove `curve` from the configured ECDHE/KEM groups.
 </article>
 
 <article class="doc-entry" id="v-config-disable-ecc256">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-ecc256</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-ecc256" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1041" title="View source at line 1041">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-ecc256</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-ecc256" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1079" title="View source at line 1079">Source</a></span></div>
 <div class="doc-body">
 
 Subtractive kill-switch: disable standalone 256-bit ECC key exchange (`X25519`, `P-256`), 256-bit ECC signatures (`Ed25519`, `P-256`), and reject 256-bit ECC in X.509 chains and trust anchors.
@@ -484,7 +484,7 @@ Subtractive kill-switch: disable standalone 256-bit ECC key exchange (`X25519`, 
 </article>
 
 <article class="doc-entry" id="v-config-disable-feature">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-feature</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Feature" title="crypto/tls.Feature">Feature</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-feature" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1060" title="View source at line 1060">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-feature</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Feature" title="crypto/tls.Feature">Feature</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-feature" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1098" title="View source at line 1098">Source</a></span></div>
 <div class="doc-body">
 
 Subtractive kill-switch: disable a coarse-grained `TlsFeature` on `cfg`.
@@ -493,7 +493,7 @@ Subtractive kill-switch: disable a coarse-grained `TlsFeature` on `cfg`.
 </article>
 
 <article class="doc-entry" id="v-config-disable-rsa">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-rsa</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-rsa" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1022" title="View source at line 1022">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-rsa</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-rsa" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1060" title="View source at line 1060">Source</a></span></div>
 <div class="doc-body">
 
 Subtractive kill-switch: disable ALL RSA cipher suites and ALL RSA signature schemes in one call.
@@ -502,7 +502,7 @@ Subtractive kill-switch: disable ALL RSA cipher suites and ALL RSA signature sch
 </article>
 
 <article class="doc-entry" id="v-config-disable-signature-scheme">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-signature-scheme</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-signature-scheme" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L982" title="View source at line 982">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-signature-scheme</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-signature-scheme" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1020" title="View source at line 1020">Source</a></span></div>
 <div class="doc-body">
 
 Subtractive kill-switch: remove `scheme` from the configured signature schemes.
@@ -511,7 +511,7 @@ Subtractive kill-switch: remove `scheme` from the configured signature schemes.
 </article>
 
 <article class="doc-entry" id="v-config-disable-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-version" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L964" title="View source at line 964">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-disable-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-disable-version" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1002" title="View source at line 1002">Source</a></span></div>
 <div class="doc-body">
 
 Subtractive kill-switch: remove `ver` from the configured TLS versions.
@@ -520,7 +520,7 @@ Subtractive kill-switch: remove `ver` from the configured TLS versions.
 </article>
 
 <article class="doc-entry" id="v-config-feature-policy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-feature-policy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-FeaturePolicy" title="crypto/tls.FeaturePolicy">FeaturePolicy</a></code><span class="doc-sig-links"><a href="#v-config-feature-policy" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L944" title="View source at line 944">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-feature-policy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-FeaturePolicy" title="crypto/tls.FeaturePolicy">FeaturePolicy</a></code><span class="doc-sig-links"><a href="#v-config-feature-policy" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L982" title="View source at line 982">Source</a></span></div>
 <div class="doc-body">
 
 Return the configured `TlsFeaturePolicy`.
@@ -529,7 +529,7 @@ Return the configured `TlsFeaturePolicy`.
 </article>
 
 <article class="doc-entry" id="v-config-insecure-skip-verify">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-insecure-skip-verify</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-config-insecure-skip-verify" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L912" title="View source at line 912">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-insecure-skip-verify</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-config-insecure-skip-verify" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L950" title="View source at line 950">Source</a></span></div>
 <div class="doc-body">
 
 Return whether certificate verification is skipped.
@@ -538,7 +538,7 @@ Return whether certificate verification is skipped.
 </article>
 
 <article class="doc-entry" id="v-config-now">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-now</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-config-now" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L940" title="View source at line 940">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-now</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-config-now" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L978" title="View source at line 978">Source</a></span></div>
 <div class="doc-body">
 
 Return the configured Unix timestamp in seconds.
@@ -547,7 +547,7 @@ Return the configured Unix timestamp in seconds.
 </article>
 
 <article class="doc-entry" id="v-config-pqc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-pqc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-pqc" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L803" title="View source at line 803">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-pqc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-pqc" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L841" title="View source at line 841">Source</a></span></div>
 <div class="doc-body">
 
 CNSA 2.0 / pure post-quantum TLS configuration: TLS 1.3 with `TLS_AES_256_GCM_SHA384`, ML-KEM-1024 / hybrid ML-KEM key exchange, and ML-DSA-only certificate chains and signatures.
@@ -556,7 +556,7 @@ CNSA 2.0 / pure post-quantum TLS configuration: TLS 1.3 with `TLS_AES_256_GCM_SH
 </article>
 
 <article class="doc-entry" id="v-config-roots">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-roots</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-CertPool" title="crypto/x509.CertPool">CertPool</a></code><span class="doc-sig-links"><a href="#v-config-roots" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L908" title="View source at line 908">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-roots</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-CertPool" title="crypto/x509.CertPool">CertPool</a></code><span class="doc-sig-links"><a href="#v-config-roots" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L946" title="View source at line 946">Source</a></span></div>
 <div class="doc-body">
 
 Return the configured root CA pool.
@@ -565,7 +565,7 @@ Return the configured root CA pool.
 </article>
 
 <article class="doc-entry" id="v-config-server-default">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-server-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-server-default" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L782" title="View source at line 782">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-server-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-server-default" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L820" title="View source at line 820">Source</a></span></div>
 <div class="doc-body">
 
 Default TLS server configuration: TLS 1.3 only (`[Tls13]`); TLS 1.2 is off unless explicitly opted in.
@@ -574,7 +574,7 @@ Default TLS server configuration: TLS 1.3 only (`[Tls13]`); TLS 1.2 is off unles
 </article>
 
 <article class="doc-entry" id="v-config-server-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-server-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-config-server-name" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L904" title="View source at line 904">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-server-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-config-server-name" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L942" title="View source at line 942">Source</a></span></div>
 <div class="doc-body">
 
 Return the configured server name.
@@ -583,7 +583,7 @@ Return the configured server name.
 </article>
 
 <article class="doc-entry" id="v-config-signature-schemes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-signature-schemes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a></code><span class="doc-sig-links"><a href="#v-config-signature-schemes" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L932" title="View source at line 932">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-signature-schemes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a></code><span class="doc-sig-links"><a href="#v-config-signature-schemes" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L970" title="View source at line 970">Source</a></span></div>
 <div class="doc-body">
 
 Return the configured list of allowed signature schemes.
@@ -592,7 +592,7 @@ Return the configured list of allowed signature schemes.
 </article>
 
 <article class="doc-entry" id="v-config-strict">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-strict</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-strict" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L786" title="View source at line 786">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-strict</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-strict" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L824" title="View source at line 824">Source</a></span></div>
 <div class="doc-body">
 
 Strict NSA-advisory-hardened TLS configuration: TLS 1.3 only, zero standalone 256-bit ECC key exchange or signatures, >=3072-bit RSA minimum, and chain-wide 256-bit ECC rejection (including trust anchors).
@@ -601,7 +601,7 @@ Strict NSA-advisory-hardened TLS configuration: TLS 1.3 only, zero standalone 25
 </article>
 
 <article class="doc-entry" id="v-config-validate">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-validate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-config-validate" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1118" title="View source at line 1118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-validate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-config-validate" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1156" title="View source at line 1156">Source</a></span></div>
 <div class="doc-body">
 
 Fail-closed startup validator for `TlsConfig`.
@@ -611,7 +611,7 @@ Rejects empty versions, curves, or signature schemes, or any enabled version wit
 </article>
 
 <article class="doc-entry" id="v-config-versions">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-versions</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a></code><span class="doc-sig-links"><a href="#v-config-versions" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L920" title="View source at line 920">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-versions</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a></code><span class="doc-sig-links"><a href="#v-config-versions" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L958" title="View source at line 958">Source</a></span></div>
 <div class="doc-body">
 
 Return the configured ordered list of allowed TLS versions.
@@ -620,7 +620,7 @@ Return the configured ordered list of allowed TLS versions.
 </article>
 
 <article class="doc-entry" id="v-config-with-alpn">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-alpn</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-alpn" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L886" title="View source at line 886">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-alpn</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-alpn" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L924" title="View source at line 924">Source</a></span></div>
 <div class="doc-body">
 
 Set the ordered list of supported ALPN application protocols (e.g. `["h2", "http/1.1"]`).
@@ -629,7 +629,7 @@ Set the ordered list of supported ALPN application protocols (e.g. `["h2", "http
 </article>
 
 <article class="doc-entry" id="v-config-with-certificate">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-certificate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-certificate" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L840" title="View source at line 840">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-certificate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-certificate" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L878" title="View source at line 878">Source</a></span></div>
 <div class="doc-body">
 
 Attach a local certificate chain and private key (required for servers, optional for mTLS clients).
@@ -640,7 +640,7 @@ table that makes each X25519 key share cheap (a few milliseconds to build, once)
 </article>
 
 <article class="doc-entry" id="v-config-with-cipher-suites">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-cipher-suites</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-cipher-suites" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L868" title="View source at line 868">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-cipher-suites</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-cipher-suites" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L906" title="View source at line 906">Source</a></span></div>
 <div class="doc-body">
 
 Override the ordered list of allowed AEAD cipher suites.
@@ -649,7 +649,7 @@ Override the ordered list of allowed AEAD cipher suites.
 </article>
 
 <article class="doc-entry" id="v-config-with-curves">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-curves</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-curves" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L874" title="View source at line 874">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-curves</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-curves" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L912" title="View source at line 912">Source</a></span></div>
 <div class="doc-body">
 
 Override the ordered list of allowed ECDHE/KEM key-exchange groups.
@@ -658,7 +658,7 @@ Override the ordered list of allowed ECDHE/KEM key-exchange groups.
 </article>
 
 <article class="doc-entry" id="v-config-with-feature-policy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-feature-policy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-FeaturePolicy" title="crypto/tls.FeaturePolicy">FeaturePolicy</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-feature-policy" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L898" title="View source at line 898">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-feature-policy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-FeaturePolicy" title="crypto/tls.FeaturePolicy">FeaturePolicy</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-feature-policy" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L936" title="View source at line 936">Source</a></span></div>
 <div class="doc-body">
 
 Override the `TlsFeaturePolicy` hardening flags.
@@ -667,7 +667,7 @@ Override the `TlsFeaturePolicy` hardening flags.
 </article>
 
 <article class="doc-entry" id="v-config-with-insecure-skip-verify">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-insecure-skip-verify</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-insecure-skip-verify" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L832" title="View source at line 832">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-insecure-skip-verify</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-insecure-skip-verify" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L870" title="View source at line 870">Source</a></span></div>
 <div class="doc-body">
 
 Enable or disable certificate chain and hostname verification (testing only).
@@ -676,7 +676,7 @@ Enable or disable certificate chain and hostname verification (testing only).
 </article>
 
 <article class="doc-entry" id="v-config-with-now">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-now</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-now" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L892" title="View source at line 892">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-now</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-now" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L930" title="View source at line 930">Source</a></span></div>
 <div class="doc-body">
 
 Set the verification wall-clock timestamp in Unix seconds.
@@ -685,7 +685,7 @@ Set the verification wall-clock timestamp in Unix seconds.
 </article>
 
 <article class="doc-entry" id="v-config-with-roots">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-roots</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-CertPool" title="crypto/x509.CertPool">CertPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-roots" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L826" title="View source at line 826">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-roots</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-CertPool" title="crypto/x509.CertPool">CertPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-roots" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L864" title="View source at line 864">Source</a></span></div>
 <div class="doc-body">
 
 Set the trusted root CA `CertPool` used to verify peer certificates.
@@ -694,7 +694,7 @@ Set the trusted root CA `CertPool` used to verify peer certificates.
 </article>
 
 <article class="doc-entry" id="v-config-with-server-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-server-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-server-name" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L820" title="View source at line 820">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-server-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-server-name" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L858" title="View source at line 858">Source</a></span></div>
 <div class="doc-body">
 
 Set the expected server hostname (used for SNI when non-IP and X.509 hostname verification).
@@ -703,7 +703,7 @@ Set the expected server hostname (used for SNI when non-IP and X.509 hostname ve
 </article>
 
 <article class="doc-entry" id="v-config-with-session-tickets">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-session-tickets</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-session-tickets" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L856" title="View source at line 856">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-session-tickets</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-session-tickets" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L894" title="View source at line 894">Source</a></span></div>
 <div class="doc-body">
 
 Let a server resume sessions (RFC 8446 section 2.2). After each handshake
@@ -722,7 +722,7 @@ Tickets expire after two hours. An empty key disables them.
 </article>
 
 <article class="doc-entry" id="v-config-with-signature-schemes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-signature-schemes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-signature-schemes" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L880" title="View source at line 880">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-signature-schemes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-signature-schemes" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L918" title="View source at line 918">Source</a></span></div>
 <div class="doc-body">
 
 Override the ordered list of allowed signature schemes.
@@ -731,7 +731,7 @@ Override the ordered list of allowed signature schemes.
 </article>
 
 <article class="doc-entry" id="v-config-with-versions">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-versions</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-versions" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L862" title="View source at line 862">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-with-versions</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a></code><span class="doc-sig-links"><a href="#v-config-with-versions" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L900" title="View source at line 900">Source</a></span></div>
 <div class="doc-body">
 
 Override the ordered list of allowed TLS protocol versions.
@@ -740,7 +740,7 @@ Override the ordered list of allowed TLS protocol versions.
 </article>
 
 <article class="doc-entry" id="v-curve-equal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">curve-equal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-curve-equal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L269" title="View source at line 269">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">curve-equal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-curve-equal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L308" title="View source at line 308">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` when two `TlsCurve` values are equal.
@@ -749,7 +749,7 @@ Return `True` when two `TlsCurve` values are equal.
 </article>
 
 <article class="doc-entry" id="v-curve-from-id">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">curve-from-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a></code><span class="doc-sig-links"><a href="#v-curve-from-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L257" title="View source at line 257">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">curve-from-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a></code><span class="doc-sig-links"><a href="#v-curve-from-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L296" title="View source at line 296">Source</a></span></div>
 <div class="doc-body">
 
 Decode a 16-bit NamedGroup wire identifier into a supported `TlsCurve`.
@@ -758,7 +758,7 @@ Decode a 16-bit NamedGroup wire identifier into a supported `TlsCurve`.
 </article>
 
 <article class="doc-entry" id="v-curve-id">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">curve-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-curve-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L246" title="View source at line 246">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">curve-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Curve" title="crypto/tls.Curve">Curve</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-curve-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L285" title="View source at line 285">Source</a></span></div>
 <div class="doc-body">
 
 Return the 16-bit NamedGroup wire identifier of a `TlsCurve`.
@@ -767,7 +767,7 @@ Return the 16-bit NamedGroup wire identifier of a `TlsCurve`.
 </article>
 
 <article class="doc-entry" id="v-derive-secret">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">derive-secret</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-derive-secret" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1563" title="View source at line 1563">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">derive-secret</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-derive-secret" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1601" title="View source at line 1601">Source</a></span></div>
 <div class="doc-body">
 
 RFC 8446 section 7.1 `Derive-Secret(secret, label, transcript_hash)`.
@@ -776,7 +776,7 @@ RFC 8446 section 7.1 `Derive-Secret(secret, label, transcript_hash)`.
 </article>
 
 <article class="doc-entry" id="v-error-alert">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-alert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Alert" title="crypto/tls.Alert">Alert</a></code><span class="doc-sig-links"><a href="#v-error-alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L552" title="View source at line 552">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-alert</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Alert" title="crypto/tls.Alert">Alert</a></code><span class="doc-sig-links"><a href="#v-error-alert" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L591" title="View source at line 591">Source</a></span></div>
 <div class="doc-body">
 
 Map a `TlsError` to the RFC 8446 alert description suitable for notifying a peer.
@@ -785,7 +785,7 @@ Map a `TlsError` to the RFC 8446 alert description suitable for notifying a peer
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L530" title="View source at line 530">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L569" title="View source at line 569">Source</a></span></div>
 <div class="doc-body">
 
 Render a readable diagnostic for a `TlsError`.
@@ -794,7 +794,7 @@ Render a readable diagnostic for a `TlsError`.
 </article>
 
 <article class="doc-entry" id="v-export-keying-material">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">export-keying-material</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-export-keying-material" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1590" title="View source at line 1590">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">export-keying-material</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-export-keying-material" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1628" title="View source at line 1628">Source</a></span></div>
 <div class="doc-body">
 
 Derive RFC 8446 section 7.5 TLS-Exporter keying material from an exporter master secret.
@@ -803,7 +803,7 @@ Derive RFC 8446 section 7.5 TLS-Exporter keying material from an exporter master
 </article>
 
 <article class="doc-entry" id="v-feature-policy-default">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">feature-policy-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-FeaturePolicy" title="crypto/tls.FeaturePolicy">FeaturePolicy</a></code><span class="doc-sig-links"><a href="#v-feature-policy-default" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L673" title="View source at line 673">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">feature-policy-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-FeaturePolicy" title="crypto/tls.FeaturePolicy">FeaturePolicy</a></code><span class="doc-sig-links"><a href="#v-feature-policy-default" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L711" title="View source at line 711">Source</a></span></div>
 <div class="doc-body">
 
 Default hardened TLS feature policy (EMS, `renegotiation_info`, downgrade canary, >=2048-bit RSA).
@@ -812,7 +812,7 @@ Default hardened TLS feature policy (EMS, `renegotiation_info`, downgrade canary
 </article>
 
 <article class="doc-entry" id="v-feature-policy-pqc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">feature-policy-pqc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-FeaturePolicy" title="crypto/tls.FeaturePolicy">FeaturePolicy</a></code><span class="doc-sig-links"><a href="#v-feature-policy-pqc" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L703" title="View source at line 703">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">feature-policy-pqc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-FeaturePolicy" title="crypto/tls.FeaturePolicy">FeaturePolicy</a></code><span class="doc-sig-links"><a href="#v-feature-policy-pqc" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L741" title="View source at line 741">Source</a></span></div>
 <div class="doc-body">
 
 CNSA 2.0 / post-quantum-only TLS feature policy (ML-DSA certificate chains and trust anchors only, rejecting all classical keys).
@@ -821,7 +821,7 @@ CNSA 2.0 / post-quantum-only TLS feature policy (ML-DSA certificate chains and t
 </article>
 
 <article class="doc-entry" id="v-feature-policy-strict">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">feature-policy-strict</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-FeaturePolicy" title="crypto/tls.FeaturePolicy">FeaturePolicy</a></code><span class="doc-sig-links"><a href="#v-feature-policy-strict" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L688" title="View source at line 688">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">feature-policy-strict</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-FeaturePolicy" title="crypto/tls.FeaturePolicy">FeaturePolicy</a></code><span class="doc-sig-links"><a href="#v-feature-policy-strict" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L726" title="View source at line 726">Source</a></span></div>
 <div class="doc-body">
 
 Strict TLS feature policy (all default protections plus 3072-bit minimum RSA and 256-bit ECC rejection across leaf, intermediates, and trust anchors).
@@ -830,7 +830,7 @@ Strict TLS feature policy (all default protections plus 3072-bit minimum RSA and
 </article>
 
 <article class="doc-entry" id="v-finished-verify-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">finished-verify-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-finished-verify-data" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1578" title="View source at line 1578">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">finished-verify-data</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-finished-verify-data" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1616" title="View source at line 1616">Source</a></span></div>
 <div class="doc-body">
 
 Compute the RFC 8446 section 4.4.4 `Finished` verify_data from a traffic secret and transcript hash.
@@ -839,7 +839,7 @@ Compute the RFC 8446 section 4.4.4 `Finished` verify_data from a traffic secret 
 </article>
 
 <article class="doc-entry" id="v-hkdf-expand-label">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hkdf-expand-label</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-hkdf-expand-label" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1545" title="View source at line 1545">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hkdf-expand-label</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-hkdf-expand-label" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1583" title="View source at line 1583">Source</a></span></div>
 <div class="doc-body">
 
 RFC 8446 section 7.1 `HKDF-Expand-Label(secret, label, context, length)`.
@@ -848,7 +848,7 @@ RFC 8446 section 7.1 `HKDF-Expand-Label(secret, label, context, length)`.
 </article>
 
 <article class="doc-entry" id="v-hkdf-extract">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hkdf-extract</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-hkdf-extract" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1496" title="View source at line 1496">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hkdf-extract</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-hkdf-extract" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1534" title="View source at line 1534">Source</a></span></div>
 <div class="doc-body">
 
 RFC 5869 `HKDF-Extract(salt, ikm)` using the cipher suite's hash function.
@@ -857,7 +857,7 @@ RFC 5869 `HKDF-Extract(salt, ikm)` using the cipher suite's hash function.
 </article>
 
 <article class="doc-entry" id="v-load-x509-key-pair">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">load-x509-key-pair</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a></code><span class="doc-sig-links"><a href="#v-load-x509-key-pair" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L606" title="View source at line 606">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">load-x509-key-pair</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Certificate" title="crypto/tls.Certificate">Certificate</a></code><span class="doc-sig-links"><a href="#v-load-x509-key-pair" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L645" title="View source at line 645">Source</a></span></div>
 <div class="doc-body">
 
 Parse a PEM-encoded certificate chain and PEM-encoded private key into a `TlsCertificate`.
@@ -866,7 +866,7 @@ Parse a PEM-encoded certificate chain and PEM-encoded private key into a `TlsCer
 </article>
 
 <article class="doc-entry" id="v-max-record-seq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-record-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-max-record-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1725" title="View source at line 1725">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-record-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-max-record-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1763" title="View source at line 1763">Source</a></span></div>
 <div class="doc-body">
 
 RFC 8446 section 5.3 exclusive upper bound on 64-bit record sequence numbers (`2^64 - 1`).
@@ -876,7 +876,7 @@ Reaching this limit MUST trigger a KeyUpdate or connection termination rather th
 </article>
 
 <article class="doc-entry" id="v-out-data">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">out-data</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-out-data" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1189" title="View source at line 1189">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">out-data</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-out-data" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1227" title="View source at line 1227">Source</a></span></div>
 <div class="doc-body">
 
 Extract decrypted application payload bytes received from the peer from a `TlsOutput`.
@@ -885,7 +885,7 @@ Extract decrypted application payload bytes received from the peer from a `TlsOu
 </article>
 
 <article class="doc-entry" id="v-out-eof">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">out-eof</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-out-eof" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1193" title="View source at line 1193">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">out-eof</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-out-eof" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1231" title="View source at line 1231">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` if the peer has sent `close_notify`.
@@ -894,7 +894,7 @@ Return `True` if the peer has sent `close_notify`.
 </article>
 
 <article class="doc-entry" id="v-out-state">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">out-state</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-out-state" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1181" title="View source at line 1181">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">out-state</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-out-state" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1219" title="View source at line 1219">Source</a></span></div>
 <div class="doc-body">
 
 Extract the updated state machine from a `TlsOutput`.
@@ -903,7 +903,7 @@ Extract the updated state machine from a `TlsOutput`.
 </article>
 
 <article class="doc-entry" id="v-out-wire">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">out-wire</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-out-wire" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1185" title="View source at line 1185">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">out-wire</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-out-wire" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1223" title="View source at line 1223">Source</a></span></div>
 <div class="doc-body">
 
 Extract outbound TLS wire bytes to send to the peer from a `TlsOutput`.
@@ -912,7 +912,7 @@ Extract outbound TLS wire bytes to send to the peer from a `TlsOutput`.
 </article>
 
 <article class="doc-entry" id="v-record-max-ciphertext">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-max-ciphertext</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-record-max-ciphertext" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1720" title="View source at line 1720">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-max-ciphertext</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-record-max-ciphertext" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1758" title="View source at line 1758">Source</a></span></div>
 <div class="doc-body">
 
 RFC 8446 section 5.2 maximum `TLSCiphertext` payload length (`2^14 + 256 = 16640` bytes).
@@ -921,7 +921,7 @@ RFC 8446 section 5.2 maximum `TLSCiphertext` payload length (`2^14 + 256 = 16640
 </article>
 
 <article class="doc-entry" id="v-record-max-plaintext">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-max-plaintext</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-record-max-plaintext" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1716" title="View source at line 1716">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-max-plaintext</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-record-max-plaintext" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1754" title="View source at line 1754">Source</a></span></div>
 <div class="doc-body">
 
 RFC 8446 section 5.1 maximum unencrypted plaintext fragment length (`2^14 = 16384` bytes).
@@ -930,7 +930,7 @@ RFC 8446 section 5.1 maximum unencrypted plaintext fragment length (`2^14 = 1638
 </article>
 
 <article class="doc-entry" id="v-record-nonce">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-nonce</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-record-nonce" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1729" title="View source at line 1729">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-nonce</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-record-nonce" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1767" title="View source at line 1767">Source</a></span></div>
 <div class="doc-body">
 
 Compute the 12-byte per-record AEAD nonce by XORing the static IV with the big-endian sequence number.
@@ -939,7 +939,7 @@ Compute the 12-byte per-record AEAD nonce by XORing the static IV with the big-e
 </article>
 
 <article class="doc-entry" id="v-record-open">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-record-open" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1941" title="View source at line 1941">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-record-open" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1979" title="View source at line 1979">Source</a></span></div>
 <div class="doc-body">
 
 Open a single TLS 1.3 encrypted record (5-byte header + ciphertext + tag), returning `(inner_content_type, plaintext)`.
@@ -948,7 +948,7 @@ Open a single TLS 1.3 encrypted record (5-byte header + ciphertext + tag), retur
 </article>
 
 <article class="doc-entry" id="v-record-seal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-seal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-record-seal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1932" title="View source at line 1932">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-seal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-record-seal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1970" title="View source at line 1970">Source</a></span></div>
 <div class="doc-body">
 
 Seal a single TLS 1.3 encrypted record from explicit key, IV, sequence number, inner content type, and plaintext.
@@ -957,7 +957,7 @@ Seal a single TLS 1.3 encrypted record from explicit key, IV, sequence number, i
 </article>
 
 <article class="doc-entry" id="v-server-close">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-close</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-server-close" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L4034" title="View source at line 4034">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-close</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-server-close" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L4072" title="View source at line 4072">Source</a></span></div>
 <div class="doc-body">
 
 Emit an encrypted `close_notify` alert from a `TlsServer` and mark it closed.
@@ -966,7 +966,7 @@ Emit an encrypted `close_notify` alert from a `TlsServer` and mark it closed.
 </article>
 
 <article class="doc-entry" id="v-server-export-keying-material">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-export-keying-material</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-server-export-keying-material" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3959" title="View source at line 3959">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-export-keying-material</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-server-export-keying-material" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3997" title="View source at line 3997">Source</a></span></div>
 <div class="doc-body">
 
 Export keying material from an established `TlsServer` (RFC 8446 section 7.5 for TLS 1.3; RFC 5705 for TLS 1.2).
@@ -975,7 +975,7 @@ Export keying material from an established `TlsServer` (RFC 8446 section 7.5 for
 </article>
 
 <article class="doc-entry" id="v-server-feed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a>)</code><span class="doc-sig-links"><a href="#v-server-feed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L4047" title="View source at line 4047">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-feed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Output" title="crypto/tls.Output">Output</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a>)</code><span class="doc-sig-links"><a href="#v-server-feed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L4085" title="View source at line 4085">Source</a></span></div>
 <div class="doc-body">
 
 Feed incoming wire bytes into a `TlsServer`, processing all complete TLS records.
@@ -984,7 +984,7 @@ Feed incoming wire bytes into a `TlsServer`, processing all complete TLS records
 </article>
 
 <article class="doc-entry" id="v-server-handshake-complete">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-handshake-complete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-server-handshake-complete" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3944" title="View source at line 3944">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-handshake-complete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-server-handshake-complete" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3982" title="View source at line 3982">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` if a `TlsServer` has completed the TLS handshake.
@@ -993,7 +993,7 @@ Return `True` if a `TlsServer` has completed the TLS handshake.
 </article>
 
 <article class="doc-entry" id="v-server-key-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-key-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-server-key-update" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L4013" title="View source at line 4013">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-key-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-server-key-update" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L4051" title="View source at line 4051">Source</a></span></div>
 <div class="doc-body">
 
 Initiate a TLS 1.3 `KeyUpdate` from an established `TlsServer` and advance its write keys.
@@ -1002,7 +1002,7 @@ Initiate a TLS 1.3 `KeyUpdate` from an established `TlsServer` and advance its w
 </article>
 
 <article class="doc-entry" id="v-server-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a></code><span class="doc-sig-links"><a href="#v-server-new" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3983" title="View source at line 3983">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Config" title="crypto/tls.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a></code><span class="doc-sig-links"><a href="#v-server-new" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L4021" title="View source at line 4021">Source</a></span></div>
 <div class="doc-body">
 
 Create a new sans-I/O TLS server ready to accept a `ClientHello`.
@@ -1011,7 +1011,7 @@ Create a new sans-I/O TLS server ready to accept a `ClientHello`.
 </article>
 
 <article class="doc-entry" id="v-server-send">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-send</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-server-send" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L4003" title="View source at line 4003">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-send</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-server-send" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L4041" title="View source at line 4041">Source</a></span></div>
 <div class="doc-body">
 
 Encrypt application data for transmission by an established `TlsServer`.
@@ -1020,7 +1020,7 @@ Encrypt application data for transmission by an established `TlsServer`.
 </article>
 
 <article class="doc-entry" id="v-server-state">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a></code><span class="doc-sig-links"><a href="#v-server-state" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3952" title="View source at line 3952">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a></code><span class="doc-sig-links"><a href="#v-server-state" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3990" title="View source at line 3990">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the negotiated `TlsConnectionState` of a `TlsServer`.
@@ -1029,7 +1029,7 @@ Inspect the negotiated `TlsConnectionState` of a `TlsServer`.
 </article>
 
 <article class="doc-entry" id="v-server-traffic-keys">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-traffic-keys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a></code><span class="doc-sig-links"><a href="#v-server-traffic-keys" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L3969" title="View source at line 3969">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">server-traffic-keys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Server" title="crypto/tls.Server">Server</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a></code><span class="doc-sig-links"><a href="#v-server-traffic-keys" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L4007" title="View source at line 4007">Source</a></span></div>
 <div class="doc-body">
 
 Extract active traffic keys, static/fixed IVs, negotiated version, and sequence numbers from an established `TlsServer`.
@@ -1038,7 +1038,7 @@ Extract active traffic keys, static/fixed IVs, negotiated version, and sequence 
 </article>
 
 <article class="doc-entry" id="v-signature-scheme-equal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">signature-scheme-equal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-signature-scheme-equal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L348" title="View source at line 348">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">signature-scheme-equal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-signature-scheme-equal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L387" title="View source at line 387">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` when two `TlsSignatureScheme` values are equal.
@@ -1047,7 +1047,7 @@ Return `True` when two `TlsSignatureScheme` values are equal.
 </article>
 
 <article class="doc-entry" id="v-signature-scheme-from-id">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">signature-scheme-from-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a></code><span class="doc-sig-links"><a href="#v-signature-scheme-from-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L331" title="View source at line 331">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">signature-scheme-from-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a></code><span class="doc-sig-links"><a href="#v-signature-scheme-from-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L370" title="View source at line 370">Source</a></span></div>
 <div class="doc-body">
 
 Decode a 16-bit wire identifier into a supported `TlsSignatureScheme`.
@@ -1056,7 +1056,7 @@ Decode a 16-bit wire identifier into a supported `TlsSignatureScheme`.
 </article>
 
 <article class="doc-entry" id="v-signature-scheme-id">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">signature-scheme-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-signature-scheme-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L315" title="View source at line 315">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">signature-scheme-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-SignatureScheme" title="crypto/tls.SignatureScheme">SignatureScheme</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-signature-scheme-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L354" title="View source at line 354">Source</a></span></div>
 <div class="doc-body">
 
 Return the 16-bit wire identifier of a `TlsSignatureScheme`.
@@ -1065,7 +1065,7 @@ Return the 16-bit wire identifier of a `TlsSignatureScheme`.
 </article>
 
 <article class="doc-entry" id="v-state-cipher-suite">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-cipher-suite</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a></code><span class="doc-sig-links"><a href="#v-state-cipher-suite" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1152" title="View source at line 1152">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-cipher-suite</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a></code><span class="doc-sig-links"><a href="#v-state-cipher-suite" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1190" title="View source at line 1190">Source</a></span></div>
 <div class="doc-body">
 
 Return the negotiated cipher suite.
@@ -1074,7 +1074,7 @@ Return the negotiated cipher suite.
 </article>
 
 <article class="doc-entry" id="v-state-handshake-complete">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-handshake-complete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-state-handshake-complete" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1168" title="View source at line 1168">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-handshake-complete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-state-handshake-complete" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1206" title="View source at line 1206">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` once the TLS 1.3 handshake has completed.
@@ -1083,7 +1083,7 @@ Return `True` once the TLS 1.3 handshake has completed.
 </article>
 
 <article class="doc-entry" id="v-state-negotiated-protocol">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-negotiated-protocol</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-state-negotiated-protocol" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1160" title="View source at line 1160">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-negotiated-protocol</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-state-negotiated-protocol" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1198" title="View source at line 1198">Source</a></span></div>
 <div class="doc-body">
 
 Return the negotiated ALPN protocol, or empty string if none was negotiated.
@@ -1092,7 +1092,7 @@ Return the negotiated ALPN protocol, or empty string if none was negotiated.
 </article>
 
 <article class="doc-entry" id="v-state-peer-certificates">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-peer-certificates</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-Certificate" title="crypto/x509.Certificate">Certificate</a></code><span class="doc-sig-links"><a href="#v-state-peer-certificates" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1164" title="View source at line 1164">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-peer-certificates</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/x509/#t-Certificate" title="crypto/x509.Certificate">Certificate</a></code><span class="doc-sig-links"><a href="#v-state-peer-certificates" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1202" title="View source at line 1202">Source</a></span></div>
 <div class="doc-body">
 
 Return the peer's presented certificate chain (leaf first).
@@ -1101,7 +1101,7 @@ Return the peer's presented certificate chain (leaf first).
 </article>
 
 <article class="doc-entry" id="v-state-peer-closed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-peer-closed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-state-peer-closed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1172" title="View source at line 1172">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-peer-closed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-state-peer-closed" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1210" title="View source at line 1210">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` once the remote peer has sent `close_notify`.
@@ -1110,7 +1110,7 @@ Return `True` once the remote peer has sent `close_notify`.
 </article>
 
 <article class="doc-entry" id="v-state-server-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-server-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-state-server-name" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1156" title="View source at line 1156">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-server-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-state-server-name" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1194" title="View source at line 1194">Source</a></span></div>
 <div class="doc-body">
 
 Return the SNI server name negotiated or requested on the connection.
@@ -1119,7 +1119,7 @@ Return the SNI server name negotiated or requested on the connection.
 </article>
 
 <article class="doc-entry" id="v-state-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a></code><span class="doc-sig-links"><a href="#v-state-version" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1148" title="View source at line 1148">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-ConnectionState" title="crypto/tls.ConnectionState">ConnectionState</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a></code><span class="doc-sig-links"><a href="#v-state-version" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1186" title="View source at line 1186">Source</a></span></div>
 <div class="doc-body">
 
 Return the negotiated TLS version.
@@ -1128,7 +1128,7 @@ Return the negotiated TLS version.
 </article>
 
 <article class="doc-entry" id="v-tkm-rx-iv">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-rx-iv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-rx-iv" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1235" title="View source at line 1235">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-rx-iv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-rx-iv" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1273" title="View source at line 1273">Source</a></span></div>
 <div class="doc-body">
 
 Return the active receive static IV (12 bytes for TLS 1.3 / TLS 1.2 ChaCha20, 4-byte fixed IV for TLS 1.2 AES-GCM).
@@ -1137,7 +1137,7 @@ Return the active receive static IV (12 bytes for TLS 1.3 / TLS 1.2 ChaCha20, 4-
 </article>
 
 <article class="doc-entry" id="v-tkm-rx-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-rx-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-rx-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1231" title="View source at line 1231">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-rx-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-rx-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1269" title="View source at line 1269">Source</a></span></div>
 <div class="doc-body">
 
 Return the active receive AEAD key bytes of exported traffic key material.
@@ -1146,7 +1146,7 @@ Return the active receive AEAD key bytes of exported traffic key material.
 </article>
 
 <article class="doc-entry" id="v-tkm-rx-secret">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-rx-secret</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-rx-secret" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1227" title="View source at line 1227">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-rx-secret</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-rx-secret" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1265" title="View source at line 1265">Source</a></span></div>
 <div class="doc-body">
 
 Return the active receive traffic secret of exported traffic key material.
@@ -1155,7 +1155,7 @@ Return the active receive traffic secret of exported traffic key material.
 </article>
 
 <article class="doc-entry" id="v-tkm-rx-seq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-rx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tkm-rx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1239" title="View source at line 1239">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-rx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tkm-rx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1277" title="View source at line 1277">Source</a></span></div>
 <div class="doc-body">
 
 Return the next receive record sequence number of exported traffic key material.
@@ -1164,7 +1164,7 @@ Return the next receive record sequence number of exported traffic key material.
 </article>
 
 <article class="doc-entry" id="v-tkm-suite">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-suite</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a></code><span class="doc-sig-links"><a href="#v-tkm-suite" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1207" title="View source at line 1207">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-suite</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a></code><span class="doc-sig-links"><a href="#v-tkm-suite" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1245" title="View source at line 1245">Source</a></span></div>
 <div class="doc-body">
 
 Return the negotiated cipher suite of exported traffic key material.
@@ -1173,7 +1173,7 @@ Return the negotiated cipher suite of exported traffic key material.
 </article>
 
 <article class="doc-entry" id="v-tkm-tx-iv">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-tx-iv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-tx-iv" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1219" title="View source at line 1219">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-tx-iv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-tx-iv" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1257" title="View source at line 1257">Source</a></span></div>
 <div class="doc-body">
 
 Return the active transmit static IV (12 bytes for TLS 1.3 / TLS 1.2 ChaCha20, 4-byte fixed IV for TLS 1.2 AES-GCM).
@@ -1182,7 +1182,7 @@ Return the active transmit static IV (12 bytes for TLS 1.3 / TLS 1.2 ChaCha20, 4
 </article>
 
 <article class="doc-entry" id="v-tkm-tx-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-tx-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-tx-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1215" title="View source at line 1215">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-tx-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-tx-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1253" title="View source at line 1253">Source</a></span></div>
 <div class="doc-body">
 
 Return the active transmit AEAD key bytes of exported traffic key material.
@@ -1191,7 +1191,7 @@ Return the active transmit AEAD key bytes of exported traffic key material.
 </article>
 
 <article class="doc-entry" id="v-tkm-tx-secret">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-tx-secret</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-tx-secret" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1211" title="View source at line 1211">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-tx-secret</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tkm-tx-secret" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1249" title="View source at line 1249">Source</a></span></div>
 <div class="doc-body">
 
 Return the active transmit traffic secret of exported traffic key material.
@@ -1200,7 +1200,7 @@ Return the active transmit traffic secret of exported traffic key material.
 </article>
 
 <article class="doc-entry" id="v-tkm-tx-seq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-tx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tkm-tx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1223" title="View source at line 1223">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-tx-seq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-tkm-tx-seq" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1261" title="View source at line 1261">Source</a></span></div>
 <div class="doc-body">
 
 Return the next transmit record sequence number of exported traffic key material.
@@ -1209,7 +1209,7 @@ Return the next transmit record sequence number of exported traffic key material
 </article>
 
 <article class="doc-entry" id="v-tkm-version">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a></code><span class="doc-sig-links"><a href="#v-tkm-version" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1203" title="View source at line 1203">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tkm-version</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-TrafficKeyMaterial" title="crypto/tls.TrafficKeyMaterial">TrafficKeyMaterial</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a></code><span class="doc-sig-links"><a href="#v-tkm-version" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1241" title="View source at line 1241">Source</a></span></div>
 <div class="doc-body">
 
 Return the negotiated `TlsVersion` of exported traffic key material.
@@ -1218,7 +1218,7 @@ Return the negotiated `TlsVersion` of exported traffic key material.
 </article>
 
 <article class="doc-entry" id="v-tls12-prf-sha256">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls12-prf-sha256</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tls12-prf-sha256" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1656" title="View source at line 1656">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls12-prf-sha256</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tls12-prf-sha256" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1694" title="View source at line 1694">Source</a></span></div>
 <div class="doc-body">
 
 RFC 5246 section 5 TLS 1.2 PRF with HMAC-SHA-256 (`P_SHA256(secret, label || seed)`).
@@ -1227,7 +1227,7 @@ RFC 5246 section 5 TLS 1.2 PRF with HMAC-SHA-256 (`P_SHA256(secret, label || see
 </article>
 
 <article class="doc-entry" id="v-tls12-prf-sha384">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls12-prf-sha384</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tls12-prf-sha384" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1664" title="View source at line 1664">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls12-prf-sha384</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tls12-prf-sha384" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1702" title="View source at line 1702">Source</a></span></div>
 <div class="doc-body">
 
 RFC 5246 section 5 TLS 1.2 PRF with HMAC-SHA-384 (`P_SHA384(secret, label || seed)`).
@@ -1236,7 +1236,7 @@ RFC 5246 section 5 TLS 1.2 PRF with HMAC-SHA-384 (`P_SHA384(secret, label || see
 </article>
 
 <article class="doc-entry" id="v-tls12-record-open">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls12-record-open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-tls12-record-open" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1977" title="View source at line 1977">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls12-record-open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-tls12-record-open" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L2015" title="View source at line 2015">Source</a></span></div>
 <div class="doc-body">
 
 Open a single TLS 1.2 AEAD record (5-byte header + optional 8B explicit nonce + ciphertext + 16B tag).
@@ -1245,7 +1245,7 @@ Open a single TLS 1.2 AEAD record (5-byte header + optional 8B explicit nonce + 
 </article>
 
 <article class="doc-entry" id="v-tls12-record-seal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls12-record-seal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tls12-record-seal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1968" title="View source at line 1968">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tls12-record-seal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-tls12-record-seal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L2006" title="View source at line 2006">Source</a></span></div>
 <div class="doc-body">
 
 Seal a single TLS 1.2 AEAD record (RFC 5288 AES-GCM with 8B explicit nonce, or RFC 7905 ChaCha20-Poly1305).
@@ -1254,7 +1254,7 @@ Seal a single TLS 1.2 AEAD record (RFC 5288 AES-GCM with 8B explicit nonce, or R
 </article>
 
 <article class="doc-entry" id="v-traffic-keys">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">traffic-keys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-traffic-keys" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1568" title="View source at line 1568">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">traffic-keys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-traffic-keys" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1606" title="View source at line 1606">Source</a></span></div>
 <div class="doc-body">
 
 Derive the `(key, iv)` pair from a TLS 1.3 traffic secret (RFC 8446 section 7.3).
@@ -1263,7 +1263,7 @@ Derive the `(key, iv)` pair from a TLS 1.3 traffic secret (RFC 8446 section 7.3)
 </article>
 
 <article class="doc-entry" id="v-update-traffic-secret">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">update-traffic-secret</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-update-traffic-secret" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1585" title="View source at line 1585">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">update-traffic-secret</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-update-traffic-secret" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L1623" title="View source at line 1623">Source</a></span></div>
 <div class="doc-body">
 
 Advance an application traffic secret via `HKDF-Expand-Label(secret, "traffic upd", "", Hash.length)`.
@@ -1272,7 +1272,7 @@ Advance an application traffic secret via `HKDF-Expand-Label(secret, "traffic up
 </article>
 
 <article class="doc-entry" id="v-version-equal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-equal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-version-equal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L131" title="View source at line 131">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-equal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-version-equal" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L170" title="View source at line 170">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` when two `TlsVersion` values are equal.
@@ -1281,7 +1281,7 @@ Return `True` when two `TlsVersion` values are equal.
 </article>
 
 <article class="doc-entry" id="v-version-from-id">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-from-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a></code><span class="doc-sig-links"><a href="#v-version-from-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-from-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a></code><span class="doc-sig-links"><a href="#v-version-from-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L157" title="View source at line 157">Source</a></span></div>
 <div class="doc-body">
 
 Decode a 16-bit wire identifier into a supported `TlsVersion`.
@@ -1290,7 +1290,7 @@ Decode a 16-bit wire identifier into a supported `TlsVersion`.
 </article>
 
 <article class="doc-entry" id="v-version-id">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-version-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L112" title="View source at line 112">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-id</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-version-id" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L151" title="View source at line 151">Source</a></span></div>
 <div class="doc-body">
 
 Return the 16-bit wire identifier of a `TlsVersion`.
@@ -1299,7 +1299,7 @@ Return the 16-bit wire identifier of a `TlsVersion`.
 </article>
 
 <article class="doc-entry" id="v-version-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-version-name" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L125" title="View source at line 125">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">version-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Version" title="crypto/tls.Version">Version</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-version-name" title="Permalink">#</a><a href="/packages/stdlib/crypto/tls/source/#L164" title="View source at line 164">Source</a></span></div>
 <div class="doc-body">
 
 Return the standard display name of a `TlsVersion`.

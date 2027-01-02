@@ -52,18 +52,18 @@
 --     take a divisor at `InRange 2 9223372036854775807 I64` (which
 --     excludes both `None` cases) and still must match the `None` arm.
 
+import algebra/arithmetic
 import data/machine
-import data/wide
 import data/option
 import data/ordering
-import algebra/arithmetic
-import relation/eq
-import relation/ord
-import data/time/weekday (Weekday)
 import data/time/date (Date)
 import data/time/date as D
 import data/time/time-of-day (TimeOfDay)
 import data/time/time-of-day as T
+import data/time/weekday (Weekday)
+import data/wide
+import relation/eq
+import relation/ord
 
 export DateTime, datetime, from-date, date-part, part
 export year, month, day, weekday, day-of-year
@@ -74,7 +74,6 @@ export add-seconds-nanos, add-days, add-months-constrain, add-years-constrain
 export diff-nanos
 export to-epoch-seconds-nanos-utc, from-epoch-seconds-nanos-utc
 export min-datetime, max-datetime, cmp
-
 
 -- The date and the time (header). Not exported.
 data DateTime

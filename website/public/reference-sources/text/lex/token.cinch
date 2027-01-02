@@ -6,27 +6,29 @@
 -- toolkit (`Text.Lex` scans, `Text.Lex.Layout` inserts the virtual
 -- braces) read this vocabulary, so a new token kind is one edit.
 
-import data/string as string
 import data/bytes
 import data/char
 import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 
 export Span (..), span-start, span-end, span-line, span-col
 export Token, TVar, TCon, TOp, TInt, TFloat, TStr, TChar, TWord, TPunct, TAttr, TInnerAttr
 export TColon, TQualSlash, TProjDot, TOpticDot, TLArrowOpt, TPrimFrag, TTickName, TTickType, TEOF
 export LToken, mk-ltoken, lt-span, lt-virtual, lt-token
-export ErrorKind, TabInIndentation, UnterminatedComment, UnterminatedString,
-  UnterminatedChar, BadEscape, MalformedUnicodeEscape, NonScalarEscape, MalformedNumber, UnexpectedChar, MalformedTick,
-  LayoutTooShallow, MismatchedDelimiter, UnclosedDelimiter, InWithoutLet,
+export ErrorKind, TabInIndentation, UnterminatedComment, UnterminatedString, UnterminatedChar,
+  BadEscape, MalformedUnicodeEscape, NonScalarEscape, MalformedNumber, UnexpectedChar,
+  MalformedTick, LayoutTooShallow, MismatchedDelimiter, UnclosedDelimiter, InWithoutLet,
   InCrossesDelimiter, RefusedAttr, RefusedPrim, RefusedTickName, HeaderWhere
 export Error (..), error-span, error-kind, error-message
 export Lexed, Tokens, Fail
 export eq, kind-name, spelling, render
-
 
 -- | Clamp a `Nat` to `U64` (saturating at `max-bound-u64`).
 nat-to-u64-clamped: Nat -> U64

@@ -5,36 +5,79 @@
 
 import algebra/arithmetic
 
-export word-size32, target-big-endian, usize-to-u64, isize-to-i64, u64-to-usize, i64-to-isize, wrapping-u64-to-usize, wrapping-i64-to-isize, wrapping-usize-to-u32, wrapping-isize-to-i32, i8-to-isize, i16-to-isize, i32-to-isize
-export u8-to-usize, u8-to-isize, u16-to-usize, u16-to-isize, u32-to-usize, u32-to-isize, wrapping-add-i8, wrapping-sub-i8, wrapping-mul-i8, wrapping-neg-i8, saturating-add-i8, saturating-sub-i8
-export saturating-mul-i8, ov-add-i8, ov-sub-i8, ov-mul-i8, raw-sdiv-i8, raw-srem-i8, bit-and-i8, bit-or-i8, bit-xor-i8, bit-not-i8, wrapping-shl-i8, wrapping-shr-i8
-export rotate-left-i8, rotate-right-i8, count-ones-i8, leading-zeros-i8, trailing-zeros-i8, reverse-bits-i8, eq-i8, ne-i8, lt-i8, le-i8, gt-i8, ge-i8
-export wrapping-add-i16, wrapping-sub-i16, wrapping-mul-i16, wrapping-neg-i16, saturating-add-i16, saturating-sub-i16, saturating-mul-i16, ov-add-i16, ov-sub-i16, ov-mul-i16, raw-sdiv-i16, raw-srem-i16
-export bit-and-i16, bit-or-i16, bit-xor-i16, bit-not-i16, wrapping-shl-i16, wrapping-shr-i16, rotate-left-i16, rotate-right-i16, count-ones-i16, leading-zeros-i16, trailing-zeros-i16, reverse-bits-i16
-export swap-bytes-i16, eq-i16, ne-i16, lt-i16, le-i16, gt-i16, ge-i16, wrapping-add-i32, wrapping-sub-i32, wrapping-mul-i32, wrapping-neg-i32, saturating-add-i32
-export saturating-sub-i32, saturating-mul-i32, ov-add-i32, ov-sub-i32, ov-mul-i32, raw-sdiv-i32, raw-srem-i32, bit-and-i32, bit-or-i32, bit-xor-i32, bit-not-i32, wrapping-shl-i32
-export wrapping-shr-i32, rotate-left-i32, rotate-right-i32, count-ones-i32, leading-zeros-i32, trailing-zeros-i32, reverse-bits-i32, swap-bytes-i32, eq-i32, ne-i32, lt-i32, le-i32
-export gt-i32, ge-i32, wrapping-add-i64, wrapping-sub-i64, wrapping-mul-i64, wrapping-neg-i64, saturating-add-i64, saturating-sub-i64, saturating-mul-i64, ov-add-i64, ov-sub-i64, ov-mul-i64
-export raw-sdiv-i64, raw-srem-i64, bit-and-i64, bit-or-i64, bit-xor-i64, bit-not-i64, wrapping-shl-i64, wrapping-shr-i64, rotate-left-i64, rotate-right-i64, count-ones-i64, leading-zeros-i64
-export trailing-zeros-i64, reverse-bits-i64, swap-bytes-i64, eq-i64, ne-i64, lt-i64, le-i64, gt-i64, ge-i64, wrapping-add-u8, wrapping-sub-u8, wrapping-mul-u8
-export wrapping-neg-u8, saturating-add-u8, saturating-sub-u8, saturating-mul-u8, ov-add-u8, ov-sub-u8, ov-mul-u8, raw-div-u8, raw-rem-u8, bit-and-u8, bit-or-u8, bit-xor-u8
-export bit-not-u8, wrapping-shl-u8, wrapping-shr-u8, rotate-left-u8, rotate-right-u8, count-ones-u8, leading-zeros-u8, trailing-zeros-u8, reverse-bits-u8, eq-u8, ne-u8, lt-u8
-export le-u8, gt-u8, ge-u8, wrapping-add-u16, wrapping-sub-u16, wrapping-mul-u16, wrapping-neg-u16, saturating-add-u16, saturating-sub-u16, saturating-mul-u16, ov-add-u16, ov-sub-u16
-export ov-mul-u16, raw-div-u16, raw-rem-u16, bit-and-u16, bit-or-u16, bit-xor-u16, bit-not-u16, wrapping-shl-u16, wrapping-shr-u16, rotate-left-u16, rotate-right-u16, count-ones-u16
-export leading-zeros-u16, trailing-zeros-u16, reverse-bits-u16, swap-bytes-u16, eq-u16, ne-u16, lt-u16, le-u16, gt-u16, ge-u16, wrapping-add-u32, wrapping-sub-u32
-export wrapping-mul-u32, wrapping-neg-u32, saturating-add-u32, saturating-sub-u32, saturating-mul-u32, ov-add-u32, ov-sub-u32, ov-mul-u32, raw-div-u32, raw-rem-u32, bit-and-u32, bit-or-u32
-export bit-xor-u32, bit-not-u32, wrapping-shl-u32, wrapping-shr-u32, rotate-left-u32, rotate-right-u32, count-ones-u32, leading-zeros-u32, trailing-zeros-u32, reverse-bits-u32, swap-bytes-u32, eq-u32
-export ne-u32, lt-u32, le-u32, gt-u32, ge-u32, wrapping-add-u64, wrapping-sub-u64, wrapping-mul-u64, wrapping-neg-u64, saturating-add-u64, saturating-sub-u64, saturating-mul-u64
-export ov-add-u64, ov-sub-u64, ov-mul-u64, raw-div-u64, raw-rem-u64, bit-and-u64, bit-or-u64, bit-xor-u64, bit-not-u64, wrapping-shl-u64, wrapping-shr-u64, rotate-left-u64
-export rotate-right-u64, count-ones-u64, leading-zeros-u64, trailing-zeros-u64, reverse-bits-u64, swap-bytes-u64, eq-u64, ne-u64, lt-u64, le-u64, gt-u64, ge-u64
-export mask-i64, i8-to-i16, i8-to-i32, i8-to-i64, wrapping-i8-to-u8, wrapping-i8-to-u16, wrapping-i8-to-u32, wrapping-i8-to-u64, wrapping-i16-to-i8, i16-to-i32, i16-to-i64, wrapping-i16-to-u8
-export wrapping-i16-to-u16, wrapping-i16-to-u32, wrapping-i16-to-u64, wrapping-i32-to-i8, wrapping-i32-to-i16, i32-to-i64, wrapping-i32-to-u8, wrapping-i32-to-u16, wrapping-i32-to-u32, wrapping-i32-to-u64, wrapping-i64-to-i8, wrapping-i64-to-i16
-export wrapping-i64-to-i32, wrapping-i64-to-u8, wrapping-i64-to-u16, wrapping-i64-to-u32, wrapping-i64-to-u64, wrapping-u8-to-i8, u8-to-i16, u8-to-i32, u8-to-i64, u8-to-u16, u8-to-u32, u8-to-u64
-export wrapping-u16-to-i8, wrapping-u16-to-i16, u16-to-i32, u16-to-i64, wrapping-u16-to-u8, u16-to-u32, u16-to-u64, wrapping-u32-to-i8, wrapping-u32-to-i16, wrapping-u32-to-i32, u32-to-i64, wrapping-u32-to-u8
-export wrapping-u32-to-u16, u32-to-u64, wrapping-u64-to-i8, wrapping-u64-to-i16, wrapping-u64-to-i32, wrapping-u64-to-i64, wrapping-u64-to-u8, wrapping-u64-to-u16, wrapping-u64-to-u32, i8-to-f32, i8-to-f64, i16-to-f32
-export i16-to-f64, i32-to-f32, i32-to-f64, i64-to-f32, i64-to-f64, u8-to-f32, u8-to-f64, u16-to-f32, u16-to-f64, u32-to-f32, u32-to-f64, u64-to-f32
-export u64-to-f64, f32-to-f64, f64-to-f32, f64-fits-i8, saturating-f64-to-i8, f64-fits-i16, saturating-f64-to-i16, f64-fits-i32, saturating-f64-to-i32, f64-fits-i64, saturating-f64-to-i64, f64-fits-u8
-export saturating-f64-to-u8, f64-fits-u16, saturating-f64-to-u16, f64-fits-u32, saturating-f64-to-u32, f64-fits-u64, saturating-f64-to-u64
+export word-size32, target-big-endian, usize-to-u64, isize-to-i64, u64-to-usize, i64-to-isize,
+  wrapping-u64-to-usize, wrapping-i64-to-isize, wrapping-usize-to-u32, wrapping-isize-to-i32,
+  i8-to-isize, i16-to-isize, i32-to-isize
+export u8-to-usize, u8-to-isize, u16-to-usize, u16-to-isize, u32-to-usize, u32-to-isize,
+  wrapping-add-i8, wrapping-sub-i8, wrapping-mul-i8, wrapping-neg-i8, saturating-add-i8,
+  saturating-sub-i8
+export saturating-mul-i8, ov-add-i8, ov-sub-i8, ov-mul-i8, raw-sdiv-i8, raw-srem-i8, bit-and-i8,
+  bit-or-i8, bit-xor-i8, bit-not-i8, wrapping-shl-i8, wrapping-shr-i8
+export rotate-left-i8, rotate-right-i8, count-ones-i8, leading-zeros-i8, trailing-zeros-i8,
+  reverse-bits-i8, eq-i8, ne-i8, lt-i8, le-i8, gt-i8, ge-i8
+export wrapping-add-i16, wrapping-sub-i16, wrapping-mul-i16, wrapping-neg-i16, saturating-add-i16,
+  saturating-sub-i16, saturating-mul-i16, ov-add-i16, ov-sub-i16, ov-mul-i16, raw-sdiv-i16,
+  raw-srem-i16
+export bit-and-i16, bit-or-i16, bit-xor-i16, bit-not-i16, wrapping-shl-i16, wrapping-shr-i16,
+  rotate-left-i16, rotate-right-i16, count-ones-i16, leading-zeros-i16, trailing-zeros-i16,
+  reverse-bits-i16
+export swap-bytes-i16, eq-i16, ne-i16, lt-i16, le-i16, gt-i16, ge-i16, wrapping-add-i32,
+  wrapping-sub-i32, wrapping-mul-i32, wrapping-neg-i32, saturating-add-i32
+export saturating-sub-i32, saturating-mul-i32, ov-add-i32, ov-sub-i32, ov-mul-i32, raw-sdiv-i32,
+  raw-srem-i32, bit-and-i32, bit-or-i32, bit-xor-i32, bit-not-i32, wrapping-shl-i32
+export wrapping-shr-i32, rotate-left-i32, rotate-right-i32, count-ones-i32, leading-zeros-i32,
+  trailing-zeros-i32, reverse-bits-i32, swap-bytes-i32, eq-i32, ne-i32, lt-i32, le-i32
+export gt-i32, ge-i32, wrapping-add-i64, wrapping-sub-i64, wrapping-mul-i64, wrapping-neg-i64,
+  saturating-add-i64, saturating-sub-i64, saturating-mul-i64, ov-add-i64, ov-sub-i64, ov-mul-i64
+export raw-sdiv-i64, raw-srem-i64, bit-and-i64, bit-or-i64, bit-xor-i64, bit-not-i64,
+  wrapping-shl-i64, wrapping-shr-i64, rotate-left-i64, rotate-right-i64, count-ones-i64,
+  leading-zeros-i64
+export trailing-zeros-i64, reverse-bits-i64, swap-bytes-i64, eq-i64, ne-i64, lt-i64, le-i64, gt-i64,
+  ge-i64, wrapping-add-u8, wrapping-sub-u8, wrapping-mul-u8
+export wrapping-neg-u8, saturating-add-u8, saturating-sub-u8, saturating-mul-u8, ov-add-u8,
+  ov-sub-u8, ov-mul-u8, raw-div-u8, raw-rem-u8, bit-and-u8, bit-or-u8, bit-xor-u8
+export bit-not-u8, wrapping-shl-u8, wrapping-shr-u8, rotate-left-u8, rotate-right-u8, count-ones-u8,
+  leading-zeros-u8, trailing-zeros-u8, reverse-bits-u8, eq-u8, ne-u8, lt-u8
+export le-u8, gt-u8, ge-u8, wrapping-add-u16, wrapping-sub-u16, wrapping-mul-u16, wrapping-neg-u16,
+  saturating-add-u16, saturating-sub-u16, saturating-mul-u16, ov-add-u16, ov-sub-u16
+export ov-mul-u16, raw-div-u16, raw-rem-u16, bit-and-u16, bit-or-u16, bit-xor-u16, bit-not-u16,
+  wrapping-shl-u16, wrapping-shr-u16, rotate-left-u16, rotate-right-u16, count-ones-u16
+export leading-zeros-u16, trailing-zeros-u16, reverse-bits-u16, swap-bytes-u16, eq-u16, ne-u16,
+  lt-u16, le-u16, gt-u16, ge-u16, wrapping-add-u32, wrapping-sub-u32
+export wrapping-mul-u32, wrapping-neg-u32, saturating-add-u32, saturating-sub-u32,
+  saturating-mul-u32, ov-add-u32, ov-sub-u32, ov-mul-u32, raw-div-u32, raw-rem-u32, bit-and-u32,
+  bit-or-u32
+export bit-xor-u32, bit-not-u32, wrapping-shl-u32, wrapping-shr-u32, rotate-left-u32,
+  rotate-right-u32, count-ones-u32, leading-zeros-u32, trailing-zeros-u32, reverse-bits-u32,
+  swap-bytes-u32, eq-u32
+export ne-u32, lt-u32, le-u32, gt-u32, ge-u32, wrapping-add-u64, wrapping-sub-u64, wrapping-mul-u64,
+  wrapping-neg-u64, saturating-add-u64, saturating-sub-u64, saturating-mul-u64
+export ov-add-u64, ov-sub-u64, ov-mul-u64, raw-div-u64, raw-rem-u64, bit-and-u64, bit-or-u64,
+  bit-xor-u64, bit-not-u64, wrapping-shl-u64, wrapping-shr-u64, rotate-left-u64
+export rotate-right-u64, count-ones-u64, leading-zeros-u64, trailing-zeros-u64, reverse-bits-u64,
+  swap-bytes-u64, eq-u64, ne-u64, lt-u64, le-u64, gt-u64, ge-u64
+export mask-i64, i8-to-i16, i8-to-i32, i8-to-i64, wrapping-i8-to-u8, wrapping-i8-to-u16,
+  wrapping-i8-to-u32, wrapping-i8-to-u64, wrapping-i16-to-i8, i16-to-i32, i16-to-i64,
+  wrapping-i16-to-u8
+export wrapping-i16-to-u16, wrapping-i16-to-u32, wrapping-i16-to-u64, wrapping-i32-to-i8,
+  wrapping-i32-to-i16, i32-to-i64, wrapping-i32-to-u8, wrapping-i32-to-u16, wrapping-i32-to-u32,
+  wrapping-i32-to-u64, wrapping-i64-to-i8, wrapping-i64-to-i16
+export wrapping-i64-to-i32, wrapping-i64-to-u8, wrapping-i64-to-u16, wrapping-i64-to-u32,
+  wrapping-i64-to-u64, wrapping-u8-to-i8, u8-to-i16, u8-to-i32, u8-to-i64, u8-to-u16, u8-to-u32,
+  u8-to-u64
+export wrapping-u16-to-i8, wrapping-u16-to-i16, u16-to-i32, u16-to-i64, wrapping-u16-to-u8,
+  u16-to-u32, u16-to-u64, wrapping-u32-to-i8, wrapping-u32-to-i16, wrapping-u32-to-i32, u32-to-i64,
+  wrapping-u32-to-u8
+export wrapping-u32-to-u16, u32-to-u64, wrapping-u64-to-i8, wrapping-u64-to-i16,
+  wrapping-u64-to-i32, wrapping-u64-to-i64, wrapping-u64-to-u8, wrapping-u64-to-u16,
+  wrapping-u64-to-u32, i8-to-f32, i8-to-f64, i16-to-f32
+export i16-to-f64, i32-to-f32, i32-to-f64, i64-to-f32, i64-to-f64, u8-to-f32, u8-to-f64, u16-to-f32,
+  u16-to-f64, u32-to-f32, u32-to-f64, u64-to-f32
+export u64-to-f64, f32-to-f64, f64-to-f32, f64-fits-i8, saturating-f64-to-i8, f64-fits-i16,
+  saturating-f64-to-i16, f64-fits-i32, saturating-f64-to-i32, f64-fits-i64, saturating-f64-to-i64,
+  f64-fits-u8
+export saturating-f64-to-u8, f64-fits-u16, saturating-f64-to-u16, f64-fits-u32,
+  saturating-f64-to-u32, f64-fits-u64, saturating-f64-to-u64
 
 prim word-size32: U32 -> Bool
   llvm {

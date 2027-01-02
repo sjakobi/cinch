@@ -1,0 +1,18 @@
+-- expect: run 42
+data Tree | Leaf Int | Branch Tree Tree
+
+signature SumTree a
+  sum-tree: a -> Int
+
+instance Sum_Tree: SumTree Tree
+  #[inline(always)]
+  sum-tree t = case t of
+    Leaf x -> x
+    Branch l r -> sum-tree l + sum-tree r
+
+#[noinline]
+evaluate: Tree -> Int
+evaluate t = sum-tree t
+
+main: Int
+main = evaluate (Branch (Leaf 12) (Branch (Leaf 10) (Leaf 20)))

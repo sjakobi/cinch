@@ -1,7 +1,14 @@
-#[no-alloc]
-#[global-allocator("alloc")]
-my-alloc: U64 -> U64 -> U64
-my-alloc _ _ = 0
+-- expect: refuse "global-heap"
+import mem/heap (Heap, global-heap)
+import mem/heap as heap
+
+#[global-heap]
+first-heap: Heap
+first-heap = heap/default
+
+#[global-heap]
+second-heap: Heap
+second-heap = heap/system
 
 main: Int
 main = 0

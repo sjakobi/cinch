@@ -1,0 +1,9 @@
+-- expect: check
+import data/array as array
+scan: Array Nat -> Nat -> Nat
+scan items i = case array/get items i of
+  None -> i
+  Some item -> scan items (i + 1)
+
+main: Int
+main = 0

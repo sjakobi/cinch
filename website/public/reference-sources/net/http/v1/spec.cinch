@@ -91,15 +91,14 @@ data ModelState = {
   has-cl: Bool,
   has-te: Bool,
   keep-alive: Bool,
-  body-rem: Nat,          -- unread fixed-body units or remaining chunks
-  requests-parsed: Nat,   -- bounded 0..3
-  responses-sent: Nat,    -- bounded 0..3, <= requests-parsed
-  in-flight: Nat,         -- bounded 0..2, == requests-parsed - responses-sent
-  err-entered: Bool,      -- ghost monitor: True once MProtocolError is entered
-  closed-entered: Bool,   -- ghost monitor: True once MClosed is entered
+  body-rem: Nat, -- unread fixed-body units or remaining chunks
+  requests-parsed: Nat, -- bounded 0..3
+  responses-sent: Nat, -- bounded 0..3, <= requests-parsed
+  in-flight: Nat, -- bounded 0..2, == requests-parsed - responses-sent
+  err-entered: Bool, -- ghost monitor: True once MProtocolError is entered
+  closed-entered: Bool, -- ghost monitor: True once MClosed is entered
   smuggle-accepted: Bool,
   req-in-terminal: Bool,
-
 }
 model-init: ModelState
 model-init = ModelState {
@@ -535,7 +534,6 @@ data AbsPipeState = {
   abs-phase: AbsPipePhase,
   abs-reqs: Nat,
   abs-resps: Nat,
-
 }
 abs-pipe-init: AbsPipeState
 abs-pipe-init = AbsPipeState {

@@ -362,7 +362,7 @@ prepared-interface-provenance-ok: Bool
 prepared-interface-provenance-ok =
   let sp = Span 0 0 1 1 in
   let body = [DSig sp "main" (TName sp "Int"), DFun sp "main" [(list/Nil, ELitInt sp "0")]] in
-  let input = \declarations -> Program sp [Module sp "Main" (decl-spine sp declarations)] in
+  let input = \declarations -> Program sp [Module sp "Main" declarations] in
   let resolve = prepare-admitted-resolution (load-validated-interfaces list/Nil) in
   case (resolve (input body) list/Nil, resolve (input (list/Cons (DInterface sp "Fabricated" "bad" JObjEnd) body)) list/Nil) of
     ((resolved, list/Nil, True), (supplied, list/Cons first rest, False)) ->

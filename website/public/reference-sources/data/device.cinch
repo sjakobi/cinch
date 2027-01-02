@@ -1,13 +1,13 @@
+import data/array as array
+import data/array/compute (EdgePolicy, FloatMode, edge-policy-code, float-mode-code)
+import data/bool
+import data/bytes
 -- Data.Device: host/device boundary for resident buffers, Metal GPU and
 -- multicore CPU execution, synchronization, and failure reporting.
 import data/core
-import data/array as array
-import data/array/compute (FloatMode, EdgePolicy, float-mode-code, edge-policy-code)
+import data/int
 import data/machine (checked-u64-to-i64)
 import data/nat (checked-from-i64)
-import data/int
-import data/bool
-import data/bytes
 import data/result
 
 export Device, Buffer, Error, Backend

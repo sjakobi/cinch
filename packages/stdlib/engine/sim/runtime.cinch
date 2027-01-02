@@ -1,0 +1,491 @@
+-- | Pure-Cinch deterministic simulation runtime (`engine/sim/runtime`).
+--
+-- Implements a `(Scheduler, Driver)` pair backed by an in-memory deterministic
+-- virtual clock, virtual loopback TCP sockets, and durable/volatile virtual
+-- filesystem storage driven by a seeded `engine/sim/faults` `FaultConfig`/`Rng`.
+--
+-- Unmodified `effect/fs`, `effect/file`, `effect/net`, `effect/clock`, and
+-- `ioSleep` code executes inside `with-sim-runtime` with zero host disk or
+-- network I/O and bit-for-bit reproducible `trace-hash` digests.
+
+import algebra/semigroup
+import data/bool
+import data/bytes hiding (len)
+import data/bytes as bytes
+import data/list (Cons, List, Nil)
+import data/machine
+import data/nat
+import data/option (None, Option, Some)
+import data/string (to-bytes)
+import effect/io/driver (
+  Driver, DriverHooks, decode-bytes, decode-string, driver-arg, empty-hooks, encode-bytes,
+  make-custom, with-runtime
+)
+import effect/scheduler (Scheduler, SleepOutcome, Slept, custom)
+import engine/sim/faults (FaultConfig, Rng, mix-u64, rng-chance-ppm, rng-new, rng-range)
+
+export SimRuntime, new, scheduler, driver, with-sim-runtime
+export crash-power-loss!, trace-hash, now-ns, set-faults
+
+foreign import ccall "cinch.runtime.slotsNew" s-cell-new-raw: forall a. U64 -> Array a
+foreign import ccall "cinch.runtime.slotsRead" s-cell-read-raw: forall a. Array a -> U64 -> a
+foreign import ccall "cinch.runtime.slotsWrite" s-cell-write-raw: forall a. Array a -> U64 -> a -> Unit
+foreign import ccall "cinch.runtime.slotsTake" s-cell-take-raw: forall a. Array a -> U64 -> a
+
+scell-new: forall a. a -> Array a
+scell-new x =
+  let c = s-cell-new-raw 1 in
+  case s-cell-write-raw c 0 x of
+    _ -> c
+
+scell-get: forall a. Array a -> a
+scell-get c = s-cell-read-raw c 0
+
+scell-set: forall a. Array a -> a -> Unit
+scell-set c x = s-cell-write-raw c 0 x
+
+-- | Virtual file entry: `(path, content)`.
+data VFileEntry
+  | MkVFileEntry: String -> Bytes -> VFileEntry
+
+-- | Virtual open file handle: `(handle, path, buffer, cursor, dirty)`.
+data VOpenFile
+  | MkVOpenFile: I64 -> String -> Bytes -> I64 -> Bool -> VOpenFile
+
+-- | Virtual TCP listener: `(handle, port, backlog_socket_handles)`.
+data VListener
+  | MkVListener: I64 -> I64 -> List I64 -> VListener
+
+-- | Virtual TCP socket endpoint: `(handle, peer_handle, rx_buffer, closed)`.
+data VSocket
+  | MkVSocket: I64 -> I64 -> Bytes -> Bool -> VSocket
+
+data SimRuntime = {
+  now-ns-cell: Array I64,
+  trace-cell: Array U64,
+  rng-cell: Array Rng,
+  faults-cell: Array FaultConfig,
+  next-fd-cell: Array I64,
+  durable-fs: Array (List VFileEntry),
+  volatile-fs: Array (List VFileEntry),
+  open-files: Array (List VOpenFile),
+  listeners: Array (List VListener),
+  sockets: Array (List VSocket),
+}
+
+-- Error codes matching `seed/runtime/src/platform.rs`.
+err-not-found: I64
+err-not-found = -1
+err-invalid: I64
+err-invalid = -6
+err-io: I64
+err-io = -7
+
+mix-event: SimRuntime -> U64 -> U64 -> [IO] Unit
+mix-event rt tag val =
+  let h = scell-get rt.trace-cell
+      t = wrapping-i64-to-u64 (scell-get rt.now-ns-cell)
+      h1 = mix-u64 (bit-xor-u64 h tag)
+      h2 = mix-u64 (bit-xor-u64 h1 val)
+      h3 = mix-u64 (bit-xor-u64 h2 t)
+  in scell-set rt.trace-cell h3
+
+alloc-fd: SimRuntime -> [IO] I64
+alloc-fd rt =
+  let fd = scell-get rt.next-fd-cell in
+  let _ = scell-set rt.next-fd-cell (wrapping-add-i64 fd 1) in
+  fd
+
+new: U64 -> FaultConfig -> [IO] SimRuntime
+new seed faults = SimRuntime {
+  now-ns-cell = scell-new 1000,
+  trace-cell = scell-new (mix-u64 seed),
+  rng-cell = scell-new (rng-new seed),
+  faults-cell = scell-new faults,
+  next-fd-cell = scell-new 100,
+  durable-fs = scell-new Nil,
+  volatile-fs = scell-new Nil,
+  open-files = scell-new Nil,
+  listeners = scell-new Nil,
+  sockets = scell-new Nil,
+}
+
+set-faults: SimRuntime -> FaultConfig -> [IO] Unit
+set-faults rt faults = scell-set rt.faults-cell faults
+
+now-ns: SimRuntime -> [IO] I64
+now-ns rt = scell-get rt.now-ns-cell
+
+trace-hash: SimRuntime -> [IO] U64
+trace-hash rt = scell-get rt.trace-cell
+
+-- | Discard all un-`flush`ed volatile writes (simulating sudden power loss).
+crash-power-loss!: SimRuntime -> [IO] Unit
+crash-power-loss! rt = do
+  let _ = scell-set rt.volatile-fs Nil
+  let _ = scell-set rt.open-files Nil
+  mix-event rt 999 0
+
+-- String equality helper via bytes content-eq.
+str-eq: String -> String -> Bool
+str-eq a b = content-eq (to-bytes a) (to-bytes b)
+
+fs-lookup: List VFileEntry -> String -> Option Bytes
+fs-lookup xs path = case xs of
+  Nil -> None
+  Cons (MkVFileEntry p payload) rest ->
+    if str-eq p path then Some payload else fs-lookup rest path
+
+fs-put: List VFileEntry -> String -> Bytes -> List VFileEntry
+fs-put xs path payload = case xs of
+  Nil -> Cons (MkVFileEntry path payload) Nil
+  Cons (MkVFileEntry p old) rest ->
+    if str-eq p path then Cons (MkVFileEntry path payload) rest
+    else Cons (MkVFileEntry p old) (fs-put rest path payload)
+
+fs-read-effective: SimRuntime -> String -> [IO] Option Bytes
+fs-read-effective rt path =
+  case fs-lookup (scell-get rt.volatile-fs) path of
+    Some b -> Some b
+    None -> fs-lookup (scell-get rt.durable-fs) path
+
+bytes-concat: Bytes -> Bytes -> Bytes
+bytes-concat a b =
+  let la = bytes/len a
+      lb = bytes/len b
+      out = bytes/new (add la lb)
+  in if (0 + la) <= bytes/len out && (0 + la) <= bytes/len a && (la + lb) <= bytes/len out && (0 + lb) <= bytes/len b
+     then
+       let _ = bytes/copy-range out a 0 0 la
+           _ = bytes/copy-range out b la 0 lb
+       in out
+     else out
+
+bytes-slice: Bytes -> Nat -> Nat -> Bytes
+bytes-slice src start count =
+  let out = bytes/new count
+  in if (0 + count) <= bytes/len out && (start + count) <= bytes/len src
+     then
+       let _ = bytes/copy-range out src 0 start count
+       in out
+     else out
+
+sim-clock: SimRuntime -> I64 -> [IO] I64
+sim-clock rt _ = do
+  let t = scell-get rt.now-ns-cell
+  let next = wrapping-add-i64 t 100
+  let _ = scell-set rt.now-ns-cell next
+  mix-event rt 1 (wrapping-i64-to-u64 t)
+  t
+
+sim-sleep: SimRuntime -> I64 -> [IO] I64
+sim-sleep rt ns = do
+  let t = scell-get rt.now-ns-cell
+  let delta = if lt-i64 ns 0 then 0 else ns
+  let _ = scell-set rt.now-ns-cell (wrapping-add-i64 t delta)
+  mix-event rt 2 (wrapping-i64-to-u64 delta)
+  0
+
+nat-to-i64-clamped: Nat -> I64
+nat-to-i64-clamped n = case n <= 9223372036854775807 of
+  True -> to-i64 n
+  False -> 9223372036854775807
+
+sim-fs-read: SimRuntime -> I64 -> [IO] I64
+sim-fs-read rt path-word = do
+  path <- decode-string path-word
+  mix-event rt 10 (wrapping-i64-to-u64 (nat-to-i64-clamped (bytes/len (to-bytes path))))
+  eff <- fs-read-effective rt path
+  case eff of
+    None -> err-not-found
+    Some payload -> encode-bytes payload
+
+sim-fs-write: SimRuntime -> I64 -> [IO] I64
+sim-fs-write rt path-word = do
+  path <- decode-string path-word
+  data-word <- driver-arg 1
+  payload <- decode-bytes data-word
+  let _ = scell-set rt.durable-fs (fs-put (scell-get rt.durable-fs) path payload)
+  let _ = scell-set rt.volatile-fs (fs-put (scell-get rt.volatile-fs) path payload)
+  mix-event rt 11 (wrapping-i64-to-u64 (nat-to-i64-clamped (bytes/len payload)))
+  0
+
+find-open-file: List VOpenFile -> I64 -> Option VOpenFile
+find-open-file xs h = case xs of
+  Nil -> None
+  Cons f rest -> case f of
+    MkVOpenFile id _ _ _ _ -> if eq-i64 id h then Some f else find-open-file rest h
+
+replace-open-file: List VOpenFile -> VOpenFile -> List VOpenFile
+replace-open-file xs next = case next of
+  MkVOpenFile target _ _ _ _ -> case xs of
+    Nil -> Cons next Nil
+    Cons f rest -> case f of
+      MkVOpenFile id _ _ _ _ ->
+        if eq-i64 id target then Cons next rest
+        else Cons f (replace-open-file rest next)
+
+remove-open-file: List VOpenFile -> I64 -> List VOpenFile
+remove-open-file xs target = case xs of
+  Nil -> Nil
+  Cons f rest -> case f of
+    MkVOpenFile id _ _ _ _ ->
+      if eq-i64 id target then rest
+      else Cons f (remove-open-file rest target)
+
+sim-file-open: SimRuntime -> I64 -> [IO] I64
+sim-file-open rt path-word = do
+  path <- decode-string path-word
+  flags <- driver-arg 1
+  let trunc = ne-i64 (bit-and-i64 flags 8) 0
+  let creat = ne-i64 (bit-and-i64 flags 4) 0
+  existing <- fs-read-effective rt path
+  case (existing, trunc, creat) of
+    (None, _, False) -> err-not-found
+    (Some _, True, _) -> do
+      h <- alloc-fd rt
+      let _ = scell-set rt.open-files (Cons (MkVOpenFile h path (bytes/new 0) 0 True) (scell-get rt.open-files))
+      mix-event rt 20 (wrapping-i64-to-u64 h)
+      h
+    (Some payload, False, _) -> do
+      h <- alloc-fd rt
+      let _ = scell-set rt.open-files (Cons (MkVOpenFile h path payload 0 False) (scell-get rt.open-files))
+      mix-event rt 20 (wrapping-i64-to-u64 h)
+      h
+    (None, _, True) -> do
+      h <- alloc-fd rt
+      let _ = scell-set rt.open-files (Cons (MkVOpenFile h path (bytes/new 0) 0 True) (scell-get rt.open-files))
+      mix-event rt 20 (wrapping-i64-to-u64 h)
+      h
+
+i64-to-nat-clamped: I64 -> Nat
+i64-to-nat-clamped x = case 0 <= x of
+  True -> from-i64 x
+  False -> 0
+
+sim-file-read: SimRuntime -> I64 -> [IO] I64
+sim-file-read rt h = do
+  max-n <- driver-arg 1
+  case find-open-file (scell-get rt.open-files) h of
+    None -> err-invalid
+    Some (MkVOpenFile id path buf cur dirty) ->
+      let blen = bytes/len buf
+          cnat = i64-to-nat-clamped cur
+          mnat = i64-to-nat-clamped max-n
+      in if cnat >= blen then encode-bytes (bytes/new 0)
+         else do
+           let avail = sub blen cnat
+           let take-n = if mnat < avail then mnat else avail
+           let chunk = bytes-slice buf cnat take-n
+           let next-cur = wrapping-add-i64 cur (nat-to-i64-clamped take-n)
+           let _ = scell-set rt.open-files (replace-open-file (scell-get rt.open-files) (MkVOpenFile id path buf next-cur dirty))
+           mix-event rt 21 (wrapping-i64-to-u64 (nat-to-i64-clamped take-n))
+           encode-bytes chunk
+
+sim-file-write: SimRuntime -> I64 -> [IO] I64
+sim-file-write rt h = do
+  data-word <- driver-arg 1
+  chunk <- decode-bytes data-word
+  case find-open-file (scell-get rt.open-files) h of
+    None -> err-invalid
+    Some (MkVOpenFile id path buf _ _) -> do
+      let next-buf = bytes-concat buf chunk
+      let next-cur = nat-to-i64-clamped (bytes/len next-buf)
+      let _ = scell-set rt.open-files (replace-open-file (scell-get rt.open-files) (MkVOpenFile id path next-buf next-cur True))
+      let _ = scell-set rt.volatile-fs (fs-put (scell-get rt.volatile-fs) path next-buf)
+      mix-event rt 22 (wrapping-i64-to-u64 (nat-to-i64-clamped (bytes/len chunk)))
+      nat-to-i64-clamped (bytes/len chunk)
+
+sim-file-flush: SimRuntime -> I64 -> [IO] I64
+sim-file-flush rt h =
+  case find-open-file (scell-get rt.open-files) h of
+    None -> err-invalid
+    Some (MkVOpenFile id path buf cur _) -> do
+      let _ = scell-set rt.durable-fs (fs-put (scell-get rt.durable-fs) path buf)
+      let _ = scell-set rt.volatile-fs (fs-put (scell-get rt.volatile-fs) path buf)
+      let _ = scell-set rt.open-files (replace-open-file (scell-get rt.open-files) (MkVOpenFile id path buf cur False))
+      mix-event rt 23 (wrapping-i64-to-u64 h)
+      0
+
+sim-file-close: SimRuntime -> I64 -> [IO] I64
+sim-file-close rt h =
+  case find-open-file (scell-get rt.open-files) h of
+    None -> err-invalid
+    Some _ -> do
+      let _ = scell-set rt.open-files (remove-open-file (scell-get rt.open-files) h)
+      mix-event rt 24 (wrapping-i64-to-u64 h)
+      0
+
+find-listener: List VListener -> I64 -> Option VListener
+find-listener xs h = case xs of
+  Nil -> None
+  Cons l rest -> case l of
+    MkVListener id _ _ -> if eq-i64 id h then Some l else find-listener rest h
+
+find-listener-by-port: List VListener -> I64 -> Option VListener
+find-listener-by-port xs p = case xs of
+  Nil -> None
+  Cons l rest -> case l of
+    MkVListener _ port _ -> if eq-i64 port p then Some l else find-listener-by-port rest p
+
+replace-listener: List VListener -> VListener -> List VListener
+replace-listener xs next = case next of
+  MkVListener target _ _ -> case xs of
+    Nil -> Cons next Nil
+    Cons l rest -> case l of
+      MkVListener id _ _ ->
+        if eq-i64 id target then Cons next rest
+        else Cons l (replace-listener rest next)
+
+remove-listener: List VListener -> I64 -> List VListener
+remove-listener xs target = case xs of
+  Nil -> Nil
+  Cons l rest -> case l of
+    MkVListener id _ _ ->
+      if eq-i64 id target then rest
+      else Cons l (remove-listener rest target)
+
+find-socket: List VSocket -> I64 -> Option VSocket
+find-socket xs h = case xs of
+  Nil -> None
+  Cons s rest -> case s of
+    MkVSocket id _ _ _ -> if eq-i64 id h then Some s else find-socket rest h
+
+replace-socket: List VSocket -> VSocket -> List VSocket
+replace-socket xs next = case next of
+  MkVSocket target _ _ _ -> case xs of
+    Nil -> Cons next Nil
+    Cons s rest -> case s of
+      MkVSocket id _ _ _ ->
+        if eq-i64 id target then Cons next rest
+        else Cons s (replace-socket rest next)
+
+remove-socket: List VSocket -> I64 -> List VSocket
+remove-socket xs target = case xs of
+  Nil -> Nil
+  Cons s rest -> case s of
+    MkVSocket id _ _ _ ->
+      if eq-i64 id target then rest
+      else Cons s (remove-socket rest target)
+
+sim-tcp-listen: SimRuntime -> I64 -> [IO] I64
+sim-tcp-listen rt _host-word = do
+  port <- driver-arg 1
+  h <- alloc-fd rt
+  let _ = scell-set rt.listeners (Cons (MkVListener h port Nil) (scell-get rt.listeners))
+  mix-event rt 30 (wrapping-i64-to-u64 port)
+  h
+
+sim-tcp-connect: SimRuntime -> I64 -> [IO] I64
+sim-tcp-connect rt _host-word = do
+  port <- driver-arg 1
+  case find-listener-by-port (scell-get rt.listeners) port of
+    None -> err-not-found
+    Some (MkVListener lh lp q) -> do
+      ch <- alloc-fd rt
+      sh <- alloc-fd rt
+      let cs = MkVSocket ch sh (bytes/new 0) False
+      let ss = MkVSocket sh ch (bytes/new 0) False
+      let _ = scell-set rt.sockets (Cons cs (Cons ss (scell-get rt.sockets)))
+      let _ = scell-set rt.listeners (replace-listener (scell-get rt.listeners) (MkVListener lh lp (q <> Cons sh Nil)))
+      mix-event rt 31 (wrapping-i64-to-u64 port)
+      ch
+
+sim-tcp-accept: SimRuntime -> I64 -> [IO] I64
+sim-tcp-accept rt lh =
+  case find-listener (scell-get rt.listeners) lh of
+    None -> err-invalid
+    Some (MkVListener id port q) -> case q of
+      Nil -> err-io
+      Cons sh rest -> do
+        let _ = scell-set rt.listeners (replace-listener (scell-get rt.listeners) (MkVListener id port rest))
+        mix-event rt 32 (wrapping-i64-to-u64 sh)
+        sh
+
+sim-net-read: SimRuntime -> I64 -> [IO] I64
+sim-net-read rt h = do
+  max-n <- driver-arg 1
+  case find-socket (scell-get rt.sockets) h of
+    None -> err-invalid
+    Some (MkVSocket id peer rx closed) -> do
+      let blen = bytes/len rx
+      let mnat = i64-to-nat-clamped max-n
+      let take-n = if mnat < blen then mnat else blen
+      let chunk = bytes-slice rx 0 take-n
+      let rem = if take-n <= blen then bytes-slice rx take-n (sub blen take-n) else bytes/new 0
+      let _ = scell-set rt.sockets (replace-socket (scell-get rt.sockets) (MkVSocket id peer rem closed))
+      mix-event rt 33 (wrapping-i64-to-u64 (nat-to-i64-clamped take-n))
+      encode-bytes chunk
+
+sim-net-write: SimRuntime -> I64 -> [IO] I64
+sim-net-write rt h = do
+  data-word <- driver-arg 1
+  chunk <- decode-bytes data-word
+  case find-socket (scell-get rt.sockets) h of
+    None -> err-invalid
+    Some (MkVSocket _ peer _ _) ->
+      case find-socket (scell-get rt.sockets) peer of
+        None -> err-io
+        Some (MkVSocket pid ppeer prx pclosed) ->
+          if pclosed then err-io
+          else do
+            let next-rx = bytes-concat prx chunk
+            let n = nat-to-i64-clamped (bytes/len chunk)
+            let _ = scell-set rt.sockets (replace-socket (scell-get rt.sockets) (MkVSocket pid ppeer next-rx pclosed))
+            mix-event rt 34 (wrapping-i64-to-u64 n)
+            n
+
+sim-net-close: SimRuntime -> I64 -> [IO] I64
+sim-net-close rt h =
+  case find-socket (scell-get rt.sockets) h of
+    None -> err-invalid
+    Some (MkVSocket _ peer _ _) -> do
+      let _ = scell-set rt.sockets (remove-socket (scell-get rt.sockets) h)
+      let _ = case find-socket (scell-get rt.sockets) peer of
+            Some (MkVSocket pid ppeer prx _) ->
+              scell-set rt.sockets (replace-socket (scell-get rt.sockets) (MkVSocket pid ppeer prx True))
+            None -> ()
+      mix-event rt 35 (wrapping-i64-to-u64 h)
+      0
+
+sim-listener-close: SimRuntime -> I64 -> [IO] I64
+sim-listener-close rt h =
+  case find-listener (scell-get rt.listeners) h of
+    None -> err-invalid
+    Some _ -> do
+      let _ = scell-set rt.listeners (remove-listener (scell-get rt.listeners) h)
+      mix-event rt 36 (wrapping-i64-to-u64 h)
+      0
+
+scheduler: SimRuntime -> Scheduler
+scheduler rt =
+  custom "engine/sim" (\_ -> ()) (\ns -> do
+    _ <- sim-sleep rt ns
+    Slept)
+
+driver: SimRuntime -> [IO] Driver
+driver rt =
+  make-custom "engine/sim" (DriverHooks {
+    on-clock-mono-ns = Some (\x -> sim-clock rt x),
+    on-fs-read = Some (\x -> sim-fs-read rt x),
+    on-fs-write = Some (\x -> sim-fs-write rt x),
+    on-file-open = Some (\x -> sim-file-open rt x),
+    on-file-read = Some (\x -> sim-file-read rt x),
+    on-file-write = Some (\x -> sim-file-write rt x),
+    on-file-flush = Some (\x -> sim-file-flush rt x),
+    on-file-close = Some (\x -> sim-file-close rt x),
+    on-tcp-connect = Some (\x -> sim-tcp-connect rt x),
+    on-tcp-listen = Some (\x -> sim-tcp-listen rt x),
+    on-tcp-accept = Some (\x -> sim-tcp-accept rt x),
+    on-net-read = Some (\x -> sim-net-read rt x),
+    on-net-write = Some (\x -> sim-net-write rt x),
+    on-net-close = Some (\x -> sim-net-close rt x),
+    on-net-listener-close = Some (\x -> sim-listener-close rt x),
+    on-sleep-ns = Some (\x -> sim-sleep rt x),
+  })
+
+-- | Run `body` with `rt` installed as both the active `Scheduler` and `Driver`.
+with-sim-runtime: forall (r: Region) (e: Row) a. SimRuntime -> ([IO r, ..e] a) -> [IO r, ..e] a
+with-sim-runtime rt body = do
+  drv <- driver rt
+  with-runtime (scheduler rt) drv body

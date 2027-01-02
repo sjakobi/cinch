@@ -1,15 +1,17 @@
+import data/core
+import data/hash (Hash)
+import data/mutable/map (
+  Error, IdentityViolation, KeyPolicy, MissingDestination, collect, collect-with, delete-if,
+  equal-by
+)
 -- | Explicit absent-map adapters without hidden null handles.
 -- Empty and absent inputs compare equally and yield no entries. Cloning
 -- preserves absence; assigning an actual binding to an absent destination
 -- returns MapMissingDestination instead of allocating it implicitly.
 import data/mutable/map as map
-import data/mutable/var as var
-import data/core
-import data/hash (Hash)
-import relation/eq (Eq)
-import data/mutable/map (
-  KeyPolicy, Error, IdentityViolation, MissingDestination, collect, collect-with, delete-if, equal-by)
 import data/mutable/var (Var, read, write)
+import data/mutable/var as var
+import relation/eq (Eq)
 
 export map-all, map-keys, map-values, map-source
 export map-insert, map-copy, map-clone

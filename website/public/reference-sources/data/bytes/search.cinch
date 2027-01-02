@@ -4,20 +4,21 @@
 -- Public results are zero-based byte offsets; every byte value, including malformed UTF-8,
 -- is compared exactly.
 
-import data/bytes as bytes
-import data/string as string
-import data/bytes hiding (load-u128-at, get-u8-at)
 import data/bool
+import data/bytes hiding (get-u8-at, load-u128-at)
+import data/bytes as bytes
 import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
-import data/string (byte-length, byte-length-i64, load-u128-at, get-u8-at)
+import data/string (byte-length, byte-length-i64, get-u8-at, load-u128-at)
+import data/string as string
 import data/wide
 import prim/simd-ext (simd-u8x16-shuffle)
 
 export index-byte, last-index-byte, contains-byte, count-byte
-export nibble-luts-ascii, find-nibble-set-from, string-find-nibble-set-from, index-byte-set, index-any-byte
+export nibble-luts-ascii, find-nibble-set-from, string-find-nibble-set-from, index-byte-set,
+  index-any-byte
 
 -- | Find a matching first byte before entering complete sixteen-byte SIMD scans.
 index-forward: Bytes -> U8 -> I64

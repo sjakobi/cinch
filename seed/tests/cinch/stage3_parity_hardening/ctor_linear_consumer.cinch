@@ -1,0 +1,15 @@
+import StepLib (Done, MkToken, Step, Token, Yielded, mk-done, mk-yielded)
+
+consume-step: Step Token Int -> Int
+consume-step s = case s of
+  Yielded tok x -> case tok of
+    MkToken v -> v + x
+  Done x -> x
+
+main: Int
+main =
+  let
+    a = consume-step (mk-yielded (MkToken 30) 12)
+    b = consume-step (mk-done 7)
+  in
+    if a == 42 && b == 7 then 0 else 1

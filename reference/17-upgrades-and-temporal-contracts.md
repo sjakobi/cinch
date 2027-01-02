@@ -561,6 +561,8 @@ main = 0
 
 Discharged refinements appear in `build/<entry>.manifest.json` under `temporal.contracts` with `"kind": "refinement"`. Every checked machine, action kernel, and refinement also populates `meta/machines` and `meta/machine-actions` so project lints can enforce that model actions call real shipped code.
 
+<a id="concurrency-fairness-contracts-fair_handoff"></a>
+
 # Concurrency fairness contracts
 
 Fairness in a model should match the runtime's synchronization guarantees (see [Chapter 13](13-concurrency-and-runtime.md#fair-mvar-and-temporal-handoff-guarantees)):

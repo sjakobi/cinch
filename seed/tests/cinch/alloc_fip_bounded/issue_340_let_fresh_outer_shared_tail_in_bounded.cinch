@@ -1,5 +1,6 @@
--- expect: refuse "shared"
-#[alloc("in-place")]
+-- expect: refuse "alloc"
+import mem/heap (in-place)
+#[in-place]
 inc: List Int -> List Int
 inc xs = case xs of
   Nil -> Nil

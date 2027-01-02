@@ -89,7 +89,6 @@ nm-lookup k m =
       else if r == 2 then nm-lookup q c2
       else nm-lookup q c3
 
-#[diverges]
 nm-insert-u64: forall a. U64 -> a -> NatMap a -> NatMap a
 nm-insert-u64 k v m = case m of
   NMEmpty ->

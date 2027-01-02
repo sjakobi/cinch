@@ -46,6 +46,57 @@ fn invalidated(g: &Json) { let hs: Vec<_> = g["hypotheses"].arr().iter().filter(
     }
     let g = c.goal(URI,src,"by assumption",5); kind(&g,"proved"); assert_eq!(g["status"]["byTactic"],text("assumption")); has_hyp(&g,"bound",None);
 }
+#[test]
+fn primitive_proof_through_a_helper() {
+    check_editor_proof("primitive_proof_through_a_helper", &[], "proved");
+}
+
+#[test]
+fn editor_proofs_follow_the_selected_target() {
+    let case = "editor_target_width";
+    check_editor_proof(case, &["--target", "x86_64-unknown-linux-gnu"], "failed");
+    check_editor_proof(case, &["--target", "wasm32-unknown-unknown"], "proved");
+}
+
+fn check_editor_proof(case: &str, args: &[&str], expected: &str) {
+    let src = fixture(case);
+    let mut client = Lsp::with_args(args);
+    client.initialize();
+    let diagnostics = client.open(URI, src);
+    let goal = client.goal(URI, src, "by bv_decide", 3);
+    client.close();
+
+    let path = root().join(format!("seed/tests/cinch/stage3_lsp/{case}.cinch"));
+    let mut cmd = std::process::Command::new(compiler());
+    cmd.args(args)
+        .arg("--interfaces")
+        .arg(base())
+        .arg("proof-state")
+        .arg(path)
+        .arg("--json");
+    let output = run(cmd);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let state = parse(std::str::from_utf8(&output.stdout).unwrap());
+    for result in [&goal, &state["goals"][0]] {
+        kind(result, expected);
+        if expected == "failed" {
+            contains(result["status"]["reason"].str(), "Disproved");
+        }
+    }
+    if expected == "proved" {
+        empty_diags(&diagnostics);
+    } else {
+        let [diagnostic] = diags(&diagnostics) else {
+            panic!("{diagnostics:?}")
+        };
+        contains(diagnostic["message"].str(), "Disproved");
+    }
+}
+
 #[test] fn failing_proof_and_goals_list() {
     let src = fixture("failing_proof_and_proof_goals_list"); let (mut c,n) = start(src); assert!(!diags(&n).is_empty());
     let md = c.hover(URI,src,"by omega",3); contains(&md,"Unsolved goal"); contains(&md,"⊢ i < n");
@@ -284,6 +335,110 @@ fn optic_postfix_completion_badges_lenses_elab_info_and_verified_quick_fixes() {
     let action_titles: Vec<_> = actions.arr().iter().map(|a| a["title"].str()).collect();
     assert!(action_titles.iter().any(|t| t.contains("alpha-body")), "{action_titles:?}");
     assert!(!action_titles.iter().any(|t| t.contains("alpha-unverified")), "{action_titles:?}");
+
+    c.close();
+}
+
+#[test]
+fn datalog_table_hover_and_indexed_badges() {
+    let src = fixture("datalog_hover_and_csr_badges");
+    let (mut c, notes) = start(src);
+    empty_diags(&notes);
+
+    let assert_no_jargon = |hover: &str| {
+        assert!(
+            !hover.contains("CSR") && !hover.contains("rodata") && !hover.contains("XIDT"),
+            "unexpected internal jargon in user-facing LSP hover:\n{hover}"
+        );
+    };
+
+    // 1. Hover + `meta/elab-info` on top-level `Table Open` (`routes`: 3 converged rows, 2 insert sites).
+    let routes_hover = c.hover(URI, src, "routes = open", 2);
+    contains(&routes_hover, "3");
+    contains(&routes_hover, "converged row(s)");
+    contains(&routes_hover, "2");
+    contains(&routes_hover, "`meta insert` site(s)");
+    contains(&routes_hover, "Indexed by:");
+    assert_no_jargon(&routes_hover);
+
+    let routes_elab = c.at("meta/elab-info", URI, src, "routes = open", 2)["result"].clone();
+    assert_eq!(routes_elab["kind"], text("convergedTable"));
+    assert_eq!(routes_elab["rowCount"].num(), 3);
+    assert_eq!(routes_elab["insertSites"].num(), 2);
+    assert!(!routes_elab["indexes"].arr().is_empty(), "{routes_elab:?}");
+
+    // 2. Hover + `meta/elab-info` on `TotalTable` (`role-quotas`: 2 converged rows).
+    let total_hover = c.hover(URI, src, "role-quotas = close-total", 3);
+    contains(&total_hover, "TotalTable");
+    contains(&total_hover, "2");
+    contains(&total_hover, "converged row(s)");
+    assert_no_jargon(&total_hover);
+
+    let total_elab = c.at("meta/elab-info", URI, src, "role-quotas = close-total", 3)["result"].clone();
+    assert_eq!(total_elab["kind"], text("convergedTable"));
+    assert_eq!(total_elab["rowCount"].num(), 2);
+
+    // 3. Hover + `meta/elab-info` on `meta/attr` table (`endpoint-tag`: 1 converged attachment row).
+    let attr_hover = c.hover(URI, src, "endpoint-tag = attr", 3);
+    contains(&attr_hover, "1");
+    contains(&attr_hover, "converged row(s)");
+    assert_no_jargon(&attr_hover);
+
+    // 4. Hover, inlay hints, and `meta/elab-info` on single-key and composite 2-key indexed lookups.
+    let single_probe_hover = c.hover(URI, src, "query/by (.path) p routes", 6);
+    contains(&single_probe_hover, "Indexed lookup");
+    contains(&single_probe_hover, "[indexed]");
+    contains(&single_probe_hover, ".path");
+    assert_no_jargon(&single_probe_hover);
+
+    let pair_probe_hover = c.hover(URI, src, "query/by (\\r -> (r.method, r.path))", 6);
+    contains(&pair_probe_hover, "Indexed lookup");
+    contains(&pair_probe_hover, "[indexed]");
+    contains(&pair_probe_hover, "(.method, .path)");
+    contains(&pair_probe_hover, "single-row scalar lookup");
+    assert_no_jargon(&pair_probe_hover);
+
+    let pair_probe_elab =
+        c.at("meta/elab-info", URI, src, "query/by (\\r -> (r.method, r.path))", 6)["result"].clone();
+    assert_eq!(pair_probe_elab["kind"], text("indexedTableLookup"));
+    assert_eq!(pair_probe_elab["badge"], text("[indexed]"));
+    assert_eq!(pair_probe_elab["column"], text("(.method, .path)"));
+    assert_eq!(pair_probe_elab["fusedOne"], Json::Bool(true));
+    contains(pair_probe_elab["reason"].str(), "first matching row via index on");
+    contains(pair_probe_elab["reason"].str(), "routes.method+path");
+    let fallback = c.at("meta/elab-info", URI, src, "query/by (.path) p rows", 6)["result"].clone();
+    assert_eq!(fallback["kind"], text("relationalFallback"));
+    contains(fallback["reason"].str(), "by requires a direct static table");
+
+    // Give the CLI the same module name, declarations and interfaces as the editor.
+    let project = Temp::new();
+    project.source("Main.cinch", src);
+    for (name, plan) in [("find-by-pair", &pair_probe_elab), ("scan-by-path", &fallback)] {
+        let mut cmd = std::process::Command::new(compiler());
+        cmd.current_dir(&project.0).arg("--interfaces").arg(base())
+            .args(["meta", "stats", "--explain-plan", name, "Main.cinch"]);
+        let output = run(cmd);
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        let report = String::from_utf8(output.stdout).unwrap();
+        assert!(report.lines().any(|line| line.trim() == plan["reason"].str()), "{report} {plan:?}");
+    }
+
+    let hints = c.request("textDocument/inlayHint", doc(URI))["result"].clone();
+    assert!(
+        hints.arr().iter().any(|h| h["label"].str().contains("[indexed]")),
+        "expected `[indexed]` inlay hint on indexed table lookups, got: {hints:?}"
+    );
+    for h in hints.arr() {
+        assert_no_jargon(h["label"].str());
+        assert_no_jargon(h["tooltip"].str());
+    }
+
+    let lenses = c.request("textDocument/codeLens", doc(URI))["result"].clone();
+    let lens_titles: Vec<_> = lenses.arr().iter().map(|l| l["command"]["title"].str()).collect();
+    assert!(
+        lens_titles.iter().any(|t| t.contains("3 converged row(s)") && t.contains("2 meta insert site(s)")),
+        "expected converged row/site code lens on `routes`, got: {lens_titles:?}"
+    );
 
     c.close();
 }

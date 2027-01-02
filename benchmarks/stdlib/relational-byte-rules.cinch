@@ -1,0 +1,95 @@
+-- expect: run 0
+-- A finite specification of two byte analyses using hand-written facts.
+-- This checks the expected sets, independent of the timing experiment.
+import data/query as q
+import data/table (Open, Table, open)
+
+data Edge = {
+  src: Int,
+  dst: Int,
+}
+
+-- Each node identifies a particular argument or binding. All uses of
+-- candidates must be represented. Any opaque use is a sink.
+uses: Table Open Edge
+uses = open
+meta insert uses
+  [ Edge { src = 1, dst = 2 }   -- reader forwarding to a recursive reader
+  , Edge { src = 2, dst = 2 }
+  , Edge { src = 3, dst = 4 }   -- recursive call swaps two arguments
+  , Edge { src = 4, dst = 3 }
+  , Edge { src = 5, dst = 3 }   -- one value passed in both slots
+  , Edge { src = 5, dst = 6 }
+  , Edge { src = 7, dst = 8 }   -- return through a helper
+  ]
+
+blocked: Table Open Int
+blocked = open
+meta insert blocked [3, 8, 9]   -- write, return, opaque use
+meta insert blocked $ do
+  bad <- blocked
+  e <- q/by (.dst) bad uses
+  pure e.src
+
+-- Negate only a completed lower stratum.
+shareable: Table Open Int
+shareable = open
+meta insert shareable $ do
+  slot <- [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  q/guard (q/none? $ do
+    bad <- blocked
+    q/guard (bad == slot)
+    pure bad)
+  pure slot
+
+-- Here a node is a (worker context, program point, exact buffer).
+-- Each edge records whether this exact buffer becomes known writable
+-- on that edge. A checked store establishes this on normal return.
+data Step = {
+  src: Int,
+  dst: Int,
+  proves: Bool,
+}
+flow: Table Open Step
+flow = open
+meta insert flow
+  [ Step { src = 10, dst = 11, proves = False } -- opaque input, arm with a checked write
+  , Step { src = 10, dst = 12, proves = False } -- arm with no write
+  , Step { src = 12, dst = 13, proves = False } -- skipped write reaches join
+  , Step { src = 10, dst = 14, proves = False } -- another branch, both arms check
+  , Step { src = 10, dst = 15, proves = False }
+  , Step { src = 11, dst = 13, proves = True }
+  , Step { src = 14, dst = 16, proves = True }
+  , Step { src = 15, dst = 16, proves = True }
+  , Step { src = 10, dst = 17, proves = False } -- zero-length copy establishes nothing
+  , Step { src = 18, dst = 19, proves = False } -- fresh input to recursive worker
+  , Step { src = 19, dst = 19, proves = False }
+  , Step { src = 20, dst = 21, proves = False } -- separate worker with unknown input
+  , Step { src = 21, dst = 21, proves = False }
+  ]
+
+unproved: Table Open Int
+unproved = open
+meta insert unproved [10, 20]
+meta insert unproved $ do
+  before <- unproved
+  e <- q/by (.src) before flow
+  q/guard (e.proves == False)
+  pure e.dst
+
+-- Candidates are reachable stores with complete predecessor coverage.
+unchecked: Table Open Int
+unchecked = open
+meta insert unchecked $ do
+  site <- [11, 13, 14, 15, 16, 17, 19, 21]
+  q/guard (q/none? $ do
+    missing <- unproved
+    q/guard (missing == site)
+    pure missing)
+  pure site
+
+main: Int
+main =
+  if q/sort-by (\n -> n) (q/into-query shareable) == [1, 2, 6] then
+    if q/sort-by (\n -> n) (q/into-query unchecked) == [16, 19] then 0 else 2
+  else 1

@@ -1,0 +1,12 @@
+-- expect: check
+export Block
+
+#[repr(C, value)]
+data Block = {
+  payload: FixedArray 67108865 U8,
+  stamp: U64,
+  flag: U8,
+}
+
+main: Int
+main = 0

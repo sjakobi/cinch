@@ -28,12 +28,11 @@
 -- of those live in Algebra.Semigroup. `Dual`'s `Group` instance is
 -- here too (it lives with its type): the opposite group of any group.
 
+import algebra/arithmetic
+import algebra/group
+import algebra/semigroup
 import data/core
 import relation/eq
-import algebra/arithmetic
-import algebra/semigroup
-import algebra/group
-
 
 signature Monoid a
   mempty: a

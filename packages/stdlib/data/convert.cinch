@@ -1,0 +1,914 @@
+-- Data.Convert: coherent generic conversions (`From`, `TryFrom`, `As`, `FromK`),
+-- algebraic `Iso` / `Prism` / `FromCommutes` contracts proved via `by bv_decide`,
+-- refinement-upgraded total narrowings, and closed-world directional zero-cost
+-- representation coercions (`ReprInto`, `retype`).
+--
+-- Design invariants:
+--   1. Domain conversion edges (`From s t`, `TryFrom s t`) are strictly
+--      non-reflexive (`E-CONVERT-REFL`); identity conversions live exclusively
+--      in the sealed reflexive closure `As` (`As_Refl` vs `s # t`-guarded `As_From`).
+--   2. Every lossless machine-integer widening edge and checked `TryFrom` narrowing
+--      is backed by a shared sans-I/O bounds kernel and `by bv_decide` `Prism`
+--      and `FromCommutes` proofs.
+--   3. `retype` witnesses physical layout identity (`ReprInto a b`), compiling
+--      to zero instructions and enabling `O(n) -> O(1)` container `map` fusion.
+
+import data/array as array
+import data/bool (not, (&&))
+import data/char as char
+import data/convert/container (FromK, from-k, FromK_Option_List, FromK_List_Array, FromK_Array_List)
+import data/core (Err, List, None, Ok, Option, Result, Some)
+import data/list as list
+import data/nat as nat
+import data/option as option
+import data/result as result
+import data/string as string
+import data/wide as wide
+import prim/machine (
+  eq-i16, eq-i32, eq-i64, eq-i8, eq-u16, eq-u32, eq-u64, eq-u8, ge-i16, ge-i32, ge-i64, ge-i8,
+  i16-to-i32, i16-to-i64, i32-to-i64, i8-to-i16, i8-to-i32, i8-to-i64, le-i16, le-i32, le-i64,
+  le-u16, le-u32, le-u64, u16-to-i32, u16-to-i64, u16-to-u32, u16-to-u64, u32-to-i64, u32-to-u64,
+  u8-to-i16, u8-to-i32, u8-to-i64, u8-to-u16, u8-to-u32, u8-to-u64, wrapping-i16-to-i8,
+  wrapping-i16-to-u8, wrapping-i32-to-i16, wrapping-i32-to-i8, wrapping-i32-to-u16,
+  wrapping-i32-to-u8, wrapping-i64-to-i16, wrapping-i64-to-i32, wrapping-i64-to-i8,
+  wrapping-i64-to-u16, wrapping-i64-to-u32, wrapping-i64-to-u64, wrapping-i64-to-u8,
+  wrapping-u16-to-u8, wrapping-u32-to-u16, wrapping-u32-to-u8, wrapping-u64-to-i64,
+  wrapping-u64-to-u16, wrapping-u64-to-u32, wrapping-u64-to-u8
+)
+import relation/eq ((==))
+import relation/ord ((<=))
+import text/show (Show, show)
+
+export OutOfRange (..), RefineError (..), InvalidChar (..), Utf8Error (..), TryError
+export From, from, TryFrom, try-from, As, (as), into, via, try-into, try-into-err, try-preview
+export FromK, from-k, AsK, as-k, into-k
+export Convert, convert-witness
+export retype
+export Proxy2 (..), Proxy3 (..)
+export Iso, iso-witness, iso-left-roundtrip, iso-right-roundtrip
+export Prism, prism-witness, prism-review-preview-step, prism-rembed
+export FromCommutes, commutes-witness, commutes-direct, commutes-composed
+export fits-u16-in-u8, fits-u32-in-u8, fits-u64-in-u8, fits-u32-in-u16, fits-u64-in-u16,
+  fits-u64-in-u32
+export fits-i16-in-i8, fits-i32-in-i8, fits-i64-in-i8, fits-i32-in-i16, fits-i64-in-i16,
+  fits-i64-in-i32
+export fits-i16-in-u8, fits-i32-in-u8, fits-i64-in-u8, fits-i32-in-u16, fits-i64-in-u16,
+  fits-i64-in-u32
+export fits-i64-in-u64, fits-u64-in-i64
+export Eq_OutOfRange, Show_OutOfRange, Eq_RefineError, Show_RefineError
+export Eq_InvalidChar, Show_InvalidChar, Eq_Utf8Error, Show_Utf8Error
+export As_Refl, As_From, AsK_Refl, AsK_FromK
+export From_Option, From_List, From_Array, From_Result
+export FromK_Option_List, FromK_List_Array, FromK_Array_List
+export From_U8_U16, From_U8_U32, From_U8_U64, From_U16_U32, From_U16_U64, From_U32_U64
+export From_I8_I16, From_I8_I32, From_I8_I64, From_I16_I32, From_I16_I64, From_I32_I64
+export From_U8_I16, From_U8_I32, From_U8_I64, From_U16_I32, From_U16_I64, From_U32_I64
+export From_Nat_Int, From_RefinedInt_Nat, From_U64_U128, From_I64_I128, From_Char_U32,
+  From_String_Bytes
+export TryFrom_U16_U8, TryFrom_U32_U8, TryFrom_U64_U8, TryFrom_U32_U16, TryFrom_U64_U16,
+  TryFrom_U64_U32
+export TryFrom_I16_I8, TryFrom_I32_I8, TryFrom_I64_I8, TryFrom_I32_I16, TryFrom_I64_I16,
+  TryFrom_I64_I32
+export TryFrom_I16_U8, TryFrom_I32_U8, TryFrom_I64_U8, TryFrom_I32_U16, TryFrom_I64_U16,
+  TryFrom_I64_U32
+export TryFrom_I64_U64, TryFrom_U64_I64
+export TryFrom_U128_U64, TryFrom_I128_I64, TryFrom_I128_U128, TryFrom_U128_I128
+export TryFrom_Int_Nat, TryFrom_U32_Char, TryFrom_Bytes_String
+export Prism_U8_U16, Prism_U8_U32, Prism_U8_U64, Prism_U16_U32, Prism_U16_U64, Prism_U32_U64
+export Prism_I8_I16, Prism_I8_I32, Prism_I8_I64, Prism_I16_I32, Prism_I16_I64, Prism_I32_I64
+export Prism_U8_I16, Prism_U8_I32, Prism_U8_I64, Prism_U16_I32, Prism_U16_I64, Prism_U32_I64
+export FromCommutes_U8_U16_U32, FromCommutes_U8_U16_U64, FromCommutes_U8_U32_U64,
+  FromCommutes_U16_U32_U64
+export FromCommutes_I8_I16_I32, FromCommutes_I8_I16_I64, FromCommutes_I8_I32_I64,
+  FromCommutes_I16_I32_I64
+export FromCommutes_U8_U16_I32, FromCommutes_U8_U16_I64, FromCommutes_U8_U32_I64
+export FromCommutes_U8_I16_I32, FromCommutes_U8_I16_I64, FromCommutes_U8_I32_I64
+export FromCommutes_U16_U32_I64, FromCommutes_U16_I32_I64
+export From_RefinedU64_U8, From_RefinedU64_U16, From_RefinedU64_U32
+export From_RefinedU32_U8, From_RefinedU32_U16, From_RefinedU16_U8
+export From_RefinedI64_U64, From_RefinedI64_U8, From_RefinedI64_I32, From_RefinedI32_U8,
+  From_RefinedU64_I64
+
+-- ---------------------------------------------------------------------------
+-- 1. Error carriers & open `TryError` family
+-- ---------------------------------------------------------------------------
+
+-- Failure token for numeric narrowing outside the target type's representable range.
+data OutOfRange
+  | OutOfRange: OutOfRange
+
+instance Eq_OutOfRange: relation/eq/Eq OutOfRange
+  (==) _ _ = True
+  (/=) _ _ = False
+
+instance Show_OutOfRange: Show OutOfRange
+  show _ = "OutOfRange"
+
+-- Failure token for refined wrapper validation (`TryFrom Inner RefineError Wrapper`).
+data RefineError
+  | RefineError: String -> RefineError
+
+instance Eq_RefineError: relation/eq/Eq RefineError
+  (==) a b = case (a, b) of
+    (RefineError x, RefineError y) -> x == y
+  (/=) a b = not (a == b)
+
+instance Show_RefineError: Show RefineError
+  show e = case e of
+    RefineError msg -> string/concat-all ["RefineError(", show msg, ")"]
+
+-- Failure token for invalid Unicode scalar values (`TryFrom U32 Char`).
+data InvalidChar
+  | InvalidChar: InvalidChar
+
+instance Eq_InvalidChar: relation/eq/Eq InvalidChar
+  (==) _ _ = True
+  (/=) _ _ = False
+
+instance Show_InvalidChar: Show InvalidChar
+  show _ = "InvalidChar"
+
+-- Failure token for invalid UTF-8 byte sequences (`TryFrom Bytes String`).
+data Utf8Error
+  | Utf8Error: Utf8Error
+
+instance Eq_Utf8Error: relation/eq/Eq Utf8Error
+  (==) _ _ = True
+  (/=) _ _ = False
+
+instance Show_Utf8Error: Show Utf8Error
+  show _ = "Utf8Error"
+
+-- Open type family: `(s, t)` uniquely determines the fallible conversion error
+-- without introducing unconstrained error metavariables in pipelines.
+type family TryError s t: Type
+
+-- ---------------------------------------------------------------------------
+-- 2. Stratified conversion signatures & ergonomic combinators (Pillar 1)
+-- ---------------------------------------------------------------------------
+
+-- Domain-specific, lossless, total conversion edge (`s /= t`).
+-- Reflexive instances are statically rejected (`E-CONVERT-REFL`).
+signature From s t
+  from: s -> t
+
+-- Domain-specific, fallible narrowing / parsing / validation edge (`s /= t`).
+signature TryFrom s t
+  try-from: s -> Result (TryError s t) t
+
+-- Sealed reflexive closure of `From`. Polymorphic library functions consume
+-- `As s t` rather than `From s t` so identity conversions resolve coherently.
+signature As s t
+  (as): s -> t
+
+instance As_Refl a: As a a
+  (as) x = x
+
+instance As_From s t: (s # t, f: From s t) => As s t
+  (as) x = from x
+
+-- Forward / type-application-friendly total conversion (`x |> into`).
+#[inline]
+into: forall t s. (c: As s t) => s -> t
+into x = (as) x
+
+-- Explicit 2-step conversion through a chosen intermediate type `mid` (`via @Mid x`).
+#[inline]
+via: forall mid t s. (c1: As s mid, c2: As mid t) => s -> t
+via x = into (into @mid x)
+
+-- Forward fallible conversion (`x |> try-into`).
+#[inline]
+try-into: forall t s. (c: TryFrom s t) => s -> Result (TryError s t) t
+try-into x = try-from x
+
+-- Fallible conversion mapping the failure into a caller's domain error via `As`.
+#[inline]
+try-into-err: forall e t s. (c: TryFrom s t, map-e: As (TryError s t) e) => s -> Result e t
+try-into-err x = result/map-err into (try-from x)
+
+-- Reflexive closure of `FromK` (`f a -> g a`, admitting `f ~ g`).
+signature AsK (f: Type -> Type) (g: Type -> Type)
+  as-k: forall a. f a -> g a
+
+instance AsK_Refl (f: Type -> Type): AsK f f
+  as-k x = x
+
+instance AsK_FromK (f: Type -> Type) (g: Type -> Type): (f Unit # g Unit, fk: FromK f g) => AsK f g
+  as-k x = from-k x
+
+-- Forward / type-application-friendly higher-kinded conversion (`into-k @Query xs`).
+#[inline]
+into-k: forall (g: Type -> Type) (f: Type -> Type) a. (c: AsK f g) => f a -> g a
+into-k x = as-k x
+
+-- Marker signature targeted by `#[derive(Convert)]` / `deriving (Convert)`.
+signature Convert a
+  convert-witness: a -> Unit
+  convert-witness _ = ()
+
+-- Zero-instruction representation coercion (`ReprInto a b`), checked against
+-- module export visibility, field refinements, and `#[repr(unboxed)]` layout.
+#[inline]
+retype: forall b a. (r: ReprInto a b) => a -> b
+retype x = x
+
+-- ---------------------------------------------------------------------------
+-- 3. Algebraic laws: `Iso`, `Prism`, and `FromCommutes` (Pillars 2 & 4)
+-- ---------------------------------------------------------------------------
+
+-- Phantom witnesses fixing intermediate type arguments in `Iso`, `Prism`,
+-- and `FromCommutes` laws without referring to dictionary `self` binders.
+data Proxy2 s t
+  | Proxy2: Proxy2 s t
+
+data Proxy3 a b c
+  | Proxy3: Proxy3 a b c
+
+#[inline]
+iso-forward-step: forall s t. (ab: From s t) => Proxy2 s t -> s -> t
+iso-forward-step _ x = from x
+
+#[inline]
+iso-backward-step: forall s t. (ba: From t s) => Proxy2 s t -> t -> s
+iso-backward-step _ y = from y
+
+#[inline]
+iso-left-roundtrip: forall s t. (ab: From s t, ba: From t s) => Proxy2 s t -> s -> s
+iso-left-roundtrip p x = from (iso-forward-step p x)
+
+#[inline]
+iso-right-roundtrip: forall s t. (ab: From s t, ba: From t s) => Proxy2 s t -> t -> t
+iso-right-roundtrip p y = from (iso-backward-step p y)
+
+-- Lossless bijection (`s <-> t`), licensing cycles in the `From` graph.
+signature Iso s t
+  iso-witness: s -> t -> Unit
+  iso-witness _ _ = ()
+  law iso-left-inv: (ab: From s t, ba: From t s) => (p: Proxy2 s t) -> (x: s) -> Eq (iso-left-roundtrip p x) x
+  law iso-right-inv: (ab: From s t, ba: From t s) => (p: Proxy2 s t) -> (y: t) -> Eq (iso-right-roundtrip p y) y
+
+-- Preview a fallible conversion as `Option t`, discarding the error payload.
+#[inline]
+try-preview: forall t s. (c: TryFrom s t) => s -> Option t
+try-preview x = case try-from x of
+  Ok v -> Some v
+  Err _ -> None
+
+#[inline]
+prism-up-step: forall sub sup. (up: From sub sup) => Proxy2 sub sup -> sub -> sup
+prism-up-step _ x = from x
+
+#[inline]
+prism-down-step: forall sub sup. (down: TryFrom sup sub) => Proxy2 sub sup -> sup -> Option sub
+prism-down-step _ y = try-preview y
+
+#[inline]
+prism-review-preview-step: forall sub sup. (up: From sub sup, down: TryFrom sup sub) => Proxy2 sub sup -> sub -> Option sub
+prism-review-preview-step p x = try-preview (prism-up-step p x)
+
+-- Re-embed a successfully previewed `sup` value via `from`, leaving rejected
+-- inputs unchanged (`prism-rembed p y == y` iff
+-- `try-preview y == Some x ==> from x == y`).
+#[inline]
+prism-rembed: forall sub sup. (up: From sub sup, down: TryFrom sup sub) => Proxy2 sub sup -> sup -> sup
+prism-rembed p y = case prism-down-step p y of
+  Some x -> from x
+  None -> y
+
+-- Section-retraction (embedding-projection) pair (`sub` embeds losslessly into
+-- `sup`; `sup` projects partially back to `sub`).
+signature Prism sub sup
+  prism-witness: sub -> sup -> Unit
+  prism-witness _ _ = ()
+  law prism-review-preview: (up: From sub sup, down: TryFrom sup sub) =>
+    (p: Proxy2 sub sup) -> (x: sub) -> Eq (prism-review-preview-step p x) (Some x)
+  law prism-preview-review: (up: From sub sup, down: TryFrom sup sub) =>
+    (p: Proxy2 sub sup) -> (y: sup) -> Eq (prism-rembed p y) y
+
+#[inline]
+commutes-mid-step: forall a b c. (ab: From a b) => Proxy3 a b c -> a -> b
+commutes-mid-step _ x = from x
+
+#[inline]
+commutes-direct: forall a b c. (ac: From a c) => Proxy3 a b c -> a -> c
+commutes-direct _ x = from x
+
+#[inline]
+commutes-composed: forall a b c. (ab: From a b, bc: From b c) => Proxy3 a b c -> a -> c
+commutes-composed p x = from (commutes-mid-step p x)
+
+-- Commuting conversion triangle (`commutes-direct == commutes-composed`),
+-- witnessing path-independence of a diamond in the `From` graph.
+signature FromCommutes a b c
+  commutes-witness: a -> b -> c -> Unit
+  commutes-witness _ _ _ = ()
+  law from-commutes: (ab: From a b, bc: From b c, ac: From a c) =>
+    (p: Proxy3 a b c) -> (x: a) -> Eq (commutes-direct p x) (commutes-composed p x)
+
+-- ---------------------------------------------------------------------------
+-- 4. Structural container liftings
+-- ---------------------------------------------------------------------------
+
+instance From_Option a b: (f: From a b) => From (Option a) (Option b)
+  from opt = option/map from opt
+
+instance From_List a b: (f: From a b) => From (List a) (List b)
+  from xs = list/map from xs
+
+instance From_Array a b: (f: From a b) => From (Array a) (Array b)
+  from xs = array/map from xs
+
+instance From_Result e a b: (f: From a b) => From (Result e a) (Result e b)
+  from r = result/map from r
+
+-- ---------------------------------------------------------------------------
+-- 5. Lossless fixed-width machine integer widenings (`From`)
+-- ---------------------------------------------------------------------------
+
+instance From_U8_U16: From U8 U16
+  from x = u8-to-u16 x
+
+instance From_U8_U32: From U8 U32
+  from x = u8-to-u32 x
+
+instance From_U8_U64: From U8 U64
+  from x = u8-to-u64 x
+
+instance From_U16_U32: From U16 U32
+  from x = u16-to-u32 x
+
+instance From_U16_U64: From U16 U64
+  from x = u16-to-u64 x
+
+instance From_U32_U64: From U32 U64
+  from x = u32-to-u64 x
+
+instance From_I8_I16: From I8 I16
+  from x = i8-to-i16 x
+
+instance From_I8_I32: From I8 I32
+  from x = i8-to-i32 x
+
+instance From_I8_I64: From I8 I64
+  from x = i8-to-i64 x
+
+instance From_I16_I32: From I16 I32
+  from x = i16-to-i32 x
+
+instance From_I16_I64: From I16 I64
+  from x = i16-to-i64 x
+
+instance From_I32_I64: From I32 I64
+  from x = i32-to-i64 x
+
+instance From_U8_I16: From U8 I16
+  from x = u8-to-i16 x
+
+instance From_U8_I32: From U8 I32
+  from x = u8-to-i32 x
+
+instance From_U8_I64: From U8 I64
+  from x = u8-to-i64 x
+
+instance From_U16_I32: From U16 I32
+  from x = u16-to-i32 x
+
+instance From_U16_I64: From U16 I64
+  from x = u16-to-i64 x
+
+instance From_U32_I64: From U32 I64
+  from x = u32-to-i64 x
+
+-- ---------------------------------------------------------------------------
+-- 6. Sans-I/O range-check kernels & fallible narrowings (`TryFrom`)
+-- ---------------------------------------------------------------------------
+
+#[inline]
+fits-u16-in-u8: U16 -> Bool
+fits-u16-in-u8 y = le-u16 y 255
+
+#[inline]
+fits-u32-in-u8: U32 -> Bool
+fits-u32-in-u8 y = le-u32 y 255
+
+#[inline]
+fits-u64-in-u8: U64 -> Bool
+fits-u64-in-u8 y = le-u64 y 255
+
+#[inline]
+fits-u32-in-u16: U32 -> Bool
+fits-u32-in-u16 y = le-u32 y 65535
+
+#[inline]
+fits-u64-in-u16: U64 -> Bool
+fits-u64-in-u16 y = le-u64 y 65535
+
+#[inline]
+fits-u64-in-u32: U64 -> Bool
+fits-u64-in-u32 y = le-u64 y 4294967295
+
+#[inline]
+fits-i16-in-i8: I16 -> Bool
+fits-i16-in-i8 y = if ge-i16 y -128 then le-i16 y 127 else False
+
+#[inline]
+fits-i32-in-i8: I32 -> Bool
+fits-i32-in-i8 y = if ge-i32 y -128 then le-i32 y 127 else False
+
+#[inline]
+fits-i64-in-i8: I64 -> Bool
+fits-i64-in-i8 y = if ge-i64 y -128 then le-i64 y 127 else False
+
+#[inline]
+fits-i32-in-i16: I32 -> Bool
+fits-i32-in-i16 y = if ge-i32 y -32768 then le-i32 y 32767 else False
+
+#[inline]
+fits-i64-in-i16: I64 -> Bool
+fits-i64-in-i16 y = if ge-i64 y -32768 then le-i64 y 32767 else False
+
+#[inline]
+fits-i64-in-i32: I64 -> Bool
+fits-i64-in-i32 y = if ge-i64 y -2147483648 then le-i64 y 2147483647 else False
+
+#[inline]
+fits-i16-in-u8: I16 -> Bool
+fits-i16-in-u8 y = if ge-i16 y 0 then le-i16 y 255 else False
+
+#[inline]
+fits-i32-in-u8: I32 -> Bool
+fits-i32-in-u8 y = if ge-i32 y 0 then le-i32 y 255 else False
+
+#[inline]
+fits-i64-in-u8: I64 -> Bool
+fits-i64-in-u8 y = if ge-i64 y 0 then le-i64 y 255 else False
+
+#[inline]
+fits-i32-in-u16: I32 -> Bool
+fits-i32-in-u16 y = if ge-i32 y 0 then le-i32 y 65535 else False
+
+#[inline]
+fits-i64-in-u16: I64 -> Bool
+fits-i64-in-u16 y = if ge-i64 y 0 then le-i64 y 65535 else False
+
+#[inline]
+fits-i64-in-u32: I64 -> Bool
+fits-i64-in-u32 y = if ge-i64 y 0 then le-i64 y 4294967295 else False
+
+#[inline]
+fits-i64-in-u64: I64 -> Bool
+fits-i64-in-u64 y = ge-i64 y 0
+
+#[inline]
+fits-u64-in-i64: U64 -> Bool
+fits-u64-in-i64 y = le-u64 y 9223372036854775807
+
+type instance TryError U16 U8 = OutOfRange
+type instance TryError U32 U8 = OutOfRange
+type instance TryError U64 U8 = OutOfRange
+type instance TryError U32 U16 = OutOfRange
+type instance TryError U64 U16 = OutOfRange
+type instance TryError U64 U32 = OutOfRange
+type instance TryError I16 I8 = OutOfRange
+type instance TryError I32 I8 = OutOfRange
+type instance TryError I64 I8 = OutOfRange
+type instance TryError I32 I16 = OutOfRange
+type instance TryError I64 I16 = OutOfRange
+type instance TryError I64 I32 = OutOfRange
+type instance TryError I16 U8 = OutOfRange
+type instance TryError I32 U8 = OutOfRange
+type instance TryError I64 U8 = OutOfRange
+type instance TryError I32 U16 = OutOfRange
+type instance TryError I64 U16 = OutOfRange
+type instance TryError I64 U32 = OutOfRange
+type instance TryError I64 U64 = OutOfRange
+type instance TryError U64 I64 = OutOfRange
+
+instance TryFrom_U16_U8: TryFrom U16 U8
+  try-from y = if fits-u16-in-u8 y then Ok (wrapping-u16-to-u8 y) else Err OutOfRange
+
+instance TryFrom_U32_U8: TryFrom U32 U8
+  try-from y = if fits-u32-in-u8 y then Ok (wrapping-u32-to-u8 y) else Err OutOfRange
+
+instance TryFrom_U64_U8: TryFrom U64 U8
+  try-from y = if fits-u64-in-u8 y then Ok (wrapping-u64-to-u8 y) else Err OutOfRange
+
+instance TryFrom_U32_U16: TryFrom U32 U16
+  try-from y = if fits-u32-in-u16 y then Ok (wrapping-u32-to-u16 y) else Err OutOfRange
+
+instance TryFrom_U64_U16: TryFrom U64 U16
+  try-from y = if fits-u64-in-u16 y then Ok (wrapping-u64-to-u16 y) else Err OutOfRange
+
+instance TryFrom_U64_U32: TryFrom U64 U32
+  try-from y = if fits-u64-in-u32 y then Ok (wrapping-u64-to-u32 y) else Err OutOfRange
+
+instance TryFrom_I16_I8: TryFrom I16 I8
+  try-from y = if fits-i16-in-i8 y then Ok (wrapping-i16-to-i8 y) else Err OutOfRange
+
+instance TryFrom_I32_I8: TryFrom I32 I8
+  try-from y = if fits-i32-in-i8 y then Ok (wrapping-i32-to-i8 y) else Err OutOfRange
+
+instance TryFrom_I64_I8: TryFrom I64 I8
+  try-from y = if fits-i64-in-i8 y then Ok (wrapping-i64-to-i8 y) else Err OutOfRange
+
+instance TryFrom_I32_I16: TryFrom I32 I16
+  try-from y = if fits-i32-in-i16 y then Ok (wrapping-i32-to-i16 y) else Err OutOfRange
+
+instance TryFrom_I64_I16: TryFrom I64 I16
+  try-from y = if fits-i64-in-i16 y then Ok (wrapping-i64-to-i16 y) else Err OutOfRange
+
+instance TryFrom_I64_I32: TryFrom I64 I32
+  try-from y = if fits-i64-in-i32 y then Ok (wrapping-i64-to-i32 y) else Err OutOfRange
+
+instance TryFrom_I16_U8: TryFrom I16 U8
+  try-from y = if fits-i16-in-u8 y then Ok (wrapping-i16-to-u8 y) else Err OutOfRange
+
+instance TryFrom_I32_U8: TryFrom I32 U8
+  try-from y = if fits-i32-in-u8 y then Ok (wrapping-i32-to-u8 y) else Err OutOfRange
+
+instance TryFrom_I64_U8: TryFrom I64 U8
+  try-from y = if fits-i64-in-u8 y then Ok (wrapping-i64-to-u8 y) else Err OutOfRange
+
+instance TryFrom_I32_U16: TryFrom I32 U16
+  try-from y = if fits-i32-in-u16 y then Ok (wrapping-i32-to-u16 y) else Err OutOfRange
+
+instance TryFrom_I64_U16: TryFrom I64 U16
+  try-from y = if fits-i64-in-u16 y then Ok (wrapping-i64-to-u16 y) else Err OutOfRange
+
+instance TryFrom_I64_U32: TryFrom I64 U32
+  try-from y = if fits-i64-in-u32 y then Ok (wrapping-i64-to-u32 y) else Err OutOfRange
+
+instance TryFrom_I64_U64: TryFrom I64 U64
+  try-from y = if fits-i64-in-u64 y then Ok (wrapping-i64-to-u64 y) else Err OutOfRange
+
+instance TryFrom_U64_I64: TryFrom U64 I64
+  try-from y = if fits-u64-in-i64 y then Ok (wrapping-u64-to-i64 y) else Err OutOfRange
+
+-- ---------------------------------------------------------------------------
+-- 7. Refinement-upgraded total narrowings (`From { n: Sup | P n } Sub`, Pillar 3)
+-- ---------------------------------------------------------------------------
+
+instance From_RefinedU64_U8: From { n: U64 | n <= 255 } U8
+  from n = wrapping-u64-to-u8 n
+
+instance From_RefinedU64_U16: From { n: U64 | n <= 65535 } U16
+  from n = wrapping-u64-to-u16 n
+
+instance From_RefinedU64_U32: From { n: U64 | n <= 4294967295 } U32
+  from n = wrapping-u64-to-u32 n
+
+instance From_RefinedU32_U8: From { n: U32 | n <= 255 } U8
+  from n = wrapping-u32-to-u8 n
+
+instance From_RefinedU32_U16: From { n: U32 | n <= 65535 } U16
+  from n = wrapping-u32-to-u16 n
+
+instance From_RefinedU16_U8: From { n: U16 | n <= 255 } U8
+  from n = wrapping-u16-to-u8 n
+
+instance From_RefinedI64_U64: From { n: I64 | n >= 0 } U64
+  from n = wrapping-i64-to-u64 n
+
+instance From_RefinedI64_U8: From { n: I64 | n >= 0 && n <= 255 } U8
+  from n = wrapping-i64-to-u8 n
+
+instance From_RefinedI64_I32: From { n: I64 | n >= -2147483648 && n <= 2147483647 } I32
+  from n = wrapping-i64-to-i32 n
+
+instance From_RefinedI32_U8: From { n: I32 | n >= 0 && n <= 255 } U8
+  from n = wrapping-i32-to-u8 n
+
+instance From_RefinedU64_I64: From { n: U64 | n <= 9223372036854775807 } I64
+  from n = wrapping-u64-to-i64 n
+
+-- ---------------------------------------------------------------------------
+-- 8. Universal `by bv_decide` `Prism`, `FromCommutes`, and `#[rewrite]` proofs
+-- ---------------------------------------------------------------------------
+
+-- 8.1 `Prism` witnesses + kernel bitvector proofs of both section-retraction laws
+instance Prism_U8_U16: Prism U8 U16
+instance Prism_U8_U32: Prism U8 U32
+instance Prism_U8_U64: Prism U8 U64
+instance Prism_U16_U32: Prism U16 U32
+instance Prism_U16_U64: Prism U16 U64
+instance Prism_U32_U64: Prism U32 U64
+instance Prism_I8_I16: Prism I8 I16
+instance Prism_I8_I32: Prism I8 I32
+instance Prism_I8_I64: Prism I8 I64
+instance Prism_I16_I32: Prism I16 I32
+instance Prism_I16_I64: Prism I16 I64
+instance Prism_I32_I64: Prism I32 I64
+instance Prism_U8_I16: Prism U8 I16
+instance Prism_U8_I32: Prism U8 I32
+instance Prism_U8_I64: Prism U8 I64
+instance Prism_U16_I32: Prism U16 I32
+instance Prism_U16_I64: Prism U16 I64
+instance Prism_U32_I64: Prism U32 I64
+
+proof prism-u8-u16-laws:
+  (x: U8) -> (y: U16) -> (h: Eq (fits-u16-in-u8 y) True) ->
+  Eq (fits-u16-in-u8 (u8-to-u16 x)) True
+  && Eq (wrapping-u16-to-u8 (u8-to-u16 x)) x
+  && Eq (u8-to-u16 (wrapping-u16-to-u8 y)) y
+prism-u8-u16-laws x y h = by bv_decide
+
+proof prism-u8-u32-laws:
+  (x: U8) -> (y: U32) -> (h: Eq (fits-u32-in-u8 y) True) ->
+  Eq (fits-u32-in-u8 (u8-to-u32 x)) True
+  && Eq (wrapping-u32-to-u8 (u8-to-u32 x)) x
+  && Eq (u8-to-u32 (wrapping-u32-to-u8 y)) y
+prism-u8-u32-laws x y h = by bv_decide
+
+proof prism-u8-u64-laws:
+  (x: U8) -> (y: U64) -> (h: Eq (fits-u64-in-u8 y) True) ->
+  Eq (fits-u64-in-u8 (u8-to-u64 x)) True
+  && Eq (wrapping-u64-to-u8 (u8-to-u64 x)) x
+  && Eq (u8-to-u64 (wrapping-u64-to-u8 y)) y
+prism-u8-u64-laws x y h = by bv_decide
+
+proof prism-u16-u32-laws:
+  (x: U16) -> (y: U32) -> (h: Eq (fits-u32-in-u16 y) True) ->
+  Eq (fits-u32-in-u16 (u16-to-u32 x)) True
+  && Eq (wrapping-u32-to-u16 (u16-to-u32 x)) x
+  && Eq (u16-to-u32 (wrapping-u32-to-u16 y)) y
+prism-u16-u32-laws x y h = by bv_decide
+
+proof prism-u16-u64-laws:
+  (x: U16) -> (y: U64) -> (h: Eq (fits-u64-in-u16 y) True) ->
+  Eq (fits-u64-in-u16 (u16-to-u64 x)) True
+  && Eq (wrapping-u64-to-u16 (u16-to-u64 x)) x
+  && Eq (u16-to-u64 (wrapping-u64-to-u16 y)) y
+prism-u16-u64-laws x y h = by bv_decide
+
+proof prism-u32-u64-laws:
+  (x: U32) -> (y: U64) -> (h: Eq (fits-u64-in-u32 y) True) ->
+  Eq (fits-u64-in-u32 (u32-to-u64 x)) True
+  && Eq (wrapping-u64-to-u32 (u32-to-u64 x)) x
+  && Eq (u32-to-u64 (wrapping-u64-to-u32 y)) y
+prism-u32-u64-laws x y h = by bv_decide
+
+proof prism-i8-i16-laws:
+  (x: I8) -> (y: I16) -> (h: Eq (fits-i16-in-i8 y) True) ->
+  Eq (fits-i16-in-i8 (i8-to-i16 x)) True
+  && Eq (wrapping-i16-to-i8 (i8-to-i16 x)) x
+  && Eq (i8-to-i16 (wrapping-i16-to-i8 y)) y
+prism-i8-i16-laws x y h = by bv_decide
+
+proof prism-i8-i32-laws:
+  (x: I8) -> (y: I32) -> (h: Eq (fits-i32-in-i8 y) True) ->
+  Eq (fits-i32-in-i8 (i8-to-i32 x)) True
+  && Eq (wrapping-i32-to-i8 (i8-to-i32 x)) x
+  && Eq (i8-to-i32 (wrapping-i32-to-i8 y)) y
+prism-i8-i32-laws x y h = by bv_decide
+
+proof prism-i8-i64-laws:
+  (x: I8) -> (y: I64) -> (h: Eq (fits-i64-in-i8 y) True) ->
+  Eq (fits-i64-in-i8 (i8-to-i64 x)) True
+  && Eq (wrapping-i64-to-i8 (i8-to-i64 x)) x
+  && Eq (i8-to-i64 (wrapping-i64-to-i8 y)) y
+prism-i8-i64-laws x y h = by bv_decide
+
+proof prism-i16-i32-laws:
+  (x: I16) -> (y: I32) -> (h: Eq (fits-i32-in-i16 y) True) ->
+  Eq (fits-i32-in-i16 (i16-to-i32 x)) True
+  && Eq (wrapping-i32-to-i16 (i16-to-i32 x)) x
+  && Eq (i16-to-i32 (wrapping-i32-to-i16 y)) y
+prism-i16-i32-laws x y h = by bv_decide
+
+proof prism-i16-i64-laws:
+  (x: I16) -> (y: I64) -> (h: Eq (fits-i64-in-i16 y) True) ->
+  Eq (fits-i64-in-i16 (i16-to-i64 x)) True
+  && Eq (wrapping-i64-to-i16 (i16-to-i64 x)) x
+  && Eq (i16-to-i64 (wrapping-i64-to-i16 y)) y
+prism-i16-i64-laws x y h = by bv_decide
+
+proof prism-i32-i64-laws:
+  (x: I32) -> (y: I64) -> (h: Eq (fits-i64-in-i32 y) True) ->
+  Eq (fits-i64-in-i32 (i32-to-i64 x)) True
+  && Eq (wrapping-i64-to-i32 (i32-to-i64 x)) x
+  && Eq (i32-to-i64 (wrapping-i64-to-i32 y)) y
+prism-i32-i64-laws x y h = by bv_decide
+
+proof prism-u8-i16-laws:
+  (x: U8) -> (y: I16) -> (h: Eq (fits-i16-in-u8 y) True) ->
+  Eq (fits-i16-in-u8 (u8-to-i16 x)) True
+  && Eq (wrapping-i16-to-u8 (u8-to-i16 x)) x
+  && Eq (u8-to-i16 (wrapping-i16-to-u8 y)) y
+prism-u8-i16-laws x y h = by bv_decide
+
+proof prism-u8-i32-laws:
+  (x: U8) -> (y: I32) -> (h: Eq (fits-i32-in-u8 y) True) ->
+  Eq (fits-i32-in-u8 (u8-to-i32 x)) True
+  && Eq (wrapping-i32-to-u8 (u8-to-i32 x)) x
+  && Eq (u8-to-i32 (wrapping-i32-to-u8 y)) y
+prism-u8-i32-laws x y h = by bv_decide
+
+proof prism-u8-i64-laws:
+  (x: U8) -> (y: I64) -> (h: Eq (fits-i64-in-u8 y) True) ->
+  Eq (fits-i64-in-u8 (u8-to-i64 x)) True
+  && Eq (wrapping-i64-to-u8 (u8-to-i64 x)) x
+  && Eq (u8-to-i64 (wrapping-i64-to-u8 y)) y
+prism-u8-i64-laws x y h = by bv_decide
+
+proof prism-u16-i32-laws:
+  (x: U16) -> (y: I32) -> (h: Eq (fits-i32-in-u16 y) True) ->
+  Eq (fits-i32-in-u16 (u16-to-i32 x)) True
+  && Eq (wrapping-i32-to-u16 (u16-to-i32 x)) x
+  && Eq (u16-to-i32 (wrapping-i32-to-u16 y)) y
+prism-u16-i32-laws x y h = by bv_decide
+
+proof prism-u16-i64-laws:
+  (x: U16) -> (y: I64) -> (h: Eq (fits-i64-in-u16 y) True) ->
+  Eq (fits-i64-in-u16 (u16-to-i64 x)) True
+  && Eq (wrapping-i64-to-u16 (u16-to-i64 x)) x
+  && Eq (u16-to-i64 (wrapping-i64-to-u16 y)) y
+prism-u16-i64-laws x y h = by bv_decide
+
+proof prism-u32-i64-laws:
+  (x: U32) -> (y: I64) -> (h: Eq (fits-i64-in-u32 y) True) ->
+  Eq (fits-i64-in-u32 (u32-to-i64 x)) True
+  && Eq (wrapping-i64-to-u32 (u32-to-i64 x)) x
+  && Eq (u32-to-i64 (wrapping-i64-to-u32 y)) y
+prism-u32-i64-laws x y h = by bv_decide
+
+-- 8.2 `#[rewrite]` round-trip fusion rules eliminating redundant checks/casts
+#[rewrite]
+proof fuse-u8-u64-roundtrip: (x: U8) -> wrapping-u64-to-u8 (u8-to-u64 x) == x
+fuse-u8-u64-roundtrip x = by bv_decide
+
+#[rewrite]
+proof fuse-u8-u64-fits: (x: U8) -> fits-u64-in-u8 (u8-to-u64 x) == True
+fuse-u8-u64-fits x = by bv_decide
+
+#[rewrite]
+proof fuse-u8-u32-roundtrip: (x: U8) -> wrapping-u32-to-u8 (u8-to-u32 x) == x
+fuse-u8-u32-roundtrip x = by bv_decide
+
+#[rewrite]
+proof fuse-u8-u32-fits: (x: U8) -> fits-u32-in-u8 (u8-to-u32 x) == True
+fuse-u8-u32-fits x = by bv_decide
+
+#[rewrite]
+proof fuse-u8-u16-roundtrip: (x: U8) -> wrapping-u16-to-u8 (u8-to-u16 x) == x
+fuse-u8-u16-roundtrip x = by bv_decide
+
+#[rewrite]
+proof fuse-u8-u16-fits: (x: U8) -> fits-u16-in-u8 (u8-to-u16 x) == True
+fuse-u8-u16-fits x = by bv_decide
+
+#[rewrite]
+proof fuse-u16-u64-roundtrip: (x: U16) -> wrapping-u64-to-u16 (u16-to-u64 x) == x
+fuse-u16-u64-roundtrip x = by bv_decide
+
+#[rewrite]
+proof fuse-u16-u64-fits: (x: U16) -> fits-u64-in-u16 (u16-to-u64 x) == True
+fuse-u16-u64-fits x = by bv_decide
+
+#[rewrite]
+proof fuse-u32-u64-roundtrip: (x: U32) -> wrapping-u64-to-u32 (u32-to-u64 x) == x
+fuse-u32-u64-roundtrip x = by bv_decide
+
+#[rewrite]
+proof fuse-u32-u64-fits: (x: U32) -> fits-u64-in-u32 (u32-to-u64 x) == True
+fuse-u32-u64-fits x = by bv_decide
+
+#[rewrite]
+proof fuse-i8-i64-roundtrip: (x: I8) -> wrapping-i64-to-i8 (i8-to-i64 x) == x
+fuse-i8-i64-roundtrip x = by bv_decide
+
+#[rewrite]
+proof fuse-i8-i64-fits: (x: I8) -> fits-i64-in-i8 (i8-to-i64 x) == True
+fuse-i8-i64-fits x = by bv_decide
+
+#[rewrite]
+proof fuse-i16-i64-roundtrip: (x: I16) -> wrapping-i64-to-i16 (i16-to-i64 x) == x
+fuse-i16-i64-roundtrip x = by bv_decide
+
+#[rewrite]
+proof fuse-i16-i64-fits: (x: I16) -> fits-i64-in-i16 (i16-to-i64 x) == True
+fuse-i16-i64-fits x = by bv_decide
+
+#[rewrite]
+proof fuse-i32-i64-roundtrip: (x: I32) -> wrapping-i64-to-i32 (i32-to-i64 x) == x
+fuse-i32-i64-roundtrip x = by bv_decide
+
+#[rewrite]
+proof fuse-i32-i64-fits: (x: I32) -> fits-i64-in-i32 (i32-to-i64 x) == True
+fuse-i32-i64-fits x = by bv_decide
+
+-- 8.3 `FromCommutes` diamond witnesses + `by bv_decide` path-independence proofs
+instance FromCommutes_U8_U16_U32: FromCommutes U8 U16 U32
+instance FromCommutes_U8_U16_U64: FromCommutes U8 U16 U64
+instance FromCommutes_U8_U32_U64: FromCommutes U8 U32 U64
+instance FromCommutes_U16_U32_U64: FromCommutes U16 U32 U64
+instance FromCommutes_I8_I16_I32: FromCommutes I8 I16 I32
+instance FromCommutes_I8_I16_I64: FromCommutes I8 I16 I64
+instance FromCommutes_I8_I32_I64: FromCommutes I8 I32 I64
+instance FromCommutes_I16_I32_I64: FromCommutes I16 I32 I64
+instance FromCommutes_U8_U16_I32: FromCommutes U8 U16 I32
+instance FromCommutes_U8_U16_I64: FromCommutes U8 U16 I64
+instance FromCommutes_U8_U32_I64: FromCommutes U8 U32 I64
+instance FromCommutes_U8_I16_I32: FromCommutes U8 I16 I32
+instance FromCommutes_U8_I16_I64: FromCommutes U8 I16 I64
+instance FromCommutes_U8_I32_I64: FromCommutes U8 I32 I64
+instance FromCommutes_U16_U32_I64: FromCommutes U16 U32 I64
+instance FromCommutes_U16_I32_I64: FromCommutes U16 I32 I64
+
+proof widening-diamonds-commute-unsigned:
+  (b8: U8) -> (b16: U16) ->
+  Eq (u8-to-u32 b8) (u16-to-u32 (u8-to-u16 b8))
+  && Eq (u8-to-u64 b8) (u16-to-u64 (u8-to-u16 b8))
+  && Eq (u8-to-u64 b8) (u32-to-u64 (u8-to-u32 b8))
+  && Eq (u16-to-u64 b16) (u32-to-u64 (u16-to-u32 b16))
+widening-diamonds-commute-unsigned b8 b16 = by bv_decide
+
+proof widening-diamonds-commute-signed:
+  (s8: I8) -> (s16: I16) ->
+  Eq (i8-to-i32 s8) (i16-to-i32 (i8-to-i16 s8))
+  && Eq (i8-to-i64 s8) (i16-to-i64 (i8-to-i16 s8))
+  && Eq (i8-to-i64 s8) (i32-to-i64 (i8-to-i32 s8))
+  && Eq (i16-to-i64 s16) (i32-to-i64 (i16-to-i32 s16))
+widening-diamonds-commute-signed s8 s16 = by bv_decide
+
+proof widening-diamonds-commute-mixed:
+  (b8: U8) -> (b16: U16) ->
+  Eq (u8-to-i32 b8) (u16-to-i32 (u8-to-u16 b8))
+  && Eq (u8-to-i64 b8) (u16-to-i64 (u8-to-u16 b8))
+  && Eq (u8-to-i64 b8) (u32-to-i64 (u8-to-u32 b8))
+  && Eq (u8-to-i32 b8) (i16-to-i32 (u8-to-i16 b8))
+  && Eq (u8-to-i64 b8) (i16-to-i64 (u8-to-i16 b8))
+  && Eq (u8-to-i64 b8) (i32-to-i64 (u8-to-i32 b8))
+  && Eq (u16-to-i64 b16) (u32-to-i64 (u16-to-u32 b16))
+  && Eq (u16-to-i64 b16) (i32-to-i64 (u16-to-i32 b16))
+widening-diamonds-commute-mixed b8 b16 = by bv_decide
+
+-- ---------------------------------------------------------------------------
+-- 9. Standard domain conversions (`Nat`/`Int`, `U128`/`I128`, `Char`/`U32`,
+--    and UTF-8 `String`/`Bytes`).
+-- ---------------------------------------------------------------------------
+
+instance From_Nat_Int: From Nat Int
+  from n = nat/to-int n
+
+type instance TryError Int Nat = OutOfRange
+
+instance TryFrom_Int_Nat: TryFrom Int Nat
+  try-from x = if 0 <= x then Ok (nat/from-int x) else Err OutOfRange
+
+instance From_RefinedInt_Nat: From { n: Int | n >= 0 } Nat
+  from x = nat/from-int x
+
+instance From_U64_U128: From U64 U128
+  from x = wide/u64-to-u128 x
+
+instance From_I64_I128: From I64 I128
+  from x = wide/i64-to-i128 x
+
+type instance TryError U128 U64 = OutOfRange
+
+instance TryFrom_U128_U64: TryFrom U128 U64
+  try-from x = case wide/checked-u128-to-u64 x of
+    Some y -> Ok y
+    None -> Err OutOfRange
+
+type instance TryError I128 I64 = OutOfRange
+
+instance TryFrom_I128_I64: TryFrom I128 I64
+  try-from x = case wide/checked-i128-to-i64 x of
+    Some y -> Ok y
+    None -> Err OutOfRange
+
+type instance TryError I128 U128 = OutOfRange
+
+instance TryFrom_I128_U128: TryFrom I128 U128
+  try-from x = case wide/checked-i128-to-u128 x of
+    Some y -> Ok y
+    None -> Err OutOfRange
+
+type instance TryError U128 I128 = OutOfRange
+
+instance TryFrom_U128_I128: TryFrom U128 I128
+  try-from x = case wide/checked-u128-to-i128 x of
+    Some y -> Ok y
+    None -> Err OutOfRange
+
+instance From_Char_U32: From Char U32
+  from c = char/to-u32 c
+
+type instance TryError U32 Char = InvalidChar
+
+instance TryFrom_U32_Char: TryFrom U32 Char
+  try-from n = case char/from-u32 n of
+    Some c -> Ok c
+    None -> Err InvalidChar
+
+instance From_String_Bytes: From String Bytes
+  from s = string/to-bytes s
+
+type instance TryError Bytes String = Utf8Error
+
+instance TryFrom_Bytes_String: TryFrom Bytes String
+  try-from b = case string/from-bytes b of
+    Some s -> Ok s
+    None -> Err Utf8Error

@@ -8,17 +8,19 @@ import data/bool
 import data/core
 import data/machine
 import net/http/types (
-  hdr-unknown, hdr-authority, hdr-method, hdr-path, hdr-scheme, hdr-status, hdr-accept,
-  hdr-accept-charset, hdr-accept-encoding, hdr-accept-language, hdr-accept-ranges,
-  hdr-access-control-allow-origin, hdr-age, hdr-allow, hdr-authorization, hdr-cache-control,
-  hdr-content-disposition, hdr-content-encoding, hdr-content-language, hdr-content-length,
-  hdr-content-location, hdr-content-range, hdr-content-type, hdr-cookie, hdr-date, hdr-etag,
-  hdr-expect, hdr-expires, hdr-from, hdr-host, hdr-if-match, hdr-if-modified-since, hdr-if-none-match,
-  hdr-if-range, hdr-if-unmodified-since, hdr-last-modified, hdr-link, hdr-location, hdr-max-forwards,
+  hdr-accept, hdr-accept-charset, hdr-accept-encoding, hdr-accept-language, hdr-accept-ranges,
+  hdr-access-control-allow-origin, hdr-age, hdr-allow, hdr-authority, hdr-authorization,
+  hdr-cache-control, hdr-content-disposition, hdr-content-encoding, hdr-content-language,
+  hdr-content-length, hdr-content-location, hdr-content-range, hdr-content-type, hdr-cookie,
+  hdr-date, hdr-etag, hdr-expect, hdr-expires, hdr-from, hdr-host, hdr-if-match,
+  hdr-if-modified-since, hdr-if-none-match, hdr-if-range, hdr-if-unmodified-since,
+  hdr-last-modified, hdr-link, hdr-location, hdr-max-forwards, hdr-method, hdr-path,
   hdr-proxy-authenticate, hdr-proxy-authorization, hdr-range, hdr-referer, hdr-refresh,
-  hdr-retry-after, hdr-server, hdr-set-cookie, hdr-strict-transport-security, hdr-transfer-encoding,
-  hdr-user-agent, hdr-vary, hdr-via, hdr-www-authenticate, known-header-hpack-index,
-  known-header-wire-name, known-header-match-dma)
+  hdr-retry-after, hdr-scheme, hdr-server, hdr-set-cookie, hdr-status,
+  hdr-strict-transport-security, hdr-transfer-encoding, hdr-unknown, hdr-user-agent, hdr-vary,
+  hdr-via, hdr-www-authenticate, known-header-hpack-index, known-header-match-dma,
+  known-header-wire-name
+)
 import prim/atomic
 
 export static-table-len
@@ -169,7 +171,6 @@ data StaticMatch = {
   sm-exact: U8,
   sm-pad0: U8,
   sm-pad1: U16,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -586,27 +587,27 @@ static-write-value-dma idx dst cap =
     let n = static-value-len idx in
     if eq-u32 n 0 then 0
     else if gt-u32 n cap then wrapping-add-u32 cap 1
-    else if eq-u32 idx 2 then dma-put3 dst 0 71 69 84             -- "GET"
-    else if eq-u32 idx 3 then dma-put4 dst 0 80 79 83 84          -- "POST"
-    else if eq-u32 idx 4 then dma-put1 dst 0 47                   -- "/"
+    else if eq-u32 idx 2 then dma-put3 dst 0 71 69 84 -- "GET"
+    else if eq-u32 idx 3 then dma-put4 dst 0 80 79 83 84 -- "POST"
+    else if eq-u32 idx 4 then dma-put1 dst 0 47 -- "/"
     else if eq-u32 idx 5 then do
-      p1 <- dma-put8 dst 0 47 105 110 100 101 120 46 104          -- "/index.h"
-      dma-put3 dst p1 116 109 108                                 -- "tml"
-    else if eq-u32 idx 6 then dma-put4 dst 0 104 116 116 112      -- "http"
+      p1 <- dma-put8 dst 0 47 105 110 100 101 120 46 104 -- "/index.h"
+      dma-put3 dst p1 116 109 108 -- "tml"
+    else if eq-u32 idx 6 then dma-put4 dst 0 104 116 116 112 -- "http"
     else if eq-u32 idx 7 then do
-      p1 <- dma-put4 dst 0 104 116 116 112                        -- "http"
-      dma-put1 dst p1 115                                         -- "s"
-    else if eq-u32 idx 8 then dma-put3 dst 0 50 48 48             -- "200"
-    else if eq-u32 idx 9 then dma-put3 dst 0 50 48 52             -- "204"
-    else if eq-u32 idx 10 then dma-put3 dst 0 50 48 54            -- "206"
-    else if eq-u32 idx 11 then dma-put3 dst 0 51 48 52            -- "304"
-    else if eq-u32 idx 12 then dma-put3 dst 0 52 48 48            -- "400"
-    else if eq-u32 idx 13 then dma-put3 dst 0 52 48 52            -- "404"
-    else if eq-u32 idx 14 then dma-put3 dst 0 53 48 48            -- "500"
+      p1 <- dma-put4 dst 0 104 116 116 112 -- "http"
+      dma-put1 dst p1 115 -- "s"
+    else if eq-u32 idx 8 then dma-put3 dst 0 50 48 48 -- "200"
+    else if eq-u32 idx 9 then dma-put3 dst 0 50 48 52 -- "204"
+    else if eq-u32 idx 10 then dma-put3 dst 0 50 48 54 -- "206"
+    else if eq-u32 idx 11 then dma-put3 dst 0 51 48 52 -- "304"
+    else if eq-u32 idx 12 then dma-put3 dst 0 52 48 48 -- "400"
+    else if eq-u32 idx 13 then dma-put3 dst 0 52 48 52 -- "404"
+    else if eq-u32 idx 14 then dma-put3 dst 0 53 48 48 -- "500"
     else do
-      p1 <- dma-put8 dst 0 103 122 105 112 44 32 100 101          -- "gzip, de"
-      p2 <- dma-put4 dst p1 102 108 97 116                        -- "flat"
-      dma-put1 dst p2 101                                         -- "e"
+      p1 <- dma-put8 dst 0 103 122 105 112 44 32 100 101 -- "gzip, de"
+      p2 <- dma-put4 dst p1 102 108 97 116 -- "flat"
+      dma-put1 dst p2 101 -- "e"
 
 -- =========================================================================
 -- 5. Fast O(1) Static Table Exact Match & Sensitive Header Policy
@@ -701,7 +702,7 @@ classify-name-fast-dma addr len =
   if eq-u32 len 7 then do
     w0 <- raw-load-u32 addr
     w1 <- raw-load-u32 (wrapping-add-i64 addr 3)
-    if both (eq-u32 w0 0x74656D3A) (eq-u32 w1 0x646F6874) then bit-or-u32 0x10000 (u8-to-u32 hdr-method)      -- ":method"
+    if both (eq-u32 w0 0x74656D3A) (eq-u32 w1 0x646F6874) then bit-or-u32 0x10000 (u8-to-u32 hdr-method) -- ":method"
       else if both (eq-u32 w0 0x6863733A) (eq-u32 w1 0x656D6568) then bit-or-u32 0x10000 (u8-to-u32 hdr-scheme) -- ":scheme"
       else if both (eq-u32 w0 0x6174733A) (eq-u32 w1 0x73757461) then bit-or-u32 0x10000 (u8-to-u32 hdr-status) -- ":status"
       else do
@@ -711,7 +712,7 @@ classify-name-fast-dma addr len =
         bit-or-u32 (bit-or-u32 lc sens) (u8-to-u32 k)
   else if eq-u32 len 5 then
     if both (eq-u32 (raw-load-u32 addr) 0x7461703A) (eq-u8 (dma-byte-at addr 4) 104) then
-      bit-or-u32 0x10000 (u8-to-u32 hdr-path)                                                                 -- ":path"
+      bit-or-u32 0x10000 (u8-to-u32 hdr-path) -- ":path"
     else do
       k <- known-header-match-dma addr len
       let sens = if is-sensitive-known k then 256 else 0
@@ -721,7 +722,7 @@ classify-name-fast-dma addr len =
     w0 <- raw-load-u64 addr
     w2 <- raw-load-u32 (wrapping-add-i64 addr 6)
     if both (eq-u64 w0 0x69726F687475613A) (eq-u32 w2 0x79746972) then
-        bit-or-u32 0x10000 (u8-to-u32 hdr-authority)                                                            -- ":authority"
+        bit-or-u32 0x10000 (u8-to-u32 hdr-authority) -- ":authority"
       else do
         k <- known-header-match-dma addr len
         let sens = if is-sensitive-known k then 256 else 0
@@ -731,9 +732,9 @@ classify-name-fast-dma addr len =
     w0 <- raw-load-u32 addr
     w2 <- raw-load-u32 (wrapping-add-i64 addr 2)
     if both (eq-u32 w0 0x65636361) (eq-u32 w2 0x74706563) then
-        bit-or-u32 0x10000 (u8-to-u32 hdr-accept)                                                               -- "accept"
+        bit-or-u32 0x10000 (u8-to-u32 hdr-accept) -- "accept"
       else if both (eq-u32 w0 0x6B6F6F63) (eq-u32 w2 0x65696B6F) then
-        bit-or-u32 0x10100 (u8-to-u32 hdr-cookie)                                                               -- "cookie" (sensitive!)
+        bit-or-u32 0x10100 (u8-to-u32 hdr-cookie) -- "cookie" (sensitive!)
       else do
         k <- known-header-match-dma addr len
         let sens = if is-sensitive-known k then 256 else 0

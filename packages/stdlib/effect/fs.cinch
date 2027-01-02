@@ -59,6 +59,7 @@ import data/string hiding (
 )
 import effect/dispose (Dispose)
 import effect/throw (Throw)
+import foreign/managed (with-alive)
 import prim/sys hiding (
   AlreadyExists, InvalidName, IoError, IsADirectory, NotADirectory, NotFound, PermissionDenied
 )
@@ -116,6 +117,16 @@ foreign import ccall "cinch_fs_meta_size" raw-fs-meta-size: I64 -> [IO] I64
 foreign import ccall "cinch_fs_dir_open" raw-fs-dir-open: I64 -> [IO] I64
 foreign import ccall "cinch_fs_dir_next" raw-fs-dir-next: I64 -> I64 -> [IO] I64
 foreign import ccall "cinch_fs_dir_close" raw-fs-dir-close: I64 -> [IO] I64
+
+-- Runtime-active latch and plain-ccall driver bridge (folded to 0 under
+-- `--lowering-scope whole` when no concurrency scope or custom runtime is used).
+foreign import ccall "cinch.runtime.stmCellNew" fs-cell-new: forall a. a -> TVar a
+foreign import ccall "cinch.runtime.stmCellAddr" fs-cell-addr: forall a. TVar a -> I64
+foreign import ccall "cinch_runtime_is_active" raw-runtime-active: [IO] I64
+foreign import ccall "cinch_driver_fs_read" raw-driver-fs-read: I64 -> [IO] I64
+foreign import ccall "cinch_driver_fs_write" raw-driver-fs-write: I64 -> I64 -> [IO] I64
+foreign import ccall "cinch_driver_bytes_len" raw-driver-bytes-len: I64 -> [IO] I64
+foreign import ccall "cinch_driver_bytes_copy_out" raw-driver-bytes-copy-out: I64 -> I64 -> I64 -> I64 -> [IO] I64
 
 -- Fill a fresh word buffer from a `Bytes` value (byte at a time:
 -- the boundary is machine scalars). `i` walks the buffer, so each
@@ -188,13 +199,30 @@ fs-error-of-sys e = case e of
 -- while it is being read is read to that length; a file that shrank is
 -- read a second time at its new length, so the answer is exactly what
 -- the kernel produced either way.
+#[inline]
 read: Path -> [IO] Result Error Bytes
 read p =
-  case open-read (to-string p) of
-    Err e -> Err (fs-error-of-sys e)
-    Ok fd -> case file-bytes fd of
-      r -> case close fd of
-        _ -> r
+  case raw-runtime-active of
+    0 ->
+      case open-read (to-string p) of
+        Err e -> Err (fs-error-of-sys e)
+        Ok fd -> case file-bytes fd of
+          r -> case close fd of
+            _ -> r
+    _ -> do
+      let path-bytes = to-bytes (to-string p)
+      let cell = fs-cell-new path-bytes
+      res <- with-alive cell (raw-driver-fs-read (fs-cell-addr cell))
+      case res >= 0 of
+        True -> do
+          n <- raw-driver-bytes-len res
+          case 0 <= n of
+            True -> do
+              let out = new (from-i64 n)
+              _ <- with-alive out (raw-driver-bytes-copy-out res (bytes-data out) n 1)
+              Ok out
+            False -> Err IoError
+        False -> Err (fs-error-code res)
 
 file-bytes: I64 -> [IO] Result Error Bytes
 file-bytes fd = case lseek fd 0 seek-end of
@@ -246,13 +274,24 @@ read-fill fd buf i =
 -- atomic replacement is `fs-rename`). The calls are `Prim.Sys`'s:
 -- `creat` (the fixed argument form of the creating open), a write loop
 -- (a write may be short), then close.
+#[inline]
 write: Path -> Bytes -> [IO] Result Error Unit
 write p content =
-  case create (to-string p) of
-    Err e -> Err (fs-error-of-sys e)
-    Ok fd -> case write-fill fd content 0 of
-      r -> case close fd of
-        _ -> r
+  case raw-runtime-active of
+    0 ->
+      case create (to-string p) of
+        Err e -> Err (fs-error-of-sys e)
+        Ok fd -> case write-fill fd content 0 of
+          r -> case close fd of
+            _ -> r
+    _ -> do
+      let path-bytes = to-bytes (to-string p)
+      let pcell = fs-cell-new path-bytes
+      let dcell = fs-cell-new content
+      res <- with-alive pcell (with-alive dcell (raw-driver-fs-write (fs-cell-addr pcell) (fs-cell-addr dcell)))
+      case res >= 0 of
+        True -> Ok ()
+        False -> Err (fs-error-code res)
 
 #[diverges]
 write-fill: I64 -> Bytes -> I64 -> [IO] Result Error Unit

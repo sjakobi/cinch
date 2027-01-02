@@ -1,0 +1,20 @@
+-- expect: run 42
+plus: Int -> Int
+plus n = n + 3
+
+sum: Int -> Int -> Int -> Int
+sum a b c = a + b + c
+
+choose: Int -> Int -> Int
+choose _ = plus
+
+#[inline(never)]
+make: Bool -> Int -> Int -> Int -> Int
+make flag n = if flag then choose else sum n
+
+#[inline(never)]
+test: Bool -> Int -> Int
+test flag n = let f = make flag n 7 in f 22
+
+main: Int
+main = test False 13

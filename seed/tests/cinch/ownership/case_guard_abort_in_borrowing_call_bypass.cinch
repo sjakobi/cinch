@@ -1,0 +1,28 @@
+-- expect: refuse "consumed"
+import effect/throw
+
+data %aff Coin
+  | Coin: Bool -> Coin
+
+spend: Coin %aff -> Bool
+spend (Coin b) = b
+
+peek: Ref Coin -> Bool
+peek _ = True
+
+data Never
+
+coerce: forall a. a -> Bool
+coerce _ = False
+
+abort: Bool -> [Throw Int] Never
+abort _ = throw 1
+
+both: Bool -> Bool -> Bool
+both a b = if a then b else False
+
+test: Bool -> Bool -> Coin %aff -> [Throw Int] Bool
+test b c x = both (if b then case c of { True | coerce (abort (peek x)) -> False; _ -> spend x } else True) (peek x)
+
+main: Int
+main = 0

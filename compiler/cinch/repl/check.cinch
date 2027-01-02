@@ -4,7 +4,7 @@
 import algebra/semigroup ((<>))
 import cinch/ast (
   DFun, Decl, EApp, EArg, EBin, EBinding, EBindingsEnd, ECon, ELet, ELetScope, ELitStr, ELocalEnd,
-  ELocalGroup, ELocalStrict, EQuote, EVar, Expr, Module, PVar, Program, decl-spine, module-decls
+  ELocalGroup, ELocalStrict, EQuote, EVar, Expr, Module, PVar, Program, module-decls
 )
 import cinch/check (check-and-retain)
 import cinch/contracts (interface-headers)
@@ -235,7 +235,7 @@ rewrite-probe-quotes env raw-hint prog =
     let mods = map (\m ->
           let md = (m: Module) in
           if md.name == "repl-probe" then
-            Module { span = md.span, name = md.name, decls = decl-spine (md.span) (rewrite-probe-decls env (module-decls md)) }
+            Module { span = md.span, name = md.name, decls = (rewrite-probe-decls env (module-decls md)) }
           else md) prog.modules
     in Program prog.span mods
 

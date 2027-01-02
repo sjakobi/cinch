@@ -3,19 +3,26 @@
 -- (RFC 2195), SCRAM-SHA-256/512 & `-PLUS` channel binding (RFC 5802 / RFC 7677 /
 -- RFC 9266), and OAUTHBEARER (RFC 7628), plus mechanism negotiation.
 
-import data/list as list
-import data/bool
-import data/core
-import data/list hiding (Nil, Cons, List)
-import data/machine
-import data/option hiding (map)
-import data/string hiding (sb-is-empty, length, concat)
+import crypto/sasl/oauth-bearer
 import crypto/sasl/plain hiding (mechanism-name)
 import crypto/sasl/scram hiding (mechanism-name)
-import crypto/sasl/oauth-bearer
+import data/bool
+import data/core
+import data/list hiding (Cons, List, Nil)
+import data/list as list
+import data/machine
+import data/option hiding (map)
+import data/string hiding (concat, length, sb-is-empty)
 
-export Credentials (..), initial-response, initial-response-authzid, parse-response, verify-password, external-mechanism-name, external-initial-response, external-parse-response, anonymous-mechanism-name, anonymous-initial-response, anonymous-parse-response, cram-md5-mechanism-name, cram-md5-response, cram-md5-verify
-export Algo, Sha256, Sha512, ChannelBinding, CbNone, CbUnsupported, CbBind, digest-size, hash, hmac, salted-password, xor-bytes, escape-username, unescape-username, Client (..), ServerFirst (..), Verifier (..), client-new, client-new-with, client-first, parse-server-first, client-final, client-verify-server, StoredCredentials (..), ClientFirst (..), ServerSession (..), derive-credentials, server-parse-client-first, server-challenge, server-verify-client-final
+export Credentials (..), initial-response, initial-response-authzid, parse-response,
+  verify-password, external-mechanism-name, external-initial-response, external-parse-response,
+  anonymous-mechanism-name, anonymous-initial-response, anonymous-parse-response,
+  cram-md5-mechanism-name, cram-md5-response, cram-md5-verify
+export Algo, Sha256, Sha512, ChannelBinding, CbNone, CbUnsupported, CbBind, digest-size, hash, hmac,
+  salted-password, xor-bytes, escape-username, unescape-username, Client (..), ServerFirst (..),
+  Verifier (..), client-new, client-new-with, client-first, parse-server-first, client-final,
+  client-verify-server, StoredCredentials (..), ClientFirst (..), ServerSession (..),
+  derive-credentials, server-parse-client-first, server-challenge, server-verify-client-final
 export module crypto/sasl/oauth-bearer
 export Mechanism, ScramSha512Plus, ScramSha512, ScramSha256Plus, ScramSha256
 export OAuthBearer, External, CramMd5, Plain, Anonymous

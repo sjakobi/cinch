@@ -454,6 +454,30 @@ fn help() {
 
 static SPREAD_THREADS: Mutex<Option<HashSet<ThreadId>>> = Mutex::new(None);
 
+// On two participants the upper half (2, 3) is short. The worker must
+// be able to steal 1 while the caller is still inside callback 0.
+unsafe extern "C" fn slow_first(_clo: i64, _argc: i64, argv: *mut i64) -> i64 {
+    let i = unimm(unsafe { argv.read() });
+    if i == 0 && !wait_flag(&STARTED_ELSEWHERE, Duration::from_secs(5)) {
+        return imm(99);
+    }
+    if i == 1 {
+        note_started();
+    }
+    imm(i)
+}
+
+fn short_range() {
+    setup();
+    CALLER.set(std::thread::current().id()).unwrap();
+    let arr = unsafe { cinch_par_tabulate(4, static_closure(slow_first), 0) };
+    assert_eq!(unimm(field(arr, 2)), 0, "the second item was stranded behind the first");
+    for i in 1..4 {
+        assert_eq!(unimm(field(arr, 2 + i)), i as u64);
+    }
+    unsafe { cinch_drop(arr) };
+}
+
 unsafe extern "C" fn busy_20ms(_clo: i64, _argc: i64, argv: *mut i64) -> i64 {
     let start = Instant::now();
     while start.elapsed() < Duration::from_millis(20) {
@@ -620,6 +644,7 @@ fn scenario() {
         "wake" => wake(),
         "help" => help(),
         "spread" => spread(),
+        "short-range" => short_range(),
         "task" => task(),
         "budgets" => budgets(),
         "bench" => bench(),
@@ -729,6 +754,13 @@ fn a_joiner_whose_job_was_stolen_helps_the_thief() {
     assert!(out.status.success(), "{:?} {}", out.status, stderr(&out));
     assert_eq!(r["g2_on_caller"], "1", "the thief's published half ran on the waiting caller");
     assert_ne!(r["helped"], "0");
+}
+
+#[test]
+fn short_ranges_expose_work_behind_a_slow_first_item() {
+    let _one = CHILDREN.lock().unwrap_or_else(|e| e.into_inner());
+    let out = child("short-range", &[("CINCH_THREADS", "2")]);
+    assert!(out.status.success(), "{}", stderr(&out));
 }
 
 #[test]

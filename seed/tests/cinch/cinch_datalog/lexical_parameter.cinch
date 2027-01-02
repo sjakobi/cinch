@@ -1,0 +1,10 @@
+-- expect: run 0
+import data/query as query
+import data/table (Open, Table, open)
+entries: Table Open Int
+entries = open
+query observe: Int -> query/Query Int
+observe entries = if query/none? (query/singleton entries) then query/singleton 5 else query/singleton entries
+meta insert entries (observe 3)
+main: Int
+main = if query/one entries == Some 3 then 0 else 1

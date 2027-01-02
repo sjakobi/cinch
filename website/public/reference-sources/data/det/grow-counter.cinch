@@ -4,9 +4,9 @@
 -- Threshold waits (`grow-counter-await-at-least`) block until the counter
 -- reaches at least `want`, which is order-independent across schedules.
 
+import data/result (Err, Ok, Result)
+import effect/concurrent/atomic (Acquire, Atomic, MemoryOrder, SeqCst, fetch-add, load, store)
 import effect/concurrent/atomic as atomic
-import data/result (Result, Ok, Err)
-import effect/concurrent/atomic (Atomic, MemoryOrder, Acquire, SeqCst, load, store, fetch-add)
 import effect/det (Error, FreezeConflict)
 
 export GrowCounter

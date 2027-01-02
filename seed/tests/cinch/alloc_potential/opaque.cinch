@@ -1,6 +1,5 @@
 import data/list
 
-#[alloc("once")]
 singleton: Int -> List Int
 singleton x = Cons x Nil
 

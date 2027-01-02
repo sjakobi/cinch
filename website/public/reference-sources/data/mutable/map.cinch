@@ -1,20 +1,23 @@
+import data/core
+import data/hash (Hash, hash)
+import data/machine
+import data/mutable/hash-table (HashTable)
 -- | A mutable map with captured key policies and deletion-aware live traversal.
 -- Each traversal captures entry identities when invoked, then reads current
 -- memberships and values before callbacks. New entries are skipped; removed
 -- entries are never yielded. Traversal setup scans the digest index and retains
 -- the original entry handles until it returns, including removed payloads.
 import data/mutable/hash-table as hash-table
+import data/mutable/linked-list (
+  Element, ForeignListElement, LinkedList, RemovedListElement, element-set, element-value,
+  is-member, length, push-back, remove, same-element
+)
 import data/mutable/linked-list as linked-list
+import data/mutable/var (Var, read, write)
 import data/mutable/var as var
-import data/core
-import data/hash (Hash, hash)
 import data/nat
-import data/machine
 import relation/eq (Eq, (==))
 import relation/ord ((<))
-import data/mutable/hash-table (HashTable)
-import data/mutable/linked-list (LinkedList, Element, ForeignListElement, RemovedListElement, length, push-back, is-member, element-value, element-set, same-element, remove)
-import data/mutable/var (Var, read, write)
 
 export Map, KeyPolicy, Error
 export CapacityExceeded, IdentityViolation, MissingDestination

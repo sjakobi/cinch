@@ -13,6 +13,7 @@
 
 import data/bool
 import data/machine
+import mem/heap (no-alloc)
 
 export cli-wait-sh, cli-wait-ee, cli-wait-cert-or-req, cli-wait-cert
 export cli-wait-cv, cli-wait-fin, cli-established, cli-closed, cli-alert

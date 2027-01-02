@@ -1,0 +1,33 @@
+-- expect: run 0
+module source
+  import data/query as query
+  import data/table (Open, Table, open)
+  export entries, labels, singleton
+
+  entries: Table Open Int
+  entries = open
+  meta insert entries [41]
+
+  query labels: Int -> query/Query Int
+  labels n = pure (n + 1)
+
+  -- This user function shares a name with data/query.singleton.
+  singleton: Int -> query/Query Int
+  singleton n = query/singleton (n + 10)
+
+module app
+  import data/query as query
+  import data/table (Open, Table, open)
+  import source (entries as inputs, labels as advance, singleton)
+  export main
+
+  observed: Table Open Int
+  observed = open
+  meta insert observed $ do
+    x <- inputs
+    y <- advance x
+    z <- singleton y
+    pure z
+
+  main: Int
+  main = if query/one observed == Some 52 then 0 else 1

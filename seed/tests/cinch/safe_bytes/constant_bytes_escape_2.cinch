@@ -1,0 +1,35 @@
+-- expect: run 0
+import data/bytes as bytes
+import data/string as string
+
+#[noinline]
+run: (Unit -> Unit) -> Unit
+run f = f ()
+
+#[noinline]
+poke: Bytes -> Unit
+poke b = if 0 < bytes/len b then bytes/set b 0 42 else ()
+
+#[noinline]
+captured: String -> Bool
+captured s =
+  let b = string/to-bytes s in
+  let c = b in
+  let d = c in
+  let _ = run (\_ -> poke d) in
+  bytes/content-eq b (bytes/from-u8s [42, 98])
+
+#[noinline]
+matcher: Unit -> (Bytes -> Bool)
+matcher _ =
+  let b = bytes/from-u8s [97, 98] in
+  bytes/content-eq b
+
+#[noinline]
+test: (Bytes -> Bool) -> Bytes -> Bool
+test f b = f b
+
+main: Int
+main =
+  let s = string/concat "a" "b" in
+  if captured s && test (matcher ()) (string/to-bytes s) then 0 else 1

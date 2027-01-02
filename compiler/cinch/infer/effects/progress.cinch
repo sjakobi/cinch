@@ -1,0 +1,294 @@
+-- Product of control flow with a sticky cancellation request. The normal
+-- walk enters every reachable unit, including successors of a false read.
+-- At each entry start a fresh pending walk. A cycle in that walk is an
+-- unsolved shutdown obligation. Cutting a cycle requires a fresh poll,
+-- which is also a scheduler opportunity.
+import algebra/semigroup
+import cinch/core/ops (CoreClause, CoreDefinition)
+import cinch/core/syntax (
+  CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CHandle, CIf, CInt, CJoin, CLambda,
+  CLet, CLocal, CMethod, CPConstructor, CPrimitive, CQualifiedUse, CRecursiveBinding,
+  CRecursiveFunctions, CRecursiveValues, CSpawn, CUnit, CUse, CoreTerm, runtime-term-children,
+  fold-explicit-terms
+)
+import cinch/export-type (defining-name)
+import cinch/infer/termination/terms (unwrap-app)
+import cinch/index (fold-graph-components, graph-neighbors, graph-walk, reverse-graph-edges)
+import cinch/nominal (GlobalSymbol)
+import cinch/task-capture (forwarded-tasks)
+import cinch/typing/context (TypingContext)
+import cinch/type/syntax (Store, add-error)
+import data/bool (not)
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list as list
+import text/lex/token (Span)
+
+export check-shutdown
+
+data World = {
+  definitions: HashMap String CoreDefinition,
+  possible: HashMap String (List String),
+  external: HashMap String (),
+  waits: HashMap String (List String),
+}
+
+data Path = {
+  pending: Bool,
+  children: List (Nat, Nat, Completion),
+  locals: List (Nat, CoreTerm),
+  entered: List Nat,
+  observed: List Nat,
+}
+
+initial: List (Nat, CoreTerm) -> Bool -> Path
+initial locals pending = Path pending [] locals [] []
+
+-- PollCancel reads the currently running fiber. A reference to a poll,
+-- an ordinary function with a similar name, a value received from a
+-- sibling and the task's region parameter are all insufficient.
+observes: Path -> CoreTerm -> Bool
+observes path term = case unwrap-app term of
+  (CUse _ _ (GlobalSymbol "b.pollCancel") _ _, [_]) -> True
+  (CQualifiedUse _ _ (GlobalSymbol "b.pollCancel") _ _ _, [_]) -> True
+  (CLocal _ _ id _ _, []) -> list/elem id path.observed
+  _ -> False
+
+members: CoreTerm -> List (Nat, CoreTerm)
+members bindings = case bindings of
+  CRecursiveBinding id _ value rest -> (id, value) : members rest
+  _ -> []
+
+may-loop: World -> String -> Bool
+may-loop world name = case hash-map/lookup name world.possible of
+  Some _ -> True
+  None -> case hash-map/lookup name world.external of
+    Some _ -> True
+    None -> False
+
+-- A cancelled parent waiting at joinAllOrCancel does not itself
+-- cancel a member. The runtime sends that request only after some
+-- member fails. A responsive loop is therefore insufficient on its own.
+data Completion
+  | Unknown: Completion
+  | Finishes: Completion
+  | Fails: Completion
+
+-- Closed constructor payloads need no callback, foreign or wait premise.
+-- In particular, constructing Err (spin n) is not evidence of failure.
+closed-value: CoreTerm -> Bool
+closed-value t = case t of
+  CInt _ _ _ -> True
+  CUnit _ _ -> True
+  CUse _ _ _ "constructor" _ -> True
+  CQualifiedUse _ _ _ "constructor" _ _ -> True
+  CApply _ _ f x -> closed-value f && closed-value x
+  _ -> False
+
+completion: CoreTerm -> Completion
+completion t = case t of
+  CPrimitive _ _ "thunk-delay" (CArgument _ body (CArgumentsEnd _)) -> completion body
+  CLambda _ _ _ body | closed-value body -> case unwrap-app body of
+    (CUse _ _ (GlobalSymbol name) "constructor" _, [_]) ->
+      if defining-name name == "data/core.Err" then Fails else Finishes
+    (CQualifiedUse _ _ (GlobalSymbol name) "constructor" _ _, [_]) ->
+      if defining-name name == "data/core.Err" then Fails else Finishes
+    _ -> Finishes
+  _ -> Unknown
+
+joins-complete: List (Nat, Nat, Completion) -> Nat -> CoreTerm -> Bool -> Bool -> Bool
+joins-complete children scope args all-done failed = case args of
+  CArgumentsEnd _ -> all-done || failed
+  CArgument _ (CLocal _ _ id _ _) rest ->
+    case list/find (\entry -> case entry of (h, s, _) -> h == id && s == scope) children of
+      Some (_, _, Fails) -> joins-complete children scope rest all-done True
+      Some (_, _, Finishes) -> joins-complete children scope rest all-done failed
+      Some (_, _, Unknown) -> joins-complete children scope rest False failed
+      None -> False
+  _ -> False
+
+data Risk
+  | Wait: Risk
+  | Call: String -> Risk
+
+-- Record direct calls only. Expanding a callee here enumerates every
+-- path through a diamond of shared helpers, even in an acyclic program.
+reference: World -> String -> List Risk
+reference world name =
+  if may-loop world name then (case hash-map/lookup name world.definitions of
+    Some _ -> [Call name]
+    None -> [Wait])
+  else case hash-map/lookup name world.waits of Some _ -> [Wait]; None -> []
+
+-- The ordinary walk covers all possible poll results. Carry a proven
+-- true observation only in the pending walk and only in its own frame.
+#[diverges]
+risks: World -> Path -> CoreTerm -> List Risk
+risks world path term =
+  let visit = risks world path in
+  case term of
+    CLet _ _ id _ _ rhs body ->
+      let seen = if path.pending && observes path rhs then id : path.observed else path.observed
+          children = case rhs of
+            CSpawn _ _ (CLocal _ _ scope _ _) task -> (id, scope, completion task) : path.children
+            _ -> path.children
+      in visit rhs <> risks world (Path path.pending children path.locals path.entered seen) body
+    CIf _ _ test yes no ->
+      visit test <> visit yes <> (if path.pending && observes path test then [] else visit no)
+    CCase _ _ value arms | path.pending && observes path value ->
+      visit value <> on-request world path arms
+    CRecursiveFunctions _ _ bindings body ->
+      risks world (Path path.pending path.children (members bindings <> path.locals) path.entered path.observed) body
+    CLocal _ _ id _ _ -> case list/lookup id path.locals of
+      None -> []
+      Some value -> if list/elem id path.entered then (if path.pending then [Wait] else []) else
+        let next = Path path.pending path.children path.locals (id : path.entered) []
+            later = Path True path.children path.locals [id] []
+        in risks world next value <> (if path.pending then [] else risks world later value)
+    CUse _ _ (GlobalSymbol name) role _ -> if role == "foreign" then [Wait] else reference world name
+    CQualifiedUse _ _ (GlobalSymbol name) role _ _ -> if role == "foreign" then [Wait] else reference world name
+    CMethod _ _ name _ _ _ _ -> reference world name
+    CPrimitive _ _ "conc-run-blocking" _ -> [Wait]
+    -- Both offload and hook run on dedicated threads. A worker's
+    -- own poll cannot observe the cancellation of its waiting caller.
+    CPrimitive _ _ "conc-run-blocking-with-cancel" args ->
+      let offload = Path False [] path.locals path.entered [] in
+      if list/is-empty (risks world offload args) then [] else [Wait]
+    CJoin _ _ (CLocal _ _ scope _ _) handles ->
+      if joins-complete path.children scope handles True False then [] else [Wait]
+    CJoin _ _ _ _ -> [Wait]
+    CRecursiveValues _ _ _ _ _ -> [Wait]
+    CHandle _ _ _ _ _ _ -> [Wait]
+    _ -> list/concat-map visit (runtime-term-children term)
+
+on-request: World -> Path -> CoreTerm -> List Risk
+on-request world path arms = case arms of
+  CAlternativesEnd _ -> []
+  CAlternative _ pat body rest ->
+    let possible = case pat of
+          CPConstructor _ _ symbol _ _ _ -> defining-name symbol /= "False"
+          _ -> True
+    in (if possible then risks world path body else []) <> on-request world path rest
+  _ -> [Wait]
+
+data Graph = {
+  nodes: List String,
+  forward: HashMap String (List String),
+  backward: HashMap String (List String),
+  stuck: List String,
+}
+
+is-wait: Risk -> Bool
+is-wait risk = case risk of Wait -> True; Call _ -> False
+
+add-definition: World -> Graph -> CoreDefinition -> Graph
+add-definition world graph d =
+  if not (may-loop world d.name) then graph else
+    let inspect = \pending clause -> case clause of CoreClause _ _ body -> risks world (initial [] pending) body
+        live = list/concat-map (inspect True) d.clauses
+        refs = list/filter-map (\risk -> case risk of Call name -> Some name; Wait -> None) live
+        blocked = list/is-empty d.clauses || list/any is-wait live || list/any (\c -> list/any is-wait (inspect False c)) d.clauses
+    in Graph (d.name : graph.nodes) (hash-map/insert d.name refs graph.forward)
+        (reverse-graph-edges d.name refs graph.backward)
+        (if blocked then d.name : graph.stuck else graph.stuck)
+
+-- Pending cycles are fatal. A request can arrive at any earlier
+-- reachable entry, so propagate the result over the *ordinary* graph.
+unresponsive: World -> HashMap String (List String) -> List CoreDefinition -> HashMap String (List String)
+unresponsive world callers defs =
+  let graph = list/foldl (add-definition world) (Graph [] hash-map/empty hash-map/empty []) defs
+      cycle = \_ root group acc -> case group of
+        [_] -> if list/elem root (graph-neighbors graph.forward root) then root : acc else acc
+        _ -> group <> acc
+      roots = fold-graph-components graph.forward graph.backward graph.nodes cycle graph.stuck
+  in case graph-walk callers roots of (failed, _) -> failed
+
+child: World -> HashMap String (List String) -> List (Nat, CoreTerm) -> Span -> CoreTerm -> Store -> Store
+child world failed locals sp task st =
+  let stuck = \risk -> case risk of
+        Wait -> True
+        Call name -> case hash-map/lookup name failed of Some _ -> True; None -> False
+      check = \pending -> list/any stuck (risks world (initial locals pending) task)
+  in if check True then
+    add-error sp "E-TASK-SHUTDOWN: cannot prove task shutdown in cancellable scope. A pending request may reach a cycle, blocking call or join without a completion witness. Return or finish cleanup when pollCancel returns true (Cancel r). Discarding its result only yields control." st
+  else if check False then
+    add-error sp "E-TASK-SHUTDOWN: cannot prove task shutdown after a prior poll. A reachable continuation can still loop or block if cancellation arrives after the poll returned false." st
+  else st
+
+-- Keep the source span with each computation. The caller supplies
+-- the body of a Concurrent parameter, even for an imported forwarder.
+launches-at: World -> Option TypingContext -> CoreTerm -> List (Span, CoreTerm)
+launches-at world context term =
+  let supplied = \sp -> case context of
+        Some typed -> list/map (\task -> (sp, task)) (forwarded-tasks typed world.definitions term)
+        None -> []
+  in case term of
+    CApply sp _ _ _ -> supplied sp
+    CApplyEff sp _ _ _ _ -> supplied sp
+    CSpawn sp _ _ task -> [(sp, task)]
+    CPrimitive sp _ op (CArgument _ _ (CArgument _ a (CArgument _ b (CArgumentsEnd _)))) ->
+      case op of
+        "conc-with-background" -> [(sp, a)]
+        "conc-timeout" -> [(sp, b)]
+        "conc-race" -> [(sp, a), (sp, b)]
+        _ -> []
+    _ -> []
+
+-- A scope can capture a worker alias or a recursive group defined
+-- outside the launch. Recover those values by binder identity, never
+-- the Boolean result of a poll that ran in the parent task.
+capture: World -> Option TypingContext -> (List (Nat, CoreTerm), List (Span, CoreTerm)) -> CoreTerm -> (List (Nat, CoreTerm), List (Span, CoreTerm))
+capture world context pair term = case pair of
+  (locals, launches) -> case term of
+    CLet _ _ id _ _ rhs _ -> ((id, rhs) : locals, launches)
+    CRecursiveFunctions _ _ bindings _ -> (members bindings <> locals, launches)
+    _ -> (locals, launches-at world context term <> launches)
+
+-- Termination of a finite helper does not imply progress of a foreign
+-- wait. Follow potential waits separately so that the ordinary descent
+-- proof still discharges finite recursion in the absence of a blocker.
+-- A join on fresh handles in this scope depends only on children
+-- checked at their launches. Opaque handles can form a wait cycle.
+own-handles: List (Nat, Nat) -> Nat -> CoreTerm -> Bool
+own-handles children scope args = case args of
+  CArgumentsEnd _ -> True
+  CArgument _ (CLocal _ _ id _ _) rest ->
+    list/lookup id children == Some scope && own-handles children scope rest
+  _ -> False
+
+waits: (Bool, List (Nat, Nat)) -> CoreTerm -> (Bool, List (Nat, Nat))
+waits pair term = case pair of
+  (found, children) -> if found then pair else case term of
+    CLet _ _ id _ _ (CSpawn _ _ (CLocal _ _ s _ _) _) _ -> (False, (id, s) : children)
+    CUse _ _ _ "foreign" _ -> (True, children)
+    CQualifiedUse _ _ _ "foreign" _ _ -> (True, children)
+    CPrimitive _ _ "conc-run-blocking" _ -> (True, children)
+    CJoin _ _ (CLocal _ _ s _ _) handles -> (not (own-handles children s handles), children)
+    CJoin _ _ _ _ -> (True, children)
+    _ -> pair
+
+wait-root: CoreDefinition -> Bool
+wait-root d = list/any (\clause -> case clause of
+  CoreClause _ _ body -> case fold-explicit-terms waits (False, []) [body] of
+    (found, _) -> found) d.clauses
+
+check-shutdown: Option TypingContext -> HashMap String CoreDefinition -> HashMap String (List String) -> HashMap String () -> HashMap String (List String) -> List CoreDefinition -> Store -> Store
+check-shutdown context indexed reach imported callers defs st =
+  let source = World indexed reach imported hash-map/empty
+      gather = \acc clause -> case clause of
+        CoreClause _ _ body -> case fold-explicit-terms (capture source context) ([], []) [body] of
+          (_, []) -> acc
+          batch -> batch : acc
+      batches = list/foldl (\acc d -> list/foldl gather acc (d: CoreDefinition).clauses) [] defs
+  in case batches of
+    [] -> st
+    _ ->
+      let roots = list/map (\d -> (d: CoreDefinition).name) (list/filter wait-root defs)
+          (blocked, _) = graph-walk callers roots
+          world = World indexed reach imported blocked
+          failed = unresponsive world callers defs
+          scan = \acc batch -> case batch of
+            (locals, launches) ->
+              let verify = \store launch -> case launch of (sp, task) -> child world failed locals sp task store
+              in list/foldl verify acc (list/reverse launches)
+      in list/foldl scan st (list/reverse batches)

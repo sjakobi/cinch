@@ -1,6 +1,6 @@
 import cinch/type/syntax (
-  UApp, UArg, UCon, UFun, UFunEff, UIndexMath, UProofFun, UTuple, UType, UUsageArrow, UVia,
-  type-application, type-text
+  FamilyIndex, UApp, UArg, UCon, UFun, UFunEff, UIndexMath, UProofFun, UTuple, UType, UUsageArrow,
+  UVia, lookup-family, type-application, type-text
 )
 import data/hash-map (HashMap, empty)
 -- Per-normalization table. An open request is reusable only in this immutable
@@ -8,7 +8,20 @@ import data/hash-map (HashMap, empty)
 -- the order and apartness checks of the family declaration.
 import data/hash-map as hash-map
 
-export reduce-tree
+export has-family-subterm, reduce-tree
+
+has-family-subterm: FamilyIndex -> UType -> Bool
+has-family-subterm fmap ty = case ty of
+  UCon name _ -> case lookup-family name fmap of Some _ -> True; None -> False
+  UApp f x -> has-family-subterm fmap f || has-family-subterm fmap x
+  UFun a b -> has-family-subterm fmap a || has-family-subterm fmap b
+  UFunEff a r b -> has-family-subterm fmap a || has-family-subterm fmap r || has-family-subterm fmap b
+  UProofFun a r b -> has-family-subterm fmap a || has-family-subterm fmap r || has-family-subterm fmap b
+  UUsageArrow _ inner -> has-family-subterm fmap inner
+  UVia inner _ -> has-family-subterm fmap inner
+  UTuple xs -> has-family-subterm fmap xs
+  UArg a b -> has-family-subterm fmap a || has-family-subterm fmap b
+  _ -> False
 
 data Reduction
   | Evaluating: UType -> Reduction
@@ -34,7 +47,6 @@ reduce-tree matches step arithmetic leaf fuel request rhs =
 -- Normalize arguments first, threading answers through sibling branches.
 -- A cycle or exhausted path retains the unreduced request. Partial answers
 -- cannot become normal forms in another branch.
-#[diverges]
 walk: Rules -> Nat -> UType -> Answers -> (UType, Answers)
 walk rules fuel ty table = if table.blocked then (ty, table) else case ty of
   UCon _ _ -> follow rules fuel ty table
@@ -60,13 +72,11 @@ walk rules fuel ty table = if table.blocked then (ty, table) else case ty of
     (x, y, next) -> (UArg x y, next)
   other -> ((rules.leaf) fuel ty, table)
 
-#[diverges]
 children: Rules -> Nat -> UType -> UType -> Answers -> (UType, UType, Answers)
 children rules fuel a b table = case walk rules fuel a table of
   (x, next) -> case walk rules fuel b next of
     (y, done) -> (x, y, done)
 
-#[diverges]
 follow: Rules -> Nat -> UType -> Answers -> (UType, Answers)
 follow rules fuel ty table =
   let key = type-text ty in

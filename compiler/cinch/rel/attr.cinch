@@ -1,0 +1,767 @@
+-- | cinch/rel/attr: cross-package `meta/attr` typed attribute discovery,
+-- module-scoped import resolution, space-applied Cinch expression payload
+-- parsing, `OnBranch` collection & rewriting, and canonical `mem/heap/*`
+-- compiler bridging.
+
+import algebra/semigroup ((<>))
+import cinch/ast (
+  DClass, DCodata, DCorec, DData, DDataFamily, DDecl, DDeclsEnd, DExtend, DForeign, DFun,
+  DGeneratedGroup, DImport, DInlineHint, DInstance, DModuleProfile, DOpaque, DOpenData, DPrim,
+  DProof, DRecord, DRefine, DSig, DSpec, DTypeFamily, DTypeSlots, Decl, EAlt, EAnn, EApp, EArg,
+  EAttr, EBin, EBind, EBinding, ECase, ECon, EDo, EDoLet, EFamilyCon, EForall, EForget, EGuarded,
+  EHandle, EHandler, EHandlerClause, EIf, ELam, ELet, ELetRec, ELetScope, EList, ELocalGroup,
+  ELocalMemo,
+  ELocalStrict, EMap, ENeg, EProject, ERange, ERecord, ERecordField, ERecordInit, ERecordSpread,
+  ESupplied, ETemplateScope, ETuple, ETypeApp, EUnit, EUsing, EVar, EWith, EWithRepr, Expr, Module,
+  TApp, TArg, TArgsEnd, TAttrField, TEvidenceField, TName, TTuple, TUnpackField, TypeExpr,
+  decl-spine, decls-of, expr-span, module-decls, span-join
+)
+import cinch/meta/types (MVCon, MetaVal)
+import cinch/parse (parse-generated-declarations)
+import cinch/parse/token (Fix)
+import cinch/rel/types (TableDefInfo, TblAttr, TypedAttrDef)
+import cinch/report (Diagnostic)
+import cinch/soa/index (nat-to-u64-clamped)
+import data/bool (not)
+import data/char as char
+import data/hash-map (HashMap, empty)
+import data/hash-map as hash-map
+import data/list (
+  Cons, List, Nil, any, concat-map, elem, filter, find, foldl, length-nat, map, reverse
+)
+import data/nat (saturating-sub)
+import data/option (None, Option, Some)
+import data/result (Err, Ok, Result)
+import data/string (length, pack, unpack)
+import text/lex/token (Span)
+import text/scan (
+  join, string-contains, string-drop, string-ends-with, string-split-on, string-starts-with,
+  string-strip, string-take
+)
+
+export RawSiteAttr (..)
+export builtin-mem-heap-attrs, add-imported-attr-scope
+export split-raw-attr-call, parse-attr-payload-expr
+export collect-mod-site-attrs, check-attr-site-target
+export bridge-mem-heap-attr, rewrite-mod-attr-sites
+
+data RawSiteAttr = {
+  rsa-mod: String,
+  rsa-span: Span,
+  rsa-raw: String,
+  rsa-sym: String,
+  rsa-member: Option String,
+  rsa-site-kind: String,
+  rsa-local-name: String,
+  rsa-is-clause-override: Bool,
+}
+
+last-of: String -> List String -> String
+last-of fb xs = case xs of
+  [] -> fb
+  [x] -> x
+  _ : rest -> last-of fb rest
+
+last-seg: String -> String
+last-seg s =
+  let p1 = last-of s (string-split-on "/" s)
+  in last-of p1 (string-split-on "." p1)
+
+-- ---------------------------------------------------------------------------
+-- 1. Cross-package & stdlib `mem/heap` `TypedAttrDef` discovery
+-- ---------------------------------------------------------------------------
+
+attached-row-ty: Span -> TypeExpr -> TypeExpr
+attached-row-ty sp payload-ty =
+  TApp sp (TName sp "__cinch_rel_a/Attached") (TArg sp payload-ty (TArgsEnd sp))
+
+parse-typed-attr-hint: String -> (Bool, List String)
+parse-typed-attr-hint hint =
+  let body = if string-starts-with "typed-attr:" hint then string-drop 11 hint else hint
+      parts = string-split-on ":" body
+      (flags, raw-csv) = case parts of
+        f : c : _ -> (f, c)
+        [c] -> ("plain", c)
+        [] -> ("plain", "")
+      is-unit = string-contains "unit" flags
+      targets = filter (\s -> s /= "") (map string-strip (string-split-on "," raw-csv))
+  in (is-unit, targets)
+
+mk-imported-attr-pair:
+  Span -> String -> String -> Option TypeExpr -> Bool -> List String -> (TableDefInfo, TypedAttrDef)
+mk-imported-attr-pair sp mname aname pty-opt is-unit targets =
+  let tkey = mname <> "/" <> aname
+      row-ty = case pty-opt of
+        Some pty -> Some (attached-row-ty sp pty)
+        None -> if is-unit then Some (attached-row-ty sp (TName sp "Unit")) else None
+      td = TableDefInfo mname aname tkey sp None False None row-ty "Attr" (TblAttr targets)
+      tad = TypedAttrDef mname aname tkey sp pty-opt is-unit None targets
+  in (td, tad)
+
+mem-heap-attr-specs: Span -> List (TableDefInfo, TypedAttrDef)
+mem-heap-attr-specs sp =
+  let unit-ty = Some (TName sp "Unit")
+      lint-ty = Some (TName sp "__cinch_rel_heap/LintLevel")
+  in [ mk-imported-attr-pair sp "mem/heap" "no-alloc" unit-ty True ["OnFunction", "OnModule"]
+     , mk-imported-attr-pair sp "mem/heap" "in-place" unit-ty True ["OnFunction"]
+     , mk-imported-attr-pair sp "mem/heap" "allow-alloc" unit-ty True ["OnFunction", "OnBranch"]
+     , mk-imported-attr-pair sp "mem/heap" "global-heap" unit-ty True ["OnFunction"]
+     , mk-imported-attr-pair sp "mem/heap" "heap-promote" lint-ty False ["OnFunction", "OnModule"]
+     ]
+
+-- Discover imported `TypedAttrDef`s from `.cpk` interfaces plus canonical
+-- `mem/heap` stdlib tables (when not already defined as source modules).
+builtin-mem-heap-attrs:
+  Span ->
+  List Module ->
+  List (String, String, String, Option TypeExpr) ->
+  (List TableDefInfo, List TypedAttrDef)
+builtin-mem-heap-attrs sp ms iface-attrs =
+  let src-mods = map (\m -> (m: Module).name) ms
+      from-ifaces = foldl (\acc (mname, aname, hint, pty-opt) ->
+        if elem mname src-mods || mname == "mem/heap" then acc
+        else
+          let (is-u, tgts) = parse-typed-attr-hint hint
+          in mk-imported-attr-pair sp mname aname pty-opt is-u tgts : acc) [] iface-attrs
+      mem-heap-pairs = if elem "mem/heap" src-mods then [] else mem-heap-attr-specs sp
+      all-pairs = mem-heap-pairs <> reverse from-ifaces
+  in (map (\p -> case p of (td, _) -> td) all-pairs, map (\p -> case p of (_, tad) -> tad) all-pairs)
+
+-- ---------------------------------------------------------------------------
+-- 2. Strict module-scoped attribute & table import resolution
+-- ---------------------------------------------------------------------------
+
+#[diverges]
+collect-local-def-names: List Decl -> HashMap String Bool -> HashMap String Bool
+collect-local-def-names ds acc = case ds of
+  [] -> acc
+  DSig _ n _ : rest -> collect-local-def-names rest (hash-map/insert n True acc)
+  DFun _ n _ : rest -> collect-local-def-names rest (hash-map/insert n True acc)
+  DPrim _ n _ _ _ : rest -> collect-local-def-names rest (hash-map/insert n True acc)
+  DForeign _ _ _ _ n _ : rest -> collect-local-def-names rest (hash-map/insert n True acc)
+  DData _ n _ ctors : rest ->
+    let acc1 = foldl (\m (cn, _) -> hash-map/insert cn True m) (hash-map/insert n True acc) ctors
+    in collect-local-def-names rest acc1
+  DRecord _ n _ _ : rest -> collect-local-def-names rest (hash-map/insert n True acc)
+  DOpaque _ n _ _ : rest -> collect-local-def-names rest (hash-map/insert n True acc)
+  DDecl _ a b : rest -> collect-local-def-names (a : b : rest) acc
+  DGeneratedGroup _ owner _ inner : rest ->
+    if owner == "__cinch_derive_req__" || owner == "__cinch_attr__" || owner == "__cinch_mod_attr__" then
+      collect-local-def-names rest acc
+    else collect-local-def-names (decls-of inner <> rest) acc
+  _ : rest -> collect-local-def-names rest acc
+
+insert-qual-pair: String -> String -> String -> HashMap String String -> HashMap String String
+insert-qual-pair prefix nm tkey sc =
+  let slashed = join "/" (string-split-on "." prefix)
+      dotted = join "." (string-split-on "/" prefix)
+  in sc
+    |> hash-map/insert (slashed <> "/" <> nm) tkey
+    |> hash-map/insert (dotted <> "." <> nm) tkey
+
+add-one-attr-import:
+  List TypedAttrDef ->
+  HashMap String Bool ->
+  HashMap String String ->
+  Decl ->
+  HashMap String String
+add-one-attr-import attr-defs local-defs acc d = case d of
+  DImport _ path _ alias-opt members hidden _ ->
+    let from-mod = filter (\tad -> tad.tad-mod == path) attr-defs
+        qual = case alias-opt of Some al -> al; None -> last-seg path
+        only-qual = case (alias-opt, members) of
+          (Some _, []) -> True
+          _ -> False
+    in foldl (\sc tad ->
+      if elem tad.tad-name hidden then sc
+      else
+        let selected = case members of
+              [] -> Some tad.tad-name
+              _ -> case find (\(mn, _) -> mn == tad.tad-name) members of
+                Some (_, Some ren) -> Some ren
+                Some (_, None) -> Some tad.tad-name
+                None -> None
+        in case selected of
+          None -> sc
+          Some local-nm ->
+            let sc1 = insert-qual-pair qual local-nm tad.tad-key sc
+                sc2 = case alias-opt of
+                  None -> insert-qual-pair path local-nm tad.tad-key sc1
+                  Some _ -> sc1
+            in if only-qual then sc2
+               else case hash-map/lookup local-nm local-defs of
+                 Some True -> sc2
+                 _ -> hash-map/insert local-nm tad.tad-key sc2) acc from-mod
+  _ -> acc
+
+add-imported-attr-scope:
+  String -> List TypedAttrDef -> List Decl -> HashMap String String -> HashMap String String
+add-imported-attr-scope mname attr-defs ds base =
+  let local-defs = collect-local-def-names ds empty
+      with-own = foldl (\sc tad ->
+        if tad.tad-mod == mname then
+          insert-qual-pair mname tad.tad-name tad.tad-key (hash-map/insert tad.tad-name tad.tad-key sc)
+        else sc) base attr-defs
+  in foldl (add-one-attr-import attr-defs local-defs) with-own ds
+
+-- ---------------------------------------------------------------------------
+-- 3. Space-applied & parenthesized attribute payload splitting & parsing
+-- ---------------------------------------------------------------------------
+
+outer-parens-balanced: List Char -> Nat -> Bool -> Bool -> Bool
+outer-parens-balanced cs depth in-str esc = case cs of
+  [] -> depth == 0
+  c : rest ->
+    let cd = char/code c in
+    if in-str then
+      if esc then outer-parens-balanced rest depth True False
+      else if cd == 92 then outer-parens-balanced rest depth True True
+      else if cd == 34 then outer-parens-balanced rest depth False False
+      else outer-parens-balanced rest depth True False
+    else if cd == 34 then outer-parens-balanced rest depth True False
+    else if cd == 40 || cd == 91 || cd == 123 then outer-parens-balanced rest (depth + 1) False False
+    else if cd == 41 || cd == 93 || cd == 125 then
+      let next-d = saturating-sub depth 1 in
+      case rest of
+        [] -> next-d == 0
+        _ -> if next-d == 0 then False else outer-parens-balanced rest next-d False False
+    else outer-parens-balanced rest depth False False
+
+split-raw-attr-call: String -> (String, Option String)
+split-raw-attr-call raw =
+  let trimmed = string-strip raw in
+  split-attr-chars (unpack trimmed) []
+
+split-attr-chars: List Char -> List Char -> (String, Option String)
+split-attr-chars cs name-acc = case cs of
+  [] -> (string-strip (pack (reverse name-acc)), None)
+  c : rest ->
+    let cd = char/code c in
+    if cd == 40 || cd == 61 || cd == 32 || cd == 9 then
+      let nm = string-strip (pack (reverse name-acc))
+          tail-str = string-strip (pack (c : rest))
+      in if tail-str == "" then (nm, None)
+         else if string-starts-with "(" tail-str && string-ends-with ")" tail-str && outer-parens-balanced (unpack tail-str) 0 False False then
+           let n = length tail-str
+               inner = string-strip (string-take (nat-to-u64-clamped (saturating-sub n 2)) (string-drop 1 tail-str))
+           in (nm, Some inner)
+         else if string-starts-with "=" tail-str then
+           (nm, Some (string-strip (string-drop 1 tail-str)))
+         else (nm, Some tail-str)
+    else split-attr-chars rest (c : name-acc)
+
+-- True when `body` contains a top-level `=` (record update `field = val`),
+-- distinguishing `=` from `==`, `/=`, `<=`, `>=`.
+is-keyed-update-body: String -> Bool
+is-keyed-update-body body =
+  let t = string-strip body
+  in t /= "" && scan-has-top-assign (unpack t) 0 False
+
+scan-has-top-assign: List Char -> Nat -> Bool -> Bool
+scan-has-top-assign cs depth in-str = case cs of
+  [] -> False
+  c : rest ->
+    let cd = char/code c in
+    if in-str then
+      if cd == 92 then (case rest of _ : r2 -> scan-has-top-assign r2 depth True; [] -> False)
+      else if cd == 34 then scan-has-top-assign rest depth False
+      else scan-has-top-assign rest depth True
+    else if cd == 34 then scan-has-top-assign rest depth True
+    else if cd == 40 || cd == 91 || cd == 123 then scan-has-top-assign rest (depth + 1) False
+    else if cd == 41 || cd == 93 || cd == 125 then scan-has-top-assign rest (saturating-sub depth 1) False
+    else if depth == 0 && cd == 61 then
+      case rest of
+        c2 : _ | char/code c2 == 61 || char/code c2 == 62 -> scan-has-top-assign rest depth False
+        _ -> True
+    else if depth == 0 && (cd == 33 || cd == 47 || cd == 60 || cd == 62) then
+      case rest of
+        c2 : r2 | char/code c2 == 61 -> scan-has-top-assign r2 depth False
+        _ -> scan-has-top-assign rest depth False
+    else scan-has-top-assign rest depth False
+
+has-top-level-comma: List Char -> Nat -> Bool -> Bool -> Bool
+has-top-level-comma cs depth in-str esc = case cs of
+  [] -> False
+  c : rest ->
+    let cd = char/code c in
+    if in-str then
+      if esc then has-top-level-comma rest depth True False
+      else if cd == 92 then has-top-level-comma rest depth True True
+      else if cd == 34 then has-top-level-comma rest depth False False
+      else has-top-level-comma rest depth True False
+    else if cd == 34 then has-top-level-comma rest depth True False
+    else if cd == 40 || cd == 91 || cd == 123 then has-top-level-comma rest (depth + 1) False False
+    else if cd == 41 || cd == 93 || cd == 125 then has-top-level-comma rest (saturating-sub depth 1) False False
+    else if depth == 0 && cd == 44 then True
+    else has-top-level-comma rest depth False False
+
+-- Split top-level whitespace-separated balanced atoms for space-applied tuple payloads
+-- such as `#[route Get "/users"]` -> `["Get", "\"/users\""]`.
+split-space-atoms: String -> List String
+split-space-atoms raw = split-space-loop (unpack (string-strip raw)) 0 False False [] []
+
+split-space-loop: List Char -> Nat -> Bool -> Bool -> List Char -> List String -> List String
+split-space-loop cs depth in-str esc cur acc = case cs of
+  [] ->
+    let piece = string-strip (pack (reverse cur))
+    in reverse (if piece == "" then acc else piece : acc)
+  c : rest ->
+    let cd = char/code c in
+    if in-str then
+      if esc then split-space-loop rest depth True False (c : cur) acc
+      else if cd == 92 then split-space-loop rest depth True True (c : cur) acc
+      else if cd == 34 then split-space-loop rest depth False False (c : cur) acc
+      else split-space-loop rest depth True False (c : cur) acc
+    else if cd == 34 then split-space-loop rest depth True False (c : cur) acc
+    else if cd == 40 || cd == 91 || cd == 123 then split-space-loop rest (depth + 1) False False (c : cur) acc
+    else if cd == 41 || cd == 93 || cd == 125 then split-space-loop rest (saturating-sub depth 1) False False (c : cur) acc
+    else if depth == 0 && (cd == 32 || cd == 9 || cd == 10 || cd == 13) then
+      let piece = string-strip (pack (reverse cur))
+      in split-space-loop rest 0 False False [] (if piece == "" then acc else piece : acc)
+    else split-space-loop rest depth False False (c : cur) acc
+
+tuple-payload-arity: Option TypeExpr -> Option Nat
+tuple-payload-arity pty-opt = case pty-opt of
+  Some (TTuple _ targs) ->
+    let n = count-type-args targs
+    in if n >= 2 then Some n else None
+  _ -> None
+
+count-type-args: TypeExpr -> Nat
+count-type-args args = case args of
+  TArg _ _ rest -> 1 + count-type-args rest
+  _ -> 0
+
+subst-default-placeholder: Expr -> Expr -> Expr
+subst-default-placeholder def-e expr = case expr of
+  EVar _ "__cinch_attr_def__" -> def-e
+  ERecord sp nm fs -> ERecord sp nm (subst-default-placeholder def-e fs)
+  ERecordSpread sp base rest -> ERecordSpread sp (subst-default-placeholder def-e base) (subst-default-placeholder def-e rest)
+  ERecordField sp k v rest -> ERecordField sp k (subst-default-placeholder def-e v) (subst-default-placeholder def-e rest)
+  ERecordInit sp p (Some v) rest -> ERecordInit sp p (Some (subst-default-placeholder def-e v)) (subst-default-placeholder def-e rest)
+  _ -> expr
+
+parse-attr-payload-expr: String -> Span -> List (String, Fix) -> TypedAttrDef -> Option String -> Result String Expr
+parse-attr-payload-expr use-mod sp fixes tad body-opt = case body-opt of
+  None ->
+    case tad.tad-defaults of
+      Some def-e -> Ok def-e
+      None ->
+        if tad.tad-is-unit then Ok (EUnit sp)
+        else Err ("`#[" <> tad.tad-name <> "]` requires a payload argument")
+  Some body-txt ->
+    if body-txt == "" then
+      case tad.tad-defaults of
+        Some def-e -> Ok def-e
+        None ->
+          if tad.tad-is-unit then Ok (EUnit sp)
+          else Err ("`#[" <> tad.tad-name <> "]` requires a payload argument")
+    else if tad.tad-is-unit then
+      if body-txt == "()" then Ok (EUnit sp)
+      else Err ("`#[" <> tad.tad-name <> "]` takes no arguments")
+    else case tad.tad-defaults of
+      Some def-e | is-keyed-update-body body-txt ->
+        let src = "__attr_val = { ..__cinch_attr_def__, " <> body-txt <> " }" in
+        case parse-generated-declarations use-mod src fixes of
+          Ok [DFun _ _ [([], parsed)]] -> Ok (subst-default-placeholder def-e parsed)
+          _ -> Err ("invalid record-update attribute payload `" <> body-txt <> "`")
+      _ ->
+        let expr-text = case tuple-payload-arity tad.tad-payload-ty of
+              Some arity | not (has-top-level-comma (unpack body-txt) 0 False False) ->
+                let atoms = split-space-atoms body-txt in
+                if length-nat atoms == arity then join ", " atoms else body-txt
+              _ -> body-txt
+            src = "__attr_val = (" <> expr-text <> ")"
+        in case parse-generated-declarations use-mod src fixes of
+          Ok [DFun _ _ [([], parsed)]] -> Ok parsed
+          _ -> Err ("invalid attribute payload expression `" <> body-txt <> "`")
+
+-- ---------------------------------------------------------------------------
+-- 4. Site collection (modules, decls, fields, ctors, & `OnBranch` expressions)
+-- ---------------------------------------------------------------------------
+
+peel-decl-attrs: Decl -> (List (Span, String), Decl)
+peel-decl-attrs d = case d of
+  DGeneratedGroup sp owner raw (DDecl _ inner (DDeclsEnd _)) | owner == "__cinch_meta_attr__" ->
+    let (more, base) = peel-decl-attrs inner
+    in ((sp, raw) : more, base)
+  _ -> ([], d)
+
+decl-target-info: Decl -> Option (String, String)
+decl-target-info d = case d of
+  DSig _ n _ -> Some ("OnFunction", n)
+  DFun _ n _ -> Some ("OnFunction", n)
+  DPrim _ n _ _ _ -> Some ("OnFunction", n)
+  DForeign _ _ _ _ n _ -> Some ("OnFunction", n)
+  DProof _ inner -> decl-target-info inner
+  DSpec _ inner -> decl-target-info inner
+  DCorec _ inner -> decl-target-info inner
+  DData _ n _ _ -> Some ("OnType", n)
+  DRecord _ n _ _ -> Some ("OnType", n)
+  DCodata _ n _ _ -> Some ("OnType", n)
+  DOpaque _ n _ _ -> Some ("OnType", n)
+  DRefine _ n _ _ _ -> Some ("OnType", n)
+  DTypeSlots _ n _ _ -> Some ("OnType", n)
+  DOpenData _ n _ _ _ -> Some ("OnType", n)
+  DTypeFamily _ n _ _ _ _ -> Some ("OnType", n)
+  DDataFamily _ n _ -> Some ("OnType", n)
+  DInstance _ _ n _ _ _ -> if n == "" then Some ("OnInstance", "<instance>") else Some ("OnInstance", n)
+  DGeneratedGroup _ owner n _ | owner == "__cinch_submodule__" -> Some ("OnModule", n)
+  _ -> None
+
+collect-member-raw-attrs: TypeExpr -> List (Span, String)
+collect-member-raw-attrs ty = case ty of
+  TAttrField sp raw inner -> (sp, raw) : collect-member-raw-attrs inner
+  TUnpackField _ _ inner -> collect-member-raw-attrs inner
+  TEvidenceField _ _ inner -> collect-member-raw-attrs inner
+  _ -> []
+
+collect-expr-branch-attrs: String -> String -> String -> Expr -> List RawSiteAttr
+collect-expr-branch-attrs mname fn-sym local-fn expr = case expr of
+  EAttr sp raw inner ->
+    RawSiteAttr mname sp raw fn-sym None "OnBranch" local-fn False
+      : collect-expr-branch-attrs mname fn-sym local-fn inner
+  EAnn _ inner _ -> collect-expr-branch-attrs mname fn-sym local-fn inner
+  EForget _ _ inner -> collect-expr-branch-attrs mname fn-sym local-fn inner
+  ELetScope _ inner -> collect-expr-branch-attrs mname fn-sym local-fn inner
+  EForall _ _ inner -> collect-expr-branch-attrs mname fn-sym local-fn inner
+  EUsing _ _ inner -> collect-expr-branch-attrs mname fn-sym local-fn inner
+  ETemplateScope _ _ inner -> collect-expr-branch-attrs mname fn-sym local-fn inner
+  ETypeApp _ inner _ -> collect-expr-branch-attrs mname fn-sym local-fn inner
+  ENeg _ inner -> collect-expr-branch-attrs mname fn-sym local-fn inner
+  EProject _ inner _ -> collect-expr-branch-attrs mname fn-sym local-fn inner
+  EApp _ f a ->
+    collect-expr-branch-attrs mname fn-sym local-fn f
+      <> collect-expr-branch-attrs mname fn-sym local-fn a
+  EBin _ _ l r ->
+    collect-expr-branch-attrs mname fn-sym local-fn l
+      <> collect-expr-branch-attrs mname fn-sym local-fn r
+  EIf _ c t f ->
+    collect-expr-branch-attrs mname fn-sym local-fn c
+      <> collect-expr-branch-attrs mname fn-sym local-fn t
+      <> collect-expr-branch-attrs mname fn-sym local-fn f
+  EGuarded _ g b ->
+    collect-expr-branch-attrs mname fn-sym local-fn g
+      <> collect-expr-branch-attrs mname fn-sym local-fn b
+  ECase _ scrut alts ->
+    collect-expr-branch-attrs mname fn-sym local-fn scrut
+      <> collect-expr-branch-attrs mname fn-sym local-fn alts
+  EAlt _ _ body rest ->
+    collect-expr-branch-attrs mname fn-sym local-fn body
+      <> collect-expr-branch-attrs mname fn-sym local-fn rest
+  ELam _ _ body -> collect-expr-branch-attrs mname fn-sym local-fn body
+  ELet _ bs body ->
+    collect-expr-branch-attrs mname fn-sym local-fn bs
+      <> collect-expr-branch-attrs mname fn-sym local-fn body
+  ELetRec _ bs body ->
+    collect-expr-branch-attrs mname fn-sym local-fn bs
+      <> collect-expr-branch-attrs mname fn-sym local-fn body
+  ELocalGroup _ bs body ->
+    collect-expr-branch-attrs mname fn-sym local-fn bs
+      <> collect-expr-branch-attrs mname fn-sym local-fn body
+  EBinding _ _ v rest ->
+    collect-expr-branch-attrs mname fn-sym local-fn v
+      <> collect-expr-branch-attrs mname fn-sym local-fn rest
+  ELocalStrict _ _ v rest ->
+    collect-expr-branch-attrs mname fn-sym local-fn v
+      <> collect-expr-branch-attrs mname fn-sym local-fn rest
+  ELocalMemo _ _ v rest ->
+    collect-expr-branch-attrs mname fn-sym local-fn v
+      <> collect-expr-branch-attrs mname fn-sym local-fn rest
+  EDo _ stmts -> collect-expr-branch-attrs mname fn-sym local-fn stmts
+  EBind _ _ rhs -> collect-expr-branch-attrs mname fn-sym local-fn rhs
+  EDoLet _ _ bs -> collect-expr-branch-attrs mname fn-sym local-fn bs
+  EHandle _ body h ->
+    collect-expr-branch-attrs mname fn-sym local-fn body
+      <> collect-expr-branch-attrs mname fn-sym local-fn h
+  EHandler _ _ cs -> collect-expr-branch-attrs mname fn-sym local-fn cs
+  EHandlerClause _ _ _ _ body rest ->
+    collect-expr-branch-attrs mname fn-sym local-fn body
+      <> collect-expr-branch-attrs mname fn-sym local-fn rest
+  EWith _ bs body ->
+    collect-expr-branch-attrs mname fn-sym local-fn bs
+      <> collect-expr-branch-attrs mname fn-sym local-fn body
+  EWithRepr _ _ _ body -> collect-expr-branch-attrs mname fn-sym local-fn body
+  ESupplied _ hd fs ->
+    collect-expr-branch-attrs mname fn-sym local-fn hd
+      <> collect-expr-branch-attrs mname fn-sym local-fn fs
+  ECon _ _ args -> collect-expr-branch-attrs mname fn-sym local-fn args
+  EFamilyCon _ _ _ args -> collect-expr-branch-attrs mname fn-sym local-fn args
+  ETuple _ args -> collect-expr-branch-attrs mname fn-sym local-fn args
+  EList _ args -> collect-expr-branch-attrs mname fn-sym local-fn args
+  EMap _ args -> collect-expr-branch-attrs mname fn-sym local-fn args
+  ERange _ args -> collect-expr-branch-attrs mname fn-sym local-fn args
+  EArg _ x rest ->
+    collect-expr-branch-attrs mname fn-sym local-fn x
+      <> collect-expr-branch-attrs mname fn-sym local-fn rest
+  ERecord _ _ fs -> collect-expr-branch-attrs mname fn-sym local-fn fs
+  ERecordField _ _ v rest ->
+    collect-expr-branch-attrs mname fn-sym local-fn v
+      <> collect-expr-branch-attrs mname fn-sym local-fn rest
+  ERecordInit _ _ opt rest ->
+    let here = case opt of Some v -> collect-expr-branch-attrs mname fn-sym local-fn v; None -> []
+    in here <> collect-expr-branch-attrs mname fn-sym local-fn rest
+  ERecordSpread _ v rest ->
+    collect-expr-branch-attrs mname fn-sym local-fn v
+      <> collect-expr-branch-attrs mname fn-sym local-fn rest
+  _ -> []
+
+collect-mod-site-attrs: String -> List Decl -> List RawSiteAttr
+collect-mod-site-attrs mname ds = collect-mod-site-attrs-acc mname empty ds
+
+#[diverges]
+collect-mod-site-attrs-acc: String -> HashMap String Bool -> List Decl -> List RawSiteAttr
+collect-mod-site-attrs-acc mname seen-fns ds = case ds of
+  [] -> []
+  DGeneratedGroup sp owner raw _ : rest | owner == "__cinch_mod_attr__" ->
+    RawSiteAttr mname sp raw mname None "OnModule" "" False
+      : collect-mod-site-attrs-acc mname seen-fns rest
+  d @(DGeneratedGroup _ owner _ _) : rest | owner == "__cinch_meta_attr__" ->
+    let (attrs, base) = peel-decl-attrs d
+        is-dfun = case base of DFun _ _ _ -> True; _ -> False
+        (here, seen1) = case decl-target-info base of
+          Some (site-k, dname) ->
+            let already-seen = case hash-map/lookup dname seen-fns of Some True -> True; _ -> False
+                is-clause = is-dfun && already-seen
+                items = map (\(sp, raw) ->
+                  RawSiteAttr mname sp raw (mname <> "/" <> dname) None site-k dname is-clause) attrs
+                next-seen = if site-k == "OnFunction" then hash-map/insert dname True seen-fns else seen-fns
+            in (items, next-seen)
+          None -> ([], seen-fns)
+    in here <> collect-mod-site-attrs-acc mname seen1 (base : rest)
+  DFun _ fname clauses : rest ->
+    let sym = mname <> "/" <> fname
+        battrs = concat-map (\(_, body) -> collect-expr-branch-attrs mname sym fname body) clauses
+        seen1 = hash-map/insert fname True seen-fns
+    in battrs <> collect-mod-site-attrs-acc mname seen1 rest
+  DProof _ inner : rest -> collect-mod-site-attrs-acc mname seen-fns (inner : rest)
+  DSpec _ inner : rest -> collect-mod-site-attrs-acc mname seen-fns (inner : rest)
+  DCorec _ inner : rest -> collect-mod-site-attrs-acc mname seen-fns (inner : rest)
+  DInstance _ _ _ _ _ body : rest ->
+    collect-mod-site-attrs-acc mname seen-fns (decls-of body <> rest)
+  DClass _ _ _ body : rest ->
+    collect-mod-site-attrs-acc mname seen-fns (decls-of body <> rest)
+  DRecord _ tname _ fields : rest ->
+    let sym = mname <> "/" <> tname
+        fattrs = concat-map (\(fname, fty) ->
+          map (\(sp, raw) -> RawSiteAttr mname sp raw sym (Some fname) "OnField" tname False)
+            (collect-member-raw-attrs fty)) fields
+    in fattrs <> collect-mod-site-attrs-acc mname seen-fns rest
+  DData _ tname _ ctors : rest ->
+    let sym = mname <> "/" <> tname
+        cattrs = concat-map (\(cname, cty) ->
+          map (\(sp, raw) -> RawSiteAttr mname sp raw sym (Some cname) "OnConstructor" tname False)
+            (collect-member-raw-attrs cty)) ctors
+    in cattrs <> collect-mod-site-attrs-acc mname seen-fns rest
+  DOpenData _ tname _ _ ctors : rest ->
+    let sym = mname <> "/" <> tname
+        cattrs = concat-map (\(cname, cty) ->
+          map (\(sp, raw) -> RawSiteAttr mname sp raw sym (Some cname) "OnConstructor" tname False)
+            (collect-member-raw-attrs cty)) ctors
+    in cattrs <> collect-mod-site-attrs-acc mname seen-fns rest
+  DExtend _ tname ctors : rest ->
+    let sym = if string-contains "/" tname then tname else mname <> "/" <> tname
+        cattrs = concat-map (\(cname, cty) ->
+          map (\(sp, raw) -> RawSiteAttr mname sp raw sym (Some cname) "OnConstructor" tname False)
+            (collect-member-raw-attrs cty)) ctors
+    in cattrs <> collect-mod-site-attrs-acc mname seen-fns rest
+  DDecl _ a b : rest -> collect-mod-site-attrs-acc mname seen-fns (a : b : rest)
+  DGeneratedGroup _ owner _ inner : rest ->
+    if owner == "__cinch_derive_req__" || owner == "__cinch_attr__" then
+      collect-mod-site-attrs-acc mname seen-fns rest
+    else collect-mod-site-attrs-acc mname seen-fns (decls-of inner <> rest)
+  _ : rest -> collect-mod-site-attrs-acc mname seen-fns rest
+
+-- ---------------------------------------------------------------------------
+-- 5. Target validation, canonical `mem/heap/*` bridging, & `EAttr` rewriting
+-- ---------------------------------------------------------------------------
+
+describe-target-str: String -> String
+describe-target-str t = case t of
+  "OnFunction" -> "a function"
+  "OnType" -> "a `data` or `record` declaration"
+  "OnField" -> "a record field"
+  "OnConstructor" -> "a constructor"
+  "OnModule" -> "a module"
+  "OnInstance" -> "an instance"
+  "OnBranch" -> "a branch (`if` branch, `case` arm, guard, or clause)"
+  other -> other
+
+check-attr-site-target: TypedAttrDef -> RawSiteAttr -> Option Diagnostic
+check-attr-site-target tad site =
+  case tad.tad-targets of
+    [] -> None
+    tgts ->
+      if elem site.rsa-site-kind tgts then None
+      else
+        let form = if tad.tad-is-unit then "#[" <> tad.tad-name <> "]" else "#[" <> tad.tad-name <> " ...]"
+            allowed = join " or to " (map describe-target-str tgts)
+        in Some (Diagnostic "bootstrap.meta" site.rsa-span ("`" <> form <> "` attaches to " <> allowed))
+
+-- Strictly canonical FQN bridging for the 5 `mem/heap` allocator attributes.
+-- Never fires on user-defined attributes with the same bare name in another module.
+bridge-mem-heap-attr: String -> RawSiteAttr -> MetaVal -> List Decl
+bridge-mem-heap-attr tkey site val-mv =
+  let sp = site.rsa-span
+      local-nm = site.rsa-local-name
+  in if tkey == "mem/heap/no-alloc" then
+       if site.rsa-site-kind == "OnModule" then [DModuleProfile sp "no-alloc"]
+       else if site.rsa-site-kind == "OnFunction" && local-nm /= "" then [DInlineHint sp local-nm (Ok "no-alloc")]
+       else []
+     else if tkey == "mem/heap/in-place" then
+       if site.rsa-site-kind == "OnFunction" && local-nm /= "" then [DInlineHint sp local-nm (Ok "in-place")]
+       else []
+     else if tkey == "mem/heap/global-heap" then
+       if site.rsa-site-kind == "OnFunction" && local-nm /= "" then [DInlineHint sp local-nm (Ok "global-heap")]
+       else []
+     else if tkey == "mem/heap/allow-alloc" then
+       if site.rsa-site-kind == "OnFunction" && not site.rsa-is-clause-override && local-nm /= "" then
+         [DInlineHint sp local-nm (Ok "allow:alloc")]
+       else []
+     else if tkey == "mem/heap/heap-promote" then
+       let prefix-opt = case val-mv of
+             MVCon cname [] ->
+               let c = last-seg cname in
+               if c == "Allow" then Some "allow:"
+               else if c == "Warn" then Some "warn:"
+               else if c == "Deny" then Some "deny:"
+               else None
+             _ -> None
+       in case prefix-opt of
+         None -> []
+         Some pfx ->
+           if site.rsa-site-kind == "OnModule" then [DModuleProfile sp (pfx <> "heap-promote")]
+           else if site.rsa-site-kind == "OnFunction" && local-nm /= "" then [DInlineHint sp local-nm (Ok (pfx <> "heap-promote"))]
+           else []
+     else []
+
+resolve-attr-in-scope: HashMap String String -> String -> Option String
+resolve-attr-in-scope scope raw =
+  let slashed = join "/" (string-split-on "." raw) in
+  case hash-map/lookup slashed scope of
+    Some k -> Some k
+    None -> hash-map/lookup raw scope
+
+#[diverges]
+rewrite-expr-attrs: HashMap String String -> List TypedAttrDef -> Expr -> Expr
+rewrite-expr-attrs scope attr-defs expr =
+  let go = rewrite-expr-attrs scope attr-defs in
+  case expr of
+    EAttr sp raw inner ->
+      let inner1 = go inner
+          (aname, _) = split-raw-attr-call raw
+      in case resolve-attr-in-scope scope aname of
+        Some "mem/heap/allow-alloc" -> EAttr sp "allow:alloc" inner1
+        Some tkey -> case find (\a -> a.tad-key == tkey) attr-defs of
+          Some tad | (case tad.tad-targets of [] -> True; ts -> elem "OnBranch" ts) ->
+            EAttr sp ("__typed_attr__:" <> tkey) inner1
+          _ -> EAttr sp raw inner1
+        None -> EAttr sp raw inner1
+    EAnn sp inner ty -> EAnn sp (go inner) ty
+    EForget sp atoms inner -> EForget sp atoms (go inner)
+    ELetScope sp inner -> ELetScope sp (go inner)
+    EForall sp qs inner -> EForall sp qs (go inner)
+    EUsing sp bs inner -> EUsing sp bs (go inner)
+    ETemplateScope sp tag inner -> ETemplateScope sp tag (go inner)
+    ETypeApp sp inner ty -> ETypeApp sp (go inner) ty
+    ENeg sp inner -> ENeg sp (go inner)
+    EProject sp inner fld -> EProject sp (go inner) fld
+    EApp sp f a -> EApp sp (go f) (go a)
+    EBin sp op l r -> EBin sp op (go l) (go r)
+    EIf sp c t f -> EIf sp (go c) (go t) (go f)
+    EGuarded sp g b -> EGuarded sp (go g) (go b)
+    ECase sp s alts -> ECase sp (go s) (go alts)
+    EAlt sp p b rest -> EAlt sp p (go b) (go rest)
+    ELam sp ps b -> ELam sp ps (go b)
+    ELet sp bs b -> ELet sp (go bs) (go b)
+    ELetRec sp bs b -> ELetRec sp (go bs) (go b)
+    ELocalGroup sp bs b -> ELocalGroup sp (go bs) (go b)
+    EBinding sp nm v rest -> EBinding sp nm (go v) (go rest)
+    ELocalStrict sp p v rest -> ELocalStrict sp p (go v) (go rest)
+    ELocalMemo sp nm v rest -> ELocalMemo sp nm (go v) (go rest)
+    EDo sp stmts -> EDo sp (go stmts)
+    EBind sp nm rhs -> EBind sp nm (go rhs)
+    EDoLet sp nm bs -> EDoLet sp nm (go bs)
+    EHandle sp b h -> EHandle sp (go b) (go h)
+    EHandler sp lbl cs -> EHandler sp lbl (go cs)
+    EHandlerClause sp op ps k body rest -> EHandlerClause sp op ps k (go body) (go rest)
+    EWith sp bs b -> EWith sp (go bs) (go b)
+    EWithRepr sp ty inst b -> EWithRepr sp ty inst (go b)
+    ESupplied sp hd fs -> ESupplied sp (go hd) (go fs)
+    ECon sp nm args -> ECon sp nm (go args)
+    EFamilyCon sp fb cand args -> EFamilyCon sp fb cand (go args)
+    ETuple sp args -> ETuple sp (go args)
+    EList sp args -> EList sp (go args)
+    EMap sp args -> EMap sp (go args)
+    ERange sp args -> ERange sp (go args)
+    EArg sp x rest -> EArg sp (go x) (go rest)
+    ERecord sp nm fs -> ERecord sp nm (go fs)
+    ERecordField sp k v rest -> ERecordField sp k (go v) (go rest)
+    ERecordInit sp p opt rest ->
+      let opt1 = case opt of Some v -> Some (go v); None -> None
+      in ERecordInit sp p opt1 (go rest)
+    ERecordSpread sp v rest -> ERecordSpread sp (go v) (go rest)
+    _ -> expr
+
+wrap-meta-attrs-local: List (Span, String) -> Decl -> Decl
+wrap-meta-attrs-local attrs d = case attrs of
+  [] -> d
+  (sp, raw) : rest -> DGeneratedGroup sp "__cinch_meta_attr__" raw (decl-spine sp [wrap-meta-attrs-local rest d])
+
+rewrite-mod-attr-sites: HashMap String String -> List TypedAttrDef -> List Decl -> List Decl
+rewrite-mod-attr-sites scope attr-defs ds = rewrite-decls-acc scope attr-defs empty ds
+
+#[diverges]
+rewrite-decls-acc: HashMap String String -> List TypedAttrDef -> HashMap String Bool -> List Decl -> List Decl
+rewrite-decls-acc scope attr-defs seen-fns ds = case ds of
+  [] -> []
+  d @(DGeneratedGroup _ owner _ _) : rest | owner == "__cinch_meta_attr__" ->
+    let (attrs, base) = peel-decl-attrs d
+        has-allow-alloc = any (\(_, raw) ->
+          let (aname, _) = split-raw-attr-call raw
+          in resolve-attr-in-scope scope aname == Some "mem/heap/allow-alloc") attrs
+    in case base of
+      DFun dsp dname clauses ->
+        let already-seen = case hash-map/lookup dname seen-fns of Some True -> True; _ -> False
+            rewritten-clauses = map (\(ps, body) ->
+              let b1 = rewrite-expr-attrs scope attr-defs body in
+              if has-allow-alloc && already-seen then
+                (ps, EAttr (span-join dsp (expr-span b1)) "allow:alloc" b1)
+              else (ps, b1)) clauses
+            seen1 = hash-map/insert dname True seen-fns
+        in wrap-meta-attrs-local attrs (DFun dsp dname rewritten-clauses) : rewrite-decls-acc scope attr-defs seen1 rest
+      _ ->
+        let seen1 = case decl-target-info base of
+              Some ("OnFunction", dname) -> hash-map/insert dname True seen-fns
+              _ -> seen-fns
+            rewritten-base = case rewrite-decls-acc scope attr-defs seen1 [base] of
+              [one] -> one
+              _ -> base
+        in wrap-meta-attrs-local attrs rewritten-base : rewrite-decls-acc scope attr-defs seen1 rest
+  DFun sp fname clauses : rest ->
+    let clauses1 = map (\(ps, body) -> (ps, rewrite-expr-attrs scope attr-defs body)) clauses
+        seen1 = hash-map/insert fname True seen-fns
+    in DFun sp fname clauses1 : rewrite-decls-acc scope attr-defs seen1 rest
+  DProof sp inner : rest ->
+    let inner1 = case rewrite-decls-acc scope attr-defs seen-fns [inner] of [x] -> x; _ -> inner
+    in DProof sp inner1 : rewrite-decls-acc scope attr-defs seen-fns rest
+  DSpec sp inner : rest ->
+    let inner1 = case rewrite-decls-acc scope attr-defs seen-fns [inner] of [x] -> x; _ -> inner
+    in DSpec sp inner1 : rewrite-decls-acc scope attr-defs seen-fns rest
+  DCorec sp inner : rest ->
+    let inner1 = case rewrite-decls-acc scope attr-defs seen-fns [inner] of [x] -> x; _ -> inner
+    in DCorec sp inner1 : rewrite-decls-acc scope attr-defs seen-fns rest
+  DInstance sp only nm ps capp body : rest ->
+    let body1 = decl-spine sp (rewrite-decls-acc scope attr-defs empty (decls-of body))
+    in DInstance sp only nm ps capp body1 : rewrite-decls-acc scope attr-defs seen-fns rest
+  DClass sp nm ps body : rest ->
+    let body1 = decl-spine sp (rewrite-decls-acc scope attr-defs empty (decls-of body))
+    in DClass sp nm ps body1 : rewrite-decls-acc scope attr-defs seen-fns rest
+  DDecl sp a b : rest -> rewrite-decls-acc scope attr-defs seen-fns (a : b : rest)
+  DGeneratedGroup sp owner tag inner : rest ->
+    if owner == "__cinch_derive_req__" || owner == "__cinch_attr__" || owner == "__cinch_mod_attr__" then
+      DGeneratedGroup sp owner tag inner : rewrite-decls-acc scope attr-defs seen-fns rest
+    else
+      let inner1 = decl-spine sp (rewrite-decls-acc scope attr-defs seen-fns (decls-of inner))
+      in DGeneratedGroup sp owner tag inner1 : rewrite-decls-acc scope attr-defs seen-fns rest
+  other : rest -> other : rewrite-decls-acc scope attr-defs seen-fns rest

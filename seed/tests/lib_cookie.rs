@@ -98,7 +98,6 @@ fn cookies_and_jar_match_reference() {
         ("data/cookie-jar.cinch", include_str!("../../packages/stdlib/data/cookie-jar.cinch")),
         ("text/cookie.cinch", include_str!("../../packages/stdlib/text/cookie.cinch")),
         ("text/punycode.cinch", include_str!("../../packages/stdlib/text/punycode.cinch")),
-        ("data/bytes/build.cinch", include_str!("../../packages/stdlib/data/bytes/build.cinch")),
         ("text/url.cinch", include_str!("../../packages/stdlib/text/url.cinch")),
         ("text/url/codec.cinch", include_str!("../../packages/stdlib/text/url/codec.cinch")),
         ("text/url/error.cinch", include_str!("../../packages/stdlib/text/url/error.cinch")),

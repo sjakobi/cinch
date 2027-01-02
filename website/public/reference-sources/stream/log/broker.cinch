@@ -19,8 +19,6 @@
 --     correlation ID + partition + body length + LRAT-verified Castagnoli CRC32C)
 --     framing `PRODUCE`, `FETCH`, `COMMIT_OFFSET`, and `METADATA` messages.
 
-import stream/log/partition as partition
-import engine/simd/crc32c as crc32c
 import data/bool
 import data/core
 import data/machine
@@ -28,15 +26,19 @@ import data/option
 import data/result hiding (from, map)
 import data/wide
 import engine/ring/spsc (
-  CoreMesh, pop-envelope-is-some, pop-envelope-msg, core-mesh-send, core-mesh-recv-unboxed)
+  CoreMesh, core-mesh-recv-unboxed, core-mesh-send, pop-envelope-is-some, pop-envelope-msg
+)
 import engine/simd/crc32c (finish, update-dma)
+import engine/simd/crc32c as crc32c
 import engine/types
 import prim/atomic
 import prim/simd-ext
 import store/wal/engine (DiskOps)
 import stream/log/partition (
-  offset-invalid, part-status-io-err, Partition, id, produce-stage, group-commit-darwin,
-  fetch-dma-darwin, fetch-dma)
+  Partition, fetch-dma, fetch-dma-darwin, group-commit-darwin, id, offset-invalid,
+  part-status-io-err, produce-stage
+)
+import stream/log/partition as partition
 
 -- Wire protocol & cross-core constants
 export wire-magic, wire-header-size
@@ -306,7 +308,6 @@ data WireHeader = {
   body-len: U32,
   -- | Castagnoli CRC32C over header bytes `0..20` plus `bwh-body-len` payload bytes.
   crc32c: U32,
-
 }
 -- | 48-byte POD decoded view of a `PRODUCE` wire request body (`#[no-alloc]`).
 #[repr(C, value)]
@@ -333,7 +334,6 @@ data ProduceReq = {
   key-addr: I64,
   -- | Direct raw DMA address of payload bytes inside the RX frame buffer.
   val-addr: I64,
-
 }
 -- | 32-byte POD decoded view of a `FETCH` wire request body (`#[no-alloc]`).
 #[repr(C, value)]
@@ -354,7 +354,6 @@ data FetchReq = {
   pad2: U32,
   -- | Starting 0-based consumer offset.
   start-offset: U64,
-
 }
 -- | 24-byte POD decoded view of a `COMMIT_OFFSET` wire request body (`#[no-alloc]`).
 #[repr(C, value)]
@@ -371,7 +370,6 @@ data CommitReq = {
   group-id: U32,
   -- | Committed 0-based consumer offset.
   offset: U64,
-
 }
 -- | 16-byte POD result returned by `broker-consumer-offset` (`#[no-alloc]`).
 #[repr(C, value)]
@@ -386,7 +384,6 @@ data OffsetResult = {
   pad1: U32,
   -- | Committed consumer offset (`0` when `bor-found == 0`).
   offset: U64,
-
 }
 -- | 32-byte POD unified operation outcome for local and cross-core broker ops.
 #[repr(C, value)]
@@ -407,7 +404,6 @@ data OpResult = {
   bop-offset: U64,
   -- | Current durable `high_watermark` of the target partition.
   bop-hwm: U64,
-
 }
 -- =========================================================================
 -- 3. Deterministic Partition Routing (64-bit Wyhash) & Core Ownership
@@ -530,7 +526,6 @@ data XCorePool = {
   bxp-cores: U32,
   -- | Number of pre-allocated slots owned by each origin core.
   bxp-slots-per-core: U32,
-
 }
 -- | Initialize freelist links for one origin core.
 init-bxp-links: I64 -> U32 -> U32 -> U32 -> [MVar] Unit
@@ -744,7 +739,6 @@ data StreamBroker = {
   p6: Option Partition,
   -- | Local owned partition slot 7.
   p7: Option Partition,
-
 }
 -- | Non-inlined `Option` ABI barrier keeping functions taking `#[repr(value)]`
 -- parameters on the uniform boxed `Option` ABI.

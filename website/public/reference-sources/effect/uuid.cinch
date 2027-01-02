@@ -1,3 +1,8 @@
+import data/core
+import data/uuid (Error, Uuid, V7State, v4-from-random, v7-advance, v7-from-tick, v7-initial)
+import data/wide (u64-to-u128)
+import effect/clock (wall-ns)
+import effect/concurrent/mvar (MVar, put)
 -- | Secure UUID generation with explicit serialized version 7 ownership.
 -- Entropy comes from the system random capability and time from the wall clock.
 -- One shared generator orders timestamp transitions; separate generators define
@@ -5,12 +10,7 @@
 -- cell, so overlapping calls are ordered at that transition rather than by
 -- completion time. Plain blocking operations preserve the full effect row.
 import effect/concurrent/mvar as mvar
-import data/core
-import data/wide (u64-to-u128)
-import data/uuid (Uuid, Error, v4-from-random, V7State, v7-initial, v7-advance, v7-from-tick)
 import effect/random (bytes)
-import effect/clock (wall-ns)
-import effect/concurrent/mvar (MVar, put)
 
 export V7Generator, new, new-v4, v7-generator, new-v7
 

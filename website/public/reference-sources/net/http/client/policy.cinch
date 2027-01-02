@@ -28,19 +28,23 @@
 --   5. **Machine-Checked `by bv_decide` LRAT `KernelCert` Proofs** directly over
 --      the live executable policy predicates.
 
-import data/string as string
-import data/list as list
 import data/bool
 import data/bytes hiding (len)
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import net/http/types (
-  method-code-get, method-code-head, method-code-post, method-code-put, method-code-delete,
-  method-code-options, method-code-trace, hdr-authorization, hdr-cookie, hdr-proxy-authorization)
+  hdr-authorization, hdr-cookie, hdr-proxy-authorization, method-code-delete, method-code-get,
+  method-code-head, method-code-options, method-code-post, method-code-put, method-code-trace
+)
 
 -- Redirect mode, policy, decision, URL model & resolution
 export RedirectMode, Off, Safe, SameOriginOnly
@@ -282,7 +286,6 @@ data RedirectPolicy = {
   max-hops: U8,
   allow-https-downgrade: U8,
   strip-sensitive-cross-origin: U8,
-
 }
 proof redirect-policy-abi:
   Eq (SizeOf RedirectPolicy) 4
@@ -534,7 +537,6 @@ data Url = {
   port: U16,
   path: String,
   query: String,
-
 }
 -- Validate a decimal port in `[start, end)`: must be 1..5 digits and in `1..=65535`.
 parse-port-range: String -> I64 -> I64 -> Option U16
@@ -819,7 +821,6 @@ data SsrfPolicy = {
   ssrf-block-multicast: U8,
   ssrf-block-reserved: U8,
   ssrf-block-metadata-host: U8,
-
 }
 proof ssrf-policy-abi:
   Eq (SizeOf SsrfPolicy) 8
@@ -830,7 +831,6 @@ ssrf-policy-abi = by decide
 data Ipv6Addr128 = {
   v6-hi: U64,
   v6-lo: U64,
-
 }
 -- | Public-internet-safe default SSRF policy: blocks loopback, RFC 1918 private,
 -- link-local / cloud metadata (`169.254.0.0/16`, `fe80::/10`, `metadata.google.internal`),
@@ -869,16 +869,16 @@ ssrf-ipv4-from-octets a b c d =
 #[no-alloc]
 ssrf-ipv4-is-blocked: SsrfPolicy -> U32 -> Bool
 ssrf-ipv4-is-blocked policy ip =
-  let is-loopback = eq-u32 (bit-and-u32 ip 0xFF000000) 0x7F000000 in      -- 127.0.0.0/8
-  let is-priv-a = eq-u32 (bit-and-u32 ip 0xFF000000) 0x0A000000 in        -- 10.0.0.0/8
-  let is-priv-b = eq-u32 (bit-and-u32 ip 0xFFF00000) 0xAC100000 in        -- 172.16.0.0/12
-  let is-priv-c = eq-u32 (bit-and-u32 ip 0xFFFF0000) 0xC0A80000 in        -- 192.168.0.0/16
+  let is-loopback = eq-u32 (bit-and-u32 ip 0xFF000000) 0x7F000000 in -- 127.0.0.0/8
+  let is-priv-a = eq-u32 (bit-and-u32 ip 0xFF000000) 0x0A000000 in -- 10.0.0.0/8
+  let is-priv-b = eq-u32 (bit-and-u32 ip 0xFFF00000) 0xAC100000 in -- 172.16.0.0/12
+  let is-priv-c = eq-u32 (bit-and-u32 ip 0xFFFF0000) 0xC0A80000 in -- 192.168.0.0/16
   let is-private = either is-priv-a (either is-priv-b is-priv-c) in
-  let is-link-local = eq-u32 (bit-and-u32 ip 0xFFFF0000) 0xA9FE0000 in    -- 169.254.0.0/16 (AWS/GCP/Azure metadata)
-  let is-cgnat = eq-u32 (bit-and-u32 ip 0xFFC00000) 0x64400000 in         -- 100.64.0.0/10
-  let is-unspec = eq-u32 (bit-and-u32 ip 0xFF000000) 0x00000000 in        -- 0.0.0.0/8
-  let is-mcast = eq-u32 (bit-and-u32 ip 0xF0000000) 0xE0000000 in         -- 224.0.0.0/4
-  let is-reserved = eq-u32 (bit-and-u32 ip 0xF0000000) 0xF0000000 in      -- 240.0.0.0/4 (+ 255.255.255.255)
+  let is-link-local = eq-u32 (bit-and-u32 ip 0xFFFF0000) 0xA9FE0000 in -- 169.254.0.0/16 (AWS/GCP/Azure metadata)
+  let is-cgnat = eq-u32 (bit-and-u32 ip 0xFFC00000) 0x64400000 in -- 100.64.0.0/10
+  let is-unspec = eq-u32 (bit-and-u32 ip 0xFF000000) 0x00000000 in -- 0.0.0.0/8
+  let is-mcast = eq-u32 (bit-and-u32 ip 0xF0000000) 0xE0000000 in -- 224.0.0.0/4
+  let is-reserved = eq-u32 (bit-and-u32 ip 0xF0000000) 0xF0000000 in -- 240.0.0.0/4 (+ 255.255.255.255)
   either (both (ne-u8 policy.ssrf-block-loopback 0) is-loopback)
     (either (both (ne-u8 policy.ssrf-block-private 0) is-private)
       (either (both (ne-u8 policy.ssrf-block-link-local 0) is-link-local)
@@ -898,11 +898,11 @@ ssrf-ipv6-is-blocked policy hi lo =
   if both (eq-u64 hi 0) (eq-u64 (wrapping-shr-u64 lo 32) 0xFFFF) then
     ssrf-ipv4-is-blocked policy (wrapping-u64-to-u32 lo)
   else
-    let is-unspec = both (eq-u64 hi 0) (eq-u64 lo 0) in                                       -- ::
-    let is-loopback = both (eq-u64 hi 0) (eq-u64 lo 1) in                                     -- ::1
-    let is-ula = eq-u64 (bit-and-u64 hi 0xFE00000000000000) 0xFC00000000000000 in             -- fc00::/7
-    let is-ll = eq-u64 (bit-and-u64 hi 0xFFC0000000000000) 0xFE80000000000000 in              -- fe80::/10
-    let is-mcast = eq-u64 (bit-and-u64 hi 0xFF00000000000000) 0xFF00000000000000 in           -- ff00::/8
+    let is-unspec = both (eq-u64 hi 0) (eq-u64 lo 0) in -- ::
+    let is-loopback = both (eq-u64 hi 0) (eq-u64 lo 1) in -- ::1
+    let is-ula = eq-u64 (bit-and-u64 hi 0xFE00000000000000) 0xFC00000000000000 in -- fc00::/7
+    let is-ll = eq-u64 (bit-and-u64 hi 0xFFC0000000000000) 0xFE80000000000000 in -- fe80::/10
+    let is-mcast = eq-u64 (bit-and-u64 hi 0xFF00000000000000) 0xFF00000000000000 in -- ff00::/8
     either (both (ne-u8 policy.ssrf-block-unspecified 0) is-unspec)
       (either (both (ne-u8 policy.ssrf-block-loopback 0) is-loopback)
         (either (both (ne-u8 policy.ssrf-block-private 0) is-ula)
@@ -985,7 +985,6 @@ data V6SideAcc = {
   vs-pad1: U32,
   vs-hi: U64,
   vs-lo: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -1168,7 +1167,6 @@ data RedirectOutcome = {
   drop-body: Bool,
   same-origin: Bool,
   strip-sensitive: Bool,
-
 }
 -- | Evaluate a redirect response (`status`, `location`) against `policy` and `ssrf`.
 -- Enforces max-hops, RFC 9110 §15.4 method/body rewrites, `https -> http`
@@ -1214,7 +1212,6 @@ data RetryPolicy = {
   retry-pad1: U32,
   retry-base-backoff-ns: U64,
   retry-max-backoff-ns: U64,
-
 }
 proof retry-policy-abi:
   Eq (SizeOf RetryPolicy) 24
@@ -1394,7 +1391,6 @@ data Timeouts = {
   header-ns: U64,
   body-ns: U64,
   total-ns: U64,
-
 }
 proof client-timeouts-abi:
   Eq (SizeOf Timeouts) 40
@@ -1432,7 +1428,6 @@ data DecompressPolicy = {
   max-decompressed-bytes: U64,
   max-expansion-ratio: U32,
   dp-pad: U32,
-
 }
 proof decompress-policy-abi:
   Eq (SizeOf DecompressPolicy) 16

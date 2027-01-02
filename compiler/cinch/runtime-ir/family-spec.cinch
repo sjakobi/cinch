@@ -38,10 +38,9 @@ import cinch/runtime-ir/plan (
 )
 import cinch/soa/table (lookup-or)
 import cinch/type (
-  Requirement, Scheme, map-kind-types, map-requirements, map-scheme-types, map-type-immediate, qualified, scheme-body,
-  scheme-params, scheme-requirements, substitute-bound, with-families-and-promoted
+  Requirement, Scheme, TypeReduction, map-kind-types, map-requirements, map-scheme-types, map-type-immediate,
+  prepare-reduction, qualified, reduction-store, scheme-body, scheme-params, scheme-requirements, substitute-bound
 )
-import cinch/type/pretty (empty-store, lookup-type-family)
 import cinch/type/subst (normalize, substitute-rigid-types)
 import cinch/type/syntax (
   KFun, KValue, Kind, Quant, Store, TypeFamilyRuleSet, UApp, UArg, UBound, UCompare, UCon, UEnd,
@@ -51,8 +50,8 @@ import cinch/type/syntax (
   UPropAscii, UPropExists, UPropFinite, UPropForall, UPropIff, UPropImplies, UPropLit,
   UPropNonNegative, UPropNonZero, UPropNonZeroPending, UPropNot, UPropNotNaN, UPropNotNull, UPropOr,
   UPropOrdered, UPropPositive, UQCons, UQEnd, UQual, UQuals, URefine, URefineFormer, URequire,
-  URigid, URow, URowJoin, USigma, UTuple, UType, UUsageArrow, UVia, quants-list, type-free-bound,
-  type-text
+  URigid, URow, URowJoin, USigma, UTuple, UType, UUsageArrow, UVia, lookup-family, quants-list,
+  type-free-bound, type-text
 )
 import data/hash-map (HashMap, empty)
 import data/hash-map as hash-map
@@ -63,7 +62,8 @@ import data/string (byte-length, slice)
 import text/lex/token (Span)
 import text/scan (string-split-on, string-starts-with)
 
-export family-layout-errors, specialize-family-layout, type-is-closed
+export family-layout-errors, family-layout-errors-with, specialize-family-layout,
+  specialize-family-layout-with, type-is-closed
 
 -- ------------------------------------------------------------------
 -- Small list and map helpers
@@ -88,7 +88,6 @@ nat-in-list = elem
 -- Closedness & family / family-data reachability
 -- ------------------------------------------------------------------
 
-#[diverges]
 index-has-rigid-or-meta: IndexTerm -> Bool
 index-has-rigid-or-meta term = case term of
   IRigid _ _ _ -> True
@@ -298,9 +297,8 @@ compute-fam-datas-loop fuel is-fam datas acc =
     (next, True) -> compute-fam-datas-loop (fuel - 1) is-fam datas next
     (next, False) -> next
 
-compute-fam-datas: list/List TypeFamilyRuleSet -> list/List CoreData -> HashMap String Bool
-compute-fam-datas families datas =
-  let is-fam = (\n -> is-promoted-fn-name n || (case lookup-type-family n families of Some _ -> True; None -> False)) in
+compute-fam-datas: (String -> Bool) -> list/List CoreData -> HashMap String Bool
+compute-fam-datas is-fam datas =
   compute-fam-datas-loop (length-nat datas + 1) is-fam datas empty
 
 -- ------------------------------------------------------------------
@@ -800,22 +798,26 @@ drain-worklist fuel st acc-insts acc-defs =
         drain-worklist (fuel - 1) st1 acc-insts (spec-def : acc-defs)
       [] -> (acc-insts, acc-defs)
 
-specialize-family-layout: list/List CoreData -> list/List TypeFamilyRuleSet -> list/List PromotedFn -> list/List CoreInstance -> list/List CoreDefinition -> (list/List CoreInstance, list/List CoreDefinition)
-specialize-family-layout datas families promoted instances definitions =
-  case (families, promoted) of
-    ([], []) -> (instances, definitions)
-    other ->
-      let fam-datas = compute-fam-datas families datas in
-      let is-fam-fn = (\n -> is-promoted-fn-name n
-            || (case lookup-type-family n families of Some _ -> True; None -> False)) in
+specialize-family-layout-with: TypeReduction -> list/List CoreData -> list/List CoreInstance -> list/List CoreDefinition -> (list/List CoreInstance, list/List CoreDefinition)
+specialize-family-layout-with reduction datas instances definitions =
+  case reduction-store reduction of
+    None -> (instances, definitions)
+    Some fam-st ->
+      let fam-map = fam-st.type-family-map
+          is-fam-fn = (\n -> is-promoted-fn-name n
+            || (case lookup-family n fam-map of Some _ -> True; None -> False)) in
+      let fam-datas = compute-fam-datas is-fam-fn datas in
       let is-fam-or-data = (\n -> is-fam-fn n || map-lookup-bool n fam-datas) in
       let (marked-insts, marked-defs) = mark-loop (length-nat instances + length-nat definitions + 2) is-fam-or-data instances definitions empty empty in
-      let fam-st = with-families-and-promoted families promoted (empty-store "type-family") in
       let st0 = SpecState fam-st is-fam-fn marked-insts marked-defs empty empty [] [] in
       let (st1, rewritten-insts) = rewrite-instances st0 instances in
       let (st2, rewritten-defs) = rewrite-definitions st1 definitions in
       let (extra-insts, extra-defs) = drain-worklist 2048 st2 [] [] in
       (rewritten-insts <> reverse extra-insts, rewritten-defs <> reverse extra-defs)
+
+specialize-family-layout: list/List CoreData -> list/List TypeFamilyRuleSet -> list/List PromotedFn -> list/List CoreInstance -> list/List CoreDefinition -> (list/List CoreInstance, list/List CoreDefinition)
+specialize-family-layout datas families promoted instances definitions =
+  specialize-family-layout-with (prepare-reduction families promoted) datas instances definitions
 
 -- ------------------------------------------------------------------
 -- Unspecialized family-layout refusals (E-FAMILY-LAYOUT)
@@ -1122,14 +1124,18 @@ check-def-rank-n-errors fam-st is-fam-fn defs = case defs of
     let clause-errs = flat-map (\cl -> case cl of CoreClause _ _ body -> check-term-poly-intros fam-st is-fam-fn dname body) (d.clauses) in
     clause-errs <> check-def-rank-n-errors fam-st is-fam-fn rest
 
-family-layout-errors: list/List CoreClass -> list/List TypeFamilyRuleSet -> list/List PromotedFn -> list/List CoreInstance -> list/List CoreDefinition -> list/List (Span, String)
-family-layout-errors classes families promoted instances definitions =
-  case (families, promoted) of
-    ([], []) -> []
-    other ->
-      let is-fam-fn = (\n -> is-promoted-fn-name n
-            || (case lookup-type-family n families of Some _ -> True; None -> False)) in
-      let fam-st = with-families-and-promoted families promoted (empty-store "type-family")
+family-layout-errors-with: TypeReduction -> list/List CoreClass -> list/List CoreInstance -> list/List CoreDefinition -> list/List (Span, String)
+family-layout-errors-with reduction classes instances definitions =
+  case reduction-store reduction of
+    None -> []
+    Some fam-st ->
+      let fam-map = fam-st.type-family-map
+          is-fam-fn = (\n -> is-promoted-fn-name n
+            || (case lookup-family n fam-map of Some _ -> True; None -> False))
           method-defs = flat-map (\inst -> list/map (\f -> f.field-definition) (inst.fields)) instances
       in check-instance-layout-errors fam-st is-fam-fn classes instances
         <> check-def-rank-n-errors fam-st is-fam-fn (definitions <> method-defs)
+
+family-layout-errors: list/List CoreClass -> list/List TypeFamilyRuleSet -> list/List PromotedFn -> list/List CoreInstance -> list/List CoreDefinition -> list/List (Span, String)
+family-layout-errors classes families promoted instances definitions =
+  family-layout-errors-with (prepare-reduction families promoted) classes instances definitions

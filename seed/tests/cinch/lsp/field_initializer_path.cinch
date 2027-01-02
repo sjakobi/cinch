@@ -1,0 +1,5 @@
+-- expect: refuse "Int" "String"
+data TLS = { port: Int }
+data Config = { tls: TLS, timeout: Int }
+cfg: Config
+cfg = Config { tls = TLS { port = "hello" }, timeout = "later" }

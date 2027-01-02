@@ -43,27 +43,31 @@
 --     them (`posixrules`, `right/...` parse or not on their merits;
 --     `../x` and `/x` are refused unread).
 
-import effect/fs as fs
-import data/time/zone/tzif as tzif
-import data/path as path
 import algebra/arithmetic
 import data/bytes
 import data/machine
 import data/nat
 import data/option hiding (from-list)
 import data/path (Path, from-string)
+import data/path as path
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
-import effect/fs (
-  NotFound, PermissionDenied, AlreadyExists, NotADirectory, IsADirectory, InvalidName, IoError, IsFile,
-  IsDirectory, IsOther, file-meta-kind, read, metadata)
-import relation/eq
-import relation/ord
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
 import data/time/timestamp as timestamp
 import data/time/zone (Zone, utc)
 import data/time/zone/tzif (parse)
+import data/time/zone/tzif as tzif
 import data/time/zoned (Zoned, from-timestamp)
+import effect/fs (
+  AlreadyExists, InvalidName, IoError, IsADirectory, IsDirectory, IsFile, IsOther, NotADirectory,
+  NotFound, PermissionDenied, file-meta-kind, metadata, read
+)
+import effect/fs as fs
 import effect/time (now)
+import relation/eq
+import relation/ord
 
 export TzDb, tzdb-system, tzdb-at, tzdb-directory
 export TzLookupError, InvalidName, NotFound, Unreadable, Malformed
@@ -72,7 +76,6 @@ export SystemZoneSource, FromEtcTimezone, FromEtcLocaltime, FallbackUtc
 export SystemZone, system-zone-time, system-zone-source
 export system-time, system-time-zone-source
 export zoned-now, zoned-now-system
-
 
 -- A zoneinfo directory. Abstract; `tzdb-at` makes one.
 data TzDb

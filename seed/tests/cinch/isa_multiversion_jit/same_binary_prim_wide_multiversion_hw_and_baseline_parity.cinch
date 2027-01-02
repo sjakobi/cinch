@@ -4,6 +4,7 @@ import prim/machine
 import data/nat
 import data/string (concat, to-bytes)
 import text/show (nat-to-string)
+import mem/heap (no-alloc)
 
 u64-to-nat-local: U64 -> Nat
 u64-to-nat-local x =

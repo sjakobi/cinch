@@ -8,7 +8,10 @@ import cinch/document
 -- No layout assumptions: the adapters project by label, and an open
 -- update rebuilds the caller's original record through its constructor.
 import cinch/nominal (definition-home, definition-member)
+import cinch/soa/index (nat-to-u64-clamped)
+import data/hash (hash)
 import data/list
+import data/machine (bit-and-u64, bit-or-u64, eq-u64, wrapping-shl-u64, wrapping-u64-to-u32)
 import data/ordering (EQ, GT, LT, Ordering)
 import data/string as string
 import text/lex/token (Span)
@@ -203,24 +206,94 @@ updated-fields sp labels =
 data-type: Span -> String -> List TypeParam -> TypeExpr
 data-type sp name ps = apply-type sp name (map (\p -> TName sp p.name) ps)
 
-adapter: String -> View -> Decl -> Option Decl
-adapter owner v d = case d of
-  DRecord sp name ps fields ->
-    let labels = map fst v.fields
-        types = filter-map (\label -> lookup label fields) labels
-        prefix = if owner == "" then "" else owner <> "$"
-        read = ERecord sp (prefix <> "Shape$" <> v.key) (read-fields sp labels)
-        change = EApp sp (EVar sp "transform") read
-        update = ELet sp (EBinding sp "updated" change (EBindingsEnd sp)) (ERecord sp name (updated-fields sp labels))
-        reader = DFun sp ("view$" <> v.key) [([PVar sp "raw"], read)]
-        writer = DFun sp ("change$" <> v.key) [([PVar sp "transform", PVar sp "raw"], update)]
-        methods = if v.update then [reader, writer] else [reader]
-        target = apply-type sp (prefix <> "View$" <> v.key) (data-type sp name ps : types)
-    in if length-nat labels /= length-nat types then None
-       else Some (DInstance sp True ("View$" <> v.key <> "$" <> prefix <> name) ps target (decl-spine sp methods))
+-- Reject incomplete records before constructing any projection syntax.
+lookup-types: List String -> List (String, TypeExpr) -> Option (List TypeExpr)
+lookup-types labels fields = case labels of
+  [] -> Some []
+  name : rest -> case lookup name fields of
+    None -> None
+    Some ty -> case lookup-types rest fields of
+      None -> None
+      Some more -> Some (ty : more)
+
+-- The sorted fields are a matching index only. The original declaration
+-- retains its layout. A zero mask selects direct lookup.
+data Candidate
+  | Candidate: Decl -> U64 -> List (String, TypeExpr) -> Candidate
+
+label-bit: String -> U64
+label-bit name =
+  wrapping-shl-u64 1 (wrapping-u64-to-u32 (bit-and-u64 (nat-to-u64-clamped (hash name)) 63))
+
+field-mask: List (String, TypeExpr) -> U64
+field-mask fields = foldl (\mask pair -> bit-or-u64 mask (label-bit (fst pair))) 0 fields
+
+candidates: List View -> List Decl -> List Candidate
+candidates views ds =
+  -- Sorting a wide record for a few projections costs more than lookup.
+  -- Count the total labels requested across this batch of distinct views.
+  let requests = foldl (\n v -> n + length-nat v.fields) 0 views
+      shared = requests >= 16
+  in filter-map (\d -> case d of
+    DRecord _ _ _ fields ->
+      if shared then Some (Candidate d (field-mask fields) (sort-by field-order fields))
+      else Some (Candidate d 0 [])
+    _ -> None) ds
+
+-- Both inputs are in canonical label order. Stable sorting and keeping
+-- the matched field at the cursor preserve first-match lookup even for
+-- malformed headers with duplicates.
+merge-types: List String -> List (String, TypeExpr) -> Option (List TypeExpr)
+merge-types labels fields = case labels of
+  [] -> Some []
+  name : rest -> case fields of
+    [] -> None
+    (key, ty) : more -> case compare-label name key of
+      LT -> None
+      GT -> merge-types labels more
+      EQ -> case merge-types rest fields of
+        None -> None
+        Some tail -> Some (ty : tail)
+
+-- Imported view keys specify the order of the class arguments. Never
+-- reorder an unfamiliar key to make it fit the merge.
+ordered-labels: String -> List String -> Bool
+ordered-labels previous labels = case labels of
+  [] -> True
+  name : rest -> string/compare previous name <= 0 && ordered-labels name rest
+
+-- A missing bit proves absence. Collisions must still pass the exact scan.
+match-types: List String -> U64 -> U64 -> List (String, TypeExpr) -> List (String, TypeExpr) -> Option (List TypeExpr)
+match-types labels required mask ordered fields =
+  if eq-u64 mask 0 || eq-u64 required 0 then lookup-types labels fields
+  else if eq-u64 (bit-and-u64 mask required) required then merge-types labels ordered
+  else None
+
+adapter: String -> View -> List String -> U64 -> Candidate -> Option Decl
+adapter owner v labels required candidate = case candidate of
+  Candidate (DRecord sp name ps fields) mask ordered -> case match-types labels required mask ordered fields of
+    None -> None
+    Some types ->
+      let prefix = if owner == "" then "" else owner <> "$"
+          read = ERecord sp (prefix <> "Shape$" <> v.key) (read-fields sp labels)
+          reader = DFun sp ("view$" <> v.key) [([PVar sp "raw"], read)]
+          methods = if v.update then
+            let change = EApp sp (EVar sp "transform") read
+                update = ELet sp (EBinding sp "updated" change (EBindingsEnd sp)) (ERecord sp name (updated-fields sp labels))
+                writer = DFun sp ("change$" <> v.key) [([PVar sp "transform", PVar sp "raw"], update)]
+            in [reader, writer]
+            else [reader]
+          target = apply-type sp (prefix <> "View$" <> v.key) (data-type sp name ps : types)
+      in Some (DInstance sp True ("View$" <> v.key <> "$" <> prefix <> name) ps target (decl-spine sp methods))
   _ -> None
 
-derive-view: List Decl -> View -> List Decl
+adapters: String -> View -> List Candidate -> List Decl
+adapters owner v records =
+  let labels = map fst v.fields
+      required = if ordered-labels "" labels then field-mask v.fields else 0
+  in filter-map (adapter owner v labels required) records
+
+derive-view: List Candidate -> View -> List Decl
 derive-view ds v =
   let sp = v.site
       params = map (\(i, _) -> TypeParam sp ("value" <> nat-to-string i) None False) (indexed v.fields)
@@ -233,7 +306,7 @@ derive-view ds v =
       writer = DSig sp ("change$" <> v.key) (TFun sp (TFun sp shape shape) (TFun sp raw raw))
       methods = if v.update then [reader, writer] else [reader]
       cls = DClass sp ("View$" <> v.key) (TypeParam sp "record" None False : params) (decl-spine sp methods)
-  in record : cls : filter-map (adapter "" v) (record : ds)
+  in record : cls : adapters "" v (Candidate record (field-mask fields) fields : ds)
 
 add-view: List View -> View -> List View
 add-view views v = case views of
@@ -347,10 +420,35 @@ export-views ds functions =
 
 -- Only publish the flattened contract. Its empty declaration makes import
 -- selection and hiding follow the same rules as other public type names.
+-- With no aliases, only a literal shape in an arrow domain can
+-- introduce a view. A partial application can only drop leading arrows,
+-- so scanning the original signature also covers inferred signatures.
+-- Keep recovery types on the diagnostic path through domain-error.
+shape-domain: TypeExpr -> Bool
+shape-domain ty = case ty of
+  TForall _ _ body -> shape-domain body
+  TFun _ (TNamed _ "$shape" _ _) _ -> True
+  TFunEff _ (TNamed _ "$shape" _ _) _ _ -> True
+  TFun _ _ rest -> shape-domain rest
+  TFunEff _ _ _ rest -> shape-domain rest
+  TUnmodeled _ _ -> True
+  _ -> False
+
+needs-expansion: Decl -> Bool
+needs-expansion d = case d of
+  DSig _ name ty -> string-starts-with "$effects$" name || shape-domain ty
+  DRecord _ name _ fields ->
+    string-starts-with "$shape$" name || any (\pair -> fst pair == "..") fields
+  _ -> False
+
 expand-shapes: List Decl -> List Decl -> List Decl
-expand-shapes imported ds =
-  let hs = foldl headers (foldl headers (Headers [] []) imported) ds
-      aliases = filter-map (alias-contract ds hs) ds
+expand-shapes imported ds = case imported of
+  [] | not (any needs-expansion ds) -> ds
+  _ -> expand-with-headers (foldl headers (foldl headers (Headers [] []) imported) ds) ds
+
+expand-with-headers: Headers -> List Decl -> List Decl
+expand-with-headers hs ds =
+  let aliases = filter-map (alias-contract ds hs) ds
       markers = case aliases of
         [] -> []
         (first, _) : _ -> DSource (decl-span first) "#structural" (foldr JArr JArrEnd (map snd aliases)) : map fst aliases
@@ -361,7 +459,7 @@ expand-shapes imported ds =
       all-decls = concat groups <> markers
   in case views of
     [] -> all-decls
-    _ -> map (wrap-decl functions) (export-views all-decls functions) <> concat-map (derive-view all-decls) views
+    _ -> map (wrap-decl functions) (export-views all-decls functions) <> concat-map (derive-view (candidates views all-decls)) views
 
 -- Imports of abstract constructors cannot manufacture record evidence.
 exports-record: String -> Decl -> Bool
@@ -407,12 +505,13 @@ public-views ds = filter-map (\d -> case d of
 -- Its reader must implement the producer's class and construct the
 -- producer's carrier, even when the caller uses the same labels locally.
 caller-views: (String -> List (String, Bool)) -> List Decl -> List String -> (Nat, Decl) -> (List String, List Decl)
-caller-views headers records seen pair = case pair of
+caller-views headers ds seen pair = case pair of
   (index, DImport sp path [] _ _ _ []) | not (elem path seen) ->
     let owner = "ShapeOwner$" <> nat-to-string index
         views = map (view-header sp) (headers path)
+        records = case views of [] -> []; _ -> candidates views ds
         member = \name -> (name, Some (owner <> "$" <> name))
-        attach = \v -> case filter-map (adapter owner v) records of
+        attach = \v -> case adapters owner v records of
           [] -> None
           added -> Some ([member ("View$" <> v.key), member ("Shape$" <> v.key)], added)
     in case filter-map attach views of
@@ -436,11 +535,11 @@ imported-views external headers modules m =
       remote = case filter-map imported-view ds of
         [] -> []
         views ->
-          let records = concat-map (source-records modules) ds <> concat-map external ds
-          in concat-map (\v -> filter-map (adapter "" v) records) views
+          let records = candidates views (concat-map (source-records modules) ds <> concat-map external ds)
+          in concat-map (\v -> adapters "" v records) views
   in case (local, remote) of
     ([], []) -> m
-    _ -> Module { ..m, decls = decl-spine m.span (ds <> local <> remote) }
+    _ -> Module { ..m, decls = (ds <> local <> remote) }
 
 derive-generic-alias: String
 derive-generic-alias = "__CinchGeneric"

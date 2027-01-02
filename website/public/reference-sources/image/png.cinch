@@ -10,12 +10,7 @@
 -- writes a non-interlaced image, choosing each row's filter by the smallest sum
 -- of absolute signed residuals.
 
-import image/raster as raster
-import data/string as string
 import data/bool as bool
-import image/raster (
-  PixelFormat, Gray8, Gray16, GrayAlpha8, GrayAlpha16, Rgb8, Rgb16, Rgba8, Rgba16, Indexed, Raster,
-  raster, pixel-bytes)
 import data/bytes
 import data/bytes/build as build
 import data/bytes/word
@@ -23,11 +18,22 @@ import data/list
 import data/machine
 import data/nat
 import data/result hiding (map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice)
-import data/wide (simd-u8x16-add, wrapping-shl-u128, wrapping-shr-u128, wrapping-u128-to-u64, u64-to-u128)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
+import data/wide (
+  simd-u8x16-add, u64-to-u128, wrapping-shl-u128, wrapping-shr-u128, wrapping-u128-to-u64
+)
+import image/raster (
+  Gray16, Gray8, GrayAlpha16, GrayAlpha8, Indexed, PixelFormat, Raster, Rgb16, Rgb8, Rgba16, Rgba8,
+  pixel-bytes, raster
+)
+import image/raster as raster
 import text/checksum
 import text/flate as flate
-import text/zlib (inflate, deflate, deflate-level)
+import text/zlib (deflate, deflate-level, inflate)
 
 export Error, BadSignature, BadChunk, BadCrc, BadHeader, MissingData, BadData, error-message
 export Phys (..), phys, phys-x, phys-y, phys-unit
@@ -778,4 +784,3 @@ sub8: U128 -> U64 -> U128
 sub8 x prev =
   let v0 = simd-u8x16-add x (u64-to-u128 prev) in
   simd-u8x16-add v0 (wrapping-shl-u128 v0 64)
-

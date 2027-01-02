@@ -1,0 +1,98 @@
+-- XIDT: 16-byte header, 16-byte open-addressed buckets, u32 row IDs.
+-- Each bucket stores (nonzero hash, start, length). Equal hashes share
+-- candidates. The runtime still checks the actual key, in source order.
+import cinch/binary (freeze)
+import cinch/meta/types (MetaVal)
+import cinch/soa/storable (
+  safe-load-u32-le, safe-load-u64-le, safe-store-u32-le, safe-store-u64-le
+)
+import data/bytes as bytes
+import data/list (List, length-nat)
+import data/machine (
+  bit-and-u64, eq-u32, eq-u64, u32-to-i64, u32-to-u64, wrapping-add-i64, wrapping-add-u32,
+  wrapping-add-u64, wrapping-i64-to-u32, wrapping-mul-i64, wrapping-sub-i64, wrapping-u64-to-u32
+)
+import data/nat as nat
+
+export encode
+
+#[decreases(fuel)]
+bucket-count: Nat -> Nat -> Nat -> Nat
+bucket-count fuel cur want =
+  if fuel == 0 || cur >= want then cur
+  else bucket-count (fuel - 1) (cur + cur) want
+
+bucket-offset: U32 -> I64
+bucket-offset slot = wrapping-add-i64 16 (wrapping-mul-i64 (u32-to-i64 slot) 16)
+
+#[decreases(fuel)]
+locate: Bytes -> U64 -> U64 -> U64 -> Nat -> Option U32
+locate slab key mask slot fuel =
+  if fuel == 0 then None else
+  let i = wrapping-u64-to-u32 slot
+      off = bucket-offset i
+      found = safe-load-u64-le slab off
+  in if eq-u64 found 0 then
+    let _ = safe-store-u64-le slab off key in Some i
+  else if eq-u64 found key then Some i
+  else locate slab key mask (bit-and-u64 (wrapping-add-u64 slot 1) mask) (fuel - 1)
+
+-- Temporarily count each bucket's rows in its start word. Remember just
+-- one slot per row, so a key is evaluated and probed exactly once.
+count-rows: (MetaVal -> Option U64) -> List MetaVal -> Bytes -> Bytes -> U64 -> Nat -> I64 -> Bool
+count-rows hash rows slab slots mask capacity pos = case rows of
+  [] -> True
+  row : rest -> case hash row of
+    None -> False
+    Some key ->
+      if eq-u64 key 0 then False else
+      case locate slab key mask (bit-and-u64 key mask) capacity of
+        None -> False
+        Some slot ->
+          let at = wrapping-add-i64 (bucket-offset slot) 8
+              count = safe-load-u32-le slab at
+              _ = safe-store-u32-le slab at (wrapping-add-u32 count 1)
+              _ = safe-store-u32-le slots pos slot
+          in count-rows hash rest slab slots mask capacity (wrapping-add-i64 pos 4)
+
+-- Reserve a contiguous range on first visit. This preserves first-seen
+-- bucket order independently of probe order, including wraparound.
+scatter: List MetaVal -> Bytes -> Bytes -> I64 -> I64 -> U32 -> U32 -> Unit
+scatter rows slab slots base pos id next = case rows of
+  [] -> ()
+  _ : rest ->
+    let slot = safe-load-u32-le slots pos
+        start-at = wrapping-add-i64 (bucket-offset slot) 8
+        length-at = wrapping-add-i64 start-at 4
+        used = safe-load-u32-le slab length-at
+        count-or-start = safe-load-u32-le slab start-at
+        first = eq-u32 used 0
+        start = if first then next else count-or-start
+        after = if first then wrapping-add-u32 next count-or-start else next
+        _ = if first then safe-store-u32-le slab start-at start else ()
+        _ = safe-store-u32-le slab length-at (wrapping-add-u32 used 1)
+        offset = wrapping-mul-i64 4 (u32-to-i64 (wrapping-add-u32 start used))
+        _ = safe-store-u32-le slab (wrapping-add-i64 base offset) id
+    in scatter rest slab slots base (wrapping-add-i64 pos 4) (wrapping-add-u32 id 1) after
+
+encode: (MetaVal -> Option U64) -> List MetaVal -> Option (Array U8)
+encode hash rows =
+  let n = length-nat rows in
+  -- With a load factor of at most 1/2, 2^31 is the largest representable
+  -- power of two for the u32 capacity. Decline an unrepresentable index.
+  if n > 1073741824 then None else
+  let capacity = bucket-count 29 4 (n + n) in
+  case (nat/checked-to-i64 n, nat/checked-to-i64 capacity) of
+    (Some count, Some size) ->
+      let slab = bytes/new (16 + capacity * 16 + n * 4)
+          slots = bytes/new (n * 4)
+          mask = wrapping-i64-to-u32 (wrapping-sub-i64 size 1)
+          _ = safe-store-u32-le slab 0 1413761368
+          _ = safe-store-u32-le slab 4 mask
+          _ = safe-store-u32-le slab 8 (wrapping-i64-to-u32 size)
+          _ = safe-store-u32-le slab 12 (wrapping-i64-to-u32 count)
+      in if count-rows hash rows slab slots (u32-to-u64 mask) capacity 0 then
+        let _ = scatter rows slab slots (wrapping-add-i64 16 (wrapping-mul-i64 size 16)) 0 0 0
+        in Some (freeze slab)
+      else None
+    _ -> None

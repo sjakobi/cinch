@@ -77,25 +77,29 @@
 --     copy out.
 --   - `Offset`, `Zoned`, `Span` and ISO 8601 durations: other modules.
 
-import text/time/scan as scan
+import algebra/arithmetic
+import data/bytes hiding (from-list)
 import data/machine
 import data/option
 import data/result hiding (from, map)
-import data/bytes hiding (from-list)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare)
-import algebra/arithmetic
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-len,
+  sb-new
+)
+import data/time/date (Date)
+import data/time/date as D
+import data/time/date-time (DateTime)
+import data/time/date-time as DT
+import data/time/time-of-day (TimeOfDay)
+import data/time/time-of-day as T
+import data/time/timestamp (Timestamp, from-unix-seconds-and-nanos, to-unix-seconds-and-nanos)
 import relation/eq
 import relation/ord
 import text/time/scan (
-  bytes-of-string, string-of-bytes, byte-at, count-digits, put-byte, put-digits, quot, rem,
-  fraction-head)
-import data/time/date (Date)
-import data/time/date as D
-import data/time/time-of-day (TimeOfDay)
-import data/time/time-of-day as T
-import data/time/date-time (DateTime)
-import data/time/date-time as DT
-import data/time/timestamp (Timestamp, from-unix-seconds-and-nanos, to-unix-seconds-and-nanos)
+  byte-at, bytes-of-string, count-digits, fraction-head, put-byte, put-digits, quot, rem,
+  string-of-bytes
+)
+import text/time/scan as scan
 
 export Error, UnexpectedEnd, ExpectedDigit, ExpectedDash, ExpectedColon
 export ExpectedTimeSeparator, MissingTime, UnexpectedTime, TrailingInput
@@ -120,7 +124,6 @@ export date-length, write-date
 export fraction-digits, time-length, write-time
 export offset-length, write-offset, offset-in-range
 export iso-date-bytes, iso-time-bytes, iso-datetime-bytes, offset-bytes
-
 
 -- Every refusal, each with the byte position it was detected at.
 data Error

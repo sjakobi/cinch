@@ -1,0 +1,997 @@
+-- Data.Distinct: open, strategy-dispatched deduplication (`nub`) across
+-- sequences and byte buffers.
+--
+-- Every strategy preserves the first occurrence of each distinct element
+-- (or run, or sliding window) in original container order:
+--
+--   * `hashed`             O(n) expected via pre-sized mutable `HashSet`
+--   * `hashed-by h eq`     O(n) expected with custom digest and equality
+--   * `ordered`            O(n log n) via pooled mutable `BTreeSet`
+--   * `ordered-by cmp`     O(n log n) with custom 3-way comparator
+--   * `linear`             O(n^2) contiguous scan, zero hash/tree overhead
+--   * `pairwise same`      O(n^2) custom equivalence predicate (`nubBy`)
+--   * `adjacent`           O(n) time, O(1) space consecutive-run `uniq`
+--   * `adjacent-by same`   O(n) time, O(1) space custom consecutive-run `uniq`
+--   * `bitset`             O(1) bit-test-and-set for `Nat` keys and 4xU64
+--                          256-bit register mask on `Bytes`
+--   * `windowed k`         O(n) time, O(k) memory bounded LRU window
+--   * `on proj strat`      composable key projection (`on f (on g strat)`)
+--
+-- Typeclass dispatch uses two non-overlapping open signatures:
+--   * `KeyedDedup s k` provides both direct unprojected container kernels
+--     (`nub-list`, `nub-array-list`, `nub-vector`) and key-projected kernels
+--     (`nub-list-by`, `nub-array-list-by`, `nub-vector-by`).
+--   * `Dedup s c` (`nub: s -> c -> c`) dispatches cleanly over `List a`,
+--     `ArrayList a`, `Vector a`, and `Bytes` with zero overlapping instances.
+
+import category/filterable as filterable
+import data/array-list (ArrayList, arraylist-length)
+import data/bool (not)
+import data/bytes as bytes
+import data/hash (Hash)
+import data/list (Cons, List, Nil, foldl)
+import data/machine (
+  bit-and-u64, bit-or-u64, eq-i64, eq-u32, eq-u64, eq-u8, ge-i64, gt-u64, le-i64, le-u64, lt-i64,
+  lt-u64, ne-u32, ne-u64, trailing-zeros-u32, u32-to-i64, u8-to-u64, wrapping-add-i64,
+  wrapping-add-u64, wrapping-i64-to-u64, wrapping-mul-u64, wrapping-shl-u64, wrapping-shr-u64,
+  wrapping-sub-i64, wrapping-sub-u64, wrapping-u64-to-u32
+)
+import data/distinct/nat-bits (nat-seen-insert, nat-seen-new)
+import data/mutable (run-mut)
+import data/mutable/btree-set as btree-set
+import data/mutable/hash-set as hash-set
+import data/mutable/hash-table (HashTable)
+import data/mutable/hash-table as hash-table
+import data/mutable/lru-cache (LruCache)
+import data/mutable/lru-cache as lru-cache
+import data/mutable/var (Var)
+import data/mutable/var as var
+import data/mutable/vec (Vec)
+import data/mutable/vec as vec
+import data/nat (from-i64)
+import data/option (None, Option, Some)
+import data/ordering (EQ, GT, LT, Ordering)
+import data/vector (Vector)
+import data/vector as vector
+import function/combinators (($))
+import prim/wide (simd-u8x16-cmpeq, simd-u8x16-movemask, simd-u8x16-splat)
+import relation/eq (Eq, (==))
+import relation/ord (Ord)
+
+export Dedup, nub
+export KeyedDedup, nub-list, nub-list-by, nub-array-list, nub-array-list-by, nub-vector,
+  nub-vector-by
+export Hashed (..), hashed
+export HashedBy (..), hashed-by
+export Ordered (..), ordered
+export OrderedBy (..), ordered-by
+export Linear (..), linear
+export Pairwise (..), pairwise
+export Adjacent (..), adjacent
+export AdjacentBy (..), adjacent-by
+export BitSet (..), bitset
+export Windowed (..), windowed
+export On (..), on
+
+-- ------------------------------------------------------------------
+-- Strategy carriers and smart constructors
+-- ------------------------------------------------------------------
+
+data Hashed
+  | Hashed: Hashed
+
+hashed: Hashed
+hashed = Hashed
+
+data HashedBy a
+  | HashedBy: (a -> Nat) -> (a -> a -> Bool) -> HashedBy a
+
+hashed-by: forall a. (a -> Nat) -> (a -> a -> Bool) -> HashedBy a
+hashed-by hash-fn eq-fn = HashedBy hash-fn eq-fn
+
+data Ordered
+  | Ordered: Ordered
+
+ordered: Ordered
+ordered = Ordered
+
+data OrderedBy a
+  | OrderedBy: (a -> a -> Ordering) -> OrderedBy a
+
+ordered-by: forall a. (a -> a -> Ordering) -> OrderedBy a
+ordered-by cmp = OrderedBy cmp
+
+data Linear
+  | Linear: Linear
+
+linear: Linear
+linear = Linear
+
+data Pairwise a
+  | Pairwise: (a -> a -> Bool) -> Pairwise a
+
+pairwise: forall a. (a -> a -> Bool) -> Pairwise a
+pairwise same = Pairwise same
+
+data Adjacent
+  | Adjacent: Adjacent
+
+adjacent: Adjacent
+adjacent = Adjacent
+
+data AdjacentBy a
+  | AdjacentBy: (a -> a -> Bool) -> AdjacentBy a
+
+adjacent-by: forall a. (a -> a -> Bool) -> AdjacentBy a
+adjacent-by same = AdjacentBy same
+
+data BitSet
+  | BitSet: BitSet
+
+bitset: BitSet
+bitset = BitSet
+
+data Windowed
+  | Windowed: U64 -> Windowed
+
+windowed: U64 -> Windowed
+windowed width = Windowed width
+
+data On a b s
+  | On: (a -> b) -> s -> On a b s
+
+on: forall a b s. (a -> b) -> s -> On a b s
+on proj strat = On proj strat
+
+-- ------------------------------------------------------------------
+-- Open deduplication signatures
+-- ------------------------------------------------------------------
+
+signature KeyedDedup s k
+  nub-list: s -> List k -> List k
+  nub-list-by: forall elem. s -> (elem -> k) -> List elem -> List elem
+  nub-array-list: s -> ArrayList k -> ArrayList k
+  nub-array-list-by: forall elem. s -> (elem -> k) -> ArrayList elem -> ArrayList elem
+  nub-vector: s -> Vector k -> Vector k
+  nub-vector-by: forall elem. s -> (elem -> k) -> Vector elem -> Vector elem
+
+signature Dedup s c
+  nub: s -> c -> c
+
+-- ------------------------------------------------------------------
+-- Private container sizing and trivial-length guards
+-- ------------------------------------------------------------------
+
+list-len-u64: forall a. List a -> U64
+list-len-u64 xs = foldl (\n _ -> wrapping-add-u64 n 1) 0 xs
+
+list-trivial?: forall a. List a -> Bool
+list-trivial? xs = case xs of
+  Nil -> True
+  Cons _ Nil -> True
+  Cons _ (Cons _ _) -> False
+
+-- ------------------------------------------------------------------
+-- Private stateful membership kernels (`[Mut r] Bool`, True when new)
+-- ------------------------------------------------------------------
+
+list-contains-by: forall k. (k -> k -> Bool) -> k -> List k -> Bool
+list-contains-by eq-fn cand xs = case xs of
+  Nil -> False
+  Cons kept rest ->
+    if eq-fn kept cand then True
+    else list-contains-by eq-fn cand rest
+
+mark-hashed-by: forall r k. (k -> Nat) -> (k -> k -> Bool) -> HashTable r Nat k -> HashTable r Nat (List k) -> k -> [Mut r] Bool
+mark-hashed-by hash-fn eq-fn tbl1 coll cand = do
+  let d = hash-fn cand
+  first <- hash-table/lookup tbl1 d
+  case first of
+    None -> do
+      hash-table/insert tbl1 d cand
+      True
+    Some kept0 ->
+      if eq-fn kept0 cand then False
+      else do
+        extras <- hash-table/lookup coll d
+        case extras of
+          None -> do
+            hash-table/insert coll d (Cons cand Nil)
+            True
+          Some bucket ->
+            if list-contains-by eq-fn cand bucket then False
+            else do
+              hash-table/insert coll d (Cons cand bucket)
+              True
+
+-- Height-augmented AVL tree parameterized by an arbitrary 3-way comparator.
+data CmpSet k
+  | CmpTip: CmpSet k
+  | CmpBin: U64 -> k -> CmpSet k -> CmpSet k -> CmpSet k
+
+cmp-height: forall k. CmpSet k -> U64
+cmp-height s = case s of
+  CmpTip -> 0
+  CmpBin h _ _ _ -> h
+
+cmp-bin: forall k. k -> CmpSet k -> CmpSet k -> CmpSet k
+cmp-bin x l r =
+  let
+    hl = cmp-height l
+    hr = cmp-height r
+    h = wrapping-add-u64 1 (if lt-u64 hl hr then hr else hl)
+  in CmpBin h x l r
+
+cmp-rotate-right: forall k. k -> CmpSet k -> CmpSet k -> CmpSet k
+cmp-rotate-right x l r = case l of
+  CmpTip -> cmp-bin x l r
+  CmpBin _ y ll lr ->
+    if le-u64 (cmp-height lr) (cmp-height ll) then cmp-bin y ll (cmp-bin x lr r)
+    else case lr of
+      CmpTip -> cmp-bin x l r
+      CmpBin _ z lrl lrr -> cmp-bin z (cmp-bin y ll lrl) (cmp-bin x lrr r)
+
+cmp-rotate-left: forall k. k -> CmpSet k -> CmpSet k -> CmpSet k
+cmp-rotate-left x l r = case r of
+  CmpTip -> cmp-bin x l r
+  CmpBin _ y rl rr ->
+    if le-u64 (cmp-height rl) (cmp-height rr) then cmp-bin y (cmp-bin x l rl) rr
+    else case rl of
+      CmpTip -> cmp-bin x l r
+      CmpBin _ z rll rrr -> cmp-bin z (cmp-bin x l rll) (cmp-bin y rrr rr)
+
+cmp-balance: forall k. k -> CmpSet k -> CmpSet k -> CmpSet k
+cmp-balance x l r =
+  let
+    hl = cmp-height l
+    hr = cmp-height r
+  in if gt-u64 hl 1 && lt-u64 hr (wrapping-sub-u64 hl 1) then cmp-rotate-right x l r
+     else if gt-u64 hr 1 && lt-u64 hl (wrapping-sub-u64 hr 1) then cmp-rotate-left x l r
+     else cmp-bin x l r
+
+cmp-grown-left: forall k. U64 -> k -> CmpSet k -> CmpSet k -> CmpSet k
+cmp-grown-left h y l r = if lt-u64 (cmp-height l) h then CmpBin h y l r else cmp-balance y l r
+
+cmp-grown-right: forall k. U64 -> k -> CmpSet k -> CmpSet k -> CmpSet k
+cmp-grown-right h y l r = if lt-u64 (cmp-height r) h then CmpBin h y l r else cmp-balance y l r
+
+cmp-member: forall k. (k -> k -> Ordering) -> k -> CmpSet k -> Bool
+cmp-member cmp x s = case s of
+  CmpTip -> False
+  CmpBin _ y l r -> case cmp x y of
+    LT -> cmp-member cmp x l
+    GT -> cmp-member cmp x r
+    EQ -> True
+
+cmp-insert: forall k. (k -> k -> Ordering) -> k -> CmpSet k -> CmpSet k
+cmp-insert cmp x s = case s of
+  CmpTip -> CmpBin 1 x CmpTip CmpTip
+  CmpBin h y l r -> case cmp x y of
+    LT -> cmp-grown-left h y (cmp-insert cmp x l) r
+    GT -> cmp-grown-right h y l (cmp-insert cmp x r)
+    EQ -> CmpBin h y l r
+
+mark-ordered-by: forall r k. (k -> k -> Ordering) -> Var r (CmpSet k) -> k -> [Mut r] Bool
+mark-ordered-by cmp cell cand = do
+  cur <- var/read cell
+  if cmp-member cmp cand cur then False
+    else do
+      var/write cell (cmp-insert cmp cand cur)
+      True
+
+#[diverges]
+vec-contains-eq: forall r k. (eq: Eq k) => Vec r k -> k -> U64 -> U64 -> [Mut r] Bool
+vec-contains-eq seen cand i n =
+  if lt-u64 i n then do
+    entry <- vec/get seen i
+    case entry of
+      Some kept ->
+        if kept == cand then True
+        else vec-contains-eq seen cand (wrapping-add-u64 i 1) n
+      None -> False
+  else False
+
+mark-linear: forall r k. (eq: Eq k) => Vec r k -> k -> [Mut r] Bool
+mark-linear seen cand = do
+  n <- vec/length seen
+  hit <- vec-contains-eq seen cand 0 n
+  if hit then False
+    else do
+      vec/push seen cand
+      True
+
+#[diverges]
+vec-contains-by: forall r k. (k -> k -> Bool) -> Vec r k -> k -> U64 -> U64 -> [Mut r] Bool
+vec-contains-by same seen cand i n =
+  if lt-u64 i n then do
+    entry <- vec/get seen i
+    case entry of
+      Some kept ->
+        if same kept cand then True
+        else vec-contains-by same seen cand (wrapping-add-u64 i 1) n
+      None -> False
+  else False
+
+mark-pairwise: forall r k. (k -> k -> Bool) -> Vec r k -> k -> [Mut r] Bool
+mark-pairwise same seen cand = do
+  n <- vec/length seen
+  hit <- vec-contains-by same seen cand 0 n
+  if hit then False
+    else do
+      vec/push seen cand
+      True
+
+mark-adjacent: forall r k. (eq: Eq k) => Var r (Option k) -> k -> [Mut r] Bool
+mark-adjacent prev-cell cand = do
+  prev <- var/read prev-cell
+  case prev of
+    None -> do
+      var/write prev-cell (Some cand)
+      True
+    Some kept ->
+      if kept == cand then False
+      else do
+        var/write prev-cell (Some cand)
+        True
+
+mark-adjacent-by: forall r k. (k -> k -> Bool) -> Var r (Option k) -> k -> [Mut r] Bool
+mark-adjacent-by same prev-cell cand = do
+  prev <- var/read prev-cell
+  case prev of
+    None -> do
+      var/write prev-cell (Some cand)
+      True
+    Some kept ->
+      if same kept cand then False
+      else do
+        var/write prev-cell (Some cand)
+        True
+
+mark-windowed: forall r k. (h: Hash k, eq: Eq k) => LruCache r k Unit -> k -> [Mut r] Bool
+mark-windowed cache cand = do
+  hit <- lru-cache/get cache cand
+  case hit of
+    Some _ -> False
+    None -> do
+      _ <- lru-cache/put cache cand ()
+      True
+
+-- ------------------------------------------------------------------
+-- `KeyedDedup` instances (11 disjoint strategy heads, zero overlap)
+-- ------------------------------------------------------------------
+
+instance KeyedDedup_Hashed k: (h: Hash k, eq: Eq k) => KeyedDedup Hashed k
+  nub-list _ xs =
+    if list-trivial? xs then xs
+    else run-mut $ do
+      seen <- hash-set/with-capacity (list-len-u64 xs)
+      filterable/filter (\x -> hash-set/insert seen x) xs
+  nub-list-by _ key xs =
+    if list-trivial? xs then xs
+    else run-mut $ do
+      seen <- hash-set/with-capacity (list-len-u64 xs)
+      filterable/filter (\x -> hash-set/insert seen (key x)) xs
+  nub-array-list _ xs =
+    let n = arraylist-length xs in
+    if le-u64 n 1 then xs
+    else run-mut $ do
+      seen <- hash-set/with-capacity n
+      filterable/filter (\x -> hash-set/insert seen x) xs
+  nub-array-list-by _ key xs =
+    let n = arraylist-length xs in
+    if le-u64 n 1 then xs
+    else run-mut $ do
+      seen <- hash-set/with-capacity n
+      filterable/filter (\x -> hash-set/insert seen (key x)) xs
+  nub-vector _ xs =
+    let n = vector/length xs in
+    if le-u64 n 1 then xs
+    else run-mut $ do
+      seen <- hash-set/with-capacity n
+      filterable/filter (\x -> hash-set/insert seen x) xs
+  nub-vector-by _ key xs =
+    let n = vector/length xs in
+    if le-u64 n 1 then xs
+    else run-mut $ do
+      seen <- hash-set/with-capacity n
+      filterable/filter (\x -> hash-set/insert seen (key x)) xs
+
+instance KeyedDedup_HashedBy k: KeyedDedup (HashedBy k) k
+  nub-list strat xs = case strat of
+    HashedBy hash-fn eq-fn ->
+      if list-trivial? xs then xs
+      else run-mut $ do
+        let n = list-len-u64 xs
+        tbl1 <- hash-table/with-capacity n
+        coll <- hash-table/with-capacity 0
+        filterable/filter (mark-hashed-by hash-fn eq-fn tbl1 coll) xs
+  nub-list-by strat key xs = case strat of
+    HashedBy hash-fn eq-fn ->
+      if list-trivial? xs then xs
+      else run-mut $ do
+        let n = list-len-u64 xs
+        tbl1 <- hash-table/with-capacity n
+        coll <- hash-table/with-capacity 0
+        filterable/filter (\x -> mark-hashed-by hash-fn eq-fn tbl1 coll (key x)) xs
+  nub-array-list strat xs = case strat of
+    HashedBy hash-fn eq-fn ->
+      let n = arraylist-length xs in
+      if le-u64 n 1 then xs
+      else run-mut $ do
+        tbl1 <- hash-table/with-capacity n
+        coll <- hash-table/with-capacity 0
+        filterable/filter (mark-hashed-by hash-fn eq-fn tbl1 coll) xs
+  nub-array-list-by strat key xs = case strat of
+    HashedBy hash-fn eq-fn ->
+      let n = arraylist-length xs in
+      if le-u64 n 1 then xs
+      else run-mut $ do
+        tbl1 <- hash-table/with-capacity n
+        coll <- hash-table/with-capacity 0
+        filterable/filter (\x -> mark-hashed-by hash-fn eq-fn tbl1 coll (key x)) xs
+  nub-vector strat xs = case strat of
+    HashedBy hash-fn eq-fn ->
+      let n = vector/length xs in
+      if le-u64 n 1 then xs
+      else run-mut $ do
+        tbl1 <- hash-table/with-capacity n
+        coll <- hash-table/with-capacity 0
+        filterable/filter (mark-hashed-by hash-fn eq-fn tbl1 coll) xs
+  nub-vector-by strat key xs = case strat of
+    HashedBy hash-fn eq-fn ->
+      let n = vector/length xs in
+      if le-u64 n 1 then xs
+      else run-mut $ do
+        tbl1 <- hash-table/with-capacity n
+        coll <- hash-table/with-capacity 0
+        filterable/filter (\x -> mark-hashed-by hash-fn eq-fn tbl1 coll (key x)) xs
+
+instance KeyedDedup_Ordered k: (o: Ord k) => KeyedDedup Ordered k
+  nub-list _ xs =
+    if list-trivial? xs then xs
+    else run-mut $ do
+      seen <- btree-set/new
+      filterable/filter (\x -> btree-set/insert seen x) xs
+  nub-list-by _ key xs =
+    if list-trivial? xs then xs
+    else run-mut $ do
+      seen <- btree-set/new
+      filterable/filter (\x -> btree-set/insert seen (key x)) xs
+  nub-array-list _ xs =
+    if le-u64 (arraylist-length xs) 1 then xs
+    else run-mut $ do
+      seen <- btree-set/new
+      filterable/filter (\x -> btree-set/insert seen x) xs
+  nub-array-list-by _ key xs =
+    if le-u64 (arraylist-length xs) 1 then xs
+    else run-mut $ do
+      seen <- btree-set/new
+      filterable/filter (\x -> btree-set/insert seen (key x)) xs
+  nub-vector _ xs =
+    if le-u64 (vector/length xs) 1 then xs
+    else run-mut $ do
+      seen <- btree-set/new
+      filterable/filter (\x -> btree-set/insert seen x) xs
+  nub-vector-by _ key xs =
+    if le-u64 (vector/length xs) 1 then xs
+    else run-mut $ do
+      seen <- btree-set/new
+      filterable/filter (\x -> btree-set/insert seen (key x)) xs
+
+instance KeyedDedup_OrderedBy k: KeyedDedup (OrderedBy k) k
+  nub-list strat xs = case strat of
+    OrderedBy cmp ->
+      if list-trivial? xs then xs
+      else run-mut $ do
+        cell <- var/new CmpTip
+        filterable/filter (mark-ordered-by cmp cell) xs
+  nub-list-by strat key xs = case strat of
+    OrderedBy cmp ->
+      if list-trivial? xs then xs
+      else run-mut $ do
+        cell <- var/new CmpTip
+        filterable/filter (\x -> mark-ordered-by cmp cell (key x)) xs
+  nub-array-list strat xs = case strat of
+    OrderedBy cmp ->
+      if le-u64 (arraylist-length xs) 1 then xs
+      else run-mut $ do
+        cell <- var/new CmpTip
+        filterable/filter (mark-ordered-by cmp cell) xs
+  nub-array-list-by strat key xs = case strat of
+    OrderedBy cmp ->
+      if le-u64 (arraylist-length xs) 1 then xs
+      else run-mut $ do
+        cell <- var/new CmpTip
+        filterable/filter (\x -> mark-ordered-by cmp cell (key x)) xs
+  nub-vector strat xs = case strat of
+    OrderedBy cmp ->
+      if le-u64 (vector/length xs) 1 then xs
+      else run-mut $ do
+        cell <- var/new CmpTip
+        filterable/filter (mark-ordered-by cmp cell) xs
+  nub-vector-by strat key xs = case strat of
+    OrderedBy cmp ->
+      if le-u64 (vector/length xs) 1 then xs
+      else run-mut $ do
+        cell <- var/new CmpTip
+        filterable/filter (\x -> mark-ordered-by cmp cell (key x)) xs
+
+instance KeyedDedup_Linear k: (eq: Eq k) => KeyedDedup Linear k
+  nub-list _ xs =
+    if list-trivial? xs then xs
+    else run-mut $ do
+      seen <- vec/with-capacity (list-len-u64 xs)
+      filterable/filter (mark-linear seen) xs
+  nub-list-by _ key xs =
+    if list-trivial? xs then xs
+    else run-mut $ do
+      seen <- vec/with-capacity (list-len-u64 xs)
+      filterable/filter (\x -> mark-linear seen (key x)) xs
+  nub-array-list _ xs =
+    let n = arraylist-length xs in
+    if le-u64 n 1 then xs
+    else run-mut $ do
+      seen <- vec/with-capacity n
+      filterable/filter (mark-linear seen) xs
+  nub-array-list-by _ key xs =
+    let n = arraylist-length xs in
+    if le-u64 n 1 then xs
+    else run-mut $ do
+      seen <- vec/with-capacity n
+      filterable/filter (\x -> mark-linear seen (key x)) xs
+  nub-vector _ xs =
+    let n = vector/length xs in
+    if le-u64 n 1 then xs
+    else run-mut $ do
+      seen <- vec/with-capacity n
+      filterable/filter (mark-linear seen) xs
+  nub-vector-by _ key xs =
+    let n = vector/length xs in
+    if le-u64 n 1 then xs
+    else run-mut $ do
+      seen <- vec/with-capacity n
+      filterable/filter (\x -> mark-linear seen (key x)) xs
+
+instance KeyedDedup_Pairwise k: KeyedDedup (Pairwise k) k
+  nub-list strat xs = case strat of
+    Pairwise same ->
+      if list-trivial? xs then xs
+      else run-mut $ do
+        seen <- vec/with-capacity (list-len-u64 xs)
+        filterable/filter (mark-pairwise same seen) xs
+  nub-list-by strat key xs = case strat of
+    Pairwise same ->
+      if list-trivial? xs then xs
+      else run-mut $ do
+        seen <- vec/with-capacity (list-len-u64 xs)
+        filterable/filter (\x -> mark-pairwise same seen (key x)) xs
+  nub-array-list strat xs = case strat of
+    Pairwise same ->
+      let n = arraylist-length xs in
+      if le-u64 n 1 then xs
+      else run-mut $ do
+        seen <- vec/with-capacity n
+        filterable/filter (mark-pairwise same seen) xs
+  nub-array-list-by strat key xs = case strat of
+    Pairwise same ->
+      let n = arraylist-length xs in
+      if le-u64 n 1 then xs
+      else run-mut $ do
+        seen <- vec/with-capacity n
+        filterable/filter (\x -> mark-pairwise same seen (key x)) xs
+  nub-vector strat xs = case strat of
+    Pairwise same ->
+      let n = vector/length xs in
+      if le-u64 n 1 then xs
+      else run-mut $ do
+        seen <- vec/with-capacity n
+        filterable/filter (mark-pairwise same seen) xs
+  nub-vector-by strat key xs = case strat of
+    Pairwise same ->
+      let n = vector/length xs in
+      if le-u64 n 1 then xs
+      else run-mut $ do
+        seen <- vec/with-capacity n
+        filterable/filter (\x -> mark-pairwise same seen (key x)) xs
+
+instance KeyedDedup_Adjacent k: (eq: Eq k) => KeyedDedup Adjacent k
+  nub-list _ xs =
+    if list-trivial? xs then xs
+    else run-mut $ do
+      prev <- var/new None
+      filterable/filter (mark-adjacent prev) xs
+  nub-list-by _ key xs =
+    if list-trivial? xs then xs
+    else run-mut $ do
+      prev <- var/new None
+      filterable/filter (\x -> mark-adjacent prev (key x)) xs
+  nub-array-list _ xs =
+    if le-u64 (arraylist-length xs) 1 then xs
+    else run-mut $ do
+      prev <- var/new None
+      filterable/filter (mark-adjacent prev) xs
+  nub-array-list-by _ key xs =
+    if le-u64 (arraylist-length xs) 1 then xs
+    else run-mut $ do
+      prev <- var/new None
+      filterable/filter (\x -> mark-adjacent prev (key x)) xs
+  nub-vector _ xs =
+    if le-u64 (vector/length xs) 1 then xs
+    else run-mut $ do
+      prev <- var/new None
+      filterable/filter (mark-adjacent prev) xs
+  nub-vector-by _ key xs =
+    if le-u64 (vector/length xs) 1 then xs
+    else run-mut $ do
+      prev <- var/new None
+      filterable/filter (\x -> mark-adjacent prev (key x)) xs
+
+instance KeyedDedup_AdjacentBy k: KeyedDedup (AdjacentBy k) k
+  nub-list strat xs = case strat of
+    AdjacentBy same ->
+      if list-trivial? xs then xs
+      else run-mut $ do
+        prev <- var/new None
+        filterable/filter (mark-adjacent-by same prev) xs
+  nub-list-by strat key xs = case strat of
+    AdjacentBy same ->
+      if list-trivial? xs then xs
+      else run-mut $ do
+        prev <- var/new None
+        filterable/filter (\x -> mark-adjacent-by same prev (key x)) xs
+  nub-array-list strat xs = case strat of
+    AdjacentBy same ->
+      if le-u64 (arraylist-length xs) 1 then xs
+      else run-mut $ do
+        prev <- var/new None
+        filterable/filter (mark-adjacent-by same prev) xs
+  nub-array-list-by strat key xs = case strat of
+    AdjacentBy same ->
+      if le-u64 (arraylist-length xs) 1 then xs
+      else run-mut $ do
+        prev <- var/new None
+        filterable/filter (\x -> mark-adjacent-by same prev (key x)) xs
+  nub-vector strat xs = case strat of
+    AdjacentBy same ->
+      if le-u64 (vector/length xs) 1 then xs
+      else run-mut $ do
+        prev <- var/new None
+        filterable/filter (mark-adjacent-by same prev) xs
+  nub-vector-by strat key xs = case strat of
+    AdjacentBy same ->
+      if le-u64 (vector/length xs) 1 then xs
+      else run-mut $ do
+        prev <- var/new None
+        filterable/filter (\x -> mark-adjacent-by same prev (key x)) xs
+
+instance KeyedDedup_BitSet: KeyedDedup BitSet Nat
+  nub-list _ xs =
+    if list-trivial? xs then xs
+    else run-mut $ do
+      seen <- nat-seen-new 64
+      filterable/filter (nat-seen-insert seen) xs
+  nub-list-by _ key xs =
+    if list-trivial? xs then xs
+    else run-mut $ do
+      seen <- nat-seen-new 64
+      filterable/filter (\x -> nat-seen-insert seen (key x)) xs
+  nub-array-list _ xs =
+    if le-u64 (arraylist-length xs) 1 then xs
+    else run-mut $ do
+      seen <- nat-seen-new 64
+      filterable/filter (nat-seen-insert seen) xs
+  nub-array-list-by _ key xs =
+    if le-u64 (arraylist-length xs) 1 then xs
+    else run-mut $ do
+      seen <- nat-seen-new 64
+      filterable/filter (\x -> nat-seen-insert seen (key x)) xs
+  nub-vector _ xs =
+    if le-u64 (vector/length xs) 1 then xs
+    else run-mut $ do
+      seen <- nat-seen-new 64
+      filterable/filter (nat-seen-insert seen) xs
+  nub-vector-by _ key xs =
+    if le-u64 (vector/length xs) 1 then xs
+    else run-mut $ do
+      seen <- nat-seen-new 64
+      filterable/filter (\x -> nat-seen-insert seen (key x)) xs
+
+instance KeyedDedup_Windowed k: (h: Hash k, eq: Eq k) => KeyedDedup Windowed k
+  nub-list strat xs = case strat of
+    Windowed width ->
+      if eq-u64 width 0 || list-trivial? xs then xs
+      else run-mut $ do
+        cache <- lru-cache/new width
+        filterable/filter (mark-windowed cache) xs
+  nub-list-by strat key xs = case strat of
+    Windowed width ->
+      if eq-u64 width 0 || list-trivial? xs then xs
+      else run-mut $ do
+        cache <- lru-cache/new width
+        filterable/filter (\x -> mark-windowed cache (key x)) xs
+  nub-array-list strat xs = case strat of
+    Windowed width ->
+      if eq-u64 width 0 || le-u64 (arraylist-length xs) 1 then xs
+      else run-mut $ do
+        cache <- lru-cache/new width
+        filterable/filter (mark-windowed cache) xs
+  nub-array-list-by strat key xs = case strat of
+    Windowed width ->
+      if eq-u64 width 0 || le-u64 (arraylist-length xs) 1 then xs
+      else run-mut $ do
+        cache <- lru-cache/new width
+        filterable/filter (\x -> mark-windowed cache (key x)) xs
+  nub-vector strat xs = case strat of
+    Windowed width ->
+      if eq-u64 width 0 || le-u64 (vector/length xs) 1 then xs
+      else run-mut $ do
+        cache <- lru-cache/new width
+        filterable/filter (mark-windowed cache) xs
+  nub-vector-by strat key xs = case strat of
+    Windowed width ->
+      if eq-u64 width 0 || le-u64 (vector/length xs) 1 then xs
+      else run-mut $ do
+        cache <- lru-cache/new width
+        filterable/filter (\x -> mark-windowed cache (key x)) xs
+
+instance KeyedDedup_On x y s: (kd: KeyedDedup s y) => KeyedDedup (On x y s) x
+  nub-list strat xs = case strat of
+    On proj inner -> nub-list-by inner proj xs
+  nub-list-by strat outer xs = case strat of
+    On proj inner -> nub-list-by inner (\z -> proj (outer z)) xs
+  nub-array-list strat xs = case strat of
+    On proj inner -> nub-array-list-by inner proj xs
+  nub-array-list-by strat outer xs = case strat of
+    On proj inner -> nub-array-list-by inner (\z -> proj (outer z)) xs
+  nub-vector strat xs = case strat of
+    On proj inner -> nub-vector-by inner proj xs
+  nub-vector-by strat outer xs = case strat of
+    On proj inner -> nub-vector-by inner (\z -> proj (outer z)) xs
+
+-- ------------------------------------------------------------------
+-- Container `Dedup` instances for `List`, `ArrayList`, and `Vector`
+-- ------------------------------------------------------------------
+
+instance Dedup_List s a: (kd: KeyedDedup s a) => Dedup s (List a)
+  nub strat xs = nub-list strat xs
+
+instance Dedup_ArrayList s a: (kd: KeyedDedup s a) => Dedup s (ArrayList a)
+  nub strat xs = nub-array-list strat xs
+
+instance Dedup_Vector s a: (kd: KeyedDedup s a) => Dedup s (Vector a)
+  nub strat xs = nub-vector strat xs
+
+-- ------------------------------------------------------------------
+-- `Bytes` register-bitset (4xU64) and SIMD/SWAR run-dedup fast paths
+-- ------------------------------------------------------------------
+
+-- Test bit `b` in the 4xU64 256-bit register mask `(w0, w1, w2, w3)`.
+mask256-has?: U64 -> U64 -> U64 -> U64 -> U8 -> Bool
+mask256-has? w0 w1 w2 w3 b =
+  let
+    u = u8-to-u64 b
+    quad = wrapping-shr-u64 u 6
+    bit = wrapping-shl-u64 1 (wrapping-u64-to-u32 (bit-and-u64 u 63))
+    word =
+      if eq-u64 quad 0 then w0
+      else if eq-u64 quad 1 then w1
+      else if eq-u64 quad 2 then w2
+      else w3
+  in ne-u64 (bit-and-u64 word bit) 0
+
+-- Copy prefix `bs[0 .. dup-i)` into a 256-byte scratch buffer (at most 256
+-- distinct bytes can ever occur, so `dup-i <= 256` by Pigeonhole Principle)
+-- and compact all remaining unseen bytes with early exit once kept == 256.
+bytes-dedup-compact-from: Bytes -> I64 -> U64 -> U64 -> U64 -> U64 -> Bytes
+bytes-dedup-compact-from bs dup-i w0 w1 w2 w3 =
+  if eq-i64 dup-i 256 then
+    let
+      full = bytes/new 256
+      copied =
+        if 256 <= bytes/len full && 256 <= bytes/len bs then
+          bytes/copy-range full bs 0 0 256
+        else ()
+    in full
+  else
+    let
+      tmp = bytes/new 256
+      prefix-n = if 0 <= dup-i then from-i64 dup-i else 0
+      copied =
+        if prefix-n <= bytes/len tmp && prefix-n <= bytes/len bs then
+          bytes/copy-range tmp bs 0 0 prefix-n
+        else ()
+      kept = bytes-dedup-fill bs tmp (wrapping-add-i64 dup-i 1) dup-i w0 w1 w2 w3
+    in if eq-i64 kept 256 then tmp
+       else
+         let
+           out-n = if 0 <= kept then from-i64 kept else 0
+           out = bytes/new out-n
+           done =
+             if out-n <= bytes/len out && out-n <= bytes/len tmp then
+               bytes/copy-range out tmp 0 0 out-n
+             else ()
+         in out
+
+#[diverges]
+bytes-dedup-fill: Bytes -> Bytes -> I64 -> I64 -> U64 -> U64 -> U64 -> U64 -> I64
+bytes-dedup-fill bs tmp read-i kept w0 w1 w2 w3 =
+  if 0 <= read-i && read-i < bytes/len-i64 bs then
+    let b = bytes/get-u8-at bs read-i in
+    if mask256-has? w0 w1 w2 w3 b then
+      bytes-dedup-fill bs tmp (wrapping-add-i64 read-i 1) kept w0 w1 w2 w3
+    else
+      let
+        u = u8-to-u64 b
+        quad = wrapping-shr-u64 u 6
+        bit = wrapping-shl-u64 1 (wrapping-u64-to-u32 (bit-and-u64 u 63))
+        nw0 = if eq-u64 quad 0 then bit-or-u64 w0 bit else w0
+        nw1 = if eq-u64 quad 1 then bit-or-u64 w1 bit else w1
+        nw2 = if eq-u64 quad 2 then bit-or-u64 w2 bit else w2
+        nw3 = if eq-u64 quad 3 then bit-or-u64 w3 bit else w3
+        written =
+          if 0 <= kept && kept < bytes/len-i64 tmp then bytes/set-u8-at tmp kept b
+          else ()
+        next-kept = wrapping-add-i64 kept 1
+      in if eq-i64 next-kept 256 then 256
+         else bytes-dedup-fill bs tmp (wrapping-add-i64 read-i 1) next-kept nw0 nw1 nw2 nw3
+  else kept
+
+-- Zero-allocation scan while bytes are unique; returns `bs` zero-copy when no
+-- duplicate byte occurs anywhere in the buffer.
+#[diverges]
+bytes-dedup-scan: Bytes -> I64 -> U64 -> U64 -> U64 -> U64 -> Bytes
+bytes-dedup-scan bs i w0 w1 w2 w3 =
+  if 0 <= i && i < bytes/len-i64 bs then
+    let b = bytes/get-u8-at bs i in
+    if mask256-has? w0 w1 w2 w3 b then
+      bytes-dedup-compact-from bs i w0 w1 w2 w3
+    else
+      let
+        u = u8-to-u64 b
+        quad = wrapping-shr-u64 u 6
+        bit = wrapping-shl-u64 1 (wrapping-u64-to-u32 (bit-and-u64 u 63))
+        nw0 = if eq-u64 quad 0 then bit-or-u64 w0 bit else w0
+        nw1 = if eq-u64 quad 1 then bit-or-u64 w1 bit else w1
+        nw2 = if eq-u64 quad 2 then bit-or-u64 w2 bit else w2
+        nw3 = if eq-u64 quad 3 then bit-or-u64 w3 bit else w3
+      in bytes-dedup-scan bs (wrapping-add-i64 i 1) nw0 nw1 nw2 nw3
+  else bs
+
+bytes-dedup256: Bytes -> Bytes
+bytes-dedup256 bs =
+  if le-i64 (bytes/len-i64 bs) 1 then bs
+  else bytes-dedup-scan bs 0 0 0 0 0
+
+-- Find the index `>= 1` of the first byte equal to its predecessor using
+-- 16-byte SIMD comparisons (`bs[at .. at+16)` vs `bs[at+1 .. at+17)`),
+-- returning `-1` when the entire buffer has no adjacent duplicate bytes.
+#[diverges]
+bytes-adj-find-dup-simd: Bytes -> I64 -> I64
+bytes-adj-find-dup-simd bs at =
+  let n = bytes/len-i64 bs in
+  if 17 <= n then
+    let nn = from-i64 n in
+    if 17 <= nn && 0 <= at && from-i64 at <= nn - 17 then
+      let at1 = wrapping-add-i64 at 1 in
+      if 0 <= at1 && from-i64 at1 <= nn - 16 then
+        let
+          c0 = bytes/load-u128-at bs at
+          c1 = bytes/load-u128-at bs at1
+          mask = simd-u8x16-movemask (simd-u8x16-cmpeq c0 c1)
+        in if ne-u32 mask 0 then
+             let lane = u32-to-i64 (trailing-zeros-u32 mask) in
+             wrapping-add-i64 at1 lane
+           else bytes-adj-find-dup-simd bs (wrapping-add-i64 at 16)
+      else bytes-adj-find-dup-tail bs (wrapping-add-i64 at 1)
+    else bytes-adj-find-dup-tail bs (wrapping-add-i64 at 1)
+  else bytes-adj-find-dup-tail bs (wrapping-add-i64 at 1)
+
+#[diverges]
+bytes-adj-find-dup-tail: Bytes -> I64 -> I64
+bytes-adj-find-dup-tail bs i =
+  if 1 <= i && i < bytes/len-i64 bs then
+    let prev-i = wrapping-sub-i64 i 1 in
+    if 0 <= prev-i && prev-i < bytes/len-i64 bs then
+      if eq-u8 (bytes/get-u8-at bs prev-i) (bytes/get-u8-at bs i) then i
+      else bytes-adj-find-dup-tail bs (wrapping-add-i64 i 1)
+    else -1
+  else -1
+
+-- Skip repeated occurrences of `prev` using 16-byte SIMD and 8-byte SWAR loads
+-- before falling back to scalar steps.
+#[diverges]
+bytes-adj-skip-run: Bytes -> I64 -> U8 -> I64
+bytes-adj-skip-run bs at prev =
+  let n = bytes/len-i64 bs in
+  if 16 <= n then
+    let nn = from-i64 n in
+    if 16 <= nn && 0 <= at && from-i64 at <= nn - 16 then
+      let
+        chunk = bytes/load-u128-at bs at
+        eq-mask = simd-u8x16-movemask (simd-u8x16-cmpeq chunk (simd-u8x16-splat prev))
+      in if eq-u32 eq-mask 65535 then
+           bytes-adj-skip-run bs (wrapping-add-i64 at 16) prev
+         else bytes-adj-skip-run-scalar bs at prev
+    else bytes-adj-skip-run-swar bs at prev
+  else bytes-adj-skip-run-swar bs at prev
+
+#[diverges]
+bytes-adj-skip-run-swar: Bytes -> I64 -> U8 -> I64
+bytes-adj-skip-run-swar bs at prev =
+  let n = bytes/len-i64 bs in
+  if 8 <= n then
+    let nn = from-i64 n in
+    if 8 <= nn && 0 <= at && from-i64 at <= nn - 8 then
+      let
+        splat64 = wrapping-mul-u64 (u8-to-u64 prev) 0x0101010101010101
+        word = bytes/load-le64-at bs at
+      in if eq-u64 word splat64 then
+           bytes-adj-skip-run-swar bs (wrapping-add-i64 at 8) prev
+         else bytes-adj-skip-run-scalar bs at prev
+    else bytes-adj-skip-run-scalar bs at prev
+  else bytes-adj-skip-run-scalar bs at prev
+
+#[diverges]
+bytes-adj-skip-run-scalar: Bytes -> I64 -> U8 -> I64
+bytes-adj-skip-run-scalar bs at prev =
+  if 0 <= at && at < bytes/len-i64 bs then
+    if eq-u8 (bytes/get-u8-at bs at) prev then
+      bytes-adj-skip-run-scalar bs (wrapping-add-i64 at 1) prev
+    else at
+  else at
+
+#[diverges]
+bytes-adj-compact: Bytes -> Bytes -> I64 -> I64 -> U8 -> I64
+bytes-adj-compact bs tmp read-i write-i prev =
+  let next-i = bytes-adj-skip-run bs read-i prev in
+  if 0 <= next-i && next-i < bytes/len-i64 bs then
+    let
+      b = bytes/get-u8-at bs next-i
+      written =
+        if 0 <= write-i && write-i < bytes/len-i64 tmp then bytes/set-u8-at tmp write-i b
+        else ()
+    in bytes-adj-compact bs tmp (wrapping-add-i64 next-i 1) (wrapping-add-i64 write-i 1) b
+  else write-i
+
+bytes-dedup-adjacent: Bytes -> Bytes
+bytes-dedup-adjacent bs =
+  let n = bytes/len-i64 bs in
+  if le-i64 n 1 then bs
+  else
+    let dup-i = bytes-adj-find-dup-simd bs 0 in
+    if not (ge-i64 dup-i 1) then bs
+    else
+      let
+        tmp = bytes/new (bytes/len bs)
+        prefix-n = if 0 <= dup-i then from-i64 dup-i else 0
+        copied =
+          if prefix-n <= bytes/len tmp && prefix-n <= bytes/len bs then
+            bytes/copy-range tmp bs 0 0 prefix-n
+          else ()
+        prev-i = wrapping-sub-i64 dup-i 1
+        prev =
+          if 0 <= prev-i && prev-i < bytes/len-i64 bs then bytes/get-u8-at bs prev-i
+          else 0
+        kept = bytes-adj-compact bs tmp (wrapping-add-i64 dup-i 1) dup-i prev
+        out-n = if 0 <= kept then from-i64 kept else 0
+        out = bytes/new out-n
+        done =
+          if out-n <= bytes/len out && out-n <= bytes/len tmp then
+            bytes/copy-range out tmp 0 0 out-n
+          else ()
+      in out
+
+instance Dedup_Bytes_BitSet: Dedup BitSet Bytes
+  nub _ bs = bytes-dedup256 bs
+
+instance Dedup_Bytes_Hashed: Dedup Hashed Bytes
+  nub _ bs = bytes-dedup256 bs
+
+instance Dedup_Bytes_Ordered: Dedup Ordered Bytes
+  nub _ bs = bytes-dedup256 bs
+
+instance Dedup_Bytes_Linear: Dedup Linear Bytes
+  nub _ bs = bytes-dedup256 bs
+
+instance Dedup_Bytes_Adjacent: Dedup Adjacent Bytes
+  nub _ bs = bytes-dedup-adjacent bs

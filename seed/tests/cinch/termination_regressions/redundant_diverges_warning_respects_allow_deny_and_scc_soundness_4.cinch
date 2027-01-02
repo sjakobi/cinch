@@ -1,3 +1,4 @@
+-- expect: refuse "E-REDUNDANT-DIVERGES"
 
 #![deny-warnings]
 export main

@@ -30,7 +30,6 @@ slice-bytes-str bs st en =
 is-ws-byte?: Nat -> Bool
 is-ws-byte? b = b == 32 || b == 9 || b == 13
 
-#[diverges]
 trim-end-idx: Bytes -> Nat -> Nat
 trim-end-idx bs len =
   if len == 0 then 0
@@ -46,7 +45,6 @@ trim-trailing-ws s =
       end = trim-end-idx bs n
   in if end == n then s else slice-bytes-str bs 0 end
 
-#[diverges]
 trim-start-idx: Bytes -> Nat -> Nat -> Nat
 trim-start-idx bs i n =
   if i >= n then n
@@ -121,14 +119,12 @@ prev-is-ident? bs i =
   if i == 0 then False
   else is-ident-byte? (byte-at bs (saturating-sub i 1))
 
-#[diverges]
 scan-to-lf: Bytes -> Nat -> Nat -> Nat
 scan-to-lf bs i n =
   if i >= n then n
   else if byte-at bs i == 10 then i
   else scan-to-lf bs (i + 1) n
 
-#[diverges]
 scan-block-comment: Bytes -> Nat -> Nat -> Nat -> Nat
 scan-block-comment bs i n depth =
   if i >= n || depth == 0 then i
@@ -149,7 +145,6 @@ scan-string-lit bs i n =
        else if b == 34 then i + 1
        else scan-string-lit bs (i + 1) n
 
-#[diverges]
 scan-backtick: Bytes -> Nat -> Nat -> Nat
 scan-backtick bs i n =
   if i >= n then n
@@ -163,7 +158,6 @@ utf8-char-len b =
   else if b < 240 then 3
   else 4
 
-#[diverges]
 scan-char-escape: Bytes -> Nat -> Nat -> Option Nat
 scan-char-escape bs i n =
   if i >= n then None

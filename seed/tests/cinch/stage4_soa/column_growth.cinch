@@ -1,0 +1,41 @@
+import cinch/soa/storable (
+  ColBuilder, PackedCol, cbuild-get-or-keep, cbuild-length-keep, cbuild-push, cbuild-push-only, cbuild-set,
+  cbuild-with-capacity, fcol-get-or, fcol-length, freeze-col, pcol-get-or, pcol-push-only,
+  pcol-length, pcol-replicate, pcol-set, pcol-with-capacity
+)
+import data/machine (eq-u64, wrapping-sub-u64)
+import data/option (None, Some)
+
+fill: ColBuilder U64 U64 %1 -> U64 -> ColBuilder U64 U64
+fill b n = if eq-u64 n 0 then b else fill (cbuild-push-only b n) (wrapping-sub-u64 n 1)
+
+main: Int
+main =
+  let
+    b = (cbuild-with-capacity 1: ColBuilder U64 U64)
+    (b1, idx) = cbuild-push b 7
+    b2 = fill b1 4096
+    (b3, n) = cbuild-length-keep b2
+    (b4, first) = cbuild-get-or-keep 99 b3 idx
+    (b5, missing) = cbuild-get-or-keep 99 b4 n
+    b6 = cbuild-set b5 idx 42
+    frozen = freeze-col (cbuild-set b6 n 33)
+    zero = (pcol-replicate 0 42: PackedCol U64 U64)
+    overflow = (pcol-replicate (wrapping-sub-u64 0 1) 42: PackedCol U64 U64)
+    one = (pcol-replicate 1 257: PackedCol U64 U64)
+    repeated = (pcol-replicate 4099 16909060: PackedCol U64 U64)
+    edited = case pcol-set repeated 4097 42 of Some col -> col; None -> repeated
+    grown = pcol-push-only edited 7
+    original = pcol-push-only (pcol-with-capacity 2: PackedCol U64 U64) 7
+    changed = case pcol-set original idx 42 of Some col -> col; None -> original
+  in if eq-u64 n 4097 && eq-u64 (fcol-length frozen) n
+    && eq-u64 first 7 && eq-u64 missing 99
+    && eq-u64 (fcol-get-or 0 frozen idx) 42 && eq-u64 (fcol-get-or 0 frozen 1) 4096 && eq-u64 (fcol-get-or 0 frozen 4096) 1
+    && eq-u64 (pcol-get-or 0 original idx) 7 && eq-u64 (pcol-get-or 0 changed idx) 42
+    && eq-u64 (pcol-length zero) 0 && eq-u64 (pcol-length overflow) 0
+    && eq-u64 (pcol-get-or 0 one 0) 257
+    && eq-u64 (pcol-length repeated) 4099 && eq-u64 (pcol-get-or 0 repeated 4097) 16909060
+    && eq-u64 (pcol-get-or 0 grown 0) 16909060 && eq-u64 (pcol-get-or 0 grown 2048) 16909060
+    && eq-u64 (pcol-get-or 0 grown 4097) 42 && eq-u64 (pcol-get-or 0 grown 4098) 16909060
+    && eq-u64 (pcol-get-or 0 grown 4099) 7
+    then 42 else 1

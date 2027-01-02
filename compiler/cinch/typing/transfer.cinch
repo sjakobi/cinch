@@ -18,7 +18,7 @@ import cinch/type/syntax (
 )
 import cinch/typing/context (
   ResumingContext, TypingContext, context-has-type-mults, context-type-mult, empty-row,
-  interrupts-usage, local-use-count, usage-detail, use-count-fits
+  guard-local-error, interrupts-usage, local-use-count, usage-detail, use-count-fits
 )
 import cinch/typing/mult (contains-closure, join-runtime-usage, usage-at-least-as-strict)
 import cinch/usage (usage-fields-for)
@@ -29,7 +29,8 @@ import data/list as list
 import data/option (None, Option, Some)
 import text/lex/token (Span)
 
-export track-captures, restrictions, call-error, tuple-error, bind-partial, escape-error, bind-parameter, closure-error
+export track-captures, restrictions, call-error, tuple-error, bind-partial, escape-error,
+  bind-parameter, closure-error
 
 -- The domain of a restricted arrow can carry abstract owned payloads.
 -- A type variable behind a borrow or a computation, or a phantom type
@@ -275,8 +276,10 @@ bind-partial context sp id rhs body =
         let bound = TypingContext { ..alias, partials = (id, left, usage) : (context.partials) }
             count = local-use-count bound id body
             limit = case usage of UsageOne -> "exactly once"; _ -> "at most once"
-            problem = if use-count-fits usage count then None else
-              Some (sp, "multiplicity " <> arrow-usage-text usage <> ": partial application must be used " <> limit <> " on every path" <> usage-detail count)
+            problem = if use-count-fits usage count then (case usage of
+              UsageOne -> guard-local-error bound sp id (core-type rhs) body
+              _ -> None)
+              else Some (sp, "multiplicity " <> arrow-usage-text usage <> ": partial application must be used " <> limit <> " on every path" <> usage-detail count)
         in (bound, problem)
   else (alias, None)
 

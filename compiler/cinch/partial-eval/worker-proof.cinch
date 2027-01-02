@@ -101,7 +101,6 @@ field name doc = case doc of
 -- The canonical printer can also render floats, embedded syntax and
 -- improper JSON spines. None is part of the proof language. Check them
 -- before comparing bytes, so e.g. a floating cost cannot stand for a Nat.
-#[diverges]
 plain: Json -> Bool
 plain doc = case doc of
   JNull -> True

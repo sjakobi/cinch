@@ -29,7 +29,8 @@ import prim/machine (
   wrapping-add-u8, wrapping-i64-to-u64, wrapping-i64-to-u8, wrapping-mul-i64, wrapping-mul-u32,
   wrapping-mul-u64, wrapping-shl-u32, wrapping-shr-i64, wrapping-shr-u16, wrapping-shr-u32,
   wrapping-shr-u64, wrapping-sub-i64, wrapping-sub-u32, wrapping-sub-u64, wrapping-u16-to-u8,
-  wrapping-u32-to-u8, wrapping-u64-to-i64, wrapping-u64-to-u32, wrapping-u64-to-u8
+  wrapping-u32-to-u8, wrapping-u64-to-i64, wrapping-u64-to-u32, wrapping-u64-to-u8,
+  wrapping-u64-to-usize
 )
 
 export BytesBuilder, Sink, Doc
@@ -69,6 +70,15 @@ data Doc
 -- -----------------------------------------------------------------
 -- Private low-level checked buffer helpers (I64-indexed, no Nat loops)
 -- -----------------------------------------------------------------
+
+-- | Grow a `Bytes` buffer inheriting birth-heap affinity and extending in place
+-- at the tip of `Bump`/`Fixed`/`TLSF` when uniquely owned and `shift == 0`.
+foreign import ccall "cinch.runtime.bytesGrow" bytes-grow: Bytes -> Usize -> Usize -> Bytes
+
+i64-to-usize: I64 -> Usize
+i64-to-usize n =
+  if lt-i64 n 0 then (0: Usize)
+  else wrapping-u64-to-usize (wrapping-i64-to-u64 n)
 
 alloc-bytes-i64: I64 -> Bytes
 alloc-bytes-i64 n =
@@ -173,9 +183,12 @@ reserve bb extra = case bb of
               MkBytesBuilder buf start end cap
             else
               let new-cap = grow-cap cap need in
-              let next-buf = alloc-bytes-i64 new-cap in
-              let _ = copy-slice-i64 next-buf buf 0 start used in
-              MkBytesBuilder next-buf 0 used new-cap
+              let next-buf = bytes-grow buf (i64-to-usize new-cap) (0: Usize) in
+              if eq-i64 start 0 then
+                MkBytesBuilder next-buf 0 used new-cap
+              else
+                let _ = copy-slice-i64 next-buf next-buf 0 start used in
+                MkBytesBuilder next-buf 0 used new-cap
 
 -- Ensure at least `extra` free bytes at the front (`start >= extra`).
 reserve-front: BytesBuilder %1 -> I64 -> BytesBuilder
@@ -211,8 +224,8 @@ reserve-front bb extra = case bb of
                   MkBytesBuilder buf start end cap
                 else
                   let final-cap = if lt-i64 new-cap req then req else new-cap in
-                  let next-buf = alloc-bytes-i64 final-cap in
-                  let _ = copy-slice-i64 next-buf buf clamped-start start used in
+                  let shift = wrapping-sub-i64 clamped-start start in
+                  let next-buf = bytes-grow buf (i64-to-usize final-cap) (i64-to-usize shift) in
                   MkBytesBuilder next-buf clamped-start req final-cap
 
 -- -----------------------------------------------------------------

@@ -1,0 +1,4 @@
+{{declaration}}
+
+main: {{row}} Int
+main = with-background (do { _ <- run-blocking-with-cancel () (worker 1) ; () }) 0

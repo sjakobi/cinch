@@ -75,6 +75,14 @@ cases input =
   , ("strict transitivity", accepted [lt x y, le y n] (lt x n))
   , ("equality conjuncts", accepted [PCompare Equal x y] (PCompare Equal (APlus x n) (APlus y n)))
   , ("conjunction goal", accepted bounds (PBoth (le zero x) (le x n)))
+  , ("repeated transitive goal", accepted [le x y, le y n] (PBoth (le x n) (le x n)))
+  , ("different sibling needs its own proof", refused [le x y, le y n] (PBoth (le x n) (lt x n)))
+  , ("repeated omega goal retains its hypothesis indices",
+      let hs = [le x y, le y n]
+          goal = PBoth (le x n) (le x n)
+      in case prove-omega hs goal of
+        Some evidence -> check-proof hs goal evidence && bool/not (check-proof [le x y] goal evidence)
+        None -> False)
   , ("integer disjunction", accepted list/Nil (PEither (le x n) (lt n x)))
   , ("disequality split", accepted [PCompare Unequal x y, le x y] (lt x y))
   , ("literal decision", accepted list/Nil (lt n (APlus n (AInteger 1))))

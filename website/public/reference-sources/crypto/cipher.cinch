@@ -9,23 +9,29 @@
 -- compared in constant time, and no plaintext is released before the tag
 -- verifies. Every returned buffer is fresh; inputs are never retained or mutated.
 
-import data/bytes as bytes
-import data/bool as bool
 import algebra/arithmetic
 import algebra/bits
+import data/bool as bool
 import data/bytes hiding (set)
+import data/bytes as bytes
 import data/machine
-import data/wide
-import data/nat hiding (mul, sub, add)
+import data/nat hiding (add, mul, sub)
 import data/result
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-clear, sb-len, sb-new
+)
+import data/wide
 
 export BlockCipher (..), block-cipher, block-encrypt, block-decrypt, block-size
 export block-from-bytes, block-to-bytes
-export Error, InvalidIvSize, InvalidInputSize, InvalidNonceSize, InvalidTagSize, MessageTooLarge, AuthenticationFailed, error-message
-export XorStream, ctr-stream, ofb-stream, cfb-encrypt-stream, cfb-decrypt-stream, stream-xor, ctr-xor, ofb-xor, cfb-encrypt, cfb-decrypt
+export Error, InvalidIvSize, InvalidInputSize, InvalidNonceSize, InvalidTagSize, MessageTooLarge,
+  AuthenticationFailed, error-message
+export XorStream, ctr-stream, ofb-stream, cfb-encrypt-stream, cfb-decrypt-stream, stream-xor,
+  ctr-xor, ofb-xor, cfb-encrypt, cfb-decrypt
 export CbcState, cbc-encrypter, cbc-decrypter, cbc-crypt-blocks, cbc-encrypt, cbc-decrypt
-export Gcm, gcm, gcm-with-nonce-size, gcm-with-tag-size, gcm-nonce-size, gcm-tag-size, gcm-overhead, gcm-seal, gcm-open, gcm-hardware
+export Gcm, gcm, gcm-with-nonce-size, gcm-with-tag-size, gcm-nonce-size, gcm-tag-size, gcm-overhead,
+  gcm-seal, gcm-open, gcm-hardware
 
 -- | A 128-bit block cipher as its forward and inverse block permutations.
 data BlockCipher

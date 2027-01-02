@@ -1,0 +1,17 @@
+-- expect: refuse "multiplicity %1"
+data %1 Token
+  | Token: Bool -> Token
+
+data %1 Box
+  | Box: Token -> Box
+
+spend: Token %1 -> Bool
+spend (Token b) = b
+
+test: Box %1 -> Bool
+test t = case t of
+  Box x | spend x -> True
+  Box y -> spend y
+
+main: Int
+main = 0

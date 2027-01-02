@@ -1,0 +1,23 @@
+-- expect: refuse "W-CONVERT-CYCLE"
+#![deny(convert_cycle)]
+
+import data/convert (From)
+
+data Meter
+  | Meter Int
+
+data Centimeter
+  | Centimeter Int
+
+-- Mutual reachability `Meter -> Centimeter -> Meter` without an `Iso`
+-- proof must be caught by the thin-category cycle audit.
+instance From_Meter_Cm: From Meter Centimeter
+  from m = case m of
+    Meter n -> Centimeter (n * 100)
+
+instance From_Cm_Meter: From Centimeter Meter
+  from cm = case cm of
+    Centimeter n -> Meter n
+
+main: Int
+main = 0

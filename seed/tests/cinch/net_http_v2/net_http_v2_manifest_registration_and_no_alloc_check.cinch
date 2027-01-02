@@ -7,6 +7,7 @@ import net/http/priority
 import net/http/v2/frame
 import net/http/v2/stream
 import net/http/v2/conn (Conn, feed, send-response, flush-data, frame-data-slice)
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-h2-hot-path: Conn -> Table -> Slice -> I64 -> I64 -> [MVar] U32

@@ -1,0 +1,20 @@
+-- Container conversions can be used without the numeric conversion dictionaries.
+import data/array as array
+import data/core (List, None, Option, Some)
+
+export FromK, from-k, FromK_Option_List, FromK_List_Array, FromK_Array_List
+
+-- Higher-kinded natural transformation between `Type -> Type` type constructors.
+signature FromK (f: Type -> Type) (g: Type -> Type)
+  from-k: forall a. f a -> g a
+
+instance FromK_Option_List: FromK Option List
+  from-k opt = case opt of
+    Some x -> [x]
+    None -> []
+
+instance FromK_List_Array: FromK List Array
+  from-k xs = array/from-list xs
+
+instance FromK_Array_List: FromK Array List
+  from-k xs = array/to-list xs

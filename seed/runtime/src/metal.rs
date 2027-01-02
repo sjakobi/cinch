@@ -1448,6 +1448,10 @@ fn get_buf(buf_id: i64) -> Option<Arc<ResidentBuffer>> {
 /// - `13`: WebGPU required (`webgpu-required` / `wasm-webgpu-required`)
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_device_open(kind: i64) -> i64 {
+    if ((kind as u64) & 0xFF00_0000_0000_0000) == 0x5500_0000_0000_0000 {
+        let cap_hint = ((kind as u64) & 0x00FF_FFFF_FFFF_FFFF) as i64;
+        return unsafe { crate::rc::cinch_pin_pool_new(cap_hint) };
+    }
     let ctx = match kind {
         DEVICE_KIND_CPU => DeviceCtx::open_cpu(),
         DEVICE_KIND_CPU_SEQ => DeviceCtx::open_cpu_variant(crate::simd_cpu::CpuVariant::Seq),
@@ -1536,6 +1540,9 @@ pub extern "C" fn cinch_device_open(kind: i64) -> i64 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_device_close(ctx_id: i64) -> i64 {
+    if crate::rc::is_pin_pool_handle(ctx_id) {
+        return unsafe { crate::rc::cinch_pin_pool_destroy(ctx_id) };
+    }
     // Closed before the buffers go, so they are released and not recycled.
     #[cfg(target_os = "macos")]
     MTL_RECYCLE.close(ctx_id as usize);
@@ -1550,6 +1557,9 @@ pub extern "C" fn cinch_device_close(ctx_id: i64) -> i64 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_device_reset_telemetry(ctx_id: i64) -> i64 {
+    if crate::rc::is_pin_pool_handle(ctx_id) {
+        return unsafe { crate::rc::cinch_pin_pool_commit(ctx_id, 0) };
+    }
     let Some(ctx_arc) = get_ctx(ctx_id) else {
         return DEV_ERR_INVALID_HANDLE;
     };
@@ -1579,6 +1589,9 @@ pub extern "C" fn cinch_device_buffer_free(buf_id: i64) -> i64 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_device_buffer_bytes(buf_id: i64) -> i64 {
+    if crate::rc::is_pin_pool_handle(buf_id) {
+        return unsafe { crate::rc::cinch_pin_pool_protect_handle(buf_id) };
+    }
     get_buf(buf_id).map(|b| b.bytes as i64).unwrap_or(DEV_ERR_INVALID_HANDLE)
 }
 
@@ -1686,6 +1699,12 @@ pub unsafe extern "C" fn cinch_device_upload_raw(
 /// Upload a packed Cinch `Array a` into a resident device buffer.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_device_upload_array(ctx_id: i64, arr: i64) -> i64 {
+    if crate::rc::is_pin_pool_handle(ctx_id) {
+        return unsafe { crate::rc::pin_array_elements(ctx_id, arr) };
+    }
+    if crate::rc::is_pin_protect_handle(ctx_id) {
+        return unsafe { crate::rc::protect_array_elements(ctx_id, arr) };
+    }
     let n = unsafe { arrays::cinch_array_len(arr) } as usize;
     let f = unsafe { arrays::format(arr) };
     let bytes = n.saturating_mul(arrays::elem_width(f));

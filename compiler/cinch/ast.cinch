@@ -201,6 +201,7 @@ data MetaDecl
   | MetaFact: Span -> Bool -> String -> FactPayload -> MetaDecl
   | MetaUse: Span -> String -> list/List Expr -> Option String -> MetaDecl
   | MetaSnapshot: Span -> String -> list/List (String, Expr) -> Option String -> Option Expr -> MetaDecl
+  | MetaInsert: Span -> Bool -> Expr -> Expr -> MetaDecl
 
 -- A fact's payload: a set-table row's field initializers, or a lattice
 -- cell's keys and value.
@@ -221,6 +222,7 @@ meta-decl-span d = case d of
   MetaFact s scoped table payload -> s
   MetaUse s path args alias -> s
   MetaSnapshot s n options table source -> s
+  MetaInsert s scoped tbl-expr rows-expr -> s
 
 -- A meta declaration's name, where it registers one.
 meta-decl-name: MetaDecl -> Option String
@@ -236,6 +238,7 @@ meta-decl-name d = case d of
   MetaFact s scoped table payload -> None
   MetaUse s path args alias -> None
   MetaSnapshot s n options table source -> Some n
+  MetaInsert s scoped tbl-expr rows-expr -> None
 
 -- ------------------------------------------------------------------ types
 
@@ -524,7 +527,9 @@ data Expr
   | EArgumentScope: Span -> Expr -> Expr
   | EMacroCall: Span -> String -> list/List MacroToken -> Expr
   | EForget: Span -> TypeExpr -> Expr -> Expr
+  | EAttr: Span -> String -> Expr -> Expr
   | EUnmodeled: Span -> String -> Expr
+  | ELitBytes: Span -> Array U8 -> Expr
 
 expr-spine: Span -> list/List Expr -> Expr
 expr-spine s xs = foldr (EArg s) (EArgsEnd s) xs
@@ -566,6 +571,7 @@ expr-span e = case e of
   ELitInt s text -> s
   ELitFloat s text -> s
   ELitStr s text -> s
+  ELitBytes s _ -> s
   ELitChar s text -> s
   ELitSym s text -> s
   EUnit s -> s
@@ -589,6 +595,7 @@ expr-span e = case e of
   ECase s scrut alts -> s
   EGuarded s guard body -> s
   EForget s atoms x -> s
+  EAttr s _ _ -> s
   EAnn s x t -> s
   EForall s vs body -> s
   EUsing s bounds body -> s
@@ -1128,9 +1135,10 @@ decl-name d = case d of
 data Module = {
   span: Span,
   name: String,
-  decls: Decl,
+  -- Keep the list produced by the parser. Readers share it across passes.
+  decls: list/List Decl,
 }
--- The module's declarations, flattened out of its spine.
+
 declaration-inline-hints: list/List Decl -> list/List (String, String)
 declaration-inline-hints ds = filter-map (\d -> case d of DInlineHint sp name (Ok hint) -> Some (name, hint); other -> None) ds
 
@@ -1200,7 +1208,7 @@ strip-test-module: Module -> Module
 strip-test-module m =
   let ds = module-decls m
       names = collect-test-decl-names ds hash-map/empty
-  in Module m.span m.name (decl-spine m.span (strip-test-decl-list names ds))
+  in Module m.span m.name (strip-test-decl-list names ds)
 
 strip-test-modules: list/List Module -> list/List Module
 strip-test-modules ms = map strip-test-module ms
@@ -1212,8 +1220,7 @@ strip-test-declarations: Program -> Program
 strip-test-declarations p = Program p.span (strip-test-modules p.modules)
 
 module-decls: Module -> list/List Decl
-module-decls m = case m of
-  Module s name decls -> decls-of decls
+module-decls m = m.decls
 
 -- Source headers precede interfaces, and the first occurrence of a
 -- repeated source name remains visible until the resolver diagnoses it.
@@ -1232,16 +1239,5 @@ data Program = {
 -- hint vocabulary. Each bucket is in reverse source order.
 is-safety-fact-hint: String -> Bool
 is-safety-fact-hint hint =
-  hint == "no-alloc" || hint == "alloc=in-place" || hint == "alloc=once" || hint == "alloc=no-alloc-on-ok" || hint == "no-raw-ptr"
-    || string-starts-with "alloc=potential(" hint
-    || string-starts-with "alloc=bounded(" hint
-    || string-starts-with "alloc=bounded-on-ok(" hint
-
-safety-hint-index: list/List Decl -> HashMap String (list/List String) -> HashMap String (list/List String)
-safety-hint-index decls indexed = foldl (\acc d -> case d of
-  DInlineHint sp name (Ok h) ->
-    if is-safety-fact-hint h then
-      let existing = case hash-map/lookup name acc of Some hs -> hs; None -> [] in
-      hash-map/insert name (h : existing) acc
-    else acc
-  other -> acc) indexed decls
+  hint == "no-alloc" || hint == "in-place" || hint == "global-heap" || hint == "no-raw-ptr"
+    || string-starts-with "typed-attr:" hint

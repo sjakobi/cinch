@@ -1,0 +1,30 @@
+-- Template. Vary field spelling order, the projection binder and the first key.
+import data/query as q
+import data/table (Closed, Table, from-list)
+
+data Item = { key: Int, ticket: Int } deriving (Eq)
+entries: Table Closed Item
+entries = from-list
+  [ Item { {{left}} = {{x}}, {{right}} = {{y}} }
+  , Item { key = -7, ticket = 23 }
+  , Item { key = 7, ticket = 31 }
+  ]
+
+first: Int -> Option Int
+first k = q/one $ do
+  {{binder}} <- q/by (.key) k entries
+  pure {{binder}}.ticket
+
+scan: Table Closed Item -> Int -> Option Int
+scan rows k = q/one $ do
+  item <- q/by (.key) k rows
+  pure item.ticket
+
+-- 7 and -7 have the same magnitude hash. The first matching ticket
+-- distinguishes skipping a collision from accepting a false hit.
+main: Int
+main =
+  if first 7 /= scan entries 7 || first (-7) /= Some 23 || first 0 /= None then 1
+  else case first 7 of
+    Some ticket -> ticket
+    None -> 2

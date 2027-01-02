@@ -1,0 +1,12 @@
+-- expect: refuse "probe-csr"
+import data/table as table
+import data/table (Closed, Table, from-list)
+
+items: Table Closed Int
+items = from-list [1, 2, 3]
+
+probed: List Int
+probed = table/probe-csr "" 1 (\x -> x) 1 items
+
+main: Int
+main = 0

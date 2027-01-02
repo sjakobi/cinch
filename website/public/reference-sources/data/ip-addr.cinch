@@ -42,18 +42,17 @@
 --     refused, following RFC 3986's `dec-octet` (three digits at most,
 --     no leading zero), so one text spells exactly one address.
 
+import algebra/semigroup
+import data/bool
+import data/bytes hiding (from-list, len)
+import data/char
+import data/list
+import data/machine
+import data/option hiding (map)
+import data/string (from-u64)
 import data/string as string
 import relation/eq
 import relation/ord
-import algebra/semigroup
-import data/machine
-import data/option hiding (map)
-import data/list
-import data/bytes hiding (from-list, len)
-import data/bool
-import data/char
-import data/string (from-u64)
-
 
 export IpFamily, Ipv4Family, Ipv6Family
 export Ipv4, ipv4-parse, ipv4-from-octets, ipv4-to-string, ipv4-bytes

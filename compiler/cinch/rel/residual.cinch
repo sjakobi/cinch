@@ -1,0 +1,95 @@
+-- | Rebuild a source expression from logical operands. Replacements are
+-- chosen by node identity. Keeping the original syntax here preserves
+-- source spans, implicit arguments, annotations and application order.
+import cinch/ast (
+  EAlt, EAnn, EApp, EArg, EBin, EBind, EBinding, ECase, ECon, EDo, EDoLet, EGuarded, EIf, ELam,
+  ELet, ELetRec, ELetScope, EList, ELocalGroup, ELocalMemo, ELocalSignature, ELocalStrict, ENeg,
+  EProject, ERecord, ERecordField, ERecordInit, ERecordSpread, ETemplateScope, ETuple, ETypeApp,
+  EVar, EWith, Expr
+)
+import cinch/rel/ir as ir
+import cinch/soa/index (NodeId)
+import data/list (Cons, List, Nil, map, reverse)
+import data/option (None, Option, Some)
+
+export residualize
+
+-- Saturated applications store operands in parameter order, regardless
+-- of the nesting of pipes, type applications and ordinary calls.
+restore-call: Expr -> List Expr -> Expr
+restore-call e rev = case (e, rev) of
+  (EApp sp fn _, arg : rest) -> EApp sp (restore-call fn rest) arg
+  (EBin sp "$" fn _, arg : rest) -> EBin sp "$" (restore-call fn rest) arg
+  (EBin sp "|>" _ fn, arg : rest) -> EBin sp "|>" arg (restore-call fn rest)
+  (ETypeApp sp fn ty, _) -> ETypeApp sp (restore-call fn rev) ty
+  _ -> e
+
+restore-args: Expr -> List Expr -> Expr
+restore-args spine args = case (spine, args) of
+  (EArg sp _ rest, x : xs) -> EArg sp x (restore-args rest xs)
+  _ -> spine
+
+-- Initializers occupy successive operands. Signatures have no initializer.
+restore-bindings: Expr -> List Expr -> (Expr, List Expr)
+restore-bindings bs args = case (bs, args) of
+  (EBinding sp name _ rest, x : more) ->
+    let (tail, left) = restore-bindings rest more in (EBinding sp name x tail, left)
+  (ELocalStrict sp pat _ rest, x : more) ->
+    let (tail, left) = restore-bindings rest more in (ELocalStrict sp pat x tail, left)
+  (ELocalMemo sp nm _ rest, x : more) ->
+    let (tail, left) = restore-bindings rest more in (ELocalMemo sp nm x tail, left)
+  (ELocalSignature sp nm ty rest, _) ->
+    let (tail, left) = restore-bindings rest args in (ELocalSignature sp nm ty tail, left)
+  _ -> (bs, args)
+
+restore-group: (Expr -> Expr -> Expr) -> Expr -> Expr -> List Expr -> Expr
+restore-group make bs original args = case restore-bindings bs args of
+  (next, [body]) -> make next body
+  _ -> original
+
+restore: Expr -> List Expr -> Expr
+restore e args = case (e, args) of
+  (EApp sp _ _, [fn, arg]) -> EApp sp fn arg
+  (EBin sp "|>" _ _, [fn, arg]) -> EBin sp "|>" arg fn
+  (EBin sp op _ _, [l, r]) -> EBin sp op l r
+  (EIf sp _ _ _, [c, y, n]) -> EIf sp c y n
+  (ECase sp _ _, [scrut, alts]) -> ECase sp scrut alts
+  (EAlt sp pat _ _, [body, rest]) -> EAlt sp pat body rest
+  (EGuarded sp _ _, [cond, body]) -> EGuarded sp cond body
+  (EProject sp _ field, [obj]) -> EProject sp obj field
+  (ERecord sp name _, [fields]) -> ERecord sp name fields
+  (ERecordField sp field _ _, [value, rest]) -> ERecordField sp field value rest
+  (ERecordInit sp [nm] None _, [EVar _ raw, rest]) | raw == nm -> ERecordInit sp [nm] None rest
+  (ERecordInit sp path _ _, [v, rest]) -> ERecordInit sp path (Some v) rest
+  (ERecordInit sp path None _, [rest]) -> ERecordInit sp path None rest
+  (ERecordSpread sp _ _, [obj, rest]) -> ERecordSpread sp obj rest
+  (EDo sp xs, _) -> EDo sp (restore-args xs args)
+  (EBind sp name _, [v]) -> EBind sp name v
+  (EDoLet sp flag bs, _) -> case restore-bindings bs args of
+    (next, []) -> EDoLet sp flag next
+    _ -> e
+  (ELet sp bs _, _) -> restore-group (ELet sp) bs e args
+  (ELetRec sp bs _, _) -> restore-group (ELetRec sp) bs e args
+  (ELocalGroup sp bs _, _) -> restore-group (ELocalGroup sp) bs e args
+  (EWith sp bs _, _) -> restore-group (EWith sp) bs e args
+  (ELetScope sp _, [v]) -> ELetScope sp v
+  (ETemplateScope sp home _, [v]) -> ETemplateScope sp home v
+  (ELam sp pats _, [v]) -> ELam sp pats v
+  (EAnn sp _ ty, [v]) -> EAnn sp v ty
+  (ETypeApp sp _ ty, [v]) -> ETypeApp sp v ty
+  (ENeg sp _, [v]) -> ENeg sp v
+  (ECon sp name xs, _) -> ECon sp name (restore-args xs args)
+  (EList sp xs, _) -> EList sp (restore-args xs args)
+  (ETuple sp xs, _) -> ETuple sp (restore-args xs args)
+  _ -> e
+
+#[diverges]
+residualize: ir/Program -> (NodeId -> Option Expr) -> NodeId -> Expr
+residualize p replace i = case replace i of
+  Some expr -> expr
+  None ->
+    let original = ir/source p i
+        args = map (residualize p replace) (ir/children p i)
+    in case ir/operation p i of
+      ir/Invoke _ -> restore-call original (reverse args)
+      _ -> restore original args

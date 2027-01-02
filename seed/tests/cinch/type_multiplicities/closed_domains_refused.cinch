@@ -1,0 +1,21 @@
+-- expect: refuse "%1"
+data %1 Ticket
+  | Issue: Int -> Ticket
+
+data Box a
+  | Pack: a -> Box a
+
+data Label a
+  | Tag: Int -> Label a
+
+discard: Box Int -> Int
+discard _ = 1
+
+ignore-label: Label Ticket -> Int
+ignore-label _ = 2
+
+bad: Box Ticket -> Box Ticket
+bad x = x
+
+main: Int
+main = 0

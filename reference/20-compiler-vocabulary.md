@@ -55,14 +55,14 @@ When a `.wit` adapter is generated, the compiler also synthesizes `WasiStream`, 
 | `vecStreamStep` | 1 | `Ref region (Vec n a) -> Step (Ref region (Vec n a)) a` | Producer step over a borrowed length-indexed vector. |
 | `refl` | 0 | `Eq x x` | Erased reflexivity witness. |
 | `congr` | 3 | `Eq a b -> Eq (f a) (f b)` | Erased congruence witness across a total function. |
-| `vec/get-copy` | 2 | `Copy a => Ref region (Vec n a) -> Fin n -> a` | Qualified only; no bare `get-copy` binding exists. |
+| `Vec/getCopy` | 2 | `Copy a => Ref region (Vec n a) -> Fin n -> a` | Qualified only; no bare `getCopy` binding exists. |
 
-Referencing `get-copy` unqualified is rejected:
+Referencing `getCopy` unqualified is rejected:
 
-<!-- cinch:reject contains="unknown name get-copy" -->
+<!-- cinch:reject contains="unknown name getCopy" -->
 ```cinch
 read-at: Ref region (Vec n Nat) -> Fin n -> Nat
-read-at v f = get-copy v f
+read-at v f = getCopy v f
 
 main: Int
 main = 0
@@ -114,13 +114,13 @@ Running two tasks inside a structured concurrency scope and consuming both linea
 
 <!-- cinch:run exit=0 -->
 ```cinch
-work: [Async r, Cancel r] Result Nat (Nat, Nat)
+work: [Async r, Cancel r, IO] Result Nat (Nat, Nat)
 work = withScope (\s -> do
   h <- spawn s (Ok 20)
   h2 <- spawn s (Ok 2)
   joinAllOrCancel s h h2)
 
-main: [Async r, Cancel r] Int
+main: [Async r, Cancel r, IO] Int
 main = case work of
   Ok (a, b) -> if a * 10 + b == 202 then 0 else 1
   Err _ -> 2
@@ -130,7 +130,7 @@ Dropping a `Task` handle without joining it fails with `consumed exactly once`. 
 
 ## Evidence and indexed bounds
 
-`decide` (indexed under [Special forms](#special-forms)) produces `Yes` or `No` values of the built-in `Dec` family, feeding indexed constructors like `Fin` and bounds-checked accessors like `vec/get-copy`:
+`decide` (indexed under [Special forms](#special-forms)) produces `Yes` or `No` values of the built-in `Dec` family, feeding indexed constructors like `Fin` and bounds-checked accessors like `Vec/getCopy`:
 
 <!-- cinch:run exit=0 -->
 ```cinch
@@ -140,7 +140,7 @@ safe-at n i = case decide (i < n) of
   No _ -> None
 
 read-at: Ref region (Vec n Nat) -> Fin n -> Nat
-read-at v f = vec/get-copy v f
+read-at v f = Vec/getCopy v f
 
 main: Int
 main = case safe-at 3 1 of
@@ -245,6 +245,8 @@ Standard-library `meta/*` modules provide ergonomic row builders and reusable an
 
 | Module | Contents |
 | --- | --- |
+| `meta/attr` | Zero-keyword typed attributes as sealed `Table Closed (Attached a)` bindings (`attr`, `attr-defaults`, `AttrTarget`, `Attached`). |
+| `meta/tables` | First-class `Table Closed` compiler reflection tables (`modules`, `types`, `fields`, `ctors`, `functions`, `calls`, `derive-requests`) and `Table Open` compiler sinks (`diagnostics`, `type-decls`, `instance-decls`, `value-decls`, `tests`, `artifacts`). |
 | `meta/compiler` | Smart builders (`diag/*`, `decl/*`, `test/*`, `artifact/*`, `wrap/*`) for `compiler/*` inserts. |
 | `meta/ast` | Structural constructors (`ast/alt`, `ast/pat-ctor`, `ast/field-pat`, `ast/field-init`, `ast/stmt`, `type-ref`). |
 | `meta/lattice` | `Lattice` signature (`bottom`, `join`, `widen`) and combinators (`BoolOr`, `BoolAnd`, `Max`, `Min`, `Set`, `Map`, `Const`, `Priority`). |
@@ -511,8 +513,10 @@ Everything outside the tables above lives in standard-library `.cinch` modules (
 | Machine scalars | `data/machine` | `checked-add-u8`, `u8-to-i32`, `max-bound-i64` |
 | Text, bytes, symbols, chars | `data/string`, `data/bytes`, `data/symbol`, `data/char` | `string/to-bytes`, `bytes/get`, `intern`, `char/code` |
 | Containers | `data/list`, `data/option`, `data/result`, `data/map` | `option/map`, `Ok`, `map-lookup` |
+| Generic conversions | `data/convert`, `meta/derive/convert` | `From`, `TryFrom`, `As`, `FromK`, `AsK`, `into`, `via`, `try-into`, `into-k`, `retype`, `Iso`, `Prism`, `FromCommutes`, `Convert` (with built-in constraints `Apart` / `s # t` and `ReprInto`) |
+| Relational tables & Datalog | `data/table`, `data/query`, `data/finite` | `Table`, `TotalTable`, `Open`, `Closed`, `Equiv`, `close-total`, `lookup-total`, `open-equiv`, `Query`, `by`, `explain`, `min`, `fold` |
 | Optics | `optic`, `optic/mapped` | `Optic`, `IxOptic`, `get`, `preview`, `set`, `over`, `>>>` |
-| Relational metaprogramming | `meta/compiler`, `meta/ast`, `meta/lattice`, `meta/derive`, `meta/std`, `meta/taint` | `diag/error`, `Lattice`, `ParamNeeds`, `calls/repeated`, `TaintConfig` |
+| Relational metaprogramming | `meta/attr`, `meta/tables`, `meta/derive/finite`, `meta/compiler`, `meta/ast`, `meta/lattice`, `meta/derive`, `meta/std`, `meta/taint` | `attr`, `attr-defaults`, `Attached`, `foreign-key`, `diag/error`, `Lattice`, `ParamNeeds`, `TaintConfig` |
 | High-level I/O & concurrency | `effect/sequencing`, `effect/io`, `effect/concurrent`, `effect/fs` | `fs/read`, `read-config-bytes`, `fetch` |
 
-Prefer the high-level wrappers in `effect/io` and `effect/concurrent` over calling low-level installed primitives (`ioRead`, `ioWrite`, `spawn`) directly.
+Prefer the high-level wrappers in `effect/io` and `effect/concurrent` over calling low-level installed primitives (`ioRead`, `ioWrite`, `spawn`) directly. Compile-time table and stratification diagnostics (`E-TABLE-INCOMPLETE`, `E-TABLE-KEY-CONFLICT`, `E-QUERY-STRATIFY`, `E-META-STRATIFY`, `E-META-TARGET`, `E-META-CONVERGENCE`) are cataloged in [Chapter 14](14-staging-and-macros.md#cli-tools-editor-feedback-and-diagnostics) and [Chapter 21](21-editors-and-diagnostics.md#metaprogramming-and-wrapper-diagnostic-codes).

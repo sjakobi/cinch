@@ -55,6 +55,7 @@ import data/string hiding (
 import function/combinators (flip)
 import text/json (canonical-bytes, digest-hex, parse-json, print)
 import text/parse (Failed, Outcome, Parsed)
+import text/sha256 as sha256
 
 export ManifestSurvey (..)
 export manifest-survey, manifest-parses, manifest-canonical
@@ -110,7 +111,7 @@ bytes-equal-from a b i =
 -- The content identity of already canonical bytes: the value
 -- `canonical-hash` computes, without canonicalizing a value again.
 content-identity: Bytes -> String
-content-identity canonical = digest-hex (sha256-bytes canonical)
+content-identity canonical = digest-hex (sha256/sum canonical)
 
 -- ---------------------------------------------------------- round trips
 

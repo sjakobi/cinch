@@ -11,29 +11,36 @@
 -- validates UTF-8. Header blocks are read without the stricter field-name rules
 -- of HTTP, and dates accept the obsolete forms of RFC 5322.
 
-import text/time/rfc2822 as rfc2822
-import data/string as string
 import data/bool as bool
-import data/bytes as bytes
 import data/bytes hiding (set)
+import data/bytes as bytes
 import data/bytes/build as build
 import data/ip-addr
 import data/list
 import data/machine
 import data/nat
 import data/result hiding (map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
 import data/time/offset (Offset)
 import data/time/timestamp (Timestamp)
 import data/wide
 import text/mime (
-  WordEncoder, b-encoding, q-encoding, word-encode-bytes, word-token, word-token-charset,
-  word-token-content, convert-known-charset)
-import text/text-proto (MimeHeader, mime-header, header-add, header-get, header-keys, canonical-header-key)
+  WordEncoder, b-encoding, convert-known-charset, q-encoding, word-encode-bytes, word-token,
+  word-token-charset, word-token-content
+)
 import text/show (nat-to-string)
+import text/text-proto (
+  MimeHeader, canonical-header-key, header-add, header-get, header-keys, mime-header
+)
 import text/time/rfc2822 (timestamp-from-lenient)
+import text/time/rfc2822 as rfc2822
 
-export Error, NoAddress, ExpectedComma, ExpectedSingleAddress, EmptyGroup, GroupWithMultipleAddresses
+export Error, NoAddress, ExpectedComma, ExpectedSingleAddress, EmptyGroup,
+  GroupWithMultipleAddresses
 export MissingAtOrAngleAddress, NoAngleAddress, UnclosedAngleAddress, BadComment, NoAddrSpec
 export EmptyQuotedLocalPart, MissingAtInAddrSpec, NoDomain, InvalidAtom, LeadingDot, DoubleDot
 export TrailingDot, InvalidUtf8, UnclosedQuotedString, BadQuotedCharacter, UnclosedDomainLiteral

@@ -1,11 +1,14 @@
-import data/result
-import effect/arena
+-- expect: refuse "Ping"
+import data/result (Err, Ok)
+import mem/heap (try-with-heap)
+import mem/heap as heap
 
 effect Ping
   ping: [Ping] Int
 
+-- Effectful operations are forbidden inside pure `try-with-heap` (`([] a)`).
 bad: [Ping] Int
-bad = case with-arena (\tok -> ping) of
+bad = case try-with-heap (heap/fixed (4096: Usize)) ping of
   Ok v -> v
   Err _ -> 0
 

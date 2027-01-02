@@ -78,7 +78,7 @@ use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::os::unix::net::{UnixDatagram, UnixListener, UnixStream};
 use std::sync::atomic::{AtomicI64, Ordering};
-use std::sync::{LazyLock, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
 
 use crate::platform::{io_code, io_code_errno, INVALID_ARGUMENT};
@@ -90,24 +90,17 @@ enum LiveStream {
 }
 
 impl LiveStream {
-    fn try_clone(&self) -> std::io::Result<Self> {
+    fn read_once(&self, buf: &mut [u8]) -> std::io::Result<usize> {
         match self {
-            LiveStream::Tcp(s) => s.try_clone().map(LiveStream::Tcp),
-            LiveStream::Unix(s) => s.try_clone().map(LiveStream::Unix),
+            LiveStream::Tcp(s) => (&*s).read(buf),
+            LiveStream::Unix(s) => (&*s).read(buf),
         }
     }
 
-    fn read_once(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+    fn write_all_bytes(&self, data: &[u8]) -> std::io::Result<()> {
         match self {
-            LiveStream::Tcp(s) => s.read(buf),
-            LiveStream::Unix(s) => s.read(buf),
-        }
-    }
-
-    fn write_all_bytes(&mut self, data: &[u8]) -> std::io::Result<()> {
-        match self {
-            LiveStream::Tcp(s) => s.write_all(data),
-            LiveStream::Unix(s) => s.write_all(data),
+            LiveStream::Tcp(s) => (&*s).write_all(data),
+            LiveStream::Unix(s) => (&*s).write_all(data),
         }
     }
 
@@ -131,6 +124,13 @@ impl LiveStream {
             LiveStream::Unix(s) => s.shutdown(how),
         }
     }
+
+    fn raw_fd(&self) -> i64 {
+        match self {
+            LiveStream::Tcp(s) => i64::from(s.as_raw_fd()),
+            LiveStream::Unix(s) => i64::from(s.as_raw_fd()),
+        }
+    }
 }
 
 /// A live stream listener (TCP or Unix domain).
@@ -140,24 +140,24 @@ enum LiveListener {
 }
 
 impl LiveListener {
-    fn try_clone(&self) -> std::io::Result<Self> {
+    fn raw_fd(&self) -> i64 {
         match self {
-            LiveListener::Tcp(l) => l.try_clone().map(LiveListener::Tcp),
-            LiveListener::Unix(l) => l.try_clone().map(LiveListener::Unix),
+            LiveListener::Tcp(l) => i64::from(l.as_raw_fd()),
+            LiveListener::Unix(l) => i64::from(l.as_raw_fd()),
         }
     }
 }
 
 /// The live sockets, by handle word.
-static SOCKETS: LazyLock<Mutex<BTreeMap<i64, LiveStream>>> =
+static SOCKETS: LazyLock<Mutex<BTreeMap<i64, Arc<LiveStream>>>> =
     LazyLock::new(|| Mutex::new(BTreeMap::new()));
 
 /// The live stream listeners, by handle word.
-static LISTENERS: LazyLock<Mutex<BTreeMap<i64, LiveListener>>> =
+static LISTENERS: LazyLock<Mutex<BTreeMap<i64, Arc<LiveListener>>>> =
     LazyLock::new(|| Mutex::new(BTreeMap::new()));
 
 /// The live bound UDP sockets, by handle word.
-static UDP_SOCKETS: LazyLock<Mutex<BTreeMap<i64, UdpSocket>>> =
+static UDP_SOCKETS: LazyLock<Mutex<BTreeMap<i64, Arc<UdpSocket>>>> =
     LazyLock::new(|| Mutex::new(BTreeMap::new()));
 
 /// The next handle word. Handles are handed out once and never reused,
@@ -166,17 +166,17 @@ static NEXT_HANDLE: AtomicI64 = AtomicI64::new(1);
 
 /// The handle table (a poisoned lock is recovered: the table's
 /// invariant is per-entry, never per-call).
-fn table() -> std::sync::MutexGuard<'static, BTreeMap<i64, LiveStream>> {
+fn table() -> std::sync::MutexGuard<'static, BTreeMap<i64, Arc<LiveStream>>> {
     SOCKETS.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 /// The listener handle table.
-fn listener_table() -> std::sync::MutexGuard<'static, BTreeMap<i64, LiveListener>> {
+fn listener_table() -> std::sync::MutexGuard<'static, BTreeMap<i64, Arc<LiveListener>>> {
     LISTENERS.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 /// The bound UDP socket table.
-fn udp_table() -> std::sync::MutexGuard<'static, BTreeMap<i64, UdpSocket>> {
+fn udp_table() -> std::sync::MutexGuard<'static, BTreeMap<i64, Arc<UdpSocket>>> {
     UDP_SOCKETS.lock().unwrap_or_else(|e| e.into_inner())
 }
 
@@ -203,39 +203,39 @@ fn insert(stream: LiveStream) -> i64 {
 /// Publish a uniquely owned stream whose nonblocking mode is already set.
 fn insert_nonblocking(stream: LiveStream) -> i64 {
     let h = NEXT_HANDLE.fetch_add(1, Ordering::SeqCst);
-    table().insert(h, stream);
+    table().insert(h, Arc::new(stream));
     h
 }
 
 /// Take ownership of a bound listener and answer its handle word.
 fn insert_listener(listener: LiveListener) -> i64 {
     let h = NEXT_HANDLE.fetch_add(1, Ordering::SeqCst);
-    listener_table().insert(h, listener);
+    listener_table().insert(h, Arc::new(listener));
     h
 }
 
 /// Take ownership of a bound UDP socket and answer its handle word.
 fn insert_udp(sock: UdpSocket) -> i64 {
     let h = NEXT_HANDLE.fetch_add(1, Ordering::SeqCst);
-    udp_table().insert(h, sock);
+    udp_table().insert(h, Arc::new(sock));
     h
 }
 
-/// A dup of a live handle's stream, or `None` when the handle is not
-/// live. The dup is what the caller reads and writes through, so the
-/// table lock is released before any blocking call.
-fn dup(h: i64) -> Option<LiveStream> {
-    table().get(&h).and_then(|s| s.try_clone().ok())
+/// A shared handle reference to a live stream, or `None` when the handle is
+/// not live. Reading and writing through the `Arc` keeps the canonical fd
+/// number stable for reactor registration while releasing the table lock.
+fn dup(h: i64) -> Option<Arc<LiveStream>> {
+    table().get(&h).cloned()
 }
 
-/// A dup of a live listener handle so blocking `accept` runs outside the lock.
-fn dup_listener(h: i64) -> Option<LiveListener> {
-    listener_table().get(&h).and_then(|l| l.try_clone().ok())
+/// A shared handle reference to a live listener so blocking `accept` runs outside the lock.
+fn dup_listener(h: i64) -> Option<Arc<LiveListener>> {
+    listener_table().get(&h).cloned()
 }
 
-/// A dup of a live UDP socket so blocking `recv_from`/`send_to` runs outside the lock.
-fn dup_udp(h: i64) -> Option<UdpSocket> {
-    udp_table().get(&h).and_then(|u| u.try_clone().ok())
+/// A shared handle reference to a live UDP socket so blocking `recv_from`/`send_to` runs outside the lock.
+fn dup_udp(h: i64) -> Option<Arc<UdpSocket>> {
+    udp_table().get(&h).cloned()
 }
 
 /// A port word: the `u16` range only.
@@ -301,11 +301,32 @@ impl Budget {
     }
 
     fn wait(&self, fd: i64, write: bool) -> Result<(), i64> {
+        #[cfg(test)]
+        deadline_tests::notify_wait(self.wait_handle);
+
+        // 1. M:N Work-Stealing Fiber: edge-triggered readiness reactor (0 blocking threads).
+        #[cfg(not(target_family = "wasm"))]
+        if crate::sched::is_fiber_context() {
+            return crate::sched::reactor::wait_ready(
+                fd,
+                write,
+                Some(self.deadline),
+                self.honor_cancel,
+            );
+        }
+
+        // 2. 1:1 OS Thread with cancel interrupt fd (`eventfd` on Linux, `pipe` on Darwin).
+        #[cfg(not(target_family = "wasm"))]
+        if self.honor_cancel {
+            if let Some(res) = wait_os_thread_interruptible(fd, write, Some(self.deadline)) {
+                return res;
+            }
+        }
+
+        // 3. Direct / fallback wait (no sched::blocking overhead when not on a fiber).
         loop {
             let timeout = self.remaining()?.min(CANCEL_QUANTUM_NS);
-            #[cfg(test)]
-            deadline_tests::notify_wait(self.wait_handle);
-            let (ready, err) = crate::sched::blocking(|| crate::sys::tcp_wait(fd, write, timeout));
+            let (ready, err) = crate::sys::tcp_wait(fd, write, timeout);
             // The wait may have ended at the deadline or after cancellation.
             self.remaining()?;
             if ready > 0 {
@@ -316,6 +337,99 @@ impl Budget {
             }
         }
     }
+}
+
+/// Lazily allocate a per-task cancel interrupt descriptor and wait in `ppoll`/`poll`
+/// for instant `< 1 µs` cancellation on 1:1 OS threads (no 20 ms `CANCEL_QUANTUM_NS`).
+#[cfg(not(target_family = "wasm"))]
+fn wait_os_thread_interruptible(
+    fd: i64,
+    write: bool,
+    deadline_ns: Option<i64>,
+) -> Option<Result<(), i64>> {
+    if !crate::waker::is_os_threads() {
+        return None;
+    }
+    let task = crate::task::current_task()?;
+    if task.is_canceled() {
+        return Some(Err(-CANCELLED));
+    }
+
+    #[cfg(target_os = "linux")]
+    let (read_fd, write_fd) = {
+        let (efd, _) = crate::sys::eventfd_nonblock();
+        if efd < 0 {
+            return None;
+        }
+        (efd, efd)
+    };
+    #[cfg(target_os = "macos")]
+    let (read_fd, write_fd) = {
+        let Ok((r, w)) = crate::sys::pipe_nonblock() else {
+            return None;
+        };
+        (i64::from(r), i64::from(w))
+    };
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    return None;
+
+    struct CancelFdGuard {
+        read_fd: i64,
+        write_fd: i64,
+    }
+    impl Drop for CancelFdGuard {
+        fn drop(&mut self) {
+            let _ = crate::sys::close(self.read_fd);
+            if self.write_fd != self.read_fd {
+                let _ = crate::sys::close(self.write_fd);
+            }
+        }
+    }
+    let _guard = CancelFdGuard { read_fd, write_fd };
+
+    let hook_res = task.register_cancel_hook(Box::new(move || {
+        let one = 1u64.to_ne_bytes();
+        let _ = crate::sys::write(write_fd, &one);
+    }));
+    let Ok(hook_id) = hook_res else {
+        return Some(Err(-CANCELLED));
+    };
+
+    let outcome = loop {
+        if task.is_canceled() {
+            break Err(-CANCELLED);
+        }
+        let timeout_ns = match deadline_ns {
+            Some(dl) => {
+                let rem = dl - crate::platform::cinch_clock_monotonic_ns();
+                if rem <= 0 {
+                    break Err(-TIMED_OUT);
+                }
+                rem
+            }
+            None => -1,
+        };
+        let (ready, err) =
+            crate::sys::poll_wait_interruptible(fd, write, read_fd, timeout_ns);
+        if ready == 2 || task.is_canceled() {
+            break Err(-CANCELLED);
+        }
+        if ready == 1 {
+            break Ok(());
+        }
+        if ready == 0 {
+            if deadline_ns.is_some() {
+                break Err(-TIMED_OUT);
+            }
+            continue;
+        }
+        if err != crate::sys::EINTR {
+            break Err(-io_code_errno(err));
+        }
+    };
+
+    let _ = task.unregister_cancel_hook(hook_id);
+    Some(outcome)
 }
 
 fn connect_until(ip: IpAddr, port: u16, budget: &Budget) -> Result<TcpStream, i64> {
@@ -399,13 +513,16 @@ pub unsafe extern "C" fn cinch_net_read_until(h: i64, max: i64, deadline: i64, h
         Ok(budget) => budget,
         Err(error) => return error,
     };
-    let Some(LiveStream::Tcp(stream)) = dup(h) else {
+    let Some(s) = dup(h) else {
+        return -INVALID_ARGUMENT;
+    };
+    let LiveStream::Tcp(ref stream) = *s else {
         return -INVALID_ARGUMENT;
     };
     #[cfg(test)]
     let budget = budget.with_handle(h);
     let mut buf = vec![0u8; max];
-    match read_until(&stream, &mut buf, &budget) {
+    match read_until(stream, &mut buf, &budget) {
         Ok(n) => {
             buf.truncate(n);
             crate::abi::box_bytes(crate::bytes::Bytes::from(buf))
@@ -447,13 +564,16 @@ pub unsafe extern "C" fn cinch_net_write_until(h: i64, data: i64, deadline: i64,
         Ok(budget) => budget,
         Err(error) => return error,
     };
-    let Some(LiveStream::Tcp(stream)) = dup(h) else {
+    let Some(s) = dup(h) else {
+        return -INVALID_ARGUMENT;
+    };
+    let LiveStream::Tcp(ref stream) = *s else {
         return -INVALID_ARGUMENT;
     };
     let data = unsafe { crate::abi::as_bytes(data) }.as_slice();
     #[cfg(test)]
     let budget = budget.with_handle(h);
-    match write_until(&stream, data, &budget) {
+    match write_until(stream, data, &budget) {
         Ok(n) => n as i64,
         Err(error) => error,
     }
@@ -463,8 +583,12 @@ pub unsafe extern "C" fn cinch_net_write_until(h: i64, data: i64, deadline: i64,
 /// into blocking descriptor mode. Only this wait is unbounded unless a
 /// `cinch_net_set_*_timeout` deadline is active on the handle.
 fn wait_blocking(fd: i64, write: bool) -> Result<(), i64> {
+    #[cfg(not(target_family = "wasm"))]
+    if crate::sched::is_fiber_context() {
+        return crate::sched::reactor::wait_ready(fd, write, None, false);
+    }
     loop {
-        let (ready, err) = crate::sched::blocking(|| crate::sys::tcp_wait(fd, write, -1));
+        let (ready, err) = crate::sys::tcp_wait(fd, write, -1);
         if ready > 0 {
             return Ok(());
         }
@@ -475,12 +599,16 @@ fn wait_blocking(fd: i64, write: bool) -> Result<(), i64> {
 }
 
 fn wait_with_timeout(fd: i64, write: bool, deadline_ns: i64) -> Result<(), i64> {
+    #[cfg(not(target_family = "wasm"))]
+    if crate::sched::is_fiber_context() {
+        return crate::sched::reactor::wait_ready(fd, write, Some(deadline_ns), false);
+    }
     loop {
         let rem = deadline_ns - crate::platform::cinch_clock_monotonic_ns();
         if rem <= 0 {
             return Err(-TIMED_OUT);
         }
-        let (ready, err) = crate::sched::blocking(|| crate::sys::tcp_wait(fd, write, rem));
+        let (ready, err) = crate::sys::tcp_wait(fd, write, rem);
         if ready > 0 {
             return Ok(());
         }
@@ -652,11 +780,12 @@ mod deadline_tests {
             i64::from(listener.local_addr().unwrap().port()), deadline(1000), 1) };
         assert!(h > 0, "connect: {h}");
         let (mut peer, _) = listener.accept().unwrap();
-        let LiveStream::Tcp(stream) = dup(h).unwrap() else {
+        let s = dup(h).unwrap();
+        let LiveStream::Tcp(ref stream) = *s else {
             panic!("expected tcp stream");
         };
         assert_eq!(crate::sys::tcp_buffer(i64::from(stream.as_raw_fd()), true, 4096), (0, 0));
-        drop(stream);
+        drop(s);
         let payload = vec![0x5au8; 1024 * 1024];
         let word = bytes(&payload);
         let budget = deadline(100);
@@ -675,18 +804,18 @@ mod deadline_tests {
     #[test]
     fn close_interrupts_a_live_legacy_dup_read() {
         let (h, _held_peer) = pair("127.0.0.1");
-        // Hold an actual dup and synchronize on its WouldBlock/readiness
+        // Hold an actual Arc handle reference and synchronize on its WouldBlock/readiness
         // wait before closing. A raw nonblocking read alone would return
         // EAGAIN immediately and would not test the legacy blocking API.
-        let LiveStream::Tcp(stream) = dup(h).unwrap() else {
-            panic!("expected tcp stream");
-        };
+        let s = dup(h).unwrap();
+        assert!(matches!(*s, LiveStream::Tcp(_)), "expected tcp stream");
         let (entered_tx, entered_rx) = mpsc::channel();
         let (done_tx, done_rx) = mpsc::channel();
         WAITING.lock().unwrap().insert(h, entered_tx);
         let reader = std::thread::spawn(move || {
+            let LiveStream::Tcp(ref stream) = *s else { unreachable!() };
             let mut buf = [0u8; 1];
-            let result = read_blocking(&stream, &mut buf, h);
+            let result = read_blocking(stream, &mut buf, h);
             done_tx.send(result).unwrap();
         });
         entered_rx.recv_timeout(ACK_TIMEOUT).unwrap();
@@ -795,11 +924,12 @@ mod deadline_tests {
             i64::from(listener.local_addr().unwrap().port()), deadline(1000), 1) };
         assert!(h > 0, "connect: {h}");
         let (_held_peer, _) = listener.accept().unwrap();
-        let LiveStream::Tcp(stream) = dup(h).unwrap() else {
+        let s = dup(h).unwrap();
+        let LiveStream::Tcp(ref stream) = *s else {
             panic!("expected tcp stream");
         };
         assert_eq!(crate::sys::tcp_buffer(i64::from(stream.as_raw_fd()), true, 4096), (0, 0));
-        drop(stream);
+        drop(s);
         let (ready_tx, ready_rx) = mpsc::channel();
         let (done_tx, done_rx) = mpsc::channel();
         WAITING.lock().unwrap().insert(h, ready_tx);
@@ -829,11 +959,12 @@ mod deadline_tests {
             i64::from(listener.local_addr().unwrap().port())) };
         assert!(h > 0, "legacy connect: {h}");
         let (mut peer, _) = listener.accept().unwrap();
-        let LiveStream::Tcp(stream) = dup(h).unwrap() else {
+        let s = dup(h).unwrap();
+        let LiveStream::Tcp(ref stream) = *s else {
             panic!("expected tcp stream");
         };
         assert_eq!(crate::sys::tcp_buffer(i64::from(stream.as_raw_fd()), true, 4096), (0, 0));
-        drop(stream);
+        drop(s);
         let payload = crate::abi::box_bytes(crate::bytes::Bytes::from(vec![0x5au8; LEN]));
         let (ready_tx, ready_rx) = mpsc::channel();
         WAITING.lock().unwrap().insert(h, ready_tx);
@@ -887,6 +1018,10 @@ fn timeout_of(ms: i64) -> Option<Option<Duration>> {
 /// errors. This legacy API is explicitly blocking, including resolution.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_net_tcp_connect(host: i64, port: i64) -> i64 {
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_TCP_CONNECT, host, port, 0) {
+        return res;
+    }
     let Some(name) = (unsafe { host_of(host) }) else {
         return -INVALID_ARGUMENT;
     };
@@ -946,7 +1081,7 @@ pub extern "C" fn cinch_net_set_read_timeout(h: i64, timeout_ms: i64) -> i64 {
         return -INVALID_ARGUMENT;
     };
     if let Some(s) = dup(h) {
-        if let LiveStream::Tcp(_) = s {
+        if let LiveStream::Tcp(_) = *s {
             tcp_timeouts_table().entry(h).or_default().0 = dur;
         }
         return match s.set_read_timeout(dur) {
@@ -971,7 +1106,7 @@ pub extern "C" fn cinch_net_set_write_timeout(h: i64, timeout_ms: i64) -> i64 {
         return -INVALID_ARGUMENT;
     };
     if let Some(s) = dup(h) {
-        if let LiveStream::Tcp(_) = s {
+        if let LiveStream::Tcp(_) = *s {
             tcp_timeouts_table().entry(h).or_default().1 = dur;
         }
         return match s.set_write_timeout(dur) {
@@ -993,6 +1128,10 @@ pub extern "C" fn cinch_net_set_write_timeout(h: i64, timeout_ms: i64) -> i64 {
 /// or the negated error code.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_net_tcp_listen(host: i64, port: i64) -> i64 {
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_TCP_LISTEN, host, port, 0) {
+        return res;
+    }
     let Some(name) = (unsafe { host_of(host) }) else {
         return -INVALID_ARGUMENT;
     };
@@ -1010,15 +1149,35 @@ pub unsafe extern "C" fn cinch_net_tcp_listen(host: i64, port: i64) -> i64 {
 /// `cinch_net_close`), or the negated error code.
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_net_tcp_accept(h: i64) -> i64 {
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_TCP_ACCEPT, h, 0, 0) {
+        return res;
+    }
     let Some(l) = dup_listener(h) else {
         return -INVALID_ARGUMENT;
     };
-    match l {
-        LiveListener::Tcp(tl) => match tl.accept() {
+    #[cfg(not(target_family = "wasm"))]
+    if crate::sched::is_fiber_context() {
+        let fd = l.raw_fd();
+        loop {
+            let (ready, err) = crate::sys::tcp_wait(fd, false, 0);
+            if ready > 0 {
+                break;
+            }
+            if ready < 0 && err != crate::sys::EINTR {
+                return -io_code_errno(err);
+            }
+            if let Err(code) = crate::sched::reactor::wait_ready(fd, false, None, true) {
+                return code;
+            }
+        }
+    }
+    match *l {
+        LiveListener::Tcp(ref tl) => match tl.accept() {
             Ok((stream, _peer)) => insert(LiveStream::Tcp(stream)),
             Err(e) => -io_code(&e),
         },
-        LiveListener::Unix(ul) => match ul.accept() {
+        LiveListener::Unix(ref ul) => match ul.accept() {
             Ok((stream, _peer)) => insert(LiveStream::Unix(stream)),
             Err(e) => -io_code(&e),
         },
@@ -1032,12 +1191,12 @@ pub extern "C" fn cinch_net_listener_addr(h: i64) -> i64 {
     let Some(l) = dup_listener(h) else {
         return -INVALID_ARGUMENT;
     };
-    match l {
-        LiveListener::Tcp(tl) => match tl.local_addr() {
+    match *l {
+        LiveListener::Tcp(ref tl) => match tl.local_addr() {
             Ok(addr) => crate::abi::box_bytes(crate::bytes::Bytes::from(addr.to_string().into_bytes())),
             Err(e) => -io_code(&e),
         },
-        LiveListener::Unix(ul) => match ul.local_addr() {
+        LiveListener::Unix(ref ul) => match ul.local_addr() {
             Ok(addr) => {
                 let bytes = addr
                     .as_pathname()
@@ -1053,10 +1212,18 @@ pub extern "C" fn cinch_net_listener_addr(h: i64) -> i64 {
 /// Close a TCP or Unix listener handle: 0, or `-INVALID_ARGUMENT` if not live.
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_net_listener_close(h: i64) -> i64 {
-    if listener_table().remove(&h).is_some() {
-        0
-    } else {
-        -INVALID_ARGUMENT
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_NET_LISTENER_CLOSE, h, 0, 0) {
+        return res;
+    }
+    match listener_table().remove(&h) {
+        Some(listener) => {
+            #[cfg(not(target_family = "wasm"))]
+            crate::sched::reactor::notify_fd_closed(listener.raw_fd());
+            drop(listener);
+            0
+        }
+        None => -INVALID_ARGUMENT,
     }
 }
 
@@ -1120,6 +1287,20 @@ pub unsafe extern "C" fn cinch_net_udp_recv_from(h: i64, max: i64) -> i64 {
     };
     let mut buf = vec![0u8; max];
     loop {
+        #[cfg(not(target_family = "wasm"))]
+        if crate::sched::is_fiber_context() {
+            let fd = i64::from(sock.as_raw_fd());
+            let (ready, err) = crate::sys::tcp_wait(fd, false, 0);
+            if ready <= 0 {
+                if ready < 0 && err != crate::sys::EINTR {
+                    return -io_code_errno(err);
+                }
+                if let Err(code) = crate::sched::reactor::wait_ready(fd, false, None, true) {
+                    return code;
+                }
+                continue;
+            }
+        }
         match sock.recv_from(&mut buf) {
             Ok((n, peer)) => {
                 let peer_str = peer.to_string();
@@ -1178,10 +1359,14 @@ pub extern "C" fn cinch_net_udp_addr(h: i64) -> i64 {
 /// Close bound UDP socket handle `h`: 0, or `-INVALID_ARGUMENT` if not live.
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_net_udp_close(h: i64) -> i64 {
-    if udp_table().remove(&h).is_some() {
-        0
-    } else {
-        -INVALID_ARGUMENT
+    match udp_table().remove(&h) {
+        Some(sock) => {
+            #[cfg(not(target_family = "wasm"))]
+            crate::sched::reactor::notify_fd_closed(i64::from(sock.as_raw_fd()));
+            drop(sock);
+            0
+        }
+        None => -INVALID_ARGUMENT,
     }
 }
 
@@ -1235,18 +1420,22 @@ pub unsafe extern "C" fn cinch_net_unix_dgram_send(path: i64, data: i64) -> i64 
 /// negated error code (including `-TIMED_OUT` when a read timeout expires).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_net_read(h: i64, max: i64) -> i64 {
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_NET_READ, h, max, 0) {
+        return res;
+    }
     let Ok(max) = usize::try_from(max) else {
         return -INVALID_ARGUMENT;
     };
     if max == 0 {
         return -INVALID_ARGUMENT;
     }
-    let Some(mut s) = dup(h) else {
+    let Some(s) = dup(h) else {
         return -INVALID_ARGUMENT;
     };
     let mut buf = vec![0u8; max];
-    match s {
-        LiveStream::Tcp(ref s) => match read_blocking(s, &mut buf, h) {
+    match *s {
+        LiveStream::Tcp(ref tcp) => match read_blocking(tcp, &mut buf, h) {
             Ok(n) => {
                 buf.truncate(n);
                 crate::abi::box_bytes(crate::bytes::Bytes::from(buf))
@@ -1272,12 +1461,16 @@ pub unsafe extern "C" fn cinch_net_read(h: i64, max: i64) -> i64 {
 /// The legacy signal discipline is described in the module header.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_net_write(h: i64, data: i64) -> i64 {
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_NET_WRITE, h, data, 0) {
+        return res;
+    }
     let data = unsafe { crate::abi::as_bytes(data) }.as_slice();
-    let Some(mut s) = dup(h) else {
+    let Some(s) = dup(h) else {
         return -INVALID_ARGUMENT;
     };
-    match s {
-        LiveStream::Tcp(ref mut tcp) => {
+    match *s {
+        LiveStream::Tcp(ref tcp) => {
             let deadline_ns = tcp_timeouts_table()
                 .get(&h)
                 .and_then(|t| t.1)
@@ -1287,7 +1480,7 @@ pub unsafe extern "C" fn cinch_net_write(h: i64, data: i64) -> i64 {
                 });
             let mut written = 0;
             while written < data.len() {
-                match tcp.write(&data[written..]) {
+                match (&*tcp).write(&data[written..]) {
                     Ok(0) => return -crate::platform::IO_ERROR,
                     Ok(n) => written += n,
                     Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
@@ -1319,10 +1512,16 @@ pub unsafe extern "C" fn cinch_net_write(h: i64, data: i64) -> i64 {
 /// rather than a no-op: the handle word is gone.
 #[unsafe(no_mangle)]
 pub extern "C" fn cinch_net_close(h: i64) -> i64 {
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(res) = crate::waker::try_call_driver_hook(crate::waker::DRIVER_SLOT_NET_CLOSE, h, 0, 0) {
+        return res;
+    }
     let stream = table().remove(&h);
     tcp_timeouts_table().remove(&h);
     match stream {
         Some(stream) => {
+            #[cfg(not(target_family = "wasm"))]
+            crate::sched::reactor::notify_fd_closed(stream.raw_fd());
             // shutdown affects the underlying socket, not only this dup.
             // Never hold the registry mutex across even this OS operation.
             let _ = stream.shutdown(Shutdown::Both);

@@ -4,11 +4,12 @@ data Box a = {
   name: String,
 }
 make = Box { value = 42, name = "kept", zed = 7 }
-nested = use (Box { value = Other.Pair { second = 2, first = 1 }, zed = 0, name = "nested" })
+nested = use (Box { value = other/Pair { second = 2, first = 1 }, zed = 0, name = "nested" })
 read (Box { value = x, zed = n }) = x
 project box = (box).value
 direct box = box.value
-qualified = Module.value.field
+qualified = other/value.field
 applied = (make 42).value
 empty = Box {}
+trailing = Box { value = 42, }
 duplicates = Box { value = 1, value = 2 }

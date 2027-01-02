@@ -3,16 +3,22 @@
 -- delay failures until preceding complete output is drained. Zero reads do not
 -- advance either source; errors remain sticky. No adapter closes a borrowed sink.
 
-import effect/stream as stream
-import effect/stream (ByteReader, ByteWriter, StreamError, EncodingError, read, reader-from-bytes, write-all)
-import text/base64/encoding (
-  Encoding, InputError, input-error-offset, input-error-message, Encoder, encoder, encoder-feed,
-  encoder-finish, Decoder, decoder, decoder-feed, decoder-finish, decoder-error)
 import data/bytes
-import data/machine (eq-u64, max-bound-u64, u32-to-nat, wrapping-add-u64, wrapping-i64-to-u64, wrapping-shr-u64, wrapping-u64-to-u32)
+import data/machine (
+  eq-u64, max-bound-u64, u32-to-nat, wrapping-add-u64, wrapping-i64-to-u64, wrapping-shr-u64,
+  wrapping-u64-to-u32
+)
 import data/nat
 import data/option hiding (from-list)
 import data/result hiding (from, map)
+import effect/stream (
+  ByteReader, ByteWriter, EncodingError, StreamError, read, reader-from-bytes, write-all
+)
+import effect/stream as stream
+import text/base64/encoding (
+  Decoder, Encoder, Encoding, InputError, decoder, decoder-error, decoder-feed, decoder-finish,
+  encoder, encoder-feed, encoder-finish, input-error-message, input-error-offset
+)
 
 export Writer, writer, write, finish, writer-sink
 export reader

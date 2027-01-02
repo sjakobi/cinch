@@ -5,11 +5,11 @@
 -- counts). Members come out in ascending order; every cost and boundary is
 -- the tree's (see that module's header).
 
-import data/mutable/btree as btree
 import data/list as list
+import data/mutable/btree (BTreeMap)
+import data/mutable/btree as btree
 import data/option
 import relation/ord
-import data/mutable/btree (BTreeMap)
 
 export BTreeSet, new, size, is-empty, insert, member
 export delete, min, max, pop-min, pop-max

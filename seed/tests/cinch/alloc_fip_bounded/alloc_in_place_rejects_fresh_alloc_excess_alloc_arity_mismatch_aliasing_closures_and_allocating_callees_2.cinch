@@ -1,6 +1,7 @@
 -- expect: refuse "in-place" "Cons"
 import data/list as list
-#[alloc("in-place")]
+import mem/heap (in-place)
+#[in-place]
 dupHead: list/List Int -> list/List Int
 dupHead xs = case xs of
   list/Nil -> list/Nil

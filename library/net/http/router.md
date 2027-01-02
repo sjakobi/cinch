@@ -61,7 +61,7 @@ Startup route builder holding per-method (`0..8`) compressed radix tries.
 </article>
 
 <article class="doc-entry" id="t-Frozen">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Frozen</strong></code><span class="doc-sig-links"><a href="#t-Frozen" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L263" title="View source at line 263">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Frozen</strong></code><span class="doc-sig-links"><a href="#t-Frozen" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L264" title="View source at line 264">Source</a></span></div>
 <div class="doc-body">
 
 Handle to the single contiguous frozen DMA router slab.
@@ -75,7 +75,7 @@ atomic reference-counting traffic.
 </article>
 
 <article class="doc-entry" id="t-ParamSpan">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ParamSpan</strong></code><span class="doc-sig-links"><a href="#t-ParamSpan" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L245" title="View source at line 245">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ParamSpan</strong></code><span class="doc-sig-links"><a href="#t-ParamSpan" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L248" title="View source at line 248">Source</a></span></div>
 <div class="doc-body">
 
 8-byte POD parameter capture span (byte offset and length into input path).
@@ -86,7 +86,7 @@ atomic reference-counting traffic.
 </article>
 
 <article class="doc-entry" id="t-RouteMatch">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RouteMatch</strong></code><span class="doc-sig-links"><a href="#t-RouteMatch" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L252" title="View source at line 252">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RouteMatch</strong></code><span class="doc-sig-links"><a href="#t-RouteMatch" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L254" title="View source at line 254">Source</a></span></div>
 <div class="doc-body">
 
 8-byte POD route match result (`match-kind`: 0=NotFound, 1=Matched, 2=MethodNotAllowed).
@@ -99,7 +99,7 @@ atomic reference-counting traffic.
 # Values
 
 <article class="doc-entry" id="v-add">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Builder" title="net/http/router.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Builder" title="net/http/router.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L1673" title="View source at line 1673">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Builder" title="net/http/router.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Builder" title="net/http/router.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L1672" title="View source at line 1672">Source</a></span></div>
 <div class="doc-body">
 
 Register `(method, pattern, handler-id)` into `builder`.
@@ -114,7 +114,7 @@ static, `:param`, and `*wildcard` routes immediately.
 </article>
 
 <article class="doc-entry" id="v-builder-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">builder-new</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Builder" title="net/http/router.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-builder-new" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L1367" title="View source at line 1367">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">builder-new</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Builder" title="net/http/router.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-builder-new" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L1366" title="View source at line 1366">Source</a></span></div>
 <div class="doc-body">
 
 Create an empty startup `RouterBuilder`.
@@ -123,7 +123,7 @@ Create an empty startup `RouterBuilder`.
 </article>
 
 <article class="doc-entry" id="v-destroy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Frozen" title="net/http/router.Frozen">Frozen</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-destroy" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L2040" title="View source at line 2040">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Frozen" title="net/http/router.Frozen">Frozen</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-destroy" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L2039" title="View source at line 2039">Source</a></span></div>
 <div class="doc-body">
 
 Unmap the DMA slab backing `router`.
@@ -132,7 +132,7 @@ Unmap the DMA slab backing `router`.
 </article>
 
 <article class="doc-entry" id="v-freeze">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">freeze</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Builder" title="net/http/router.Builder">Builder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Frozen" title="net/http/router.Frozen">Frozen</a></code><span class="doc-sig-links"><a href="#v-freeze" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L1984" title="View source at line 1984">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">freeze</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Builder" title="net/http/router.Builder">Builder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/http/router/#t-Frozen" title="net/http/router.Frozen">Frozen</a></code><span class="doc-sig-links"><a href="#v-freeze" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L1983" title="View source at line 1983">Source</a></span></div>
 <div class="doc-body">
 
 Freeze `builder` into a single contiguous 4 KiB-aligned DMA slab (`RouterFrozen`).
@@ -170,11 +170,11 @@ of byte length `path-len` for `method` (`0..8`), writing up to 8 captured
 </article>
 
 <article class="doc-entry" id="v-max-methods">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-methods</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-max-methods" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L119" title="View source at line 119">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-methods</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-max-methods" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L122" title="View source at line 122">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-max-params">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-params</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-max-params" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L124" title="View source at line 124">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-params</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-max-params" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L127" title="View source at line 127">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-method-bit">
@@ -186,15 +186,15 @@ of byte length `path-len` for `method` (`0..8`), writing up to 8 captured
 </article>
 
 <article class="doc-entry" id="v-node-kind-param">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">node-kind-param</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-node-kind-param" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L149" title="View source at line 149">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">node-kind-param</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-node-kind-param" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L152" title="View source at line 152">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-node-kind-static">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">node-kind-static</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-node-kind-static" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L144" title="View source at line 144">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">node-kind-static</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-node-kind-static" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L147" title="View source at line 147">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-node-kind-wildcard">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">node-kind-wildcard</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-node-kind-wildcard" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L154" title="View source at line 154">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">node-kind-wildcard</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-node-kind-wildcard" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L157" title="View source at line 157">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-param-get">
@@ -220,49 +220,49 @@ Returns `ParamSpan 0 0` if `params-out-addr == 0` or `idx >= 8`.
 </article>
 
 <article class="doc-entry" id="v-route-matched">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-matched</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-matched" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L134" title="View source at line 134">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-matched</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-matched" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L137" title="View source at line 137">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-route-method-connect">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-connect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-connect" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L109" title="View source at line 109">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-connect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-connect" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L112" title="View source at line 112">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-route-method-delete">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-delete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-delete" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L94" title="View source at line 94">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-delete</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-delete" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L97" title="View source at line 97">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-route-method-get">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-get</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-get" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L74" title="View source at line 74">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-get</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-get" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L77" title="View source at line 77">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-route-method-head">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-head</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-head" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L79" title="View source at line 79">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-head</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-head" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L82" title="View source at line 82">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-route-method-not-allowed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-not-allowed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-not-allowed" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L139" title="View source at line 139">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-not-allowed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-not-allowed" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L142" title="View source at line 142">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-route-method-options">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-options" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L104" title="View source at line 104">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-options" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L107" title="View source at line 107">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-route-method-patch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-patch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-patch" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L99" title="View source at line 99">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-patch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-patch" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L102" title="View source at line 102">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-route-method-post">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-post</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-post" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L84" title="View source at line 84">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-post</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-post" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L87" title="View source at line 87">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-route-method-put">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-put</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-put" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L89" title="View source at line 89">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-put</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-put" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L92" title="View source at line 92">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-route-method-trace">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-trace</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-trace" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L114" title="View source at line 114">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-method-trace</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-method-trace" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L117" title="View source at line 117">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-route-not-found">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-not-found</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-not-found" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L129" title="View source at line 129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">route-not-found</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-route-not-found" title="Permalink">#</a><a href="/packages/stdlib/net/http/router/source/#L132" title="View source at line 132">Source</a></span></div>
 </article>

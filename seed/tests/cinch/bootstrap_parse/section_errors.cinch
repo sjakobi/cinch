@@ -1,0 +1,13 @@
+preamble = "-- source: src/ignored.cinch"
+-- source: src/first.cinch
+start = 1
+-- Some short lines and a line longer than two complete windows.
+
+a = 1
+b = 2
+c = 3
+-- source: src/empty.cinch
+-- source: src/early.cinch
+broken = "no end
+-- source: src/later.cinch
+{- missing

@@ -1,17 +1,33 @@
+-- expect: run 42
 import data/list as list
-foreign import ccall "malloc" c-malloc: U64 -> [IO] U64
-foreign import ccall "free" c-free: U64 -> [IO] Unit
-foreign import ccall "cinch_global_allocator_mode" alloc-mode: [IO] I64
+import data/machine (bit-and-usize, bit-not-usize, le-usize, wrapping-add-usize, wrapping-sub-usize)
+import data/option (None, Option, Some)
+import mem/heap (Heap, Slab, SlabOps, global-heap)
+import mem/heap as heap
+import mem/slab as slab
 
-#[no-alloc]
-#[global-allocator("alloc")]
-my-alloc: U64 -> U64 -> [IO] U64
-my-alloc size _align = c-malloc size
+align-up: Usize -> Usize -> Usize
+align-up off align =
+  let mask = wrapping-sub-usize align (1: Usize) in
+  bit-and-usize (wrapping-add-usize off mask) (bit-not-usize mask)
 
-#[no-alloc]
-#[global-allocator("free")]
-my-free: U64 -> U64 -> U64 -> [IO] Unit
-my-free ptr _size _align = c-free ptr
+slab-bump-alloc: Usize -> Slab -> Usize -> Usize -> (Usize, Option Usize)
+slab-bump-alloc cur s sz al =
+  let start = align-up cur al in
+  let next = wrapping-add-usize start sz in
+  if le-usize next (slab/capacity s) then (next, Some start)
+  else (cur, None)
+
+slab-bump-free: Usize -> Slab -> Usize -> Usize -> Usize -> Usize
+slab-bump-free cur _s _off _sz _al = cur
+
+#[global-heap]
+root-heap: Heap
+root-heap = heap/from-slab (131072: Usize) (0: Usize) (SlabOps {
+  alloc = slab-bump-alloc,
+  free = slab-bump-free,
+  resize = None,
+})
 
 build: Int -> list/List Int
 build n =
@@ -23,8 +39,7 @@ sum-list xs = case xs of
   list/Nil -> 0
   list/Cons h t -> h + sum-list t
 
-main: [IO] Int
-main = do
-  mode <- alloc-mode
-  let xs = build 30
-  if mode == 2 && sum-list xs == 465 then 42 else 1
+main: Int
+main =
+  let xs = build 30 in
+  if sum-list xs == 465 then 42 else 1

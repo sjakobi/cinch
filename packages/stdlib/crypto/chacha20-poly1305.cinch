@@ -29,6 +29,7 @@ import data/wide (
   simd-u64x2-shr, u64-to-u128, u8-to-u128, wrapping-shl-u128, wrapping-shr-u128,
   wrapping-u128-to-u32, wrapping-u128-to-u64
 )
+import mem/heap (no-alloc)
 
 export ChaChaError, ChaKeySize, ChaNonceSize, ChaTooLarge, ChaAuthentication, chacha-error-message
 export chacha20-xor, xchacha20-xor, hchacha20, poly1305-mac, poly1305-verify

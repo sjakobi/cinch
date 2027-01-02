@@ -27,6 +27,16 @@
 -- searches here (`any`, `all`, `elem`, `find`) stop at the first
 -- deciding element.
 
+import algebra/arithmetic
+import algebra/monoid
+import algebra/semigroup
+import category/alternative
+import category/applicative hiding (replicate)
+import category/filterable (Filterable)
+import category/foldable hiding (fold-left1, fold-map, fold-right1, sum)
+import category/functor
+import category/monad
+import category/traversable
 -- `Data.List` reaches `Option`, `None` and `Some` through `Data.Core`
 -- (which declares them), so it does not import `Data.Option` too: a
 -- name imported from two homes is an ambiguity error, and the types
@@ -36,15 +46,6 @@ import data/from-list
 import data/ordering
 import relation/eq
 import relation/ord
-import algebra/arithmetic
-import algebra/semigroup
-import algebra/monoid
-import category/functor
-import category/applicative hiding (replicate)
-import category/monad
-import category/alternative
-import category/foldable hiding (sum, fold-map, fold-right1, fold-left1)
-import category/traversable
 
 export List (..), (:), map, foldr, length, sum
 export reverse, take, drop, nth, replicate, length-nat, is-empty
@@ -58,7 +59,6 @@ export transpose, sort, sort-by, group-by
 export intersperse, intercalate, nub, subsequences
 export append, append-left-identity, append-right-identity, append-associative, join-lists-append
 export is-empty-cons, append-cons, head-cons, tail-cons
-
 
 -- `List`, `Nil` and `Cons` are declared in `Data.Core` and re-exported
 -- here (that module's header says why: `Data.List` and `Data.Option`
@@ -608,21 +608,18 @@ join-lists xss = case xss of
 
 -- The list with later duplicates removed, keeping the first
 -- occurrence of each element (`base`'s `nub`; the `Eq` constraint is
--- what decides sameness).
+-- what decides sameness). Quadratic: for long lists import
+-- `data/distinct` and use `nub hashed` or `nub ordered`.
 nub: forall a. (eq: Eq a) => List a -> List a
-nub xs = case xs of
-  Nil -> Nil
-  Cons y ys -> Cons y (nub-skip y ys)
+nub xs = nub-unseen Nil xs
 
--- Private: the list with every element equal to `x` removed, then the
--- walk resumes on what is left. Every recursive argument is a
--- constructor sub-pattern of the scrutinee, so the descent is structural.
-nub-skip: forall a. (eq: Eq a) => a -> List a -> List a
-nub-skip x xs = case xs of
+-- Private: `nub xs` without the elements that are in `seen`.
+nub-unseen: forall a. (eq: Eq a) => List a -> List a -> List a
+nub-unseen seen xs = case xs of
   Nil -> Nil
-  Cons y ys -> case y == x of
-    True -> nub-skip x ys
-    False -> Cons y (nub-skip x ys)
+  Cons y ys -> case elem y seen of
+    True -> nub-unseen seen ys
+    False -> Cons y (nub-unseen (Cons y seen) ys)
 
 -- Every subsequence, the empty one first, in `base`'s order:
 -- `subsequences [a, b]` is `[[], [a], [b], [a, b]]`. The count is
@@ -781,6 +778,36 @@ instance Traversable_List: Traversable List
     Nil -> pure Nil
     Cons y ys -> lift-a2 (\b bs -> Cons b bs) (f y) (traverse f ys)
   sequence xs = traverse (\x -> x) xs
+
+list-filter-map-ef: forall a b ef. (a -> [..ef] Option b) -> List a -> List b -> [..ef] List b
+list-filter-map-ef f xs acc = case xs of
+  Nil -> reverse acc
+  Cons y ys -> case f y of
+    None -> list-filter-map-ef f ys acc
+    Some z -> list-filter-map-ef f ys (Cons z acc)
+
+list-filter-ef: forall a ef. (a -> [..ef] Bool) -> List a -> List a -> [..ef] List a
+list-filter-ef p xs acc = case xs of
+  Nil -> reverse acc
+  Cons y ys -> case p y of
+    False -> list-filter-ef p ys acc
+    True -> list-filter-ef p ys (Cons y acc)
+
+list-traverse-filter: forall f a b. (app: Applicative f) => (a -> f (Option b)) -> List a -> f (List b)
+list-traverse-filter f xs = case xs of
+  Nil -> pure Nil
+  Cons y ys ->
+    lift-a2
+      (\mb bs -> case mb of
+        None -> bs
+        Some b -> Cons b bs)
+      (f y)
+      (list-traverse-filter f ys)
+
+instance Filterable_List: Filterable List
+  filter-map f xs = list-filter-map-ef f xs Nil
+  filter p xs = list-filter-ef p xs Nil
+  traverse-filter f xs = list-traverse-filter f xs
 
 same-list-elems: forall a. (ea: Eq a) => List a -> List a -> Bool
 same-list-elems xs ys = case xs of

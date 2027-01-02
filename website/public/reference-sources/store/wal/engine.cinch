@@ -26,18 +26,18 @@
 --     discarding any torn/corrupted tail block while restoring exact
 --     `durable-lsn`, `chain-crc`, and 4 KiB `write-offset` for continued writes.
 
-import engine/mem/dma-pool as dma-pool
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
 import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
 import engine/mem/dma-pool (DmaPool, buf-addr)
-import engine/reactor/darwin (pread-dma, pwrite-dma, fsync-fd)
-import engine/sim (World, disk-open, disk-pwrite, disk-pread, disk-fsync)
+import engine/mem/dma-pool as dma-pool
+import engine/reactor/darwin (fsync-fd, pread-dma, pwrite-dma)
+import engine/sim (World, disk-fsync, disk-open, disk-pread, disk-pwrite)
 import engine/types
 import prim/atomic
 import store/wal/format
@@ -270,7 +270,6 @@ data DiskOps (r: Region) = {
   -- | Open/allocate a fresh WAL segment descriptor for `next-segment-id`.
   -- Returns a non-negative raw descriptor (`>= 0`) or a negated error code (`< 0`).
   wal-disk-rotate: U64 -> [IO, MVar, Mut r] I32,
-
 }
 -- | Construct a `WalDiskOps` backed by live macOS `F_NOCACHE` direct disk
 -- syscalls (`Engine.Reactor.Darwin`: `darwin-pwrite-dma`, `darwin-pread-dma`,
@@ -368,7 +367,6 @@ data Engine = {
   wal-batch-ptr: I64,
   -- | 4 KiB-aligned base address of the recovery/header scratch buffer (`buf 1`).
   wal-read-ptr: I64,
-
 }
 -- | Summary returned by `wal-recover` / `wal-recover-with`.
 data RecoveryReport = {
@@ -384,7 +382,6 @@ data RecoveryReport = {
   chain-crc: U32,
   -- | Terminal scan status (`wal-status-eof` on clean tail, or error code if torn tail stopped scan).
   stop-status: U32,
-
 }
 -- | Internal scalar-parameter worker for `wal-engine-new`.
 #[inline(never)]

@@ -1,0 +1,25 @@
+-- expect: refuse "ReprInto"
+module email
+  import data/convert (Convert)
+  
+  export Email, raw
+
+  #[repr(unboxed)]
+  data Email = { raw: String } deriving (Convert)
+
+  raw: Email -> String
+  raw e = e.raw
+
+module app
+  import data/convert (retype)
+  import email (Email)
+
+  export main
+
+  -- Container congruence is directional: `Array Email -> Array String` is valid,
+  -- whereas `Array String -> Array Email` must be statically rejected.
+  forge-many: Array String -> Array Email
+  forge-many xs = retype xs
+
+  main: Int
+  main = 0

@@ -1,0 +1,27 @@
+-- expect: refuse "ReprInto"
+module secret
+  import data/convert (Convert)
+  
+  export SecretKey, mk-secret
+
+  #[repr(unboxed)]
+  data SecretKey
+    | MkSecretKey String
+    deriving (Convert)
+
+  mk-secret: String -> SecretKey
+  mk-secret s = MkSecretKey s
+
+module app
+  import data/convert (retype)
+  import secret (SecretKey)
+
+  export main
+
+  -- Neither constructor nor projection is exported; `SecretKey` is nominal
+  -- in both directions outside `module secret`.
+  leak-secret: SecretKey -> String
+  leak-secret k = retype k
+
+  main: Int
+  main = 0

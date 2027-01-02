@@ -1,0 +1,10 @@
+-- expect: refuse "Disproved" "validated: true"
+
+import data/machine
+
+-- False claim: shifting left by 40 and back right by 40 loses the top 40 bits.
+proof bad-shift-roundtrip: (x: U64) -> Eq (wrapping-shr-u64 (wrapping-shl-u64 x 40) 40) x
+bad-shift-roundtrip x = by bv_decide
+
+main: Int
+main = 0

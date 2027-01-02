@@ -25,6 +25,7 @@ import cinch/elaboration (
 )
 import cinch/guarded (GuardedBinding)
 import cinch/index (IRigid)
+import cinch/parallel (chunk-list, default-tuning, tuning-chunk-size, with-phase-arena-option)
 import cinch/promote (PromotedFn)
 import cinch/proof (Equal, PCompare)
 import cinch/target (TargetProfile)
@@ -76,8 +77,21 @@ elaboration-unrepresented-contract: Elaboration -> Option String
 elaboration-unrepresented-contract result = case elaboration-core-sources result of
   Some sources ->
     let bindings = result.source-bindings
-    in unrepresented-elaboration-definition ((result.fams).tfs) ((result.fams).pfs)
-      (env-body-context bindings) (env-guarded-bindings bindings) (result.effects) (Some sources) (result.source-core)
+        bodies = env-body-context bindings
+        guards = env-guarded-bindings bindings
+        families = (result.fams).tfs
+        promoted = (result.fams).pfs
+        effects = result.effects
+        definitions = result.source-core
+        total = list/length-nat definitions
+    in if total < 16 then
+      with-phase-arena-option 65536 (unrepresented-elaboration-definition families promoted bodies guards effects (Some sources)) definitions
+    else
+      -- Replay against the same immutable context. Ordered batches keep
+      -- the first refusal in source order regardless of completion order.
+      let chunks = chunk-list (tuning-chunk-size default-tuning total) definitions
+          results = parMap (with-phase-arena-option 65536 (unrepresented-elaboration-definition families promoted bodies guards effects (Some sources))) chunks
+      in list/find-map (\result -> result) results
   None -> Some "<no core sources>"
 
 unrepresented-elaboration-definition: list/List TypeFamilyRuleSet -> list/List PromotedFn -> BodyBindings -> list/List GuardedBinding -> list/List CoreEffect -> Option TotalCoreSources -> list/List CoreDefinition -> Option String

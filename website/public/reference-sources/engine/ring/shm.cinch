@@ -18,8 +18,9 @@ import data/core
 import data/machine
 import data/option
 import engine/ring/spsc (
-  PopEnvelope, pop-envelope-empty, pop-envelope-is-some, pop-envelope-msg, is-power-of-two-u64,
-  store-msg-envelope)
+  PopEnvelope, is-power-of-two-u64, pop-envelope-empty, pop-envelope-is-some, pop-envelope-msg,
+  store-msg-envelope
+)
 import engine/types
 import prim/atomic
 import prim/sys/io
@@ -98,7 +99,6 @@ data Ring = {
   shm-mask: I64,
   shm-cap: I64,
   shm-bytes: U64,
-
 }
 -- | Minimum byte length required for an SHM ring of `cap` 64-byte slots,
 -- rounded up to a 4 KiB page boundary for `ftruncate` / `mmap`.

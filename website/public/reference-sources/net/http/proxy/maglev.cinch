@@ -245,7 +245,6 @@ data Table = {
   slab-bytes: U64,
   table-size: U32,
   max-backends: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -692,7 +691,6 @@ data EpochRouter = {
   mr-slab-bytes: U64,
   mr-table-size: U32,
   mr-max-backends: U32,
-
 }
 #[inline(always)]
 #[no-alloc]

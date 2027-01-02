@@ -16,11 +16,12 @@ import cinch/lsp/types (
 )
 import cinch/proof-goals (json-arr-of)
 import cinch/soa/index (nat-to-u64-clamped)
+import data/array as array
 import data/bool (not)
 import data/char as char
 import data/hash-map (HashMap)
 import data/hash-map as hash-map
-import data/list (List, any, filter, find, foldl, lookup, map, nth, reverse, sort-by)
+import data/list (List, any, filter, find, foldl, map, nth, reverse, sort-by)
 import data/nat (saturating-sub, to-int)
 import data/option (None, Option, Some)
 import data/string (char-at, concat-all, length, pack, unpack)
@@ -158,38 +159,35 @@ split-top-arrows sig =
           _ -> sig)
   in map string-strip (string-split-on "->" body)
 
-find-enclosing-param-type: List String -> Nat -> String -> HashMap String String -> Option String
-find-enclosing-param-type lines line0 var-name schemes =
-  find-fn-param-up lines line0 0 var-name schemes None
-
-find-fn-param-up: List String -> Nat -> Nat -> String -> HashMap String String -> Option String -> Option String
-find-fn-param-up lines target cur var-name schemes best = case lines of
-  [] -> best
-  raw : rest ->
-    if cur > target then best
+-- Only the nearest equation can supply a parameter. Search backwards so
+-- the cost of a lookup depends on the enclosing body, not the file prefix.
+find-enclosing-param-type: Array String -> Nat -> String -> HashMap String String -> Option String
+find-enclosing-param-type lines cur var-name schemes = case array/get lines cur of
+  None -> None
+  Some raw ->
+    let t = string-strip raw
+    in if not (string-starts-with " " raw) && not (string-starts-with "\t" raw)
+          && not (string-starts-with "--" t) && string-contains "=" t
+          && not (string-starts-with "data " t) && not (string-starts-with "type " t)
+          && not (string-starts-with "shape " t) && not (string-starts-with "meta " t) then
+      let lhs = case string-split-on "=" t of l : _ -> string-strip l; _ -> ""
+          words = filter (\w -> w /= "") (string-split-on " " lhs)
+      in case words of
+        fn-nm : params -> case param-index var-name params 0 of
+          Some idx -> case lookup-fn-sig lines cur fn-nm schemes of
+            Some sig -> nth idx (split-top-arrows sig)
+            None -> None
+          None -> None
+        [] -> None
     else
-      let t = string-strip raw
-          next-best =
-            if not (string-starts-with " " raw) && string-contains "=" t
-               && not (string-starts-with "data " t) && not (string-starts-with "type " t)
-               && not (string-starts-with "shape " t) && not (string-starts-with "meta " t) then
-              let lhs = case string-split-on "=" t of l : _ -> string-strip l; _ -> ""
-                  words = filter (\w -> w /= "") (string-split-on " " lhs)
-              in case words of
-                fn-nm : params ->
-                  case param-index var-name params 0 of
-                    Some idx ->
-                      case lookup-fn-sig lines cur fn-nm schemes of
-                        Some sig -> nth idx (split-top-arrows sig)
-                        None -> None
-                    None -> None
-                [] -> best
-            else if string-contains ("let " <> var-name <> " = ") t || string-starts-with (var-name <> " = ") t then
+      let ctor =
+            if string-contains ("let " <> var-name <> " = ") t || string-starts-with (var-name <> " = ") t then
               let rhs = case string-split-on "= " t of _ : r : _ -> string-strip r; _ -> ""
-                  ctor = case string-split-on " " rhs of w : _ -> string-strip w; _ -> ""
-              in if ctor /= "" && is-upper-start ctor then Some ctor else best
-            else best
-      in find-fn-param-up rest target (cur + 1) var-name schemes next-best
+              in case string-split-on " " rhs of w : _ -> string-strip w; _ -> ""
+            else ""
+      in if is-upper-start ctor then Some ctor
+         else if cur == 0 then None
+         else find-enclosing-param-type lines (cur - 1) var-name schemes
 
 is-upper-start: String -> Bool
 is-upper-start s = case char-at s 0 of
@@ -201,22 +199,16 @@ param-index wanted ps idx = case ps of
   [] -> None
   p : rest -> if p == wanted then Some idx else param-index wanted rest (idx + 1)
 
-lookup-fn-sig: List String -> Nat -> String -> HashMap String String -> Option String
+-- A signature next to the equation belongs to the current buffer, even
+-- when recovery kept the previous successful analysis for the workspace.
+lookup-fn-sig: Array String -> Nat -> String -> HashMap String String -> Option String
 lookup-fn-sig lines eq-ln fn-nm schemes =
-  case hash-map/lookup fn-nm schemes of
-    Some s -> Some s
-    None ->
-      if eq-ln > 0 then
-        case nth (saturating-sub eq-ln 1) lines of
-          Some prev ->
-            let pt = string-strip prev in
-            if string-starts-with (fn-nm <> ":") pt then
-              Some (string-strip (string-drop (nat-to-u64-clamped (length fn-nm + 1)) pt))
-            else None
-          None -> None
-      else None
+  case (if eq-ln == 0 then None else array/get lines (eq-ln - 1)) of
+    Some prev | string-starts-with (fn-nm <> ":") (string-strip prev) ->
+      Some (string-strip (string-drop (nat-to-u64-clamped (length fn-nm + 1)) (string-strip prev)))
+    _ -> hash-map/lookup fn-nm schemes
 
-resolve-expr-type: List String -> Nat -> String -> HashMap String String -> Option String
+resolve-expr-type: Array String -> Nat -> String -> HashMap String String -> Option String
 resolve-expr-type lines line0 expr schemes =
   let e = string-strip expr in
   if e == "" then None
@@ -272,7 +264,6 @@ data DotContext = {
   dc-partial: String,
 }
 
-#[diverges]
 scan-chain-left: String -> Nat -> Nat
 scan-chain-left s idx =
   if idx == 0 then 0
@@ -287,9 +278,9 @@ trailing-last-ident after =
                 (map string-strip (string-split-on " " after))
   in last-elem words
 
-detect-dot-context: List String -> Nat -> Nat -> HashMap String String -> Option DotContext
+detect-dot-context: Array String -> Nat -> Nat -> HashMap String String -> Option DotContext
 detect-dot-context lines line col schemes =
-  case nth (saturating-sub line 1) lines of
+  case array/get lines (saturating-sub line 1) of
     None -> None
     Some line-str ->
       let c0 = saturating-sub col 1
@@ -395,10 +386,9 @@ optic-completions members ctx =
 
 -- ------------------------------------------- optic segment hover
 
-optic-hover-md: List TypeMembers -> HashMap String String -> String -> Nat -> Nat -> Option String
-optic-hover-md members schemes text line col =
-  let lines = string-lines text in
-  case nth (saturating-sub line 1) lines of
+optic-hover-md: List TypeMembers -> HashMap String String -> Array String -> Nat -> Nat -> Option String
+optic-hover-md members schemes lines line col =
+  case array/get lines (saturating-sub line 1) of
     None -> None
     Some line-str ->
       let c0 = saturating-sub col 1 in
@@ -421,7 +411,6 @@ optic-hover-md members schemes text line col =
                     Some (concat-all ["```cinch\n.", ctx.dc-partial, ": ", okind, " ", owner, " ", focus-ty, "\n```"])
                   None -> None
 
-#[diverges]
 scan-seg-right: String -> Nat -> Nat -> Nat
 scan-seg-right s idx len =
   if idx >= len then len
@@ -458,10 +447,9 @@ collect-hidden-symbols docs =
 is-hidden-sym: String -> HashMap String Bool -> Bool
 is-hidden-sym lbl hidden = case hash-map/lookup lbl hidden of Some True -> True; _ -> False
 
-prefix-before-pos: String -> Nat -> Nat -> String
-prefix-before-pos text line col =
-  let lines = string-lines text in
-  case nth (saturating-sub line 1) lines of
+prefix-before-pos: Array String -> Nat -> Nat -> String
+prefix-before-pos lines line col =
+  case array/get lines (saturating-sub line 1) of
     None -> ""
     Some line-str ->
       let end = saturating-sub col 1
@@ -469,7 +457,6 @@ prefix-before-pos text line col =
           start = scan-prefix-left line-str clamped
       in if clamped > start then string-take (nat-to-u64-clamped (saturating-sub clamped start)) (string-drop (nat-to-u64-clamped start) line-str) else ""
 
-#[diverges]
 scan-prefix-left: String -> Nat -> Nat
 scan-prefix-left s idx =
   if idx == 0 then 0
@@ -515,18 +502,12 @@ comp-item-json item =
     (JObj "kind" (JNum (to-int (item.comp-kind)))
       (JObj "detail" (JStr (item.comp-detail)) JObjEnd))
 
-completions-at: List (String, String) -> List SymDef -> HashMap String String -> List LoadedInterface -> List TypeMembers -> String -> Nat -> Nat -> Json
-completions-at docs defs schemes ifaces members file line col =
-  let text-opt = lookup file docs
-      dot-opt = case text-opt of
-        Some text -> detect-dot-context (string-lines text) line col schemes
-        None -> None
-      items = case dot-opt of
+completions-at: List (String, String) -> List SymDef -> HashMap String String -> List LoadedInterface -> List TypeMembers -> Array String -> Nat -> Nat -> Json
+completions-at docs defs schemes ifaces members lines line col =
+  let items = case detect-dot-context lines line col schemes of
         Some dot-ctx -> optic-completions members dot-ctx
         None ->
-          let raw-prefix = case text-opt of
-                Some text -> prefix-before-pos text line col
-                None -> ""
+          let raw-prefix = prefix-before-pos lines line col
               bare-prefix = bare-ident raw-prefix
               hidden = collect-hidden-symbols docs
               (seen1, acc1) = collect-def-completions bare-prefix defs schemes hidden hash-map/empty []

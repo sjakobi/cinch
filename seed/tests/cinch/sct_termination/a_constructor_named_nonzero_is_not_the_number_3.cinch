@@ -1,0 +1,19 @@
+-- expect: refuse "terminat"
+-- The same `spin`, where the constructor comes from a module of the program's own.
+module data/nonzero
+  export Chain (..)
+
+  data Chain
+    | Stop: Chain
+    | NonZero: Chain -> Chain
+
+module Main
+  import data/nonzero (Chain, NonZero, Stop)
+
+  spin: Chain -> Chain
+  spin t = case t of
+    Stop -> Stop
+    NonZero a -> spin (NonZero a)
+
+  main: Int
+  main = 0

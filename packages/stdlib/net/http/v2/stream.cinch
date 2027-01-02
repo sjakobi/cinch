@@ -17,6 +17,7 @@ import data/bool
 import data/core
 import data/machine
 import engine/types
+import mem/heap (no-alloc)
 import net/http/priority
 import net/http/v2/frame
 import prim/atomic

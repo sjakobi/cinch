@@ -31,7 +31,7 @@ Provides:
 # Types
 
 <article class="doc-entry" id="t-AntiReplayFilter">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AntiReplayFilter</strong></code><span class="doc-sig-links"><a href="#t-AntiReplayFilter" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L547" title="View source at line 547">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AntiReplayFilter</strong></code><span class="doc-sig-links"><a href="#t-AntiReplayFilter" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L548" title="View source at line 548">Source</a></span></div>
 <div class="doc-body">
 
 DMA layout (64B header + gen0 bitset + gen1 bitset):
@@ -48,7 +48,7 @@ DMA layout (64B header + gen0 bitset + gen1 bitset):
 </article>
 
 <article class="doc-entry" id="t-PacketKeys">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PacketKeys</strong></code><span class="doc-sig-links"><a href="#t-PacketKeys" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L64" title="View source at line 64">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PacketKeys</strong></code><span class="doc-sig-links"><a href="#t-PacketKeys" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L67" title="View source at line 67">Source</a></span></div>
 <div class="doc-body">
 
 Packet protection keys derived from a QUIC traffic secret.
@@ -59,7 +59,7 @@ Packet protection keys derived from a QUIC traffic secret.
 </article>
 
 <article class="doc-entry" id="t-TransportParams">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TransportParams</strong></code><span class="doc-sig-links"><a href="#t-TransportParams" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L218" title="View source at line 218">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TransportParams</strong></code><span class="doc-sig-links"><a href="#t-TransportParams" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L220" title="View source at line 220">Source</a></span></div>
 <div class="doc-body">
 
 RFC 9000 §18.2 + RFC 9221 QUIC transport parameters.
@@ -124,7 +124,7 @@ Rotate generations when `now-ns` advances past `ar-window-ns` (zero allocs).
 </article>
 
 <article class="doc-entry" id="v-derive-initial-secrets">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">derive-initial-secrets</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-derive-initial-secrets" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L78" title="View source at line 78">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">derive-initial-secrets</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-derive-initial-secrets" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L80" title="View source at line 80">Source</a></span></div>
 <div class="doc-body">
 
 Derive `(client_initial_secret, server_initial_secret)` from a client
@@ -134,7 +134,7 @@ Destination Connection ID (`DCID`) per RFC 9001 §5.2.
 </article>
 
 <article class="doc-entry" id="v-derive-packet-keys">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">derive-packet-keys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/tls/quic-bridge/#t-PacketKeys" title="net/tls/quic-bridge.PacketKeys">PacketKeys</a></code><span class="doc-sig-links"><a href="#v-derive-packet-keys" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L87" title="View source at line 87">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">derive-packet-keys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/tls/quic-bridge/#t-PacketKeys" title="net/tls/quic-bridge.PacketKeys">PacketKeys</a></code><span class="doc-sig-links"><a href="#v-derive-packet-keys" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L89" title="View source at line 89">Source</a></span></div>
 <div class="doc-body">
 
 Derive AES-128-GCM QUIC packet protection keys (`"quic key"` 16B,
@@ -144,7 +144,7 @@ Derive AES-128-GCM QUIC packet protection keys (`"quic key"` 16B,
 </article>
 
 <article class="doc-entry" id="v-derive-packet-keys-for-suite">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">derive-packet-keys-for-suite</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/tls/quic-bridge/#t-PacketKeys" title="net/tls/quic-bridge.PacketKeys">PacketKeys</a></code><span class="doc-sig-links"><a href="#v-derive-packet-keys-for-suite" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L95" title="View source at line 95">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">derive-packet-keys-for-suite</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/tls/quic-bridge/#t-PacketKeys" title="net/tls/quic-bridge.PacketKeys">PacketKeys</a></code><span class="doc-sig-links"><a href="#v-derive-packet-keys-for-suite" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L97" title="View source at line 97">Source</a></span></div>
 <div class="doc-body">
 
 Derive QUIC packet protection keys for any RFC 8446 TLS 1.3 cipher suite.
@@ -153,7 +153,7 @@ Derive QUIC packet protection keys for any RFC 8446 TLS 1.3 cipher suite.
 </article>
 
 <article class="doc-entry" id="v-header-protect-mask-aes128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-protect-mask-aes128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-header-protect-mask-aes128" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L127" title="View source at line 127">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-protect-mask-aes128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-header-protect-mask-aes128" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L129" title="View source at line 129">Source</a></span></div>
 <div class="doc-body">
 
 Compute the 5-byte AES-128-ECB header protection mask over a 16-byte sample
@@ -163,7 +163,7 @@ Compute the 5-byte AES-128-ECB header protection mask over a 16-byte sample
 </article>
 
 <article class="doc-entry" id="v-header-protect-mask-chacha20">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-protect-mask-chacha20</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-header-protect-mask-chacha20" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L138" title="View source at line 138">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">header-protect-mask-chacha20</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-header-protect-mask-chacha20" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L140" title="View source at line 140">Source</a></span></div>
 <div class="doc-body">
 
 Compute the 5-byte ChaCha20 header protection mask over a 16-byte sample
@@ -173,7 +173,7 @@ Compute the 5-byte ChaCha20 header protection mask over a 16-byte sample
 </article>
 
 <article class="doc-entry" id="v-transport-params-decode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">transport-params-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/tls/quic-bridge/#t-TransportParams" title="net/tls/quic-bridge.TransportParams">TransportParams</a></code><span class="doc-sig-links"><a href="#v-transport-params-decode" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L517" title="View source at line 517">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">transport-params-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/tls/quic-bridge/#t-TransportParams" title="net/tls/quic-bridge.TransportParams">TransportParams</a></code><span class="doc-sig-links"><a href="#v-transport-params-decode" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L518" title="View source at line 518">Source</a></span></div>
 <div class="doc-body">
 
 Decode a wire `quic_transport_parameters` buffer (RFC 9000 §18 + RFC 9221 §3).
@@ -183,7 +183,7 @@ Rejects duplicate parameters and out-of-range values; ignores unknown extension 
 </article>
 
 <article class="doc-entry" id="v-transport-params-default">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">transport-params-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/tls/quic-bridge/#t-TransportParams" title="net/tls/quic-bridge.TransportParams">TransportParams</a></code><span class="doc-sig-links"><a href="#v-transport-params-default" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L234" title="View source at line 234">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">transport-params-default</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/tls/quic-bridge/#t-TransportParams" title="net/tls/quic-bridge.TransportParams">TransportParams</a></code><span class="doc-sig-links"><a href="#v-transport-params-default" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L235" title="View source at line 235">Source</a></span></div>
 <div class="doc-body">
 
 RFC 9000 §18.2 default transport parameters (with RFC 9221 datagrams disabled = 0).
@@ -192,7 +192,7 @@ RFC 9000 §18.2 default transport parameters (with RFC 9221 datagrams disabled =
 </article>
 
 <article class="doc-entry" id="v-transport-params-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">transport-params-encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/tls/quic-bridge/#t-TransportParams" title="net/tls/quic-bridge.TransportParams">TransportParams</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-transport-params-encode" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L264" title="View source at line 264">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">transport-params-encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/net/tls/quic-bridge/#t-TransportParams" title="net/tls/quic-bridge.TransportParams">TransportParams</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-transport-params-encode" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L265" title="View source at line 265">Source</a></span></div>
 <div class="doc-body">
 
 Encode `QuicTransportParams` into the wire TLS `quic_transport_parameters`
@@ -202,7 +202,7 @@ extension body (RFC 9000 §18 + RFC 9221 §3).
 </article>
 
 <article class="doc-entry" id="v-update-secret">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">update-secret</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-update-secret" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L108" title="View source at line 108">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">update-secret</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-CipherSuite" title="crypto/tls.CipherSuite">CipherSuite</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/tls/#t-Error" title="crypto/tls.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-update-secret" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L110" title="View source at line 110">Source</a></span></div>
 <div class="doc-body">
 
 Advance a QUIC 1-RTT traffic secret via `"quic ku"` (RFC 9001 §6.1).
@@ -211,7 +211,7 @@ Advance a QUIC 1-RTT traffic secret via `"quic ku"` (RFC 9001 §6.1).
 </article>
 
 <article class="doc-entry" id="v-v1-initial-salt">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">v1-initial-salt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-v1-initial-salt" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L55" title="View source at line 55">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">v1-initial-salt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-v1-initial-salt" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L58" title="View source at line 58">Source</a></span></div>
 <div class="doc-body">
 
 RFC 9001 §5.2 QUIC v1 Initial Salt (`0x38762cf7f55934b34d179ae6a4c80cadccbb7f0a`).
@@ -220,7 +220,7 @@ RFC 9001 §5.2 QUIC v1 Initial Salt (`0x38762cf7f55934b34d179ae6a4c80cadccbb7f0a
 </article>
 
 <article class="doc-entry" id="v-varint-decode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">varint-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>)</code><span class="doc-sig-links"><a href="#v-varint-decode" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L181" title="View source at line 181">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">varint-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>)</code><span class="doc-sig-links"><a href="#v-varint-decode" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L183" title="View source at line 183">Source</a></span></div>
 <div class="doc-body">
 
 Decode a QUIC variable-length integer at `pos`, returning `(value, next-pos)`.
@@ -229,7 +229,7 @@ Decode a QUIC variable-length integer at `pos`, returning `(value, next-pos)`.
 </article>
 
 <article class="doc-entry" id="v-varint-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">varint-encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-varint-encode" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L154" title="View source at line 154">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">varint-encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-varint-encode" title="Permalink">#</a><a href="/packages/stdlib/net/tls/quic-bridge/source/#L156" title="View source at line 156">Source</a></span></div>
 <div class="doc-body">
 
 Encode a QUIC variable-length integer (`0 <= v < 2^62`, RFC 9000 §16).

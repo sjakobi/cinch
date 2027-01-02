@@ -1,0 +1,10 @@
+-- expect: refuse "E-QUERY-STRATIFY"
+import data/bool (not)
+import data/query as q
+import data/query (any? as exists)
+
+query cycle: Int -> q/Query Int
+cycle n = let found = exists (cycle n) in if not found then pure n else q/empty
+
+main: Int
+main = 0

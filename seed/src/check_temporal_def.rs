@@ -380,7 +380,7 @@ impl Checker {
         match t {
             ast::Term::Int(..)
             | ast::Term::Float(..)
-            | ast::Term::Str(..)
+            | ast::Term::Str(..) | ast::Term::Bytes(..)
             | ast::Term::Char(..)
             | ast::Term::Sym(..)
             | ast::Term::Unit(_)

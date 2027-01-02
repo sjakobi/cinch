@@ -1,0 +1,32 @@
+-- expect: run 42
+import data/machine
+import effect/concurrent/atomic as atomic
+import effect/concurrent/atomic (Relaxed)
+
+#[noinline]
+#[decreases(n)]
+bump: forall a. atomic/Num a => atomic/Atomic a -> a -> I64 -> [MVar] I64
+bump cell delta n =
+  if n < 1 then 0
+  else do
+    _ <- atomic/fetch-add cell delta Relaxed
+    bump cell delta (wrapping-sub-i64 n 1)
+
+#[noinline]
+#[decreases(n)]
+direct: atomic/AtomicI64 -> I64 -> I64 -> [MVar] I64
+direct cell delta n =
+  if n < 1 then 0
+  else do
+    _ <- atomic/i64-fetch-add cell delta Relaxed
+    direct cell delta (wrapping-sub-i64 n 1)
+
+main: [MVar] Int
+main = do
+  x <- atomic/new (0: I64)
+  y <- atomic/i64-new 0
+  _ <- bump x (3: I64) 14
+  _ <- direct y 3 14
+  a <- atomic/load x Relaxed
+  b <- atomic/i64-load y Relaxed
+  if a == 42 && b == 42 then 42 else 1

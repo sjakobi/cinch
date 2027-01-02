@@ -6,7 +6,6 @@
 -- opening sockets. Loopback helpers pair directly with Effect.Http.Server and Effect.Net for live
 -- TCP integration tests.
 
-import effect/http/server as server
 import data/bool
 import data/bytes
 import data/bytes/build as build
@@ -15,17 +14,25 @@ import data/machine (max-bound-u64, wrapping-i64-to-u64)
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import effect/http/server (
-  NetError, server-config-default, config-with-keep-alive, Handler, run-handler, serve-socket-with,
-  serve-bytes)
-import effect/net (Socket, connect, read, write, close)
-import text/http hiding (ProtoError, Map)
+  Handler, NetError, config-with-keep-alive, run-handler, serve-bytes, serve-socket-with,
+  server-config-default
+)
+import effect/http/server as server
+import effect/net (Socket, close, connect, read, write)
+import text/http hiding (Map, ProtoError)
 
-export ResponseRecorder (..), httptest-new-recorder, recorder-header, recorder-set-header, recorder-add-header
-export recorder-del-header, recorder-write-header, recorder-write, recorder-write-string, recorder-flush
+export ResponseRecorder (..), httptest-new-recorder, recorder-header, recorder-set-header,
+  recorder-add-header
+export recorder-del-header, recorder-write-header, recorder-write, recorder-write-string,
+  recorder-flush
 export recorder-code, recorder-body, recorder-body-string, recorder-flushed, recorder-result
-export httptest-new-request, httptest-record, httptest-record-mux, httptest-record-writer, httptest-serve-wire
+export httptest-new-request, httptest-record, httptest-record-mux, httptest-record-writer,
+  httptest-serve-wire
 export httptest-serve-loopback, httptest-serve-loopback-with, httptest-exchange-loopback
 
 -- ---------------------------------------------------------------------

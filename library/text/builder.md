@@ -57,7 +57,7 @@ String/Bytes, so the builder lives here.
 # Types
 
 <article class="doc-entry" id="t-Builder">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Builder</strong></code><span class="doc-sig-links"><a href="#t-Builder" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L57" title="View source at line 57">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Builder</strong></code><span class="doc-sig-links"><a href="#t-Builder" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L60" title="View source at line 60">Source</a></span></div>
 <div class="doc-body">
 
 A pending piece, each a retained argument with no copy made at append
@@ -70,7 +70,7 @@ its newline; `BBytes` carries a raw byte slice (which need not be UTF-8).
 # Values
 
 <article class="doc-entry" id="v-add-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L82" title="View source at line 82">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L85" title="View source at line 85">Source</a></span></div>
 <div class="doc-body">
 
 Append a raw byte slice as one piece: O(1), no copy of the slice.
@@ -79,7 +79,7 @@ Append a raw byte slice as one piece: O(1), no copy of the slice.
 </article>
 
 <article class="doc-entry" id="v-add-i64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-i64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-i64" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L102" title="View source at line 102">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-i64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-i64" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L105" title="View source at line 105">Source</a></span></div>
 <div class="doc-body">
 
 Append a decimal `I64`.
@@ -88,7 +88,7 @@ Append a decimal `I64`.
 </article>
 
 <article class="doc-entry" id="v-add-int">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-int" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L94" title="View source at line 94">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-int" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L97" title="View source at line 97">Source</a></span></div>
 <div class="doc-body">
 
 Append a decimal `Int` (rendered by `Text.Show`).
@@ -97,7 +97,7 @@ Append a decimal `Int` (rendered by `Text.Show`).
 </article>
 
 <article class="doc-entry" id="v-add-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-line" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L86" title="View source at line 86">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-line" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L89" title="View source at line 89">Source</a></span></div>
 <div class="doc-body">
 
 Append the text and a single LF as one piece.
@@ -106,7 +106,7 @@ Append the text and a single LF as one piece.
 </article>
 
 <article class="doc-entry" id="v-add-nat">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-nat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-nat" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L90" title="View source at line 90">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-nat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-nat" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L93" title="View source at line 93">Source</a></span></div>
 <div class="doc-body">
 
 Append a decimal `Nat` (rendered by `Text.Show`).
@@ -115,7 +115,7 @@ Append a decimal `Nat` (rendered by `Text.Show`).
 </article>
 
 <article class="doc-entry" id="v-add-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-string" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L78" title="View source at line 78">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-string" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L81" title="View source at line 81">Source</a></span></div>
 <div class="doc-body">
 
 Append a string as one piece: O(1), no copy of the string's bytes.
@@ -124,7 +124,7 @@ Append a string as one piece: O(1), no copy of the string's bytes.
 </article>
 
 <article class="doc-entry" id="v-add-u64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-u64" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L98" title="View source at line 98">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-add-u64" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L101" title="View source at line 101">Source</a></span></div>
 <div class="doc-body">
 
 Append a decimal `U64`.
@@ -133,7 +133,7 @@ Append a decimal `U64`.
 </article>
 
 <article class="doc-entry" id="v-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L202" title="View source at line 202">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-bytes" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L205" title="View source at line 205">Source</a></span></div>
 <div class="doc-body">
 
 Exact size and fixed-length pieces make the checked copy pass succeed.
@@ -144,7 +144,7 @@ recompute with the range-checked fill, never return truncated text.
 </article>
 
 <article class="doc-entry" id="v-chunks">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">chunks</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-chunks" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L107" title="View source at line 107">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">chunks</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-chunks" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L110" title="View source at line 110">Source</a></span></div>
 <div class="doc-body">
 
 How many pieces are pending: one per append, so a test can assert that
@@ -154,7 +154,7 @@ appends do not re-copy. O(number of pieces).
 </article>
 
 <article class="doc-entry" id="v-is-empty">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-empty</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-empty" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L70" title="View source at line 70">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-empty</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-empty" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L73" title="View source at line 73">Source</a></span></div>
 <div class="doc-body">
 
 Whether a builder has no pending pieces. Structural: a builder is empty
@@ -165,7 +165,7 @@ as a piece.
 </article>
 
 <article class="doc-entry" id="v-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L64" title="View source at line 64">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L67" title="View source at line 67">Source</a></span></div>
 <div class="doc-body">
 
 The empty builder (no pending pieces).
@@ -174,7 +174,7 @@ The empty builder (no pending pieces).
 </article>
 
 <article class="doc-entry" id="v-run">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">run</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-run" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L239" title="View source at line 239">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">run</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-run" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L242" title="View source at line 242">Source</a></span></div>
 <div class="doc-body">
 
 The flattened string: pure-text builders emit straight into a pre-sized
@@ -185,7 +185,7 @@ builders with raw `BBytes` chunks fall back to full UTF-8 validation.
 </article>
 
 <article class="doc-entry" id="v-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-size" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L124" title="View source at line 124">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/builder/#t-Builder" title="text/builder.Builder">Builder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-size" title="Permalink">#</a><a href="/packages/stdlib/text/builder/source/#L127" title="View source at line 127">Source</a></span></div>
 <div class="doc-body">
 
 The exact total byte length of the flattened result, without flattening

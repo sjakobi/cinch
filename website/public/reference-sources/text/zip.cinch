@@ -9,8 +9,6 @@
 -- when sizes or offsets require them. Times are Unix seconds interpreted as
 -- UTC; names and comments are raw bytes.
 
-import data/string as string
-import data/nat as nat
 import data/bool as bool
 import data/bytes
 import data/bytes/build as build
@@ -18,18 +16,31 @@ import data/bytes/word
 import data/int
 import data/list
 import data/machine
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/nat as nat
 import data/result hiding (map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice, empty)
+import data/string hiding (
+  compare, concat, empty, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at,
+  length, load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
 import text/checksum
 import text/flate (Compression, DefaultCompression, compress)
-import text/zlib (inflate-raw-at, deflate-raw-stored)
+import text/zlib (deflate-raw-stored, inflate-raw-at)
 
-export Archive, Entry, File, Error, NotFound, BadEntry, Truncated, UnsupportedMethod, ChecksumMismatch, SizeMismatch, BadDeflate, error-message
+export Archive, Entry, File, Error, NotFound, BadEntry, Truncated, UnsupportedMethod,
+  ChecksumMismatch, SizeMismatch, BadDeflate, error-message
 export read, entries, comment, open
-export entry-name, entry-comment, entry-method, entry-flags, entry-crc32, entry-compressed-size, entry-size
-export entry-modified, entry-mode, entry-external-attrs, entry-creator, entry-extra, entry-is-directory, entry-local-offset
-export store, deflate, file, file-with-level, file-with-mode, file-with-modified, file-with-comment, write
+export entry-name, entry-comment, entry-method, entry-flags, entry-crc32, entry-compressed-size,
+  entry-size
+export entry-modified, entry-mode, entry-external-attrs, entry-creator, entry-extra,
+  entry-is-directory, entry-local-offset
+export store, deflate, file, file-with-level, file-with-mode, file-with-modified, file-with-comment,
+  write
 export encode-entry, encode-end-record, parse-directory, decompress-payload
 
 -- | Method code for uncompressed data.
@@ -558,4 +569,3 @@ decompress-payload payload method expected-crc expected-size =
       else
         let actual = crc32-sum contents in
         if eq-u32 actual expected-crc then Ok contents else Err (ChecksumMismatch expected-crc actual)
-

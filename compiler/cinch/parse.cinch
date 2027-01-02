@@ -4,25 +4,30 @@ import cinch/ast
 import cinch/ast as ast
 import cinch/document (JStr)
 import cinch/nominal (definition-member)
-import cinch/parallel (CompileTuning, default-tuning, tuning-chunk-size)
-import cinch/parse/boundary (scan-quoted, skip-block-comment, skip-line-comment)
+import cinch/parallel (CompileTuning, chunk-list, default-tuning, flatten-lists, tuning-chunk-size)
 import cinch/parse/decl (DeriveExpandState, JsonDeriveOptions, parse-block, parse-json-attr-bool)
 import cinch/parse/decl (parse-json-attr-casing, submodule-marker-owner, unquote-json-attr-str)
 import cinch/parse/expr (parse-expr, parse-record-expr-fields)
+import cinch/parse/groups (parse-simple-groups)
 import cinch/parse/island (
   IslandChunk, IslandHole, IslandText, SyntaxIslandRow, extract-module-syntax-islands,
-  extract-program-syntax-islands, mask-island-source
+  extract-program-syntax-islands, prepare-source
 )
+import cinch/parse/plain (plain-file)
 import cinch/parse/pragma (
   derive-marker-owner, json-marker-owner, parse-csv-nonempty, parse-fields-with-evidence
+)
+import cinch/parse/sections (
+  SectionBody, LocalBody, RetryBody, collect-sections, finish-sections, plan-sections,
+  section-groups, section-sources, split-source-sections
 )
 import cinch/parse/shapes (derive-lib)
 import cinch/parse/shapes (lower-shapes)
 import cinch/parse/temporal-attribute (unchecked-attributes)
 import cinch/parse/token (
-  Fix, is-boundary-tok, recover-decl, take-region
+  Fix, recover-decl
 )
-import cinch/parse/token (indexed-module-scope-fixes, is-word-t, module-attribute)
+import cinch/parse/token (indexed-module-scope-fixes, is-word-t, module-attribute, section-scopes)
 import cinch/parse/token (module-fix-errors, scan-fixities-table, slice-src)
 import cinch/parse/token-soa (
   TokenTable, module-eof, module-tokens, split-top-level-module-ranges-soa, token-table-from-list
@@ -33,7 +38,6 @@ import cinch/parse/type (parse-path)
 import cinch/parse/type (sp-of)
 import cinch/parse/witness (witness-source)
 import cinch/report
-import cinch/source-label (path-basename, source-section-module-name)
 import cinch/soa/index (nat-to-u64-clamped, u64-to-nat-clamped)
 import data/array as array
 import data/bool
@@ -43,7 +47,7 @@ import data/char as char
 import data/hash-map (HashMap)
 import data/hash-map as hash-map
 import data/list hiding (foldr)
-import data/machine (bit-and-u64, bit-or-u64, checked-u64-to-i64, eq-u64, wrapping-add-u64)
+import data/machine (checked-u64-to-i64, wrapping-add-u64)
 import data/nat
 import data/option (None, Option, Some)
 import data/string hiding (
@@ -80,29 +84,45 @@ parse-program-with name src interfaces = parse-program-with-index name src (modu
 parse-program-with-index: String -> Bytes -> HashMap String Module -> Outcome Program
 parse-program-with-index name src interfaces = parse-program-with-index-tuned default-tuning name src interfaces
 
-parse-range-chunk: Bytes -> HashMap String Module -> List (String, Fix) -> List (List LToken) -> List Module -> Option (List Module)
-parse-range-chunk src headers fix ranges acc = case ranges of
+data ModuleScopes
+  | FixedScope: List (String, Fix) -> ModuleScopes
+  | BodyScopes: HashMap String Module -> HashMap String (List (String, Fix)) -> ModuleScopes
+
+bundle-scopes: HashMap String Module -> List Module -> ModuleScopes
+bundle-scopes interfaces headers =
+  let indexed = index-module-names headers interfaces
+  in BodyScopes indexed (section-scopes indexed headers)
+
+resolve-scope: ModuleScopes -> String -> List (String, Fix)
+resolve-scope scopes name = case scopes of
+  FixedScope fix -> fix
+  BodyScopes indexed cached -> case hash-map/lookup name cached of
+    Some fixes -> fixes
+    None -> indexed-module-scope-fixes name indexed []
+
+parse-range-chunk: Bytes -> ModuleScopes -> List (List LToken) -> List Module -> Option (List Module)
+parse-range-chunk src scopes ranges acc = case ranges of
   [] -> Some (reverse acc)
-  toks : rest -> case parse-module "Main" toks src headers fix of
-    POk m tail -> parse-range-chunk src headers fix rest (m : acc)
+  toks : rest -> case parse-module "Main" toks src scopes of
+    POk m tail -> parse-range-chunk src scopes rest (m : acc)
     PBad -> None
 
 -- String literals carry Bytes, so LToken cannot be placed in parMap's
 -- shared input array. Move each disjoint group to exactly one branch.
 #[diverges]
-parse-range-pair: String -> HashMap String Module -> Nat -> Nat -> List (List LToken) %1 -> List (List LToken) %1 -> Option (List Module)
-parse-range-pair text headers width count left right =
-  case parBoth (\() -> parse-ranges text headers width (count / 2) left)
-               (\() -> parse-ranges text headers width (saturating-sub count (count / 2)) right) of
+parse-range-pair: String -> ModuleScopes -> Nat -> Nat -> List (List LToken) %1 -> List (List LToken) %1 -> Option (List Module)
+parse-range-pair text scopes width count left right =
+  case parBoth (\() -> parse-ranges text scopes width (count / 2) left)
+               (\() -> parse-ranges text scopes width (saturating-sub count (count / 2)) right) of
     (Some a, Some b) -> Some (a <> b)
     _ -> None
 
 #[diverges]
-parse-ranges: String -> HashMap String Module -> Nat -> Nat -> List (List LToken) -> Option (List Module)
-parse-ranges text headers width count ranges =
-  if count <= width || count <= 1 then parse-range-chunk (to-bytes text) headers [] ranges []
+parse-ranges: String -> ModuleScopes -> Nat -> Nat -> List (List LToken) -> Option (List Module)
+parse-ranges text scopes width count ranges =
+  if count <= width || count <= 1 then parse-range-chunk (to-bytes text) scopes ranges []
   else case split-at (count / 2) ranges of
-    (left, right) -> parse-range-pair text headers width count left right
+    (left, right) -> parse-range-pair text scopes width count left right
 
 -- Split once on the shared flag columns. Both passes consume the same
 -- bounded tokens and cannot scan across the next module. Keep recovery
@@ -113,76 +133,17 @@ parse-module-ranges tuning src table interfaces fix =
     Some (first : second : rest) ->
       let slices = first : second : rest
           count = 2 + length-nat rest
-          width = tuning-chunk-size tuning count
-      in case parse-range-chunk src hash-map/empty fix (map (\slice -> header-tokens slice [module-eof slice]) slices) [] of
+          width = parser-width tuning count
+      in case parse-range-chunk src (FixedScope fix) (map (\slice -> header-tokens slice [module-eof slice]) slices) [] of
         None -> None
         Some headers ->
-          let indexed = index-module-names (flatten-modules-submodules (reverse headers)) interfaces
+          let scopes = BodyScopes (index-module-names (flatten-modules-submodules (reverse headers)) interfaces) hash-map/empty
               ranges = map module-tokens slices in
-          if count <= width then parse-range-chunk src indexed [] ranges []
+          if count <= width then parse-range-chunk src scopes ranges []
           else case from-bytes src of
-            Some text -> parse-ranges text indexed width count ranges
+            Some text -> parse-ranges text scopes width count ranges
             None -> None
     _ -> None
-
-unicode-math-alias: Nat -> Option String
-unicode-math-alias code = case code of
-  8704 -> Some "forall " -- ∀
-  8707 -> Some "exists " -- ∃
-  8594 -> Some "->" -- →
-  8658 -> Some "==>" -- ⇒
-  8596 -> Some "<->" -- ↔
-  8804 -> Some "<=" -- ≤
-  8805 -> Some ">=" -- ≥
-  8800 -> Some "/=" -- ≠
-  8743 -> Some "&&" -- ∧
-  8744 -> Some "||" -- ∨
-  172 -> Some "Not " -- ¬
-  8592 -> Some "<-" -- ←
-  8739 -> Some "%|" -- ∣
-  215 -> Some "*" -- ×
-  _ -> None
-
--- Keep the input slab intact unless an operator actually changes.
--- Only materialize the runs between replacements, never individual chars.
-source-run: Bytes -> Nat -> Nat -> String
-source-run src start end = slice-src src (Span (nat-to-u64-clamped start) (nat-to-u64-clamped end) 1 1)
-
-#[diverges]
-normalize-runs: Bytes -> Nat -> Nat -> List String -> Bytes
-normalize-runs src start i acc =
-  let end = len src in
-  if i >= end then case acc of
-    [] -> src
-    _ -> to-bytes (concat-all (reverse (source-run src start end : acc)))
-  else
-    let c = get src i in
-    if c == 34 || c == 39 then
-      normalize-runs src start (scan-quoted src (i + 1) end (get-u8 src i)) acc
-    else if (c == 45 || c == 123) && i + 1 < end && get src (i + 1) == 45 then
-      let next = if c == 45 then skip-line-comment src (i + 2) end else skip-block-comment src (i + 2) end 1 in
-      normalize-runs src start next acc
-    else if c < 128 then normalize-runs src start (i + 1) acc
-    else case utf8-at src i of
-      None -> src
-      Some (ch, width) -> case unicode-math-alias (char/code ch) of
-        None -> normalize-runs src start (i + width) acc
-        Some ascii -> normalize-runs src (i + width) (i + width) (ascii : source-run src start i : acc)
-
--- An ASCII file cannot contain a math alias. Check four words at once
--- before paying for the quote- and comment-aware normalization pass.
-#[decreases(len src - pos)]
-ascii-source: Bytes -> Nat -> Bool
-ascii-source src pos =
-  if pos + 32 <= len src then
-    let a = bit-or-u64 (load-le64 src pos) (load-le64 src (pos + 8))
-        b = bit-or-u64 (load-le64 src (pos + 16)) (load-le64 src (pos + 24))
-    in eq-u64 (bit-and-u64 (bit-or-u64 a b) 0x8080808080808080) 0 && ascii-source src (pos + 32)
-  else if pos < len src then get-u8 src pos < 128 && ascii-source src (pos + 1)
-  else True
-
-normalize-unicode-source: Bytes -> Bytes
-normalize-unicode-source src = if ascii-source src 0 then src else normalize-runs src 0 0 []
 
 default-module-name: String -> String
 default-module-name name =
@@ -193,19 +154,19 @@ default-module-name name =
       string-take (nat-to-u64-clamped (n - 6)) name
     else name
 
--- Most files have no nested modules. Walk the declaration spine directly
--- so those files retain the parser's original spine and source spans.
-has-submodules: Decl -> Bool
+-- Most files have no nested modules. Walk the declarations directly
+-- so those files retain the parser's original list and source spans.
+has-submodules: List Decl -> Bool
 has-submodules body = case body of
-  DDecl _ (DGeneratedGroup _ owner _ _) rest | owner == submodule-marker-owner -> True
-  DDecl _ _ rest -> has-submodules rest
+  DGeneratedGroup _ owner _ _ : rest | owner == submodule-marker-owner -> True
+  _ : rest -> has-submodules rest
   _ -> False
 
-partition-submodules: Decl -> List Decl -> List (Span, String, List Decl) -> (List Decl, List (Span, String, List Decl))
+partition-submodules: List Decl -> List Decl -> List (Span, String, List Decl) -> (List Decl, List (Span, String, List Decl))
 partition-submodules body kept nested = case body of
-  DDecl _ (DGeneratedGroup sp owner child-name ds) rest | owner == submodule-marker-owner ->
+  DGeneratedGroup sp owner child-name ds : rest | owner == submodule-marker-owner ->
     partition-submodules rest kept ((sp, child-name, decls-of ds) : nested)
-  DDecl _ d rest -> partition-submodules rest (d : kept) nested
+  d : rest -> partition-submodules rest (d : kept) nested
   _ -> (reverse kept, reverse nested)
 
 #[diverges]
@@ -221,7 +182,7 @@ flatten-submodule-list parent nested = case nested of
       full-name = if unqualified then child-name else parent <> "/" <> child-name
       expanded = expand-module-deriving full-name (lower-shapes ds)
       with-parent = if unqualified then expanded else (DSource sp "#nested-parent" (JStr parent)) : expanded
-      flattened = flatten-module-submodules False (Module sp full-name (decl-spine sp with-parent))
+      flattened = flatten-module-submodules False (Module sp full-name with-parent)
     in flattened <> flatten-submodule-list parent rest
 
 #[diverges]
@@ -233,53 +194,11 @@ flatten-module-submodules file-root m = case m of
       -- A layout block containing only module declarations has no identity
       -- of its own. This applies only at the file root.
       ([], first : rest) | file-root -> flatten-submodule-list "" (first : rest)
-      (kept, nested) -> (Module sp name (decl-spine sp kept)) : flatten-submodule-list name nested
+      (kept, nested) -> (Module sp name kept) : flatten-submodule-list name nested
 
 #[diverges]
 flatten-modules-submodules: List Module -> List Module
 flatten-modules-submodules = foldr (\m acc -> flatten-module-submodules True m <> acc) []
-
-source-header: Bytes
-source-header = to-bytes "-- source: "
-
-has-source-header-at: Bytes -> Nat -> Bool
-has-source-header-at bs pos =
-  if pos <= 9223372036854775807 then match-range bs (to-i64 pos) source-header 0 (len-i64 source-header)
-  else False
-
-#[decreases(len bs - pos)]
-scan-source-sections: String -> Bytes -> Nat -> Nat -> Option (String, Nat, Nat) -> List (String, Nat, Nat, Nat) -> List (String, Nat, Nat, Nat)
-scan-source-sections entry-base bs pos line cur acc =
-  let n = len bs in
-  if pos >= n then
-    let done = case cur of
-          None -> acc
-          Some (mname, start-b, start-l) -> (mname, start-b, n, start-l) : acc in
-    reverse done
-  else
-    let eol = skip-line-comment bs pos n
-        next-pos = if eol < n then eol + 1 else n
-    in if next-pos <= pos then
-      let done = case cur of
-            None -> acc
-            Some (mname, start-b, start-l) -> (mname, start-b, n, start-l) : acc in
-      reverse done
-    else
-      let next-line = line + 1 in
-      if has-source-header-at bs pos then
-        let acc1 = case cur of
-              None -> acc
-              Some (mname, start-b, start-l) -> (mname, start-b, pos, start-l) : acc in
-        let raw = slice-src bs (Span (nat-to-u64-clamped (pos + len source-header)) (nat-to-u64-clamped eol) 1 1)
-            mname = source-section-module-name entry-base raw
-        in scan-source-sections entry-base bs next-pos next-line (Some (mname, next-pos, next-line)) acc1
-      else
-        scan-source-sections entry-base bs next-pos next-line cur acc
-
-split-source-sections: String -> Bytes -> List (String, Nat, Nat, Nat)
-split-source-sections entry-name src =
-  if find-substring-from src 0 source-header < 0 then []
-  else scan-source-sections (path-basename entry-name) src 0 1 None []
 
 lex-and-header-sections:
   String ->
@@ -297,65 +216,172 @@ lex-and-header-sections prog-name src lex-src sections tok-acc hdr-acc = case se
       Tokens toks ->
         let table = token-table-from-list toks
             fix = ("$bootstrap-header", Fix "header" 0) : scan-fixities-table table
-            hs = case parse-modules 0 (len src + 1) mname (header-tokens (tslice-all table) []) src hash-map/empty fix [] of
+            hs = case parse-modules 0 (len src + 1) mname (header-tokens (tslice-all table) []) src (FixedScope fix) [] of
               POk headers _ -> headers
               PBad -> [] in
         lex-and-header-sections prog-name src lex-src rest ((mname, start-l, toks) : tok-acc) (foldl (\acc m -> m : acc) hdr-acc hs)
 
+mark-section: String -> Nat -> List Module -> List Module
+mark-section mname start-l ms =
+  -- Keep diagnostic spans in bundle coordinates. Trace lines are
+  -- relative to the file, including blank lines before its first token.
+  let origin = Span 0 0 (nat-to-u64-clamped start-l) 1
+  -- Flatten first so the wrapper never competes with an explicit module.
+  in case flatten-modules-submodules ms of
+    (Module sp name body) : more ->
+      Module sp name (DSource origin "#source-origin" (JStr mname) : body) : more
+    [] -> []
+
 parse-body-sections:
   Bytes ->
-  HashMap String Module ->
+  ModuleScopes ->
   List (String, Nat, List LToken) ->
   List Module ->
   List Module
-parse-body-sections src indexed section-toks acc = case section-toks of
+parse-body-sections src scopes section-toks acc = case section-toks of
   [] -> reverse acc
   (mname, start-l, toks) : rest ->
-    let ms = case parse-modules 0 (len src + 1) mname toks src indexed [] [] of
+    let ms = case parse-modules 0 (len src + 1) mname toks src scopes [] of
           POk parsed _ -> parsed
           PBad -> []
-        -- Keep diagnostic spans in bundle coordinates. Trace lines are
-        -- relative to the file, including blank lines before its first token.
-        origin = Span 0 0 (nat-to-u64-clamped start-l) 1
-        -- Flatten first, just as in the header pass. Metadata on a layout
-        -- wrapper would make it look like a real module alongside the
-        -- explicitly named module it contains, possibly with the same name.
-        marked = case flatten-modules-submodules ms of
-          (Module sp name body) : more ->
-            Module sp name (decl-spine sp (DSource origin "#source-origin" (JStr mname) : decls-of body)) : more
-          [] -> []
-    in parse-body-sections src indexed rest (foldl (\so-far m -> m : so-far) acc marked)
+        marked = mark-section mname start-l ms
+    in parse-body-sections src scopes rest (foldl (\so-far m -> m : so-far) acc marked)
+
+-- Each task needs a private Bytes view because byte literals are mutable.
+-- Bound the number of full-source copies even for thousands of tiny files.
+-- An explicit single worker keeps the original buffers throughout.
+parser-budget: CompileTuning -> Nat
+parser-budget tuning = if tuning.workers == 0 then 16 else tuning.workers * 2
+
+parser-width: CompileTuning -> Nat -> Nat
+parser-width tuning count =
+  if tuning.workers == 1 then count
+  else
+    let budget = parser-budget tuning
+        minimum = case checked-div (saturating-sub (count + budget) 1) budget of Some n -> n; None -> count
+        width = tuning-chunk-size tuning count
+    in if minimum > width then minimum else width
+
+-- Keep the token list on the worker that lexed it. A single raw module
+-- has at most one scope lookup. Record its name before flattening and
+-- validate that scope against the complete index before publishing it.
+local-body: Bytes -> ModuleScopes -> (String, Nat, List LToken) -> SectionBody
+local-body src scopes section = case section of
+  (mname, start-l, toks) -> case parse-modules 0 (len src + 1) mname toks src scopes [] of
+    POk [m] _ -> case m of
+      Module _ name _ -> if name == "(unparsed)" then RetryBody
+        else LocalBody name (resolve-scope scopes name) (mark-section mname start-l [m])
+    _ -> RetryBody
+
+-- A changed scope, a recovery or several raw roots all require the
+-- authoritative pass. Re-lex the same masked slice on the retry worker.
+retry-sections: Bytes -> Bytes -> ModuleScopes -> List (String, Nat, Nat, Nat) -> List (List Module) -> List (List Module)
+retry-sections src lex-src scopes sections acc = case sections of
+  [] -> reverse acc
+  (mname, start-b, end-b, start-l) : rest ->
+    case source-slice lex-src (nat-to-u64-clamped start-b) (nat-to-u64-clamped end-b) (nat-to-u64-clamped start-l) of
+      Fail _ _ -> []
+      Tokens toks ->
+        let ms = parse-body-sections src scopes [(mname, start-l, toks)] []
+        in retry-sections src lex-src scopes rest (ms : acc)
+
+complete-sections:
+  CompileTuning -> String -> Option String -> Bytes -> Bytes -> ModuleScopes ->
+  List (String, Nat, Nat, Nat) -> List SectionBody -> Option (List Module)
+complete-sections tuning text masked src lex-src scopes sections bodies =
+  case plan-sections (resolve-scope scopes) sections bodies [] [] of
+    None -> None
+    Some (slots, []) -> finish-sections slots [] []
+    Some (slots, [one]) -> finish-sections slots (retry-sections src lex-src scopes [one] []) []
+    Some (slots, retry) ->
+      let groups = chunk-list (parser-width tuning (length-nat retry)) retry
+          replacements = parMap (\group ->
+            let bytes = to-bytes text
+                input = case masked of None -> bytes; Some m -> to-bytes m
+            in retry-sections bytes input scopes group []) groups
+      in finish-sections slots (flatten-lists replacements) []
+
+parse-sections: CompileTuning -> String -> Bytes -> Bytes -> HashMap String Module -> List (String, Nat, Nat, Nat) -> Result ErrorBundle (List Module)
+parse-sections tuning name src lex-src interfaces sections =
+  let count = length-nat sections
+      sequential = \() -> case lex-and-header-sections name src lex-src sections [] [] of
+        Err bundle -> Err bundle
+        Ok (tokens, headers) -> Ok (parse-body-sections src (bundle-scopes interfaces headers) tokens [])
+  in if tuning.workers == 1 || count <= 1 then sequential ()
+    else case section-sources src lex-src of
+      Some (text, masked) ->
+        let budget = parser-budget tuning
+            groups = if count <= budget then chunk-list 1 sections
+              else section-groups (len src) 0 budget sections [] []
+            results = parMap (\group ->
+              let bytes = to-bytes text
+                  input = case masked of None -> bytes; Some m -> to-bytes m
+              in case lex-and-header-sections name bytes input group [] [] of
+                Err bundle -> Err bundle
+                Ok (tokens, headers) ->
+                  let scopes = bundle-scopes interfaces headers
+                  in Ok (map (local-body bytes scopes) tokens, headers)) groups
+        in case collect-sections results [] [] of
+          Err bundle -> Err bundle
+          Ok (bodies, headers) ->
+            case complete-sections tuning text masked src lex-src (bundle-scopes interfaces headers) sections bodies of
+              Some ms -> Ok ms
+              None -> sequential ()
+      _ -> sequential ()
 
 parse-program-with-index-tuned: CompileTuning -> String -> Bytes -> HashMap String Module -> Outcome Program
 parse-program-with-index-tuned tuning name raw-src interfaces =
   let default-name = default-module-name name
-      src = normalize-unicode-source raw-src
-      lex-src = mask-island-source src
+      (src, lex-src) = prepare-source raw-src
       sections = split-source-sections name src
   in case sections of
     _ : _ ->
-      (case lex-and-header-sections name src lex-src sections [] [] of
+      (case parse-sections tuning name src lex-src interfaces sections of
         Err bundle -> Failed bundle
-        Ok (section-toks, headers) ->
-          let indexed = index-module-names headers interfaces
-              ms = parse-body-sections src indexed section-toks []
-          in Parsed (Program (program-span-of ms) ms) (module-fix-errors ms))
-    [] -> case lex/source lex-src of
-      Fail s k -> Failed (Bundle name src ([EFail s (error-message k)]))
-      Tokens toks ->
-        let table = token-table-from-list toks
-            fix = ("$bootstrap-header", Fix "header" 0) : scan-fixities-table table
-            finish = \ms -> let flat = flatten-modules-submodules ms in
-              Parsed (Program (program-span-of flat) flat) (module-fix-errors flat)
-        in case parse-module-ranges tuning src table interfaces fix of
-          Some ms -> finish ms
-          None -> case parse-modules 0 (len src + 1) default-name (header-tokens (tslice-all table) []) src hash-map/empty fix [] of
-            POk headers rest ->
-              let indexed = index-module-names (flatten-modules-submodules (reverse headers)) interfaces in
-              case parse-modules 0 (len src + 1) default-name toks src indexed [] [] of
-                POk ms tail -> finish ms
-                PBad -> Parsed (Program (Span 0 0 1 1) []) []
-            PBad -> Parsed (Program (Span 0 0 1 1) []) []
+        Ok ms -> Parsed (Program (program-span-of ms) ms) (module-fix-errors ms))
+    [] ->
+      let budget = if tuning.workers == 1 then 1 else parser-budget tuning
+      in case plain-file budget default-name src lex-src interfaces of
+        Some (Module sp file ds) ->
+          let ready = expand-module-deriving file (lower-shapes ds)
+              ms = flatten-module-submodules True (Module sp file ready)
+          in Parsed (Program (program-span-of ms) ms) (module-fix-errors ms)
+        None -> parse-whole-file tuning default-name name src lex-src interfaces
+
+parse-whole-file: CompileTuning -> String -> String -> Bytes -> Bytes -> HashMap String Module -> Outcome Program
+parse-whole-file tuning default-name name src lex-src interfaces =
+  case lex/source lex-src of
+    Fail s k -> Failed (Bundle name src ([EFail s (error-message k)]))
+    Tokens toks ->
+      let table = token-table-from-list toks
+          fix = ("$bootstrap-header", Fix "header" 0) : scan-fixities-table table
+          finish = \ms -> let flat = flatten-modules-submodules ms in
+            Parsed (Program (program-span-of flat) flat) (module-fix-errors flat)
+      in case parse-module-ranges tuning src table interfaces fix of
+        Some ms -> finish ms
+        None -> case parse-modules 0 (len src + 1) default-name (header-tokens (tslice-all table) []) src (FixedScope fix) [] of
+          POk headers rest ->
+            let indexed = index-module-names (flatten-modules-submodules (reverse headers)) interfaces in
+            case parse-file-body tuning default-name toks table src indexed of
+              POk ms tail -> finish ms
+              PBad -> Parsed (Program (Span 0 0 1 1) []) []
+          PBad -> Parsed (Program (Span 0 0 1 1) []) []
+
+-- Only try splitting a large, unwrapped module. Its complete header is
+-- already indexed, so all groups use the same operator scope. Keep the
+-- original tokens for block-wide processing and diagnostic recovery.
+parse-file-body: CompileTuning -> String -> List LToken -> TokenTable -> Bytes -> HashMap String Module -> Ps (List Module)
+parse-file-body tuning name toks table src indexed =
+  let ordinary = \() -> parse-modules 0 (len src + 1) name toks src (BodyScopes indexed hash-map/empty) [] in
+  if len src < 32768 || tuning.workers == 1 then ordinary ()
+  else case parse-simple-groups table src tuning.workers (indexed-module-scope-fixes name indexed []) of
+    None -> ordinary ()
+    Some (ds, eof) -> case finish-module-block False name toks src ds [eof] of
+      POk ready tail ->
+        let start = sp-of (token-at table 0)
+            sp = Span (span-start start) (span-start (sp-of eof)) (lex/span-line start) (span-col start)
+        in POk [Module sp name ready] tail
+      PBad -> ordinary ()
 
 program-span-of: List Module -> Span
 program-span-of ms = case ms of
@@ -375,8 +401,8 @@ after-start t = case checked-u64-to-i64 (span-start (sp-of t)) of
   None -> 0
 
 #[decreases(end - pos)]
-parse-modules: Nat -> Nat -> String -> List LToken -> Bytes -> HashMap String Module -> List (String, Fix) -> List Module -> Ps (List Module)
-parse-modules pos end default-name input src headers fix acc =
+parse-modules: Nat -> Nat -> String -> List LToken -> Bytes -> ModuleScopes -> List Module -> Ps (List Module)
+parse-modules pos end default-name input src scopes acc =
   let toks = skip-separators input in
   case toks of
     [] -> POk (reverse acc) []
@@ -386,59 +412,66 @@ parse-modules pos end default-name input src headers fix acc =
       _ ->
         let next = after-start t in
         if next <= pos || next > end then PBad
-        else case parse-module default-name toks src headers fix of
-          POk m tail -> parse-modules next end default-name tail src headers fix (m : acc)
+        else case parse-module default-name toks src scopes of
+          POk m tail -> parse-modules next end default-name tail src scopes (m : acc)
           PBad -> case recover-decl toks of
             (sp, tail) ->
-              let m = Module sp "(unparsed)" (decl-spine sp ([DUnmodeled sp (slice-src src sp)]))
+              let m = Module sp "(unparsed)" ([DUnmodeled sp (slice-src src sp)])
               in POk (reverse (m : acc)) tail
 
-parse-module: String -> List LToken -> Bytes -> HashMap String Module -> List (String, Fix) -> Ps Module
-parse-module default-name toks src headers fix =
-  parse-module-attrs default-name toks src headers fix []
+parse-module: String -> List LToken -> Bytes -> ModuleScopes -> Ps Module
+parse-module default-name toks src scopes =
+  parse-module-attrs default-name toks src scopes []
 
-parse-module-attrs: String -> List LToken -> Bytes -> HashMap String Module -> List (String, Fix) -> List Decl -> Ps Module
-parse-module-attrs default-name toks src headers fix attributes =
+parse-module-attrs: String -> List LToken -> Bytes -> ModuleScopes -> List Decl -> Ps Module
+parse-module-attrs default-name toks src scopes attributes =
   case toks of
     t : rest -> case lt-token t of
-      TAttr text -> parse-module-attrs default-name rest src headers fix (module-attribute (sp-of t) text : attributes)
-      TInnerAttr text -> parse-module-attrs default-name rest src headers fix (module-attribute (sp-of t) text : attributes)
-      TPunct ";" -> parse-module-attrs default-name rest src headers fix attributes
+      TAttr text -> parse-module-attrs default-name rest src scopes (module-attribute (sp-of t) text : attributes)
+      TInnerAttr text -> parse-module-attrs default-name rest src scopes (module-attribute (sp-of t) text : attributes)
+      TPunct ";" -> parse-module-attrs default-name rest src scopes attributes
       TPunct "{" ->
         let start = sp-of t in
-        case parse-module-block default-name toks src headers fix of
+        case parse-module-block default-name toks src scopes of
           POk ds rest4 -> let finish = case rest4 of next : more -> span-start (sp-of next); [] -> nat-to-u64-clamped (len src) in
             let sp = Span (span-start start) finish (lex/span-line start) (span-col start) in
-            POk (Module sp default-name (decl-spine sp (reverse attributes <> ds))) rest4
+            POk (Module sp default-name (reverse attributes <> ds)) rest4
           PBad -> PBad
       TEOF ->
         let start = sp-of t in
-        POk (Module start default-name (decl-spine start (reverse attributes))) toks
+        POk (Module start default-name (reverse attributes)) toks
       other ->
-        if is-word-t (lt-token t) "module" then parse-module-rest (sp-of t) (reverse attributes) rest src headers fix
+        if is-word-t (lt-token t) "module" then parse-module-rest (sp-of t) (reverse attributes) rest src scopes
         else PBad
     [] -> PBad
 
-parse-module-rest: Span -> List Decl -> List LToken -> Bytes -> HashMap String Module -> List (String, Fix) -> Ps Module
-parse-module-rest start attributes toks src headers fix =
+parse-module-rest: Span -> List Decl -> List LToken -> Bytes -> ModuleScopes -> Ps Module
+parse-module-rest start attributes toks src scopes =
   case parse-path toks of
     POk name rest1 -> case rest1 of
       w : rest3 ->
         let body-toks = if is-word-t (lt-token w) "where" then rest3 else rest1 in
-        case parse-module-block name body-toks src headers fix of
+        case parse-module-block name body-toks src scopes of
           POk ds rest4 -> let finish = case rest4 of next : more -> span-start (sp-of next); [] -> nat-to-u64-clamped (len src) in
             let sp = Span (span-start start) finish (lex/span-line start) (span-col start) in
-            POk (Module sp name (decl-spine sp (attributes <> ds))) rest4
+            POk (Module sp name (attributes <> ds)) rest4
           PBad -> PBad
       [] -> PBad
     PBad -> PBad
 
--- Only inspect tokens belonging to this module. Header and body passes
--- need the same implicit imports for the generated witness helpers.
-with-witness-decls: String -> List LToken -> List LToken -> List Decl -> Ps (List Decl)
-with-witness-decls name toks tail ds =
-  let (region, _) = take-region is-boundary-tok toks in
-  let source = witness-source ds region in
+-- Layout adds delimiters and island masking preserves offsets. Neither
+-- introduces @ or #. A byte hit (including in a string or comment) only
+-- requests a token check. On unknown bounds always check the tokens.
+block-has-byte: Bytes -> List LToken -> U64 -> U8 -> Bool
+block-has-byte src toks end marker = case toks of
+  [] -> False
+  first : _ -> case (checked-u64-to-i64 (span-start (sp-of first)), checked-u64-to-i64 end) of
+    (Some lo, Some hi) -> find-byte-from src lo hi marker >= 0
+    _ -> True
+
+-- Header and body passes need the same implicit witness imports.
+with-witness-decls: String -> String -> List LToken -> List Decl -> Ps (List Decl)
+with-witness-decls name source tail ds =
   if source == "" then POk (expand-module-deriving name ds) tail
   else let bytes = to-bytes source in
     case lex/source bytes of
@@ -448,22 +481,29 @@ with-witness-decls name toks tail ds =
       _ -> PBad
 
 -- Both passes use the same declaration grammar. Only the body pass
--- has the complete module index and lowers shape declarations.
-parse-module-block: String -> List LToken -> Bytes -> HashMap String Module -> List (String, Fix) -> Ps (List Decl)
-parse-module-block name toks src headers fix =
-  let prescan = case fix of
-        ("$bootstrap-header", entry) : more -> True
+-- resolves operator scopes and lowers shape declarations.
+parse-module-block: String -> List LToken -> Bytes -> ModuleScopes -> Ps (List Decl)
+parse-module-block name toks src scopes =
+  let prescan = case scopes of
+        FixedScope (("$bootstrap-header", _) : _) -> True
         _ -> False
-      scope = if prescan then fix else indexed-module-scope-fixes name headers fix
+      scope = resolve-scope scopes name
   in case parse-block toks src scope of
-    POk ds tail | prescan -> with-witness-decls name toks tail ds
-    POk ds tail ->
-      let end = case tail of next : _ -> span-start (sp-of next); [] -> nat-to-u64-clamped (len src)
-          (block, _) = break (\t -> span-start (sp-of t) >= end) toks
-      in with-witness-decls name toks tail (case unchecked-attributes block ds of
-        [] -> lower-shapes ds
-        errors -> errors)
+    POk ds tail -> finish-module-block prescan name toks src ds tail
     PBad -> PBad
+
+-- The parser already found the end of this block. Borrow its tokens up
+-- to that offset instead of copying and reversing two whole token lists.
+finish-module-block: Bool -> String -> List LToken -> Bytes -> List Decl -> List LToken -> Ps (List Decl)
+finish-module-block prescan name toks src ds tail =
+  let end = case tail of next : _ -> span-start (sp-of next); [] -> nat-to-u64-clamped (len src)
+      ready = if prescan then ds
+        else if block-has-byte src toks end 35 then case unchecked-attributes end toks ds of
+          [] -> lower-shapes ds
+          errors -> errors
+        else lower-shapes ds
+      source = if block-has-byte src toks end 64 then witness-source end ready toks else ""
+  in with-witness-decls name source tail ready
 
 -- The contextual heads whose declarations the prescan must build rather
 -- than skip: a meta form carries no fixity, but its body is a term the
@@ -1658,7 +1698,11 @@ trace-declarations original pending traced masks import-at = case pending of
 
 expand-module-deriving: String -> List Decl -> List Decl
 expand-module-deriving mod-name ds =
-  expand-decls-deriving (trace-declarations ds ds [] [] None) []
+  -- Trace and deriving requests are carried by generated groups. Keep
+  -- the original declaration list when there is nothing to expand.
+  if any (\d -> case d of DGeneratedGroup _ _ _ _ -> True; _ -> False) ds then
+    expand-decls-deriving (trace-declarations ds ds [] [] None) []
+  else ds
 
 -- An attribute can wrap a deriving clause. Keep the attribute on its
 -- declaration and expose the generated requests to the module pass.
@@ -1696,7 +1740,7 @@ parse-stage-declarations mod-name source fix =
       bytes = to-bytes wrapped
   in case lex/source bytes of
     Fail _ kind -> Err ("Syntax.parseDeclarations lex error: " <> error-message kind)
-    Tokens toks -> case parse-module mod-name toks bytes hash-map/empty fix of
+    Tokens toks -> case parse-module mod-name toks bytes (FixedScope fix) of
       POk m _ -> Ok (module-decls m)
       PBad -> Err "Syntax.parseDeclarations parse error"
 
@@ -1705,7 +1749,7 @@ parse-generated-declarations mod-name source fix =
   let bytes = to-bytes source in
   case lex/source bytes of
     Fail sp kind -> Err ("generated declaration lex error: " <> error-message kind)
-    Tokens toks -> case parse-modules 0 (len bytes + 1) mod-name toks bytes hash-map/empty fix [] of
+    Tokens toks -> case parse-modules 0 (len bytes + 1) mod-name toks bytes (FixedScope fix) [] of
       POk ms _ -> Ok (collapse-module-decls (flatten-modules-submodules ms))
       PBad -> Err ("generated declaration parse error in module " <> mod-name <> ":\n" <> source)
 

@@ -7,6 +7,7 @@
 import data/bool
 import data/core
 import data/machine
+import mem/heap (no-alloc)
 import net/http/types (
   hdr-accept, hdr-accept-charset, hdr-accept-encoding, hdr-accept-language, hdr-accept-ranges,
   hdr-access-control-allow-origin, hdr-age, hdr-allow, hdr-authority, hdr-authorization,

@@ -7,8 +7,9 @@ import data/core
 import data/machine
 import data/string hiding (sb-len)
 import net/http/types (
-  hdr-unknown, hdr-authorization, hdr-cookie, hdr-proxy-authorization, hdr-set-cookie,
-  known-header-qpack-index, known-header-match-dma)
+  hdr-authorization, hdr-cookie, hdr-proxy-authorization, hdr-set-cookie, hdr-unknown,
+  known-header-match-dma, known-header-qpack-index
+)
 import prim/atomic
 
 export static-count, static-none

@@ -4,45 +4,69 @@
 -- relocations, dynamic section tags and imported libraries/symbols, and zlib
 -- decompression of SHF_COMPRESSED sections.
 
-import text/binary as binary
-import text/zlib as zlib
-import data/string as string
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/list
 import data/machine hiding (BigEndian, LittleEndian)
 import data/nat (checked-from-i64, from-i64)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import text/binary (ByteOrder, LittleEndian, BigEndian)
-import text/zlib (BadHeader, BadChecksum, InvalidCode, TruncatedStream, inflate)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import text/binary (BigEndian, ByteOrder, LittleEndian)
+import text/binary as binary
+import text/zlib (BadChecksum, BadHeader, InvalidCode, TruncatedStream, inflate)
+import text/zlib as zlib
 
-export Error, Truncated, BadMagic, UnsupportedClass, UnsupportedData, UnsupportedVersion, InvalidHeader, InvalidSection, InvalidProgram, NoSymbols, NobitsSection, InvalidDynTag, UnsupportedCompression, DecompressFailed, error-message
+export Error, Truncated, BadMagic, UnsupportedClass, UnsupportedData, UnsupportedVersion,
+  InvalidHeader, InvalidSection, InvalidProgram, NoSymbols, NobitsSection, InvalidDynTag,
+  UnsupportedCompression, DecompressFailed, error-message
 export Class, ElfClassNone, ElfClass32, ElfClass64, class-code
 export Data, ElfDataNone, ElfData2Lsb, ElfData2Msb, data-code
-export ElfType, ElfTypeNone, ElfTypeRel, ElfTypeExec, ElfTypeDyn, ElfTypeCore, ElfTypeOther, type-code
-export Machine, ElfMachineNone, ElfMachine386, ElfMachineSparc, ElfMachineMips, ElfMachinePpc, ElfMachinePpc64, ElfMachineArm, ElfMachineX8664, ElfMachineAarch64, ElfMachineRiscv, ElfMachineS390, ElfMachineLoongArch, ElfMachineOther, machine-code
-export OsAbi, ElfOsAbiNone, ElfOsAbiLinux, ElfOsAbiFreeBsd, ElfOsAbiNetBsd, ElfOsAbiOpenBsd, ElfOsAbiSolaris, ElfOsAbiArm, ElfOsAbiStandalone, ElfOsAbiOther, osabi-code
-export ElfProgType, PtNull, PtLoad, PtDynamic, PtInterp, PtNote, PtShlib, PtPhdr, PtTls, PtGnuEhFrame, PtGnuStack, PtGnuRelro, PtGnuProperty, PtOther, prog-type-code
-export ElfSectionType, ShtNull, ShtProgbits, ShtSymtab, ShtStrtab, ShtRela, ShtHash, ShtDynamic, ShtNote, ShtNobits, ShtRel, ShtShlib, ShtDynsym, ShtInitArray, ShtFiniArray, ShtPreinitArray, ShtGroup, ShtSymtabShndx, ShtGnuHash, ShtGnuVerdef, ShtGnuVerneed, ShtGnuVersym, ShtOther, section-type-code
+export ElfType, ElfTypeNone, ElfTypeRel, ElfTypeExec, ElfTypeDyn, ElfTypeCore, ElfTypeOther,
+  type-code
+export Machine, ElfMachineNone, ElfMachine386, ElfMachineSparc, ElfMachineMips, ElfMachinePpc,
+  ElfMachinePpc64, ElfMachineArm, ElfMachineX8664, ElfMachineAarch64, ElfMachineRiscv,
+  ElfMachineS390, ElfMachineLoongArch, ElfMachineOther, machine-code
+export OsAbi, ElfOsAbiNone, ElfOsAbiLinux, ElfOsAbiFreeBsd, ElfOsAbiNetBsd, ElfOsAbiOpenBsd,
+  ElfOsAbiSolaris, ElfOsAbiArm, ElfOsAbiStandalone, ElfOsAbiOther, osabi-code
+export ElfProgType, PtNull, PtLoad, PtDynamic, PtInterp, PtNote, PtShlib, PtPhdr, PtTls,
+  PtGnuEhFrame, PtGnuStack, PtGnuRelro, PtGnuProperty, PtOther, prog-type-code
+export ElfSectionType, ShtNull, ShtProgbits, ShtSymtab, ShtStrtab, ShtRela, ShtHash, ShtDynamic,
+  ShtNote, ShtNobits, ShtRel, ShtShlib, ShtDynsym, ShtInitArray, ShtFiniArray, ShtPreinitArray,
+  ShtGroup, ShtSymtabShndx, ShtGnuHash, ShtGnuVerdef, ShtGnuVerneed, ShtGnuVersym, ShtOther,
+  section-type-code
 export SymBind, StbLocal, StbGlobal, StbWeak, StbOther, sym-bind-code
-export ElfSymType, SttNotype, SttObject, SttFunc, SttSection, SttFile, SttCommon, SttTls, SttOther, sym-type-code
+export ElfSymType, SttNotype, SttObject, SttFunc, SttSection, SttFile, SttCommon, SttTls, SttOther,
+  sym-type-code
 export SymVis, StvDefault, StvInternal, StvHidden, StvProtected, sym-vis-code
-export DynTag, DtNull, DtNeeded, DtPltrelsz, DtPltgot, DtHash, DtStrtab, DtSymtab, DtRela, DtRelasz, DtRelaent, DtStrsz, DtSyment, DtInit, DtFini, DtSoname, DtRpath, DtSymbolic, DtRel, DtRelsz, DtRelent, DtPltrel, DtDebug, DtTextrel, DtJmprel, DtBindNow, DtInitArray, DtFiniArray, DtInitArraysz, DtFiniArraysz, DtRunpath, DtFlags, DtFlags1, DtGnuHash, DtOther, dyn-tag-code
+export DynTag, DtNull, DtNeeded, DtPltrelsz, DtPltgot, DtHash, DtStrtab, DtSymtab, DtRela, DtRelasz,
+  DtRelaent, DtStrsz, DtSyment, DtInit, DtFini, DtSoname, DtRpath, DtSymbolic, DtRel, DtRelsz,
+  DtRelent, DtPltrel, DtDebug, DtTextrel, DtJmprel, DtBindNow, DtInitArray, DtFiniArray,
+  DtInitArraysz, DtFiniArraysz, DtRunpath, DtFlags, DtFlags1, DtGnuHash, DtOther, dyn-tag-code
 export pf-x, pf-w, pf-r
-export shf-write, shf-alloc, shf-execinstr, shf-merge, shf-strings, shf-info-link, shf-link-order, shf-group, shf-tls, shf-compressed
+export shf-write, shf-alloc, shf-execinstr, shf-merge, shf-strings, shf-info-link, shf-link-order,
+  shf-group, shf-tls, shf-compressed
 export shn-undef, shn-abs, shn-common, shn-xindex, compress-zlib
-export Header (..), elf-class, elf-data, version, osabi, abi-version, byte-order, elf-type, machine, entry, flags
-export ProgHeader (..), prog-type, prog-flags, prog-offset, prog-vaddr, prog-paddr, prog-filesz, prog-memsz, prog-align
-export SectionHeader (..), section-name, section-type, section-flags, section-addr, section-offset, section-size, section-link, section-info, section-addralign, section-entsize, section-file-size, section-compressed, section-compression-type
-export ElfSymbol (..), sym-name, sym-info, sym-other, sym-section, sym-value, sym-size, sym-bind, sym-type, sym-visibility
+export Header (..), elf-class, elf-data, version, osabi, abi-version, byte-order, elf-type, machine,
+  entry, flags
+export ProgHeader (..), prog-type, prog-flags, prog-offset, prog-vaddr, prog-paddr, prog-filesz,
+  prog-memsz, prog-align
+export SectionHeader (..), section-name, section-type, section-flags, section-addr, section-offset,
+  section-size, section-link, section-info, section-addralign, section-entsize, section-file-size,
+  section-compressed, section-compression-type
+export ElfSymbol (..), sym-name, sym-info, sym-other, sym-section, sym-value, sym-size, sym-bind,
+  sym-type, sym-visibility
 export ImportedSymbol (..), imported-name, imported-version, imported-library
 export Rel (..), rel-offset, rel-info, rel-sym, elf-rel-type
 export Rela (..), rela-offset, rela-info, elf-rela-addend, rela-sym, elf-rela-type
 export DynEntry (..), dyn-tag, dyn-raw-tag, dyn-val
-export File (..), parse, file-header, progs, sections, section, section-by-type, section-data, prog-data
+export File (..), parse, file-header, progs, sections, section, section-by-type, section-data,
+  prog-data
 export symbols, dynamic-symbols, relocations-rel, relocations-rela
 export dynamic-entries, dyn-value, dyn-string, imported-libraries, imported-symbols
 export st-bind, st-type, st-visibility, st-info, r-sym32, r-type32, r-sym64, r-type64

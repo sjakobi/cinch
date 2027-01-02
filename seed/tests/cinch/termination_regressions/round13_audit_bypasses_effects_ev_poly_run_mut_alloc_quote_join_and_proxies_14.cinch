@@ -17,7 +17,7 @@ run-safe-ask _ = handle (ask-poly (\f -> let _ = f () in 0)) with (handler Ask (
 main: [IO r] Int
 main = with-background (
   let f1 = run-mut mut-ok in
-  let f2 = with-bump-allocator (\_ -> ok) in
+  let f2 = with-heap heap/bump ok in
   let f3 = eval [| ok |] in
   let _ = f1 () in
   let _ = f2 () in

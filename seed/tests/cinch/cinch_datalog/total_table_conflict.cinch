@@ -1,0 +1,30 @@
+-- expect: refuse "E-TABLE-KEY-CONFLICT"
+import data/finite (Finite)
+import data/table (Open, Table, TotalTable, close-total, lookup-total, open)
+
+data RetryMode
+  | Fast
+  | Safe
+  deriving (Eq, Finite)
+
+data RetryCfg = {
+  mode: RetryMode,
+  retries: Int,
+} deriving (Eq)
+
+raw-cfgs: Table Open RetryCfg
+raw-cfgs = open
+
+meta insert raw-cfgs
+  [ RetryCfg { mode = Fast, retries = 1 }
+  , RetryCfg { mode = Safe, retries = 3 }
+  ]
+
+-- Conflicting payload for `Fast`.
+meta insert raw-cfgs [RetryCfg { mode = Fast, retries = 9 }]
+
+cfgs: TotalTable RetryMode RetryCfg
+cfgs = close-total (.mode) raw-cfgs
+
+main: Int
+main = (lookup-total Fast cfgs).retries

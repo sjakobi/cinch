@@ -447,7 +447,7 @@ impl Encoder<'_> {
 
 fn term_span(term: &Term) -> ast::Span {
     match term {
-        Term::Int(_, s) | Term::Float(_, s) | Term::Str(_, s) | Term::Char(_, s) | Term::Sym(_, s) => *s,
+        Term::Int(_, s) | Term::Float(_, s) | Term::Str(_, s) | Term::Bytes(_, s) | Term::Char(_, s) | Term::Sym(_, s) => *s,
         _ => unreachable!("literal spans only"),
     }
 }
@@ -789,7 +789,8 @@ impl Decoder<'_> {
                 let methods = array(methods)?.iter().map(|eq| self.equation(eq)).collect::<R<Vec<_>>>()?;
                 let inst = ast::InstDecl {
                     named: false, name: None, params, forall_binders: Vec::new(), ctx, target,
-                    methods, method_sigs: Vec::new(), repr_builders: Vec::new(),
+                    methods, method_sigs: Vec::new(),
+                    method_attrs: Vec::new(), repr_builders: Vec::new(),
                     repr_justifies: Vec::new(), repr_specializes: Vec::new(), resolve_ladder: None, resolve_rank: 0, span: instance_span,
                 };
                 Term::QuoteBlock { kind: ast::QuoteKind::Instance, body: ast::QuoteBody::Instance(Box::new(inst)), span }

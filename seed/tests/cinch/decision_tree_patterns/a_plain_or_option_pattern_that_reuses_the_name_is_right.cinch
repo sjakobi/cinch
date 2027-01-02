@@ -1,0 +1,25 @@
+-- expect: run 0
+-- The other patterns that may reuse the scrutinee's name: the value an option holds, and a plain
+-- variable, which is the scrutinee itself. An arm that hides the name keeps the facts of its guard.
+held: Option Int -> Int
+held n = case n of
+  Some n -> n
+  None -> 0
+
+same: Int -> Int -> Int
+same n k = case n of
+  0 -> 0
+  k -> k
+
+capped: I64 -> { r: I64 | r <= 9 }
+capped n = case n of
+  n | n <= 9 -> n
+  other -> 9
+
+main: Int
+main =
+  if held (Some 2) /= 2 then 1
+  else if same 2 7 /= 2 then 2
+  else if capped 4 /= 4 then 3
+  else if capped 40 /= 9 then 4
+  else 0

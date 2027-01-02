@@ -1,0 +1,283 @@
+-- | A per-body logical program. Node IDs are local to the program. Globals
+-- cross the surface boundary by their defining key. A local is addressed by
+-- its distance from the innermost binder, independent of the written name.
+import algebra/semigroup ((<>))
+import cinch/ast (Expr, TypeExpr, expr-span)
+import cinch/soa/index (
+  ExtraPool, ExtraRange, NodeId, extra-empty, extra-push-all, extra-range-to-list, node-id-raw, u64-to-nat-clamped
+)
+import cinch/soa/table (SpanTable, span-table-empty, span-table-get-or, span-table-push)
+import data/array as array
+import cinch/soa/storable (FrozenCol, PackedCol, fcol-from-packed, fcol-get, pcol-empty, pcol-push-only)
+import data/list (Cons, List, Nil, filter-map, lookup, map, reverse)
+import data/option (None, Option, Some)
+import text/lex/token (Span)
+
+export RowSchema (..), Key (..), field-key, key-name
+export expression-limit, round-limit, TableId (..), QueryId (..), BinderId (..), Reference (..)
+export Primitive (..), Operation (..), Program, Builder, empty-builder, emit, seal
+export operation, children, source, root, node-count, site, result-type, arity, barrier, primitive, evaluator-name, library-members
+
+-- Both the demand memo and the outer table stratum must observe a stable
+-- round. Exhaustion in either solver invalidates the entire result.
+-- A depth budget per expression, independent of the number of rounds.
+expression-limit: Nat
+expression-limit = 20000
+
+round-limit: Nat
+round-limit = 128
+
+data TableId
+  | TableId: String -> TableId
+
+data QueryId
+  | QueryId: String -> QueryId
+
+#[repr(unboxed)]
+data BinderId
+  | BinderId: U64 -> BinderId
+
+-- Record fields belong to their declaring type, even if another module
+-- has a same-shaped record. The original source type remains available to
+-- the checker. A missing declaration never acquires a key from sample data.
+data RowSchema
+  | UnknownRow: RowSchema
+  | DeclaredRow: TypeExpr -> RowSchema
+  | RecordRow: String -> TypeExpr -> List (String, TypeExpr) -> RowSchema
+
+data Key
+  | FieldKey: String -> String -> TypeExpr -> Key
+  | WholeRow: TypeExpr -> Key
+  | PairKey: String -> String -> TypeExpr -> String -> TypeExpr -> Key
+
+field-key: RowSchema -> String -> Option Key
+field-key schema name = case schema of
+  RecordRow owner _ fields -> case lookup name fields of
+    Some ty -> Some (FieldKey owner name ty)
+    None -> None
+  _ -> None
+
+-- XIDT reserves the empty label for a whole-row key.
+key-name: Key -> String
+key-name key = case key of
+  FieldKey _ name _ -> name
+  WholeRow _ -> ""
+
+  PairKey _ a _ b _ -> a <> "+" <> b
+
+data Reference
+  | Table: TableId -> RowSchema -> Reference
+  | Query: QueryId -> Reference
+  | Bound: BinderId -> Reference
+  | Defined: String -> Reference
+  | Formal: Nat -> Reference
+  | ProviderPure: Reference
+  | Builtin: Primitive -> Reference
+  | Global: String -> Reference
+  | Unresolved: String -> Reference
+
+-- The only translation from library definitions to relational semantics.
+data Primitive
+  | Each: Primitive
+  | Singleton: Primitive
+  | Restrict: Primitive
+  | Union: Primitive
+  | Guard: Primitive
+  | Exists: Primitive
+  | Absent: Primitive
+  | Count: Primitive
+  | First: Primitive
+  | Group: Primitive
+  | Sort: Primitive
+  | CollectList: Primitive
+  | CollectSet: Primitive
+  | Minimum: Primitive
+  | Maximum: Primitive
+  | Fold: Primitive
+  | Widen: Primitive
+  | Negation: Primitive
+  | IntoQuery: Primitive
+  | Empty: Primitive
+  | Label: Primitive
+  | LookupTotal: Primitive
+  | EquivRep: Primitive
+  | SameEquiv: Primitive
+  | Member: Primitive
+
+-- Standalone plan inspection has import declarations but no library
+-- source modules. Use the same primitive inventory for that surface.
+inventory: List (String, String, Primitive)
+inventory =
+  [ ("data/table", "member", Member)
+  , ("data/query", "labeled", Label)
+  , ("data/table", "lookup-total", LookupTotal)
+  , ("data/table", "equiv-rep", EquivRep)
+  , ("data/table", "same-equiv?", SameEquiv)
+  , ("data/query", "each", Each)
+  , ("data/query", "into-query", IntoQuery)
+  , ("data/query", "singleton", Singleton)
+  , ("data/query", "by", Restrict)
+  , ("data/query", "union", Union)
+  , ("data/query", "guard", Guard)
+  , ("data/query", "any?", Exists)
+  , ("data/query", "none?", Absent)
+  , ("data/query", "count", Count)
+  , ("data/query", "one", First)
+  , ("data/query", "group-by", Group)
+  , ("data/query", "sort-by", Sort)
+  , ("data/query", "to-list", CollectList)
+  , ("data/query", "to-set", CollectSet)
+  , ("data/query", "min", Minimum)
+  , ("data/query", "max", Maximum)
+  , ("data/query", "fold", Fold)
+  , ("data/query", "fold-widen", Widen)
+  , ("data/query", "empty", Empty)
+  , ("data/bool", "not", Negation)
+  ]
+
+library-members: String -> List String
+library-members owner = filter-map (\(home, name, _) -> if home == owner then Some name else None) inventory
+
+definitions: List (String, Primitive)
+definitions = map (\(home, name, op) -> (home <> "/" <> name, op)) inventory
+
+primitive: String -> Option Primitive
+primitive key = lookup key definitions
+
+evaluator-name: Primitive -> String
+evaluator-name op = case op of
+  Label -> "data/query.labeled"
+  LookupTotal -> "data/table.lookup-total"
+  EquivRep -> "data/table.equiv-rep"
+  SameEquiv -> "data/table.same-equiv?"
+  Member -> "data/table.member"
+  Each -> "data/query.each"
+  IntoQuery -> "data/query.into-query"
+  Singleton -> "data/query.singleton"
+  Restrict -> "data/query.by"
+  Union -> "data/query.union"
+  Guard -> "guard"
+  Exists -> "data/query.any?"
+  Absent -> "data/query.none?"
+  Count -> "data/query.count"
+  First -> "data/query.one"
+  Group -> "data/query.group-by"
+  Sort -> "data/query.sort-by"
+  CollectList -> "data/query.to-list"
+  CollectSet -> "data/query.to-set"
+  Minimum -> "data/query.min"
+  Maximum -> "data/query.max"
+  Fold -> "data/query.fold"
+  Widen -> "data/query.fold-widen"
+  Empty -> "data/query.empty"
+  Negation -> "data/bool.not"
+
+arity: Primitive -> Nat
+arity op = case op of
+  Empty -> 0
+  Restrict -> 3
+  Widen -> 3
+  Group -> 2
+  Sort -> 2
+  Label -> 2
+  LookupTotal -> 2
+  EquivRep -> 2
+  SameEquiv -> 3
+  Member -> 2
+  Union -> 2
+  _ -> 1
+
+barrier: Primitive -> Option String
+barrier op = case op of
+  Member -> Some "member"
+  Absent -> Some "none?"
+  Count -> Some "count"
+  First -> Some "one"
+  Group -> Some "group-by"
+  Sort -> Some "sort-by"
+  CollectList -> Some "to-list"
+  CollectSet -> Some "to-set"
+  _ -> None
+
+-- Invoke contains only saturated calls. Apply retains ordinary function
+-- application and partial applications. Scalar retains a checked Cinch
+-- expression boundary, including the children relevant to dependencies.
+data Operation
+  | Read: Reference -> Operation
+  | Invoke: Primitive -> Operation
+  | Apply: Operation
+  | Project: String -> Operation
+  | Comprehension: Operation
+  | Generate: String -> Operation
+  -- Each group lists the names bound by the corresponding initializer.
+  -- Resolved Defined occurrences are masked under patterns and generators.
+  | Bindings: List (List String) -> Operation
+  | Branch: Operation
+  | Inspect: Operation
+  | Opaque: Operation
+  | Combine: Operation
+  | Scalar: Operation
+
+-- Operands occupy one flat pool in source order. The syntax column is cold
+-- except when residualizing a scalar or preserving an unspecialized call.
+data Builder = {
+  ops: List Operation,
+  inputs: PackedCol NodeId ExtraRange,
+  pool: ExtraPool,
+  origins: List Expr,
+  sites: SpanTable,
+}
+
+data Program = {
+  ops: Array Operation,
+  inputs: FrozenCol NodeId ExtraRange,
+  pool: ExtraPool,
+  origins: Array Expr,
+  sites: SpanTable,
+  entry: NodeId,
+  signature: Option TypeExpr,
+  original: Expr,
+}
+
+empty-builder: Builder
+empty-builder = Builder [] pcol-empty extra-empty [] span-table-empty
+
+emit: Builder -> Operation -> List NodeId -> Expr -> (Builder, NodeId)
+emit acc op args expr = case acc of
+  Builder ops ranges pool origins sites ->
+    let (pool1, slice) = extra-push-all pool (map node-id-raw args)
+        (sites1, idx) = span-table-push sites (expr-span expr)
+    in (Builder (op : ops) (pcol-push-only ranges slice) pool1
+          (expr : origins) sites1, NodeId idx)
+
+seal: Option TypeExpr -> Expr -> (Builder, NodeId) -> Program
+seal sig expr pair = case pair of
+  (Builder ops ranges pool origins sites, entry) ->
+    Program (array/from-list (reverse ops)) (fcol-from-packed ranges) pool (array/from-list (reverse origins)) sites entry sig expr
+
+node-count: Program -> Nat
+node-count p = array/length p.ops
+
+root: Program -> NodeId
+root p = p.entry
+
+result-type: Program -> Option TypeExpr
+result-type p = p.signature
+
+operation: Program -> NodeId -> Operation
+operation p i = case array/get p.ops (u64-to-nat-clamped (node-id-raw i)) of
+  Some op -> op
+  None -> Scalar
+
+source: Program -> NodeId -> Expr
+source p i = case array/get p.origins (u64-to-nat-clamped (node-id-raw i)) of
+  Some expr -> expr
+  None -> p.original
+
+site: Program -> NodeId -> Span
+site p i = span-table-get-or p.sites (node-id-raw i) (expr-span p.original)
+
+children: Program -> NodeId -> List NodeId
+children p i = case fcol-get p.inputs i of
+  Some slice -> map NodeId (extra-range-to-list p.pool slice)
+  None -> []

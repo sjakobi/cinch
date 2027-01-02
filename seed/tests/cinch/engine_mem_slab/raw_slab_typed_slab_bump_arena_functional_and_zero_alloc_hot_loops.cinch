@@ -12,6 +12,7 @@ import engine/mem/slab (
   raw-slab-slot-addr, raw-live-count, raw-capacity, raw-slab-stride, raw-slab-read-u64,
   raw-slab-write-u64, new, alloc, free, set, is-live, live-count, capacity, next-gen)
 import engine/mem/arena
+import mem/heap (no-alloc)
 
 #[no-alloc]
 both-na: Bool -> Bool -> Bool

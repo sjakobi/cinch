@@ -1,0 +1,24 @@
+-- | meta/lint/hlint: standard equational & structural idiom (`idiom/*`)
+-- diagnostic builders (`design/hlint-catalog.md`).
+
+import algebra/semigroup ((<>))
+import data/reflect (Span)
+import meta/compiler (diag)
+
+export safe-rewrite, suggested-rewrite
+
+safe-rewrite: String -> Span -> String -> String -> String -> String -> CompilerDiagnostic
+safe-rewrite code sp key message replacement description =
+  diag/hint code sp message
+    |> diag/key key
+    |> diag/guidance ("replace with `" <> replacement <> "`")
+    |> diag/fix sp replacement description
+    |> diag/policy 'SafeAuto
+
+suggested-rewrite: String -> Span -> String -> String -> String -> String -> CompilerDiagnostic
+suggested-rewrite code sp key message replacement description =
+  diag/hint code sp message
+    |> diag/key key
+    |> diag/guidance ("prefer `" <> replacement <> "`")
+    |> diag/fix sp replacement description
+    |> diag/policy 'Suggested

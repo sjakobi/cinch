@@ -1,0 +1,68 @@
+import cinch/ast (DInlineHint, Decl, is-safety-fact-hint)
+import data/bool
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list (elem)
+import data/list as list
+import data/machine (lt-u64, wrapping-add-u64)
+import data/string (byte-length)
+import text/scan (string-drop, string-index-of)
+
+export AllocationIndex (..), allocation-index, decl-callee-alloc-bound, decl-has-specific-hint
+
+-- Keep exact-name facts for definitions. Calls may also match a dotted
+-- suffix, with the first bound in source order winning across spellings.
+data AllocationIndex = {
+  facts: HashMap String (list/List String),
+  bounds: HashMap String (U64, Nat),
+}
+
+allocation-index: list/List Decl -> AllocationIndex
+allocation-index decls = index-allocation-hints decls 0 hash-map/empty hash-map/empty
+
+index-allocation-hints: list/List Decl -> U64 -> HashMap String (list/List String) -> HashMap String (U64, Nat) -> AllocationIndex
+index-allocation-hints decls ordinal facts bounds = case decls of
+  [] -> AllocationIndex facts bounds
+  DInlineHint _ name (Ok h) : rest | is-safety-fact-hint h ->
+    let prior = case hash-map/lookup name facts of Some hs -> hs; None -> []
+        cost = if h == "no-alloc" then Some 0 else None
+        next = case (cost, hash-map/lookup name bounds) of
+          (Some n, None) -> hash-map/insert name (ordinal, n) bounds
+          _ -> bounds
+    in index-allocation-hints rest (wrapping-add-u64 ordinal 1) (hash-map/insert name (h : prior) facts) next
+  _ : rest -> index-allocation-hints rest ordinal facts bounds
+
+-- Every suffix drops at least the separator. Use the byte length as a
+-- conservative bound even for a non-ASCII module name.
+allocation-suffix: String -> Option String
+allocation-suffix name = case string-index-of "." name of
+  None -> None
+  Some offset -> Some (string-drop (wrapping-add-u64 offset 1) name)
+
+decl-has-specific-hint: String -> String -> AllocationIndex -> Bool
+decl-has-specific-hint name hint index =
+  if hash-map/is-empty index.facts then False else suffix-has-hint (byte-length name) name hint index
+
+suffix-has-hint: Nat -> String -> String -> AllocationIndex -> Bool
+suffix-has-hint fuel name hint index =
+  let here = case hash-map/lookup name index.facts of Some hs -> elem hint hs; None -> False in
+  if here || fuel == 0 then here else case allocation-suffix name of
+    None -> False
+    Some rest -> suffix-has-hint (fuel - 1) rest hint index
+
+decl-callee-alloc-bound: String -> AllocationIndex -> Option Nat
+decl-callee-alloc-bound name index =
+  if hash-map/is-empty index.bounds then None
+  else case suffix-bound (byte-length name) name index of
+    Some (_, cost) -> Some cost
+    None -> None
+
+suffix-bound: Nat -> String -> AllocationIndex -> Option (U64, Nat)
+suffix-bound fuel name index =
+  let here = hash-map/lookup name index.bounds in
+  if fuel == 0 then here else case allocation-suffix name of
+    None -> here
+    Some rest -> case (here, suffix-bound (fuel - 1) rest index) of
+      (None, other) -> other
+      (Some (i, _), Some (j, cost)) | lt-u64 j i -> Some (j, cost)
+      _ -> here

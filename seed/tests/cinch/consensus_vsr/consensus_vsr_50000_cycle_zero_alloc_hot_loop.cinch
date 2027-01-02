@@ -5,6 +5,7 @@ import engine/types
 import prim/atomic
 import consensus/vsr/protocol
 import consensus/vsr/replica
+import mem/heap (no-alloc)
 
 -- One full 3-node Prepare -> PrepareOk -> Commit replication cycle (`#[no-alloc]`)!
 #[no-alloc]

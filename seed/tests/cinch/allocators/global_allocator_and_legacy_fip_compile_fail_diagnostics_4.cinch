@@ -1,3 +1,9 @@
-#[global-allocator("pool")]
-  main: Int
-  main = 0
+-- expect: refuse "alloc"
+import data/list as list
+
+#[alloc("bounded(2)")]
+pair: Int -> list/List Int
+pair x = list/Cons x (list/Cons x list/Nil)
+
+main: Int
+main = 0

@@ -1,0 +1,41 @@
+-- Mem.Slab: qualified `slab/*` facade over `Mem.Heap`'s backing slab primitives.
+--
+-- Callers may `import mem/slab as slab` to write `slab/from-static`,
+-- `slab/from-range`, `slab/from-range-uncached`, `slab/capacity`,
+-- `slab/load-usize`, and `slab/store-usize` directly.
+
+import mem/heap (
+  Slab, StaticRegion, slab-capacity, slab-from-range, slab-from-range-uncached,
+  slab-from-static, slab-load-usize, slab-store-usize, static-region
+)
+
+export Slab, StaticRegion
+export static-region, from-static, from-range, from-range-uncached
+export capacity, load-usize, store-usize
+
+-- | Build a zero-syscall `Slab` over an 8-byte-aligned static `.bss` `StaticRegion`
+-- (passes `#[no-raw-ptr]`).
+from-static: StaticRegion -> Slab
+from-static = slab-from-static
+
+-- | Build a `Slab` over a provenance-preserving FFI or linker-script SRAM range.
+-- Automatically rejected inside `#[no-raw-ptr]`.
+from-range: RawPtr U8 -> Usize -> Slab
+from-range = slab-from-range
+
+-- | Build a `Slab` over non-cacheable DMA / Device SRAM (strictly word-aligned
+-- zero/copy, never issuing `DC ZVA` or unaligned vector stores).
+from-range-uncached: RawPtr U8 -> Usize -> Slab
+from-range-uncached = slab-from-range-uncached
+
+-- | Total byte capacity of `slab`.
+capacity: Slab -> Usize
+capacity = slab-capacity
+
+-- | Bounds-checked word-aligned `Usize` load at `byte-offset` within `slab`.
+load-usize: Slab -> Usize -> Usize
+load-usize = slab-load-usize
+
+-- | Bounds-checked word-aligned `Usize` store at `byte-offset` within `slab`.
+store-usize: Slab -> Usize -> Usize -> Unit
+store-usize = slab-store-usize

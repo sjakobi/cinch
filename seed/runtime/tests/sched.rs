@@ -386,6 +386,10 @@ fn cancel() {
     // The close requests cancellation of the unjoined child and waits
     // for it: the request must reach the parked body.
     unsafe { cinch_scope_close(scope) };
+    // The child publishes its result before switching off its fiber.
+    // On another thread, close can return before the scheduler counts
+    // that final switch. Keep the two-switch assertion independent of it.
+    eventually("the scheduler records the resumed task's return", || sched::stats().switches >= 2);
     println!(
         "sched: ended={} sleepers={} switches={} leaked={}",
         WAIT_ENDED.load(SeqCst),
@@ -720,6 +724,73 @@ fn worksteal() {
     );
 }
 
+// The compiler cannot prove that opaque foreign code wakes its peer.
+// Test the actual wakeup protocol at the scheduler ABI with a real wait.
+static HOOK_CALLS: Mutex<usize> = Mutex::new(0);
+static HOOK_CHANGED: Condvar = Condvar::new();
+
+unsafe extern "C" fn wake_blocked(clo: i64, _: i64, _: *mut i64) -> i64 {
+    unsafe { cinch_drop(clo) };
+    *HOOK_CALLS.lock().unwrap() += 1;
+    HOOK_CHANGED.notify_all();
+    imm(0)
+}
+
+unsafe extern "C" fn await_hook(clo: i64, _: i64, _: *mut i64) -> i64 {
+    unsafe { cinch_drop(clo) };
+    let mut calls = HOOK_CALLS.lock().unwrap();
+    while *calls == 0 {
+        calls = HOOK_CHANGED.wait(calls).unwrap();
+    }
+    imm(20)
+}
+
+unsafe extern "C" fn blocking_child(clo: i64, _: i64, _: *mut i64) -> i64 {
+    unsafe { cinch_drop(clo) };
+    unsafe {
+        cinchruntime::conc::cinch_run_blocking_with_cancel(
+            closure(wake_blocked, &[]),
+            closure(await_hook, &[]),
+        )
+    }
+}
+
+fn blocking_hook() {
+    setup();
+    let base = live();
+    let mut out = 0;
+    let completed = unsafe {
+        cinchruntime::conc::cinch_timeout(15, closure(blocking_child, &[]), &mut out)
+    };
+    // The condition is now set. This call should drop its unused hook.
+    let fast = unsafe {
+        cinchruntime::conc::cinch_run_blocking_with_cancel(
+            closure(wake_blocked, &[]),
+            closure(await_hook, &[]),
+        )
+    };
+    println!(
+        "sched: completed={completed} calls={} fast={} leaked={}",
+        *HOOK_CALLS.lock().unwrap(),
+        unimm(fast),
+        live() - base,
+    );
+}
+
+#[test]
+fn timeout_fires_the_blocking_hook_once_and_fast_return_drops_it() {
+    if !sched::FIBERS {
+        return;
+    }
+    for threads in ["1", "4"] {
+        let r = report("blocking-hook@main", threads, &[("CINCH_LEAK_CHECK", "1")]);
+        assert_eq!(r["completed"], "0");
+        assert_eq!(r["calls"], "1");
+        assert_eq!(r["fast"], "20");
+        assert_eq!(r["leaked"], "0");
+    }
+}
+
 fn run_scenario(name: &str) {
     match name.trim_end_matches("@main") {
         "single" => single(),
@@ -727,6 +798,7 @@ fn run_scenario(name: &str) {
         "pingpong" => pingpong(),
         "overflow" => overflow(),
         "cancel" => cancel(),
+        "blocking-hook" => blocking_hook(),
         "blocking" => blocking(),
         "blocking-main" => blocking_main(),
         "sleep" => sleep(),

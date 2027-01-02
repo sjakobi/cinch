@@ -16,6 +16,7 @@ import store/kv/resp (cmd-get)
 import store/kv/server
 import store/kv/spec
 import store/wal/engine (Engine)
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-kv-no-alloc: Shard -> XCorePool -> Engine -> I64 -> I64 -> I64 -> [MVar] U32

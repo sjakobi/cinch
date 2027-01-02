@@ -1,0 +1,10 @@
+-- expect: refuse "As"
+import data/convert (From, into)
+
+-- Without `a # U64`, `a` could later instantiate to `U64`, so `As a U64`
+-- must refuse to commit prematurely to `As_From`.
+bad-poly-into: forall a. (f: From a U64) => a -> U64
+bad-poly-into x = into x
+
+main: Int
+main = 0

@@ -1,0 +1,17 @@
+-- expect: refuse "bv_decide"
+import prim/machine (u8-to-u16, wrapping-u16-to-u8)
+
+-- Negative mutation test: removing the `fits-u16-in-u8` range guard
+-- ((allowing C-style silent truncation `257): U16 -> (1: U8)`) violates the
+-- Prism preview-review law and must be rejected by `by bv_decide`.
+broken-fits-u16-in-u8: U16 -> Bool
+broken-fits-u16-in-u8 _ = True
+
+proof broken-prism-u8-u16-rejected:
+  (y: U16) ->
+  (h: Eq (broken-fits-u16-in-u8 y) True) ->
+  Eq (u8-to-u16 (wrapping-u16-to-u8 y)) y
+broken-prism-u8-u16-rejected y h = by bv_decide
+
+main: Int
+main = 0

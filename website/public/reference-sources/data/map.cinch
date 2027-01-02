@@ -8,20 +8,23 @@
 -- Module scheme (design/base-library.md): the type's home carries its
 -- `FromMap` instance (map literals at `Map`).
 
-import data/list hiding (filter, lookup, is-empty, map)
+import category/applicative (Applicative, lift-a2, pure)
+import category/filterable (Filterable)
 import data/from-map
+import data/list hiding (filter, is-empty, lookup, map)
 import data/machine
 import data/option hiding (map, to-list)
 import relation/ord
+
 export Map, Tip, Bin, insert, lookup, from-pairs
 export empty, delete, union, union-with, keys, values, to-list
 export size, is-empty, map, filter, fold
-
 
 -- The ordered map: an unbalanced binary search tree over `Ord k`
 -- (decision D105). `map-insert` keeps the left subtree strictly
 -- smaller and the right strictly greater, so a repeated key replaces
 -- the stored value in place.
+#[role(_, representational)]
 data Map k v
   | Tip: Map k v
   | Bin: k -> v -> Map k v -> Map k v -> Map k v
@@ -181,3 +184,40 @@ fold f z m = case m of
 
 instance FromMap_Map k v: (ord: Ord k) => FromMap (Map k v) k v
   from-map kvs = from-pairs kvs
+
+map-filter-map-ef: forall k a b ef. (a -> [..ef] Option b) -> Map k a -> [..ef] Map k b
+map-filter-map-ef f m = case m of
+  Tip -> Tip
+  Bin k v l r ->
+    case map-filter-map-ef f l of
+      l1 -> case f v of
+        None -> map-glue l1 (map-filter-map-ef f r)
+        Some v1 -> Bin k v1 l1 (map-filter-map-ef f r)
+
+map-filter-ef: forall k a ef. (a -> [..ef] Bool) -> Map k a -> [..ef] Map k a
+map-filter-ef p m = case m of
+  Tip -> Tip
+  Bin k v l r ->
+    case map-filter-ef p l of
+      l1 ->
+        if p v then Bin k v l1 (map-filter-ef p r)
+        else map-glue l1 (map-filter-ef p r)
+
+map-combine-filtered: forall k b. k -> Map k b -> Option b -> Map k b -> Map k b
+map-combine-filtered k l1 mv r1 = case mv of
+  None -> map-glue l1 r1
+  Some v1 -> Bin k v1 l1 r1
+
+map-traverse-filter: forall f k a b. (app: Applicative f) => (a -> f (Option b)) -> Map k a -> f (Map k b)
+map-traverse-filter f m = case m of
+  Tip -> pure Tip
+  Bin k v l r ->
+    lift-a2
+      (\build r1 -> build r1)
+      (lift-a2 (map-combine-filtered k) (map-traverse-filter f l) (f v))
+      (map-traverse-filter f r)
+
+instance Filterable_Map k: Filterable (Map k)
+  filter-map f m = map-filter-map-ef f m
+  filter p m = map-filter-ef p m
+  traverse-filter f m = map-traverse-filter f m

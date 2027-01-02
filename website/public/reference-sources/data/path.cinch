@@ -30,19 +30,17 @@
 -- Pathname parity target is `design/stdlib-parity-ruby.md`'s P40 OS
 -- sweep; these are the operations that cost no I/O.
 
-import data/string as string
 import algebra/semigroup
 import data/char
 import data/list
 import data/nat
 import data/option hiding (map)
-import data/string hiding (sb-is-empty, from-int, length, from-i64, concat)
-
+import data/string hiding (concat, from-i64, from-int, length, sb-is-empty)
+import data/string as string
 
 export Path (..), from-string, to-string, join
 export basename, dirname, extname, stem
 export normalize, is-absolute, relative-to
-
 
 -- The path text (POSIX; UTF-8 at the boundary).
 data Path

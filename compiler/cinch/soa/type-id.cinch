@@ -6,15 +6,21 @@
 
 import algebra/semigroup
 import cinch/soa/index (u64-to-nat-clamped)
-import cinch/soa/storable (ArenaIndex, Storable, storable-align, storable-peek, storable-poke, storable-size)
+import cinch/soa/storable (
+  ArenaIndex, ColBuilder, MkColBuilder, Storable, cbuild-ensure-cap-stride, safe-store-u32-le,
+  storable-align, storable-peek, storable-poke, storable-size
+)
 import data/hash (Hash, hash)
-import data/machine (eq-u32, ge-u32, gt-u32, le-u32, lt-u32, ne-u32, u32-to-u64, wrapping-u64-to-u32)
+import data/machine (
+  eq-u32, ge-u32, gt-u32, le-u32, lt-u32, ne-u32, u32-to-u64, wrapping-add-u64, wrapping-mul-u64,
+  wrapping-u64-to-i64, wrapping-u64-to-u32
+)
 import data/string (from-u64)
 import relation/eq (Eq)
 import relation/ord (Ord)
 import text/show (Show)
 
-export TypeId (..), type-id-raw, builtin-type-count
+export TypeId (..), type-id-raw, builtin-type-count, cbuild-push-type-id-only
 export type-id-error, type-id-unit, type-id-bool
 export type-id-int, type-id-nat, type-id-char, type-id-string, type-id-bytes
 export type-id-i8, type-id-i16, type-id-i32, type-id-i64, type-id-i128, type-id-isize
@@ -125,3 +131,11 @@ instance Storable_TypeId: Storable TypeId
   storable-align _ = 4
   storable-peek buf off = TypeId (storable-peek buf off)
   storable-poke buf off tid = storable-poke buf off (type-id-raw tid)
+
+cbuild-push-type-id-only: forall idx. (ColBuilder idx TypeId) %1 -> TypeId -> ColBuilder idx TypeId
+cbuild-push-type-id-only builder tid = case cbuild-ensure-cap-stride builder 4 of
+  MkColBuilder buf len cap ->
+    let
+      byte-off = wrapping-u64-to-i64 (wrapping-mul-u64 len 4)
+      done = safe-store-u32-le buf byte-off (type-id-raw tid)
+    in MkColBuilder buf (wrapping-add-u64 len 1) cap

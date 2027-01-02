@@ -1,0 +1,13 @@
+-- expect: refuse "Int"
+import data/table (Closed, Table)
+import meta/attr (Attached, OnFunction, attr)
+
+port: Table Closed (Attached Int)
+port = attr [OnFunction]
+
+#[port("not-an-int")]
+serve: Int -> Int
+serve x = x
+
+main: Int
+main = serve 0

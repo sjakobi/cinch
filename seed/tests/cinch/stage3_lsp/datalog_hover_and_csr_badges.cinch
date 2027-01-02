@@ -1,0 +1,70 @@
+-- expect: run 0
+import data/finite (Finite)
+import data/query as query
+import data/table (Closed, Open, Table, TotalTable, close-total, lookup-total, open)
+import meta/attr (Attached, OnFunction, attr)
+
+data Role
+  | Reader
+  | Writer
+  deriving (Eq, Finite)
+
+data RoleQuota = {
+  role: Role,
+  quota: Int,
+} deriving (Eq)
+
+data RouteEntry = {
+  method: String,
+  path: String,
+  code: Int,
+} deriving (Eq)
+
+endpoint-tag: Table Closed (Attached String)
+endpoint-tag = attr [OnFunction]
+
+routes: Table Open RouteEntry
+routes = open
+
+meta insert routes
+  [ RouteEntry { method = "GET", path = "/health", code = 200 }
+  , RouteEntry { method = "POST", path = "/items", code = 201 }
+  ]
+
+meta insert routes [RouteEntry { method = "GET", path = "/items", code = 200 }]
+
+raw-quotas: Table Open RoleQuota
+raw-quotas = open
+
+meta insert raw-quotas
+  [ RoleQuota { role = Reader, quota = 10 }
+  , RoleQuota { role = Writer, quota = 50 }
+  ]
+
+role-quotas: TotalTable Role RoleQuota
+role-quotas = close-total (.role) raw-quotas
+
+#[endpoint-tag("/health")]
+find-by-path: String -> Option Int
+find-by-path p = query/one $ do
+  r <- query/by (.path) p routes
+  pure r.code
+
+find-by-pair: String -> String -> Option Int
+find-by-pair m p = query/one $ do
+  r <- query/by (\r -> (r.method, r.path)) (m, p) routes
+  pure r.code
+
+scan-by-path: Table Open RouteEntry -> String -> Option RouteEntry
+scan-by-path rows p = query/one (query/by (.path) p rows)
+
+quota-of-writer: Int
+quota-of-writer = (lookup-total Writer role-quotas).quota
+
+main: Int
+main =
+  if find-by-path "/health" == Some 200
+     && find-by-pair "POST" "/items" == Some 201
+     && quota-of-writer == 50
+  then 0
+  else 1

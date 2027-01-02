@@ -147,6 +147,7 @@ gen-expr g e = case e of
   ELet s bs body -> gen-let g bs body
   ELetScope sp body -> gen-expr g body
   EForget s atoms x -> gen-expr g x
+  EAttr s _ x -> gen-expr g x
   EAnn s x t -> gen-expr g x
   EUnit s -> (g, "0")
   other -> (gen-text g "  ; unsupported expression\n", "0")
@@ -456,6 +457,7 @@ value-refusals fns locals e = case e of
   ENeg s x -> value-refusals fns locals x
   EIf s c a b -> append (value-refusals fns locals c) (append (value-refusals fns locals a) (value-refusals fns locals b))
   EForget s atoms x -> value-refusals fns locals x
+  EAttr s _ x -> value-refusals fns locals x
   EAnn s x ty -> value-refusals fns locals x
   ELet s bs body -> case binding-value-refusals fns locals bs of
     (names, errors) -> append errors (value-refusals fns names body)
@@ -657,6 +659,7 @@ expr-refusals fns e = case e of
   ELet s bs body -> append (bindings-refusals fns (bindings-of bs)) (expr-refusals fns body)
   ELetScope sp body -> expr-refusals fns body
   EForget s atoms x -> expr-refusals fns x
+  EAttr s _ x -> expr-refusals fns x
   EAnn s x t -> expr-refusals fns x
   EUnit s -> []
   other -> [diag (expr-span other) (concat-all ["the emitter cannot lower this ", expr-node-name other])]
@@ -720,6 +723,7 @@ expr-node-name e = case e of
   ELitInt s text -> "integer literal"
   ELitFloat s text -> "float literal"
   ELitStr s text -> "string literal"
+  ELitBytes _ _ -> "binary literal"
   ELitSym s text -> "symbol literal"
   ELitChar s text -> "character literal"
   EUnit s -> "unit"
@@ -743,6 +747,7 @@ expr-node-name e = case e of
   ECase s scrut alts -> "case"
   EGuarded s guard body -> "guarded alternative"
   EForget s atoms x -> "refinement weakening"
+  EAttr s _ x -> "attributed expression"
   EAnn s x t -> "ascription"
   EForall s vs body -> "forall expression"
   EUsing s bounds body -> "using expression"

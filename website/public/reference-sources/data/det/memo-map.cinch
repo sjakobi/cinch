@@ -6,11 +6,11 @@
 -- racing on the same key deduplicate work and always observe the exact same
 -- value regardless of scheduling order (an `IMap` LVar).
 
-import data/concurrent/once-cell as once-cell
-import data/concurrent/hash-map (HashMap, cmap-new, cmap-get, cmap-get-or-insert, cmap-size)
+import data/concurrent/hash-map (HashMap, cmap-get, cmap-get-or-insert, cmap-new, cmap-size)
 import data/concurrent/once-cell (OnceCell, get-or-init)
+import data/concurrent/once-cell as once-cell
 import data/hash (Hash)
-import data/option (Option, Some, None)
+import data/option (None, Option, Some)
 import relation/eq (Eq)
 
 export MemoMap

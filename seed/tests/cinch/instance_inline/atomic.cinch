@@ -1,0 +1,31 @@
+-- expect: run 42
+import data/machine
+
+foreign import ccall "cinch.runtime.atomicNew" cell-new: I64 -> [MVar] AtomicCell
+foreign import ccall "cinch.runtime.atomicLoad" cell-load: AtomicCell -> I64 -> [MVar] I64
+foreign import ccall "cinch.runtime.atomicFetchAdd" cell-fetch-add: AtomicCell -> I64 -> I64 -> [MVar] I64
+
+#[repr(transparent)]
+data Delta = { amount: I64 }
+
+signature Increment a
+  increment: AtomicCell -> a -> [MVar] I64
+
+#[inline(always)]
+instance Increment_Delta: Increment Delta
+  increment cell d = cell-fetch-add cell d.amount 0
+
+#[decreases(n)]
+bump: forall a. Increment a => AtomicCell -> a -> I64 -> [MVar] I64
+bump cell d n =
+  if n < 1 then 0
+  else do
+    _ <- increment cell d
+    bump cell d (wrapping-sub-i64 n 1)
+
+main: [MVar] Int
+main = do
+  cell <- cell-new 0
+  _ <- bump cell (Delta { amount = 2 }) 21
+  value <- cell-load cell 0
+  if value == 42 then 42 else 1

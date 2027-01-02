@@ -10,6 +10,7 @@ import net/http/hpack/static-table
 import net/http/hpack/huffman
 import net/http/hpack/codec
 import prim/atomic
+import mem/heap (no-alloc)
 
 write-str-loop: Bytes -> I64 -> I64 -> I64 -> [MVar] U32
 write-str-loop b i n dst =

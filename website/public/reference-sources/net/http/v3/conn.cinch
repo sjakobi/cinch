@@ -25,41 +25,45 @@
 --   * End-to-end client/server H3-over-QUIC driver (`h3-conn-drive-quic`)
 --     exchanging real protected QUIC packets between client and server.
 
-import net/http/v3/frame as frame
-import net/http/qpack/codec as codec
-import net/quic/conn as conn
-import net/quic/stream as stream
 import data/bool
 import data/core
 import data/machine
 import data/option
 import engine/types
-import net/http/types (
-  method-code-get, method-code-head, method-code-post, method-code-put, method-code-delete,
-  method-code-connect, method-code-options, hdr-status, hdr-priority)
 import net/http/priority
-import net/http/qpack/static-table
 import net/http/qpack/codec (
-  ok, huff-never, DynamicTable, pair-load, process-encoder-stream, decode-decoder-inst,
-  apply-decoder-inst, encode-indexed-static, encode-literal-name-ref-static, encode-section-zero-hol,
-  decode-section-zero-hol, decode-section)
+  DynamicTable, apply-decoder-inst, decode-decoder-inst, decode-section, decode-section-zero-hol,
+  encode-indexed-static, encode-literal-name-ref-static, encode-section-zero-hol, huff-never, ok,
+  pair-load, process-encoder-stream
+)
+import net/http/qpack/codec as codec
+import net/http/qpack/static-table
+import net/http/types (
+  hdr-priority, hdr-status, method-code-connect, method-code-delete, method-code-get,
+  method-code-head, method-code-options, method-code-post, method-code-put
+)
 import net/http/v3/frame (
-  frame-data, frame-headers, frame-cancel-push, frame-settings, frame-push-promise, frame-goaway,
-  frame-max-push-id, frame-priority-update-req, frame-priority-update-push, uni-control, uni-push,
-  uni-qpack-encoder, uni-qpack-decoder, uni-write-type-raw, uni-read-type-raw,
-  err-stream-creation-error, err-closed-critical-stream, err-frame-unexpected, err-excessive-load,
-  err-id-error, err-missing-settings, err-request-rejected, err-qpack-decompression-failed,
-  err-qpack-encoder-stream-error, err-qpack-decoder-stream-error, fdec-need-more, fdec-error, Settings,
-  settings-default, DgramDecoded, frame-decode-header-raw, frame-encode-raw, settings-encode-raw,
-  settings-decode-raw, frame-encode-goaway-raw, frame-decode-goaway-raw,
-  frame-decode-single-varint-raw, frame-encode-priority-update-raw, frame-decode-priority-update-raw,
-  dgram-encode-raw, dgram-decode-raw)
+  DgramDecoded, Settings, dgram-decode-raw, dgram-encode-raw, err-closed-critical-stream,
+  err-excessive-load, err-frame-unexpected, err-id-error, err-missing-settings,
+  err-qpack-decoder-stream-error, err-qpack-decompression-failed, err-qpack-encoder-stream-error,
+  err-request-rejected, err-stream-creation-error, fdec-error, fdec-need-more, frame-cancel-push,
+  frame-data, frame-decode-goaway-raw, frame-decode-header-raw, frame-decode-priority-update-raw,
+  frame-decode-single-varint-raw, frame-encode-goaway-raw, frame-encode-priority-update-raw,
+  frame-encode-raw, frame-goaway, frame-headers, frame-max-push-id, frame-priority-update-push,
+  frame-priority-update-req, frame-push-promise, frame-settings, settings-decode-raw,
+  settings-default, settings-encode-raw, uni-control, uni-push, uni-qpack-decoder,
+  uni-qpack-encoder, uni-read-type-raw, uni-write-type-raw
+)
+import net/http/v3/frame as frame
+import net/quic/conn (
+  is-established, is-valid, needs-crypto-step, on-datagram, open-stream, poll-tx, step-crypto,
+  stream-find, stream-read, stream-write, streams
+)
+import net/quic/conn as conn
+import net/quic/stream (Table, stream-find-slot, stream-id-at, stream-recv-fin-reached)
+import net/quic/stream as stream
 import net/quic/types (StreamId, stream-id-is-client, stream-id-is-server, stream-id-is-uni)
 import net/quic/varint
-import net/quic/stream (Table, stream-find-slot, stream-id-at, stream-recv-fin-reached)
-import net/quic/conn (
-  is-valid, step-crypto, needs-crypto-step, on-datagram, poll-tx, open-stream, stream-find,
-  stream-write, stream-read, is-established, streams)
 import prim/atomic
 
 -- Roles, connection states & feed status codes
@@ -313,25 +317,25 @@ off-qdec-rx-len = 240
 
 -- Sub-regions inside slab
 #[inline(always)] #[no-alloc] off-uni-tbl: U64
-off-uni-tbl = 512      -- 16 * 32B = 512B (512..1023)
+off-uni-tbl = 512 -- 16 * 32B = 512B (512..1023)
 #[inline(always)] #[no-alloc] off-req-tbl: U64
-off-req-tbl = 1024     -- 32 * 128B = 4096B (1024..5119)
+off-req-tbl = 1024 -- 32 * 128B = 4096B (1024..5119)
 #[inline(always)] #[no-alloc] off-dec-hdrs: U64
-off-dec-hdrs = 5120    -- 128 * 20B = 2560B (5120..7679)
+off-dec-hdrs = 5120 -- 128 * 20B = 2560B (5120..7679)
 #[inline(always)] #[no-alloc] off-dec-text: U64
-off-dec-text = 9216    -- 8192B (9216..17407)
+off-dec-text = 9216 -- 8192B (9216..17407)
 #[inline(always)] #[no-alloc] off-last-data: U64
-off-last-data = 17408  -- 8192B (17408..25599)
+off-last-data = 17408 -- 8192B (17408..25599)
 #[inline(always)] #[no-alloc] off-tx-scratch: U64
 off-tx-scratch = 25600 -- 8192B (25600..33791)
 #[inline(always)] #[no-alloc] off-rx-scratch: U64
 off-rx-scratch = 33792 -- 8192B (33792..41983)
 #[inline(always)] #[no-alloc] off-ctrl-rx: U64
-off-ctrl-rx = 41984    -- 4096B (41984..46079)
+off-ctrl-rx = 41984 -- 4096B (41984..46079)
 #[inline(always)] #[no-alloc] off-qenc-rx: U64
-off-qenc-rx = 46080    -- 4096B (46080..50175)
+off-qenc-rx = 46080 -- 4096B (46080..50175)
 #[inline(always)] #[no-alloc] off-qdec-rx: U64
-off-qdec-rx = 50176    -- 4096B (50176..54271)
+off-qdec-rx = 50176 -- 4096B (50176..54271)
 #[inline(always)] #[no-alloc] off-req-rx-bufs: U64
 off-req-rx-bufs = 54272 -- 32 * 2048B = 65536B (54272..119807)
 #[inline(always)] #[no-alloc] req-rx-cap: U32
@@ -422,7 +426,6 @@ data Conn = {
   h3c-base: U64,
   h3c-sched: Scheduler,
   h3c-qpack: DynamicTable,
-
 }
 -- | 32-byte POD feed result returned by `h3-conn-feed-uni`,
 -- `h3-conn-feed-request`, and `h3-conn-poll-quic`.
@@ -434,7 +437,6 @@ data FeedResult = {
   h3fr-consumed: U32,
   h3fr-aux: U32,
   h3fr-pad: U32,
-
 }
 -- | 24-byte POD result returned by `h3-conn-flush-priority-dma`.
 #[repr(C, value)]
@@ -446,7 +448,6 @@ data FlushResult = {
   h3fl-ok: U8,
   h3fl-pad: U16,
   h3fl-pad2: U32,
-
 }
 #[inline(always)]
 #[no-alloc]

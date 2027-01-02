@@ -11,7 +11,7 @@
 -- file on disk is modified (`--strict` exits 1 on verification failure).
 
 import algebra/semigroup ((<>))
-import cinch/ast (DImport, DMeta, Decl, MetaAttr, Module, Program, decl-spine, module-decls)
+import cinch/ast (DImport, DMeta, Decl, MetaAttr, Module, Program, module-decls)
 import cinch/check (check-and-retain)
 import cinch/lint/cli (run-lint-fix-cli)
 import cinch/meta/driver (run-meta-inspection)
@@ -305,7 +305,7 @@ filter-non-meta ds = case ds of
 strip-meta-program: Program -> Program
 strip-meta-program prog =
   Program (prog: Program).span (map (\m ->
-    Module (m: Module).span (m: Module).name (decl-spine (m: Module).span (filter-non-meta (module-decls m)))) (prog: Program).modules)
+    Module (m: Module).span (m: Module).name (filter-non-meta (module-decls m))) (prog: Program).modules)
 
 verify-docs-check: List (String, String) -> Result String Unit
 verify-docs-check docs = case parse-and-merge-docs docs of

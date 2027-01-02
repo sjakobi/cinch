@@ -1,0 +1,132 @@
+-- | Extract `Table Closed (Attached a)` typed attribute metadata from loaded
+-- `.cpk` interfaces so cross-package attributes resolve strictly through
+-- ordinary module imports.
+
+import algebra/semigroup ((<>))
+import cinch/ast (TApp, TArg, TArgsEnd, TName, TTuple, TypeExpr)
+import cinch/document (JArr, JObj, JStr, Json)
+import cinch/load (ImportedValue, LoadedInterface, imported-type)
+import data/bool (not)
+import data/list (List, any, elem, filter-map, find, foldl)
+import data/option (None, Option, Some)
+import text/parse (Parsed)
+import text/scan (string-contains, string-split-on, string-starts-with)
+
+export extract-interface-typed-attrs
+
+json-field: String -> Json -> Json
+json-field wanted doc = case doc of
+  JObj key value rest -> if key == wanted then value else json-field wanted rest
+  _ -> JStr ""
+
+last-of: String -> List String -> String
+last-of fb xs = case xs of
+  [] -> fb
+  [x] -> x
+  _ : rest -> last-of fb rest
+
+last-seg: String -> String
+last-seg s =
+  let p1 = last-of s (string-split-on "/" s)
+  in last-of p1 (string-split-on "." p1)
+
+type-args-flat: TypeExpr -> List TypeExpr
+type-args-flat args = case args of
+  TArg _ x rest -> x : type-args-flat rest
+  _ -> []
+
+is-unit-ty: TypeExpr -> Bool
+is-unit-ty ty = case ty of
+  TName _ n -> last-seg n == "Unit" || n == "()"
+  TTuple _ (TArgsEnd _) -> True
+  _ -> False
+
+extract-attached-from-scheme: TypeExpr -> Option (TypeExpr, Bool)
+extract-attached-from-scheme ty = case ty of
+  TApp _ (TName _ head) args | last-seg head == "Table" ->
+    case type-args-flat args of
+      [TName _ mode, row-ty] | last-seg mode == "Closed" -> attached-inner row-ty
+      _ -> None
+  TApp _ (TApp _ (TName _ head) mode-args) row-args | last-seg head == "Table" ->
+    case (type-args-flat mode-args, type-args-flat row-args) of
+      ([TName _ mode], [row-ty]) | last-seg mode == "Closed" -> attached-inner row-ty
+      _ -> None
+  _ -> None
+
+attached-inner: TypeExpr -> Option (TypeExpr, Bool)
+attached-inner ty = case ty of
+  TApp _ (TName _ head) args | last-seg head == "Attached" ->
+    case type-args-flat args of
+      [pty] -> Some (pty, is-unit-ty pty)
+      _ -> None
+  _ -> None
+
+value-attached-payload: String -> List ImportedValue -> Option (TypeExpr, Bool)
+value-attached-payload vname values =
+  case find (\v -> (v: ImportedValue).name == vname) values of
+    None -> None
+    Some iv -> case imported-type iv of
+      Parsed ty [] -> extract-attached-from-scheme ty
+      _ -> None
+
+find-typed-attr-fact: Json -> Option String
+find-typed-attr-fact facts = case facts of
+  JArr (JStr s) rest ->
+    if string-starts-with "typed-attr:" s then Some s else find-typed-attr-fact rest
+  JArr _ rest -> find-typed-attr-fact rest
+  _ -> None
+
+extract-assertion-attrs: String -> List ImportedValue -> Json -> List (String, String, String, Option TypeExpr)
+extract-assertion-attrs mname values rows = case rows of
+  JArr row rest ->
+    let more = extract-assertion-attrs mname values rest in
+    case (json-field "name" row, find-typed-attr-fact (json-field "facts" row)) of
+      (JStr local, Some hint) ->
+        let pty-opt = case value-attached-payload local values of
+              Some (pty, _) -> Some pty
+              None -> None
+        in (mname, local, hint, pty-opt) : more
+      _ -> more
+  _ -> []
+
+known-mem-heap-hint: String -> Option String
+known-mem-heap-hint name = case name of
+  "no-alloc" -> Some "typed-attr:plain+unit:OnFunction,OnModule"
+  "in-place" -> Some "typed-attr:plain+unit:OnFunction"
+  "allow-alloc" -> Some "typed-attr:plain+unit:OnFunction,OnBranch"
+  "global-heap" -> Some "typed-attr:plain+unit:OnFunction"
+  "heap-promote" -> Some "typed-attr:plain:OnFunction,OnModule"
+  _ -> None
+
+extract-value-scheme-attrs:
+  String ->
+  List (String, String, String, Option TypeExpr) ->
+  List ImportedValue ->
+  List (String, String, String, Option TypeExpr)
+extract-value-scheme-attrs mname existing values =
+  filter-map (\iv ->
+    let vname = (iv: ImportedValue).name
+        already = any (\(_, nm, _, _) -> nm == vname) existing
+    in if already || not (string-contains "Attached" iv.scheme) || not (string-contains "Table" iv.scheme) then
+         None
+       else case imported-type iv of
+         Parsed ty [] -> case extract-attached-from-scheme ty of
+           Some (pty, is-u) ->
+             let hint = case (if mname == "mem/heap" then known-mem-heap-hint vname else None) of
+                   Some h -> h
+                   None -> if is-u then "typed-attr:plain+unit:" else "typed-attr:plain:"
+             in Some (mname, vname, hint, Some pty)
+           None -> None
+         _ -> None) values
+
+extract-one-interface: LoadedInterface -> List (String, String, String, Option TypeExpr)
+extract-one-interface iface =
+  let mname = (iface: LoadedInterface).name
+      values = (iface: LoadedInterface).values
+      from-asserts = extract-assertion-attrs mname values (json-field "assertions" (iface: LoadedInterface).doc)
+      from-schemes = extract-value-scheme-attrs mname from-asserts values
+  in from-asserts <> from-schemes
+
+extract-interface-typed-attrs: List LoadedInterface -> List (String, String, String, Option TypeExpr)
+extract-interface-typed-attrs interfaces =
+  foldl (\acc iface -> acc <> extract-one-interface iface) [] interfaces

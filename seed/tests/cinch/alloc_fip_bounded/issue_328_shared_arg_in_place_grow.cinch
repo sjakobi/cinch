@@ -1,18 +1,17 @@
 -- expect: refuse "aliased"
-#![global-allocator("pool")]
 import data/list as list
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 app: list/List Int -> list/List Int -> list/List Int
 app xs ys = case xs of
   list/Nil -> ys
   list/Cons x rest -> list/Cons x (app rest ys)
 
-#[alloc("in-place")]
+#[in-place]
 grow: Int -> list/List Int -> list/List Int -> list/List Int
 grow n xs acc = if n <= 0 then acc else grow (n - 1) xs (app xs acc)
 
-#[alloc("bounded(1)")]
 main: Int
 main = case grow 5000 (list/Cons 1 list/Nil) list/Nil of
   list/Nil -> 1

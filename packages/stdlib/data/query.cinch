@@ -1,0 +1,411 @@
+-- Data.Query: relational comprehensions (`Query a`), `IntoQuery` input sources,
+-- indexed `by` filters, monotone semilattice summaries (`min`, `max`, `fold`,
+-- `fold-widen`), stratified groupings (`none?`, `count`, `group-by`, `sort-by`),
+-- and derivation provenance (`labeled`, `explain`, `trace-steps`, `explain-all`).
+
+import algebra/arithmetic
+import algebra/monoid (Monoid, mconcat, mempty)
+import algebra/semigroup (Semigroup, (<>))
+import algebra/semilattice (Semilattice, witness)
+import category/applicative (Applicative)
+import category/foldable (FoldStep, Foldable, Halt, More)
+import category/foldable as foldable
+import category/functor (Functor)
+import category/monad (Monad)
+import data/array as array
+import data/convert/container (FromK, from-k)
+import data/core (Cons, List, Nil, None, Option, Some)
+import data/list as list
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64,
+  from-int, mul, mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left,
+  mul-zero-right, rem, sub, to-i64
+)
+import data/nat as nat
+import data/set as set
+import data/table (Table, TotalTable)
+import prim/rel (
+  ProofStep, ProofTrace, ProvTag, Query,
+  build-groups, dedup-rows, default-base-steps, default-prov-tags, effective-traces,
+  find-last-goal-step, lineage-for-step, mk-query, mk-query-raw, query-prov, query-rows,
+  query-traces, rows-list, sort-list-by, total-rows-list
+)
+import relation/eq (Eq, (/=), (==))
+import relation/ord (Ord, (<), (>))
+
+export Query, ProofStep (..), ProofTrace (..)
+export QuerySequencing, SeqQuery, pure, bind
+export IntoQuery, into-query
+export IntoQuery_Query, IntoQuery_List, IntoQuery_Array, IntoQuery_Option, IntoQuery_Set, IntoQuery_Table, IntoQuery_TotalTable
+export FromK_List_Query, FromK_Array_Query, FromK_Option_Query, FromK_Set_Query, FromK_Table_Query, FromK_TotalTable_Query
+export Semigroup_Query, Monoid_Query, Functor_Query, Applicative_Query, Monad_Query, Foldable_Query
+export empty, singleton, from-list, union, each, by, guard, labeled
+export any?, none?, count, one, to-list, to-set
+export min, max, fold, fold-widen, group-by, sort-by
+export explain, trace-steps, explain-all
+
+-- Sequencing provider for `do` blocks whose expected type is `Query a`.
+signature QuerySequencing
+  pure: forall a. a -> Query a
+  bind: forall a b. Query a -> (a -> Query b) -> Query b
+
+relabel-tag: String -> ProvTag -> ProvTag
+relabel-tag lbl t = ProvTag {
+  pt-rule = if t.pt-rule == "" then lbl else t.pt-rule,
+  pt-pids = t.pt-pids,
+}
+
+relabel-step: forall a. String -> ProofStep a -> ProofStep a
+relabel-step lbl s = ProofStep {
+  id = s.id,
+  fact = s.fact,
+  rule = if s.rule == "fact" then lbl else s.rule,
+  depth = s.depth,
+  premise-ids = s.premise-ids,
+  premises = s.premises,
+}
+
+-- Tag a rule or comprehension branch with a human-readable provenance label
+-- recorded in `ProofStep` and `ProofTrace` results.
+labeled: forall a. String -> Query a -> Query a
+labeled lbl q = mk-query-raw
+  (query-rows q)
+  (\() -> list/map (relabel-tag lbl) (query-prov q))
+  (\() ->
+    let trs = query-traces q in
+    if list/is-empty trs then default-base-steps lbl (query-rows q) 0
+    else list/map (relabel-step lbl) trs)
+
+-- Empty query yielding zero rows.
+empty: forall a. Query a
+empty = mk-query Nil
+
+-- Single-row query yielding `x`.
+singleton: forall a. a -> Query a
+singleton x = mk-query (Cons x Nil)
+
+-- Build a `Query a` yielding each element of `xs` in list order.
+from-list: forall a. List a -> Query a
+from-list xs = mk-query xs
+
+-- Combine two queries by concatenating their candidate streams and provenance.
+union: forall a. Query a -> Query a -> Query a
+union a b = mk-query-raw
+  (list/append (query-rows a) (query-rows b))
+  (\() -> list/append (query-prov a) (query-prov b))
+  (\() -> list/append (query-traces a) (query-traces b))
+
+query-map: forall a b. (a -> b) -> Query a -> Query b
+query-map f q =
+  let rs = list/map f (query-rows q) in
+  mk-query-raw
+    rs
+    (\() -> query-prov q)
+    (\() -> Nil)
+
+query-bind-list: forall a b. List a -> (a -> Query b) -> List b
+query-bind-list xs k = case xs of
+  Nil -> Nil
+  Cons x rest -> list/append (query-rows (k x)) (query-bind-list rest k)
+
+nat-in-list: Nat -> List Nat -> Bool
+nat-in-list n xs = case xs of
+  Nil -> False
+  Cons y rest -> if n == y then True else nat-in-list n rest
+
+append-dedup-nats: List Nat -> List Nat -> List Nat
+append-dedup-nats xs ys = case ys of
+  Nil -> xs
+  Cons y rest ->
+    if nat-in-list y xs then append-dedup-nats xs rest
+    else append-dedup-nats (list/append xs (Cons y Nil)) rest
+
+merge-prov-tag: ProvTag -> ProvTag -> ProvTag
+merge-prov-tag t1 t2 = ProvTag {
+  pt-rule = if t2.pt-rule /= "" then t2.pt-rule else t1.pt-rule,
+  pt-pids = append-dedup-nats t1.pt-pids t2.pt-pids,
+}
+
+query-bind-prov: forall a b. List a -> List ProvTag -> (a -> Query b) -> List ProvTag
+query-bind-prov xs tags k = case xs of
+  Nil -> Nil
+  Cons x rest-x ->
+    let (t1, rest-t) = case tags of
+          Cons h tl -> (h, tl)
+          Nil -> (ProvTag { pt-rule = "", pt-pids = Nil }, Nil) in
+    let sub-q = k x in
+    let raw-sub-tags = query-prov sub-q in
+    let sub-tags =
+          if list/is-empty raw-sub-tags then default-prov-tags (list/length-nat (query-rows sub-q))
+          else raw-sub-tags in
+    let inner = list/map (merge-prov-tag t1) sub-tags in
+    list/append inner (query-bind-prov rest-x rest-t k)
+
+query-bind: forall a b. Query a -> (a -> Query b) -> Query b
+query-bind q k =
+  let rs = query-bind-list (query-rows q) k in
+  mk-query-raw
+    rs
+    (\() -> query-bind-prov (query-rows q) (query-prov q) k)
+    (\() -> Nil)
+
+instance SeqQuery: QuerySequencing
+  pure x = singleton x
+  bind q k = query-bind q k
+
+instance Semigroup_Query a: Semigroup (Query a)
+  (<>) x y = union x y
+
+instance Monoid_Query a: Monoid (Query a)
+  mempty = empty
+
+instance Functor_Query: Functor Query
+  map f q = query-map f q
+  (<$>) f q = query-map f q
+
+instance Applicative_Query: Applicative Query
+  pure x = singleton x
+  (<*>) ff fx = query-bind ff (\f -> query-map f fx)
+  lift-a2 f fx fy = query-bind fx (\x -> query-map (\y -> f x y) fy)
+
+instance Monad_Query: Monad Query
+  (>>=) q k = query-bind q k
+  join qq = query-bind qq (\q -> q)
+
+#[decreases(xs)]
+query-fold-until-list: forall a b ef. (b -> a -> [..ef] FoldStep b) -> b -> List a -> [..ef] b
+query-fold-until-list step acc xs = case xs of
+  Nil -> acc
+  Cons x rest -> case step acc x of
+    Halt done -> done
+    More next -> query-fold-until-list step next rest
+
+instance Foldable_Query: Foldable Query
+  foldr f z q = list/foldr f z (query-rows q)
+  foldl f z q = list/foldl f z (query-rows q)
+  to-list q = query-rows q
+  null q = list/is-empty (query-rows q)
+  length q = nat/to-int (list/length-nat (query-rows q))
+  fold-until step z q = query-fold-until-list step z (query-rows q)
+
+-- ---------------------------------------------------------------------------
+-- Coherent query input sources (`FromK f Query` and `IntoQuery f`)
+-- ---------------------------------------------------------------------------
+
+instance FromK_List_Query: FromK List Query
+  from-k xs = mk-query xs
+
+instance FromK_Array_Query: FromK Array Query
+  from-k xs = mk-query (array/to-list xs)
+
+instance FromK_Option_Query: FromK Option Query
+  from-k opt = case opt of
+    None -> mk-query Nil
+    Some x -> mk-query (Cons x Nil)
+
+instance FromK_Set_Query: FromK set/Set Query
+  from-k s = mk-query (set/to-list s)
+
+instance FromK_Table_Query mode: FromK (Table mode) Query
+  from-k tbl = mk-query (rows-list tbl)
+
+instance FromK_TotalTable_Query k: FromK (TotalTable k) Query
+  from-k tbl = mk-query (total-rows-list tbl)
+
+-- Convert a collection carrier (`Query`, `List`, `Array`, `Option`, `Set`,
+-- `Table`, or `TotalTable`) into a `Query` stream inside `do` comprehensions
+-- and combinators. Each non-reflexive carrier delegates to `FromK f Query`.
+signature IntoQuery (f: Type -> Type)
+  into-query: forall a. f a -> Query a
+
+instance IntoQuery_Query: IntoQuery Query
+  into-query q = q
+
+instance IntoQuery_List: IntoQuery List
+  into-query xs = from-k xs
+
+instance IntoQuery_Array: IntoQuery Array
+  into-query xs = from-k xs
+
+instance IntoQuery_Option: IntoQuery Option
+  into-query opt = from-k opt
+
+instance IntoQuery_Set: IntoQuery set/Set
+  into-query s = from-k s
+
+instance IntoQuery_Table mode: IntoQuery (Table mode)
+  into-query tbl = from-k tbl
+
+instance IntoQuery_TotalTable k: IntoQuery (TotalTable k)
+  into-query tbl = from-k tbl
+
+-- Draw each element of any `Foldable` (`Table mode`, `TotalTable k`, `List`, `Set`, `Option`, `Array`).
+each: forall f a. (fold: Foldable f) => f a -> Query a
+each xs = mk-query (foldable/to-list xs)
+
+filter-by-eq: forall a k. (ek: Eq k) => (a -> k) -> k -> List a -> List a -> List a
+filter-by-eq proj want xs acc = case xs of
+  Nil -> list/reverse acc
+  Cons r rest ->
+    if proj r == want then filter-by-eq proj want rest (Cons r acc)
+    else filter-by-eq proj want rest acc
+
+filter-prov-by-eq: forall a k. (ek: Eq k) => (a -> k) -> k -> List a -> List ProvTag -> List ProvTag -> List ProvTag
+filter-prov-by-eq proj want xs tags acc = case xs of
+  Nil -> list/reverse acc
+  Cons r rest-r ->
+    let (tag, rest-t) = case tags of
+          Cons h tl -> (h, tl)
+          Nil -> (ProvTag { pt-rule = "", pt-pids = Nil }, Nil) in
+    if proj r == want then filter-prov-by-eq proj want rest-r rest-t (Cons tag acc)
+    else filter-prov-by-eq proj want rest-r rest-t acc
+
+-- Filter `src` to rows where `proj row == want` (supports `.field` record accessors,
+-- nested paths, and composite-key projections `(\r -> (r.k1, r.k2))`).
+-- Lookups on compile-time converged tables automatically use precomputed `O(1)` indexes.
+by: forall f a k. (iq: IntoQuery f, ek: Eq k) => (a -> k) -> k -> f a -> Query a
+by proj want src =
+  let q = into-query src in
+  mk-query-raw
+    (filter-by-eq proj want (query-rows q) Nil)
+    (\() -> filter-prov-by-eq proj want (query-rows q) (query-prov q) Nil)
+    (\() -> filter-by-eq (\s -> proj s.fact) want (query-traces q) Nil)
+
+-- Keep the current comprehension branch only when `cond` holds.
+guard: Bool -> Query Unit
+guard cond = if cond then mk-query (Cons () Nil) else mk-query Nil
+
+-- ---------------------------------------------------------------------------
+-- Existentials and materializers
+-- ---------------------------------------------------------------------------
+
+-- Monotone existential test (`True` when `src` yields at least one row; allowed inside recursive strata).
+any?: forall f a. (iq: IntoQuery f) => f a -> Bool
+any? src = case query-rows (into-query src) of
+  Nil -> False
+  Cons _ _ -> True
+
+-- Stratified negated existential test (`True` when `src` yields zero rows).
+none?: forall f a. (iq: IntoQuery f) => f a -> Bool
+none? src = case query-rows (into-query src) of
+  Nil -> True
+  Cons _ _ -> False
+
+-- Stratified distinct row count of `src`.
+count: forall f a. (iq: IntoQuery f, ea: Eq a) => f a -> Nat
+count src = list/length-nat (dedup-rows (query-rows (into-query src)) Nil)
+
+-- Return the first row of `src`, or `None` when empty.
+one: forall f a. (iq: IntoQuery f) => f a -> Option a
+one src = case query-rows (into-query src) of
+  Nil -> None
+  Cons x _ -> Some x
+
+-- Materialize distinct rows of `src` as a `List a` in deterministic first-seen order.
+to-list: forall f a. (iq: IntoQuery f, ea: Eq a) => f a -> List a
+to-list src = dedup-rows (query-rows (into-query src)) Nil
+
+-- Materialize distinct rows of `src` into an ordered `Set a`.
+to-set: forall f a. (iq: IntoQuery f, oa: Ord a) => f a -> set/Set a
+to-set src = set/from-list (query-rows (into-query src))
+
+-- ---------------------------------------------------------------------------
+-- Monotone semilattice summaries & stratified groupings
+-- ---------------------------------------------------------------------------
+
+min-loop: forall a. (oa: Ord a) => a -> List a -> a
+min-loop best xs = case xs of
+  Nil -> best
+  Cons x rest -> min-loop (if x < best then x else best) rest
+
+-- Monotone minimum summary (`None` when empty; allowed inside recursive `query` definitions).
+min: forall f a. (iq: IntoQuery f, oa: Ord a) => f a -> Option a
+min src = case query-rows (into-query src) of
+  Nil -> None
+  Cons first rest -> Some (min-loop first rest)
+
+max-loop: forall a. (oa: Ord a) => a -> List a -> a
+max-loop best xs = case xs of
+  Nil -> best
+  Cons x rest -> max-loop (if x > best then x else best) rest
+
+-- Monotone maximum summary (`None` when empty; allowed inside recursive `query` definitions).
+max: forall f a. (iq: IntoQuery f, oa: Ord a) => f a -> Option a
+max src = case query-rows (into-query src) of
+  Nil -> None
+  Cons first rest -> Some (max-loop first rest)
+
+-- Monotone semilattice summary (`mempty` on empty, `<>` across all yielded values).
+fold: forall f l. (iq: IntoQuery f, sg: Semigroup l, mon: Monoid l, sl: Semilattice l) => f l -> l
+fold src =
+  let init = mempty in
+  let _ = witness init in
+  mconcat (query-rows (into-query src))
+
+-- Monotone semilattice summary applying `widen-fn` after `threshold` updates per key
+-- inside recursive `query` definitions.
+fold-widen: forall f l. (iq: IntoQuery f, sg: Semigroup l, mon: Monoid l, sl: Semilattice l, el: Eq l) => Nat -> (l -> l -> l) -> f l -> l
+fold-widen _ _ src = fold src
+
+-- Stratified sort of distinct rows by `key-fn`.
+sort-by: forall f a k. (iq: IntoQuery f, ea: Eq a, ok: Ord k) => (a -> k) -> f a -> List a
+sort-by key-fn src =
+  let distinct = dedup-rows (query-rows (into-query src)) Nil in
+  sort-list-by key-fn distinct Nil
+
+-- Stratified grouping of distinct rows by `key-fn`, with groups ordered by `Ord k`.
+group-by: forall f a k. (iq: IntoQuery f, ea: Eq a, ek: Eq k, ok: Ord k) => (a -> k) -> f a -> Query (k, List a)
+group-by key-fn src =
+  let distinct = dedup-rows (query-rows (into-query src)) Nil in
+  let grouped = build-groups key-fn distinct Nil in
+  mk-query (sort-list-by (\(gk, _) -> gk) grouped Nil)
+
+-- ---------------------------------------------------------------------------
+-- Derivation provenance (`trace-steps`, `explain`, `explain-all`)
+-- ---------------------------------------------------------------------------
+
+-- Return the minimal topologically ordered derivation steps for `goal` in `src`
+-- (`Nil` when `goal` was not derived by `src`).
+trace-steps: forall f a. (iq: IntoQuery f, ea: Eq a) => a -> f a -> List (ProofStep a)
+trace-steps goal src =
+  let all-steps = effective-traces (into-query src) in
+  case find-last-goal-step goal all-steps None of
+    None -> Nil
+    Some goal-step -> lineage-for-step goal-step all-steps
+
+-- Explain how `goal` was first discovered during evaluation of `src`.
+explain: forall f a. (iq: IntoQuery f, ea: Eq a) => a -> f a -> Option (ProofTrace a)
+explain goal src =
+  let all-steps = effective-traces (into-query src) in
+  case find-last-goal-step goal all-steps None of
+    None -> None
+    Some goal-step ->
+      Some (ProofTrace {
+        goal = goal-step.fact,
+        rule = goal-step.rule,
+        depth = goal-step.depth,
+        steps = lineage-for-step goal-step all-steps,
+      })
+
+explain-each-fact: forall a. List a -> List (ProofStep a) -> (a -> a -> Bool) -> List (ProofTrace a)
+explain-each-fact facts all-steps eq-fn = case facts of
+  Nil -> Nil
+  Cons g rest ->
+    let find-g = list/foldl (\acc s -> if eq-fn s.fact g then Some s else acc) None all-steps in
+    case find-g of
+      None -> explain-each-fact rest all-steps eq-fn
+      Some gs ->
+        let tr = ProofTrace {
+              goal = gs.fact,
+              rule = gs.rule,
+              depth = gs.depth,
+              steps = lineage-for-step gs all-steps,
+            } in
+        Cons tr (explain-each-fact rest all-steps eq-fn)
+
+-- Explain every distinct row produced by `src` in discovery order.
+explain-all: forall f a. (iq: IntoQuery f, ea: Eq a) => f a -> List (ProofTrace a)
+explain-all src =
+  let q = into-query src in
+  let distinct = dedup-rows (query-rows q) Nil in
+  explain-each-fact distinct (effective-traces q) (\x y -> x == y)

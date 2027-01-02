@@ -38,6 +38,8 @@ foreign import ccall "cinch.runtime.slotsRead" slots-read: forall a. Array a -> 
 foreign import ccall "cinch.runtime.slotsWrite" slots-write: forall a. Array a -> U64 -> a -> Unit
 foreign import ccall "cinch.runtime.slotsTake" slots-take: forall a. Array a -> U64 -> a
 foreign import ccall "cinch.runtime.slotsMove" slots-move: forall a. Array a -> U64 -> Array a -> U64 -> U64 -> Unit
+foreign import ccall "cinch.runtime.slotsGrow" slots-grow: forall a. Array a -> Usize -> Array a
+foreign import ccall "cinch.runtime.slotsNewLike" slots-new-like: forall a. Array a -> Usize -> Array a
 
 -- The header: `head` at word 0 and `len` at word 1, and one cell
 -- holding the current ring.
@@ -88,21 +90,37 @@ ring-of q = case q of
 phys: U64 -> U64 -> U64 -> U64
 phys h i cap = bit-and-u64 (wrapping-add-u64 h i) (dec cap)
 
--- A ring with room for `need` elements: the current one, or a fresh one
+-- Grow the backing ring to `new-cap`, preserving birth `owner` + `horizon`.
+-- When `head == 0`, the elements already sit at `0 .. len`, so `slots-grow`
+-- resizes in place at the tip when uniquely owned.
+grow-ring: forall r a. Deque r a -> U64 -> U64 -> [Mut r] Array a
+grow-ring q old-cap new-cap = case q of
+  MkDeque m c ->
+    let h = slots-read m 0 in
+    let n = slots-read m 1 in
+    let new-cap-us = saturating-u64-to-usize new-cap in
+    if eq-u64 h 0 then
+      let old = slots-take c 0 in
+      let fresh = slots-grow old new-cap-us in
+      let _ = slots-write c 0 fresh in
+      fresh
+    else
+      let old = slots-read c 0 in
+      let fresh = slots-new-like old new-cap-us in
+      let _ = unwrap-into fresh old h n old-cap in
+      let _ = slots-write c 0 fresh in
+      let _ = slots-write m 0 0 in
+      fresh
+
+-- A ring with room for `need` elements: the current one, or a grown one
 -- of twice the capacity holding the elements in order from slot 0.
 room-for: forall r a. Deque r a -> U64 -> [Mut r] Array a
 room-for q need =
   let s = ring-of q in
   let cap = slots-len s in
-  if lt-u64 cap need then do
-    let start-cap = if eq-u64 cap 0 then (4: U64) else if ge-u64 cap 4611686018427387904 then max-i64-u64 else wrapping-add-u64 cap cap
-    let fresh = slots-new (clamp-alloc (pow2-at-least need start-cap))
-    let h = head-of q
-    let n = len-of q
-    let _ = unwrap-into fresh s h n cap
-    install q fresh
-    set-head q 0
-    fresh
+  if lt-u64 cap need then
+    let start-cap = if eq-u64 cap 0 then (4: U64) else if ge-u64 cap 4611686018427387904 then max-i64-u64 else wrapping-add-u64 cap cap in
+    grow-ring q cap (clamp-alloc (pow2-at-least need start-cap))
   else s
 
 -- Move the n ring elements from h into `fresh` at 0 .. n: the run up to
@@ -114,10 +132,6 @@ unwrap-into fresh s h n cap =
     let first = if lt-u64 (wrapping-sub-u64 cap h) n then wrapping-sub-u64 cap h else n in
     let a = slots-move fresh 0 s h first in
     if lt-u64 first n then slots-move fresh first s 0 (wrapping-sub-u64 n first) else ()
-
-install: forall r a. Deque r a -> Array a -> [Mut r] Unit
-install q fresh = case q of
-  MkDeque m c -> slots-write c 0 fresh
 
 new: forall r a. [Mut r] Deque r a
 new = with-capacity 0

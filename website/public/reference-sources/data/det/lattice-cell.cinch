@@ -12,14 +12,14 @@
 --   * `lattice-is-at-least` tests the derived lattice order (`(want <> cur) == cur`).
 --   * `lattice-freeze` seals the cell against future puts and returns its final value.
 
-import effect/concurrent/mvar as mvar
-import effect/concurrent/atomic as atomic
 import algebra/monoid (Monoid, mempty)
 import algebra/semigroup (Semigroup, (<>))
 import algebra/semilattice (Semilattice, is-at-least)
-import data/result (Result, Ok, Err)
-import effect/concurrent/atomic (Atomic, MemoryOrder, Acquire, SeqCst, load, store)
+import data/result (Err, Ok, Result)
+import effect/concurrent/atomic (Acquire, Atomic, MemoryOrder, SeqCst, load, store)
+import effect/concurrent/atomic as atomic
 import effect/concurrent/mvar (MVar, read)
+import effect/concurrent/mvar as mvar
 import effect/det (Error, FreezeConflict)
 import relation/eq (Eq)
 

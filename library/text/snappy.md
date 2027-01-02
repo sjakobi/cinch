@@ -33,7 +33,7 @@ Performance architecture:
 # Types
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L42" title="View source at line 42">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L47" title="View source at line 47">Source</a></span></div>
 <div class="doc-body">
 <div class="doc-children"><h4>Constructors</h4><ul><li id="k-CorruptInput"><code><strong class="tok-constructor">CorruptInput</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a></code></li><li id="k-Truncated"><code><strong class="tok-constructor">Truncated</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a></code></li><li id="k-InvalidOffset"><code><strong class="tok-constructor">InvalidOffset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a></code></li><li id="k-ChecksumMismatch"><code><strong class="tok-constructor">ChecksumMismatch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a></code></li><li id="k-OutputLimitExceeded"><code><strong class="tok-constructor">OutputLimitExceeded</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a></code></li><li id="k-InvalidHeader"><code><strong class="tok-constructor">InvalidHeader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a></code></li></ul></div>
 </div>
@@ -42,7 +42,7 @@ Performance architecture:
 # Values
 
 <article class="doc-entry" id="v-compress">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">compress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-compress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L297" title="View source at line 297">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">compress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-compress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L302" title="View source at line 302">Source</a></span></div>
 <div class="doc-body">
 
 Compress `src` using the raw Snappy block format.
@@ -51,7 +51,7 @@ Compress `src` using the raw Snappy block format.
 </article>
 
 <article class="doc-entry" id="v-decompress">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decompress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decompress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L459" title="View source at line 459">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decompress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decompress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L464" title="View source at line 464">Source</a></span></div>
 <div class="doc-body">
 
 Decompress a raw Snappy block (default 256 MiB limit).
@@ -60,7 +60,7 @@ Decompress a raw Snappy block (default 256 MiB limit).
 </article>
 
 <article class="doc-entry" id="v-decompress-limit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decompress-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decompress-limit" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L442" title="View source at line 442">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decompress-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decompress-limit" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L447" title="View source at line 447">Source</a></span></div>
 <div class="doc-body">
 
 Decompress a raw Snappy block with a maximum output size limit.
@@ -69,11 +69,11 @@ Decompress a raw Snappy block with a maximum output size limit.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L50" title="View source at line 50">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L55" title="View source at line 55">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-frame-compress">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-compress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-frame-compress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L581" title="View source at line 581">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-compress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-frame-compress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L586" title="View source at line 586">Source</a></span></div>
 <div class="doc-body">
 
 Compress `src` using the official Snappy Framing Format (`sNaPpY`).
@@ -82,7 +82,7 @@ Compress `src` using the official Snappy Framing Format (`sNaPpY`).
 </article>
 
 <article class="doc-entry" id="v-frame-decompress">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-decompress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-frame-decompress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L655" title="View source at line 655">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-decompress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-frame-decompress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L660" title="View source at line 660">Source</a></span></div>
 <div class="doc-body">
 
 Decompress a Snappy Framing Format stream (default 256 MiB limit).
@@ -91,7 +91,7 @@ Decompress a Snappy Framing Format stream (default 256 MiB limit).
 </article>
 
 <article class="doc-entry" id="v-frame-decompress-limit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-decompress-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-frame-decompress-limit" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L647" title="View source at line 647">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-decompress-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-frame-decompress-limit" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L652" title="View source at line 652">Source</a></span></div>
 <div class="doc-body">
 
 Decompress a Snappy Framing Format stream with an output size limit.
@@ -100,7 +100,7 @@ Decompress a Snappy Framing Format stream with an output size limit.
 </article>
 
 <article class="doc-entry" id="v-mask-crc32c">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mask-crc32c</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-mask-crc32c" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L468" title="View source at line 468">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mask-crc32c</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-mask-crc32c" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L473" title="View source at line 473">Source</a></span></div>
 <div class="doc-body">
 
 Snappy masked CRC-32C: `((crc >> 15) | (crc << 17)) + 0xa282ead8`.
@@ -109,7 +109,7 @@ Snappy masked CRC-32C: `((crc >> 15) | (crc << 17)) + 0xa282ead8`.
 </article>
 
 <article class="doc-entry" id="v-max-compressed-len">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-compressed-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-max-compressed-len" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L109" title="View source at line 109">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-compressed-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-max-compressed-len" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L114" title="View source at line 114">Source</a></span></div>
 <div class="doc-body">
 
 Maximum worst-case raw Snappy compressed size for an input of `n` bytes.
@@ -118,7 +118,7 @@ Maximum worst-case raw Snappy compressed size for an input of `n` bytes.
 </article>
 
 <article class="doc-entry" id="v-uncompressed-len">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">uncompressed-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-uncompressed-len" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L126" title="View source at line 126">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">uncompressed-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-uncompressed-len" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L131" title="View source at line 131">Source</a></span></div>
 <div class="doc-body">
 
 Inspect the declared uncompressed length of a raw Snappy block without decompressing.
@@ -127,7 +127,7 @@ Inspect the declared uncompressed length of a raw Snappy block without decompres
 </article>
 
 <article class="doc-entry" id="v-unmask-crc32c">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unmask-crc32c</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-unmask-crc32c" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L474" title="View source at line 474">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unmask-crc32c</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-unmask-crc32c" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L479" title="View source at line 479">Source</a></span></div>
 <div class="doc-body">
 
 Inverse of `snappy-mask-crc32c`: recovers the raw CRC-32C from a Snappy masked checksum.
@@ -136,7 +136,7 @@ Inverse of `snappy-mask-crc32c`: recovers the raw CRC-32C from a Snappy masked c
 </article>
 
 <article class="doc-entry" id="v-xerial-compress">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xerial-compress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-xerial-compress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L686" title="View source at line 686">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xerial-compress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-xerial-compress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L691" title="View source at line 691">Source</a></span></div>
 <div class="doc-body">
 
 Compress `src` using Xerial Snappy framing (`\x82SNAPPY\0`).
@@ -145,7 +145,7 @@ Compress `src` using Xerial Snappy framing (`\x82SNAPPY\0`).
 </article>
 
 <article class="doc-entry" id="v-xerial-decompress">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xerial-decompress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-xerial-decompress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L723" title="View source at line 723">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xerial-decompress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-xerial-decompress" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L728" title="View source at line 728">Source</a></span></div>
 <div class="doc-body">
 
 Decompress Xerial Snappy framing (or raw Snappy block fallback, 256 MiB limit).
@@ -154,7 +154,7 @@ Decompress Xerial Snappy framing (or raw Snappy block fallback, 256 MiB limit).
 </article>
 
 <article class="doc-entry" id="v-xerial-decompress-limit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xerial-decompress-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-xerial-decompress-limit" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L714" title="View source at line 714">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xerial-decompress-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/snappy/#t-Error" title="text/snappy.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-xerial-decompress-limit" title="Permalink">#</a><a href="/packages/stdlib/text/snappy/source/#L719" title="View source at line 719">Source</a></span></div>
 <div class="doc-body">
 
 Decompress either Xerial Snappy framing (`\x82SNAPPY\0`) or a raw Snappy block

@@ -1,0 +1,25 @@
+export read-sample
+import data/wide as wide
+
+signature Make a
+  make: U64 -> a
+
+instance Make_U128: Make U128
+  make x = wide/wrapping-add-u128 (wide/u64-to-u128 x) 18446744073709551616
+
+-- The method captures seed. Passing the Make dictionary supplies its
+-- last argument, so the call must return all 128 bits.
+signature Sample a
+  seed: U64
+  sample: (m: Make a) => a
+
+instance Sample_U128: Sample U128
+  seed = 21
+  sample = make seed
+
+#[inline(never)]
+read-via: forall a. (m: Make a, s: Sample a) => Unit -> a
+read-via () = sample
+
+read-sample: Unit -> U128
+read-sample () = read-via ()

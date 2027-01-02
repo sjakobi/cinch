@@ -1,0 +1,1453 @@
+-- Prim.Rel: compiler-internal relational representations, static index probes,
+-- runtime fixed-point solvers, and typechecking witnesses backing `data/table`,
+-- `data/query`, and `meta/attr`.
+
+import algebra/arithmetic
+import algebra/monoid (Monoid, mempty)
+import algebra/semigroup (Semigroup, (<>))
+import algebra/semilattice (Semilattice, witness)
+import data/array as array
+import data/bool (not)
+import data/bytes as bytes
+import data/char as char
+import data/core (Cons, List, Nil, None, Option, Some)
+import data/int hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/int as int
+import data/list as list
+import data/machine (
+  bit-and-u64, bit-xor-u64, eq-u32, eq-u64, ge-i64, lt-u64, u32-to-nat,
+  u32-to-u64, u8-to-u64, wrapping-add-i64, wrapping-add-u64, wrapping-i64-to-u32,
+  wrapping-i64-to-u64, wrapping-mul-i64, wrapping-mul-u64, wrapping-shr-u64,
+  wrapping-u64-to-i64, wrapping-u64-to-u8
+)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64,
+  from-int, mul, mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left,
+  mul-zero-right, rem, sub, to-i64
+)
+import data/nat as nat
+import data/string as string
+import data/symbol (sym-name)
+import relation/eq (Eq, (/=), (==))
+import relation/ord (Ord, (<), (<=), (>), (>=))
+
+export Open, Closed, Equiv
+export Table (..), TotalTable (..)
+export WritableTable, writable-table-witness, WritableTable_Open, WritableTable_Equiv
+export ProofStep (..), ProofTrace (..), Eq_ProofStep, Eq_ProofTrace
+export ProvTag (..), QueryInner (..), Query
+export mk-query-raw, mk-query, mk-query-with-traces, query-rows, query-prov, query-traces
+export default-prov-tags, default-base-steps
+export from-rodata, total-from-rodata, lookup-total-dense, total-to-table
+export rows-list, total-rows-list
+export equiv-rep-csr, equiv-rep-index, same-equiv-csr?, same-equiv-index?
+export member-csr, member-index
+export csr-magic, csr-hash-bytes, csr-hash-string, csr-hash-u64, csr-hash-i64
+export csr-hash-int, csr-hash-nat, csr-hash-bool, csr-hash-char, csr-hash-symbol, csr-hash-pair
+export build-csr-index, index-by, has-csr-index, scan-fallback-one
+export probe-csr, probe-csr-one, probe-csr2, probe-csr2-one
+export by-index, by-index2, by-index2-pair, by-csr, by-csr2
+export one-by-index, one-by-index2-pair, one-by-csr, one-by-csr2
+export first-by-index, first-by-index2-pair, first-by-csr, first-by-csr2
+export dedup-rows, sort-list-by, build-groups
+export effective-traces, find-last-goal-step, lineage-for-step
+export solve-nullary-fixpoint, solve-nullary-fixpoint-named
+export solve-nullary-seminaive, solve-nullary-seminaive-named
+export solve-unary-fixpoint, solve-unary-fixpoint-named
+export solve-mutual-nullary, solve-mutual-unary-a, solve-mutual-unary-b
+export solve-unary-min, solve-unary-max, solve-unary-fold, solve-unary-fold-widen
+export solve-wcoj-triangles
+export check-insert-types, check-attr-payload
+
+foreign import ccall "cinch.runtime.slotsNew" slots-new: forall a. U64 -> Array a
+foreign import ccall "cinch.runtime.slotsRead" slots-read: forall a. Array a -> U64 -> a
+foreign import ccall "cinch.runtime.slotsWrite" slots-write: forall a. Array a -> U64 -> a -> Unit
+
+-- Phantom mode tag for compile-time extensible collector tables populated via `meta insert`.
+data Open
+
+-- Phantom mode tag for sealed, read-only tables.
+data Closed
+
+-- Phantom mode tag for compile-time extensible equivalence-relation tables.
+data Equiv
+
+-- Phantom-moded relational table of rows of type `a`. Putting `mode` first gives
+-- `Table mode : Type -> Type`, so `Foldable (Table mode)` covers `Table Open a`,
+-- `Table Closed a`, and `Table Equiv (a, a)`.
+#[role(_, representational)]
+data Table mode a
+  | MkTable: Array a -> List (String, Bytes) -> Table mode a
+
+-- Capability signature restricting `meta insert` targets to `Table Open` and
+-- `Table Equiv` (rejecting `Table Closed`).
+signature WritableTable mode
+  writable-table-witness: Table mode Unit -> Unit
+
+instance WritableTable_Open: WritableTable Open
+  writable-table-witness _ = ()
+
+instance WritableTable_Equiv: WritableTable Equiv
+  writable-table-witness _ = ()
+
+-- Exhaustive, duplicate-free total lookup table keyed over every inhabitant of
+-- `Finite k`. Top-level `close-total` bindings verify complete domain coverage
+-- (`E-TABLE-INCOMPLETE`) and key uniqueness (`E-TABLE-KEY-CONFLICT`) at compile time.
+#[role(_, representational)]
+data TotalTable k a
+  | MkTotalTable: Array a -> List (String, Bytes) -> TotalTable k a
+
+-- Single breadth-first first-discovery derivation step for a base or derived fact.
+#[role(representational)]
+data ProofStep a = {
+  id: Nat,
+  fact: a,
+  rule: String,
+  depth: Nat,
+  premise-ids: List Nat,
+  premises: List a,
+}
+
+-- Minimal topologically ordered derivation lineage ending at `goal`.
+#[role(representational)]
+data ProofTrace a = {
+  goal: a,
+  rule: String,
+  depth: Nat,
+  steps: List (ProofStep a),
+}
+
+list-eq-items: forall a. (ea: Eq a) => List a -> List a -> Bool
+list-eq-items xs ys = case (xs, ys) of
+  (Nil, Nil) -> True
+  (Cons x xr, Cons y yr) -> if x == y then list-eq-items xr yr else False
+  _ -> False
+
+proof-step-eq: forall a. (ea: Eq a) => ProofStep a -> ProofStep a -> Bool
+proof-step-eq x y =
+  x.id == y.id
+    && x.fact == y.fact
+    && x.rule == y.rule
+    && x.depth == y.depth
+    && list-eq-items x.premise-ids y.premise-ids
+    && list-eq-items x.premises y.premises
+
+instance Eq_ProofStep a: (ea: Eq a) => Eq (ProofStep a)
+  (==) x y = proof-step-eq x y
+  (/=) x y = not (proof-step-eq x y)
+
+proof-trace-eq: forall a. (ea: Eq a) => ProofTrace a -> ProofTrace a -> Bool
+proof-trace-eq x y =
+  x.goal == y.goal
+    && x.rule == y.rule
+    && x.depth == y.depth
+    && list-eq-items x.steps y.steps
+
+instance Eq_ProofTrace a: (ea: Eq a) => Eq (ProofTrace a)
+  (==) x y = proof-trace-eq x y
+  (/=) x y = not (proof-trace-eq x y)
+
+-- Monomorphic per-row provenance tag (parallel 1-to-1 with `q-rows` so
+-- polymorphic `SeqQuery.bind` continuations never depend on `b`'s RC class).
+data ProvTag = {
+  pt-rule: String,
+  pt-pids: List Nat,
+}
+
+-- Underlying carrier holding eager rows plus lazy provenance and trace thunks.
+data QueryInner a = {
+  q-rows: List a,
+  q-prov: Unit -> List ProvTag,
+  q-traces: Unit -> List (ProofStep a),
+}
+
+-- Relational comprehension carrier supporting `do`-notation joins, indexed
+-- filters, monotone semilattice summaries, stratified groupings, and derivation
+-- provenance.
+codata Query a = {
+  inner: QueryInner a,
+}
+
+mk-query-raw: forall a.
+  List a ->
+  (Unit -> List ProvTag) ->
+  (Unit -> List (ProofStep a)) ->
+  Query a
+mk-query-raw rs pf tf = Query {
+  inner = QueryInner {
+    q-rows = rs,
+    q-prov = pf,
+    q-traces = tf,
+  },
+}
+
+#[decreases(n)]
+default-prov-tags: Nat -> List ProvTag
+default-prov-tags n =
+  if n == 0 then Nil
+  else Cons (ProvTag { pt-rule = "", pt-pids = Nil }) (default-prov-tags (n - 1))
+
+default-base-steps: forall a. String -> List a -> Nat -> List (ProofStep a)
+default-base-steps lbl xs idx = case xs of
+  Nil -> Nil
+  Cons x rest ->
+    let s = ProofStep {
+          id = idx,
+          fact = x,
+          rule = lbl,
+          depth = 0,
+          premise-ids = Nil,
+          premises = Nil,
+        } in
+    Cons s (default-base-steps lbl rest (idx + 1))
+
+mk-query: forall a. List a -> Query a
+mk-query xs = mk-query-raw xs (\() -> default-prov-tags (list/length-nat xs)) (\() -> Nil)
+
+mk-query-with-traces: forall a. List a -> List (ProofStep a) -> Query a
+mk-query-with-traces xs trs = mk-query-raw xs (\() -> default-prov-tags (list/length-nat xs)) (\() -> trs)
+
+query-rows: forall a. Query a -> List a
+query-rows q = q.inner.q-rows
+
+query-prov: forall a. Query a -> List ProvTag
+query-prov q = q.inner.q-prov ()
+
+query-traces: forall a. Query a -> List (ProofStep a)
+query-traces q = q.inner.q-traces ()
+
+-- ---------------------------------------------------------------------------
+-- Static table constructors, row extractors, and dense total lookup
+-- ---------------------------------------------------------------------------
+
+from-rodata: forall mode a. Array a -> List (String, Bytes) -> Table mode a
+from-rodata rs idxs = MkTable rs idxs
+
+total-from-rodata: forall k a. Array a -> List (String, Bytes) -> TotalTable k a
+total-from-rodata rs idxs = MkTotalTable rs idxs
+
+rows-list: forall mode a. Table mode a -> List a
+rows-list tbl = case tbl of
+  MkTable rs _ -> array/to-list rs
+
+total-rows-list: forall k a. TotalTable k a -> List a
+total-rows-list tbl = case tbl of
+  MkTotalTable rs _ -> array/to-list rs
+
+lookup-total-dense: forall k a. U64 -> TotalTable k a -> a
+lookup-total-dense idx tbl = case tbl of
+  MkTotalTable rs _ -> slots-read rs idx
+
+total-to-table: forall k a. TotalTable k a -> Table Closed a
+total-to-table tbl = case tbl of
+  MkTotalTable rs idxs -> MkTable rs idxs
+
+-- ---------------------------------------------------------------------------
+-- Deterministic 64-bit FNV-1a key hashes (non-zero so `0` marks an empty slot)
+-- ---------------------------------------------------------------------------
+
+csr-magic: U32
+csr-magic = 1413761368
+
+fnv64-offset: U64
+fnv64-offset = 14695981039346656037
+
+fnv64-prime: U64
+fnv64-prime = 1099511628211
+
+nonzero-hash: U64 -> U64
+nonzero-hash h = if eq-u64 h 0 then 1 else h
+
+fnv64-step: U64 -> U8 -> U64
+fnv64-step h b = wrapping-mul-u64 (bit-xor-u64 h (u8-to-u64 b)) fnv64-prime
+
+#[decreases(rem)]
+hash-bytes-loop: Bytes -> I64 -> Nat -> U64 -> U64
+hash-bytes-loop b idx rem h =
+  if rem == 0 then nonzero-hash h
+  else
+    let byte = if 0 <= idx && idx < bytes/len-i64 b then bytes/get-u8-at b idx else 0 in
+    hash-bytes-loop b (wrapping-add-i64 idx 1) (rem - 1) (fnv64-step h byte)
+
+csr-hash-bytes: Bytes -> U64
+csr-hash-bytes b = hash-bytes-loop b 0 (bytes/len b) fnv64-offset
+
+#[decreases(rem)]
+hash-string-loop: String -> I64 -> Nat -> U64 -> U64
+hash-string-loop s idx rem h =
+  if rem == 0 then nonzero-hash h
+  else
+    let byte = string/get-u8-at s idx in
+    hash-string-loop s (wrapping-add-i64 idx 1) (rem - 1) (fnv64-step h byte)
+
+csr-hash-string: String -> U64
+csr-hash-string s =
+  let n-i64 = string/byte-length-i64 s in
+  let n = if ge-i64 n-i64 0 then nat/from-i64 n-i64 else 0 in
+  hash-string-loop s 0 n fnv64-offset
+
+#[decreases(rem)]
+hash-u64-bytes: U64 -> Nat -> U64 -> U64
+hash-u64-bytes word rem h =
+  if rem == 0 then nonzero-hash h
+  else
+    let lo = wrapping-u64-to-u8 word in
+    hash-u64-bytes (wrapping-shr-u64 word 8) (rem - 1) (fnv64-step h lo)
+
+csr-hash-u64: U64 -> U64
+csr-hash-u64 w = hash-u64-bytes w 8 fnv64-offset
+
+csr-hash-i64: I64 -> U64
+csr-hash-i64 i = csr-hash-u64 (wrapping-i64-to-u64 i)
+
+csr-hash-int: Int -> U64
+csr-hash-int i = case int/checked-to-i64 i of
+  Some v -> csr-hash-i64 v
+  None -> if i < 0 then csr-hash-u64 18446744073709551615 else csr-hash-u64 9223372036854775807
+
+csr-hash-nat: Nat -> U64
+csr-hash-nat n = case nat/checked-to-i64 n of
+  Some v -> csr-hash-i64 v
+  None -> csr-hash-u64 9223372036854775807
+
+csr-hash-bool: Bool -> U64
+csr-hash-bool b = if b then csr-hash-u64 1 else csr-hash-u64 0
+
+csr-hash-char: Char -> U64
+csr-hash-char c = csr-hash-nat (char/code c)
+
+csr-hash-symbol: Symbol -> U64
+csr-hash-symbol sym = csr-hash-string (sym-name sym)
+
+csr-hash-pair: U64 -> U64 -> U64
+csr-hash-pair h1 h2 = hash-u64-bytes (nonzero-hash h2) 8 (nonzero-hash h1)
+
+-- ---------------------------------------------------------------------------
+-- Bounds-checked zero-`Nat` little-endian readers & writers for index slabs
+-- ---------------------------------------------------------------------------
+
+csr-read-u32: Bytes -> I64 -> U32
+csr-read-u32 buf off =
+  let n = bytes/len-i64 buf in
+  if 0 <= off && 4 <= n then
+    if nat/from-i64 off <= nat/from-i64 n - 4 then bytes/load-le32-at buf off else 0
+  else 0
+
+csr-read-u64: Bytes -> I64 -> U64
+csr-read-u64 buf off =
+  let n = bytes/len-i64 buf in
+  if 0 <= off && 8 <= n then
+    if nat/from-i64 off <= nat/from-i64 n - 8 then bytes/load-le64-at buf off else 0
+  else 0
+
+csr-write-u32: Bytes -> I64 -> U32 -> Unit
+csr-write-u32 buf off val =
+  let n = bytes/len-i64 buf in
+  if 0 <= off && 4 <= n then
+    if nat/from-i64 off <= nat/from-i64 n - 4 then bytes/store-le32-at buf off val else ()
+  else ()
+
+csr-write-u64: Bytes -> I64 -> U64 -> Unit
+csr-write-u64 buf off val =
+  let n = bytes/len-i64 buf in
+  if 0 <= off && 8 <= n then
+    if nat/from-i64 off <= nat/from-i64 n - 8 then bytes/store-le64-at buf off val else ()
+  else ()
+
+-- ---------------------------------------------------------------------------
+-- Open-addressed index construction and candidate probing
+-- ---------------------------------------------------------------------------
+
+lookup-csr: String -> List (String, Bytes) -> Option Bytes
+lookup-csr col idxs = case idxs of
+  Nil -> None
+  Cons (name, slab) rest ->
+    if name == col then Some slab else lookup-csr col rest
+
+has-csr-index: forall mode a. String -> Table mode a -> Bool
+has-csr-index col tbl = case tbl of
+  MkTable _ idxs -> case lookup-csr col idxs of
+    Some _ -> True
+    None -> False
+
+#[decreases(rem)]
+collect-csr-matches: forall a k. (ek: Eq k) => Array a -> Bytes -> I64 -> Nat -> (a -> k) -> k -> List a -> List a
+collect-csr-matches rs slab off rem proj want acc =
+  if rem == 0 then list/reverse acc
+  else
+    let row-id = u32-to-nat (csr-read-u32 slab off) in
+    let next-acc = case array/get rs row-id of
+          Some row -> if proj row == want then Cons row acc else acc
+          None -> acc in
+    collect-csr-matches rs slab (wrapping-add-i64 off 4) (rem - 1) proj want next-acc
+
+#[decreases(rem)]
+find-first-csr-match: forall a k. (ek: Eq k) => Array a -> Bytes -> I64 -> Nat -> (a -> k) -> k -> Option a
+find-first-csr-match rs slab off rem proj want =
+  if rem == 0 then None
+  else
+    let row-id = u32-to-nat (csr-read-u32 slab off) in
+    case array/get rs row-id of
+      Some row ->
+        if proj row == want then Some row
+        else find-first-csr-match rs slab (wrapping-add-i64 off 4) (rem - 1) proj want
+      None -> find-first-csr-match rs slab (wrapping-add-i64 off 4) (rem - 1) proj want
+
+#[decreases(fuel)]
+probe-buckets-list: forall a k. (ek: Eq k) => Array a -> Bytes -> U64 -> U64 -> I64 -> U64 -> U64 -> Nat -> (a -> k) -> k -> List a
+probe-buckets-list rs slab key-h mask csr-base slot bcount fuel proj want =
+  if fuel == 0 then Nil
+  else
+    let slot-i64 = wrapping-u64-to-i64 slot in
+    let off = wrapping-add-i64 16 (wrapping-mul-i64 slot-i64 16) in
+    let sh = csr-read-u64 slab off in
+    if eq-u64 sh 0 then Nil
+    else if eq-u64 sh key-h then
+      let cstart = wrapping-u64-to-i64 (u32-to-u64 (csr-read-u32 slab (wrapping-add-i64 off 8))) in
+      let clen = u32-to-nat (csr-read-u32 slab (wrapping-add-i64 off 12)) in
+      let ids-off = wrapping-add-i64 csr-base (wrapping-mul-i64 cstart 4) in
+      collect-csr-matches rs slab ids-off clen proj want Nil
+    else
+      let next-slot = bit-and-u64 (wrapping-add-u64 slot 1) mask in
+      probe-buckets-list rs slab key-h mask csr-base next-slot bcount (fuel - 1) proj want
+
+#[decreases(fuel)]
+probe-buckets-one: forall a k. (ek: Eq k) => Array a -> Bytes -> U64 -> U64 -> I64 -> U64 -> U64 -> Nat -> (a -> k) -> k -> Option a
+probe-buckets-one rs slab key-h mask csr-base slot bcount fuel proj want =
+  if fuel == 0 then None
+  else
+    let slot-i64 = wrapping-u64-to-i64 slot in
+    let off = wrapping-add-i64 16 (wrapping-mul-i64 slot-i64 16) in
+    let sh = csr-read-u64 slab off in
+    if eq-u64 sh 0 then None
+    else if eq-u64 sh key-h then
+      let cstart = wrapping-u64-to-i64 (u32-to-u64 (csr-read-u32 slab (wrapping-add-i64 off 8))) in
+      let clen = u32-to-nat (csr-read-u32 slab (wrapping-add-i64 off 12)) in
+      let ids-off = wrapping-add-i64 csr-base (wrapping-mul-i64 cstart 4) in
+      find-first-csr-match rs slab ids-off clen proj want
+    else
+      let next-slot = bit-and-u64 (wrapping-add-u64 slot 1) mask in
+      probe-buckets-one rs slab key-h mask csr-base next-slot bcount (fuel - 1) proj want
+
+#[decreases(n - idx)]
+scan-fallback-list: forall a k. (ek: Eq k) => Array a -> Nat -> Nat -> (a -> k) -> k -> List a -> List a
+scan-fallback-list rs idx n proj want acc =
+  if idx < n then
+    let next-acc = case array/get rs idx of
+          Some row -> if proj row == want then Cons row acc else acc
+          None -> acc in
+    scan-fallback-list rs (idx + 1) n proj want next-acc
+  else list/reverse acc
+
+#[decreases(n - idx)]
+scan-fallback-one: forall a k. (ek: Eq k) => Array a -> Nat -> Nat -> (a -> k) -> k -> Option a
+scan-fallback-one rs idx n proj want =
+  if idx < n then
+    case array/get rs idx of
+      Some row ->
+        if proj row == want then Some row
+        else scan-fallback-one rs (idx + 1) n proj want
+      None -> scan-fallback-one rs (idx + 1) n proj want
+  else None
+
+probe-csr: forall mode a k. (ek: Eq k) => String -> U64 -> (a -> k) -> k -> Table mode a -> List a
+probe-csr col key-h proj want tbl = case tbl of
+  MkTable rs idxs -> case lookup-csr col idxs of
+    Some slab ->
+      let magic = csr-read-u32 slab 0 in
+      if eq-u32 magic csr-magic then
+        let mask-u32 = csr-read-u32 slab 4 in
+        let bcount-u32 = csr-read-u32 slab 8 in
+        let mask = u32-to-u64 mask-u32 in
+        let bcount = u32-to-u64 bcount-u32 in
+        let bcount-nat = u32-to-nat bcount-u32 in
+        let csr-base = wrapping-add-i64 16 (wrapping-mul-i64 (wrapping-u64-to-i64 bcount) 16) in
+        let kh = nonzero-hash key-h in
+        probe-buckets-list rs slab kh mask csr-base (bit-and-u64 kh mask) bcount bcount-nat proj want
+      else scan-fallback-list rs 0 (array/length rs) proj want Nil
+    None -> scan-fallback-list rs 0 (array/length rs) proj want Nil
+
+probe-csr-one: forall mode a k. (ek: Eq k) => String -> U64 -> (a -> k) -> k -> Table mode a -> Option a
+probe-csr-one col key-h proj want tbl = case tbl of
+  MkTable rs idxs -> case lookup-csr col idxs of
+    Some slab ->
+      let magic = csr-read-u32 slab 0 in
+      if eq-u32 magic csr-magic then
+        let mask-u32 = csr-read-u32 slab 4 in
+        let bcount-u32 = csr-read-u32 slab 8 in
+        let mask = u32-to-u64 mask-u32 in
+        let bcount = u32-to-u64 bcount-u32 in
+        let bcount-nat = u32-to-nat bcount-u32 in
+        let csr-base = wrapping-add-i64 16 (wrapping-mul-i64 (wrapping-u64-to-i64 bcount) 16) in
+        let kh = nonzero-hash key-h in
+        probe-buckets-one rs slab kh mask csr-base (bit-and-u64 kh mask) bcount bcount-nat proj want
+      else scan-fallback-one rs 0 (array/length rs) proj want
+    None -> scan-fallback-one rs 0 (array/length rs) proj want
+
+#[decreases(rem)]
+collect-csr-matches2: forall a k1 k2. (ek1: Eq k1, ek2: Eq k2) =>
+  Array a -> Bytes -> I64 -> Nat -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> List a -> List a
+collect-csr-matches2 rs slab off rem proj1 want1 proj2 want2 acc =
+  if rem == 0 then list/reverse acc
+  else
+    let row-id = u32-to-nat (csr-read-u32 slab off) in
+    let next-acc = case array/get rs row-id of
+          Some row ->
+            if proj1 row == want1 && proj2 row == want2 then Cons row acc else acc
+          None -> acc in
+    collect-csr-matches2 rs slab (wrapping-add-i64 off 4) (rem - 1) proj1 want1 proj2 want2 next-acc
+
+#[decreases(rem)]
+find-first-csr-match2: forall a k1 k2. (ek1: Eq k1, ek2: Eq k2) =>
+  Array a -> Bytes -> I64 -> Nat -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> Option a
+find-first-csr-match2 rs slab off rem proj1 want1 proj2 want2 =
+  if rem == 0 then None
+  else
+    let row-id = u32-to-nat (csr-read-u32 slab off) in
+    case array/get rs row-id of
+      Some row ->
+        if proj1 row == want1 && proj2 row == want2 then Some row
+        else find-first-csr-match2 rs slab (wrapping-add-i64 off 4) (rem - 1) proj1 want1 proj2 want2
+      None -> find-first-csr-match2 rs slab (wrapping-add-i64 off 4) (rem - 1) proj1 want1 proj2 want2
+
+#[decreases(fuel)]
+probe-buckets-list2: forall a k1 k2. (ek1: Eq k1, ek2: Eq k2) =>
+  Array a -> Bytes -> U64 -> U64 -> I64 -> U64 -> Nat -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> List a
+probe-buckets-list2 rs slab key-h mask csr-base slot fuel proj1 want1 proj2 want2 =
+  if fuel == 0 then Nil
+  else
+    let slot-i64 = wrapping-u64-to-i64 slot in
+    let off = wrapping-add-i64 16 (wrapping-mul-i64 slot-i64 16) in
+    let sh = csr-read-u64 slab off in
+    if eq-u64 sh 0 then Nil
+    else if eq-u64 sh key-h then
+      let cstart = wrapping-u64-to-i64 (u32-to-u64 (csr-read-u32 slab (wrapping-add-i64 off 8))) in
+      let clen = u32-to-nat (csr-read-u32 slab (wrapping-add-i64 off 12)) in
+      let ids-off = wrapping-add-i64 csr-base (wrapping-mul-i64 cstart 4) in
+      collect-csr-matches2 rs slab ids-off clen proj1 want1 proj2 want2 Nil
+    else
+      let next-slot = bit-and-u64 (wrapping-add-u64 slot 1) mask in
+      probe-buckets-list2 rs slab key-h mask csr-base next-slot (fuel - 1) proj1 want1 proj2 want2
+
+#[decreases(fuel)]
+probe-buckets-one2: forall a k1 k2. (ek1: Eq k1, ek2: Eq k2) =>
+  Array a -> Bytes -> U64 -> U64 -> I64 -> U64 -> Nat -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> Option a
+probe-buckets-one2 rs slab key-h mask csr-base slot fuel proj1 want1 proj2 want2 =
+  if fuel == 0 then None
+  else
+    let slot-i64 = wrapping-u64-to-i64 slot in
+    let off = wrapping-add-i64 16 (wrapping-mul-i64 slot-i64 16) in
+    let sh = csr-read-u64 slab off in
+    if eq-u64 sh 0 then None
+    else if eq-u64 sh key-h then
+      let cstart = wrapping-u64-to-i64 (u32-to-u64 (csr-read-u32 slab (wrapping-add-i64 off 8))) in
+      let clen = u32-to-nat (csr-read-u32 slab (wrapping-add-i64 off 12)) in
+      let ids-off = wrapping-add-i64 csr-base (wrapping-mul-i64 cstart 4) in
+      find-first-csr-match2 rs slab ids-off clen proj1 want1 proj2 want2
+    else
+      let next-slot = bit-and-u64 (wrapping-add-u64 slot 1) mask in
+      probe-buckets-one2 rs slab key-h mask csr-base next-slot (fuel - 1) proj1 want1 proj2 want2
+
+#[decreases(n - idx)]
+scan-fallback-list2: forall a k1 k2. (ek1: Eq k1, ek2: Eq k2) =>
+  Array a -> Nat -> Nat -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> List a -> List a
+scan-fallback-list2 rs idx n proj1 want1 proj2 want2 acc =
+  if idx < n then
+    let next-acc = case array/get rs idx of
+          Some row ->
+            if proj1 row == want1 && proj2 row == want2 then Cons row acc else acc
+          None -> acc in
+    scan-fallback-list2 rs (idx + 1) n proj1 want1 proj2 want2 next-acc
+  else list/reverse acc
+
+#[decreases(n - idx)]
+scan-fallback-one2: forall a k1 k2. (ek1: Eq k1, ek2: Eq k2) =>
+  Array a -> Nat -> Nat -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> Option a
+scan-fallback-one2 rs idx n proj1 want1 proj2 want2 =
+  if idx < n then
+    case array/get rs idx of
+      Some row ->
+        if proj1 row == want1 && proj2 row == want2 then Some row
+        else scan-fallback-one2 rs (idx + 1) n proj1 want1 proj2 want2
+      None -> scan-fallback-one2 rs (idx + 1) n proj1 want1 proj2 want2
+  else None
+
+probe-csr2: forall mode a k1 k2. (ek1: Eq k1, ek2: Eq k2) =>
+  String -> U64 -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> Table mode a -> List a
+probe-csr2 col key-h proj1 want1 proj2 want2 tbl = case tbl of
+  MkTable rs idxs -> case lookup-csr col idxs of
+    Some slab ->
+      let magic = csr-read-u32 slab 0 in
+      if eq-u32 magic csr-magic then
+        let mask-u32 = csr-read-u32 slab 4 in
+        let bcount-u32 = csr-read-u32 slab 8 in
+        let mask = u32-to-u64 mask-u32 in
+        let bcount = u32-to-u64 bcount-u32 in
+        let bcount-nat = u32-to-nat bcount-u32 in
+        let csr-base = wrapping-add-i64 16 (wrapping-mul-i64 (wrapping-u64-to-i64 bcount) 16) in
+        let kh = nonzero-hash key-h in
+        probe-buckets-list2 rs slab kh mask csr-base (bit-and-u64 kh mask) bcount-nat proj1 want1 proj2 want2
+      else scan-fallback-list2 rs 0 (array/length rs) proj1 want1 proj2 want2 Nil
+    None -> scan-fallback-list2 rs 0 (array/length rs) proj1 want1 proj2 want2 Nil
+
+probe-csr2-one: forall mode a k1 k2. (ek1: Eq k1, ek2: Eq k2) =>
+  String -> U64 -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> Table mode a -> Option a
+probe-csr2-one col key-h proj1 want1 proj2 want2 tbl = case tbl of
+  MkTable rs idxs -> case lookup-csr col idxs of
+    Some slab ->
+      let magic = csr-read-u32 slab 0 in
+      if eq-u32 magic csr-magic then
+        let mask-u32 = csr-read-u32 slab 4 in
+        let bcount-u32 = csr-read-u32 slab 8 in
+        let mask = u32-to-u64 mask-u32 in
+        let bcount = u32-to-u64 bcount-u32 in
+        let bcount-nat = u32-to-nat bcount-u32 in
+        let csr-base = wrapping-add-i64 16 (wrapping-mul-i64 (wrapping-u64-to-i64 bcount) 16) in
+        let kh = nonzero-hash key-h in
+        probe-buckets-one2 rs slab kh mask csr-base (bit-and-u64 kh mask) bcount-nat proj1 want1 proj2 want2
+      else scan-fallback-one2 rs 0 (array/length rs) proj1 want1 proj2 want2
+    None -> scan-fallback-one2 rs 0 (array/length rs) proj1 want1 proj2 want2
+
+-- ---------------------------------------------------------------------------
+-- Runtime open-addressed index builder
+-- ---------------------------------------------------------------------------
+
+#[decreases(fuel)]
+next-pow2-loop: Nat -> Nat -> Nat -> Nat
+next-pow2-loop fuel cur want =
+  if fuel == 0 then cur
+  else if cur >= want then cur
+  else next-pow2-loop (fuel - 1) (cur + cur) want
+
+bucket-pow2: Nat -> Nat
+bucket-pow2 row-count =
+  let want = if row-count < 2 then 4 else row-count + row-count in
+  next-pow2-loop 30 4 want
+
+group-insert-hash: U64 -> Nat -> List (U64, List Nat) -> List (U64, List Nat)
+group-insert-hash kh idx groups = case groups of
+  Nil -> Cons (kh, Cons idx Nil) Nil
+  Cons (gh, gids) rest ->
+    if eq-u64 kh gh then Cons (gh, Cons idx gids) rest
+    else Cons (gh, gids) (group-insert-hash kh idx rest)
+
+#[decreases(n - idx)]
+collect-hash-groups: forall a. (a -> U64) -> Array a -> Nat -> Nat -> List (U64, List Nat) -> List (U64, List Nat)
+collect-hash-groups hash-fn rs idx n acc =
+  if idx < n then
+    let next = case array/get rs idx of
+          Some row -> group-insert-hash (nonzero-hash (hash-fn row)) idx acc
+          None -> acc in
+    collect-hash-groups hash-fn rs (idx + 1) n next
+  else acc
+
+#[decreases(fuel)]
+place-bucket-slot: Bytes -> U64 -> U64 -> U32 -> U32 -> U64 -> Nat -> Unit
+place-bucket-slot slab kh mask cstart clen slot fuel =
+  if fuel == 0 then ()
+  else
+    let off = wrapping-add-i64 16 (wrapping-mul-i64 (wrapping-u64-to-i64 slot) 16) in
+    let existing = csr-read-u64 slab off in
+    if eq-u64 existing 0 then
+      let _ = csr-write-u64 slab off kh in
+      let _ = csr-write-u32 slab (wrapping-add-i64 off 8) cstart in
+      csr-write-u32 slab (wrapping-add-i64 off 12) clen
+    else
+      place-bucket-slot slab kh mask cstart clen (bit-and-u64 (wrapping-add-u64 slot 1) mask) (fuel - 1)
+
+write-csr-ids: Bytes -> I64 -> List Nat -> I64
+write-csr-ids slab off ids = case ids of
+  Nil -> off
+  Cons ridx rest ->
+    let u32-id = case nat/checked-to-i64 ridx of
+          Some v -> wrapping-i64-to-u32 v
+          None -> 0 in
+    let _ = csr-write-u32 slab off u32-id in
+    write-csr-ids slab (wrapping-add-i64 off 4) rest
+
+write-hash-groups: Bytes -> U64 -> Nat -> I64 -> Nat -> List (U64, List Nat) -> Unit
+write-hash-groups slab mask bcount csr-base cur-start groups = case groups of
+  Nil -> ()
+  Cons (kh, rev-ids) rest ->
+    let ids = list/reverse rev-ids in
+    let len-n = list/length-nat ids in
+    let start-u32 = case nat/checked-to-i64 cur-start of Some v -> wrapping-i64-to-u32 v; None -> 0 in
+    let len-u32 = case nat/checked-to-i64 len-n of Some v -> wrapping-i64-to-u32 v; None -> 0 in
+    let _ = place-bucket-slot slab kh mask start-u32 len-u32 (bit-and-u64 kh mask) bcount in
+    let start-i64 = case nat/checked-to-i64 cur-start of Some v -> v; None -> 0 in
+    let ids-off = wrapping-add-i64 csr-base (wrapping-mul-i64 start-i64 4) in
+    let _ = write-csr-ids slab ids-off ids in
+    write-hash-groups slab mask bcount csr-base (cur-start + len-n) rest
+
+build-csr-index: forall a. (a -> U64) -> Array a -> Bytes
+build-csr-index hash-fn rs =
+  let n = array/length rs in
+  let bcount = bucket-pow2 n in
+  let mask-n = if bcount > 0 then bcount - 1 else 0 in
+  let total-bytes = 16 + (bcount * 16) + (n * 4) in
+  let slab = bytes/new total-bytes in
+  let bcount-u32 = case nat/checked-to-i64 bcount of Some v -> wrapping-i64-to-u32 v; None -> 4 in
+  let mask-u32 = case nat/checked-to-i64 mask-n of Some v -> wrapping-i64-to-u32 v; None -> 3 in
+  let n-u32 = case nat/checked-to-i64 n of Some v -> wrapping-i64-to-u32 v; None -> 0 in
+  let _ = csr-write-u32 slab 0 csr-magic in
+  let _ = csr-write-u32 slab 4 mask-u32 in
+  let _ = csr-write-u32 slab 8 bcount-u32 in
+  let _ = csr-write-u32 slab 12 n-u32 in
+  let groups = collect-hash-groups hash-fn rs 0 n Nil in
+  let mask-u64 = u32-to-u64 mask-u32 in
+  let bcount-i64 = wrapping-u64-to-i64 (u32-to-u64 bcount-u32) in
+  let csr-base = wrapping-add-i64 16 (wrapping-mul-i64 bcount-i64 16) in
+  let _ = write-hash-groups slab mask-u64 bcount csr-base 0 groups in
+  slab
+
+index-by: forall mode a. String -> (a -> U64) -> Table mode a -> Table mode a
+index-by col hash-fn tbl = case tbl of
+  MkTable rs idxs ->
+    let slab = build-csr-index hash-fn rs in
+    MkTable rs (Cons (col, slab) idxs)
+
+-- ---------------------------------------------------------------------------
+-- Lowered membership, equivalence, and query index probe entry points
+-- ---------------------------------------------------------------------------
+
+member-csr: forall mode a. (ea: Eq a) => U64 -> a -> Table mode a -> Bool
+member-csr kh want tbl =
+  case probe-csr-one "" kh (\x -> x) want tbl of
+    Some _ -> True
+    None -> False
+
+member-index: forall mode a. (ea: Eq a) => (a -> U64) -> a -> Table mode a -> Bool
+member-index hash-key want tbl = member-csr (hash-key want) want tbl
+
+equiv-rep-csr: forall a. (ea: Eq a) => U64 -> a -> Table Equiv (a, a) -> a
+equiv-rep-csr kh x tbl = case probe-csr-one "#fst" kh (\(el, _) -> el) x tbl of
+  Some (_, rep) -> rep
+  None -> x
+
+equiv-rep-index: forall a. (ea: Eq a) => (a -> U64) -> a -> Table Equiv (a, a) -> a
+equiv-rep-index hk x tbl = equiv-rep-csr (hk x) x tbl
+
+same-equiv-csr?: forall a. (ea: Eq a) => U64 -> U64 -> a -> a -> Table Equiv (a, a) -> Bool
+same-equiv-csr? kh-x kh-y x y tbl =
+  if x == y then True
+  else equiv-rep-csr kh-x x tbl == equiv-rep-csr kh-y y tbl
+
+same-equiv-index?: forall a. (ea: Eq a) => (a -> U64) -> a -> a -> Table Equiv (a, a) -> Bool
+same-equiv-index? hk x y tbl =
+  if x == y then True
+  else equiv-rep-csr (hk x) x tbl == equiv-rep-csr (hk y) y tbl
+
+by-csr: forall mode a k. (ek: Eq k) => String -> U64 -> (a -> k) -> k -> Table mode a -> Query a
+by-csr col kh proj want tbl = mk-query (probe-csr col kh proj want tbl)
+
+by-index: forall mode a k. (ek: Eq k) => String -> (k -> U64) -> (a -> k) -> k -> Table mode a -> Query a
+by-index col hash-key proj want tbl = by-csr col (hash-key want) proj want tbl
+
+by-csr2: forall mode a k1 k2. (ek1: Eq k1, ek2: Eq k2) =>
+  String -> U64 -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> Table mode a -> Query a
+by-csr2 col kh proj1 want1 proj2 want2 tbl = mk-query (probe-csr2 col kh proj1 want1 proj2 want2 tbl)
+
+by-index2: forall mode a k1 k2. (ek1: Eq k1, ek2: Eq k2) =>
+  String -> (k1 -> U64) -> (k2 -> U64) -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> Table mode a -> Query a
+by-index2 col hk1 hk2 proj1 want1 proj2 want2 tbl =
+  by-csr2 col (csr-hash-pair (hk1 want1) (hk2 want2)) proj1 want1 proj2 want2 tbl
+
+by-index2-pair: forall mode a k1 k2. (ek1: Eq k1, ek2: Eq k2) =>
+  String -> (k1 -> U64) -> (k2 -> U64) -> (a -> k1) -> (a -> k2) -> (k1, k2) -> Table mode a -> Query a
+by-index2-pair col hk1 hk2 proj1 proj2 want tbl = case want of
+  (w1, w2) -> by-csr2 col (csr-hash-pair (hk1 w1) (hk2 w2)) proj1 w1 proj2 w2 tbl
+
+one-by-csr: forall mode a k b. (ek: Eq k) => String -> U64 -> (a -> k) -> k -> (a -> b) -> Table mode a -> Option b
+one-by-csr col kh proj want map-fn tbl = case probe-csr-one col kh proj want tbl of
+  None -> None
+  Some row -> Some (map-fn row)
+
+one-by-index: forall mode a k b. (ek: Eq k) => String -> (k -> U64) -> (a -> k) -> k -> (a -> b) -> Table mode a -> Option b
+one-by-index col hash-key proj want project tbl =
+  one-by-csr col (hash-key want) proj want project tbl
+
+one-by-csr2: forall mode a k1 k2 b. (ek1: Eq k1, ek2: Eq k2) =>
+  String -> U64 -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> (a -> b) -> Table mode a -> Option b
+one-by-csr2 col kh proj1 want1 proj2 want2 map-fn tbl =
+  case probe-csr2-one col kh proj1 want1 proj2 want2 tbl of
+    None -> None
+    Some row -> Some (map-fn row)
+
+one-by-index2-pair: forall mode a k1 k2 b. (ek1: Eq k1, ek2: Eq k2) =>
+  String -> (k1 -> U64) -> (k2 -> U64) -> (a -> k1) -> (a -> k2) -> (k1, k2) -> (a -> b) -> Table mode a -> Option b
+one-by-index2-pair col hk1 hk2 proj1 proj2 want project tbl = case want of
+  (w1, w2) -> one-by-csr2 col (csr-hash-pair (hk1 w1) (hk2 w2)) proj1 w1 proj2 w2 project tbl
+
+first-by-csr: forall mode a k b. (ek: Eq k) => String -> U64 -> (a -> k) -> k -> (a -> b) -> Table mode a -> Option b
+first-by-csr col kh proj want map-fn tbl = one-by-csr col kh proj want map-fn tbl
+
+first-by-index: forall mode a k b. (ek: Eq k) => String -> (k -> U64) -> (a -> k) -> k -> (a -> b) -> Table mode a -> Option b
+first-by-index col hash-key proj want project tbl = one-by-index col hash-key proj want project tbl
+
+first-by-csr2: forall mode a k1 k2 b. (ek1: Eq k1, ek2: Eq k2) =>
+  String -> U64 -> (a -> k1) -> k1 -> (a -> k2) -> k2 -> (a -> b) -> Table mode a -> Option b
+first-by-csr2 col kh proj1 want1 proj2 want2 map-fn tbl =
+  one-by-csr2 col kh proj1 want1 proj2 want2 map-fn tbl
+
+first-by-index2-pair: forall mode a k1 k2 b. (ek1: Eq k1, ek2: Eq k2) =>
+  String -> (k1 -> U64) -> (k2 -> U64) -> (a -> k1) -> (a -> k2) -> (k1, k2) -> (a -> b) -> Table mode a -> Option b
+first-by-index2-pair col hk1 hk2 proj1 proj2 want project tbl =
+  one-by-index2-pair col hk1 hk2 proj1 proj2 want project tbl
+
+-- ---------------------------------------------------------------------------
+-- Shared deduplication, grouping, and sorting helpers
+-- ---------------------------------------------------------------------------
+
+list-mem: forall a. (ea: Eq a) => a -> List a -> Bool
+list-mem x xs = case xs of
+  Nil -> False
+  Cons y rest -> if x == y then True else list-mem x rest
+
+dedup-rows: forall a. (ea: Eq a) => List a -> List a -> List a
+dedup-rows xs seen = case xs of
+  Nil -> list/reverse seen
+  Cons x rest ->
+    if list-mem x seen then dedup-rows rest seen
+    else dedup-rows rest (Cons x seen)
+
+insert-sorted-by: forall a k. (ok: Ord k) => (a -> k) -> a -> List a -> List a
+insert-sorted-by key-fn item xs = case xs of
+  Nil -> Cons item Nil
+  Cons y rest ->
+    if key-fn item <= key-fn y then Cons item xs
+    else Cons y (insert-sorted-by key-fn item rest)
+
+sort-list-by: forall a k. (ok: Ord k) => (a -> k) -> List a -> List a -> List a
+sort-list-by key-fn xs acc = case xs of
+  Nil -> acc
+  Cons x rest -> sort-list-by key-fn rest (insert-sorted-by key-fn x acc)
+
+group-insert: forall a k. (ek: Eq k) => k -> a -> List (k, List a) -> List (k, List a)
+group-insert k item groups = case groups of
+  Nil -> Cons (k, Cons item Nil) Nil
+  Cons (gk, gitems) rest ->
+    if k == gk then Cons (gk, Cons item gitems) rest
+    else Cons (gk, gitems) (group-insert k item rest)
+
+build-groups: forall a k. (ek: Eq k) => (a -> k) -> List a -> List (k, List a) -> List (k, List a)
+build-groups key-fn xs acc = case xs of
+  Nil -> list/map (\(gk, rev-items) -> (gk, list/reverse rev-items)) acc
+  Cons x rest -> build-groups key-fn rest (group-insert (key-fn x) x acc)
+
+-- ---------------------------------------------------------------------------
+-- Runtime semi-naive, demand-driven (Magic Sets), monotone lattice, and
+-- cyclic triangle join solvers
+-- ---------------------------------------------------------------------------
+
+nat-in-list: Nat -> List Nat -> Bool
+nat-in-list n xs = case xs of
+  Nil -> False
+  Cons y rest -> if n == y then True else nat-in-list n rest
+
+diff-new: forall a. (ea: Eq a) => List a -> List a -> List a -> List a
+diff-new candidates total acc = case candidates of
+  Nil -> list/reverse acc
+  Cons x rest ->
+    if list-mem x total || list-mem x acc then diff-new rest total acc
+    else diff-new rest total (Cons x acc)
+
+#[decreases(fuel)]
+nullary-plain-loop: forall a. (ea: Eq a) => Nat -> (Query a -> Query a) -> List a -> List a
+nullary-plain-loop fuel step-fn total =
+  if fuel == 0 then total
+  else
+    let produced = query-rows (step-fn (mk-query total)) in
+    let next-delta = diff-new produced total Nil in
+    if list/is-empty next-delta then total
+    else nullary-plain-loop (fuel - 1) step-fn (list/append total next-delta)
+
+step-has-fact: forall a. (ea: Eq a) => a -> List (ProofStep a) -> Bool
+step-has-fact want steps = case steps of
+  Nil -> False
+  Cons s rest -> if s.fact == want then True else step-has-fact want rest
+
+lookup-step-by-id: forall a. Nat -> List (ProofStep a) -> Option (ProofStep a)
+lookup-step-by-id target-id steps = case steps of
+  Nil -> None
+  Cons s rest -> if s.id == target-id then Some s else lookup-step-by-id target-id rest
+
+lookup-step-facts: forall a. List Nat -> List (ProofStep a) -> List a
+lookup-step-facts pids steps = case pids of
+  Nil -> Nil
+  Cons pid rest -> case lookup-step-by-id pid steps of
+    Some s -> Cons s.fact (lookup-step-facts rest steps)
+    None -> lookup-step-facts rest steps
+
+mk-premise-rel: forall a. List (ProofStep a) -> Query a
+mk-premise-rel steps = mk-query-raw
+  (list/map (\s -> s.fact) steps)
+  (\() -> list/map (\s -> ProvTag { pt-rule = "", pt-pids = Cons s.id Nil }) steps)
+  (\() -> steps)
+
+collect-new-steps: forall a. (ea: Eq a) =>
+  String -> Nat -> Nat -> List (ProofStep a) -> List a -> List ProvTag -> List (ProofStep a) ->
+  (List (ProofStep a), Nat)
+collect-new-steps default-rule depth next-id existing cand-rows cand-tags rev-added = case cand-rows of
+  Nil -> (list/reverse rev-added, next-id)
+  Cons fval rest-r ->
+    let (tag, rest-t) = case cand-tags of
+          Cons h tl -> (h, tl)
+          Nil -> (ProvTag { pt-rule = "", pt-pids = Nil }, Nil) in
+    if step-has-fact fval existing || step-has-fact fval rev-added then
+      collect-new-steps default-rule depth next-id existing rest-r rest-t rev-added
+    else
+      let rule-name = if tag.pt-rule /= "" then tag.pt-rule else default-rule in
+      let prems = lookup-step-facts tag.pt-pids existing in
+      let step = ProofStep {
+            id = next-id,
+            fact = fval,
+            rule = rule-name,
+            depth = depth,
+            premise-ids = tag.pt-pids,
+            premises = prems,
+          } in
+      collect-new-steps default-rule depth (next-id + 1) existing rest-r rest-t (Cons step rev-added)
+
+#[decreases(fuel)]
+plain-trace-loop: forall a. (ea: Eq a) =>
+  Nat -> String -> (Query a -> Query a) -> List (ProofStep a) -> Nat -> Nat -> List (ProofStep a)
+plain-trace-loop fuel label step-fn steps next-id depth =
+  if fuel == 0 then steps
+  else
+    let out-q = step-fn (mk-premise-rel steps) in
+    let def-rule = if depth == 0 then label <> ":base" else label <> ":step" in
+    case collect-new-steps def-rule depth next-id steps (query-rows out-q) (query-prov out-q) Nil of
+      (added, next-id2) ->
+        if list/is-empty added then steps
+        else plain-trace-loop (fuel - 1) label step-fn (list/append steps added) next-id2 (depth + 1)
+
+solve-nullary-fixpoint-named: forall a. (ea: Eq a) => String -> Nat -> (Query a -> Query a) -> Query a
+solve-nullary-fixpoint-named label max-iters step-fn =
+  let rs = nullary-plain-loop max-iters step-fn Nil in
+  mk-query-raw
+    rs
+    (\() -> default-prov-tags (list/length-nat rs))
+    (\() -> plain-trace-loop max-iters label step-fn Nil 0 0)
+
+solve-nullary-fixpoint: forall a. (ea: Eq a) => Nat -> (Query a -> Query a) -> Query a
+solve-nullary-fixpoint max-iters step-fn =
+  solve-nullary-fixpoint-named "query" max-iters step-fn
+
+#[decreases(fuel)]
+nullary-seminaive-loop: forall a. (ea: Eq a) => Nat -> (Query a -> Query a -> Query a) -> List a -> List a -> List a
+nullary-seminaive-loop fuel step-fn total delta =
+  if fuel == 0 || list/is-empty delta then total
+  else
+    let produced = query-rows (step-fn (mk-query total) (mk-query delta)) in
+    let next-delta = diff-new produced total Nil in
+    if list/is-empty next-delta then total
+    else nullary-seminaive-loop (fuel - 1) step-fn (list/append total next-delta) next-delta
+
+#[decreases(fuel)]
+seminaive-trace-loop: forall a. (ea: Eq a) =>
+  Nat -> String -> (Query a -> Query a -> Query a) ->
+  List (ProofStep a) -> List (ProofStep a) -> Nat -> Nat -> List (ProofStep a)
+seminaive-trace-loop fuel label step-fn total-steps delta-steps next-id depth =
+  if fuel == 0 || list/is-empty delta-steps then total-steps
+  else
+    let out-q = step-fn (mk-premise-rel total-steps) (mk-premise-rel delta-steps) in
+    case collect-new-steps (label <> ":step") depth next-id total-steps (query-rows out-q) (query-prov out-q) Nil of
+      (added, next-id2) ->
+        if list/is-empty added then total-steps
+        else seminaive-trace-loop (fuel - 1) label step-fn (list/append total-steps added) added next-id2 (depth + 1)
+
+run-seminaive-traces: forall a. (ea: Eq a) =>
+  String -> Nat -> Query a -> (Query a -> Query a -> Query a) -> List (ProofStep a)
+run-seminaive-traces label max-iters base-q step-fn =
+  let base-tags = list/map (\t -> ProvTag { pt-rule = t.pt-rule, pt-pids = Nil }) (query-prov base-q) in
+  case collect-new-steps (label <> ":base") 0 0 Nil (query-rows base-q) base-tags Nil of
+    (base-steps, next-id) ->
+      seminaive-trace-loop max-iters label step-fn base-steps base-steps next-id 1
+
+solve-nullary-seminaive-named: forall a. (ea: Eq a) =>
+  String -> Nat -> Query a -> (Query a -> Query a -> Query a) -> Query a
+solve-nullary-seminaive-named label max-iters base-q step-fn =
+  let init = dedup-rows (query-rows base-q) Nil in
+  let rs = nullary-seminaive-loop max-iters step-fn init init in
+  mk-query-raw
+    rs
+    (\() -> default-prov-tags (list/length-nat rs))
+    (\() -> run-seminaive-traces label max-iters base-q step-fn)
+
+solve-nullary-seminaive: forall a. (ea: Eq a) => Nat -> Query a -> (Query a -> Query a -> Query a) -> Query a
+solve-nullary-seminaive max-iters base-q step-fn =
+  solve-nullary-seminaive-named "query" max-iters base-q step-fn
+
+#[decreases(fuel)]
+mutual-nullary-loop: forall a b. (ea: Eq a, eb: Eq b) => Nat -> (Query a -> Query b -> Query a) -> (Query a -> Query b -> Query b) -> List a -> List b -> (List a, List b)
+mutual-nullary-loop fuel step-a step-b tot-a tot-b =
+  if fuel == 0 then (tot-a, tot-b)
+  else
+    let cand-a = query-rows (step-a (mk-query tot-a) (mk-query tot-b)) in
+    let cand-b = query-rows (step-b (mk-query tot-a) (mk-query tot-b)) in
+    let da = diff-new cand-a tot-a Nil in
+    let db = diff-new cand-b tot-b Nil in
+    if list/is-empty da && list/is-empty db then (tot-a, tot-b)
+    else mutual-nullary-loop (fuel - 1) step-a step-b (list/append tot-a da) (list/append tot-b db)
+
+solve-mutual-nullary: forall a b. (ea: Eq a, eb: Eq b) => Nat -> (Query a -> Query b -> Query a) -> (Query a -> Query b -> Query b) -> (Query a, Query b)
+solve-mutual-nullary max-iters step-a step-b =
+  case mutual-nullary-loop max-iters step-a step-b Nil Nil of
+    (ra, rb) -> (mk-query ra, mk-query rb)
+
+lookup-ans: forall k v. (ek: Eq k) => k -> List (k, List v) -> List v
+lookup-ans key store = case store of
+  Nil -> Nil
+  Cons (sk, svs) rest -> if key == sk then svs else lookup-ans key rest
+
+upsert-ans: forall k v. (ek: Eq k, ev: Eq v) => k -> List v -> List (k, List v) -> (Bool, List (k, List v))
+upsert-ans key incoming store = case store of
+  Nil ->
+    let clean = dedup-rows incoming Nil in
+    if list/is-empty clean then (False, Nil)
+    else (True, Cons (key, clean) Nil)
+  Cons (sk, svs) rest ->
+    if key == sk then
+      let added = diff-new incoming svs Nil in
+      if list/is-empty added then (False, store)
+      else (True, Cons (sk, list/append svs added) rest)
+    else
+      case upsert-ans key incoming rest of
+        (chg, next-rest) -> (chg, Cons (sk, svs) next-rest)
+
+new-demand-cell: forall k. List k -> Array (List k)
+new-demand-cell init =
+  let cell = slots-new 1 in
+  let _ = slots-write cell 0 init in
+  cell
+
+record-demand: forall k. Array (List k) -> k -> Unit
+record-demand cell qk =
+  let cur = slots-read cell 0 in
+  slots-write cell 0 (Cons qk cur)
+
+eval-demanded-keys: forall k v. (ek: Eq k, ev: Eq v) => ((k -> Query v) -> k -> Query v) -> List k -> List k -> List (k, List v) -> Bool -> (Bool, List k, List (k, List v))
+eval-demanded-keys body-step keys all-demands store changed = case keys of
+  Nil -> (changed, all-demands, store)
+  Cons key rest ->
+    let cell = new-demand-cell Nil in
+    let oracle = \qk ->
+          let _ = record-demand cell qk in
+          mk-query (lookup-ans qk store) in
+    let out-rows = query-rows (body-step oracle key) in
+    let sub-demands = list/reverse (slots-read cell 0) in
+    let new-demands = diff-new sub-demands all-demands Nil in
+    let next-demands = list/append all-demands new-demands in
+    case upsert-ans key out-rows store of
+      (ans-chg, next-store) ->
+        let did-chg = changed || ans-chg || not (list/is-empty new-demands) in
+        eval-demanded-keys body-step rest next-demands next-store did-chg
+
+#[decreases(fuel)]
+unary-demand-loop: forall k v. (ek: Eq k, ev: Eq v) => Nat -> ((k -> Query v) -> k -> Query v) -> List k -> List (k, List v) -> List (k, List v)
+unary-demand-loop fuel body-step demands store =
+  if fuel == 0 then store
+  else
+    case eval-demanded-keys body-step demands demands store False of
+      (False, _, final-store) -> final-store
+      (True, next-demands, next-store) -> unary-demand-loop (fuel - 1) body-step next-demands next-store
+
+lookup-trace-ans: forall k v. (ek: Eq k) => k -> List (k, List (ProofStep v)) -> List (ProofStep v)
+lookup-trace-ans key store = case store of
+  Nil -> Nil
+  Cons (sk, stps) rest -> if key == sk then stps else lookup-trace-ans key rest
+
+replace-trace-ans: forall k v. (ek: Eq k) => k -> List (ProofStep v) -> List (k, List (ProofStep v)) -> List (k, List (ProofStep v))
+replace-trace-ans key steps store = case store of
+  Nil -> Cons (key, steps) Nil
+  Cons (sk, stps) rest ->
+    if key == sk then Cons (sk, steps) rest
+    else Cons (sk, stps) (replace-trace-ans key steps rest)
+
+max-premise-depth: forall a. List Nat -> List (ProofStep a) -> Nat -> Nat
+max-premise-depth pids all-steps best = case pids of
+  Nil -> best
+  Cons pid rest ->
+    let d = case lookup-step-by-id pid all-steps of
+          Some s -> s.depth + 1
+          None -> 1 in
+    max-premise-depth rest all-steps (if d > best then d else best)
+
+collect-unary-steps: forall v. (ev: Eq v) =>
+  String -> Nat -> List (ProofStep v) -> List (ProofStep v) -> List v -> List ProvTag -> List (ProofStep v) ->
+  (List (ProofStep v), Nat)
+collect-unary-steps label next-id key-existing all-steps cand-rows cand-tags rev-added = case cand-rows of
+  Nil -> (list/reverse rev-added, next-id)
+  Cons fval rest-r ->
+    let (tag, rest-t) = case cand-tags of
+          Cons h tl -> (h, tl)
+          Nil -> (ProvTag { pt-rule = "", pt-pids = Nil }, Nil) in
+    if step-has-fact fval key-existing || step-has-fact fval rev-added then
+      collect-unary-steps label next-id key-existing all-steps rest-r rest-t rev-added
+    else
+      let is-base = list/is-empty tag.pt-pids in
+      let rule-name = if tag.pt-rule /= "" then tag.pt-rule else if is-base then label <> ":base" else label <> ":step" in
+      let depth = if is-base then 0 else max-premise-depth tag.pt-pids all-steps 1 in
+      let prems = lookup-step-facts tag.pt-pids all-steps in
+      let step = ProofStep {
+            id = next-id,
+            fact = fval,
+            rule = rule-name,
+            depth = depth,
+            premise-ids = tag.pt-pids,
+            premises = prems,
+          } in
+      collect-unary-steps label (next-id + 1) key-existing all-steps rest-r rest-t (Cons step rev-added)
+
+eval-demanded-traces: forall k v. (ek: Eq k, ev: Eq v) =>
+  String -> ((k -> Query v) -> k -> Query v) -> List k -> List k ->
+  List (k, List (ProofStep v)) -> List (ProofStep v) -> Nat -> Bool ->
+  (Bool, List k, List (k, List (ProofStep v)), List (ProofStep v), Nat)
+eval-demanded-traces label body-step keys all-demands store all-steps next-id changed = case keys of
+  Nil -> (changed, all-demands, store, all-steps, next-id)
+  Cons key rest ->
+    let cell = new-demand-cell Nil in
+    let oracle = \qk ->
+          let _ = record-demand cell qk in
+          mk-premise-rel (lookup-trace-ans qk store) in
+    let out-q = body-step oracle key in
+    let sub-demands = list/reverse (slots-read cell 0) in
+    let new-demands = diff-new sub-demands all-demands Nil in
+    let next-demands = list/append all-demands new-demands in
+    let key-prev = lookup-trace-ans key store in
+    case collect-unary-steps label next-id key-prev all-steps (query-rows out-q) (query-prov out-q) Nil of
+      (added, next-id2) ->
+        let did-add = not (list/is-empty added) in
+        let next-store = if did-add then replace-trace-ans key (list/append key-prev added) store else store in
+        let next-all = if did-add then list/append all-steps added else all-steps in
+        let did-chg = changed || did-add || not (list/is-empty new-demands) in
+        eval-demanded-traces label body-step rest next-demands next-store next-all next-id2 did-chg
+
+#[decreases(fuel)]
+unary-trace-loop: forall k v. (ek: Eq k, ev: Eq v) =>
+  Nat -> String -> ((k -> Query v) -> k -> Query v) -> List k ->
+  List (k, List (ProofStep v)) -> List (ProofStep v) -> Nat ->
+  (List (k, List (ProofStep v)), List (ProofStep v))
+unary-trace-loop fuel label body-step demands store all-steps next-id =
+  if fuel == 0 then (store, all-steps)
+  else
+    case eval-demanded-traces label body-step demands demands store all-steps next-id False of
+      (False, _, final-store, final-all, _) -> (final-store, final-all)
+      (True, next-demands, next-store, next-all, next-id2) ->
+        unary-trace-loop (fuel - 1) label body-step next-demands next-store next-all next-id2
+
+#[decreases(fuel)]
+collect-ancestor-ids: forall a. Nat -> List Nat -> List (ProofStep a) -> List Nat -> List Nat
+collect-ancestor-ids fuel frontier all-steps visited =
+  if fuel == 0 then visited
+  else case frontier of
+    Nil -> visited
+    Cons fid rest ->
+      if nat-in-list fid visited then collect-ancestor-ids (fuel - 1) rest all-steps visited
+      else
+        let prems = case lookup-step-by-id fid all-steps of
+              Some s -> s.premise-ids
+              None -> Nil in
+        collect-ancestor-ids (fuel - 1) (list/append prems rest) all-steps (Cons fid visited)
+
+filter-steps-by-ids: forall a. List Nat -> List (ProofStep a) -> List (ProofStep a)
+filter-steps-by-ids wanted steps = case steps of
+  Nil -> Nil
+  Cons s rest ->
+    if nat-in-list s.id wanted then Cons s (filter-steps-by-ids wanted rest)
+    else filter-steps-by-ids wanted rest
+
+ancestor-fuel-for: forall a. List (ProofStep a) -> Nat
+ancestor-fuel-for steps =
+  let n = list/length-nat steps + 2 in
+  n * n
+
+run-unary-traces: forall k v. (ek: Eq k, ev: Eq v) =>
+  String -> Nat -> k -> ((k -> Query v) -> k -> Query v) -> List (ProofStep v)
+run-unary-traces label max-iters seed-key body-step =
+  case unary-trace-loop max-iters label body-step (Cons seed-key Nil) Nil Nil 0 of
+    (tstore, all-steps) ->
+      let seed-steps = lookup-trace-ans seed-key tstore in
+      let seed-ids = list/map (\s -> s.id) seed-steps in
+      let needed = collect-ancestor-ids (ancestor-fuel-for all-steps) seed-ids all-steps Nil in
+      let non-seed = filter-steps-by-ids needed (list/filter (\s -> not (nat-in-list s.id seed-ids)) all-steps) in
+      list/append non-seed seed-steps
+
+solve-unary-fixpoint-named: forall k v. (ek: Eq k, ev: Eq v) =>
+  String -> Nat -> k -> ((k -> Query v) -> k -> Query v) -> Query v
+solve-unary-fixpoint-named label max-iters seed-key body-step =
+  let final-store = unary-demand-loop max-iters body-step (Cons seed-key Nil) Nil in
+  let rs = lookup-ans seed-key final-store in
+  mk-query-raw
+    rs
+    (\() -> default-prov-tags (list/length-nat rs))
+    (\() -> run-unary-traces label max-iters seed-key body-step)
+
+solve-unary-fixpoint: forall k v. (ek: Eq k, ev: Eq v) => Nat -> k -> ((k -> Query v) -> k -> Query v) -> Query v
+solve-unary-fixpoint max-iters seed-key body-step =
+  solve-unary-fixpoint-named "query" max-iters seed-key body-step
+
+find-last-goal-step: forall a. (ea: Eq a) => a -> List (ProofStep a) -> Option (ProofStep a) -> Option (ProofStep a)
+find-last-goal-step want steps found = case steps of
+  Nil -> found
+  Cons s rest ->
+    if s.fact == want then find-last-goal-step want rest (Some s)
+    else find-last-goal-step want rest found
+
+lineage-for-step: forall a. ProofStep a -> List (ProofStep a) -> List (ProofStep a)
+lineage-for-step goal-step all-steps =
+  let needed = collect-ancestor-ids (ancestor-fuel-for all-steps) (Cons goal-step.id Nil) all-steps Nil in
+  filter-steps-by-ids needed all-steps
+
+effective-traces: forall a. Query a -> List (ProofStep a)
+effective-traces q =
+  let trs = query-traces q in
+  if list/is-empty trs then default-base-steps "fact" (query-rows q) 0
+  else trs
+
+eval-mutual-a: forall ka va kb vb. (eka: Eq ka, eva: Eq va, ekb: Eq kb) =>
+  ((ka -> Query va) -> (kb -> Query vb) -> ka -> Query va) ->
+  List ka -> List ka -> List kb -> List (ka, List va) -> List (kb, List vb) -> Bool ->
+  (Bool, List ka, List kb, List (ka, List va))
+eval-mutual-a step-a keys dem-a dem-b store-a store-b chg = case keys of
+  Nil -> (chg, dem-a, dem-b, store-a)
+  Cons k rest ->
+    let cell-a = new-demand-cell Nil
+        cell-b = new-demand-cell Nil
+        ora-a = \qa -> let _ = record-demand cell-a qa in mk-query (lookup-ans qa store-a)
+        ora-b = \qb -> let _ = record-demand cell-b qb in mk-query (lookup-ans qb store-b)
+        out-rows = query-rows (step-a ora-a ora-b k)
+        sub-a = list/reverse (slots-read cell-a 0)
+        sub-b = list/reverse (slots-read cell-b 0)
+        new-a = diff-new sub-a dem-a Nil
+        new-b = diff-new sub-b dem-b Nil
+        next-da = list/append dem-a new-a
+        next-db = list/append dem-b new-b in
+    case upsert-ans k out-rows store-a of
+      (ans-chg, next-sa) ->
+        let did = chg || ans-chg || not (list/is-empty new-a) || not (list/is-empty new-b) in
+        eval-mutual-a step-a rest next-da next-db next-sa store-b did
+
+eval-mutual-b: forall ka va kb vb. (eka: Eq ka, ekb: Eq kb, evb: Eq vb) =>
+  ((ka -> Query va) -> (kb -> Query vb) -> kb -> Query vb) ->
+  List kb -> List ka -> List kb -> List (ka, List va) -> List (kb, List vb) -> Bool ->
+  (Bool, List ka, List kb, List (kb, List vb))
+eval-mutual-b step-b keys dem-a dem-b store-a store-b chg = case keys of
+  Nil -> (chg, dem-a, dem-b, store-b)
+  Cons k rest ->
+    let cell-a = new-demand-cell Nil
+        cell-b = new-demand-cell Nil
+        ora-a = \qa -> let _ = record-demand cell-a qa in mk-query (lookup-ans qa store-a)
+        ora-b = \qb -> let _ = record-demand cell-b qb in mk-query (lookup-ans qb store-b)
+        out-rows = query-rows (step-b ora-a ora-b k)
+        sub-a = list/reverse (slots-read cell-a 0)
+        sub-b = list/reverse (slots-read cell-b 0)
+        new-a = diff-new sub-a dem-a Nil
+        new-b = diff-new sub-b dem-b Nil
+        next-da = list/append dem-a new-a
+        next-db = list/append dem-b new-b in
+    case upsert-ans k out-rows store-b of
+      (ans-chg, next-sb) ->
+        let did = chg || ans-chg || not (list/is-empty new-a) || not (list/is-empty new-b) in
+        eval-mutual-b step-b rest next-da next-db store-a next-sb did
+
+#[decreases(fuel)]
+mutual-unary-loop: forall ka va kb vb. (eka: Eq ka, eva: Eq va, ekb: Eq kb, evb: Eq vb) =>
+  Nat ->
+  ((ka -> Query va) -> (kb -> Query vb) -> ka -> Query va) ->
+  ((ka -> Query va) -> (kb -> Query vb) -> kb -> Query vb) ->
+  List ka -> List kb -> List (ka, List va) -> List (kb, List vb) ->
+  (List (ka, List va), List (kb, List vb))
+mutual-unary-loop fuel step-a step-b dem-a dem-b store-a store-b =
+  if fuel == 0 then (store-a, store-b)
+  else
+    case eval-mutual-a step-a dem-a dem-a dem-b store-a store-b False of
+      (chg1, da1, db1, sa1) ->
+        case eval-mutual-b step-b db1 da1 db1 sa1 store-b chg1 of
+          (False, _, _, sb1) -> (sa1, sb1)
+          (True, da2, db2, sb1) -> mutual-unary-loop (fuel - 1) step-a step-b da2 db2 sa1 sb1
+
+solve-mutual-unary-a: forall ka va kb vb. (eka: Eq ka, eva: Eq va, ekb: Eq kb, evb: Eq vb) =>
+  Nat -> ka ->
+  ((ka -> Query va) -> (kb -> Query vb) -> ka -> Query va) ->
+  ((ka -> Query va) -> (kb -> Query vb) -> kb -> Query vb) ->
+  Query va
+solve-mutual-unary-a max-iters seed-a step-a step-b =
+  case mutual-unary-loop max-iters step-a step-b (Cons seed-a Nil) Nil Nil Nil of
+    (sa, _) -> mk-query (lookup-ans seed-a sa)
+
+solve-mutual-unary-b: forall ka va kb vb. (eka: Eq ka, eva: Eq va, ekb: Eq kb, evb: Eq vb) =>
+  Nat -> kb ->
+  ((ka -> Query va) -> (kb -> Query vb) -> ka -> Query va) ->
+  ((ka -> Query va) -> (kb -> Query vb) -> kb -> Query vb) ->
+  Query vb
+solve-mutual-unary-b max-iters seed-b step-a step-b =
+  case mutual-unary-loop max-iters step-a step-b Nil (Cons seed-b Nil) Nil Nil of
+    (_, sb) -> mk-query (lookup-ans seed-b sb)
+
+-- ---------------------------------------------------------------------------
+-- In-place 1-cell-per-key monotone lattice solvers (`min`, `max`, `fold`, `fold-widen`)
+-- ---------------------------------------------------------------------------
+
+lookup-cell: forall k l. (ek: Eq k) => k -> List (k, l, Nat) -> Option l
+lookup-cell key cells = case cells of
+  Nil -> None
+  Cons (ck, cv, _) rest -> if key == ck then Some cv else lookup-cell key rest
+
+update-cell-with: forall k l. (ek: Eq k, el: Eq l) => (l -> l -> Nat -> l) -> k -> l -> List (k, l, Nat) -> (Bool, List (k, l, Nat))
+update-cell-with merge-fn key incoming cells = case cells of
+  Nil -> (True, Cons (key, incoming, 1) Nil)
+  Cons (ck, prev, hits) rest ->
+    if key == ck then
+      let next-hits = hits + 1 in
+      let merged = merge-fn prev incoming next-hits in
+      if merged == prev then (False, cells)
+      else (True, Cons (ck, merged, next-hits) rest)
+    else
+      case update-cell-with merge-fn key incoming rest of
+        (chg, next-rest) -> (chg, Cons (ck, prev, hits) next-rest)
+
+eval-lattice-keys: forall k l. (ek: Eq k, el: Eq l) => (l -> l -> Nat -> l) -> ((k -> Option l) -> k -> Option l) -> List k -> List k -> List (k, l, Nat) -> Bool -> (Bool, List k, List (k, l, Nat))
+eval-lattice-keys merge-fn body-step keys demands cells changed = case keys of
+  Nil -> (changed, demands, cells)
+  Cons key rest ->
+    let cell = new-demand-cell Nil in
+    let oracle = \qk ->
+          let _ = record-demand cell qk in
+          lookup-cell qk cells in
+    let val-opt = body-step oracle key in
+    let sub-demands = list/reverse (slots-read cell 0) in
+    let new-demands = diff-new sub-demands demands Nil in
+    let next-demands = list/append demands new-demands in
+    case val-opt of
+      None ->
+        let did-chg = changed || not (list/is-empty new-demands) in
+        eval-lattice-keys merge-fn body-step rest next-demands cells did-chg
+      Some incoming ->
+        case update-cell-with merge-fn key incoming cells of
+          (cell-chg, next-cells) ->
+            let did-chg = changed || cell-chg || not (list/is-empty new-demands) in
+            eval-lattice-keys merge-fn body-step rest next-demands next-cells did-chg
+
+#[decreases(fuel)]
+unary-lattice-loop: forall k l. (ek: Eq k, el: Eq l) => Nat -> (l -> l -> Nat -> l) -> ((k -> Option l) -> k -> Option l) -> List k -> List (k, l, Nat) -> List (k, l, Nat)
+unary-lattice-loop fuel merge-fn body-step demands cells =
+  if fuel == 0 then cells
+  else
+    case eval-lattice-keys merge-fn body-step demands demands cells False of
+      (False, _, final-cells) -> final-cells
+      (True, next-demands, next-cells) -> unary-lattice-loop (fuel - 1) merge-fn body-step next-demands next-cells
+
+solve-unary-min: forall k a. (ek: Eq k, ea: Eq a, oa: Ord a) => Nat -> k -> ((k -> Option a) -> k -> Option a) -> Option a
+solve-unary-min max-iters seed-key body-step =
+  let merge-min = \prev inc _ -> if inc < prev then inc else prev in
+  let final-cells = unary-lattice-loop max-iters merge-min body-step (Cons seed-key Nil) Nil in
+  lookup-cell seed-key final-cells
+
+solve-unary-max: forall k a. (ek: Eq k, ea: Eq a, oa: Ord a) => Nat -> k -> ((k -> Option a) -> k -> Option a) -> Option a
+solve-unary-max max-iters seed-key body-step =
+  let merge-max = \prev inc _ -> if inc > prev then inc else prev in
+  let final-cells = unary-lattice-loop max-iters merge-max body-step (Cons seed-key Nil) Nil in
+  lookup-cell seed-key final-cells
+
+solve-unary-fold: forall k l. (ek: Eq k, el: Eq l, sg: Semigroup l, mon: Monoid l, sl: Semilattice l) => Nat -> k -> ((k -> l) -> k -> l) -> l
+solve-unary-fold max-iters seed-key body-step =
+  let bot = mempty in
+  let _ = witness bot in
+  let merge-join = \prev inc _ -> prev <> inc in
+  let wrapped-step = \opt-oracle qk ->
+        let tot-oracle = \x -> case opt-oracle x of Some v -> v; None -> bot in
+        let val = body-step tot-oracle qk in
+        if val == bot then None else Some val in
+  let final-cells = unary-lattice-loop max-iters merge-join wrapped-step (Cons seed-key Nil) Nil in
+  case lookup-cell seed-key final-cells of
+    Some v -> v
+    None -> bot
+
+solve-unary-fold-widen: forall k l. (ek: Eq k, el: Eq l, sg: Semigroup l, mon: Monoid l, sl: Semilattice l) => Nat -> Nat -> (l -> l -> l) -> k -> ((k -> l) -> k -> l) -> l
+solve-unary-fold-widen max-iters threshold widen-fn seed-key body-step =
+  let bot = mempty in
+  let _ = witness bot in
+  let merge-widen = \prev inc hits ->
+        let joined = prev <> inc in
+        if hits > threshold then widen-fn prev joined else joined in
+  let wrapped-step = \opt-oracle qk ->
+        let tot-oracle = \x -> case opt-oracle x of Some v -> v; None -> bot in
+        let val = body-step tot-oracle qk in
+        if val == bot then None else Some val in
+  let final-cells = unary-lattice-loop max-iters merge-widen wrapped-step (Cons seed-key Nil) Nil in
+  case lookup-cell seed-key final-cells of
+    Some v -> v
+    None -> bot
+
+-- ---------------------------------------------------------------------------
+-- Sorted-intersection solver for 3-way cyclic triangle joins
+-- ---------------------------------------------------------------------------
+
+#[decreases(fuel)]
+sorted-intersect-loop: forall k. (ek: Eq k, ok: Ord k) => Nat -> List k -> List k -> List k -> List k
+sorted-intersect-loop fuel xs ys acc =
+  if fuel == 0 then list/reverse acc
+  else case (xs, ys) of
+    (Nil, _) -> list/reverse acc
+    (_, Nil) -> list/reverse acc
+    (Cons x xr, Cons y yr) ->
+      if x == y then sorted-intersect-loop (fuel - 1) xr yr (Cons x acc)
+      else if x < y then sorted-intersect-loop (fuel - 1) xr ys acc
+      else sorted-intersect-loop (fuel - 1) xs yr acc
+
+sorted-intersect: forall k. (ek: Eq k, ok: Ord k) => List k -> List k -> List k -> List k
+sorted-intersect xs ys acc =
+  sorted-intersect-loop (list/length-nat xs + list/length-nat ys + 1) xs ys acc
+
+adj-lookup: forall k. (ek: Eq k) => k -> List (k, List k) -> List k
+adj-lookup key adj = case adj of
+  Nil -> Nil
+  Cons (ak, nbrs) rest -> if key == ak then nbrs else adj-lookup key rest
+
+build-sorted-adj: forall e k. (ek: Eq k, ok: Ord k) => (e -> k) -> (e -> k) -> List e -> List (k, List k)
+build-sorted-adj src-fn dst-fn edges =
+  let raw = build-groups src-fn edges Nil in
+  list/map (\(u, es) -> (u, sort-list-by (\x -> x) (dedup-rows (list/map dst-fn es) Nil) Nil)) raw
+
+wcoj-for-ab: forall k r. (ek: Eq k, ok: Ord k) => (k -> k -> k -> r) -> k -> List k -> List k -> List (k, List k) -> List r -> List r
+wcoj-for-ab out-fn a a-c-nbrs bs adj23 acc = case bs of
+  Nil -> acc
+  Cons b brest ->
+    let b-c-nbrs = adj-lookup b adj23 in
+    let cs = sorted-intersect a-c-nbrs b-c-nbrs Nil in
+    let next = list/foldl (\cur c -> Cons (out-fn a b c) cur) acc cs in
+    wcoj-for-ab out-fn a a-c-nbrs brest adj23 next
+
+wcoj-outer: forall k r. (ek: Eq k, ok: Ord k) => (k -> k -> k -> r) -> List (k, List k) -> List (k, List k) -> List (k, List k) -> List r -> List r
+wcoj-outer out-fn adj12 adj23 adj13 acc = case adj12 of
+  Nil -> list/reverse acc
+  Cons (a, bs) rest ->
+    let a-c-nbrs = adj-lookup a adj13 in
+    let next = if list/is-empty a-c-nbrs then acc else wcoj-for-ab out-fn a a-c-nbrs bs adj23 acc in
+    wcoj-outer out-fn rest adj23 adj13 next
+
+solve-wcoj-triangles: forall e1 e2 e3 k r. (ek: Eq k, ok: Ord k) =>
+  (e1 -> k) -> (e1 -> k) -> List e1 ->
+  (e2 -> k) -> (e2 -> k) -> List e2 ->
+  (e3 -> k) -> (e3 -> k) -> List e3 ->
+  (k -> k -> k -> r) -> Query r
+solve-wcoj-triangles s1 d1 es1 s2 d2 es2 s3 d3 es3 out-fn =
+  let adj12 = build-sorted-adj s1 d1 es1 in
+  let adj23 = build-sorted-adj s2 d2 es2 in
+  let adj13 = build-sorted-adj s3 d3 es3 in
+  mk-query (wcoj-outer out-fn adj12 adj23 adj13 Nil)
+
+-- ---------------------------------------------------------------------------
+-- Typechecking witnesses for `meta insert` and `#[attr(...)]` attachments
+-- ---------------------------------------------------------------------------
+
+check-insert-types: forall mode a. (wt: WritableTable mode) => Table mode a -> Query a -> Unit
+check-insert-types _ _ = ()
+
+check-attr-payload: forall f a. Table Closed (f a) -> a -> Unit
+check-attr-payload _ _ = ()

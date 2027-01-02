@@ -23,6 +23,7 @@ import engine/ring/spsc (
   copy-msg-envelope-raw, is-power-of-two-u64, load-msg-envelope, store-msg-envelope
 )
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- Core types

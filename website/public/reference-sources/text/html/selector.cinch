@@ -2,21 +2,26 @@
 -- As in Wireform, selector chains are matched from the subject back to
 -- the leftmost compound and only element siblings affect structural tests.
 
-import text/html/document as document
-import data/string as string
-import data/nat as nat
 import data/bytes
 import data/char (from-code)
 import data/int (rem)
 import data/list
 import data/machine
 import data/nat hiding (rem)
-import data/option hiding (from-list, map, from)
+import data/nat as nat
+import data/option hiding (from, from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import text/html/document (Document, Node, HtmlElement, HtmlText, HtmlNodesEnd, parse, attribute)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import text/html/document (Document, HtmlElement, HtmlNodesEnd, HtmlText, Node, attribute, parse)
+import text/html/document as document
 import text/html/tokenizer (ascii-lower, space, text-span)
-import text/scan (string-contains, string-starts-with, string-ends-with, string-words, string-strip, string-split-on)
+import text/scan (
+  string-contains, string-ends-with, string-split-on, string-starts-with, string-strip, string-words
+)
 
 export Selector, SelectorError, InvalidSelector
 export parse-selector, query, select, select-in, html-matches

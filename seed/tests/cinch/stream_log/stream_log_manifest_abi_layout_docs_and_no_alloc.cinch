@@ -5,6 +5,7 @@ import stream/log/partition (
   record-header-size, default-index-interval, sparse-index-lookup, Partition, index, produce-stage,
   fetch-splice-plan, splice-sqe-file-to-pipe, splice-sqe-pipe-to-sock)
 import stream/log/broker (
+import mem/heap (no-alloc)
   wire-header-size, flag-auto-commit, partition-for-key, owner-core, StreamBroker, commit-offset,
   consumer-offset, wire-encode-produce, wire-decode-produce, wire-encode-fetch, wire-decode-fetch,
   wire-encode-commit, wire-decode-commit)

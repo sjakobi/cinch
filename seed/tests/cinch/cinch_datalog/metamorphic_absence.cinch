@@ -1,0 +1,13 @@
+-- Template. A strict let binder only shadows a table after its initializer.
+import data/query (none? as {{predicate}})
+import data/table (Open, Table, open)
+
+lower: Table Open Int
+lower = open
+
+entries: Table Open Int
+entries = open
+meta insert entries (let {{binder}} = {{predicate}} {{input}} in if {{binder}} then [42] else [])
+
+main: Int
+main = 0

@@ -1,21 +1,25 @@
--- | Byte-preserving reference resolution and lexical URL path joining.
--- Resolution preserves repeated separators and encoded dot bytes. Joining cleans
--- separators and literal dot segments; elements are already escaped URL paths.
-import text/url/scan as scan
-import text/url/model as model
-import text/url/error as error
-import text/url/error (Failure, Error)
-import text/url/model (Url, Parts, from-components, components, escaped-path, with-path)
-import text/url/parser
-import text/url/scan (find-byte, last-byte)
-import text/url/userinfo
 import data/bool
 import data/bytes
 import data/list
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import text/url/error (Error, Failure)
+import text/url/error as error
+import text/url/model (Parts, Url, components, escaped-path, from-components, with-path)
+import text/url/model as model
+import text/url/parser
+import text/url/scan (find-byte, last-byte)
+-- | Byte-preserving reference resolution and lexical URL path joining.
+-- Resolution preserves repeated separators and encoded dot bytes. Joining cleans
+-- separators and literal dot segments; elements are already escaped URL paths.
+import text/url/scan as scan
+import text/url/userinfo
+
 export resolve-reference, parse-reference, join-path, join-path-checked, join
 
 -- | Test a structural leading slash without reading empty bytes.

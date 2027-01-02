@@ -1,0 +1,49 @@
+-- expect: run 0
+import data/nat
+import data/result
+import data/string hiding (from-int, from-i64)
+import effect/clock
+import effect/concurrent/mvar (MVar, new-empty, put, take)
+import effect/net (Cancelled, Socket, close, connect-until, read-until, write-until)
+import effect/scheduler (os-threads, with-scheduler)
+
+deadline-ns: forall r. [IO r] I64
+deadline-ns = do
+  now <- monotonic-ns
+  case checked-add-u64 now 5000000000 of
+    None -> 9223372036854775807
+    Some total -> case checked-u64-to-i64 total of
+      None -> 9223372036854775807
+      Some n -> n
+
+#[diverges]
+blocked-reader: forall r. Socket -> MVar Unit -> [IO r, MVar, Cancel r] Result LoadError Nat
+blocked-reader s ready = do
+  _ <- put ready ()
+  got <- read-until s 1 9223372036854775807
+  c <- close s
+  case (c, got) of
+    (_, Err Cancelled) -> Ok 0
+    _ -> Err (LoadError 2)
+
+#[diverges]
+main: [Async r, IO r, MVar, Cancel r] Int
+main = with-scheduler os-threads (do
+  limit <- deadline-ns
+  conn <- connect-until "127.0.0.1" __PORT__ limit
+  case conn of
+    Err _ -> 4
+    Ok s -> do
+      ready <- new-empty
+      t0 <- monotonic-ns
+      res <- withScope (\scope -> do
+        failure <- spawn scope (\() -> do
+          _ <- take ready
+          Err (LoadError 7))
+        reader <- spawn scope (\() -> blocked-reader s ready)
+        joinAllOrCancel scope failure reader)
+      t1 <- monotonic-ns
+      let elapsed-ms = div-u64 (saturating-sub-u64 t1 t0) 1000000
+      case res of
+        Err (LoadError 7) -> if lt-u64 elapsed-ms 500 then 0 else 6
+        _ -> 5)

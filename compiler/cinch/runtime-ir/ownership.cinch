@@ -10,15 +10,13 @@ import cinch/total (TotalFunction)
 import cinch/object (RuntimeUnit, object-lent-fns, object-lent-methods, object-non-escape-fns)
 import cinch/borrow (empty-imported-borrows)
 import cinch/ownership (ImportedBorrows)
-import cinch/core/syntax (CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar, CDischarge, CErasedApply, CForget, CInt, CLambda, CLet, CLocal, CPAs, CPConstructor, CPDone, CPField, CPProof, CPString, CPTuple, CPVar, CPWild, CPrimitive, CProofComb, CProofRef, CProofRefl, CProofTodo, CProved, CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CString, CSymbol, CTuple, CUnit, CUse, CoreConstructor, CoreData, CorePattern, CoreTerm, NicheCtor, NicheNanF64, NicheNullary, NichePacked, NichePayload, NichePtr, NicheShifted, OrdinarySlot, PackedField, ProductSlot, RecordSlot, UnboxedData, UniformData, UnpackedRecord, ValueData, core-constructor-fields, core-data-layout, core-type, runtime-term-children)
+import cinch/core/syntax (CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar, CDischarge, CErasedApply, CForget, CInt, CLambda, CLet, CLocal, CPAs, CPConstructor, CPDone, CPField, CPProof, CPString, CPTuple, CPVar, CPWild, CPrimitive, CProofComb, CProofRef, CProofRefl, CProofTodo, CProved, CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CoreConstructor, CoreData, CorePattern, CoreTerm, NicheCtor, NicheNanF64, NicheNullary, NichePacked, NichePayload, NichePtr, NicheShifted, OrdinarySlot, PackedField, ProductSlot, RecordSlot, UnboxedData, UniformData, UnpackedRecord, ValueData, core-constructor-fields, core-data-layout, core-type, runtime-term-children)
 import cinch/core/ops (CoreClause, CoreDefinition, unique)
 import cinch/core/grind/simplex (erased-pattern)
 import cinch/foreign
 import cinch/source-emission
 import cinch/runtime-artifact (runtime-header-format)
-import cinch/builtin (array-plan, mvar-arity, mvar-plan, fast-bytes-intrinsic, platform-intrinsic)
 import cinch/index
-import cinch/nominal (global-data-core-none, global-data-core-some)
 import cinch/instance
 import cinch/type/syntax (KType, UApp, UCon, UType, mapped)
 import cinch/type/subst (foreign-pointer)
@@ -37,17 +35,18 @@ import cinch/ownership (pattern-binds-id, term-uses-id, terms-use-id, type-is-no
 import cinch/document
 import cinch/target (isa-capability-bit)
 import data/hash-map (HashMap)
+import cinch/runtime-ir/intrinsics as intrinsics
 import cinch/runtime-ir/plan (BindingIndex, CallableBindings, ForeignBindings, NoInline, ProgramInfo, RuntimeContext, Writer, active-niche-layout, arg-word-classes, argument-words, arguments, arity, base, call, cat, class-bindings, constructor, data-declaration, decision-word-type, dictionary-name, display-global-name, empty-queue, entry, ev-in-ev-function, ev-label-key, ev-string-hash, foreign-type-equal, fresh, head, imm-word-bound, insn-parts, insn2, insn3, insn4, insn5, insn6, is-val-class, join, line, line-label, list-non-empty, local, named, program-arch, program-returns-unique, program-wasm32, record-imm-bound, refuse, row-guarded, runtime-source-call, runtime-source-set-trace, runtime-source-word-call, scheme-supported, source-scheme-classes, symbol, type-arg-list, uniform-owner, val-class-align, val-class-size, value-llvm, value-llvms, wide-type, word-class, word-type, worker-definition, writer-program, ev-runtime-label-hash)
-import cinch/runtime-ir/llvm (all-i64-llvms, apply-ret-needs-sret, builtin-classes, class-vector, constant-word, constructor-context, count-line-class-obj, count-op, data-descriptor, description-escaped, description-field, descriptor-symbol, same-block-shape, external-shape, gep-i64-slot, is-single-ctor-data, load-word, machine-integer-builtin, nat-arithmetic-builtin, nat-runtime-extern, niche-pow2, niche-word-literal, program-callable-bindings, program-foreign-binding, regular-constructor, request-data, runtime-source-count, same-classes, shape-description, store-fields, string-bytes, term-uses, typed-words, val-code, wide-code, with-descriptor, word-codes)
+import cinch/runtime-ir/llvm (all-i64-llvms, apply-argument-buffer, apply-ret-needs-sret, apply-with-result-buffer, class-vector, constant-word, constructor-context, count-line-class-obj, count-op, data-descriptor, description-escaped, description-field, descriptor-symbol, same-block-shape, external-shape, gep-i64-slot, is-single-ctor-data, load-word, niche-pow2, niche-word-literal, program-callable-bindings, regular-constructor, request-data, runtime-source-count, same-classes, shape-description, store-fields, string-bytes, term-uses, typed-words, val-code, wide-code, with-descriptor, word-codes)
 
-export ImportedBinary, ImportedConstant, ImportedLocal, ImportedNot, ImportedOperations, SwitchJoin (..), alloc-last-type, alloc-unbox-handle, alternatives-llvm, any-borrowed-local, any-wide-term, apply-one, apply-word-batch, apply-words, arena-err-helper, arena-helper-symbol, arena-ok-helper, array-argument-classes
-export array-head-class, bool-at-slot, borrowed-local-word, builtin-arguments, builtin-borrow-mask, builtin-known, builtin-result-class, builtin-result-llvm, builtin-saved-tys, call-spine, case-scrutinee-only, clause-pattern-irrefutable, collect-string-arms, collect-tag-groups, compare-typed, compare-word, constructor-call-context, count-line
-export count-line-class, deferred-constructor, deferred-let, deferred-value, drop-bools, drop-if, drop-locals, drop-terms, emit-bubble-walk, emit-niche-encode, emit-niche-pack, emit-stack-borrow-mut, emit-yield-guard, erased-constructor-call, ev-label-hash, external-prim-isa-mask, extract-option-alts, fast-bytes-builtin, known-method-sym
+export ImportedBinary, ImportedConstant, ImportedLocal, ImportedNot, ImportedOperations, SwitchJoin (..), alloc-last-type, alloc-unbox-handle, alternatives-llvm, any-borrowed-local, any-wide-term, apply-one, apply-word-batch, apply-words, arena-err-helper, arena-helper-symbol, arena-ok-helper
+export bool-at-slot, borrowed-local-word, builtin-known, call-spine, case-scrutinee-only, clause-pattern-irrefutable, collect-string-arms, collect-tag-groups, compare-typed, compare-word, constructor-call-context, count-line
+export count-line-class, deferred-constructor, deferred-let, deferred-value, drop-bools, drop-if, drop-locals, drop-terms, emit-bubble-walk, emit-niche-encode, emit-niche-pack, emit-stack-borrow-mut, emit-yield-guard, erased-constructor-call, ev-label-hash, external-prim-isa-mask, known-method-sym
 export field-words, flat-field-types, foreign-abi-coherent, foreign-argument-types, foreign-c-parameter-types-for, foreign-c-result, foreign-c-type-for, foreign-marshal, foreign-marshal-one, foreign-null-message, foreign-symbol-plans, free-reuse-token, fval-field-ids, given-borrow-drops, imported-total-body, in-loop-locals, inline-abi-agrees, inline-arithmetic
 export inline-body-shape, inline-bytes-eq, inline-fused-num-cmp, inline-immediates-width-cond, inline-int-divrem, inline-known-binary-op, inline-known-unary, inline-known-unary-op, inline-linear, inline-nat-divrem, inline-nat-sub, inline-operation, inline-ordering, inline-runtime, inline-sort, inline-sorts, inline-string-cmp, is-bare-value-local
-export is-immortal-borrow-arg, is-int-const, is-local-id, is-string-type, isa-mask-covers, knot-local, knot-pointer, knot-read, local-isa-scope, lookup-hints, matching-reuse-ctor, mvar-argument-classes, mvar-monomorphic, name-listed, nat-to-hex, native-classes, pad-word-args, primitive-immediate-arguments
-export program-imported-borrows, reader-run-action, reader-unbox, request-layout, request-tuple-shape, reset-partition-fields, resolve-array-op, resolve-foreign-target, runtime-source-let, single-direct-move-slot, split-atomic-args, stamp-reuse-header, store-reuse-words, switch-join, symbol-for-dictionary, tag-group-switch-entries, take-bools, take-terms
-export term-fields, term-has-val-auto-mut, term-types, typed-arguments, typed-call, typed-call-kind, typed-values, unwrap-let-var, val-refusal, wide-refusal, writer-capture-list-deep-unique, writer-type-is-deep-unique, writer-type-is-non-nullary-unique, apply-one-returning, emit-using-close, typed-self-tail-call
+export is-immortal-borrow-arg, is-string-type, isa-mask-covers, knot-local, knot-pointer, knot-read, local-isa-scope, lookup-hints, matching-reuse-ctor, name-listed, nat-to-hex, native-classes, pad-word-args, primitive-immediate-arguments
+export program-imported-borrows, reader-run-action, reader-unbox, request-layout, request-tuple-shape, reset-partition-fields, resolve-foreign-target, runtime-source-let, single-direct-move-slot, split-atomic-args, stamp-reuse-header, store-reuse-words, switch-join, symbol-for-dictionary, tag-group-switch-entries, take-bools, take-terms
+export term-fields, term-has-val-auto-mut, term-types, typed-arguments, typed-call, typed-call-kind, typed-values, unwrap-let-var, val-refusal, wide-refusal, writer-capture-list-deep-unique, writer-type-is-deep-unique, writer-type-is-non-nullary-unique, apply-words-class, emit-using-close, typed-self-tail-call
 
 export emit-yield-guard-with, bounds-fit-imm, bounds-mul-safe, runtime-builtin-call-mask
 #[diverges]
@@ -92,7 +91,7 @@ hint-strip-suffix marker sym = case string-split-on marker sym of
   first : _ -> first
   [] -> sym
 hint-base-symbol: String -> String
-hint-base-symbol sym = hint-strip-suffix "$dict" (hint-strip-suffix "$pe" sym)
+hint-base-symbol sym = hint-strip-suffix "$fl_" (hint-strip-suffix "$dict" (hint-strip-suffix "$pe" sym))
 lookup-hints: String -> HashMap String FunctionHints -> FunctionHints
 lookup-hints name hints = case hash-map/lookup name hints of
   Some attributes -> attributes
@@ -385,29 +384,12 @@ apply-one w function value =
   let (one, result) = fresh w "%v"
       called = insn-parts one ["  ", result, " = call i64 @__apply.1(i64 ", function, ", i64 ", value, ")"]
   in (called, result)
--- One word applied to a closure whose result is a wide scalar or an
--- unboxed record wider than a word: such a closure writes its result
--- through an out pointer passed after its arguments, as `apply-terms-class`
--- passes it for a general application.
-apply-one-returning: Writer -> String -> String -> Nat -> (Writer, String)
-apply-one-returning w function value ret-class =
-  if bool/not (apply-ret-needs-sret ret-class) then apply-one w function value else
-  let wide = ret-class == 3
-      sz = val-class-size ret-class
-      al = val-class-align ret-class
-      (w1, argv) = fresh w "%argv"
-      (w2, retbuf) = fresh (store-fields (insn3 w1 "  " argv " = alloca [2 x i64], align 8") argv 0 [value]) "%retbuf"
-      (w3, outw) = fresh w2 "%outw"
-      (w4, outslot) = fresh w3 "%ptr"
-      (w5, ignored) = fresh w4 "%v"
-      slot = if wide then insn3 w5 "  " retbuf " = alloca i128, align 8"
-        else insn6 w5 "  " retbuf " = alloca [" (nat-to-string sz) " x i8], align " (nat-to-string al)
-      called = insn-parts (insn4 (insn5 (insn5 slot "  " outw " = ptrtoint ptr " retbuf " to i64") "  " outslot " = getelementptr i64, ptr " argv ", i64 1") "  store i64 " outw ", ptr " outslot)
-        ["  ", ignored, " = call i64 @__apply(i64 ", function, ", i64 2, ptr ", argv, ")"]
-  in if wide then
-      let (w6, result) = fresh called "%v" in (insn5 w6 "  " result " = load i128, ptr " retbuf ", align 8", result)
-    else if sz > 16 || al > 16 then (called, retbuf)
-    else let (w6, pair) = fresh called "%v" in (insn5 w6 "  " pair " = load { i64, i64 }, ptr " retbuf ", align 8", pair)
+apply-words-class: Writer -> String -> list/List String -> Nat -> (Writer, String)
+apply-words-class w function values ret-class =
+  if bool/not (apply-ret-needs-sret ret-class) then apply-word-batch w function values else
+  let count = length-nat values
+      (frame, argv) = apply-argument-buffer w (count + 1)
+  in apply-with-result-buffer (store-fields frame argv 0 values) function argv count ret-class
 -- A proof lambda is a delayed zero-argument closure. Its body starts only
 -- at the checked erased application, never when the closure is created.
 any-wide-term: RuntimeContext -> list/List CoreTerm -> Bool
@@ -441,6 +423,7 @@ apply-atomic-arg locals term = case term of
   CChar _ _ _ -> True
   CUnit _ _ -> True
   CString _ _ _ -> True
+  CBytes _ _ _ -> True
   CSymbol _ _ _ -> True
   other -> False
 split-atomic-args: list/List Local -> list/List CoreTerm -> (list/List CoreTerm, list/List CoreTerm)
@@ -460,224 +443,11 @@ constructor-scheme-context c classes w = case class-bindings (scheme-params (c.c
   Some bounds -> Some (RuntimeContext (writer-program w) bounds [] empty-queue NoInline)
 constructor-call-context: CoreData -> CoreConstructor -> list/List Nat -> Writer -> Option RuntimeContext
 constructor-call-context d c classes w = if regular-constructor d c then constructor-context d classes w else constructor-scheme-context c classes w
--- Array workers specialize on checked element classes; packed constructors
--- carry their fixed format in their canonical operation identity.
-array-head-class: list/List Nat -> Nat
-array-head-class classes = case classes of first : rest -> first; [] -> 0
-array-argument-classes: Nat -> list/List Nat -> list/List Nat
-array-argument-classes operation classes = let element = array-head-class classes in
-  if operation == 0 then [1] else if operation == 1 then [2, element]
-  else if operation == 3 || operation == 16 then [1, 2]
-  else if operation == 4 then [1, 2, element]
-  else if operation == 5 then [1, 2, 2]
-  else if operation == 6 || operation == 7 || operation == 10 || operation == 13 then [1, 1]
-  else if operation == 11 then [1, 1, element]
-  else if operation == 20 then [0]
-  else if operation == 22 || operation == 24 || operation == 27 then [1, 0]
-  else if operation == 23 then [1, 0, element]
-  else if operation == 25 || operation == 29 then [1, 0, 1, 0, 0]
-  else if operation == 26 then [1, 0, 0]
-  else if operation == 28 then [1, 0, 0, 0]
-  else if operation >= 30 && operation <= 33 then [2, 1]
-  else if operation == 34 || operation == 35 || operation == 38 then [1, 1, 0]
-  else if operation == 36 || operation == 37 || operation == 42 then [1, 0]
-  else if operation == 39 then [1, 1]
-  else if operation == 40 then [1, 2, 2, 0]
-  else if operation == 41 || operation == 48 then [1, 0, 0]
-  else if operation == 43 then [1, 2]
-  else if operation == 44 then [1, 2, 2, 2, 1, 0, 0, 2]
-  else if operation == 45 then [1, 1, 1, 1, 0]
-  else if operation == 46 then [0]
-  else if operation == 47 then [1, 2, 2, 2, 2]
-  else if operation == 49 then [1, 0, 0, 0]
-  else if operation == 50 then [2, 1]
-  else if (operation >= 51 && operation <= 55) || operation == 67 then [1, 1]
-  else if operation == 56 || operation == 57 || operation == 70 then [1, 1, 1]
-  else if operation == 58 || operation == 59 then [1, 0, 1]
-  else if operation >= 60 && operation <= 62 then [1, 0]
-  else if operation == 63 || operation == 68 || operation == 69 || operation == 74 || operation == 98 then [1, 1, 0]
-  else if operation == 64 then [1, 2, 2, 1, 2, 2, 2, 0]
-  else if operation == 65 then [1, 2, 2, 0]
-  else if operation == 66 then [1, 0, 0]
-  else if operation == 71 then [1, 1, 1, 0]
-  else if operation == 72 then [1, 2]
-  else if operation == 73 || operation == 102 then [1, 2, 2, 2, 1, 0, 2]
-  else if operation == 75 then [1, 2, 2, 2]
-  else if operation == 76 then [1, 2, 2, 2, 2, 2]
-  else if (operation >= 77 && operation <= 80) || operation == 86 || operation == 87 || operation == 95 then [0]
-  else if operation == 81 then [0, 1]
-  else if operation >= 82 && operation <= 85 then [0, 0]
-  else if operation == 88 then [0, 0, 0, 2, 0]
-  else if operation == 89 || operation == 90 then [0, 0, 2, 0]
-  else if operation == 91 then [0, 0, 2, 2]
-  else if operation == 92 then [0, 0, 2, 2, 2, 1, 0, 0, 2, 2]
-  else if operation == 93 then [0, 0, 2, 2, 2, 1, 0, 2]
-  else if operation == 94 then [0, 0, 0, 0, 0, 2, 2, 0]
-  else if operation == 96 || operation == 97 then [2, 0]
-  else if operation == 99 then [1, 0]
-  else if operation == 100 then [1, 2, 2]
-  else if operation == 101 then [2, 1, 1, 0]
-  else if operation == 103 then [1]
-  else if operation == 104 then [1, 2]
-  else if operation == 105 then [1, 2, element]
-  else if operation == 107 || operation == 108 || operation == 109 then [element, 1]
-  else if operation == 110 || operation == 111 || operation == 112 then [1]
-  else if operation == 113 then [1, 1]
-  else if operation == 114 then [1]
-  else if operation == 115 then [element]
-  else if operation == 106 then [1] else [1]
-resolve-param-term: list/List CorePattern -> list/List CoreTerm -> CoreTerm -> Option CoreTerm
-resolve-param-term patterns args term = case term of
-  CLocal sp ty id name actuals -> lookup-param-term patterns args id
-  CInt sp ty digits -> Some term
-  other -> None
-lookup-param-term: list/List CorePattern -> list/List CoreTerm -> Nat -> Option CoreTerm
-lookup-param-term patterns args wanted = case (patterns, args) of
-  ((CPVar sp ty id name) : rest, val : more) -> if id == wanted then Some val else lookup-param-term rest more wanted
-  other -> None
-resolve-param-terms: list/List CorePattern -> list/List CoreTerm -> list/List CoreTerm -> Option (list/List CoreTerm)
-resolve-param-terms patterns args items = case items of
-  [] -> Some []
-  first : rest -> case resolve-param-term patterns args first of
-    None -> None
-    Some mapped -> case resolve-param-terms patterns args rest of
-      None -> None
-      Some tail -> Some (mapped : tail)
-resolve-array-op: Writer -> Nat -> CoreTerm -> Option (String, list/List CoreTerm)
-resolve-array-op w depth term = case call-spine term [] of
-  None -> None
-  Some (name, actuals, args) ->
-    if name == "cinch.runtime.arrayZipBinopF32" || name == "cinch.runtime.arrayZipBinopI32" || name == "cinch.runtime.arrayReduceF32" || name == "cinch.runtime.arrayReduceI32" then Some (name, args)
-    else if depth == 0 then None
-    else case worker-definition name w of
-      None -> None
-      Some d -> case inline-body-shape d of
-        None -> None
-        Some (patterns, body) -> if length-nat args /= length-nat patterns then None else case resolve-array-op w (depth - 1) body of
-          None -> None
-          Some (inner-name, inner-args) -> case resolve-param-terms patterns args inner-args of
-            None -> None
-            Some mapped -> Some (inner-name, mapped)
-option-alt-some: CorePattern -> Option Nat
-option-alt-some pat = case pat of
-  CPConstructor sp ty name actuals owner (CPField fsp (CPVar vsp vty id vname) (CPDone dsp)) ->
-    if name == global-data-core-some then Some id else None
-  other -> None
-option-alt-none: CorePattern -> Bool
-option-alt-none pat = case pat of
-  CPConstructor sp ty name actuals owner (CPDone dsp) -> name == global-data-core-none
-  other -> False
-extract-option-alts: CoreTerm -> Option (Nat, CoreTerm, CoreTerm)
-extract-option-alts alts = case alts of
-  CAlternative sp1 p1 b1 (CAlternative sp2 p2 b2 (CAlternativesEnd sp3)) ->
-    (case option-alt-some p1 of
-      Some id -> if option-alt-none p2 then Some (id, b1, b2) else None
-      None -> case option-alt-some p2 of
-        Some id -> if option-alt-none p1 then Some (id, b2, b1) else None
-        None -> None)
-  other -> None
-is-int-const: CoreTerm -> String -> Bool
-is-int-const term expected = case term of
-  CInt sp ty digits -> digits == expected
-  other -> False
-is-local-id: CoreTerm -> Nat -> Bool
-is-local-id term wanted = case term of
-  CLocal sp ty id name actuals -> id == wanted
-  other -> False
-mvar-argument-classes: Nat -> Nat -> list/List Nat
-mvar-argument-classes operation element =
-  if operation == 20 || operation == 30 || operation == 31 || operation == 42 then [0]
-  else if operation == 21 then [1, 0]
-  else if (operation >= 22 && operation <= 28) || operation == 43 then [1, 0, 0]
-  else if operation == 29 then [1, 0, 0, 0, 0]
-  else if operation == 37 then [1, 1]
-  else if operation == 38 then [1, 1, element]
-  else if operation >= 39 && operation <= 41 then [1, 0, 1]
-  else if operation == 0 || operation == 14 then [element]
-  else if operation == 1 then [0]
-  else if mvar-arity operation == 2 then [1, element]
-  else [1]
-
-mvar-monomorphic: Nat -> Bool
-mvar-monomorphic operation = (operation >= 20 && operation <= 30) || operation >= 42
-
--- | Evaluate a checked MVar/RwLock/Atomic/Channel/Select call in ordinary argument order and refuse unsupported wide storage.
 builtin-known: String -> Bool
-builtin-known name = machine-integer-builtin name || fast-bytes-builtin name || nat-arithmetic-builtin name || name == "b.newIO" || name == "b.ioWrite" || name == "b.ioRead" || name == "b.ioSleep" || name == "b.pollCancel" || name == "cinch.runtime.bytesNew" || name == "cinch.runtime.bytesLen" || name == "cinch.runtime.bytesGet" || name == "cinch.runtime.textF64FromDecimal" || name == "cinch.runtime.textF64ToDecimal" || name == "cinch.runtime.slotsFoldNat" || name == "cinch.runtime.natFromI64" || name == "cinch.runtime.natToI64" || (case platform-intrinsic name of Some plan -> True; None -> False)
--- | Recognize only the closed scalar registry.
-fast-bytes-builtin: String -> Bool
-fast-bytes-builtin name = case fast-bytes-intrinsic name of Some found -> True; None -> False
-builtin-result-llvm: String -> String
-builtin-result-llvm name = case fast-bytes-intrinsic name of
-  Some (scheme, operation) -> if operation == "loadU128" || operation == "loadU128At" then "i128" else "i64"
-  None -> "i64"
-builtin-result-class: String -> Nat
-builtin-result-class name = if builtin-result-llvm name == "i128" then 3 else 0
-builtin-saved-tys: list/List Nat -> list/List String -> list/List UType
-builtin-saved-tys classes values = case (classes, values) of
-  (c : cs, _ : vs) ->
-    (if c == 3 then UCon "U128" KType else UCon "Unit" KType) : builtin-saved-tys cs vs
-  other -> []
-builtin-arguments-by-class: list/List Nat -> list/List String -> list/List (String, String)
-builtin-arguments-by-class classes values = case (classes, values) of
-  (c : cs, v : vs) -> (if c == 3 then "i128" else "i64", v) : (builtin-arguments-by-class cs vs)
-  other -> []
-builtin-arguments: String -> list/List String -> list/List (String, String)
-builtin-arguments name values = builtin-arguments-by-class (builtin-classes name) values
-bytes-borrowable-builtin: String -> Bool
-bytes-borrowable-builtin name = fast-bytes-builtin name || name == "cinch.runtime.bytesLen" || name == "cinch.runtime.bytesGet"
-#[diverges]
-false-flags: Nat -> list/List Bool
-false-flags n = if n == 0 then [] else False : (false-flags (n - 1))
-builtin-borrow-mask: String -> Nat -> Option (list/List Bool)
-builtin-borrow-mask name count =
-  if bytes-borrowable-builtin name && count >= 1 then Some (True : (false-flags (count - 1)))
-  else if name == "cinch.runtime.bytesCopy" && count == 5 then Some [True, True, False, False, False]
-  else if (name == "cinch.runtime.bytesCompare" || name == "cinch.runtime.bytesEq") && count == 2 then Some [True, True]
-  else if name == "cinch.runtime.natToI64" && count == 1 then Some [True]
-  else case nat-runtime-extern name of
-    Some ext | count == 2 -> Some [True, True]
-    other -> None
-array-class-actuals-for-move: Nat -> list/List UType -> list/List UType
-array-class-actuals-for-move operation actuals =
-  if operation == 106 || (operation >= 110 && operation <= 112) then (case actuals of _ : tail -> tail; [] -> [])
-  else if operation == 113 then (case actuals of _ : _ : _ : tail -> tail; _ -> [])
-  else actuals
--- | Owned/borrowed parameter mask for saturated runtime builtins (`mvar-plan`,
--- `array-plan`, `builtin-known`) when not shadowed by a user `ForeignPlan`.
--- Transfers last-use `Local`s at `rc == 1` (`0` pre-call `dup`, `0` post-call
--- `drop`) into `bytesEnsureUnique`, `slotsEnsureUnique`, `arrayEnsureUnique`, etc.
+builtin-known name = intrinsics/builtin-known name
+
 runtime-builtin-call-mask: Writer -> String -> list/List UType -> Nat -> Option (list/List Bool)
-runtime-builtin-call-mask w name actuals arity =
-  if arity == 0 || (case program-foreign-binding name (writer-program w) of Some _ -> True; None -> False) then None
-  else case mvar-plan name of
-    Some (operation, _) ->
-      if mvar-monomorphic operation then
-        if list-non-empty actuals || arity /= mvar-arity operation then None else Some []
-      else case class-vector (w.context) actuals of
-        Some [element] | element <= 2 && bool/not (is-val-class element) && arity == mvar-arity operation -> Some []
-        other -> None
-    None -> case array-plan name of
-      Some (operation, format, _) ->
-        let class-actuals = array-class-actuals-for-move operation actuals in
-        case class-vector (w.context) class-actuals of
-          Some classes
-            | bool/not (wide-code classes)
-              && bool/not (val-code classes)
-              && length-nat classes == (if format /= 0 then 0 else if operation == 13 || operation == 17 || operation == 18 || operation == 113 then 2 else 1) ->
-            let count = length-nat (array-argument-classes operation classes) in
-            if arity /= count then None
-            else if operation == 115 then Some [True]
-            else Some []
-          other -> None
-      None ->
-        if builtin-known name then
-          let count = length-nat (builtin-classes name) in
-          if arity /= count then None
-          else case builtin-borrow-mask name count of
-            Some mask -> Some mask
-            None -> Some []
-        else None
+runtime-builtin-call-mask w name actuals arity = intrinsics/runtime-builtin-call-mask w name actuals arity
 any-borrowed-local: list/List Local -> list/List CoreTerm -> list/List Bool -> Bool
 any-borrowed-local locals args mask = case (args, mask) of
   (arg : rest, True : more) -> (case borrowed-local-word locals arg of Some w -> True; None -> any-borrowed-local locals rest more)
@@ -755,7 +525,6 @@ foreign-marshal-one w parameter value =
   else let (next, result) = fresh w "%foreign" in (insn6 next "  " result " = trunc i64 " value " to " ty, result)
 foreign-null-message: String
 foreign-null-message = "a foreign boundary contract was violated: null pointer where the binding requires non-null"
-#[diverges]
 isa-mask-covers: Nat -> Nat -> Bool
 isa-mask-covers avail req =
   if req == 0 then True
@@ -793,7 +562,6 @@ immediate-operand index args = case args of
   [] -> False
   first : rest -> if index == 0 then (case first of CInt sp ty text -> True; other -> False)
     else immediate-operand (index - 1) rest
-#[diverges]
 repeat-zeros: Nat -> list/List String
 repeat-zeros n = if n == 0 then [] else "0" : (repeat-zeros (n - 1))
 pad-word-args: Nat -> list/List String -> list/List String
@@ -1497,6 +1265,7 @@ is-immortal-borrow-arg term = case term of
   CCast sp ty inner -> is-immortal-borrow-arg inner
   CPrimitive sp ty "auto-borrow-mut" _ -> True
   CString sp ty text -> True
+  CBytes sp ty text -> True
   CUnit sp ty -> True
   CChar sp ty text -> True
   CSymbol sp ty text -> True
@@ -1656,6 +1425,7 @@ trivial-term term = case term of
   CLocal sp ty id name [] -> True
   CInt sp ty text -> True
   CString sp ty text -> True
+  CBytes sp ty text -> True
   CSymbol sp ty text -> True
   CChar sp ty text -> True
   CUnit sp ty -> True

@@ -41,7 +41,7 @@ Wheel geometry (XOR hierarchical indexing):
 # Types
 
 <article class="doc-entry" id="t-CoarseClockCache">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CoarseClockCache</strong></code><span class="doc-sig-links"><a href="#t-CoarseClockCache" title="Permalink">#</a><a href="/packages/stdlib/engine/timer/source/#L60" title="View source at line 60">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CoarseClockCache</strong></code><span class="doc-sig-links"><a href="#t-CoarseClockCache" title="Permalink">#</a><a href="/packages/stdlib/engine/timer/source/#L62" title="View source at line 62">Source</a></span></div>
 <div class="doc-body">
 
 Handle to a DMA-backed 1-second RFC 9110 HTTP Date cache.
@@ -52,7 +52,7 @@ Handle to a DMA-backed 1-second RFC 9110 HTTP Date cache.
 </article>
 
 <article class="doc-entry" id="t-Wheel">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Wheel</strong></code><span class="doc-sig-links"><a href="#t-Wheel" title="Permalink">#</a><a href="/packages/stdlib/engine/timer/source/#L55" title="View source at line 55">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Wheel</strong></code><span class="doc-sig-links"><a href="#t-Wheel" title="Permalink">#</a><a href="/packages/stdlib/engine/timer/source/#L58" title="View source at line 58">Source</a></span></div>
 <div class="doc-body">
 
 Handle to a DMA-backed 4-level hierarchical hashed timer wheel.

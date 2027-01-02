@@ -94,7 +94,7 @@ system's vocabulary.
 # Types
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/effect/signal/source/#L97" title="View source at line 97">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/effect/signal/source/#L96" title="View source at line 96">Source</a></span></div>
 <div class="doc-body">
 
 Why a delivery did not happen.
@@ -104,7 +104,7 @@ Why a delivery did not happen.
 </article>
 
 <article class="doc-entry" id="t-Signal">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Signal</strong></code><span class="doc-sig-links"><a href="#t-Signal" title="Permalink">#</a><a href="/packages/stdlib/effect/signal/source/#L89" title="View source at line 89">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Signal</strong></code><span class="doc-sig-links"><a href="#t-Signal" title="Permalink">#</a><a href="/packages/stdlib/effect/signal/source/#L88" title="View source at line 88">Source</a></span></div>
 <div class="doc-body">
 
 A signal this module will send. The set is the portable core: the
@@ -119,7 +119,7 @@ kernel delivers to nothing).
 # Values
 
 <article class="doc-entry" id="v-number">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/signal/#t-Signal" title="effect/signal.Signal">Signal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-number" title="Permalink">#</a><a href="/packages/stdlib/effect/signal/source/#L108" title="View source at line 108">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">number</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/signal/#t-Signal" title="effect/signal.Signal">Signal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-number" title="Permalink">#</a><a href="/packages/stdlib/effect/signal/source/#L107" title="View source at line 107">Source</a></span></div>
 <div class="doc-body">
 
 The host's POSIX number for a signal (the table is the host's;
@@ -129,7 +129,7 @@ see the header).
 </article>
 
 <article class="doc-entry" id="v-probe">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">probe</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/signal/#t-Error" title="effect/signal.Error">Error</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-probe" title="Permalink">#</a><a href="/packages/stdlib/effect/signal/source/#L140" title="View source at line 140">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">probe</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/signal/#t-Error" title="effect/signal.Error">Error</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-probe" title="Permalink">#</a><a href="/packages/stdlib/effect/signal/source/#L139" title="View source at line 139">Source</a></span></div>
 <div class="doc-body">
 
 Probe `pid` without delivering anything (the zero signal): `Ok ()`
@@ -141,7 +141,7 @@ how a caller checks the target before a real delivery.
 </article>
 
 <article class="doc-entry" id="v-send">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">send</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/signal/#t-Signal" title="effect/signal.Signal">Signal</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/signal/#t-Error" title="effect/signal.Error">Error</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-send" title="Permalink">#</a><a href="/packages/stdlib/effect/signal/source/#L131" title="View source at line 131">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">send</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/signal/#t-Signal" title="effect/signal.Signal">Signal</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/signal/#t-Error" title="effect/signal.Error">Error</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-send" title="Permalink">#</a><a href="/packages/stdlib/effect/signal/source/#L130" title="View source at line 130">Source</a></span></div>
 <div class="doc-body">
 
 Deliver `sig` to `pid` (pid first, then the signal): the named

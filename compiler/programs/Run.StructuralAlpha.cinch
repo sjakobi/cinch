@@ -9,8 +9,8 @@ import cinch/type/subst (
   structural-function-equal, substitute-rigid-types, valid-type
 )
 import cinch/type/syntax (
-  KType, UArg, UCon, UEnd, UIndex, UIndexList, UIndexStructural, UIndexTuple, URigid, UTuple, UType,
-  carrier-tree, core-list-type, integer-literal-valid, structural-arithmetic-valid
+  KType, UArg, UCon, UEnd, UIndex, UIndexList, UIndexStructural, UIndexTuple, UMeta, URigid, UTuple,
+  UType, carrier-tree, core-list-type, integer-literal-valid, structural-arithmetic-valid, value-kind
 )
 import data/bool as bool
 import data/list as list
@@ -143,6 +143,13 @@ tuple-unknown-stays-residual = let pair = tuple-type [nat, nat] in
         UIndexStructural function actuals arguments -> structural-function-equal checked function
         other -> False
     None -> False
+-- `typed-index-admissible` trusts `valid-type` with the arguments of a call.
+inadmissible-argument-refused: Bool
+inadmissible-argument-refused = case unused-types "Main.identity" [] 1 of
+  Some graph -> let call input = UIndexStructural (checked-structural-function graph) UEnd (UArg input UEnd) in
+    let metavar = UMeta 2 (value-kind nat) in
+    valid-type (call (number 7)) && valid-type metavar && bool/not (valid-type (call metavar))
+  None -> False
 tuple-checks: list/List Bool
 tuple-checks = let pair = tuple-type [nat, nat] in let list = core-list-type nat in
   [same (tuple-append 10 False) (tuple-append 1000 False)
@@ -194,6 +201,7 @@ checks =
   , same (case-graph 10 False) (case-graph 1000 False)
   , different (case-graph 10 False) (case-graph 1000 True)
   , different (append-graph "Main.append" (rigid 101) [] 10 False) (append-graph "Main.append" (rigid 601) [] 100 False)
+  , inadmissible-argument-refused
   ] <> tuple-checks
 verdict: Nat -> list/List Bool -> Int
 verdict slot outcomes = case outcomes of [] -> 0; True : rest -> verdict (slot + 1) rest; False : rest -> to-int slot

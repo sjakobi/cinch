@@ -1,4 +1,5 @@
 
+import mem/heap (no-alloc)
 #[repr(C)]
 data R = {
   a: U8,

@@ -11,6 +11,7 @@ import net/http/router (
   route-method-get, route-method-post, route-method-delete, route-method-patch, Frozen, builder-new,
   add, freeze, destroy, match-dma, param-get)
 import prim/atomic
+import mem/heap (no-alloc)
 
 add-r: Result String router/Builder -> U8 -> String -> U32 -> Result String router/Builder
 add-r res m pat hid = case res of

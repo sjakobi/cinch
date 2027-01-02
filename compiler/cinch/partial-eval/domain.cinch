@@ -3,7 +3,7 @@ import data/hash-map as hash-map
 import data/list as list
 import cinch/soa/index (nat-to-u64-clamped)
 import cinch/nominal (GlobalSymbol)
-import cinch/core/syntax (CAlternative, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar, CDecision, CDischarge, CEArgumentsEnd, CEInstance, CErasedApply, CForget, CGuard, CHandle, CHandler, CHandlerOperation, CIf, CInt, CJoin, CLambda, CLet, CLocal, CMemoScope, CMethod, CPAs, CPConstructor, CPErasedValue, CPField, CPProof, CPTuple, CPVar, CPolyElim, CPolyIntro, CPrimitive, CProofComb, CProofRef, CProved, CQualElim, CQualIntro, CRecursiveBinding, CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith, CorePattern, CoreTerm, core-effects, core-type, CAlternativesEnd, CQualifiedUse)
+import cinch/core/syntax (CAlternative, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar, CDecision, CDischarge, CEArgumentsEnd, CEInstance, CErasedApply, CForget, CGuard, CHandle, CHandler, CHandlerOperation, CIf, CInt, CJoin, CLambda, CLet, CLocal, CMemoScope, CMethod, CPAs, CPConstructor, CPErasedValue, CPField, CPProof, CPTuple, CPVar, CPolyElim, CPolyIntro, CPrimitive, CProofComb, CProofRef, CProved, CQualElim, CQualIntro, CRecursiveBinding, CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CorePattern, CoreTerm, core-effects, core-type, CAlternativesEnd, CQualifiedUse)
 import cinch/type/syntax (KRegion, KType, Quant, UApp, UArg, UBound, UCon, UEnd, UError, UForall, UFun, UFunEff, UMeta, UPi, UProofFun, UQCons, UQEnd, UQual, UQuals, URefine, URequire, URigid, URow, URowJoin, UTuple, UType, UUsageArrow, UVia, quants-list)
 import cinch/type/subst (kind-equal, refinement-view)
 import cinch/type (arrow-shape)
@@ -12,9 +12,9 @@ import data/hash-map (HashMap, empty)
 import data/list (all, any, elem, foldr, length-nat, reverse)
 import data/nat (to-int, from-int, checked-div, checked-rem)
 import data/int (neg, from-i64, checked-to-i64)
-import data/string (to-bytes, length)
+import data/string (byte-length-i64, get-u8-at, to-bytes, length)
 import data/bytes (len, get)
-import prim/machine (bit-and-u64, bit-or-u64, bit-xor-u64, bit-not-u64, wrapping-shl-u64, wrapping-shr-u64, wrapping-add-u64, wrapping-sub-u64, wrapping-mul-u64, leading-zeros-u64, trailing-zeros-u64, eq-u64, ne-u64, lt-u64, le-u64, gt-u64, ge-u64, wrapping-i64-to-u64, wrapping-u64-to-i64, wrapping-shr-i64, eq-i64, lt-i64, gt-i64, ge-i64, wrapping-u64-to-u32, u32-to-u64, wrapping-add-u32, wrapping-sub-u32, eq-u32, lt-u32, gt-u32)
+import prim/machine (bit-and-u64, bit-or-u64, bit-xor-u64, bit-not-u64, wrapping-shl-u64, wrapping-shr-u64, wrapping-add-u64, wrapping-sub-u64, wrapping-mul-u64, leading-zeros-u64, trailing-zeros-u64, eq-u8, eq-u64, ne-u64, lt-u64, le-u64, gt-u64, ge-u64, wrapping-i64-to-u64, wrapping-u64-to-i64, wrapping-shr-i64, eq-i64, lt-i64, gt-i64, ge-i64, wrapping-u64-to-u32, u32-to-u64, wrapping-add-u32, wrapping-sub-u32, eq-u32, lt-u32, gt-u32)
 import text/show (int-to-string)
 import text/scan (string-starts-with, string-split-on, string-drop)
 import text/lex/token (Span)
@@ -294,6 +294,7 @@ pe-is-pure-value-with ctors arities term = case term of
   CChar _ _ _ -> True
   CSymbol _ _ _ -> True
   CString _ _ _ -> True
+  CBytes _ _ _ -> True
   CUnit _ _ -> True
   CLocal _ _ _ _ [] -> True
   CUse _ _ _ role _ -> role == "constructor" || role == "value"
@@ -350,6 +351,7 @@ pe-discardable-with ctors arities term =
     CChar _ _ _ -> True
     CSymbol _ _ _ -> True
     CString _ _ _ -> True
+    CBytes _ _ _ -> True
     CUnit _ _ -> True
     CLocal _ ty _ _ [] -> not (pe-has-usage-arrow ty)
     CUse _ _ _ role _ -> role == "constructor" || role == "value"
@@ -629,10 +631,56 @@ pe-min-u32 a b = if lt-u32 a b then a else b
 
 pe-raw-global-name: String -> String
 pe-raw-global-name gname =
-  if string-starts-with "i." gname then
-    case raw-interface-global gname of
-      Some dec -> dec
-      None -> gname
+  if lt-i64 (byte-length-i64 gname) 17 then gname
+  else if eq-u8 (get-u8-at gname 0) 105 && eq-u8 (get-u8-at gname 1) 46 then
+    let b2 = get-u8-at gname 2 in
+    if eq-u8 b2 112 then
+      if string-starts-with "i.prim$2fmachine$2e" gname then
+        case raw-interface-global gname of Some dec -> dec; None -> gname
+      else gname
+    else if eq-u8 b2 80 then
+      if string-starts-with "i.Prim$2eMachine$2e" gname then
+        case raw-interface-global gname of Some dec -> dec; None -> gname
+      else gname
+    else if eq-u8 b2 68 then
+      if string-starts-with "i.Data$2eMachine$2e" gname then
+        case raw-interface-global gname of Some dec -> dec; None -> gname
+      else gname
+    else if eq-u8 b2 99 then
+      if string-starts-with "i.cinch$2eprim$2e" gname then
+        case raw-interface-global gname of Some dec -> dec; None -> gname
+      else case gname of
+        "i.cinch$2eruntime$2ebytesLenI64" -> "cinch.runtime.bytesLenI64"
+        "i.cinch$2eruntime$2enatToI64" -> "cinch.runtime.natToI64"
+        "i.cinch$2eruntime$2erunMut" -> "cinch.runtime.runMut"
+        "i.cinch$2fprim$2dverify$2fcdcl$2eprim$2drun$2dmut" -> "cinch/prim-verify/cdcl.prim-run-mut"
+        "i.category$2ffunctor$2eFunctor" -> "category/functor.Functor"
+        other -> gname
+    else if eq-u8 b2 100 then
+      if string-starts-with "i.data$2fmachine$2e" gname then
+        case raw-interface-global gname of Some dec -> dec; None -> gname
+      else case gname of
+        "i.data$2fbytes$2elen$2di64" -> "data/bytes.len-i64"
+        "i.data$2fbytes$2eget$2du8" -> "data/bytes.get-u8"
+        "i.data$2fbytes$2eget$2du8$2dat" -> "data/bytes.get-u8-at"
+        "i.data$2fnat$2eto$2di64" -> "data/nat.to-i64"
+        "i.data$2fchar$2eto$2du32" -> "data/char.to-u32"
+        "i.data$2fmutable$2erun$2dmut" -> "data/mutable.run-mut"
+        "i.data$2fmutable$2eprim$2drun$2dmut" -> "data/mutable.prim-run-mut"
+        "i.data$2farray$2dlist$2eprim$2drun$2dmut" -> "data/array-list.prim-run-mut"
+        "i.data$2fmutable$2fbytes$2eprim$2drun$2dmut" -> "data/mutable/bytes.prim-run-mut"
+        "i.data$2fconvert$2eretype" -> "data/convert.retype"
+        "i.data$2fconvert$2einto" -> "data/convert.into"
+        "i.data$2fconvert$2eAs_Refl" -> "data/convert.As_Refl"
+        "i.data$2fconvert$2eAs_From" -> "data/convert.As_From"
+        "i.data$2fconvert$2eAs" -> "data/convert.As"
+        "i.data$2fconvert$2eFrom" -> "data/convert.From"
+        "i.data$2farray$2emap" -> "data/array.map"
+        "i.data$2farray$2eFunctor_Array" -> "data/array.Functor_Array"
+        "i.data$2flist$2emap" -> "data/list.map"
+        "i.data$2flist$2eFunctor_List" -> "data/list.Functor_List"
+        other -> gname
+    else gname
   else gname
 
 pe-scalar-bits-by-name: String -> Option (U32, Bool)
@@ -831,10 +879,15 @@ pe-parse-machine-rest rest =
 
 pe-parse-machine-global: String -> Option (String, String, String)
 pe-parse-machine-global raw-name =
-  let dec = pe-raw-global-name raw-name in
-  if string-starts-with "cinch.prim." dec then pe-parse-cinch-prim-scalar dec
-  else if string-starts-with "prim/machine." dec then pe-parse-machine-rest (string-drop 13 dec)
-  else if string-starts-with "Prim.Machine." dec then pe-parse-machine-rest (string-drop 13 dec)
+  if string-starts-with "cinch.prim." raw-name then pe-parse-cinch-prim-scalar raw-name
+  else if string-starts-with "prim/machine." raw-name then pe-parse-machine-rest (string-drop 13 raw-name)
+  else if string-starts-with "Prim.Machine." raw-name then pe-parse-machine-rest (string-drop 13 raw-name)
+  else if string-starts-with "i.cinch$2eprim$2e" raw-name || string-starts-with "i.prim$2fmachine$2e" raw-name || string-starts-with "i.Prim$2eMachine$2e" raw-name then
+    let dec = pe-raw-global-name raw-name in
+    if string-starts-with "cinch.prim." dec then pe-parse-cinch-prim-scalar dec
+    else if string-starts-with "prim/machine." dec then pe-parse-machine-rest (string-drop 13 dec)
+    else if string-starts-with "Prim.Machine." dec then pe-parse-machine-rest (string-drop 13 dec)
+    else None
   else None
 
 pe-parse-machine-divrem-rest: String -> Option (String, String, String)
@@ -865,12 +918,8 @@ pe-parse-data-machine-divrem-rest rest =
         other -> None)
     None -> None
 
--- Decode `Prim.Machine.raw-{div,rem,sdiv,srem}-<scalar>`, `Data.Machine.{div,rem}-u*`,
--- their lowercase module-path forms, and `cinch.prim.{div,rem}U*` for domain analysis
--- and safety-guarded folding only (never treated as unconditionally speculatable).
-pe-parse-machine-divrem-global: String -> Option (String, String, String)
-pe-parse-machine-divrem-global raw-name =
-  let dec = pe-raw-global-name raw-name in
+pe-parse-machine-divrem-decoded: String -> Option (String, String, String)
+pe-parse-machine-divrem-decoded dec =
   if string-starts-with "cinch.prim.div" dec then
     let suf = string-drop 14 dec in
     case pe-scalar-bits-by-name suf of
@@ -886,6 +935,22 @@ pe-parse-machine-divrem-global raw-name =
   else if string-starts-with "data/machine." dec then pe-parse-data-machine-divrem-rest (string-drop 13 dec)
   else if string-starts-with "Data.Machine." dec then pe-parse-data-machine-divrem-rest (string-drop 13 dec)
   else None
+
+-- Decode `Prim.Machine.raw-{div,rem,sdiv,srem}-<scalar>`, `Data.Machine.{div,rem}-u*`,
+-- their lowercase module-path forms, and `cinch.prim.{div,rem}U*` for domain analysis
+-- and safety-guarded folding only (never treated as unconditionally speculatable).
+pe-parse-machine-divrem-global: String -> Option (String, String, String)
+pe-parse-machine-divrem-global raw-name =
+  if string-starts-with "i." raw-name then
+    if string-starts-with "i.cinch$2eprim$2ediv" raw-name
+      || string-starts-with "i.cinch$2eprim$2erem" raw-name
+      || string-starts-with "i.prim$2fmachine$2e" raw-name
+      || string-starts-with "i.Prim$2eMachine$2e" raw-name
+      || string-starts-with "i.data$2fmachine$2e" raw-name
+      || string-starts-with "i.Data$2eMachine$2e" raw-name then
+      pe-parse-machine-divrem-decoded (pe-raw-global-name raw-name)
+    else None
+  else pe-parse-machine-divrem-decoded raw-name
 
 #[diverges]
 pe-strip-erased-tail: CoreTerm -> CoreTerm
@@ -907,12 +972,22 @@ pe-is-pure-machine-or-scalar-extern: String -> Bool
 pe-is-pure-machine-or-scalar-extern gname =
   case pe-parse-machine-global gname of
     Some _ -> True
-    None ->
-      let dec = pe-raw-global-name gname in
-      dec == "data/bytes.len-i64" || dec == "cinch.runtime.bytesLenI64"
-        || dec == "data/nat.to-i64" || dec == "cinch.runtime.natToI64"
-        || dec == "data/bytes.get-u8" || dec == "data/bytes.get-u8-at"
-        || dec == "data/char.to-u32"
+    None -> case gname of
+      "data/bytes.len-i64" -> True
+      "i.data$2fbytes$2elen$2di64" -> True
+      "cinch.runtime.bytesLenI64" -> True
+      "i.cinch$2eruntime$2ebytesLenI64" -> True
+      "data/nat.to-i64" -> True
+      "i.data$2fnat$2eto$2di64" -> True
+      "cinch.runtime.natToI64" -> True
+      "i.cinch$2eruntime$2enatToI64" -> True
+      "data/bytes.get-u8" -> True
+      "i.data$2fbytes$2eget$2du8" -> True
+      "data/bytes.get-u8-at" -> True
+      "i.data$2fbytes$2eget$2du8$2dat" -> True
+      "data/char.to-u32" -> True
+      "i.data$2fchar$2eto$2du32" -> True
+      other -> False
 
 pe-is-callable-pure-role: String -> String -> Bool
 pe-is-callable-pure-role role gname =
@@ -1390,8 +1465,10 @@ pe-canon-gvn-global gname = case gname of
   "i.data$2fnat$2eto$2dint" -> "cinch.runtime.intFromNat"
   "i.data$2fstring$2econcat" -> "str<>"
   other ->
-    let dec = pe-raw-global-name gname in
-    if string-starts-with "prim/machine." dec then dec else gname
+    if string-starts-with "i.prim$2fmachine$2e" gname then
+      let dec = pe-raw-global-name gname in
+      if string-starts-with "prim/machine." dec then dec else gname
+    else gname
 
 pe-is-pure-prim-op: Bool -> String -> Bool
 pe-is-pure-prim-op allow-let-only op = case op of

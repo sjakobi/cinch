@@ -12,24 +12,33 @@
 --   * `compat-client-wire-response-from-dma` materializes `Text.Http.HttpWireResponse`
 --     from the same zero-copy `ResponseView` + DMA RX buffer + body slice.
 
-import effect/http as effect-http
-import data/bytes as bytes
-import data/string as string
-import data/list as list
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import effect/http (MkHttpRequest, request-method, request-host, request-port, request-path, request-headers, request-body, Response, MkHttpResponse)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import effect/http (
+  MkHttpRequest, MkHttpResponse, Response, request-body, request-headers, request-host,
+  request-method, request-path, request-port
+)
+import effect/http as effect-http
 import net/http/types (HeaderPair)
-import net/http/v1/conn (req-header-stride, req-header-set, validate-header-name-dma, validate-header-value-dma, serialize-request-dma)
+import net/http/v1/conn (
+  req-header-set, req-header-stride, serialize-request-dma, validate-header-name-dma,
+  validate-header-value-dma
+)
 import net/http/v1/parser (ResponseView, response-view-header-at)
 import prim/atomic
-import text/http (WireResponse, header-from-pairs, response-new, resp-with-reason)
+import text/http (WireResponse, header-from-pairs, resp-with-reason, response-new)
 
 export client-serialize-request-dma, client-serialize-request-dma-port
 export client-response-from-dma, client-wire-response-from-dma

@@ -1,0 +1,25 @@
+-- expect: run 42
+import algebra/semigroup
+import data/list as list
+import data/string (String, length)
+import mem/heap (with-heap)
+import mem/heap as heap
+
+-- Reusing a unique (rc == 1) depth-0 `Cons` cell inside depth-1 `with-heap heap/bump`
+-- with a depth-1 child string must NOT overwrite the depth-0 cell with a dangling
+-- depth-1 pointer (`@CINCH_SCOPED_HEAPS_ACTIVE` guards Perceus `reset-reuse`).
+replace-head: list/List String -> String -> list/List String
+replace-head xs replacement = case xs of
+  list/Cons _ tail -> list/Cons replacement tail
+  list/Nil -> list/Nil
+
+main: Int
+main =
+  let outer = list/Cons ("old-" <> "head") (list/Cons ("tail-" <> "val") list/Nil) in
+  let updated = with-heap heap/bump (
+    let young = "young-" <> "child" in
+    replace-head outer young) in
+  case updated of
+    list/Cons h (list/Cons t list/Nil) ->
+      if length h == 11 && length t == 8 then 42 else 1
+    _ -> 2

@@ -25,6 +25,7 @@ import data/nat hiding (rem)
 import data/result
 import data/wide
 import engine/types
+import mem/heap (no-alloc)
 import net/quic/types (
   ConnId, PacketType, cid-max-len, conn-id-read-raw, conn-id-to-bytes, conn-id-write-raw,
   packet-type-from-long-bits, packet-type-retry, packet-type-to-long-bits, pkt-type-code-initial,

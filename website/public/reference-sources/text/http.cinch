@@ -5,50 +5,64 @@
 -- and a method/host/wildcard ServeMux router with specificity precedence, conflict detection, trailing-slash
 -- redirects and 405 Allow generation.
 
-import text/url as url
-import text/cookie as cookie
-import text/text-proto as text-proto
-import data/string as string
-import data/bytes as bytes
-import data/nat as nat
 import data/bool
 import data/bytes hiding (find-byte-from, len)
+import data/bytes as bytes
 import data/bytes/build as build
 import data/char hiding (code)
 import data/list
 import data/machine
 import data/nat hiding (cmp, rem)
+import data/nat as nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import text/cookie (Cookie, value, parse-set, read, string)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import text/cookie (Cookie, parse-set, read, string, value)
+import text/cookie as cookie
 import text/show (nat-to-string)
 import text/text-proto (
-  MimeHeader, mime-header, header-add, header-set, header-get, header-values, header-delete,
-  header-keys, header-entries, canonical-header-key, UnexpectedEnd, read-line, read-mime-header,
-  render-header)
+  MimeHeader, UnexpectedEnd, canonical-header-key, header-add, header-delete, header-entries,
+  header-get, header-keys, header-set, header-values, mime-header, read-line, read-mime-header,
+  render-header
+)
+import text/text-proto as text-proto
 import text/url (
-  path-unescape, Failure, Values, values-empty, values-add, values-has, values-get, values-pairs,
-  parse-query, raw-query, raw-path, parse-text)
+  Failure, Values, parse-query, parse-text, path-unescape, raw-path, raw-query, values-add,
+  values-empty, values-get, values-has, values-pairs
+)
+import text/url as url
 
 export status-continue, status-switching-protocols, status-processing, status-early-hints
 export status-ok, status-created, status-accepted, status-non-authoritative-info, status-no-content
-export status-reset-content, status-partial-content, status-multi-status, status-already-reported, status-im-used
-export status-multiple-choices, status-moved-permanently, status-found, status-see-other, status-not-modified
+export status-reset-content, status-partial-content, status-multi-status, status-already-reported,
+  status-im-used
+export status-multiple-choices, status-moved-permanently, status-found, status-see-other,
+  status-not-modified
 export status-use-proxy, status-temporary-redirect, status-permanent-redirect
-export status-bad-request, status-unauthorized, status-payment-required, status-forbidden, status-not-found
-export status-method-not-allowed, status-not-acceptable, status-proxy-auth-required, status-request-timeout
+export status-bad-request, status-unauthorized, status-payment-required, status-forbidden,
+  status-not-found
+export status-method-not-allowed, status-not-acceptable, status-proxy-auth-required,
+  status-request-timeout
 export status-conflict, status-gone, status-length-required, status-precondition-failed
 export status-request-entity-too-large, status-request-uri-too-long, status-unsupported-media-type
 export status-requested-range-not-satisfiable, status-expectation-failed, status-teapot
-export status-misdirected-request, status-unprocessable-entity, status-locked, status-failed-dependency
-export status-too-early, status-upgrade-required, status-precondition-required, status-too-many-requests
+export status-misdirected-request, status-unprocessable-entity, status-locked,
+  status-failed-dependency
+export status-too-early, status-upgrade-required, status-precondition-required,
+  status-too-many-requests
 export status-request-header-fields-too-large, status-unavailable-for-legal-reasons
-export status-internal-server-error, status-not-implemented, status-bad-gateway, status-service-unavailable
+export status-internal-server-error, status-not-implemented, status-bad-gateway,
+  status-service-unavailable
 export status-gateway-timeout, status-version-not-supported, status-variant-also-negotiates
-export status-insufficient-storage, status-loop-detected, status-not-extended, status-network-authentication-required
+export status-insufficient-storage, status-loop-detected, status-not-extended,
+  status-network-authentication-required
 export status-text
-export method-get, method-head, method-post, method-put, method-patch, method-delete, method-connect, method-options, method-trace
+export method-get, method-head, method-post, method-put, method-patch, method-delete,
+  method-connect, method-options, method-trace
 export ProtoError, ProtoIncomplete, ProtoBadRequestLine, ProtoBadStatusLine, ProtoBadHeader
 export ProtoInvalidVersion, ProtoInvalidContentLength, ProtoConflictingContentLength
 export ProtoUnsupportedTransferEncoding, ProtoBadChunk, ProtoTruncatedBody, ProtoTooLarge
@@ -57,15 +71,21 @@ export Header, Map, canonical-header-key, header-empty, header-add, header-set
 export header-get, header-values, header-del, header-keys, header-entries, header-clone
 export header-from-pairs, header-to-pairs, header-render, header-to-mime, header-from-mime
 export set-cookie
-export Version (..), Version (..), http10, http11, version-major, version-minor, version-string, parse-version
-export WireRequest (..), WireRequest (..), new-request, req-method, req-request-uri, req-host, req-path, req-raw-path
-export req-raw-query, req-proto-major, req-proto-minor, req-proto, req-headers, req-header, req-header-values
-export req-body, req-trailers, req-path-values, req-path-value, req-remote-addr, req-content-length, req-close
-export req-with-header, req-add-header, req-with-headers, req-with-host, req-with-body, req-with-path-values
+export Version (..), Version (..), http10, http11, version-major, version-minor, version-string,
+  parse-version
+export WireRequest (..), WireRequest (..), new-request, req-method, req-request-uri, req-host,
+  req-path, req-raw-path
+export req-raw-query, req-proto-major, req-proto-minor, req-proto, req-headers, req-header,
+  req-header-values
+export req-body, req-trailers, req-path-values, req-path-value, req-remote-addr, req-content-length,
+  req-close
+export req-with-header, req-add-header, req-with-headers, req-with-host, req-with-body,
+  req-with-path-values
 export req-with-remote-addr, req-with-proto, req-add-cookie, req-cookies, req-cookie
 export req-query, req-query-param, req-post-form, req-parse-form, req-form-value
 export WireResponse (..), WireResponse (..), response-new, response-text, response-bytes
-export response-error, response-redirect, resp-status, resp-reason, resp-proto-major, resp-proto-minor
+export response-error, response-redirect, resp-status, resp-reason, resp-proto-major,
+  resp-proto-minor
 export resp-headers, resp-header, resp-header-values, resp-body, resp-trailers, resp-cookies
 export resp-with-status, resp-with-reason, resp-with-header, resp-add-header, resp-with-headers
 export resp-with-body, resp-with-trailers, resp-add-cookie
@@ -74,9 +94,12 @@ export parse-response, parse-response-for, parse-response-limit
 export render-response, render-response-for, render-response-chunked
 export chunk-encode, chunk-decode, clean-path
 export MuxSegment, Literal, Wild, Multi, ExactEnd
-export MuxPattern (..), MuxPattern (..), mux-parse-pattern, mux-pattern-string, mux-pattern-method, mux-pattern-host
-export PatternRelation, Disjoint, Equivalent, MoreSpecific, LessSpecific, Overlaps, mux-pattern-compare
-export ServeMux (..), mux-empty, mux-handle, MuxMatch, MuxMatched, MuxRedirect, MuxMethodNotAllowed, MuxNotFound
+export MuxPattern (..), MuxPattern (..), mux-parse-pattern, mux-pattern-string, mux-pattern-method,
+  mux-pattern-host
+export PatternRelation, Disjoint, Equivalent, MoreSpecific, LessSpecific, Overlaps,
+  mux-pattern-compare
+export ServeMux (..), mux-empty, mux-handle, MuxMatch, MuxMatched, MuxRedirect, MuxMethodNotAllowed,
+  MuxNotFound
 export mux-match, mux-handler, mux-allow-header
 
 -- ---------------------------------------------------------------------
@@ -874,7 +897,7 @@ decompose-target raw-uri =
       (h, p, rp, rq)
     Err _ ->
       let p = if before-q == "" then "/" else before-q in
-      ( "", p, p, rquery )
+      ("", p, p, rquery)
 
 -- | Extract the raw path component from an origin-form or absolute-form URI without query.
 raw-path-of-target: String -> String -> String
@@ -1264,41 +1287,90 @@ resp-add-cookie r c = case r of
 -- Chunked transfer encoding codec.
 -- ---------------------------------------------------------------------
 
--- | Encode raw body bytes using HTTP/1.1 chunked transfer encoding with a given maximum chunk size.
+-- | Copy `[start, stop)` from `src` into `dst` at `di`, returning the advanced destination offset.
+copy-span-into: Bytes -> Nat -> Bytes -> Nat -> Nat -> Nat
+copy-span-into dst di src start stop =
+  if start <= stop then
+    let count = stop - start in
+    if di + count <= bytes/len dst && start + count <= bytes/len src then
+      let _ = copy-range dst src di start count in
+      di + count
+    else di
+  else di
+
+-- | Write a CRLF pair (`\r\n`) at `di` in `dst`, returning the advanced destination offset.
+write-crlf-into: Bytes -> Nat -> Nat
+write-crlf-into dst di =
+  if di + 2 <= bytes/len dst then
+    let
+      _ = set dst di 13
+      _ = set dst (di + 1) 10
+    in di + 2
+  else di
+
+-- | Encode raw body bytes using HTTP/1.1 chunked transfer encoding with a given maximum chunk size,
+-- allocating one exact-size output buffer with no intermediate chunk lists.
 chunk-encode: Bytes -> Nat -> Bytes
 chunk-encode body chunk-size =
-  let step = if chunk-size == 0 then (4096: Nat) else chunk-size in
-  let parts = chunk-encode-loop body 0 step Nil in
-  build/concat (reverse (Cons (to-bytes "0\r\n\r\n") parts))
+  let
+    step = if chunk-size == 0 then (4096: Nat) else chunk-size
+    fuel = bytes/len body + 1
+    total-len = chunk-encode-measure fuel (bytes/len body) 0 step 5
+    out = new total-len
+    wp = chunk-encode-fill fuel out 0 body 0 step
+    term = to-bytes "0\r\n\r\n"
+    _ = copy-span-into out wp term 0 (bytes/len term)
+  in out
 
--- | Slice body into chunks of at most step bytes.
-#[diverges]
-chunk-encode-loop: Bytes -> Nat -> Nat -> List Bytes -> List Bytes
-chunk-encode-loop body pos step acc =
-  let n = bytes/len body in
-  if pos >= n then acc
+-- | Compute the exact wire length of chunk-encoded `body-len` bytes at chunk size `step`.
+chunk-encode-measure: Nat -> Nat -> Nat -> Nat -> Nat -> Nat
+chunk-encode-measure fuel body-len pos step acc =
+  if fuel == 0 || pos >= body-len then acc
   else
-    let rem = sat-sub n pos in
-    let take = if rem < step then rem else step in
-    let head = to-bytes (string/concat (nat-to-hex take) "\r\n") in
-    let piece = slice-range body pos (pos + take) in
-    let crlf = to-bytes "\r\n" in
-    chunk-encode-loop body (pos + take) step (Cons crlf (Cons piece (Cons head acc)))
+    let
+      rem = sat-sub body-len pos
+      take = if rem < step then rem else step
+      hex-len = bytes/len (to-bytes (nat-to-hex take))
+    in chunk-encode-measure (fuel - 1) body-len (pos + take) step (acc + hex-len + 2 + take + 2)
+
+-- | Write chunk frames forward into pre-sized `out`.
+chunk-encode-fill: Nat -> Bytes -> Nat -> Bytes -> Nat -> Nat -> Nat
+chunk-encode-fill fuel out wp body pos step =
+  let n = bytes/len body in
+  if fuel == 0 || pos >= n then wp
+  else
+    let
+      rem = sat-sub n pos
+      take = if rem < step then rem else step
+      hex-b = to-bytes (nat-to-hex take)
+      wp1 = copy-span-into out wp hex-b 0 (bytes/len hex-b)
+      wp2 = write-crlf-into out wp1
+      wp3 = copy-span-into out wp2 body pos (pos + take)
+      wp4 = write-crlf-into out wp3
+    in chunk-encode-fill (fuel - 1) out wp4 body (pos + take) step
 
 -- | Decode an HTTP/1.1 chunked body and optional trailing headers starting at offset start.
 -- Returns decoded body bytes, trailers, and the next byte offset after the terminating blank line.
 chunk-decode: Bytes -> Nat -> Result ProtoError (Bytes, Header, Nat)
-chunk-decode input start = chunk-decode-loop input start 0 Nil 0
+chunk-decode input start = chunk-decode-limit input start 0
 
--- | Decode chunked body with an explicit maximum body byte limit (0 = unlimited).
+-- | Decode chunked body with an explicit maximum body byte limit (0 = unlimited),
+-- validating all chunks and trailers before allocating one exact-size decoded buffer.
 chunk-decode-limit: Bytes -> Nat -> Nat -> Result ProtoError (Bytes, Header, Nat)
-chunk-decode-limit input start max-body = chunk-decode-loop input start max-body Nil 0
+chunk-decode-limit input start max-body =
+  let fuel = bytes/len input + 1 in
+  case chunk-decode-measure fuel input start max-body 0 of
+    Err err -> Err err
+    Ok (total, trailers, end-pos) ->
+      let
+        body = new total
+        _ = chunk-decode-fill fuel body 0 input start
+      in Ok (body, trailers, end-pos)
 
--- | Tail-recursive chunk decoder accumulating pieces in reverse order.
-#[diverges]
-chunk-decode-loop: Bytes -> Nat -> Nat -> List Bytes -> Nat -> Result ProtoError (Bytes, Header, Nat)
-chunk-decode-loop input pos max-body acc total =
-  if pos >= bytes/len input then Err ProtoIncomplete
+-- | Validate chunked frames and measure total payload bytes without allocating body slices.
+chunk-decode-measure: Nat -> Bytes -> Nat -> Nat -> Nat -> Result ProtoError (Nat, Header, Nat)
+chunk-decode-measure fuel input pos max-body total =
+  if fuel == 0 || pos >= bytes/len input then Err ProtoIncomplete
   else case read-line input pos of
     Err err -> case err of
       UnexpectedEnd _ -> Err ProtoIncomplete
@@ -1309,29 +1381,55 @@ chunk-decode-loop input pos max-body acc total =
         None -> Err (ProtoBadChunk size-raw)
         Some sz ->
           if sz == 0 then
-            decode-chunk-trailers input after-line (build/concat (reverse acc))
+            case decode-chunk-trailers input after-line of
+              Err err -> Err err
+              Ok (trailers, end-pos) -> Ok (total, trailers, end-pos)
           else
             let next-total = total + sz in
             if max-body > 0 && next-total > max-body then Err (ProtoTooLarge max-body)
             else if after-line + sz + 2 > bytes/len input then Err ProtoIncomplete
             else if byte-at input (after-line + sz) == 13 && byte-at input (after-line + sz + 1) == 10 then
-              let piece = slice-range input after-line (after-line + sz) in
-              chunk-decode-loop input (after-line + sz + 2) max-body (Cons piece acc) next-total
+              chunk-decode-measure (fuel - 1) input (after-line + sz + 2) max-body next-total
             else Err (ProtoBadChunk "missing CRLF after chunk payload")
 
+-- | Copy validated chunk payloads forward into pre-sized `out`.
+chunk-decode-fill: Nat -> Bytes -> Nat -> Bytes -> Nat -> Nat
+chunk-decode-fill fuel out wp input pos =
+  if fuel == 0 || pos >= bytes/len input then wp
+  else case read-line input pos of
+    Err _ -> wp
+    Ok (line, after-line) ->
+      let size-raw = trim-ows (fst-str (cut-on-byte (bytes-text line) 59)) in
+      case parse-hex-bytes (to-bytes size-raw) of
+        None -> wp
+        Some sz ->
+          if sz == 0 then wp
+          else
+            let wp1 = copy-span-into out wp input after-line (after-line + sz) in
+            chunk-decode-fill (fuel - 1) out wp1 input (after-line + sz + 2)
+
+-- | Verify every parsed MIME header key is a valid RFC 9110 HTTP token (rejecting whitespace in field names).
+valid-http-mime-keys: List Bytes -> Bool
+valid-http-mime-keys keys = case keys of
+  Nil -> True
+  Cons k rest -> bytes/len k > 0 && all-http-token-bytes k 0 && valid-http-mime-keys rest
+
 -- | Decode optional trailer headers after the terminating 0-length chunk line.
-decode-chunk-trailers: Bytes -> Nat -> Bytes -> Result ProtoError (Bytes, Header, Nat)
-decode-chunk-trailers input pos body =
+decode-chunk-trailers: Bytes -> Nat -> Result ProtoError (Header, Nat)
+decode-chunk-trailers input pos =
   if pos >= bytes/len input then Err ProtoIncomplete
   else if byte-at input pos == 13 && pos + 1 < bytes/len input && byte-at input (pos + 1) == 10 then
-    Ok (body, header-empty, pos + 2)
+    Ok (header-empty, pos + 2)
   else if byte-at input pos == 10 then
-    Ok (body, header-empty, pos + 1)
+    Ok (header-empty, pos + 1)
   else case read-mime-header input pos of
     Err err -> case err of
       UnexpectedEnd _ -> Err ProtoIncomplete
       _ -> Err (ProtoBadHeader (text-proto/error-message err))
-    Ok (mhdr, end-pos) -> Ok (body, Map mhdr, end-pos)
+    Ok (mhdr, end-pos) ->
+      if not (valid-http-mime-keys (text-proto/header-keys mhdr)) then
+        Err (ProtoBadHeader "invalid HTTP trailer field name")
+      else Ok (Map mhdr, end-pos)
 
 -- | First element of a string pair.
 fst-str: (String, String) -> String
@@ -1362,17 +1460,40 @@ data BodyFraming
   -- | No explicit body framing (0 bytes for requests, EOF for responses).
   | FrameNone: BodyFraming
 
--- | Validate and determine body framing from canonical headers.
+-- | Count how many Transfer-Encoding tokens appear across all values and verify every token is "chunked".
+count-chunked-codings: List String -> Nat -> Option Nat
+count-chunked-codings vals count = case vals of
+  Nil -> Some count
+  Cons raw rest ->
+    case count-chunked-parts (split-on-byte raw 44) count of
+      None -> None
+      Some next-count -> count-chunked-codings rest next-count
+
+-- | Validate comma-separated Transfer-Encoding tokens in one header field value.
+count-chunked-parts: List String -> Nat -> Option Nat
+count-chunked-parts parts count = case parts of
+  Nil -> Some count
+  Cons p rest ->
+    let tok = trim-ows p in
+    if ascii-eq-fold tok "chunked" then count-chunked-parts rest (count + 1)
+    else None
+
+-- | Validate and determine body framing from canonical headers, rejecting conflicting TE+CL and multi/unknown TE.
 inspect-framing: Header -> Result ProtoError BodyFraming
 inspect-framing hd =
-  let tes = header-values hd "Transfer-Encoding" in
+  let
+    tes = header-values hd "Transfer-Encoding"
+    cls = header-values hd "Content-Length"
+  in
   case tes of
     Cons _ _ ->
-      if header-has-token tes "chunked" then Ok FrameChunked
-      else Err (ProtoUnsupportedTransferEncoding (join tes ", "))
-    Nil ->
-      let cls = header-values hd "Content-Length" in
-      parse-content-lengths cls None
+      case cls of
+        Cons _ _ -> Err (ProtoBadHeader "both Transfer-Encoding and Content-Length present")
+        Nil ->
+          case count-chunked-codings tes 0 of
+            Some 1 -> Ok FrameChunked
+            _ -> Err (ProtoUnsupportedTransferEncoding (join tes ", "))
+    Nil -> parse-content-lengths cls None
 
 -- | Parse one or more Content-Length header values, rejecting invalid or conflicting lengths.
 parse-content-lengths: List String -> Option Nat -> Result ProtoError BodyFraming
@@ -1447,6 +1568,8 @@ parse-request-limit max-head max-body input =
               _ -> Err (ProtoBadHeader (text-proto/error-message herr))
             Ok (mhdr, body-start) ->
               if max-head > 0 && body-start > max-head then Err (ProtoTooLarge max-head)
+              else if not (valid-http-mime-keys (text-proto/header-keys mhdr)) then
+                Err (ProtoBadHeader "invalid HTTP header field name")
               else
                 let hd0 = Map mhdr in
                 let (url-host-val, path, rpath, rquery) = decompose-target raw-uri in
@@ -1553,6 +1676,8 @@ parse-response-limit req-m max-head max-body input =
               _ -> Err (ProtoBadHeader (text-proto/error-message herr))
             Ok (mhdr, body-start) ->
               if max-head > 0 && body-start > max-head then Err (ProtoTooLarge max-head)
+              else if not (valid-http-mime-keys (text-proto/header-keys mhdr)) then
+                Err (ProtoBadHeader "invalid HTTP header field name")
               else
                 let hd0 = Map mhdr in
                 let maj = version-major ver in

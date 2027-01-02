@@ -19,7 +19,7 @@ Construct immutable fixed color palettes in their exact published order.
 # Values
 
 <article class="doc-entry" id="v-palette-plan9">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">palette-plan9</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/color/#t-Palette" title="image/color.Palette">Palette</a></code><span class="doc-sig-links"><a href="#v-palette-plan9" title="Permalink">#</a><a href="/packages/stdlib/image/color/palette/source/#L11" title="View source at line 11">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">palette-plan9</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/color/#t-Palette" title="image/color.Palette">Palette</a></code><span class="doc-sig-links"><a href="#v-palette-plan9" title="Permalink">#</a><a href="/packages/stdlib/image/color/palette/source/#L12" title="View source at line 12">Source</a></span></div>
 <div class="doc-body">
 
 Return all256 Plan9 colors as opaque RGBA8 values in palette order.
@@ -28,7 +28,7 @@ Return all256 Plan9 colors as opaque RGBA8 values in palette order.
 </article>
 
 <article class="doc-entry" id="v-palette-web-safe">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">palette-web-safe</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/color/#t-Palette" title="image/color.Palette">Palette</a></code><span class="doc-sig-links"><a href="#v-palette-web-safe" title="Permalink">#</a><a href="/packages/stdlib/image/color/palette/source/#L15" title="View source at line 15">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">palette-web-safe</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/color/#t-Palette" title="image/color.Palette">Palette</a></code><span class="doc-sig-links"><a href="#v-palette-web-safe" title="Permalink">#</a><a href="/packages/stdlib/image/color/palette/source/#L16" title="View source at line 16">Source</a></span></div>
 <div class="doc-body">
 
 Return all216 web-safe colors as opaque RGBA8 values in palette order.

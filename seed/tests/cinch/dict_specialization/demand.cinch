@@ -1,0 +1,19 @@
+signature Step a
+  step: a -> Int -> Int
+
+#[noinline]
+#[decreases(n)]
+loop: forall a. Step a => a -> Nat -> Int -> Int
+loop token n acc =
+  if n == 0 then acc else loop token (n - 1) (step token acc)
+
+{{instances}}
+{{before}}
+#[noinline]
+live: Nat -> Int
+live n = loop (Tag16 1) n 0
+
+main: Int
+main = live 42
+
+{{after}}

@@ -15,7 +15,7 @@ import cinch/parse/pattern (expect-word-t, parse-value-name, record-field-label)
 import cinch/parse/token (Fix, is-word-t, list-start-span, recover-field, slice-src)
 import cinch/parse/type (
   PBad, POk, Ps, bytes-to-string, is-colon-t, is-deriving-arg-start, is-punct-t, is-qual-slash-t,
-  parse-params, parse-path, parse-type, parse-type-atom, sp-of, starts-type-atom, token-budget
+  parse-params, parse-path, parse-type, parse-type-atom, sp-of, starts-type-atom-toks, token-budget
 )
 import cinch/report
 import data/bool
@@ -68,13 +68,16 @@ starts-colon toks = case toks of
   [] -> False
 
 -- A `#[...]` attribute sequence before a constructor or field, kept as
--- its raw texts in written order.
-parse-attr-texts: List LToken -> List String -> Ps (List String)
-parse-attr-texts toks acc = case toks of
+-- its spans and stripped raw texts in written order.
+parse-attr-spans: List LToken -> List (Span, String) -> Ps (List (Span, String))
+parse-attr-spans toks acc = case toks of
   t : rest -> case lt-token t of
-    TAttr text -> parse-attr-texts rest (text : acc)
+    TAttr text -> parse-attr-spans rest ((sp-of t, string-strip-attr text) : acc)
     _ -> POk (reverse acc) toks
   [] -> POk (reverse acc) []
+
+wrap-ctor-attrs: List (Span, String) -> TypeExpr -> TypeExpr
+wrap-ctor-attrs attrs ty = foldr (\(sp, attr) inner -> TAttrField sp attr inner) ty attrs
 
 -- A constructor's type: the GADT form `C: T` (a tight colon after the
 -- name) or the ADT shorthand `C T1 ... Tn`, which becomes
@@ -112,7 +115,7 @@ parse-type-atom-list-f fuel toks src acc =
   else case toks of
     t : rest ->
       let stop-deriving = case lt-token t of TVar s -> s == "deriving" && is-deriving-arg-start rest; _ -> False in
-      if not stop-deriving && starts-type-atom (lt-token t) then
+      if not stop-deriving && starts-type-atom-toks toks then
         case parse-type-atom toks src of
           POk arg tail -> parse-type-atom-list-f (fuel - 1) tail src (arg : acc)
           PBad -> POk (reverse acc) toks
@@ -135,10 +138,10 @@ parse-pipe-ctors-f fuel toks src head params acc =
   else case toks of
     t : rest ->
       if is-punct-t (lt-token t) "|" then
-        (case parse-attr-texts rest [] of
+        (case parse-attr-spans rest [] of
           POk attrs after-attrs -> case parse-ctor-name after-attrs of
             POk name after-name -> case pipe-ctor-type head params (sp-of t) after-name src of
-              POk ty tail -> parse-pipe-ctors-f (fuel - 1) tail src head params ((name, ty) : acc)
+              POk ty tail -> parse-pipe-ctors-f (fuel - 1) tail src head params ((name, wrap-ctor-attrs attrs ty) : acc)
               PBad -> PBad
             PBad -> PBad
           PBad -> PBad)
@@ -404,10 +407,10 @@ parse-record-body sp name params derives toks src = case toks of
 -- ------------------------------------------------------------------
 
 parse-inline-sum: Span -> String -> List TypeParam -> List String -> List LToken -> Bytes -> Ps Decl
-parse-inline-sum sp name params derives toks src = case parse-attr-texts toks [] of
-  POk _ after-attrs -> case parse-ctor-name after-attrs of
+parse-inline-sum sp name params derives toks src = case parse-attr-spans toks [] of
+  POk attrs after-attrs -> case parse-ctor-name after-attrs of
     POk cname after-name -> case pipe-ctor-type name params sp after-name src of
-      POk ty tail -> case parse-pipe-ctors tail src name params [(cname, ty)] of
+      POk ty tail -> case parse-pipe-ctors tail src name params [(cname, wrap-ctor-attrs attrs ty)] of
         POk ctors rest2 -> case parse-trailing-deriving rest2 of
           POk post after -> POk (wrap-derives sp (derives <> post) (DData sp name params ctors)) after
           PBad -> PBad

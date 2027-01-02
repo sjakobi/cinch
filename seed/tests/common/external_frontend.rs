@@ -191,6 +191,13 @@ pub fn profile_options_request(mode: Mode, stage: StageMode, profile: &TargetPro
             request.flags.push(format!("--prim-verify={}", pv.as_str()));
         }
     }
+    if let Some(ls) = opts.lowering_scope {
+        match ls {
+            cinch::interface::LoweringScope::Local => request.flags.push("--latency".into()),
+            cinch::interface::LoweringScope::Module => request.flags.push("--throughput".into()),
+            cinch::interface::LoweringScope::Whole => request.flags.push("--release".into()),
+        }
+    }
     request.unit_roots = options.unit_roots;
     request.program_args = options.program_args;
     Ok(request)
@@ -265,6 +272,13 @@ pub fn options_request(mode: Mode, opts: &DriverOptions) -> Result<Request, Stri
     if opts.deny_todo { target_flags.push("--deny-todo".into()); }
     if let Some(pv) = opts.prim_verify {
         target_flags.push(format!("--prim-verify={}", pv.as_str()));
+    }
+    if let Some(ls) = opts.lowering_scope {
+        match ls {
+            cinch::interface::LoweringScope::Local => target_flags.push("--latency".into()),
+            cinch::interface::LoweringScope::Module => target_flags.push("--throughput".into()),
+            cinch::interface::LoweringScope::Whole => target_flags.push("--release".into()),
+        }
     }
     Ok(Request { flags: target_flags, unit_roots, program_args, link, ..Request::default() })
 }
@@ -592,12 +606,13 @@ fn resolve_prelude_sources(
     if !prelude_root.is_dir() {
         return Ok(Vec::new());
     }
-    // Stage 3 evaluates `meta/*` rules from source rather than cached `base.cpk`
-    // interfaces, so keep `meta/*` (derivers, attribute rules, `meta/compiler`,
-    // `meta/derive`, `meta/ast`) eligible for source loading.
+    // Stage 3 evaluates `meta/*` deriver/rule modules from source rather than cached
+    // `base.cpk` interfaces, so keep non-library `meta/*` (`meta/compiler`,
+    // `meta/derive`, `meta/ast`) eligible for source loading; `meta/attr` is a
+    // pure runtime data module supplied by `library.o` / `base.cpk`.
     let mut provided: BTreeSet<String> = iface_modules
         .iter()
-        .filter(|m| !m.starts_with("meta/"))
+        .filter(|m| !m.starts_with("meta/") || *m == "meta/attr")
         .cloned()
         .collect();
     let mut queue: Vec<String> = Vec::new();
@@ -690,6 +705,17 @@ fn drive_request_captured(frontend: &Frontend, mode: Mode, dir: &Path, entry: &s
     // Native entry IR follows the same graph as the executable. Custom targets
     // and object requests retain their own commands.
     if matches!(mode, Mode::Build | Mode::Run | Mode::EmitIr) && sources.len() > 1
+        && !sources.iter().any(|(rel, text)| {
+            rel.starts_with("prelude/meta/")
+                // Parser documentation names all three constructs. A
+                // comment alone must not force a whole-project bundle.
+                || (text.contains("meta ") && text.lines().any(|line| {
+                    !line.trim_start().starts_with("--")
+                        && (line.contains("meta insert ")
+                            || line.contains("meta rule ")
+                            || line.contains("meta lint "))
+                }))
+        })
         && objects.is_none() && request.flags.is_empty() && request.link.is_none()
         && request.unit_roots.is_empty() && !request.emit_core
         && std::env::var_os("CINCH_TEST_STANDALONE").is_some()
@@ -775,7 +801,9 @@ fn drive_request_captured(frontend: &Frontend, mode: Mode, dir: &Path, entry: &s
         }
         let diagnostic = std::fs::read_to_string(diagnostics).ok().filter(|text| !text.trim().is_empty())
             .unwrap_or_else(|| String::from_utf8_lossy(&output.stderr).into_owned());
-        return Err(format!("selected Cinch compiler exited {:?}: {diagnostic}\ninvocation: {}", output.status.code(), work.display()));
+        // Refusal tests match the diagnostic. The project name can contain the expected text.
+        eprintln!("invocation: {}", work.display());
+        return Err(format!("selected Cinch compiler exited {:?}: {diagnostic}", output.status.code()));
     }
     if let Some(options) = &request.link {
         let config = objects.as_ref().ok_or("linking selected IR requires its library object configuration")?;

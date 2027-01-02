@@ -35,9 +35,10 @@ import relation/eq (Eq)
 import text/lex/token (Span)
 import text/show (Show, int-to-string, show)
 
-export FamilyIndex, empty-family-index, index-families, lookup-family, lookup-nullary-family
+export FamilyIndex, empty-family-index, index-families, lookup-family, lookup-nullary-family,
+  has-nullary-family, app-con-needs-reduce, CellLookup (..), lookup-cell-status
 export ArrowUsage, BufferLength, Cell (..), CellStore (..), Eq_ArrowUsage, Eq_IndexMeasure,
-  ErrorLog (..), IndexMeasure, IntrinsicOrigin (..), KEffect, KFun, KProp, KRegion, KRow, KType,
+  ErrorLog (..), InRecordField, IndexMeasure, IntrinsicOrigin (..), KEffect, KFun, KProp, KRegion, KRow, KType,
   KValue, Kind, MismatchError, PendingComparison, PendingFloat, PendingNumber (..), PlainError,
   QCons, QEnd, Quant (..), Quants, ReplaceBound, ReplaceMeta, ReplaceRigid, Show_ArrowUsage,
   Show_IndexMeasure, Store (..), StoreError, TypeFamilyRule (..), TypeFamilyRuleSet (..),
@@ -54,8 +55,9 @@ export ArrowUsage, BufferLength, Cell (..), CellStore (..), Eq_ArrowUsage, Eq_In
   core-list-type, diagnostic-type-application, distinct-former-ids, effect-head, empty-cells,
   escapes, extract-promoted-list, find-cell, find-cell-solution, float-literal-bits,
   float-literal-format, former-kind, former-scope, former-spine, former-substitution,
-  former-witnesses, has-forall, has-refine-former-head, index-measure-name, index-of-type,
-  index-promotable-carrier, index-result-carrier, integer-bounds, integer-carrier, nonzero-decimal,
+  former-witnesses, handle-type-parts, has-forall, has-refine-former-head, in-type, in-type-parts,
+  index-measure-name, index-of-type, index-promotable-carrier, index-result-carrier, integer-bounds,
+  integer-carrier, is-handle-name, nonzero-decimal, strip-in-type,
   integer-literal-valid, integer-decimal-valid, number-decimal-valid, is-promoted-fn-head,
   is-promoted-value-type, joined-row-tails, kind-escapes, kind-free-bound, kind-is-ground,
   kind-tree, largest-id, later-kind, lower-cell-level, map-uquals, mapped, math-index,
@@ -426,6 +428,7 @@ data PendingNumber
 data StoreError
   | PlainError: Diagnostic -> StoreError
   | MismatchError: String -> Span -> UType -> UType -> StoreError
+  | InRecordField: String -> StoreError -> StoreError
 data TypeFamilyRule = {
   vars: list/List Nat,
   lhs: UType,
@@ -459,12 +462,22 @@ index-families fams = case fams of
         (if first.arity == 0 then bit-or-u64 nullary bit else nullary)
 lookup-family: String -> FamilyIndex -> Option TypeFamilyRuleSet
 lookup-family name index =
-  if bit-and-u64 index.lengths (family-length-bit name) == 0 then None
+  if index.lengths == 0 || bit-and-u64 index.lengths (family-length-bit name) == 0 then None
   else hash-map/lookup name index.families
 lookup-nullary-family: String -> FamilyIndex -> Option TypeFamilyRuleSet
 lookup-nullary-family name index =
   if index.nullary-lengths == 0 || bit-and-u64 index.nullary-lengths (family-length-bit name) == 0 then None
   else hash-map/lookup name index.families
+has-nullary-family: String -> FamilyIndex -> Bool
+has-nullary-family name index = case lookup-nullary-family name index of
+  Some rule -> rule.arity == 0
+  None -> False
+app-con-needs-reduce: FamilyIndex -> String -> Kind -> Nat -> Bool
+app-con-needs-reduce fmap name k depth =
+  bool/not (kind-is-ground k)
+  || (case lookup-family name fmap of Some rule -> depth >= rule.arity; None -> False)
+  || (depth >= 2 && same-tag name "(->)" && (case k of KFun KType (KFun KType KType) -> True; other -> False))
+  || is-promoted-fn-name name
 
 promoted-nil-name: String
 promoted-nil-name = "ctor:data/core.Nil"
@@ -575,6 +588,24 @@ find-cell-solution: Nat -> Store -> Option (Option UType)
 find-cell-solution id st = case slot-index-lookup id st.cells.slots of
   None -> None
   Some slot -> arraylist-get st.cells.solutions slot
+
+data CellLookup
+  | CellNotFound: CellLookup
+  | CellBound: UType -> CellLookup
+  | CellOpen: Kind -> CellLookup
+
+-- | Single-lookup cell inspection for `needs-normalize` and `normalize-with`:
+-- reads `solutions` (and `kinds` only when unsolved), never reading `levels`,
+-- converting `U64 -> Nat`, or allocating a `Cell` record.
+lookup-cell-status: Nat -> Store -> CellLookup
+lookup-cell-status id st = case slot-index-lookup id st.cells.slots of
+  None -> CellNotFound
+  Some slot -> case arraylist-get st.cells.solutions slot of
+    Some (Some solved) -> CellBound solved
+    Some None -> (case arraylist-get st.cells.kinds slot of
+      Some kind -> CellOpen kind
+      None -> CellNotFound)
+    None -> CellNotFound
 
 -- | O(1) column-only level lowering: touches ONLY the unboxed `levels` column,
 -- leaving `kinds` and `solutions` untouched in cache.
@@ -1099,7 +1130,6 @@ decimal-at-most digits limit =
       m = byte-length limit
   in n < m || (n == m && bool/not (lt-i64 (compare limit digits) 0))
 
-#[diverges]
 significant-digits: String -> Nat -> Nat -> String
 significant-digits text start end =
   if start + 1 < end && slice text start (start + 1) == "0" then significant-digits text (start + 1) end
@@ -1253,6 +1283,28 @@ natural-subtraction-defined carrier a b = index-equal a b ||
 -- take the same `value-carrier` step the old definition did.
 borrow-constructor-kind: Kind
 borrow-constructor-kind = KFun KRegion (KFun KType KType)
+in-type-parts: UType -> Option (UType, UType)
+in-type-parts ty = case ty of
+  UApp (UApp (UCon name (KFun KRegion (KFun KType KType))) region) carrier | same-tag name "In" ->
+    Some (region, carrier)
+  other -> None
+in-type: UType -> UType -> UType
+in-type region carrier = UApp (UApp (UCon "In" borrow-constructor-kind) region) carrier
+#[diverges]
+strip-in-type: UType -> UType
+strip-in-type ty = case in-type-parts ty of
+  Some (_, carrier) -> strip-in-type carrier
+  None -> ty
+is-handle-name: String -> Bool
+is-handle-name name =
+  same-tag name "m.mem$2fheap.Handle"
+    || same-tag name "i.mem$2fheap$2eHandle"
+    || same-tag name "o.mem$2fheap.Handle"
+    || same-tag name "mem/heap.Handle"
+handle-type-parts: UType -> Option UType
+handle-type-parts ty = case ty of
+  UApp (UCon name (KFun KRegion KType)) region | is-handle-name name -> Some region
+  other -> None
 promotable-carrier: UType -> Bool
 promotable-carrier carrier = case integer-domain carrier of
   DomainInt -> False

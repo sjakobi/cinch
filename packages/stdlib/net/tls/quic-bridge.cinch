@@ -30,6 +30,7 @@ import data/string hiding (
   length, load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
 )
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- RFC 9001 QUIC key schedule & header protection

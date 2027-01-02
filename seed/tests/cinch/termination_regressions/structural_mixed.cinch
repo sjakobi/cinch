@@ -1,0 +1,13 @@
+-- expect: refuse "terminat"
+peel: List Nat -> Option (List Nat)
+peel xs = case xs of
+  Nil -> None
+  Cons x rest -> if x == 0 then Some rest else Some xs
+
+walk: List Nat -> Nat
+walk xs = case peel xs of
+  None -> 0
+  Some ys -> 1 + walk ys
+
+main: Int
+main = 0

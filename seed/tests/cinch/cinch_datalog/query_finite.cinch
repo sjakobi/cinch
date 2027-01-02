@@ -1,0 +1,17 @@
+-- expect: run 0
+import algebra/semigroup ((<>))
+import data/query as query
+import data/table (Open, Table, open)
+
+query successors: query/Query Int
+successors = pure 0 <> do
+  n <- successors
+  query/guard (n < 70)
+  pure (n + 1)
+
+nums: Table Open Int
+nums = open
+meta insert nums successors
+
+main: Int
+main = if query/count nums == 71 then 0 else 1

@@ -16,8 +16,7 @@
 --   * RFC 9001 §5.8 Retry Integrity Tag (QUIC v1 & v2 fixed keys/nonces,
 --     zero-alloc raw DMA computation/verification and `Bytes` convenience API).
 
-import net/quic/types as quic-types
-import crypto/tls (CipherSuite, Aes128GcmSha256)
+import crypto/tls (Aes128GcmSha256, CipherSuite)
 import data/bool
 import data/bytes
 import data/core
@@ -27,14 +26,17 @@ import data/result
 import data/wide
 import engine/types
 import net/quic/types (
-  version-is-v2, PacketType, pkt-type-code-initial, pkt-type-code-retry, pkt-type-code-short,
-  pkt-type-code-invalid, packet-type-retry, packet-type-to-long-bits, packet-type-from-long-bits,
-  ConnId, cid-max-len, conn-id-read-raw, conn-id-write-raw, conn-id-to-bytes)
+  ConnId, PacketType, cid-max-len, conn-id-read-raw, conn-id-to-bytes, conn-id-write-raw,
+  packet-type-from-long-bits, packet-type-retry, packet-type-to-long-bits, pkt-type-code-initial,
+  pkt-type-code-invalid, pkt-type-code-retry, pkt-type-code-short, version-is-v2
+)
+import net/quic/types as quic-types
 import net/quic/varint
 import net/tls/fast (
-  AeadKey, aead-key-is-valid, aead-key-new, aead-key-destroy, suite-code-aes128-gcm,
-  suite-code-aes256-gcm, suite-code-chacha20, fast-aes128-gcm-seal-in-place,
-  fast-aes128-gcm-open-in-place, fast-aead-seal-in-place, fast-aead-open-in-place)
+  AeadKey, aead-key-destroy, aead-key-is-valid, aead-key-new, fast-aead-open-in-place,
+  fast-aead-seal-in-place, fast-aes128-gcm-open-in-place, fast-aes128-gcm-seal-in-place,
+  suite-code-aes128-gcm, suite-code-aes256-gcm, suite-code-chacha20
+)
 import net/tls/quic-bridge
 import prim/atomic
 
@@ -463,7 +465,6 @@ data CryptoKey = {
   hw-clmul: U8,
   pad: U8,
   slab-size: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -605,7 +606,6 @@ data PacketHeader = {
   key-phase: U8,
   spin-bit: U8,
   ok: U8,
-
 }
 #[inline(always)]
 #[no-alloc]

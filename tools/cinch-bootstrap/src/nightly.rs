@@ -152,6 +152,62 @@ pub fn collect_stage_link_objects(stage: &Path) -> Result<Vec<PathBuf>, String> 
     Ok(objects)
 }
 
+pub fn is_llvm_bitcode(path: &Path) -> Result<bool, String> {
+    use std::io::Read;
+    let mut f = fs::File::open(path).map_err(|e| format!("open {}: {e}", path.display()))?;
+    let mut magic = [0u8; 4];
+    let n = f.read(&mut magic).map_err(|e| format!("read {}: {e}", path.display()))?;
+    Ok(n == 4 && (magic == [0x42, 0x43, 0xc0, 0xde] || magic == [0xde, 0xc0, 0x17, 0x0b]))
+}
+
+fn resolve_lld() -> Result<PathBuf, String> {
+    if let Some(val) = std::env::var_os("CINCH_LLD") {
+        if !val.is_empty() {
+            let p = PathBuf::from(val);
+            if p.is_file() {
+                return Ok(p);
+            }
+            return Err(format!("CINCH_LLD does not point to an executable file: {}", p.display()));
+        }
+    }
+    if let Some(clang) = std::env::var_os("CINCH_CLANG") {
+        if let Some(dir) = Path::new(&clang).parent() {
+            let sibling = dir.join("ld.lld");
+            if sibling.is_file() {
+                return Ok(sibling);
+            }
+        }
+    }
+    if let Some(found) = sys::which("ld.lld") {
+        return Ok(found);
+    }
+    Err("ThinLTO static packaging requires ld.lld (set CINCH_LLD or install lld)".into())
+}
+
+pub fn materialize_bitcode_objects(
+    objects: &[PathBuf],
+    lld: &Path,
+    output: &Path,
+) -> Result<(), String> {
+    let jobs = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .max(1);
+    let mut cmd = vec![
+        lld.to_string_lossy().into_owned(),
+        "-r".into(),
+        "--lto-O2".into(),
+        format!("--thinlto-jobs={jobs}"),
+    ];
+    for o in objects {
+        cmd.push(o.to_string_lossy().into_owned());
+    }
+    cmd.push("-o".into());
+    cmd.push(output.to_string_lossy().into_owned());
+    checked_cmd(&cmd, None, None)?;
+    Ok(())
+}
+
 pub fn package_nightly(
     ladder: &Path,
     system: &str,
@@ -180,11 +236,30 @@ pub fn package_nightly(
                     .ok_or("base-objects.json missing object")?,
             );
             let runtime = provider.with_file_name("libcinchruntime.a");
+            let mut bitcode_objs = Vec::new();
+            let mut native_objs = Vec::new();
+            for o in objects.into_iter().chain(std::iter::once(provider)) {
+                if is_llvm_bitcode(&o)? {
+                    bitcode_objs.push(o);
+                } else {
+                    native_objs.push(o);
+                }
+            }
+            let mut _lto_scratch: Option<sys::TempDir> = None;
             let mut cmd = vec!["/usr/bin/gcc".into(), "-static".into(), "-no-pie".into()];
-            for o in &objects {
+            if !bitcode_objs.is_empty() {
+                let lld = resolve_lld()?;
+                let scratch = sys::TempDir::new("cinch-nightly-lto-")
+                    .map_err(|e| format!("create temp dir: {e}"))?;
+                let combined = scratch.path().join("stage3-thinlto.o");
+                materialize_bitcode_objects(&bitcode_objs, &lld, &combined)?;
+                cmd.push("-Wl,--gc-sections".into());
+                cmd.push(combined.to_string_lossy().into_owned());
+                _lto_scratch = Some(scratch);
+            }
+            for o in &native_objs {
                 cmd.push(o.to_string_lossy().into_owned());
             }
-            cmd.push(provider.to_string_lossy().into_owned());
             cmd.push(runtime.to_string_lossy().into_owned());
             cmd.extend([
                 "-ldl".into(),

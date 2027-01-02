@@ -1,0 +1,36 @@
+-- expect: run 0
+#![deny(convert_diamond)]
+
+import data/convert (From, FromCommutes, into, via)
+import relation/eq ((==))
+
+data TierA
+  | TierA Int
+
+data TierB
+  | TierB Int
+
+data TierC
+  | TierC Int
+
+instance From_A_B: From TierA TierB
+  from a = case a of
+    TierA n -> TierB (n * 10)
+
+instance From_B_C: From TierB TierC
+  from b = case b of
+    TierB n -> TierC (n * 10)
+
+instance From_A_C: From TierA TierC
+  from a = case a of
+    TierA n -> TierC (n * 100)
+
+instance FromCommutes_A_B_C: FromCommutes TierA TierB TierC
+
+main: Int
+main =
+  let
+    direct = ((into (TierA 7)): TierC)
+    indirect = ((via @TierB (TierA 7)): TierC)
+  in case (direct, indirect) of
+    (TierC d, TierC i) -> if d == 700 && i == 700 then 0 else 1

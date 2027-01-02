@@ -1,0 +1,13 @@
+-- expect: refuse "Disproved" "validated: true"
+
+import data/machine
+
+-- False claim: sign-extending an I8 into I64 and viewing as U64 does NOT stay < 256 for negative inputs.
+sext-i8-to-u64: I8 -> U64
+sext-i8-to-u64 x = wrapping-i64-to-u64 (i8-to-i64 x)
+
+proof bad-sext-bound: (x: I8) -> sext-i8-to-u64 x < 256
+bad-sext-bound x = by bv_decide
+
+main: Int
+main = 0

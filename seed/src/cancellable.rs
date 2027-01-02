@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use crate::arrays::ArrayComputeOp;
 use crate::ast::Span;
 use crate::check::{DictActual, ECore};
-use crate::core::{AllocOp, ConcOp, Core, FnDef, LocalId, ParOp, PlatformOp, PrimOp};
+use crate::core::{ConcOp, Core, FnDef, HeapOp, LocalId, ParOp, PlatformOp, PrimOp};
 use crate::slots::SlotOp;
 use crate::types::{effect_label_hash, EffLabel, EffRow, Mult, RowTail, Ty};
 use crate::{Error, Result};
@@ -690,56 +690,67 @@ fn lower_prim_app(prim: &PrimOp, mut args: Vec<CExpr>, st: &mut LowerState) -> C
                 apply_excess(CExpr::ForceThunk(Box::new(f)), args)
             }
         }
-        PrimOp::Alloc { op, .. } => match op {
-            AllocOp::WithGlobal | AllocOp::WithBump => {
+        PrimOp::Heap { op, .. } => match op {
+            HeapOp::With | HeapOp::In => {
                 if args.len() < 2 {
                     return eta_pad_prim(prim, args, 2, st);
                 }
-                let mk_cap = args.remove(0);
-                let body = args.remove(0);
-                let cap = CExpr::App(Box::new(mk_cap), vec![CExpr::ForeignCall(Vec::new())]);
-                apply_excess(CExpr::App(Box::new(body), vec![cap]), args)
+                let head = args.remove(0);
+                let thunk = args.remove(0);
+                apply_excess(
+                    CExpr::Seq(vec![head], Box::new(CExpr::ForceThunk(Box::new(thunk)))),
+                    args,
+                )
             }
-            AllocOp::WithFixedBuffer | AllocOp::WithPool | AllocOp::WithBudget => {
-                if args.len() < 5 {
-                    return eta_pad_prim(prim, args, 5, st);
+            HeapOp::TryWith => {
+                if args.len() < 4 {
+                    return eta_pad_prim(prim, args, 4, st);
                 }
-                let sz = args.remove(0);
-                let mk_cap = args.remove(0);
-                let body = args.remove(0);
+                let spec = args.remove(0);
+                let thunk = args.remove(0);
                 let on_ok = args.remove(0);
                 let on_err = args.remove(0);
-                let cap = CExpr::App(Box::new(mk_cap), vec![sz]);
-                let res = CExpr::App(Box::new(body), vec![cap]);
+                let res = CExpr::ForceThunk(Box::new(thunk));
                 let joined = CExpr::Join(vec![
                     CExpr::App(Box::new(on_ok), vec![res]),
                     CExpr::App(Box::new(on_err), vec![CExpr::Triv]),
                 ]);
-                apply_excess(joined, args)
+                apply_excess(CExpr::Seq(vec![spec], Box::new(joined)), args)
             }
-            AllocOp::WithCustom => {
-                if args.len() < 4 {
-                    return eta_pad_prim(prim, args, 4, st);
+            HeapOp::Measure => {
+                if args.len() < 3 {
+                    return eta_pad_prim(prim, args, 3, st);
                 }
-                let alloc_fn = args.remove(0);
-                let free_fn = args.remove(0);
-                let mk_cap = args.remove(0);
-                let body = args.remove(0);
-                let cap = CExpr::App(Box::new(mk_cap), vec![CExpr::ForeignCall(Vec::new())]);
-                let hooks = vec![
-                    CExpr::App(Box::new(alloc_fn), vec![CExpr::Triv, CExpr::Triv]),
-                    CExpr::App(Box::new(free_fn), vec![CExpr::Triv, CExpr::Triv, CExpr::Triv]),
-                ];
-                let call = apply_excess(CExpr::App(Box::new(body), vec![cap]), args);
-                CExpr::Seq(hooks, Box::new(call))
-            }
-            AllocOp::CapIn => {
-                if args.len() < 2 {
-                    return eta_pad_prim(prim, args, 2, st);
-                }
-                let cap = args.remove(0);
+                let spec = args.remove(0);
                 let thunk = args.remove(0);
-                apply_excess(CExpr::Seq(vec![cap], Box::new(CExpr::ForceThunk(Box::new(thunk)))), args)
+                let on_res = args.remove(0);
+                let res = CExpr::ForceThunk(Box::new(thunk));
+                let call = CExpr::App(
+                    Box::new(on_res),
+                    vec![res, CExpr::Triv, CExpr::Triv, CExpr::Triv, CExpr::Triv],
+                );
+                apply_excess(CExpr::Seq(vec![spec], Box::new(call)), args)
+            }
+            HeapOp::Open | HeapOp::Use => {
+                if args.len() < 3 {
+                    return eta_pad_prim(prim, args, 3, st);
+                }
+                let spec = args.remove(0);
+                let wrap = args.remove(0);
+                let body = args.remove(0);
+                let handle = CExpr::App(Box::new(wrap), vec![CExpr::Triv]);
+                let call = CExpr::App(Box::new(body), vec![handle]);
+                apply_excess(CExpr::Seq(vec![spec], Box::new(call)), args)
+            }
+            HeapOp::Loop => {
+                if args.len() < 3 {
+                    return eta_pad_prim(prim, args, 3, st);
+                }
+                let spec = args.remove(0);
+                let init = args.remove(0);
+                let step = args.remove(0);
+                let call = CExpr::App(Box::new(step), vec![init]);
+                apply_excess(CExpr::Seq(vec![spec], Box::new(call)), args)
             }
             _ => CExpr::ForeignCall(args),
         },

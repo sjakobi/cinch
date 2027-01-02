@@ -1,0 +1,18 @@
+import category/foldable (Foldable, fold-until, FoldStep, More, Halt)
+import data/list
+#[diverges]
+spin: Nat -> Nat -> Nat
+spin a x = spin a x
+
+ignore: (Nat -> Nat -> Nat) -> Nat -> Nat
+ignore f x = x
+
+forward: (Nat -> Nat -> Nat) -> List Nat -> Nat
+forward f xs = fold-until (\a x -> More (f a x)) 0 xs
+
+#[deny(undeclared-diverges)]
+visit: List Nat -> Nat
+visit xs = {{body}}
+
+main: Int
+main = 0

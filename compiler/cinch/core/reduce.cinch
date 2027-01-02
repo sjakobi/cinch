@@ -136,7 +136,7 @@ import cinch/index
 import cinch/math-tactics
 import cinch/nominal (
   GlobalSymbol, global-data-core-cons, global-data-core-list, global-data-core-nil,
-  global-data-string-length
+  global-data-string-length, interface-global, raw-interface-global
 )
 import cinch/promote (
   PValList, PromotedFn, is-promoted-fn-name, strip-promoted-fn-name
@@ -163,14 +163,14 @@ import cinch/type/subst (
   typed-index-admissible, typed-index-carrier, valid-type
 )
 import cinch/type/syntax (
-  BufferLength, KProp, KType, Kind, TypeFamilyRuleSet, UApp, UArg, UBound, UCompare, UCon, UEnd,
+  BufferLength, KFun, KProp, KType, Kind, TypeFamilyRuleSet, UApp, UArg, UBound, UCompare, UCon, UEnd,
   UError, UForall, UFun, UFunEff, UIndex, UIndexBorrowRead, UIndexByteLength, UIndexCall,
   UIndexConstructor, UIndexForget, UIndexList, UIndexMath, UIndexMeasure, UIndexPromote,
   UIndexStringLength, UIndexStructural, UIndexTuple, UPi, UProofFun, UPropAnd, UPropAscii,
   UPropExists, UPropFinite, UPropForall, UPropIff, UPropImplies, UPropLit, UPropNonNegative,
   UPropNonZero, UPropNonZeroPending, UPropNot, UPropNotNaN, UPropNotNull, UPropOr, UPropOrdered,
   UPropPositive, UQual, URefine, URequire, URigid, URow, UTuple, UType, UUsageArrow, UsageZero,
-  WordToNat, index-measure-name, index-of-type, integer-carrier, integer-literal-valid,
+  WordToNat, in-type-parts, index-measure-name, index-of-type, integer-bounds, integer-carrier, integer-literal-valid,
   nonzero-decimal, normalize-index, promoted-ctor-name, type-text, value-kind
 )
 import data/hash-map as hash-map
@@ -610,10 +610,36 @@ float-builtin-condition: ProofScope -> list/List Proposition -> CoreTerm -> Opti
 float-builtin-condition gamma facts term = case scoped-core-wrapper-call gamma facts term of
   Some actual -> float-primitive-builtin-condition gamma facts actual
   None -> float-primitive-builtin-condition gamma facts term
+method-comparison: ProofScope -> CoreTerm -> CoreTerm -> CoreTerm -> Option Comparison
+method-comparison gamma method first second = case scoped-numeric-method-comparison gamma method first second of
+  Some relation -> Some relation
+  None -> if same-integer-carrier (core-type first) (core-type second)
+    then machine-method-comparison gamma method (core-type first) else None
+
+-- Some machine widths have no TotalFunction encoding. Only accept their
+-- canonical imported dictionaries, with the exact class layout and type.
+-- A checked implementation always takes precedence over this fallback.
+machine-method-comparison: ProofScope -> CoreTerm -> UType -> Option Comparison
+machine-method-comparison gamma method carrier = case (method, carrier) of
+  (CMethod _ ty name owner slot [actual] [CEInstance _ factory dict [] (CEArgumentsEnd _)], UCon word KType) ->
+    (case (integer-bounds carrier, raw-interface-global name, selected-method-body dict slot (scope-bodies gamma)) of
+      (Some _, Some selector, None) ->
+        let base = if word == "U128" || word == "I128" then "data/wide." else "data/machine."
+            matches cls prefix = owner == interface-global cls && dict == interface-global (base <> prefix <> word)
+        in if not (contract-equal actual carrier && contract-equal factory (UApp (UCon owner (KFun KType KType)) carrier)
+          && contract-equal ty (UFun carrier (UFun carrier (UCon "Bool" KType)))) then None
+        else case selector of
+          "relation/eq.Eq.==" | slot == 0 && matches "relation/eq.Eq" "Eq_" -> Some Equal
+          "relation/eq.Eq./=" | slot == 1 && matches "relation/eq.Eq" "Eq_" -> Some Unequal
+          "relation/ord.Ord.<" | slot == 0 && matches "relation/ord.Ord" "Ord_" -> Some Less
+          "relation/ord.Ord.<=" | slot == 1 && matches "relation/ord.Ord" "Ord_" -> Some AtMost
+          "relation/ord.Ord.>" | slot == 2 && matches "relation/ord.Ord" "Ord_" -> Some Greater
+          "relation/ord.Ord.>=" | slot == 3 && matches "relation/ord.Ord" "Ord_" -> Some AtLeast
+          other -> None
+      other -> None)
+  other -> None
 machine-condition: ProofScope -> list/List Proposition -> CoreTerm -> Option Proposition
-machine-condition gamma facts term = case (case term of
-    CApply _ _ (CApply _ _ (CMethod _ _ name _ _ _ [CEInstance _ _ _ [] (CEArgumentsEnd _)]) first) second -> Some ("method:" <> name, [first, second])
-    other -> core-primitive-operation gamma facts (case scoped-core-wrapper-call gamma facts term of Some actual -> actual; None -> term)) of
+machine-condition gamma facts term = case core-primitive-operation gamma facts (case scoped-core-wrapper-call gamma facts term of Some actual -> actual; None -> term) of
   Some (operation, [first, second]) | same-integer-carrier (core-type first) (core-type second) ->
     (case (machine-comparison operation (core-type first), core-arithmetic gamma facts first, core-arithmetic gamma facts second) of
       (Some relation, Some a, Some b) -> Some (PCompare relation a b)
@@ -638,7 +664,7 @@ scoped-core-condition gamma facts term = if not (bool-type (core-type term)) the
   CApply s ty (CApply partial function method first) second ->
     (case float-builtin-condition gamma facts term of
       Some fp -> Some fp
-      None -> case scoped-numeric-method-comparison gamma method first second of
+      None -> case method-comparison gamma method first second of
         Some relation -> case core-arithmetic gamma facts first of
           Some a -> case core-arithmetic gamma facts second of Some b -> Some (PCompare relation a b); None -> None
           None -> None
@@ -1210,14 +1236,18 @@ certified-refinement gamma facts ty evidence body = case refinement-goal gamma f
   Some goal -> check-proof (goal-assumptions gamma facts [goal]) goal evidence
   None -> False
 forgotten: ProofScope -> list/List Proposition -> UType -> CoreTerm -> Bool
-forgotten gamma facts carrier body = case refinement-view (core-type body) of
-  actual | qualified-closure carrier -> valid-type actual && valid-type carrier
-    && contract-equal (closure-arrow actual) (closure-arrow carrier) && proof-term gamma facts body
-  URefine id name domain predicate -> valid-type (core-type body) && contract-equal carrier domain && proof-term gamma facts body
-  UTuple fields -> (case carrier of
-    UTuple targets -> valid-type (core-type body) && valid-type carrier && forgotten-tuple-fields fields targets && proof-term gamma facts body
-    other -> False)
-  other -> False
+forgotten gamma facts carrier body = case in-type-parts (core-type body) of
+  Some (_, inner) -> valid-type (core-type body) && valid-type carrier
+    && (contract-equal carrier inner || (case refinement-view inner of URefine _ _ base _ -> contract-equal carrier base; _ -> False))
+    && proof-term gamma facts body
+  None -> case refinement-view (core-type body) of
+    actual | qualified-closure carrier -> valid-type actual && valid-type carrier
+      && contract-equal (closure-arrow actual) (closure-arrow carrier) && proof-term gamma facts body
+    URefine id name domain predicate -> valid-type (core-type body) && contract-equal carrier domain && proof-term gamma facts body
+    UTuple fields -> (case carrier of
+      UTuple targets -> valid-type (core-type body) && valid-type carrier && forgotten-tuple-fields fields targets && proof-term gamma facts body
+      other -> False)
+    other -> False
 
 #[diverges]
 proof-refined-term: ProofScope -> list/List Proposition -> CoreTerm -> Bool
@@ -2245,7 +2275,7 @@ actual-index-scoped gamma facts term = case term of
     case core-tuple-fields carrier of
       Some types -> case actual-tuple-indices gamma facts types fields of
         Some values -> let index = UIndexTuple carrier values in
-          if valid-type index && typed-index-admissible index then Some index else None
+          if typed-index-admissible index then Some index else None
         None -> None
       None -> None
   other -> case scoped-structural-call-index gamma facts term of
@@ -2678,7 +2708,7 @@ core-strict-functional-term fuel gamma visiting term = if fuel == 0 || not (core
   CIf sp ty test yes no -> core-strict-functional-term (fuel - 1) gamma visiting test && core-strict-functional-term (fuel - 1) gamma visiting yes && core-strict-functional-term (fuel - 1) gamma visiting no
   CCase sp ty scrutinee alternatives -> core-strict-functional-term (fuel - 1) gamma visiting scrutinee && core-strict-functional-alternatives (fuel - 1) gamma visiting alternatives
   CTuple sp ty fields -> core-strict-functional-arguments (fuel - 1) gamma visiting fields
-  CPrimitive sp ty operation arguments -> (operation == "+" || operation == "-" || operation == "*" || operation == "/" || operation == "negate" || operation == "==" || operation == "/=" || operation == "<" || operation == "<=" || operation == ">" || operation == ">=" || operation == "&&" || operation == "||" || operation == "not") && core-strict-functional-arguments (fuel - 1) gamma visiting arguments
+  CPrimitive sp ty operation arguments -> (operation == "allow-alloc" || operation == "+" || operation == "-" || operation == "*" || operation == "/" || operation == "negate" || operation == "==" || operation == "/=" || operation == "<" || operation == "<=" || operation == ">" || operation == ">=" || operation == "&&" || operation == "||" || operation == "not") && core-strict-functional-arguments (fuel - 1) gamma visiting arguments
   CForget sp ty body -> core-strict-functional-term (fuel - 1) gamma visiting body
   CProved sp ty certificate body -> core-strict-functional-term (fuel - 1) gamma visiting body
   CRefine sp ty certificate body -> core-strict-functional-term (fuel - 1) gamma visiting body
@@ -3686,6 +3716,7 @@ core-bv-scalar-term fuel gamma visiting term = if fuel == 0 || not (core-bv-scal
     CLet sp ty id name scheme rhs body -> body-schemes-equal scheme (mono (core-type rhs)) && core-bv-scalar-terms (fuel - 1) gamma visiting [rhs, body]
     CIf sp ty test yes no -> core-bv-scalar-terms (fuel - 1) gamma visiting [test, yes, no]
     CForget sp ty body -> core-bv-scalar-term (fuel - 1) gamma visiting body
+    CPrimitive sp ty "allow-alloc" (CArgument _ body (CArgumentsEnd _)) -> core-bv-scalar-term (fuel - 1) gamma visiting body
     CProved sp ty certificate body -> core-bv-scalar-term (fuel - 1) gamma visiting body
     CRefine sp ty certificate body -> core-bv-scalar-term (fuel - 1) gamma visiting body
     CRefineProof sp ty certificate body -> core-bv-scalar-term (fuel - 1) gamma visiting body
@@ -3934,6 +3965,7 @@ core-bytes-eval fuel gamma facts locals term world = if fuel == 0 || not (contra
   CRefine sp ty certificate body -> core-bytes-eval (fuel - 1) gamma facts locals body world
   CRefineProof sp ty certificate body -> core-bytes-eval (fuel - 1) gamma facts locals body world
   CForget sp ty body -> core-bytes-eval (fuel - 1) gamma facts locals body world
+  CPrimitive sp ty "allow-alloc" (CArgument _ body (CArgumentsEnd _)) -> core-bytes-eval (fuel - 1) gamma facts locals body world
   CProved sp ty certificate body -> core-bytes-eval (fuel - 1) gamma facts locals body world
   other -> None
 core-bytes-alternatives: Nat -> ProofScope -> list/List Proposition -> list/List (Nat, CoreBytesValue) -> CoreBytesValue -> CoreTerm -> CoreBytesWorld -> Option (CoreBytesValue, CoreBytesWorld)

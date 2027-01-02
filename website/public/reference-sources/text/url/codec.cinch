@@ -6,14 +6,17 @@
 -- 16-byte SIMD classifiers skip complete ordinary spans over checked byte buffers.
 -- Checked bulk copies write percent triplets and ordinary runs.
 
-import text/url/error (InvalidEscape, InvalidHost, Failure, failure)
 import data/bytes
 import data/machine
 import data/nat
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
 import data/wide
+import text/url/error (Failure, InvalidEscape, InvalidHost, failure)
 
 export Encoding, Path, PathSegment, Host, Zone, UserPassword, QueryComponent, Fragment
 export escape, unescape, escaped-length, unescape-path-hint, unescape-fragment-hint

@@ -660,6 +660,8 @@ pub struct TypeExport {
     pub mult: Option<String>,
     /// M1.3c Area 4: `Some("Local" | "Package" | "World")` when declared via `open data`.
     pub open_scope: Option<String>,
+    /// Optional explicit `#[role(...)]` parameter annotations (`"nominal"`, `"representational"`, `"phantom"`, etc.).
+    pub roles: Option<Vec<String>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -1649,6 +1651,9 @@ impl Iface {
                     if let (JsonValue::Obj(row), Some(os)) = (&mut value, &t.open_scope) {
                         row.insert("open_scope".into(), os.into());
                     }
+                    if let (JsonValue::Obj(row), Some(rs)) = (&mut value, &t.roles) {
+                        row.insert("roles".into(), rs.into());
+                    }
                     value
                 }),
             ),
@@ -2210,6 +2215,15 @@ impl Iface {
                     Some(JsonValue::Null) | None => None,
                     Some(v) => Some(v.as_str()?.to_string()),
                 },
+                roles: match o.get("roles") {
+                    Some(JsonValue::Null) | None => None,
+                    Some(v) => Some(
+                        v.as_array()?
+                            .iter()
+                            .map(|e| Ok(e.as_str()?.to_string()))
+                            .collect::<Result<Vec<_>, ParseError>>()?,
+                    ),
+                },
             };
             if let Some(proof) = &exported.ownership {
                 if !matches!(exported.kind.as_str(), "data" | "record") || proof.kind != "data"
@@ -2630,10 +2644,18 @@ impl Iface {
             return Err(ParseError("missing key call_summary".into()));
         };
         let mut extra = BTreeMap::new();
-        for key in ["type_families", "data_families", "promoted_ctors", "data_param_kinds", "promoted_fns", "native_module", "parent_module", "type_aliases", "type_slots", "structural_aliases", "family_layout", "typed_templates", "prim_evidence", "meta_snapshots", "byte_free_units"] {
+        for key in ["type_families", "data_families", "promoted_ctors", "data_param_kinds", "promoted_fns", "native_module", "effect_refinements", "parent_module", "type_aliases", "type_slots", "structural_aliases", "family_layout", "typed_templates", "prim_evidence", "meta_snapshots", "byte_free_units"] {
             if let Some(v) = exports_obj.get(key) {
                 extra.insert(key.to_string(), v.clone());
             }
+        }
+        // A schema-10 migration intentionally drops schema-1 bodies.
+        // Validate first, then drop the proof along with its witness.
+        if crate::native_wire::effects::replay(&extra, &values).is_none() {
+            return Err(ParseError("invocation contract does not match the defining body".into()));
+        }
+        if legacy_schema10 {
+            extra.remove("effect_refinements");
         }
         if let Some(table) = extra.get_mut("native_module") {
             if legacy_schema10 {
@@ -4302,6 +4324,7 @@ mod tests {
             share: false,
             mult: None,
             open_scope: None,
+            roles: None,
             name: "Tree".into(),
             identity: "Main.Tree".into(),
             params: vec!["a".into()],
@@ -4523,6 +4546,7 @@ mod tests {
             share: true,
             mult: None,
             open_scope: None,
+            roles: None,
         });
         let text = iface.to_json();
         assert!(text.contains("\"private\":true"), "private ctor must serialize private flag");
@@ -4556,6 +4580,7 @@ mod tests {
             share: false,
             mult: None,
             open_scope: None,
+            roles: None,
         });
         let text = iface.to_json();
         let decoded = Iface::from_json(&text).expect("complete private field proof");

@@ -1,0 +1,30 @@
+-- expect: refuse "decrease"
+-- The old 512-step walk missed the call under 180 nested applications.
+keep: Nat -> Nat
+keep n = n
+
+#[decreases(n)]
+walk: (n: Nat) -> Nat
+walk n =
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  keep (keep (keep (keep (keep (keep (keep (keep (keep (keep (
+  walk n))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+
+main: Int
+main = 0

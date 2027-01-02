@@ -7,6 +7,7 @@ import prim/atomic
 import store/wal/format
 import store/wal/engine as engine
 import store/wal/spec
+import mem/heap (no-alloc)
 
 #[no-alloc]
 check-format-no-alloc: I64 -> I64 -> [MVar] U32

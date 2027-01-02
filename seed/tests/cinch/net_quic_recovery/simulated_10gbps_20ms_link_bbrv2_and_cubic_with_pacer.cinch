@@ -17,6 +17,7 @@ import net/quic/bbr (
   cubic-destroy, cubic-on-ack, cubic-on-loss, cubic-cwnd, cubic-pacing-rate)
 import net/quic/pacer (can-send-now, next-burst-time-ns)
 import prim/atomic
+import mem/heap (no-alloc)
 
 -- Link parameters: 10 Gbps (1,250,000,000 B/s), 20 ms propagation RTT,
 -- 12,000 B GSO bursts (10 * 1200B MSS) => 9,600 ns serialization per burst,

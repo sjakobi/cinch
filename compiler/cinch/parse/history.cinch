@@ -1,0 +1,52 @@
+-- Each block owns its declaration history, including synthesized hints from
+-- query, hotpatch and static declarations. Only direct children are visible
+-- here. Preserve the full reversed list for recovery and block-wide rewrites.
+import cinch/ast (DDecl, DDeclsEnd, DInlineHint, DUnrollHint, Decl)
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list (List)
+import data/option (None, Some)
+
+export History, empty, prior-hints, push, push-all, push-flat, reversed
+
+data History = {
+  items: List Decl,
+  hints: HashMap String (List Decl),
+}
+
+empty: History
+empty = History [] hash-map/empty
+
+reversed: History -> List Decl
+reversed history = history.items
+
+prior-hints: String -> History -> List Decl
+prior-hints name history = case hash-map/lookup name (history.hints) of
+  Some hints -> hints
+  None -> []
+
+-- Keep the original declarations so duplicate checks use exactly the same
+-- family classification for aliases, malformed hints and generated hints.
+push: Decl -> History %1 -> History
+push d (History items hints) =
+  let add = \name -> case hash-map/lookup name hints of
+        Some prior -> hash-map/insert name (d : prior) hints
+        None -> hash-map/insert name [d] hints
+      updated = case d of
+        DInlineHint _ name _ -> add name
+        DUnrollHint _ name _ -> add name
+        _ -> hints
+  in History (d : items) updated
+
+-- The attribute parser already produces a reversed group. Prepend it in
+-- its existing order, after all attributes have seen the same prior block.
+push-all: List Decl -> History %1 -> History
+push-all ds history = case ds of
+  [] -> history
+  d : rest -> push d (push-all rest history)
+
+push-flat: Decl -> History %1 -> History
+push-flat d history = case d of
+  DDecl _ first rest -> push-flat rest (push-flat first history)
+  DDeclsEnd _ -> history
+  other -> push other history

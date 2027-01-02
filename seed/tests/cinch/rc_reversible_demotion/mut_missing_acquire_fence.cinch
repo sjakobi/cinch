@@ -1,0 +1,72 @@
+-- expect: refuse "invariant"
+-- Negative mutation #1: omits `fence(Acquire)` when `is_unique` demotes
+-- `rc == -1 -> +1`, leaving T1's prior Release writes un-acquired before T0's
+-- FBIP in-place mutation. The `machine` verifier MUST reject this!
+
+import data/bool
+import data/machine
+import data/option
+
+mode-freed: U8
+mode-freed = 0
+
+mode-st: U8
+mode-st = 1
+
+mode-mt: U8
+mode-mt = 2
+
+data MutAcqState = {
+  p-mode: U8,
+  p-cnt: U8,
+  p-own0: U8,
+  p-own1: U8,
+  p-pending-rel-t0: Bool,
+  race-violation: Bool,
+}
+
+mut-init: MutAcqState
+mut-init = MutAcqState {
+  p-mode = mode-st,
+  p-cnt = 1,
+  p-own0 = 1,
+  p-own1 = 0,
+  p-pending-rel-t0 = False,
+  race-violation = False,
+}
+
+act-share: MutAcqState -> Option MutAcqState
+act-share s =
+  if eq-u8 s.p-mode mode-st && eq-u8 s.p-own0 1 then
+    Some (MutAcqState { ..s, p-mode = mode-mt, p-cnt = 2, p-own0 = 1, p-own1 = 1 })
+  else None
+
+act-drop-t1: MutAcqState -> Option MutAcqState
+act-drop-t1 s =
+  if eq-u8 s.p-own1 1 && eq-u8 s.p-cnt 2 then
+    Some (MutAcqState { ..s, p-cnt = 1, p-own1 = 0, p-pending-rel-t0 = True })
+  else None
+
+-- BUG: demotes `-1 -> +1` and mutates in-place WITHOUT executing `fence(Acquire)`!
+act-buggy-demote-no-acquire: MutAcqState -> Option MutAcqState
+act-buggy-demote-no-acquire s =
+  if eq-u8 s.p-own0 1 && eq-u8 s.p-mode mode-mt && eq-u8 s.p-cnt 1 then
+    Some (MutAcqState {
+      ..s,
+      p-mode = mode-st,
+      race-violation = s.race-violation || s.p-pending-rel-t0,
+    })
+  else None
+
+machine MutMissingAcquireMachine
+  state = MutAcqState
+  init = mut-init
+  actions = [act-share, act-drop-t1, act-buggy-demote-no-acquire]
+  max_states = 512
+
+#[invariant(MutMissingAcquireMachine)]
+noRaceWithoutAcquire: MutAcqState -> Bool
+noRaceWithoutAcquire = (\s -> not s.race-violation)
+
+main: Int
+main = 0

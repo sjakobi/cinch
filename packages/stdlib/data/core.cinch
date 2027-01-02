@@ -21,10 +21,12 @@
 export List (..), Option (..)
 export Result (..)
 
+#[role(representational)]
 data List a
   | Nil: List a
   | Cons: a -> List a -> List a
 
+#[role(representational)]
 data Option a
   | None: Option a
   | Some: a -> Option a
@@ -32,6 +34,7 @@ data Option a
 -- `Result` is here for the same reason: `Data.Result`'s
 -- `partition-results` and `results` consume a `List`, and it too is
 -- checked before `Data.List`.
+#[role(representational, representational)]
 data Result e a
   | Err: e -> Result e a
   | Ok: a -> Result e a

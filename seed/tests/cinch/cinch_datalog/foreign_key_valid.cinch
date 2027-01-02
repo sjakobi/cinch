@@ -1,0 +1,59 @@
+-- expect: run 0
+import data/query as query
+import data/reflect (Span)
+import data/table (Closed, Open, Table, open)
+import meta/attr (Attached, OnFunction, attr)
+import meta/tables (foreign-key)
+import meta/tables as compiler
+
+decl-user: Table Closed (Attached Int)
+decl-user = attr [OnFunction]
+
+decl-order: Table Closed (Attached (Int, Int))
+decl-order = attr [OnFunction]
+
+data UserRow = {
+  id: Int,
+  span: Span,
+} deriving (Eq)
+
+data OrderRow = {
+  order-id: Int,
+  user-id: Int,
+  span: Span,
+} deriving (Eq)
+
+users: Table Open UserRow
+users = open
+
+orders: Table Open OrderRow
+orders = open
+
+meta insert users $ do
+  u <- decl-user
+  pure (UserRow { id = u.value, span = u.span })
+
+meta insert orders $ do
+  o <- decl-order
+  case o.value of
+    (oid, uid) -> pure (OrderRow { order-id = oid, user-id = uid, span = o.span })
+
+meta insert compiler/diagnostics (foreign-key "E-FK-USER" (.span) orders (.user-id) users (.id))
+
+#[decl-user(1)]
+#[decl-order(101, 1)]
+alice-checkout: Int -> Int
+alice-checkout x = x + 1
+
+#[decl-user(2)]
+#[decl-order(102, 2)]
+bob-checkout: Int -> Int
+bob-checkout x = x + 2
+
+main: Int
+main =
+  if query/count (query/into-query users) == 2
+     && query/count (query/into-query orders) == 2
+     && alice-checkout 10 + bob-checkout 20 == 33
+  then 0
+  else 1

@@ -1,0 +1,5 @@
+#[noinline]
+hinted: Int -> Int
+{{groups}}
+#[inline(never)]
+hinted x = x

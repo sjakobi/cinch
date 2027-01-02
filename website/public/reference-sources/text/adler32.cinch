@@ -10,9 +10,12 @@ import algebra/bits
 import data/bytes hiding (set)
 import data/bytes/word
 import data/machine hiding (BigEndian, LittleEndian)
-import data/nat hiding (sub, add)
+import data/nat hiding (add, sub)
 import data/result
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, join)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, join, load-le64-at,
+  load-u128-at, sb-clear, sb-len, sb-new
+)
 import data/wide
 import text/binary
 
@@ -186,4 +189,3 @@ adler16 w0 w1 = with (add = WrappingAddU64) in with (mul = WrappingMulU64) in
     w-odd = (odd * 0x0007000500030001) >> 48
     weighted = (s0 << 3) + (w-even + w-odd)
   in total | (weighted << 32)
-

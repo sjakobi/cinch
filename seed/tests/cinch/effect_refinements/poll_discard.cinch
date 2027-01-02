@@ -1,0 +1,3 @@
+do
+  _ <- {{poll}} ()
+  worker n

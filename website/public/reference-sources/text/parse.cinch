@@ -52,12 +52,6 @@
 --     source first (`Text.Lex`), so a lex failure is one bundle error,
 --     not a resumable stream.
 
-import text/lex as lex
-import data/string as string
-import text/lex (
-  Span, span-start, span-col, Token, TVar, TCon, TOp, TInt, TFloat, TStr, TChar, TWord, TPunct, TEOF,
-  LToken, lt-span, lt-token, error-message, Tokens, Fail, bytes-slice, source)
-import text/lex/token (spelling)
 import data/bool
 import data/bytes hiding (len)
 import data/char hiding (lt)
@@ -65,7 +59,17 @@ import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
-import data/string hiding (join, sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, join, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import text/lex (
+  Fail, LToken, Span, TChar, TCon, TEOF, TFloat, TInt, TOp, TPunct, TStr, TVar, TWord, Token,
+  Tokens, bytes-slice, error-message, lt-span, lt-token, source, span-col, span-start
+)
+import text/lex as lex
+import text/lex/token (spelling)
 import text/scan (join as scan-string-join)
 
 export ErrorItem, ITok, ILabel, IEnd

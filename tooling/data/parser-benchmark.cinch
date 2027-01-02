@@ -1,0 +1,59 @@
+import cinch/ast
+import cinch/parse (parse-program-with-index-tuned)
+import cinch/parallel (parse-nat-word, throughput-tuning)
+import data/hash-map as hash-map
+import data/list as list
+import data/machine (wrapping-sub-u64)
+import data/path (from-string)
+import data/string (concat-all, from-u64)
+import effect/clock (monotonic-ns)
+import effect/env as env
+import effect/fs (read, write)
+import text/lex (span-end, span-line, span-start)
+import text/parse (Failed, Parsed)
+
+-- Force the result and verify module order and source coordinates without
+-- including another traversal of every declaration in the timing.
+describe: list/List Module -> list/List String
+describe modules = case modules of
+  [] -> []
+  Module sp name decls : rest ->
+    name : " " : from-u64 (span-start sp) : " " : from-u64 (span-end sp)
+      : " " : from-u64 (span-line sp) : "\n" : describe rest
+
+-- Only the report escapes. Time the return separately so teardown includes
+-- dropping the program and soft diagnostics, plus the small cost of return.
+#[inline(never)]
+parse-report: Nat -> Bytes -> [IO] Option (U64, String, U64)
+parse-report workers b = case parse-program-with-index-tuned (throughput-tuning workers) "input" b hash-map/empty of
+  Failed bundle -> None
+  Parsed p soft -> case monotonic-ns of
+    stop ->
+      let report = concat-all (describe (p.modules)) in
+      case monotonic-ns of
+        release -> Some (stop, report, release)
+
+run: Nat -> [IO] Int
+run workers = case read (from-string "input.cinch") of
+  Err e -> 1
+  Ok b -> case monotonic-ns of
+    start -> case parse-report workers b of
+      None -> 2
+      Some (stop, report, release) -> case monotonic-ns of
+        done ->
+          let elapsed = from-u64 (wrapping-sub-u64 stop start)
+              teardown = from-u64 (wrapping-sub-u64 done release) in
+          case write (from-string "parse-ns.txt") (to-bytes elapsed) of
+            Err e -> 4
+            Ok saved -> case write (from-string "teardown-ns.txt") (to-bytes teardown) of
+              Err e -> 5
+              Ok timed -> case write (from-string "result.txt") (to-bytes report) of
+                Ok written -> 0
+                Err e -> 3
+
+main: [IO] Int
+main = case env/get "CINCH_THREADS" of
+  Ok value -> case parse-nat-word value of
+    Some workers -> run workers
+    None -> 6
+  Err _ -> run 0

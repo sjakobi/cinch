@@ -5,13 +5,16 @@
 -- indices. Every call returns the advanced stream with its own copy of the
 -- permutation, so earlier streams remain usable and replay the same keystream.
 
-import data/bytes as bytes
 import algebra/bits
 import data/bytes hiding (set)
+import data/bytes as bytes
 import data/machine
 import data/nat
 import data/result
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-clear, sb-len, sb-new
+)
 import text/show (nat-to-string)
 
 export Rc4 (..), Error, InvalidKeySize, error-message, new, xor

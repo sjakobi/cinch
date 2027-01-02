@@ -1,0 +1,81 @@
+-- expect: run 0
+import data/bool
+import data/bytes as bytes
+import data/nat
+import data/path (from-string)
+import data/result
+import data/string hiding (from-int, from-i64)
+import effect/file as file
+import effect/net (close, connect, read, write)
+import effect/scheduler (with-scheduler, work-stealing)
+
+tcp-worker: [IO] Result LoadError Nat
+tcp-worker = do
+  conn <- connect "127.0.0.1" __PORT__
+  case conn of
+    Err _ -> Err (LoadError 1)
+    Ok s -> do
+      wrote <- write s (to-bytes "ping")
+      case wrote of
+        Err _ -> do
+          c <- close s
+          case c of _ -> Err (LoadError 2)
+        Ok _ -> do
+          got <- read s 4
+          c <- close s
+          case (c, got) of
+            (_, Ok bs) ->
+              case from-bytes bs of
+                Some "pong" -> Ok 1
+                _ -> Err (LoadError 3)
+            (_, Err _) -> Err (LoadError 4)
+
+file-worker: [IO] Result LoadError Nat
+file-worker =
+  let p = from-string "__TMP_FILE__" in do
+  opened <- file/create p
+  case opened of
+    Err _ -> Err (LoadError 10)
+    Ok h -> do
+      wrote <- file/write h (to-bytes "async-ok")
+      case wrote of
+        Err _ -> do
+          c <- file/close h
+          case c of _ -> Err (LoadError 11)
+        Ok _ -> do
+          flushed <- file/flush h
+          case flushed of
+            Err _ -> do
+              c <- file/close h
+              case c of _ -> Err (LoadError 12)
+            Ok _ -> do
+              got <- file/read-at h 0 8
+              c <- file/close h
+              case (c, got) of
+                (_, Ok bs) ->
+                  case from-bytes bs of
+                    Some "async-ok" -> Ok 2
+                    _ -> Err (LoadError 13)
+                (_, Err _) -> Err (LoadError 14)
+
+sleep-worker: forall r. [IO, Cancel r] Result LoadError Nat
+sleep-worker = do
+  _ <- ioSleep 20
+  Ok 4
+
+#[diverges]
+main: [Async r, IO r, Cancel r] Int
+main = with-scheduler work-stealing (do
+  res <- withScope (\scope -> do
+    h12 <- spawn scope (\() -> do
+      h1 <- spawn scope (\() -> tcp-worker)
+      h2 <- spawn scope (\() -> file-worker)
+      joinAllOrCancel scope h1 h2)
+    h3 <- spawn scope (\() -> sleep-worker)
+    joined <- joinAllOrCancel scope h12 h3
+    case joined of
+      Err e -> Err e
+      Ok ((a, b), c) -> Ok (a + b + c))
+  case res of
+    Ok 7 -> 0
+    _ -> 1)

@@ -74,7 +74,7 @@ primitive: String -> Bool
 primitive name = elem name ["Int", "Nat", "Bool", "Unit", "()", "String", "Char", "Bytes", "Symbol", "Isize", "Usize", "I8", "I16", "I32", "I64", "U8", "U16", "U32", "U64", "I128", "U128", "F32", "F64"]
 primitive-kinds: TypeContext
 primitive-kinds =
-  let builtins = [("(->)", arrow-constructor-kind), ("Copy", KFun KType KType), ("Kernel", KFun KType KType), ("Boxed", KFun KType KType), ("Share", KFun KType KType), ("Nonempty", KFun KType KType), ("Direct", KFun KRow KType), ("Concurrent", KFun KRow KType), ("ParSafe", KFun KRow KType), ("Runtime", KFun KRegion KType), ("Sing", KFun KType (KFun KType KType)), ("Same", KFun KType (KFun KType KType)), ("FixedArray", KFun (KValue (UCon "Nat" KType)) (KFun KType KType))] <> ownership-type-kinds <> managed-kinds <> foreign-pointer-kinds <> array-kinds <> cell-kinds <> (("b.Scope", scope-kind) : ("b.Task", task-kind) : ("b.Io", KFun KRegion KType) : ("b.Dec", KFun KProp KType) : (map-primitive primitive-type-names)) in
+  let builtins = [("(->)", arrow-constructor-kind), ("Copy", KFun KType KType), ("Kernel", KFun KType KType), ("Boxed", KFun KType KType), ("Share", KFun KType KType), ("Nonempty", KFun KType KType), ("Direct", KFun KRow KType), ("Concurrent", KFun KRow KType), ("ParSafe", KFun KRow KType), ("Runtime", KFun KRegion KType), ("Apart", KFun KType (KFun KType KType)), ("ReprInto", KFun KType (KFun KType KType)), ("Sing", KFun KType (KFun KType KType)), ("Same", KFun KType (KFun KType KType)), ("FixedArray", KFun (KValue (UCon "Nat" KType)) (KFun KType KType))] <> ownership-type-kinds <> managed-kinds <> foreign-pointer-kinds <> array-kinds <> cell-kinds <> (("b.Scope", scope-kind) : ("b.Task", task-kind) : ("b.Io", KFun KRegion KType) : ("b.Dec", KFun KProp KType) : (map-primitive primitive-type-names)) in
   TypeContext False (kind-declarations builtins) ([], hash-map/empty, hash-map/empty, hash-map/empty, RecordIndex hash-map/empty None) [] [ByteObservation "#kernel.bytes-length" None] [] [] primitive-payloads empty-family-context
 -- | Install finite owned-array payload authority only with the sealed primitive kind.
 primitive-payloads: list/List PayloadCertificate
@@ -171,7 +171,6 @@ later-head-for-args head arguments = case head of
   other -> head
 unqualified-name: String -> Bool
 unqualified-name name = no-dot-bytes (to-bytes name) 0
-#[diverges]
 no-dot-bytes: Bytes -> Nat -> Bool
 no-dot-bytes bs idx =
   if idx < len bs then
@@ -345,7 +344,6 @@ result-type ty = case arrow-shape ty of UPi id name a row b -> result-type b; UF
 #[diverges]
 domains: UType -> list/List UType
 domains ty = case arrow-shape ty of UPi id name a row b -> a : (domains b); UFun a b -> a : (domains b); UFunEff a row b -> a : (domains b); UProofFun predicate row result -> predicate : (domains result); other -> []
-#[diverges]
 prelim-mod-nat: Nat -> Nat -> Nat
 prelim-mod-nat n a = if a <= 1 then 0 else if a <= n then prelim-mod-nat (n - a) a else n
 
@@ -477,7 +475,6 @@ elided-borrow-return-err = "region-elided `Ref` / `Mut` is only allowed in funct
 add-elided-used-name: String -> list/List String -> list/List String
 add-elided-used-name n used = if n == "" || elem n used then used else n : used
 
-#[diverges]
 collect-type-expr-names: TypeExpr -> list/List String -> list/List String
 collect-type-expr-names ty used = case ty of
   TName _ n -> add-elided-used-name n used

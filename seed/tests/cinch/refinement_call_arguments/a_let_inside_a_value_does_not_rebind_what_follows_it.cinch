@@ -1,0 +1,57 @@
+-- expect: run 0
+-- `cap`'s result type names its argument, so a `let` inside the value stays in scope of what
+-- follows it. Its name does not: the last `n` of each function is the function's own parameter.
+cap: (n: I64) -> Option { r: I64 | r <= n }
+cap n = Some n
+
+plain: I64 -> Option I64
+plain n = Some n
+
+inferred: I64 -> I64 -> I64
+inferred m n =
+  let v = (let n = wrapping-sub-i64 m 1 in cap n)
+  in n
+
+refined: I64 -> I64 -> { r: I64 | r <= 100 }
+refined m n =
+  let v = (let n = wrapping-sub-i64 m 1 in cap n)
+  in if n <= 100 then n else 0
+
+grouped: I64 -> I64 -> I64
+grouped m n =
+  let v = (let n = wrapping-sub-i64 m 1 in cap n)
+      w = n
+  in w
+
+nested: I64 -> I64 -> I64
+nested m n =
+  let v = (let n = wrapping-sub-i64 m 1 in let k = m in cap n)
+  in n
+
+local: I64 -> I64 -> I64
+local m n = n
+  where v = (let n = wrapping-sub-i64 m 1 in cap n)
+
+step: I64 -> I64 -> [IO] I64
+step m n = do
+  v <- (let n = wrapping-sub-i64 m 1 in cap n)
+  n
+
+renamed: I64 -> I64 -> I64
+renamed m n =
+  let v = (let k = wrapping-sub-i64 m 1 in cap k)
+  in n
+
+unnamed: I64 -> I64 -> I64
+unnamed m n =
+  let v = (let n = wrapping-sub-i64 m 1 in plain n)
+  in n
+
+pure-ones: Bool
+pure-ones = inferred 10 100 == 100 && refined 10 100 == 100 && grouped 10 100 == 100
+  && nested 10 100 == 100 && local 10 100 == 100 && renamed 10 100 == 100 && unnamed 10 100 == 100
+
+main: [IO] Int
+main = do
+  stepped <- step 10 100
+  if stepped == 100 && pure-ones then 0 else 1

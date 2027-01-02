@@ -19,7 +19,7 @@ import data/bool
 import data/bytes
 import data/machine
 import data/nat
-import data/result
+import data/result hiding (is-err)
 import engine/types
 
 #[when(target/os == Linux)]

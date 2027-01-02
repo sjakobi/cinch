@@ -1,0 +1,19 @@
+-- expect: check
+import data/bytes as bytes
+
+sample: Bytes -> Nat -> Nat
+sample b i = if i < bytes/len b then bytes/get b i else 0
+
+digit: Nat -> Bytes -> Bool
+digit j s = sample s j >= 48 && sample s j <= 57
+
+scan: Bytes -> Nat -> Nat
+scan buf pos = if digit pos buf then scan buf (pos + 1) else pos
+
+advance: Nat -> Bytes -> Nat
+advance n b = case digit n b of
+  True -> advance (n + 1) b
+  False -> n
+
+main: Int
+main = 0

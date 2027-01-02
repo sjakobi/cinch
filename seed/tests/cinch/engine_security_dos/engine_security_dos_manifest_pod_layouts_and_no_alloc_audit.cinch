@@ -3,6 +3,7 @@ import data/bool
 import data/machine
 import engine/security/dos
 import engine/types
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-dos-all-hot: Guard -> I64 -> I64 -> U64 -> [MVar] U32

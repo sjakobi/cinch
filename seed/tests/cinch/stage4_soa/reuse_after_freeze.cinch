@@ -1,0 +1,12 @@
+import cinch/soa/storable (ColBuilder, cbuild-with-capacity, cbuild-push-only, freeze-col, fcol-length)
+import data/machine (eq-u64)
+
+use-twice: (ColBuilder U64 U64) %1 -> Int
+use-twice b =
+  let
+    first = freeze-col b
+    second = freeze-col (cbuild-push-only b 42)
+  in if eq-u64 (fcol-length first) (fcol-length second) then 1 else 0
+
+main: Int
+main = use-twice (cbuild-push-only (cbuild-with-capacity 2: ColBuilder U64 U64) 7)

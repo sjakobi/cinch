@@ -1,0 +1,10 @@
+-- expect: check
+data Wrapper a b
+  | Wrap: a -> (b -> Nat) -> Wrapper a b
+
+data Rose
+  | Tip: Rose
+  | Branch: Wrapper (Wrapper Rose Nat) Nat -> Rose
+
+main: Int
+main = 0

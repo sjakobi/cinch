@@ -11,6 +11,7 @@ import stream/log/partition (
   offset-invalid, SparseIndex, sparse-index-append, sparse-index-lookup, Partition, index, stage-reset,
   produce-stage)
 import stream/log/broker (
+import mem/heap (no-alloc)
   flag-auto-commit, status-ok, partition-for-key, owner-core, xcore-pool-new, xcore-pool-destroy,
   StreamBroker, commit-offset, consumer-offset, wire-encode-produce, wire-decode-produce,
   wire-encode-fetch, wire-decode-fetch, wire-encode-commit, wire-decode-commit)

@@ -73,18 +73,16 @@
 --     serialization; `coverage-report` is a `String`, and writing it
 --     somewhere is the caller's (the `Effect.Fs` home's) business.
 
-import data/map as map
-import algebra/semigroup
 import algebra/monoid
+import algebra/semigroup
 import data/list
 import data/machine (wrapping-add-u64)
-import data/map hiding (filter, map, is-empty, lookup)
-import data/option hiding (to-list, map)
-import data/string hiding (sb-is-empty, length, concat, empty)
-
+import data/map hiding (filter, is-empty, lookup, map)
+import data/map as map
+import data/option hiding (map, to-list)
+import data/string hiding (concat, empty, length, sb-is-empty)
 
 export Coverage (..), new, hit, counts, total, report, merge
-
 
 -- The recorder: hit counts keyed by site label. The tree is the
 -- `Data.Map` ordered map, so a hit is a lookup plus an insert and

@@ -26,24 +26,26 @@
 --     recovery so a torn write to the newer slot never corrupts the prior
 --     committed generation.
 
-import engine/simd/crc32c as crc32c
-import store/lsm/buffer-pool as buffer-pool
-import store/lsm/bloom as bloom
 import data/bool
 import data/core
 import data/machine
 import engine/simd/crc32c (finish, update-dma)
+import engine/simd/crc32c as crc32c
 import engine/types
 import prim/atomic
 import store/lsm/bloom (
-  serialized-size, BlockedBloom, invalid, is-valid, create, add-raw, may-contain-raw, serialize-raw,
-  attach-raw)
+  BlockedBloom, add-raw, attach-raw, create, invalid, is-valid, may-contain-raw, serialize-raw,
+  serialized-size
+)
+import store/lsm/bloom as bloom
 import store/lsm/buffer-pool (
-  status-hit, status-miss, S3FifoPool, pin-hit, unpin, sst-status-found, sst-status-not-found,
-  sst-status-corrupt, SstBlockBuilder, SstLookupResult, sst-block-builder-invalid,
-  sst-block-builder-is-valid, sst-block-builder-new, sst-block-builder-destroy,
-  sst-block-builder-reset, sst-block-builder-add-raw, sst-block-builder-finish,
-  sst-block-builder-count, sst-block-open-raw, sst-block-reader-is-valid, sst-block-get-raw)
+  S3FifoPool, SstBlockBuilder, SstLookupResult, pin-hit, sst-block-builder-add-raw,
+  sst-block-builder-count, sst-block-builder-destroy, sst-block-builder-finish,
+  sst-block-builder-invalid, sst-block-builder-is-valid, sst-block-builder-new,
+  sst-block-builder-reset, sst-block-get-raw, sst-block-open-raw, sst-block-reader-is-valid,
+  sst-status-corrupt, sst-status-found, sst-status-not-found, status-hit, status-miss, unpin
+)
+import store/lsm/buffer-pool as buffer-pool
 import store/lsm/mem-table
 import store/wal/engine (DiskOps)
 import store/wal/format (align4k-u32)
@@ -343,7 +345,6 @@ compact-err-empty = 4
 data SstFile = {
   -- | Base address of the SSTable's 4 KiB-aligned DMA metadata/filter/index slab (`0` = invalid).
   sst-meta-addr: I64,
-
 }
 -- | Construct an invalid sentinel `SstFile`.
 #[inline(always)]
@@ -762,7 +763,6 @@ data DecVar32 = {
   dv32-ok: U32,
   -- | Alignment padding.
   dv32-pad: U32,
-
 }
 -- | Internal POD result of decoding a 64-bit LEB128 varint.
 #[repr(C, value)]
@@ -773,7 +773,6 @@ data DecVar64 = {
   dv64-next: U32,
   -- | Validity flag (`1` = ok).
   dv64-ok: U32,
-
 }
 -- | Decode a bounds-checked LEB128 `U32` from `base + off` within `limit`.
 #[no-alloc]
@@ -823,7 +822,6 @@ dec-var64-loop base off limit acc shift =
 data SstBlockIter = {
   -- | Base address of the iterator's 4 KiB DMA workspace slab (`0` = invalid).
   slab-addr: I64,
-
 }
 -- | Construct an invalid sentinel `SstBlockIter`.
 #[inline(always)]
@@ -997,7 +995,6 @@ sst-block-iter-is-tombstone it = raw-load-u8 (wrapping-add-i64 it.slab-addr 48)
 data SstTableIter = {
   -- | Base address of the iterator's 8 KiB DMA slab (`0` = invalid).
   slab-addr: I64,
-
 }
 -- | Construct an invalid sentinel `SstTableIter`.
 #[inline(always)]
@@ -1189,7 +1186,6 @@ data SstWriter = {
   sw-builder: SstBlockBuilder,
   -- | Owned cache-line-aligned `BlockedBloom` accumulating keys for this SSTable.
   sw-bloom: BlockedBloom,
-
 }
 -- | Allocate a streaming `SstWriter` sized for `est-keys` at `bits-per-key`.
 sst-writer-new: U32 -> U32 -> [IO, MVar] SstWriter
@@ -1491,7 +1487,6 @@ from-lsm-flush-memtable ops fd file-id level mt =
 data VersionManifest = {
   -- | Base address of the manifest's 8 KiB DMA slab (`0` = invalid).
   slab-addr: I64,
-
 }
 -- | Construct an invalid sentinel `VersionManifest`.
 #[inline(always)]
@@ -1843,7 +1838,6 @@ data Planner = {
   cpl-max-output-blocks: U32,
   -- | Alignment padding word.
   cpl-pad: U32,
-
 }
 -- | Execution parameters for `lsm-compact-tables`.
 #[repr(C, value)]
@@ -1852,7 +1846,6 @@ data Runner = {
   max-output-blocks: U32,
   -- | `BlockedBloom` bits per key for compacted output SSTables (default `10`).
   bits-per-key: U32,
-
 }
 -- | Selected compaction job describing source/target levels and input count.
 #[repr(C, value)]
@@ -1869,7 +1862,6 @@ data Plan = {
   input-count: U32,
   -- | Alignment padding word.
   pad: U32,
-
 }
 -- | Summary returned by `lsm-compact-tables` and `lsm-compact-level`.
 #[repr(C, value)]
@@ -1886,7 +1878,6 @@ data CompactionResult = {
   cres-tombstones-dropped: U64,
   -- | Number of shadowed older duplicate key versions discarded.
   cres-dups-dropped: U64,
-
 }
 -- | Construct default leveled `CompactionPlanner` (L0 trigger 4, L1 trigger 4, 64 blocks/SST).
 #[inline(always)]
@@ -2034,7 +2025,7 @@ pick-min-iter iters-arr i n best =
 
 -- | K-way merge loop streaming all inputs into 0 or more sorted output SSTables.
 #[diverges]
-kway-merge-loop: forall (r: Region). DiskOps r -> (U32 -> [IO, MVar, Mut r] Fd) -> ( [IO, MVar, Mut r] U32) %many -> Runner -> U32 -> Bool -> U32 -> U32 -> I64 -> I64 -> U32 -> SstWriter -> [IO, MVar, Mut r] SstWriter
+kway-merge-loop: forall (r: Region). DiskOps r -> (U32 -> [IO, MVar, Mut r] Fd) -> ([IO, MVar, Mut r] U32) %many -> Runner -> U32 -> Bool -> U32 -> U32 -> I64 -> I64 -> U32 -> SstWriter -> [IO, MVar, Mut r] SstWriter
 kway-merge-loop ops open-sst alloc-fid runner target-level is-bottommost n-inputs est-keys mst out-arr max-out cur-w =
   let iters-arr = wrapping-add-i64 mst 64 in
   if any-iter-corrupt iters-arr 0 n-inputs then do
@@ -2142,7 +2133,7 @@ destroy-sst-array arr i n =
 -- resurrect!), writing clean output SSTable(s) with fresh `BlockedBloom` +
 -- `"SIDX"` Index + CRC32C blocks + `fsync`, and populating `outputs-arr`
 -- (up to `max-outputs` `SstFile` metadata addresses).
-compact-tables: forall (r: Region). DiskOps r -> (U32 -> [IO, MVar, Mut r] Fd) -> ( [IO, MVar, Mut r] U32) %many -> Runner -> I64 -> U32 -> U32 -> Bool -> I64 -> U32 -> [IO, MVar, Mut r] CompactionResult
+compact-tables: forall (r: Region). DiskOps r -> (U32 -> [IO, MVar, Mut r] Fd) -> ([IO, MVar, Mut r] U32) %many -> Runner -> I64 -> U32 -> U32 -> Bool -> I64 -> U32 -> [IO, MVar, Mut r] CompactionResult
 compact-tables ops open-sst alloc-fid runner inputs-arr n-inputs target-level is-bottommost outputs-arr max-outputs =
   if eq-u32 n-inputs 0 then CompactionResult compact-err-empty 0 0 0 0 0
   else if gt-u32 n-inputs sst-max-merge-inputs || eq-u32 max-outputs 0 then

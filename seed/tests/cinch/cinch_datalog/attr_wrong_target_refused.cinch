@@ -1,0 +1,14 @@
+-- expect: refuse "audit"
+import data/table (Closed, Table)
+import meta/attr (Attached, OnFunction, attr)
+
+audit: Table Closed (Attached Unit)
+audit = attr [OnFunction]
+
+#[audit]
+data NotAFunction = {
+  x: Int,
+}
+
+main: Int
+main = 0

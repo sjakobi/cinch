@@ -22,6 +22,7 @@ import store/lsm/engine (
   bloom-skips, cache-hits, disk-reads, manifest, put-raw, delete-raw, get-raw, range-scan-raw, flush,
   compact)
 import store/wal/engine as wal-engine
+import mem/heap (no-alloc)
 
 -- Write fixed 8-byte sortable ASCII key "k0000000" .. "k0009999" into `buf`.
 #[no-alloc]

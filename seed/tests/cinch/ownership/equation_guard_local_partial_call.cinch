@@ -1,0 +1,14 @@
+-- expect: refuse "multiplicity %1"
+data %1 Ticket
+  | Ticket: Int -> Ticket
+
+redeem: Ticket %1 -> Int -> Int
+redeem (Ticket code) n = code + n
+
+test: Bool -> Ticket %1 -> Int
+test c t | c = f 1
+  where f = redeem t
+test _ _ = 0
+
+main: Int
+main = 0

@@ -26,6 +26,7 @@ import cinch/runtime-ir/alloc (
   fuse-scoped-call, match-fields-for, register-site, request-demand, simple-word-let,
   specialize-local
 )
+import cinch/runtime-ir/bytes-escape (emit-binding)
 import cinch/runtime-ir/array (
   TrmcStep, allocate-trmc-slots, allocate-typed-loop-args, args-have-frame-borrowed,
   borrowed-parameter-roots, call-fastcc, capture-roots, capture-types, capture-values,
@@ -378,7 +379,7 @@ self-loop-result definitions self classes param-llvms result locals roots w fail
     None -> case scheme-params sc of
       [] -> if scheme-supported (w.context) sc && word-type (w.context) (scheme-body sc) then
         let (inputs, remaining) = move-result-inputs locals roots w term in
-        (case expression definitions inputs w rhs of
+        (case (emit-binding (expr-hooks ())) definitions inputs w id rhs body of
           (ready, value) ->
             let bound = Local id (scheme-body sc) value in
             let scoped = bound : inputs in
@@ -523,7 +524,7 @@ csr-result definitions self-name plan self agg-ty scope owned start failed input
   CLet sp ty id name sc rhs body -> case scheme-params sc of
     [] -> if scheme-supported (w.context) sc && word-type (w.context) (scheme-body sc) then
       let (inputs, pending) = move-result-inputs locals roots w term in
-      (case expression definitions inputs w rhs of
+      (case (emit-binding (expr-hooks ())) definitions inputs w id rhs body of
         (ready, value) ->
           let bound = Local id (scheme-body sc) value
               scoped = bound : inputs
@@ -706,7 +707,7 @@ cpr-result definitions ctor fllvms agg-ty locals roots w failed input = let term
   CLet sp ty id name sc rhs body -> case scheme-params sc of
     [] -> if scheme-supported (w.context) sc && word-type (w.context) (scheme-body sc) then
       let (inputs, pending) = move-result-inputs locals roots w term in
-      (case expression definitions inputs w rhs of
+      (case (emit-binding (expr-hooks ())) definitions inputs w id rhs body of
         (ready, value) ->
           let bound = Local id (scheme-body sc) value
               scoped = bound : inputs
@@ -1242,7 +1243,7 @@ tail-result definitions locals roots context w failed input = let term = remove-
                 tail-return-ctx definitions eff-locals roots context w failed term
               else if scheme-supported (w.context) sc && word-type (w.context) (scheme-body sc) then
               let (inputs, pending) = move-result-inputs locals roots w term in
-              (case expression definitions inputs w rhs of
+              (case (emit-binding (expr-hooks ())) definitions inputs w id rhs body of
                 (ready, value) ->
                   let bound = Local id (scheme-body sc) value in
                   tail-binding definitions inputs pending context ready failed bound (scheme-body sc) value body)

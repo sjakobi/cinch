@@ -9,18 +9,26 @@
 -- 2^130 - 5 once per block and fully at the end in constant time with no data-dependent branches. Tags are
 -- compared in constant time and nothing is decrypted before the tag verifies. Every returned buffer is fresh.
 
-import data/bytes as bytes
-import data/bool as bool
 import algebra/arithmetic
 import algebra/bits
-import data/bytes hiding (set, len)
+import crypto/constant-time (bytes-equal)
+import data/bool as bool
+import data/bytes hiding (len, set)
+import data/bytes as bytes
 import data/list
 import data/machine
-import data/nat hiding (rem, sub, add)
+import data/nat hiding (add, rem, sub)
 import data/result hiding (map)
-import data/string hiding (sb-clear, sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice)
-import data/wide (WrappingAddU128, WrappingMulU128, bit-or-u128, bit-xor-u128, simd-u32x4-add, simd-u32x4-pack, simd-u32x4-rotl, simd-u32x4-splat, simd-u64x2-add, simd-u64x2-pack, simd-u64x2-shl, simd-u64x2-shr, u64-to-u128, u8-to-u128, wrapping-shl-u128, wrapping-shr-u128, wrapping-u128-to-u32, wrapping-u128-to-u64)
-import crypto/constant-time (bytes-equal)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-clear, sb-is-empty, sb-len, sb-new, slice
+)
+import data/wide (
+  WrappingAddU128, WrappingMulU128, bit-or-u128, bit-xor-u128, simd-u32x4-add, simd-u32x4-pack,
+  simd-u32x4-rotl, simd-u32x4-splat, simd-u64x2-add, simd-u64x2-pack, simd-u64x2-shl,
+  simd-u64x2-shr, u64-to-u128, u8-to-u128, wrapping-shl-u128, wrapping-shr-u128,
+  wrapping-u128-to-u32, wrapping-u128-to-u64
+)
 
 export ChaChaError, ChaKeySize, ChaNonceSize, ChaTooLarge, ChaAuthentication, chacha-error-message
 export chacha20-xor, xchacha20-xor, hchacha20, poly1305-mac, poly1305-verify
@@ -96,7 +104,6 @@ chacha-rot-l2-spec v = bit-or-u128 (wrapping-shl-u128 v 64) (wrapping-shr-u128 v
 -- | Functional contract for rotating a 4-lane U32 ChaCha20 row by 3 lanes.
 spec chacha-rot-l3-spec: U128 -> U128
 chacha-rot-l3-spec v = bit-or-u128 (wrapping-shl-u128 v 32) (wrapping-shr-u128 v 96)
-
 
 -- | Lane-wise XOR on <4 x i32> keeping ChaCha20 state inside vector registers.
 prim chacha-xor-v4: U128 -> U128 -> U128 spec chacha-xor-v4-spec

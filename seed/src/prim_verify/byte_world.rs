@@ -320,6 +320,9 @@ fn lower_byte_primitive(g: &mut SemGraph, operation: crate::core::BytesOp, args:
             Ok(CoreVal::Scalar(result))
         }
         B::New => unreachable!(),
+        B::Grow | B::NewAligned | B::TryNew | B::TryNewAligned => {
+            Err("unsupported Bytes allocation operation in byte-world verifier".into())
+        }
     }
 }
 

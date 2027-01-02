@@ -1,0 +1,12 @@
+-- expect: run 0
+import data/query as q
+import data/query (any? as exists)
+
+present: q/Query Int -> Bool
+present rows = exists rows
+
+query cycle: Int -> q/Query Int
+cycle n = if present (cycle n) then pure n else q/empty
+
+main: Int
+main = if q/count (cycle 1) == 0 then 0 else 1

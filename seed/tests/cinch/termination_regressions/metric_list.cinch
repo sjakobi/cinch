@@ -1,0 +1,8 @@
+-- expect: check
+import data/list as list
+
+walk: List Nat -> Nat -> Nat
+walk xs i = if i < list/length-nat xs then walk xs (i + 1) else i
+
+main: Int
+main = 0

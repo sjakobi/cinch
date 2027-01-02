@@ -199,7 +199,6 @@ mt-status-invalid = 3
 data Table = {
   -- | Base address of the 4 KiB-aligned DMA slab (`0` = invalid).
   mt-slab-addr: I64,
-
 }
 -- | 32-byte POD result of a zero-allocation snapshot MemTable point lookup.
 #[repr(C, value)]
@@ -216,7 +215,6 @@ data Lookup = {
   ml-is-tombstone: U32,
   -- | Alignment padding word.
   ml-pad: U32,
-
 }
 -- | 16-byte POD ordered range-scan cursor over an `LsmMemTable`.
 #[repr(C, value)]
@@ -227,7 +225,6 @@ data Iter = {
   mi-node-off: U32,
   -- | Validity flag (`1` = positioned on a valid entry, `0` = exhausted / invalid).
   mi-valid: U32,
-
 }
 -- =========================================================================
 -- 2. DMA Slab Header & Node Layout Helpers

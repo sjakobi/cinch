@@ -60,22 +60,32 @@
 --   matter for interpreting a POSIX TZ string without rules against
 --   another file, which nothing here does.
 
-import data/time/zone as zone
-import data/bytes as bytes
-import data/bool as bool
 import algebra/arithmetic
+import data/bool as bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice-bytes)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice-bytes
+)
+import data/time/offset (from-seconds)
+import data/time/zone hiding (
+  TypeIndexOutOfRange, UnsortedTransitions, info-at, info-at-unix-seconds, name, next-transition,
+  next-transition-unix-seconds, offset-at, previous-transition, previous-transition-unix-seconds,
+  to-ambiguous, utc
+)
+import data/time/zone as zone
+import data/time/zone/posix hiding (
+  BadOffset, info-at, info-at-unix-seconds, next-transition, next-transition-unix-seconds,
+  offset-at, previous-transition, previous-transition-unix-seconds, to-ambiguous
+)
 import relation/eq
 import relation/ord
-import data/time/offset (from-seconds)
-import data/time/zone hiding (utc, UnsortedTransitions, TypeIndexOutOfRange, name, offset-at, info-at, to-ambiguous, next-transition, previous-transition, info-at-unix-seconds, next-transition-unix-seconds, previous-transition-unix-seconds)
-import data/time/zone/posix hiding (BadOffset, offset-at, info-at, to-ambiguous, next-transition, previous-transition, info-at-unix-seconds, next-transition-unix-seconds, previous-transition-unix-seconds)
 
 export Error, Truncated, BadMagic, UnsupportedVersion
 export NoLocalTimeTypes, TypeIndexOutOfRange
@@ -83,7 +93,6 @@ export UnsortedTransitions, BadOffset, BadDstFlag
 export AbbreviationOutOfRange, BadAbbreviation
 export LeapSeconds, MalformedFooter, BadFooter
 export parse
-
 
 -- Why bytes are not a usable TZif file (the header's list).
 data Error

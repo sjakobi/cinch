@@ -22,6 +22,7 @@
 import data/bool
 import data/core
 import data/machine
+import mem/heap (no-alloc)
 import net/quic/varint
 import prim/atomic
 

@@ -437,6 +437,7 @@ fn adapters<'a>(
             target: application(&class, args, sp),
             methods,
             method_sigs: vec![],
+            method_attrs: Vec::new(),
             repr_builders: vec![],
             repr_justifies: vec![],
             repr_specializes: vec![],

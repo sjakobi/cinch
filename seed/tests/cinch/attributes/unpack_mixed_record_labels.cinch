@@ -1,0 +1,22 @@
+-- expect: run 42
+
+data Duo a = { low: a, high: a }
+
+data Sample = {
+  #[nounpack] saved: Duo Int,
+  current: Duo Int,
+}
+
+data Frame = {
+  reading: Sample,
+  #[unpack] limits: Duo Int,
+}
+
+#[noinline]
+measure: Frame -> Int
+measure frame =
+  let s = frame.reading in
+  s.saved.low + s.current.high + frame.limits.low
+
+main: Int
+main = measure (Frame (Sample (Duo 2 3) (Duo 5 10)) (Duo 30 40))

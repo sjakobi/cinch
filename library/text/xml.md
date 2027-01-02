@@ -32,7 +32,7 @@ An element tree (a sibling spine of nodes) can be built from a document.
 # Types
 
 <article class="doc-entry" id="t-Attr">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Attr</strong></code><span class="doc-sig-links"><a href="#t-Attr" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L65" title="View source at line 65">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Attr</strong></code><span class="doc-sig-links"><a href="#t-Attr" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L72" title="View source at line 72">Source</a></span></div>
 <div class="doc-body">
 
 An attribute: its name and its value with references expanded.
@@ -42,7 +42,7 @@ An attribute: its name and its value with references expanded.
 </article>
 
 <article class="doc-entry" id="t-Declaration">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Declaration</strong></code><span class="doc-sig-links"><a href="#t-Declaration" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L282" title="View source at line 282">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Declaration</strong></code><span class="doc-sig-links"><a href="#t-Declaration" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L289" title="View source at line 289">Source</a></span></div>
 <div class="doc-body">
 
 The parsed XML declaration.
@@ -52,7 +52,7 @@ The parsed XML declaration.
 </article>
 
 <article class="doc-entry" id="t-Decoder">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Decoder</strong></code><span class="doc-sig-links"><a href="#t-Decoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L134" title="View source at line 134">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Decoder</strong></code><span class="doc-sig-links"><a href="#t-Decoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L141" title="View source at line 141">Source</a></span></div>
 <div class="doc-body">
 
 Decoder state: input, offset, open elements (innermost first), prefix bindings, the end tag owed by a
@@ -63,7 +63,7 @@ self-closing element, and the depth limit (zero for none).
 </article>
 
 <article class="doc-entry" id="t-Encoder">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoder</strong></code><span class="doc-sig-links"><a href="#t-Encoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1330" title="View source at line 1330">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoder</strong></code><span class="doc-sig-links"><a href="#t-Encoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1337" title="View source at line 1337">Source</a></span></div>
 <div class="doc-body">
 
 Encoder state: output pieces (reversed), open tags (innermost first), prefix scopes (an empty entry marks
@@ -75,7 +75,7 @@ depth, whether the last write opened a level, whether a newline is due, and whet
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L97" title="View source at line 97">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L104" title="View source at line 104">Source</a></span></div>
 <div class="doc-body">
 
 Why decoding or encoding failed.
@@ -85,7 +85,7 @@ Why decoding or encoding failed.
 </article>
 
 <article class="doc-entry" id="t-Incremental">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Incremental</strong></code><span class="doc-sig-links"><a href="#t-Incremental" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L556" title="View source at line 556">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Incremental</strong></code><span class="doc-sig-links"><a href="#t-Incremental" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L563" title="View source at line 563">Source</a></span></div>
 <div class="doc-body">
 
 A SAX cursor, unread suffix, scan mode, scan offset and preceding line-feed count.
@@ -95,7 +95,7 @@ A SAX cursor, unread suffix, scan mode, scan offset and preceding line-feed coun
 </article>
 
 <article class="doc-entry" id="t-Node">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Node</strong></code><span class="doc-sig-links"><a href="#t-Node" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1576" title="View source at line 1576">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Node</strong></code><span class="doc-sig-links"><a href="#t-Node" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1583" title="View source at line 1583">Source</a></span></div>
 <div class="doc-body">
 
 A node in a sibling spine: each node holds the rest of its spine, and an element also holds the spine of
@@ -106,7 +106,7 @@ its children.
 </article>
 
 <article class="doc-entry" id="t-QualifiedName">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">QualifiedName</strong></code><span class="doc-sig-links"><a href="#t-QualifiedName" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L272" title="View source at line 272">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">QualifiedName</strong></code><span class="doc-sig-links"><a href="#t-QualifiedName" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L279" title="View source at line 279">Source</a></span></div>
 <div class="doc-body">
 
 The local name, source prefix and resolved namespace of a SAX name.
@@ -116,7 +116,7 @@ The local name, source prefix and resolved namespace of a SAX name.
 </article>
 
 <article class="doc-entry" id="t-SaxAttribute">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SaxAttribute</strong></code><span class="doc-sig-links"><a href="#t-SaxAttribute" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L277" title="View source at line 277">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SaxAttribute</strong></code><span class="doc-sig-links"><a href="#t-SaxAttribute" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L284" title="View source at line 284">Source</a></span></div>
 <div class="doc-body">
 
 A SAX attribute retaining the source prefix as well as the resolved namespace.
@@ -126,7 +126,7 @@ A SAX attribute retaining the source prefix as well as the resolved namespace.
 </article>
 
 <article class="doc-entry" id="t-SaxDecoder">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SaxDecoder</strong></code><span class="doc-sig-links"><a href="#t-SaxDecoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L308" title="View source at line 308">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SaxDecoder</strong></code><span class="doc-sig-links"><a href="#t-SaxDecoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L315" title="View source at line 315">Source</a></span></div>
 <div class="doc-body">
 
 Position in the SAX stream over an immutable input.
@@ -135,7 +135,7 @@ Position in the SAX stream over an immutable input.
 </article>
 
 <article class="doc-entry" id="t-SaxEvent">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SaxEvent</strong></code><span class="doc-sig-links"><a href="#t-SaxEvent" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L287" title="View source at line 287">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SaxEvent</strong></code><span class="doc-sig-links"><a href="#t-SaxEvent" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L294" title="View source at line 294">Source</a></span></div>
 <div class="doc-body">
 
 XML streaming events. Character and CDATA payloads are UTF-8 bytes.
@@ -145,7 +145,7 @@ XML streaming events. Character and CDATA payloads are UTF-8 bytes.
 </article>
 
 <article class="doc-entry" id="t-SpanContext">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SpanContext</strong></code><span class="doc-sig-links"><a href="#t-SpanContext" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L372" title="View source at line 372">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SpanContext</strong></code><span class="doc-sig-links"><a href="#t-SpanContext" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L379" title="View source at line 379">Source</a></span></div>
 <div class="doc-body">
 
 Entity declarations and the current namespace bindings for materializing source spans.
@@ -155,7 +155,7 @@ Entity declarations and the current namespace bindings for materializing source 
 </article>
 
 <article class="doc-entry" id="t-Token">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Token</strong></code><span class="doc-sig-links"><a href="#t-Token" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L82" title="View source at line 82">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Token</strong></code><span class="doc-sig-links"><a href="#t-Token" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L89" title="View source at line 89">Source</a></span></div>
 <div class="doc-body">
 
 One unit of an XML document.
@@ -165,7 +165,7 @@ One unit of an XML document.
 </article>
 
 <article class="doc-entry" id="t-XmlName">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">XmlName</strong></code><span class="doc-sig-links"><a href="#t-XmlName" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L48" title="View source at line 48">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">XmlName</strong></code><span class="doc-sig-links"><a href="#t-XmlName" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L55" title="View source at line 55">Source</a></span></div>
 <div class="doc-body">
 
 A qualified name: its namespace (a URL after decoding, a prefix in raw tokens, or empty) and local part.
@@ -177,7 +177,7 @@ A qualified name: its namespace (a URL after decoding, a prefix in raw tokens, o
 # Values
 
 <article class="doc-entry" id="v-attr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-XmlName" title="text/xml.XmlName">XmlName</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Attr" title="text/xml.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-attr" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L70" title="View source at line 70">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-XmlName" title="text/xml.XmlName">XmlName</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Attr" title="text/xml.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-attr" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L77" title="View source at line 77">Source</a></span></div>
 <div class="doc-body">
 
 Make an attribute.
@@ -186,7 +186,7 @@ Make an attribute.
 </article>
 
 <article class="doc-entry" id="v-attr-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Attr" title="text/xml.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-XmlName" title="text/xml.XmlName">XmlName</a></code><span class="doc-sig-links"><a href="#v-attr-name" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L74" title="View source at line 74">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Attr" title="text/xml.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-XmlName" title="text/xml.XmlName">XmlName</a></code><span class="doc-sig-links"><a href="#v-attr-name" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L81" title="View source at line 81">Source</a></span></div>
 <div class="doc-body">
 
 An attribute's name.
@@ -195,7 +195,7 @@ An attribute's name.
 </article>
 
 <article class="doc-entry" id="v-attr-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Attr" title="text/xml.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-attr-value" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L78" title="View source at line 78">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Attr" title="text/xml.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-attr-value" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L85" title="View source at line 85">Source</a></span></div>
 <div class="doc-body">
 
 An attribute's value.
@@ -204,7 +204,7 @@ An attribute's value.
 </article>
 
 <article class="doc-entry" id="v-attribute">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attribute</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-attribute" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1667" title="View source at line 1667">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attribute</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-attribute" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1674" title="View source at line 1674">Source</a></span></div>
 <div class="doc-body">
 
 The value of an element's attribute with a local name and no namespace.
@@ -213,7 +213,7 @@ The value of an element's attribute with a local name and no namespace.
 </article>
 
 <article class="doc-entry" id="v-child-elements">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">child-elements</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a></code><span class="doc-sig-links"><a href="#v-child-elements" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1653" title="View source at line 1653">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">child-elements</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a></code><span class="doc-sig-links"><a href="#v-child-elements" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1660" title="View source at line 1660">Source</a></span></div>
 <div class="doc-body">
 
 The child elements of an element with a local name (any namespace), in order.
@@ -222,7 +222,7 @@ The child elements of an element with a local name (any namespace), in order.
 </article>
 
 <article class="doc-entry" id="v-decoder">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a></code><span class="doc-sig-links"><a href="#v-decoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L139" title="View source at line 139">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a></code><span class="doc-sig-links"><a href="#v-decoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L146" title="View source at line 146">Source</a></span></div>
 <div class="doc-body">
 
 A decoder at the start of a document, without a depth limit.
@@ -231,7 +231,7 @@ A decoder at the start of a document, without a depth limit.
 </article>
 
 <article class="doc-entry" id="v-decoder-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-decoder-offset" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L147" title="View source at line 147">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-decoder-offset" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L154" title="View source at line 154">Source</a></span></div>
 <div class="doc-body">
 
 The byte offset of the next unread input.
@@ -240,7 +240,7 @@ The byte offset of the next unread input.
 </article>
 
 <article class="doc-entry" id="v-decoder-with-depth-limit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-with-depth-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a></code><span class="doc-sig-links"><a href="#v-decoder-with-depth-limit" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L143" title="View source at line 143">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decoder-with-depth-limit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a></code><span class="doc-sig-links"><a href="#v-decoder-with-depth-limit" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L150" title="View source at line 150">Source</a></span></div>
 <div class="doc-body">
 
 A decoder that rejects elements nested deeper than the limit.
@@ -249,7 +249,7 @@ A decoder that rejects elements nested deeper than the limit.
 </article>
 
 <article class="doc-entry" id="v-document">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">document</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a></code><span class="doc-sig-links"><a href="#v-document" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1596" title="View source at line 1596">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">document</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a></code><span class="doc-sig-links"><a href="#v-document" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1603" title="View source at line 1603">Source</a></span></div>
 <div class="doc-body">
 
 Parse a document into its top-level spine (the declaration, comments, the root element and any other nodes).
@@ -258,7 +258,7 @@ Parse a document into its top-level spine (the declaration, comments, the root e
 </article>
 
 <article class="doc-entry" id="v-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Token" title="text/xml.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1343" title="View source at line 1343">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Token" title="text/xml.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1350" title="View source at line 1350">Source</a></span></div>
 <div class="doc-body">
 
 Encode a token sequence and check that every element is closed.
@@ -267,7 +267,7 @@ Encode a token sequence and check that every element is closed.
 </article>
 
 <article class="doc-entry" id="v-encode-token">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-token</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Token" title="text/xml.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encode-token" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1356" title="View source at line 1356">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-token</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Token" title="text/xml.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encode-token" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1363" title="View source at line 1363">Source</a></span></div>
 <div class="doc-body">
 
 Write one token.
@@ -276,7 +276,7 @@ Write one token.
 </article>
 
 <article class="doc-entry" id="v-encoder">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1335" title="View source at line 1335">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1342" title="View source at line 1342">Source</a></span></div>
 <div class="doc-body">
 
 An encoder that writes tokens without added white space.
@@ -285,7 +285,7 @@ An encoder that writes tokens without added white space.
 </article>
 
 <article class="doc-entry" id="v-encoder-close">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-close</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encoder-close" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1349" title="View source at line 1349">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-close</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encoder-close" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1356" title="View source at line 1356">Source</a></span></div>
 <div class="doc-body">
 
 Finish: the bytes written, or an error naming the innermost unclosed tag.
@@ -294,7 +294,7 @@ Finish: the bytes written, or an error naming the innermost unclosed tag.
 </article>
 
 <article class="doc-entry" id="v-encoder-indent">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-indent</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encoder-indent" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1339" title="View source at line 1339">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encoder-indent</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-encoder-indent" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1346" title="View source at line 1346">Source</a></span></div>
 <div class="doc-body">
 
 An encoder that starts each element on a new line with the prefix and one indent per level.
@@ -303,7 +303,7 @@ An encoder that starts each element on a new line with the prefix and one indent
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L110" title="View source at line 110">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L117" title="View source at line 117">Source</a></span></div>
 <div class="doc-body">
 
 Render an error.
@@ -312,7 +312,7 @@ Render an error.
 </article>
 
 <article class="doc-entry" id="v-escape-attribute">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">escape-attribute</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-escape-attribute" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1534" title="View source at line 1534">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">escape-attribute</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-escape-attribute" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1541" title="View source at line 1541">Source</a></span></div>
 <div class="doc-body">
 
 Escape an attribute value or other quoted text (line feeds become references).
@@ -321,7 +321,7 @@ Escape an attribute value or other quoted text (line feeds become references).
 </article>
 
 <article class="doc-entry" id="v-escape-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">escape-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-escape-text" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1530" title="View source at line 1530">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">escape-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-escape-text" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1537" title="View source at line 1537">Source</a></span></div>
 <div class="doc-body">
 
 Escape character data (line feeds stay as they are).
@@ -330,7 +330,7 @@ Escape character data (line feeds stay as they are).
 </article>
 
 <article class="doc-entry" id="v-feed-chunk">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">feed-chunk</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Incremental" title="text/xml.Incremental">Incremental</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Incremental" title="text/xml.Incremental">Incremental</a>)</code><span class="doc-sig-links"><a href="#v-feed-chunk" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L567" title="View source at line 567">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">feed-chunk</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Incremental" title="text/xml.Incremental">Incremental</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Incremental" title="text/xml.Incremental">Incremental</a>)</code><span class="doc-sig-links"><a href="#v-feed-chunk" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L574" title="View source at line 574">Source</a></span></div>
 <div class="doc-body">
 
 Add bytes and return events that end at a complete markup boundary.
@@ -339,7 +339,7 @@ Add bytes and return events that end at a complete markup boundary.
 </article>
 
 <article class="doc-entry" id="v-feed-end">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">feed-end</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Incremental" title="text/xml.Incremental">Incremental</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a>)</code><span class="doc-sig-links"><a href="#v-feed-end" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L587" title="View source at line 587">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">feed-end</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Incremental" title="text/xml.Incremental">Incremental</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a>)</code><span class="doc-sig-links"><a href="#v-feed-end" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L594" title="View source at line 594">Source</a></span></div>
 <div class="doc-body">
 
 End the SAX stream and report incomplete tokens or unclosed elements.
@@ -348,7 +348,7 @@ End the SAX stream and report incomplete tokens or unclosed elements.
 </article>
 
 <article class="doc-entry" id="v-fold-sax">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fold-sax</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. (<span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a> <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span>) <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-fold-sax" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L529" title="View source at line 529">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fold-sax</strong>: <span class="tok-keyword">forall</span> <span class="tok-variable">a</span>. (<span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a> <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span>) <span class="tok-operator">-&gt;</span> <span class="tok-variable">a</span> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <span class="tok-variable">a</span></code><span class="doc-sig-links"><a href="#v-fold-sax" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L536" title="View source at line 536">Source</a></span></div>
 <div class="doc-body">
 
 Fold SAX events without retaining them all in memory.
@@ -357,7 +357,7 @@ Fold SAX events without retaining them all in memory.
 </article>
 
 <article class="doc-entry" id="v-incremental">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">incremental</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Incremental" title="text/xml.Incremental">Incremental</a></code><span class="doc-sig-links"><a href="#v-incremental" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L561" title="View source at line 561">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">incremental</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Incremental" title="text/xml.Incremental">Incremental</a></code><span class="doc-sig-links"><a href="#v-incremental" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L568" title="View source at line 568">Source</a></span></div>
 <div class="doc-body">
 
 Start a SAX stream to be fed with byte chunks.
@@ -366,7 +366,7 @@ Start a SAX stream to be fed with byte chunks.
 </article>
 
 <article class="doc-entry" id="v-name-local">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">name-local</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-XmlName" title="text/xml.XmlName">XmlName</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-name-local" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L61" title="View source at line 61">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">name-local</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-XmlName" title="text/xml.XmlName">XmlName</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-name-local" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L68" title="View source at line 68">Source</a></span></div>
 <div class="doc-body">
 
 The local part.
@@ -375,7 +375,7 @@ The local part.
 </article>
 
 <article class="doc-entry" id="v-name-space">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">name-space</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-XmlName" title="text/xml.XmlName">XmlName</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-name-space" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L57" title="View source at line 57">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">name-space</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-XmlName" title="text/xml.XmlName">XmlName</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-name-space" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L64" title="View source at line 64">Source</a></span></div>
 <div class="doc-body">
 
 The namespace part.
@@ -384,7 +384,7 @@ The namespace part.
 </article>
 
 <article class="doc-entry" id="v-next">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">next</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Token" title="text/xml.Token">Token</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a>))</code><span class="doc-sig-links"><a href="#v-next" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L183" title="View source at line 183">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">next</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Token" title="text/xml.Token">Token</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a>))</code><span class="doc-sig-links"><a href="#v-next" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L190" title="View source at line 190">Source</a></span></div>
 <div class="doc-body">
 
 The next token with namespaces translated and end tags matched; None at the end of the document.
@@ -393,7 +393,7 @@ The next token with namespaces translated and end tags matched; None at the end 
 </article>
 
 <article class="doc-entry" id="v-next-raw">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">next-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Token" title="text/xml.Token">Token</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a>))</code><span class="doc-sig-links"><a href="#v-next-raw" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L164" title="View source at line 164">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">next-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Token" title="text/xml.Token">Token</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Decoder" title="text/xml.Decoder">Decoder</a>))</code><span class="doc-sig-links"><a href="#v-next-raw" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L171" title="View source at line 171">Source</a></span></div>
 <div class="doc-body">
 
 The next raw token: names keep their prefixes and end tags are not matched against start tags.
@@ -402,7 +402,7 @@ The next raw token: names keep their prefixes and end tags are not matched again
 </article>
 
 <article class="doc-entry" id="v-nodes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">nodes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a></code><span class="doc-sig-links"><a href="#v-nodes" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1639" title="View source at line 1639">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">nodes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a></code><span class="doc-sig-links"><a href="#v-nodes" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1646" title="View source at line 1646">Source</a></span></div>
 <div class="doc-body">
 
 The nodes of a spine as a list, in order.
@@ -411,7 +411,7 @@ The nodes of a spine as a list, in order.
 </article>
 
 <article class="doc-entry" id="v-parse-sax">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-sax</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a>)</code><span class="doc-sig-links"><a href="#v-parse-sax" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L541" title="View source at line 541">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-sax</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a>)</code><span class="doc-sig-links"><a href="#v-parse-sax" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L548" title="View source at line 548">Source</a></span></div>
 <div class="doc-body">
 
 Collect SAX events in source order.
@@ -420,7 +420,7 @@ Collect SAX events in source order.
 </article>
 
 <article class="doc-entry" id="v-render">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-render" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1688" title="View source at line 1688">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Encoder" title="text/xml.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-render" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1695" title="View source at line 1695">Source</a></span></div>
 <div class="doc-body">
 
 Encode a spine back to XML with an encoder. Names carry decoded namespace URLs, so qualified attributes
@@ -430,7 +430,7 @@ Encode a spine back to XML with an encoder. Names carry decoded namespace URLs, 
 </article>
 
 <article class="doc-entry" id="v-sax-decoder">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sax-decoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a></code><span class="doc-sig-links"><a href="#v-sax-decoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L319" title="View source at line 319">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sax-decoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a></code><span class="doc-sig-links"><a href="#v-sax-decoder" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L326" title="View source at line 326">Source</a></span></div>
 <div class="doc-body">
 
 Open a SAX cursor over XML bytes.
@@ -439,7 +439,7 @@ Open a SAX cursor over XML bytes.
 </article>
 
 <article class="doc-entry" id="v-sax-next">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sax-next</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a>))</code><span class="doc-sig-links"><a href="#v-sax-next" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L325" title="View source at line 325">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sax-next</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a>))</code><span class="doc-sig-links"><a href="#v-sax-next" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L332" title="View source at line 332">Source</a></span></div>
 <div class="doc-body">
 
 Read an event, preserving CDATA and each source prefix.
@@ -448,7 +448,7 @@ Read an event, preserving CDATA and each source prefix.
 </article>
 
 <article class="doc-entry" id="v-sax-next-span">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sax-next-span</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a>))</code><span class="doc-sig-links"><a href="#v-sax-next-span" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L339" title="View source at line 339">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sax-next-span</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxEvent" title="text/xml.SaxEvent">SaxEvent</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a>))</code><span class="doc-sig-links"><a href="#v-sax-next-span" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L346" title="View source at line 346">Source</a></span></div>
 <div class="doc-body">
 
 Read an event and its source byte interval. A synthetic close has an empty interval.
@@ -457,7 +457,7 @@ Read an event and its source byte interval. A synthetic close has an empty inter
 </article>
 
 <article class="doc-entry" id="v-sax-span-context">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sax-span-context</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SpanContext" title="text/xml.SpanContext">SpanContext</a></code><span class="doc-sig-links"><a href="#v-sax-span-context" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L377" title="View source at line 377">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sax-span-context</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxDecoder" title="text/xml.SaxDecoder">SaxDecoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SpanContext" title="text/xml.SpanContext">SpanContext</a></code><span class="doc-sig-links"><a href="#v-sax-span-context" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L384" title="View source at line 384">Source</a></span></div>
 <div class="doc-body">
 
 Start materializing at the document root using the stream's declarations.
@@ -466,7 +466,7 @@ Start materializing at the document root using the stream's declarations.
 </article>
 
 <article class="doc-entry" id="v-span-characters">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-characters</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SpanContext" title="text/xml.SpanContext">SpanContext</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-span-characters" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L393" title="View source at line 393">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-characters</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SpanContext" title="text/xml.SpanContext">SpanContext</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-span-characters" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L400" title="View source at line 400">Source</a></span></div>
 <div class="doc-body">
 
 Decode character data at a validated span. CDATA starts after its opening delimiter.
@@ -475,7 +475,7 @@ Decode character data at a validated span. CDATA starts after its opening delimi
 </article>
 
 <article class="doc-entry" id="v-span-open">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SpanContext" title="text/xml.SpanContext">SpanContext</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-QualifiedName" title="text/xml.QualifiedName">QualifiedName</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxAttribute" title="text/xml.SaxAttribute">SaxAttribute</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SpanContext" title="text/xml.SpanContext">SpanContext</a>)</code><span class="doc-sig-links"><a href="#v-span-open" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L383" title="View source at line 383">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SpanContext" title="text/xml.SpanContext">SpanContext</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-QualifiedName" title="text/xml.QualifiedName">QualifiedName</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SaxAttribute" title="text/xml.SaxAttribute">SaxAttribute</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-SpanContext" title="text/xml.SpanContext">SpanContext</a>)</code><span class="doc-sig-links"><a href="#v-span-open" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L390" title="View source at line 390">Source</a></span></div>
 <div class="doc-body">
 
 Decode a source start tag and produce the context for its descendants.
@@ -484,7 +484,7 @@ Decode a source start tag and produce the context for its descendants.
 </article>
 
 <article class="doc-entry" id="v-tokens">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tokens</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Token" title="text/xml.Token">Token</a>)</code><span class="doc-sig-links"><a href="#v-tokens" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L151" title="View source at line 151">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tokens</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Error" title="text/xml.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Token" title="text/xml.Token">Token</a>)</code><span class="doc-sig-links"><a href="#v-tokens" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L158" title="View source at line 158">Source</a></span></div>
 <div class="doc-body">
 
 Decode every token of a document.
@@ -493,7 +493,7 @@ Decode every token of a document.
 </article>
 
 <article class="doc-entry" id="v-xml-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xml-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-XmlName" title="text/xml.XmlName">XmlName</a></code><span class="doc-sig-links"><a href="#v-xml-name" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L53" title="View source at line 53">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xml-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-XmlName" title="text/xml.XmlName">XmlName</a></code><span class="doc-sig-links"><a href="#v-xml-name" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L60" title="View source at line 60">Source</a></span></div>
 <div class="doc-body">
 
 Make a name from a namespace and a local part.
@@ -502,7 +502,7 @@ Make a name from a namespace and a local part.
 </article>
 
 <article class="doc-entry" id="v-xml-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xml-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-xml-text" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1680" title="View source at line 1680">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xml-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/#t-Node" title="text/xml.Node">Node</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-xml-text" title="Permalink">#</a><a href="/packages/stdlib/text/xml/source/#L1687" title="View source at line 1687">Source</a></span></div>
 <div class="doc-body">
 
 The character data of a node and its descendants, in document order.

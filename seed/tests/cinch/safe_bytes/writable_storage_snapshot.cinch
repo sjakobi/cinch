@@ -1,0 +1,21 @@
+-- expect: run 0
+import data/bytes as bytes
+import data/mutable/bytes as mut
+
+edit: Bytes -> Bytes
+edit b = mut/with-mut b (\mb -> do
+  _ <- mut/set mb 0 (10: U8)
+  _ <- mut/set mb 1 (20: U8)
+  ())
+
+main: Int
+main =
+  let before = bytes/from-u8s [7, 8, 9] in
+  let after = edit before in
+  if bytes/len before == 3 then
+    if bytes/len after == 3 then
+      if bytes/get before 0 == 7 && bytes/get before 1 == 8
+        && bytes/get after 0 == 10 && bytes/get after 1 == 20
+        && bytes/get after 2 == 9 then 0 else 1
+    else 2
+  else 3

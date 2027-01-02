@@ -11,19 +11,24 @@
 -- pixel's quantization error to its neighbours (7/16 right, 3/16, 5/16 and
 -- 1/16 below). Every operation returns a fresh raster; inputs are unchanged.
 
-import image/raster as raster
-import data/nat as nat
 import data/bool as bool
 import data/bytes
 import data/bytes/word
 import data/int
 import data/list hiding (sum)
 import data/machine
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add, to-int)
-import data/wide (wrapping-u128-to-u32, wrapping-shr-u128, simd-u32x4-pack)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64, to-int
+)
+import data/nat as nat
+import data/wide (simd-u32x4-pack, wrapping-shr-u128, wrapping-u128-to-u32)
 import image/raster (
-  PixelFormat, Gray8, Gray16, GrayAlpha8, GrayAlpha16, Rgb8, Rgb16, Rgba8, Rgba16, Indexed, Raster,
-  raster, format, width, height, stride, pixel-bytes, pixel)
+  Gray16, Gray8, GrayAlpha16, GrayAlpha8, Indexed, PixelFormat, Raster, Rgb16, Rgb8, Rgba16, Rgba8,
+  format, height, pixel, pixel-bytes, raster, stride, width
+)
+import image/raster as raster
 
 export Op, Over, Src, Rect (..), rect, draw, mask, uniform, floyd-steinberg
 

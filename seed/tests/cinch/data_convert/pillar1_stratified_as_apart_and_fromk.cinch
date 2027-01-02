@@ -1,0 +1,71 @@
+-- expect: run 0
+import data/array as array
+import data/convert (
+  As, From, FromK, OutOfRange, from, from-k, into, via
+)
+import data/convert as convert
+import data/core (List, None, Option, Some)
+import data/list as list
+import data/query (Query)
+import data/query as query
+import relation/eq ((==))
+
+widen-via-explicit-apart: forall a. (a # U64, f: From a U64) => a -> U64
+widen-via-explicit-apart x = into x
+
+pair-apart-check: forall a. ((a, U8) # (a, U64)) => a -> Int
+pair-apart-check _ = 1
+
+nonlinear-apart-check: forall a. ((a, a) # (Int, Bool)) => a -> Int
+nonlinear-apart-check _ = 2
+
+occurs-apart-check: forall a. (List a # a) => a -> Int
+occurs-apart-check _ = 3
+
+count-any: forall f. (fk: FromK f Query) => f Int -> Nat
+count-any xs = query/count ((from-k xs): Query Int)
+
+main: Int
+main =
+  let
+    u8-val = (42: U8)
+    u16-val = ((into u8-val): U16)
+    u32-val = ((into u16-val): U32)
+    u64-val = ((into u8-val): U64)
+    i8-val = (-12: I8)
+    i16-val = ((into i8-val): I16)
+    i32-val = ((into i16-val): I32)
+    i64-val = ((into i8-val): I64)
+    mixed-i64 = ((via @I32 u8-val): I64)
+    refl-i32 = ((into (99: I32)): I32)
+    refl-str = ((convert/as ("hello": String)): String)
+    apart-u64 = widen-via-explicit-apart u8-val
+    opt-u64 = ((into (Some u8-val)): Option U64)
+    lst-u64 = ((into ([(1: U8), (2: U8), (3: U8)]: List U8)): List U64)
+    arr-u64 = ((into (array/from-list [(10: U16), (20: U16)])): Array U64)
+    opt-as-list = ((from-k (Some 7)): List Int)
+    arr-from-list = ((from-k ([4, 5, 6]: List Int)): Array Int)
+    apart-sum =
+      pair-apart-check "tag"
+        + nonlinear-apart-check 0
+        + occurs-apart-check True
+    q-ok = count-any ([10, 20, 30]: List Int) == 3 && count-any (Some 99) == 1
+    ok =
+      u16-val == 42
+        && u32-val == 42
+        && u64-val == 42
+        && i16-val == -12
+        && i32-val == -12
+        && i64-val == -12
+        && mixed-i64 == 42
+        && refl-i32 == 99
+        && refl-str == "hello"
+        && apart-u64 == 42
+        && opt-u64 == Some 42
+        && lst-u64 == [1, 2, 3]
+        && array/to-list arr-u64 == [10, 20]
+        && opt-as-list == [7]
+        && array/length arr-from-list == 3
+        && apart-sum == 6
+        && q-ok
+  in if ok then 0 else 1

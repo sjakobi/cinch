@@ -1,0 +1,47 @@
+-- expect: run 42
+data Tree
+  | Leaf: Int -> Tree
+  | Unary: Tree -> Tree
+  | Fork: Tree -> Tree -> Tree
+
+-- Both paths return a shared argument. Its loss of uniqueness must
+-- reach the join through multiple rounds of reverse calls.
+#[inline(never)]
+relay: Tree -> Tree
+relay t = t
+
+#[inline(never)]
+left: Tree -> Tree
+left t = relay t
+
+#[inline(never)]
+right: Tree -> Tree
+right t = relay t
+
+#[inline(never)]
+choose: Bool -> Tree -> Tree
+choose flag t = if flag then left t else right t
+
+#[inline(never)]
+update: Bool -> Tree -> Tree
+update flag t =
+  let r = choose flag t
+  in case r of
+    Leaf x -> Leaf (x + 2)
+    Unary sub -> Unary sub
+    Fork a b -> Fork b a
+
+value: Tree -> Int
+value t = case t of
+  Leaf x -> x
+  Unary sub -> value sub
+  Fork a b -> value a + value b
+
+#[inline(never)]
+checksum: Tree -> Int
+checksum t =
+  let changed = update True t
+  in value changed + value t
+
+main: Int
+main = checksum (Leaf 20)

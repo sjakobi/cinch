@@ -1,0 +1,15 @@
+-- Mem.Exhausted: leaf out-of-memory error type shared by fallible allocation
+-- primitives (`Data.Bytes`, `Data.Mutable.Vec`) and `Mem.Heap` without cycling
+-- through `Meta.Attr` / `Data.Table`.
+
+import relation/eq (Eq, (/=), (==))
+
+export Exhausted (..), Eq_Exhausted
+
+-- | Typed error returned when a budgeted/fixed/fallible allocation runs out of memory.
+data Exhausted
+  | Exhausted: Exhausted
+
+instance Eq_Exhausted: Eq Exhausted
+  (==) _ _ = True
+  (/=) _ _ = False

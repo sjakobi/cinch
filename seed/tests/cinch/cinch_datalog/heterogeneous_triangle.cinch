@@ -1,0 +1,40 @@
+-- expect: run 0
+import data/query as query
+import data/table (Open, Table, open)
+
+data AB = { aa: String, bb: Int } deriving (Eq)
+data BC = { bb: Int, cc: Bool } deriving (Eq)
+data AC = { aa: String, cc: Bool } deriving (Eq)
+
+abs: Table Open AB
+abs = open
+bcs: Table Open BC
+bcs = open
+acs: Table Open AC
+acs = open
+
+meta insert abs [AB { aa = "a", bb = 2 }]
+meta insert bcs [BC { bb = 2, cc = True }]
+meta insert acs [AC { aa = "a", cc = True }]
+
+same: String -> String -> Bool
+same x y = x == y
+
+triangles: query/Query String
+triangles = do
+  ab <- abs
+  bc <- bcs
+  ac <- acs
+  query/guard (ab.bb == bc.bb && bc.cc == ac.cc && ab.aa == ac.aa)
+  pure ab.aa
+
+control: query/Query String
+control = do
+  ab <- abs
+  bc <- bcs
+  ac <- acs
+  query/guard (ab.bb == bc.bb && bc.cc == ac.cc && same ab.aa ac.aa)
+  pure ab.aa
+
+main: Int
+main = if query/to-list triangles == ["a"] && query/to-list triangles == query/to-list control then 0 else 1

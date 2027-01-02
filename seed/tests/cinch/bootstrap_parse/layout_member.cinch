@@ -1,0 +1,6 @@
+data Tag{{index}}
+  | Wrap{{index}}: Int -> Tag{{index}}
+#[inline(never)]
+value{{index}}: Tag{{index}} -> Int
+value{{index}} t = case t of
+  Wrap{{index}} n -> (n + {{index}})

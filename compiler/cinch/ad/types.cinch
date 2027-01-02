@@ -497,8 +497,10 @@ is-vjp2-name: String -> Bool
 is-vjp2-name name = name == "cinch.ad.vjp2" || canonical-sym name == "data/ad.vjp2"
 
 is-ad-wrapper-name: String -> Bool
-is-ad-wrapper-name name =
-  let c = canonical-sym name in
+is-ad-wrapper-name name = canonical-ad-wrapper (canonical-sym name)
+
+canonical-ad-wrapper: String -> Bool
+canonical-ad-wrapper c =
   c == "data/ad.jvp"
   || c == "data/ad.vjp"
   || c == "data/ad.deriv-f32"
@@ -510,11 +512,18 @@ is-ad-wrapper-name name =
   || c == "data/ad.hvp-f32"
   || c == "data/ad.hvp-f64"
 
+-- Canonicalization decodes the global identity. Do it once per use.
+ad-reference: String -> Bool
+ad-reference name =
+  let c = canonical-sym name in
+  name == "cinch.ad.jvp2" || name == "cinch.ad.vjp2"
+    || c == "data/ad.jvp2" || c == "data/ad.vjp2" || canonical-ad-wrapper c
+
 #[diverges]
 term-mentions-ad: CoreTerm -> Bool
 term-mentions-ad term = case term of
-  CUse _ _ (GlobalSymbol name) _ _ -> is-jvp2-name name || is-vjp2-name name || is-ad-wrapper-name name
-  CQualifiedUse _ _ (GlobalSymbol name) _ _ _ -> is-jvp2-name name || is-vjp2-name name || is-ad-wrapper-name name
+  CUse _ _ (GlobalSymbol name) _ _ -> ad-reference name
+  CQualifiedUse _ _ (GlobalSymbol name) _ _ _ -> ad-reference name
   other -> terms-mention-ad (term-children term)
 
 #[diverges]

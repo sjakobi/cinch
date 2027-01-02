@@ -264,96 +264,192 @@ app-head-name ty = case ty of
   UApp f _ -> app-head-name f
   other -> None
 
-is-pat-var: list/List Nat -> UType -> Bool
-is-pat-var pvars ty = case ty of
-  UBound id name k -> contains-id id pvars
-  UIndex carrier (IBound id name) -> contains-id id pvars
+data ApartVar
+  | AVarPat1: Nat -> ApartVar
+  | AVarPat2: Nat -> ApartVar
+  | AVarMeta: Nat -> ApartVar
+  | AVarRigid: Nat -> ApartVar
+
+same-apart-var: ApartVar -> ApartVar -> Bool
+same-apart-var a b = case (a, b) of
+  (AVarPat1 i, AVarPat1 j) -> i == j
+  (AVarPat2 i, AVarPat2 j) -> i == j
+  (AVarMeta i, AVarMeta j) -> i == j
+  (AVarRigid i, AVarRigid j) -> i == j
   other -> False
 
-patterns-apart: list/List TypeFamilyRuleSet -> list/List Nat -> UType -> list/List Nat -> UType -> Bool
-patterns-apart fams pv1 a pv2 b = patterns-apart-b 4096 fams pv1 a pv2 b
+lookup-apart-subst: ApartVar -> list/List (ApartVar, (Nat, UType)) -> Option (Nat, UType)
+lookup-apart-subst key pairs = case pairs of
+  [] -> None
+  (k, val) : rest -> if same-apart-var key k then Some val else lookup-apart-subst key rest
 
-#[decreases(budget)]
-patterns-apart-b: Nat -> list/List TypeFamilyRuleSet -> list/List Nat -> UType -> list/List Nat -> UType -> Bool
-patterns-apart-b budget fams pv1 a pv2 b =
-  if budget == 0 then False
-  else if is-pat-var pv1 a || is-pat-var pv2 b then False
-  else if is-type-family-head fams a || is-type-family-head fams b then False
-  else case a of
-    UMeta id k -> False
-    URigid id n l k -> False
-    UIndexMath op1 x1 y1 -> False
-    UIndex c1 (IRigid id n l) -> False
-    UIndex c1 (IMeta id) -> False
-    UIndex c1 t1 -> case b of
-      UMeta id k -> False
-      URigid id n l k -> False
-      UIndexMath op2 x2 y2 -> False
-      UIndex c2 (IRigid id n l) -> False
-      UIndex c2 (IMeta id) -> False
-      UIndex c2 t2 -> case t1 of
-        IInteger n1 -> case t2 of IInteger n2 -> n1 /= n2; other -> False
-        other -> False
-      UCon n2 k2 -> True
-      UApp f2 x2 -> True
-      UTuple ys -> True
-      other -> False
-    UCon n1 k1 -> case b of
-      UMeta id k -> False
-      URigid id n l k -> False
-      UIndexMath op2 x2 y2 -> False
-      UIndex c2 (IRigid id n l) -> False
-      UIndex c2 (IMeta id) -> False
-      UCon n2 k2 -> bool/not (same-tag n1 n2)
-      UApp f2 x2 -> True
-      UTuple ys -> True
-      UIndex c2 t2 -> True
-      other -> False
-    UApp f1 x1 -> case b of
-      UMeta id k -> False
-      URigid id n l k -> False
-      UIndexMath op2 x2 y2 -> False
-      UIndex c2 (IRigid id n l) -> False
-      UIndex c2 (IMeta id) -> False
-      UCon n2 k2 -> True
-      UApp f2 x2 ->
-        case unwrap-app-spine a [] of
-          (h1, args1) -> case unwrap-app-spine b [] of
-            (h2, args2) ->
-              if patterns-apart-b (budget - 1) fams pv1 h1 pv2 h2 then True
-              else if length-nat args1 /= length-nat args2 then True
-              else lists-apart-b (budget - 1) fams pv1 args1 pv2 args2
-      UTuple ys -> True
-      UIndex c2 t2 -> True
-      other -> False
-    UTuple xs -> case b of
-      UMeta id k -> False
-      URigid id n l k -> False
-      UIndexMath op2 x2 y2 -> False
-      UIndex c2 (IRigid id n l) -> False
-      UIndex c2 (IMeta id) -> False
-      UTuple ys -> patterns-apart-b (budget - 1) fams pv1 xs pv2 ys
-      UCon n2 k2 -> True
-      UApp f2 x2 -> True
-      UIndex c2 t2 -> True
-      other -> False
-    UArg a1 r1 -> case b of
-      UArg a2 r2 -> patterns-apart-b (budget - 1) fams pv1 a1 pv2 a2 || patterns-apart-b (budget - 1) fams pv1 r1 pv2 r2
-      other -> False
-    UFun a1 b1 -> case b of
-      UFun a2 b2 -> patterns-apart-b (budget - 1) fams pv1 a1 pv2 a2 || patterns-apart-b (budget - 1) fams pv1 b1 pv2 b2
-      other -> False
+unwrap-apart-type: UType -> UType
+unwrap-apart-type ty = case ty of
+  URefine _ _ carrier _ -> unwrap-apart-type carrier
+  UVia inner _ -> unwrap-apart-type inner
+  UApp (UApp (UCon name _) dom) cod | same-tag name "(->)" -> UFun dom cod
+  other -> ty
+
+apart-var-of: list/List Nat -> list/List Nat -> Nat -> UType -> Option ApartVar
+apart-var-of pv1 pv2 side ty = case ty of
+  UBound id _ _ ->
+    if side == 1 && contains-id id pv1 then Some (AVarPat1 id)
+    else if side == 2 && contains-id id pv2 then Some (AVarPat2 id)
+    else None
+  UIndex _ (IBound id _) ->
+    if side == 1 && contains-id id pv1 then Some (AVarPat1 id)
+    else if side == 2 && contains-id id pv2 then Some (AVarPat2 id)
+    else None
+  UMeta id _ -> Some (AVarMeta id)
+  UIndex _ (IMeta id) -> Some (AVarMeta id)
+  URigid id _ _ _ -> Some (AVarRigid id)
+  UIndex _ (IRigid id _ _) -> Some (AVarRigid id)
+  other -> None
+
+is-opaque-apart-term: list/List TypeFamilyRuleSet -> UType -> Bool
+is-opaque-apart-term fams ty =
+  if is-type-family-head fams ty then True
+  else case ty of
+    UIndexMath _ _ _ -> True
+    UForall _ _ -> True
+    UQual _ _ -> True
+    UPi _ _ _ _ _ -> True
+    USigma _ _ _ _ -> True
+    URequire _ _ -> True
+    URow _ -> True
+    URowJoin _ _ -> True
+    UBound _ _ _ -> True
+    UIndex _ (IBound _ _) -> True
     other -> False
 
+#[decreases(fuel)]
+chase-apart-var: Nat -> list/List Nat -> list/List Nat -> list/List (ApartVar, (Nat, UType)) -> Nat -> UType -> (Nat, UType, Option ApartVar)
+chase-apart-var fuel pv1 pv2 subst side raw =
+  let ty = unwrap-apart-type raw in
+  if fuel == 0 then (side, ty, apart-var-of pv1 pv2 side ty)
+  else case apart-var-of pv1 pv2 side ty of
+    None -> (side, ty, None)
+    Some v -> case lookup-apart-subst v subst of
+      None -> (side, ty, Some v)
+      Some (next-side, next-ty) -> chase-apart-var (fuel - 1) pv1 pv2 subst next-side next-ty
+
+#[decreases(fuel)]
+apart-occurs: Nat -> list/List TypeFamilyRuleSet -> list/List Nat -> list/List Nat -> list/List (ApartVar, (Nat, UType)) -> ApartVar -> Nat -> UType -> Bool
+apart-occurs fuel fams pv1 pv2 subst target side raw =
+  if fuel == 0 then False
+  else case chase-apart-var 64 pv1 pv2 subst side raw of
+    (s, ty, Some v) -> same-apart-var target v
+    (s, ty, None) ->
+      if is-opaque-apart-term fams ty then False
+      else case ty of
+        UApp f x -> apart-occurs (fuel - 1) fams pv1 pv2 subst target s f || apart-occurs (fuel - 1) fams pv1 pv2 subst target s x
+        UFun a b -> apart-occurs (fuel - 1) fams pv1 pv2 subst target s a || apart-occurs (fuel - 1) fams pv1 pv2 subst target s b
+        UFunEff a _ b -> apart-occurs (fuel - 1) fams pv1 pv2 subst target s a || apart-occurs (fuel - 1) fams pv1 pv2 subst target s b
+        UUsageArrow _ a -> apart-occurs (fuel - 1) fams pv1 pv2 subst target s a
+        UTuple xs -> apart-occurs (fuel - 1) fams pv1 pv2 subst target s xs
+        UArg a r -> apart-occurs (fuel - 1) fams pv1 pv2 subst target s a || apart-occurs (fuel - 1) fams pv1 pv2 subst target s r
+        other -> False
+
+zip-apart-eqs: Nat -> list/List UType -> Nat -> list/List UType -> list/List (Nat, UType, Nat, UType) -> Option (list/List (Nat, UType, Nat, UType))
+zip-apart-eqs s1 xs s2 ys tail = case (xs, ys) of
+  ([], []) -> Some tail
+  (x : rx, y : ry) -> case zip-apart-eqs s1 rx s2 ry tail of
+    Some rest -> Some ((s1, x, s2, y) : rest)
+    None -> None
+  other -> None
+
+patterns-apart: list/List TypeFamilyRuleSet -> list/List Nat -> UType -> list/List Nat -> UType -> Bool
+patterns-apart fams pv1 a pv2 b = bool/not (patterns-unifiable 4096 fams pv1 pv2 [(1, a, 2, b)] [])
+
 #[decreases(budget)]
-lists-apart-b: Nat -> list/List TypeFamilyRuleSet -> list/List Nat -> list/List UType -> list/List Nat -> list/List UType -> Bool
-lists-apart-b budget fams pv1 xs pv2 ys =
-  if budget == 0 then False
-  else case xs of
-    a : ra -> case ys of
-      b : rb -> patterns-apart-b (budget - 1) fams pv1 a pv2 b || lists-apart-b (budget - 1) fams pv1 ra pv2 rb
-      [] -> False
-    [] -> False
+patterns-unifiable: Nat -> list/List TypeFamilyRuleSet -> list/List Nat -> list/List Nat -> list/List (Nat, UType, Nat, UType) -> list/List (ApartVar, (Nat, UType)) -> Bool
+patterns-unifiable budget fams pv1 pv2 work subst =
+  if budget == 0 then True
+  else case work of
+    [] -> True
+    (raw-s1, raw-a, raw-s2, raw-b) : rest ->
+      case (chase-apart-var 64 pv1 pv2 subst raw-s1 raw-a, chase-apart-var 64 pv1 pv2 subst raw-s2 raw-b) of
+        ((s1, t1, v1-opt), (s2, t2, v2-opt)) ->
+          if is-opaque-apart-term fams t1 || is-opaque-apart-term fams t2 then
+            patterns-unifiable (budget - 1) fams pv1 pv2 rest subst
+          else case (v1-opt, v2-opt) of
+            (Some v1, Some v2) ->
+              if same-apart-var v1 v2 then patterns-unifiable (budget - 1) fams pv1 pv2 rest subst
+              else patterns-unifiable (budget - 1) fams pv1 pv2 rest ((v1, (s2, t2)) : subst)
+            (Some v1, None) ->
+              if apart-occurs 64 fams pv1 pv2 subst v1 s2 t2 then False
+              else patterns-unifiable (budget - 1) fams pv1 pv2 rest ((v1, (s2, t2)) : subst)
+            (None, Some v2) ->
+              if apart-occurs 64 fams pv1 pv2 subst v2 s1 t1 then False
+              else patterns-unifiable (budget - 1) fams pv1 pv2 rest ((v2, (s1, t1)) : subst)
+            (None, None) -> case (t1, t2) of
+              (UCon n1 _, UCon n2 _) ->
+                if same-tag n1 n2 then patterns-unifiable (budget - 1) fams pv1 pv2 rest subst else False
+              (UIndex _ (IInteger n1), UIndex _ (IInteger n2)) ->
+                if n1 == n2 then patterns-unifiable (budget - 1) fams pv1 pv2 rest subst else False
+              (UIndex _ _, UIndex _ _) ->
+                patterns-unifiable (budget - 1) fams pv1 pv2 rest subst
+              (UFun a1 b1, UFun a2 b2) ->
+                patterns-unifiable (budget - 1) fams pv1 pv2 ((s1, a1, s2, a2) : (s1, b1, s2, b2) : rest) subst
+              (UFunEff a1 _ b1, UFunEff a2 _ b2) ->
+                patterns-unifiable (budget - 1) fams pv1 pv2 ((s1, a1, s2, a2) : (s1, b1, s2, b2) : rest) subst
+              (UFun a1 b1, UFunEff a2 _ b2) ->
+                patterns-unifiable (budget - 1) fams pv1 pv2 ((s1, a1, s2, a2) : (s1, b1, s2, b2) : rest) subst
+              (UFunEff a1 _ b1, UFun a2 b2) ->
+                patterns-unifiable (budget - 1) fams pv1 pv2 ((s1, a1, s2, a2) : (s1, b1, s2, b2) : rest) subst
+              (UUsageArrow _ a1, UUsageArrow _ a2) ->
+                patterns-unifiable (budget - 1) fams pv1 pv2 ((s1, a1, s2, a2) : rest) subst
+              (UUsageArrow _ a1, other2) ->
+                patterns-unifiable (budget - 1) fams pv1 pv2 ((s1, a1, s2, other2) : rest) subst
+              (other1, UUsageArrow _ a2) ->
+                patterns-unifiable (budget - 1) fams pv1 pv2 ((s1, other1, s2, a2) : rest) subst
+              (UTuple xs, UTuple ys) ->
+                patterns-unifiable (budget - 1) fams pv1 pv2 ((s1, xs, s2, ys) : rest) subst
+              (UArg a1 r1, UArg a2 r2) ->
+                patterns-unifiable (budget - 1) fams pv1 pv2 ((s1, a1, s2, a2) : (s1, r1, s2, r2) : rest) subst
+              (UEnd, UEnd) ->
+                patterns-unifiable (budget - 1) fams pv1 pv2 rest subst
+              (UArg _ _, UEnd) -> False
+              (UEnd, UArg _ _) -> False
+              (UApp f1 x1, UApp f2 x2) ->
+                case (unwrap-app-spine t1 [], unwrap-app-spine t2 []) of
+                  ((UCon n1 _, args1), (UCon n2 _, args2)) ->
+                    if same-tag n1 n2 then
+                      case zip-apart-eqs s1 args1 s2 args2 rest of
+                        Some next-work -> patterns-unifiable (budget - 1) fams pv1 pv2 next-work subst
+                        None -> False
+                    else False
+                  other-spines ->
+                    patterns-unifiable (budget - 1) fams pv1 pv2 ((s1, f1, s2, f2) : (s1, x1, s2, x2) : rest) subst
+              (UCon _ _, UApp _ _) ->
+                case unwrap-app-spine t2 [] of
+                  (UCon _ _, _) -> False
+                  _ -> True
+              (UApp _ _, UCon _ _) ->
+                case unwrap-app-spine t1 [] of
+                  (UCon _ _, _) -> False
+                  _ -> True
+              (UCon _ _, UTuple _) -> False
+              (UTuple _, UCon _ _) -> False
+              (UCon _ _, UFun _ _) -> False
+              (UFun _ _, UCon _ _) -> False
+              (UCon _ _, UFunEff _ _ _) -> False
+              (UFunEff _ _ _, UCon _ _) -> False
+              (UCon _ _, UIndex _ _) -> False
+              (UIndex _ _, UCon _ _) -> False
+              (UApp _ _, UTuple _) -> False
+              (UTuple _, UApp _ _) -> False
+              (UApp _ _, UFun _ _) -> False
+              (UFun _ _, UApp _ _) -> False
+              (UApp _ _, UFunEff _ _ _) -> False
+              (UFunEff _ _ _, UApp _ _) -> False
+              (UApp _ _, UIndex _ _) -> False
+              (UIndex _ _, UApp _ _) -> False
+              (UTuple _, UFun _ _) -> False
+              (UFun _ _, UTuple _) -> False
+              (UTuple _, UIndex _ _) -> False
+              (UIndex _ _, UTuple _) -> False
+              other-pair -> True
 
 lower: Nat -> list/List Nat -> Store -> Store
 lower limit ids st = foldl (\acc id -> lower-cell-level id limit acc) st ids

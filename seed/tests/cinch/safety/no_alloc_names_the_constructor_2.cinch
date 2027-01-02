@@ -1,4 +1,5 @@
 
+import mem/heap (no-alloc)
 #[no-alloc]
 mkAdd: Int -> Int
 mkAdd x = let g y = x + y in g x

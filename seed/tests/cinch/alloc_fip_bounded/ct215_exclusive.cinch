@@ -1,14 +1,14 @@
 -- expect: run 0
 import data/list
 import data/int
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 walk: List Int -> List Int
 walk xs = case xs of
   Nil -> Nil
   Cons x rest -> Cons (x + 1) (walk rest)
 
-#[alloc("bounded(2)")]
 test: Bool -> (List Int, List Int)
 test flag =
   let xs = Cons 1 Nil in

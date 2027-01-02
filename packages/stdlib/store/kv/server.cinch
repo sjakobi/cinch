@@ -30,6 +30,7 @@ import engine/ring/spsc (
   pop-envelope-is-some, pop-envelope-msg
 )
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 import store/kv/engine (
   Shard, err-full, err-not-int, err-oob, owner-core, parse-i64-dma, shard-decr, shard-del,

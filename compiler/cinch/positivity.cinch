@@ -23,25 +23,27 @@ import data/list as list
 
 export nested-positive
 
+-- Resolving a name can rebuild and check every constructor. Pass the
+-- declaration used for the kind and arity checks to each parameter test.
+-- The recursion guard still distinguishes positions within that type.
 nested-positive: (String -> Option CoreData) -> (UType -> Bool) -> (UType -> Bool) -> UType -> Bool
 nested-positive definitions positive occurs ty = case application ty [] of
   (UCon name kind, arguments) -> case definitions name of
     Some definition -> kind-equal kind (core-data-kind definition) && length-nat arguments == length-nat (core-data-params definition)
-      && nested-arguments definitions positive occurs name arguments 0
+      && nested-arguments definitions positive occurs name definition arguments 0
     None -> False
   other -> False
-nested-arguments: (String -> Option CoreData) -> (UType -> Bool) -> (UType -> Bool) -> String -> list/List UType -> Nat -> Bool
-nested-arguments definitions positive occurs name arguments position = case arguments of
+nested-arguments: (String -> Option CoreData) -> (UType -> Bool) -> (UType -> Bool) -> String -> CoreData -> list/List UType -> Nat -> Bool
+nested-arguments definitions positive occurs name definition arguments position = case arguments of
   [] -> True
-  argument : rest -> (bool/not (occurs argument) || (parameter-positive definitions [] name position && positive argument))
-    && nested-arguments definitions positive occurs name rest (position + 1)
+  argument : rest -> (bool/not (occurs argument) || (parameter-positive definitions [] name definition position && positive argument))
+    && nested-arguments definitions positive occurs name definition rest (position + 1)
 application: UType -> list/List UType -> (UType, list/List UType)
 application ty arguments = case ty of UApp fn argument -> application fn (argument : arguments); other -> (ty, arguments)
 #[diverges]
-parameter-positive: (String -> Option CoreData) -> list/List (String, Nat) -> String -> Nat -> Bool
-parameter-positive definitions active name position = if any (\entry -> case entry of (owner, slot) -> name == owner && position == slot) active then True else case definitions name of
-  None -> False
-  Some definition -> case (nth position (core-data-params definition), core-data-constructors definition) of
+parameter-positive: (String -> Option CoreData) -> list/List (String, Nat) -> String -> CoreData -> Nat -> Bool
+parameter-positive definitions active name definition position = if any (\entry -> case entry of (owner, slot) -> name == owner && position == slot) active then True else
+  case (nth position (core-data-params definition), core-data-constructors definition) of
     (Some parameter, constructor : rest) -> all (\quant -> kind-equal (quant.kind) KType) (core-data-params definition)
       && constructors-positive definitions ((name, position) : active) definition (parameter.id) (constructor : rest)
     other -> False
@@ -81,16 +83,16 @@ parameter-field-positive definitions active id ty = if bool/not (occurs-paramete
   UApp fn argument -> case application ty [] of
     (UCon name kind, arguments) -> case definitions name of
       Some definition -> kind-equal kind (core-data-kind definition) && length-nat arguments == length-nat (core-data-params definition)
-        && parameter-arguments definitions active id name arguments 0
+        && parameter-arguments definitions active id name definition arguments 0
       None -> False
     other -> False
   other -> False
 #[diverges]
-parameter-arguments: (String -> Option CoreData) -> list/List (String, Nat) -> Nat -> String -> list/List UType -> Nat -> Bool
-parameter-arguments definitions active id name arguments position = case arguments of
+parameter-arguments: (String -> Option CoreData) -> list/List (String, Nat) -> Nat -> String -> CoreData -> list/List UType -> Nat -> Bool
+parameter-arguments definitions active id name definition arguments position = case arguments of
   [] -> True
-  argument : rest -> (bool/not (occurs-parameter id argument) || (parameter-positive definitions active name position && parameter-field-positive definitions active id argument))
-    && parameter-arguments definitions active id name rest (position + 1)
+  argument : rest -> (bool/not (occurs-parameter id argument) || (parameter-positive definitions active name definition position && parameter-field-positive definitions active id argument))
+    && parameter-arguments definitions active id name definition rest (position + 1)
 occurs-kind: Nat -> Kind -> Bool
 occurs-kind id kind = case kind of
   KType -> False

@@ -17,9 +17,8 @@
 -- strings is ASCII (preserved), and concatenation is associative;
 -- both checked sample-wise by the law layer.
 
-import data/string
 import algebra/semigroup
-
+import data/string
 
 type Ascii = { s: String | Ascii s }
 

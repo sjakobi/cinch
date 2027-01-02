@@ -639,6 +639,9 @@ pub mod sys;
 pub mod task;
 pub mod text;
 pub mod trace;
+pub mod waker;
+#[cfg(not(target_family = "wasm"))]
+pub mod fiber_prim;
 pub mod watch;
 pub mod watch_core;
 

@@ -8,14 +8,15 @@
 -- `ioRead`, `ioSleep`, `pollCancel`) are builtin values with
 -- compiler-known schemes, never foreign imports.
 
-import data/list (List, Nil, Cons)
-import data/machine (checked-u64-to-i64, u32-to-nat, wrapping-shr-u64, wrapping-u64-to-u32)
-import data/nat (div, from-i64, add, mul)
-import data/option (Option, Some, None)
-import data/result
 import data/bool (not)
-import relation/eq (Eq, (==), (/=))
+import data/list (Cons, List, Nil)
+import data/machine (checked-u64-to-i64, u32-to-nat, wrapping-shr-u64, wrapping-u64-to-u32)
+import data/nat (add, div, from-i64, mul)
+import data/option (None, Option, Some)
+import data/result
+import relation/eq (Eq, (/=), (==))
 import relation/ord
+
 export Request (..), LoadError (..), fetch
 export par-both-scope, par-map-scope, par-for-each
 
@@ -41,7 +42,6 @@ data Request
 data LoadError
   | LoadError: U64 -> LoadError
 
-
 instance Eq LoadError
   (==) (LoadError a) (LoadError b) = a == b
   (/=) a b = not (a == b)
@@ -54,7 +54,7 @@ fetch (Request n) = case ioRead (u64-to-nat n) of
 -- cancelling the sibling on `Err` and returning both results on `Ok`.
 -- Unlike pure `parBoth`, `par-both-scope` admits `{MVar}`, `{STM}`, and
 -- `{IO}` and runs on the Tokio/Go work-stealing fiber scheduler.
-par-both-scope: forall r a b err e. (Concurrent e) => ( [..e] Result err a) %1 -> ( [..e] Result err b) %1 -> [Async r, IO, Cancel r, ..e] Result err (a, b)
+par-both-scope: forall r a b err e. (Concurrent e) => ([..e] Result err a) %1 -> ([..e] Result err b) %1 -> [Async r, IO, Cancel r, ..e] Result err (a, b)
 par-both-scope f g = withScope (\s -> do
   h1 <- spawn s f
   h2 <- spawn s g
@@ -65,14 +65,14 @@ par-both-scope f g = withScope (\s -> do
 -- task runs concurrently, results keep the input order, and the first
 -- `Err` cancels the remaining siblings. The walk is structural on `tasks`.
 -- Admits `{MVar}`, `{STM}`, and `{IO}`.
-par-map-scope: forall r a err e. (Concurrent e) => List ( [..e] Result err a) %1 -> [Async r, IO, Cancel r, ..e] Result err (List a)
+par-map-scope: forall r a err e. (Concurrent e) => List ([..e] Result err a) %1 -> [Async r, IO, Cancel r, ..e] Result err (List a)
 par-map-scope tasks = case tasks of
   Nil -> Ok Nil
   Cons t rest -> par-map-cons t rest
 
 -- The head task and the rest arrive as linear parameters so each is
 -- transferred into exactly one task.
-par-map-cons: forall r a err e. (Concurrent e) => ( [..e] Result err a) %1 -> List ( [..e] Result err a) %1 -> [Async r, IO, Cancel r, ..e] Result err (List a)
+par-map-cons: forall r a err e. (Concurrent e) => ([..e] Result err a) %1 -> List ([..e] Result err a) %1 -> [Async r, IO, Cancel r, ..e] Result err (List a)
 par-map-cons t rest =
   case withScope (\s -> do
     h1 <- spawn s t
@@ -83,12 +83,12 @@ par-map-cons t rest =
 
 -- | Execute a list of effectful actions in parallel under structured
 -- concurrency, cancelling siblings on first `Err`.
-par-for-each: forall r err e. (Concurrent e) => List ( [..e] Result err Unit) %1 -> [Async r, IO, Cancel r, ..e] Result err Unit
+par-for-each: forall r err e. (Concurrent e) => List ([..e] Result err Unit) %1 -> [Async r, IO, Cancel r, ..e] Result err Unit
 par-for-each tasks = case tasks of
   Nil -> Ok ()
   Cons t rest -> par-for-each-cons t rest
 
-par-for-each-cons: forall r err e. (Concurrent e) => ( [..e] Result err Unit) %1 -> List ( [..e] Result err Unit) %1 -> [Async r, IO, Cancel r, ..e] Result err Unit
+par-for-each-cons: forall r err e. (Concurrent e) => ([..e] Result err Unit) %1 -> List ([..e] Result err Unit) %1 -> [Async r, IO, Cancel r, ..e] Result err Unit
 par-for-each-cons t rest =
   case withScope (\s -> do
     h1 <- spawn s t

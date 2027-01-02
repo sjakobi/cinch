@@ -10,6 +10,7 @@ import net/quic/conn (
   Conn, is-valid, new-client, new-server, destroy, step-crypto, needs-crypto-step, on-datagram,
   poll-tx, open-stream, stream-find, stream-write, stream-read, is-established, handshake-confirmed)
 import prim/atomic
+import mem/heap (no-alloc)
 
 #[no-alloc]
 fill-chunk: I64 -> U32 -> U32 -> U8 -> [MVar] Unit

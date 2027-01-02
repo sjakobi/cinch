@@ -1380,9 +1380,10 @@ impl Lexer {
         }
     }
 
-    /// `#[name]`, `#[name(args)]`, or `#[name = literal]` (or `#![...]`): one
-    /// outer or inner attribute token. The name is dotted; the argument text
-    /// is captured raw for per-family validation.
+    /// `#[name]`, `#[name(args)]`, `#[name = literal]`, or `#[name expr]`
+    /// (and `#![...]`): one outer or inner attribute token. The name may carry
+    /// `.` or `/` module qualifiers; the argument text is captured raw for
+    /// per-family or typed-attribute validation.
     fn lex_attr(&mut self, span: Span, is_inner: bool) -> Result<Tok> {
         self.bump(); // `#`
         if is_inner {
@@ -1391,7 +1392,13 @@ impl Lexer {
         self.bump(); // `[`
         let mut name = String::new();
         while let Some(c) = self.peek() {
-            if c.is_ascii_alphanumeric() || c == '_' || c == '\'' || c == '.' || c == '-' {
+            if c.is_ascii_alphanumeric()
+                || c == '_'
+                || c == '\''
+                || c == '.'
+                || c == '-'
+                || c == '/'
+            {
                 name.push(c);
                 self.bump();
             } else {
@@ -1403,6 +1410,8 @@ impl Lexer {
             || name.ends_with('.')
             || name.starts_with('-')
             || name.ends_with('-')
+            || name.starts_with('/')
+            || name.ends_with('/')
         {
             return Err(Error::at(span, "an attribute needs a name"));
         }
@@ -1454,21 +1463,67 @@ impl Lexer {
                 args = Some(text.trim().to_string());
             }
             Some(' ' | '\t') => {
-                // Admit a space-separated quoted string argument (e.g.
-                // `#[trust-contract "reason"]`), while continuing to reject
-                // whitespace before `(` or `=` as malformed attribute syntax.
-                let mut look = 0usize;
-                while matches!(self.peek_at(look), Some(' ' | '\t')) {
-                    look += 1;
+                // Space-applied expression argument: `#[name Expr]` / `#![name Expr]`.
+                // Skip leading spaces/tabs; reject `=`, `]`, or EOF after whitespace
+                // (preserving `#[weight = 2000]` as `"unterminated attribute"`).
+                while matches!(self.peek(), Some(' ' | '\t')) {
+                    self.bump();
                 }
-                if self.peek_at(look) == Some('"') {
-                    for _ in 0..look {
-                        self.bump();
+                match self.peek() {
+                    Some('=' | ']') | None => {
+                        return Err(Error::at(span, "unterminated attribute"));
                     }
-                    let mut text = String::new();
-                    self.capture_attribute_string(&mut text, span)?;
-                    args = Some(text);
+                    _ => {}
                 }
+                let mut text = String::new();
+                let mut delims: Vec<char> = Vec::new();
+                loop {
+                    match self.peek() {
+                        Some('"') => self.capture_attribute_string(&mut text, span)?,
+                        Some('(') => {
+                            delims.push(')');
+                            text.push('(');
+                            self.bump();
+                        }
+                        Some('[') => {
+                            delims.push(']');
+                            text.push('[');
+                            self.bump();
+                        }
+                        Some('{') => {
+                            delims.push('}');
+                            text.push('{');
+                            self.bump();
+                        }
+                        Some(close @ (')' | '}')) => {
+                            if delims.pop() != Some(close) {
+                                return Err(Error::at(span, "unterminated attribute"));
+                            }
+                            text.push(close);
+                            self.bump();
+                        }
+                        Some(']') => {
+                            if delims.is_empty() {
+                                break;
+                            }
+                            if delims.pop() != Some(']') {
+                                return Err(Error::at(span, "unterminated attribute"));
+                            }
+                            text.push(']');
+                            self.bump();
+                        }
+                        Some(c) => {
+                            text.push(c);
+                            self.bump();
+                        }
+                        None => return Err(Error::at(span, "unterminated attribute")),
+                    }
+                }
+                let trimmed = text.trim_end_matches(|c: char| matches!(c, ' ' | '\t' | '\r' | '\n'));
+                if trimmed.is_empty() {
+                    return Err(Error::at(span, "unterminated attribute"));
+                }
+                args = Some(trimmed.to_string());
             }
             _ => {}
         }
@@ -2132,6 +2187,31 @@ mod tests {
         for src in [crate::cinch_corpus::source("src_lexer", "assignment_attribute_requires_an_unquoted_closing_bracket"), r#"#[tag="foo]""#, "#[timeout=100"] {
             let error = lex(src).unwrap_err();
             assert!(error.to_string().contains("unterminated attribute"), "{error}");
+        }
+    }
+
+    #[test]
+    fn slash_qualified_and_space_applied_attributes() {
+        assert_eq!(
+            kinds(r#"#[heap/no-alloc] #[heap-promote Deny] #![heap/heap-promote heap/Warn] #[route Get "/users"] #[foo (Bar 1)] #[foo Opts { x = 1 }] #[xs [1, 2]]"#),
+            vec![
+                Tok::Attr { name: "heap/no-alloc".into(), args: None },
+                Tok::Attr { name: "heap-promote".into(), args: Some("Deny".into()) },
+                Tok::InnerAttr { name: "heap/heap-promote".into(), args: Some("heap/Warn".into()) },
+                Tok::Attr { name: "route".into(), args: Some(r#"Get "/users""#.into()) },
+                Tok::Attr { name: "foo".into(), args: Some("(Bar 1)".into()) },
+                Tok::Attr { name: "foo".into(), args: Some("Opts { x = 1 }".into()) },
+                Tok::Attr { name: "xs".into(), args: Some("[1, 2]".into()) },
+                Tok::Eof,
+            ]
+        );
+        for bad in ["#[/foo]", "#[foo/]", "#[ name]"] {
+            let error = lex(bad).unwrap_err();
+            assert!(error.to_string().contains("an attribute needs a name"), "{bad}: {error}");
+        }
+        for bad in ["#[weight = 2000]", "#[foo ]", "#[foo (1]", "#[foo {1)]"] {
+            let error = lex(bad).unwrap_err();
+            assert!(error.to_string().contains("unterminated attribute"), "{bad}: {error}");
         }
     }
 

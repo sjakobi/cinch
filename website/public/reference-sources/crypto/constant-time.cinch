@@ -5,7 +5,7 @@
 -- are outside this interface. Data-independent instruction timing is a separate
 -- processor/runtime capability and is not enabled by these operations.
 import algebra/arithmetic
-import algebra/bits hiding (not, xor, or, and)
+import algebra/bits hiding (and, not, or, xor)
 import data/bool
 import data/bytes hiding (set)
 import data/machine
@@ -15,7 +15,8 @@ import data/wide
 export Error, LengthMismatch, ShortDestination
 export byte-equal, i32-equal, less-or-equal, select, select-mask
 export bytes-equal, copy, xor-bytes
-export select-word-all-ones, select-word-zero, select-word-same, select-byte-all-ones, select-byte-zero, select-byte-same
+export select-word-all-ones, select-word-zero, select-word-same, select-byte-all-ones,
+  select-byte-zero, select-byte-same
 
 -- | Public buffer dimensions cannot satisfy a complete operation.
 data Error

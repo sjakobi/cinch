@@ -1,0 +1,32 @@
+-- expect: run 0
+import data/nat
+import data/string (to-bytes)
+import prim/fiber (Done, Fiber, Yielder, Yielded, cancel-unwind, make, step, yield)
+
+gen: Yielder -> [IO] Int
+gen y = do
+  yield y
+  yield y
+  42
+
+#[diverges]
+step-to-done: Fiber Int %1 -> [IO] Int
+step-to-done f = do
+  outcome <- step f
+  case outcome of
+    Done v -> v
+    Yielded f2 -> step-to-done f2
+
+main: [IO] Int
+main = do
+  f1 <- make gen
+  v <- step-to-done f1
+  f2 <- make (\y -> do
+    yield y
+    99)
+  outcome <- step f2
+  case outcome of
+    Done _ -> 2
+    Yielded f2b -> do
+      cancel-unwind f2b
+      if v == 42 then 0 else 1

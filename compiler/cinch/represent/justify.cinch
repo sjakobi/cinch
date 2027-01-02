@@ -5,10 +5,11 @@
 -- Layer: L3 (Analysis & Verification).
 
 import algebra/semigroup
+import cinch/binary as binary
 import cinch/ast (
-  DClass, DFun, DLaw, DProof, DSig, Decl, EAlt, EAltsEnd, EAnn, EApp, EArgsEnd, EBin, EBinding,
+  DClass, DFun, DLaw, DProof, DSig, Decl, EAlt, EAltsEnd, EAnn, EApp, EArgsEnd, EAttr, EBin, EBinding,
   EBindingsEnd, ECase, ECon, EFamilyCon, EGuarded, EIf, ELam, ELet, ELetScope, ELitChar, ELitInt,
-  ELitStr, ENeg, EProject, ETuple, EUnit, EVar, Expr, LawArrow, LawEquation, LawForall,
+  ELitBytes, ELitStr, ENeg, EProject, ETuple, EUnit, EVar, Expr, LawArrow, LawEquation, LawForall,
   LawProposition, LawSyntax, LawUsing, PCon, PFamilyCon, PVar, PWild, Pat, TApp, TArg, TArgsEnd,
   TBound, TBoundsEnd, TForall, TFun, TIndex, TInfix, TName, TNegate, TProj, TUsageArrow, TUsing,
   TypeExpr, decls-of, expr-spine, exprs-of, index-syntax-expression, pat-spine, pats-of,
@@ -403,6 +404,7 @@ expr-atom-eq a b = case a of
     other -> False)
   ELitInt _ x -> (case b of ELitInt _ y -> x == y; other -> False)
   ELitStr _ x -> (case b of ELitStr _ y -> x == y; other -> False)
+  ELitBytes _ x -> (case b of ELitBytes _ y -> binary/equal x y; other -> False)
   ELitChar _ x -> (case b of ELitChar _ y -> x == y; other -> False)
   EUnit _ -> (case b of EUnit _ -> True; other -> False)
   EBin _ op1 l1 r1 -> (case b of EBin _ op2 l2 r2 -> op1 == op2 && expr-eq l1 l2 && expr-eq r1 r2; other -> False)
@@ -410,6 +412,7 @@ expr-atom-eq a b = case a of
   EIf _ c1 t1 f1 -> (case b of EIf _ c2 t2 f2 -> expr-eq c1 c2 && expr-eq t1 t2 && expr-eq f1 f2; other -> False)
   ECase _ s1 a1 -> (case b of ECase _ s2 a2 -> expr-eq s1 s2 && alts-eq a1 a2; other -> False)
   ETuple _ x -> (case b of ETuple _ y -> expr-list-eq (exprs-of x) (exprs-of y); other -> False)
+  EAttr _ _ x -> expr-eq x b
   other -> False
 
 #[diverges]

@@ -1,0 +1,10 @@
+-- expect: refuse "Closed"
+import data/table (Closed, Table, from-list)
+
+sealed: Table Closed Int
+sealed = from-list [1, 2, 3]
+
+meta insert sealed [4]
+
+main: Int
+main = 0

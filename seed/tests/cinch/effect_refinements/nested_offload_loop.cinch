@@ -1,0 +1,3 @@
+#[diverges]
+worker: Runtime r => Nat -> [Blocking, Cancel r] Int
+worker n = if {{poll}} () then 0 else worker n

@@ -16,21 +16,23 @@
 -- context asks `Show` of each parameter a field needs it of
 -- (`derived-constraints`).
 
-import data/list as list
-import data/string as string
 import data/core
-import data/list hiding (Nil, Cons, List)
-import data/string hiding (sb-is-empty, length, concat, concat-all)
-import data/symbol
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/reflect hiding (List, module-path-name)
+import data/string hiding (concat, concat-all, length, sb-is-empty)
+import data/string as string
+import data/symbol
+import meta/ast as ast
+import meta/compiler (decl, package)
+import meta/derive (
+  DerivedConstraint, ctors-of, derived-constraints, derived-instance-name, erased-field-error,
+  erased-fields, fields-of, source-instance
+)
 import relation/eq ((==))
 import text/show (Show, show)
-import meta/compiler (decl, package)
-import meta/derive (DerivedConstraint, fields-of, ctors-of, source-instance, derived-constraints, derived-instance-name, erased-fields, erased-field-error)
-import meta/ast as ast
 
 export show-instance
-
 
 scoped meta rule derive-show = do
   req <- compiler/DeriveRequest
@@ -42,7 +44,6 @@ scoped meta rule derive-show = do
   fields <- sort-by (.index) (fields-of package ty.symbol)
   ctx <- derived-constraints req.signature ty.symbol
   insert compiler/InstanceDecl (decl/in req.target_module req.span (show-instance ty ctors fields ctx))
-
 scoped meta rule refuse-erased-show = do
   req <- compiler/DeriveRequest
   guard (req.signature == 'text/show/Show)
@@ -54,9 +55,9 @@ scoped meta rule refuse-erased-show = do
 -- and the context `ctx`.
 meta show-instance: MetaTypes -> list/List MetaCtors -> list/List MetaFields -> list/List DerivedConstraint -> InstanceDeclAst
 meta show-instance ty ctors fields ctx = quote-instance
-  instance $(derived-instance-name "Show" ty.name): $(#constraints ctx) => Show $(ty.applied_type)
+  instance $(derived-instance-name "Show" ty.name): $(# constraints ctx) => Show $(ty.applied_type)
     show x = case x of
-      $(#alts (map (show-alt (map (.name) fields)) ctors))
+      $(# alts (map (show-alt (map (.name) fields)) ctors))
 
 -- `C g0 ... gn -> ...` for the constructor `c`; a record constructor's
 -- fields are named `names`.

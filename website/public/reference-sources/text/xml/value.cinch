@@ -1,19 +1,23 @@
 -- | Wireform's XML value tree with a preserved declaration, qualified names and CDATA.
 
+import data/bytes
+import data/bytes-builder (BytesBuilder, finish, push-bytes, push-bytes-slice, push-u8)
 import data/bytes-builder as bytes-builder
 import data/list as list
-import data/bytes
-import data/bytes-builder (BytesBuilder, push-u8, push-bytes, push-bytes-slice, finish)
 import data/machine
 import data/nat
 import data/result
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, length)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
 import data/wide
 import text/scan (string-downcase-ascii)
 import text/xml (
-  Error, SyntaxError, QualifiedName, Qualified, SaxAttribute, SaxAttr, Declaration, Decl, SaxEvent,
-  XmlStartDocument, XmlOpen, XmlClose, XmlCharacters, XmlCdata, XmlSaxComment, XmlInstruction,
-  fold-sax)
+  Decl, Declaration, Error, Qualified, QualifiedName, SaxAttr, SaxAttribute, SaxEvent, SyntaxError,
+  XmlCdata, XmlCharacters, XmlClose, XmlInstruction, XmlOpen, XmlSaxComment, XmlStartDocument,
+  fold-sax
+)
 
 export Document, ValueDoc, Node
 export Element, Text, CdataValue, CommentValue, ProcessingInstruction, ValueChild, ValueEnd

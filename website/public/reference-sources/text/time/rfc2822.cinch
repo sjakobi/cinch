@@ -63,31 +63,35 @@
 --   - the rest of a mail header (the field name, unfolding of a header
 --     line before the date begins): the caller's.
 
-import text/time/scan as scan
-import data/time/zoned as zoned
+import algebra/arithmetic
 import data/bool as bool
+import data/bytes hiding (from-list)
 import data/machine
 import data/option
 import data/result hiding (from, map)
-import data/bytes hiding (from-list)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare)
-import algebra/arithmetic
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-len,
+  sb-new
+)
+import data/time/date (Date)
+import data/time/date as D
+import data/time/date-time (DateTime)
+import data/time/date-time as DT
+import data/time/offset (Offset, datetime-to-timestamp, from-hms, timestamp-to-datetime, to-seconds)
+import data/time/time-of-day (TimeOfDay)
+import data/time/time-of-day as T
+import data/time/timestamp (Timestamp)
+import data/time/weekday as W
+import data/time/zone (fixed)
+import data/time/zoned (Zoned, datetime, offset)
+import data/time/zoned as zoned
 import relation/eq
 import relation/ord
 import text/time/scan (
-  bytes-of-string, string-of-bytes, byte-at, digits, count-digits, lower-at, put-byte, put-digits,
-  put-bytes, quot, rem)
-import data/time/timestamp (Timestamp)
-import data/time/weekday as W
-import data/time/date (Date)
-import data/time/date as D
-import data/time/time-of-day (TimeOfDay)
-import data/time/time-of-day as T
-import data/time/date-time (DateTime)
-import data/time/date-time as DT
-import data/time/offset (Offset, from-hms, to-seconds, timestamp-to-datetime, datetime-to-timestamp)
-import data/time/zone (fixed)
-import data/time/zoned (Zoned, offset, datetime)
+  byte-at, bytes-of-string, count-digits, digits, lower-at, put-byte, put-bytes, put-digits, quot,
+  rem, string-of-bytes
+)
+import text/time/scan as scan
 
 export Error, UnexpectedEnd, ExpectedDigit, ExpectedSpace
 export ExpectedComma, ExpectedColon, ExpectedZone
@@ -102,7 +106,6 @@ export error-position
 export from-timestamp, from-zoned
 export to-timestamp, timestamp-from-lenient
 export to-zoned, zoned-from-lenient
-
 
 -- One constructor per refusal. A position is a byte index into the
 -- input.

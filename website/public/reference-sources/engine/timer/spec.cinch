@@ -86,7 +86,6 @@ data WheelState = {
   earlyFire: Bool,
   lateFire: Bool,
   cancelledFire: Bool,
-
 }
 is-armed: WheelTimer -> Bool
 is-armed wt = case wt of
@@ -338,7 +337,6 @@ data AbsWheelState = {
   absNow: Nat,
   absT0: AbsTimer,
   absT1: AbsTimer,
-
 }
 abs-is-idle: AbsTimer -> Bool
 abs-is-idle t = case t of

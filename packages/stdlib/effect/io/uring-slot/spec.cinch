@@ -1,0 +1,141 @@
+-- | Explicit-state TLA+-style model (`UringSlotMachine`) exercising the live
+-- `effect/io/uring-slot/kernel` transitions for cancel-safe DMA/buffer
+-- ownership across normal completion, early fiber cancellation/timeout,
+-- late `-ECANCELED` CQEs, and stale generation CQEs.
+--
+-- Also proves stuttering refinement against a 2-state abstract ownership
+-- machine (`AbsSlotFree <-> AbsSlotKernel`).
+
+import data/bool
+import data/machine
+import data/option
+import effect/io/uring-slot/kernel
+
+export SlotModelState (..), slot-init, slot-invariants
+export act-submit, act-detach, act-complete-current, act-complete-stale, act-reap
+export AbsSlotState (..), abs-init, abs-submit, abs-release, slot-view, slot-stutter-rank
+
+data SlotModelState = {
+  word: U64,
+  prev-gen: U64,
+  has-prev-gen: Bool,
+}
+
+-- | Keep the model's generation bounded mod 4 so `prev-gen` stays distinct
+-- from the next generation without introducing a terminal deadlock state.
+wrap-gen4: U64 -> U64
+wrap-gen4 w = pack (phase-of w) (buf-retained w) (has-waker w) (bit-and-u64 (gen-of w) 3)
+
+slot-init: SlotModelState
+slot-init = SlotModelState {
+  word = pack slot-free 0 0 0,
+  prev-gen = 0,
+  has-prev-gen = False,
+}
+
+act-submit: SlotModelState -> Option SlotModelState
+act-submit s =
+  if eq-u64 (phase-of s.word) slot-free then
+    Some (SlotModelState { word = submit s.word, prev-gen = s.prev-gen, has-prev-gen = s.has-prev-gen })
+  else None
+
+act-detach: SlotModelState -> Option SlotModelState
+act-detach s =
+  if eq-u64 (phase-of s.word) slot-in-flight then
+    Some (SlotModelState { word = detach s.word, prev-gen = s.prev-gen, has-prev-gen = s.has-prev-gen })
+  else None
+
+act-complete-current: SlotModelState -> Option SlotModelState
+act-complete-current s =
+  let
+    p = phase-of s.word
+    g = gen-of s.word
+  in
+    if eq-u64 p slot-in-flight then
+      Some (SlotModelState { word = complete s.word g, prev-gen = s.prev-gen, has-prev-gen = s.has-prev-gen })
+    else if eq-u64 p slot-detached then
+      Some (SlotModelState { word = wrap-gen4 (complete s.word g), prev-gen = g, has-prev-gen = True })
+    else None
+
+act-complete-stale: SlotModelState -> Option SlotModelState
+act-complete-stale s =
+  if s.has-prev-gen then
+    Some (SlotModelState { word = complete s.word s.prev-gen, prev-gen = s.prev-gen, has-prev-gen = False })
+  else None
+
+act-reap: SlotModelState -> Option SlotModelState
+act-reap s =
+  if eq-u64 (phase-of s.word) slot-completed then
+    let g = gen-of s.word in
+    Some (SlotModelState { word = wrap-gen4 (reap s.word), prev-gen = g, has-prev-gen = True })
+  else None
+
+slot-invariants: SlotModelState -> Bool
+slot-invariants s =
+  let
+    p = phase-of s.word
+    r = buf-retained s.word
+  in
+    if eq-u64 p slot-free then eq-u64 r 0
+    else eq-u64 r 1
+
+data AbsSlotState
+  | AbsSlotFree
+  | AbsSlotBusy
+
+abs-init: AbsSlotState
+abs-init = AbsSlotFree
+
+abs-submit: AbsSlotState -> Option AbsSlotState
+abs-submit a = case a of
+  AbsSlotFree -> Some AbsSlotBusy
+  AbsSlotBusy -> None
+
+abs-release: AbsSlotState -> Option AbsSlotState
+abs-release a = case a of
+  AbsSlotBusy -> Some AbsSlotFree
+  AbsSlotFree -> None
+
+machine AbstractSlotPool
+  state = AbsSlotState
+  init = abs-init
+  actions = [abs-submit, abs-release]
+  max_states = 16
+
+#[refines(AbstractSlotPool)]
+#[measure(slot-stutter-rank)]
+slot-view: SlotModelState -> AbsSlotState
+slot-view s =
+  if eq-u64 (phase-of s.word) slot-free then AbsSlotFree else AbsSlotBusy
+
+slot-stutter-rank: SlotModelState -> Nat
+slot-stutter-rank s =
+  let
+    p = phase-of s.word
+    phase-rank =
+      if eq-u64 p slot-in-flight then 4
+      else if eq-u64 p slot-detached then 2
+      else 0
+    stale-rank = if s.has-prev-gen then 1 else 0
+  in phase-rank + stale-rank
+
+machine UringSlotMachine
+  state = SlotModelState
+  init = slot-init
+  actions = [act-submit, act-detach, act-complete-current, act-complete-stale, act-reap]
+  fair = [act-complete-current, act-reap]
+  max_states = 1024
+
+  fair_each = [act-complete-current, act-reap]
+
+#[invariant(UringSlotMachine)]
+uringSlotBufferSafe: SlotModelState -> Bool
+uringSlotBufferSafe = (\s -> slot-invariants s)
+
+#[deadlock-free(UringSlotMachine)]
+uringSlotDeadlockFree: SlotModelState -> Bool
+uringSlotDeadlockFree = (\s -> True)
+
+#[liveness(UringSlotMachine, to = (\s -> eq-u64 (phase-of s.word) slot-free), fair_each = [act-complete-current, act-reap])]
+uringSlotNeverLeaks: SlotModelState -> Bool
+uringSlotNeverLeaks = (\s -> ne-u64 (phase-of s.word) slot-free)

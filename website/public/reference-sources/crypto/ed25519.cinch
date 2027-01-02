@@ -9,21 +9,24 @@
 -- signatures whose S is not below L, and compares the encoding of
 -- [S]B - [k]A with R, the cofactorless check most implementations use.
 
-import data/bool as bool
-import data/bytes as bytes
 import algebra/arithmetic
 import algebra/bits
 import crypto/field25519
-import text/sha512 as sha512
+import data/bool as bool
 import data/bytes hiding (set)
+import data/bytes as bytes
 import data/bytes/build as build
 import data/bytes/word
 import data/machine
-import data/wide
-import data/nat hiding (sub, add)
+import data/nat hiding (add, sub)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, slice)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-clear, sb-len, sb-new, slice
+)
+import data/wide
+import text/sha512 as sha512
 
 export Error, InvalidEd25519SeedSize, PrivateKey, private-key, seed, public-key
 export Curve25519Base, curve25519-base-table, curve25519-base-empty, curve25519-base-montgomery

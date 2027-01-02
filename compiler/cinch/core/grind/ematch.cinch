@@ -81,17 +81,14 @@ data EMatchHooks = {
 
 -- === Small list & bitmask helpers ===
 
-#[diverges]
 em-pow2: Nat -> Nat
 em-pow2 k = if k == 0 then 1 else 2 * em-pow2 (k - 1)
 
-#[diverges]
 em-has-bit: Nat -> Nat -> Bool
 em-has-bit mask bit =
   if bit == 0 then rem mask 2 == 1
   else em-has-bit (div mask 2) (bit - 1)
 
-#[diverges]
 em-or-mask: Nat -> Nat -> Nat -> Nat -> Nat
 em-or-mask bit count a b =
   if bit >= count then 0
@@ -99,7 +96,6 @@ em-or-mask bit count a b =
     let rest = em-or-mask (bit + 1) count a b in
     if em-has-bit a bit || em-has-bit b bit then em-pow2 bit + rest else rest
 
-#[diverges]
 em-popcount: Nat -> Nat
 em-popcount mask =
   if mask == 0 then 0
@@ -557,7 +553,6 @@ em-greedy-trigger full-mask covered ps acc =
       if next /= covered then em-greedy-trigger full-mask next rest (p : acc)
       else em-greedy-trigger full-mask covered rest acc
 
-#[diverges]
 em-take-n: Nat -> list/List (list/List EMPat) -> list/List (list/List EMPat)
 em-take-n n xs = if n == 0 then [] else case xs of [] -> []; x : rest -> x : em-take-n (n - 1) rest
 
@@ -626,7 +621,6 @@ em-lookup-nat k xs = case xs of
   [] -> None
   (k0, v0) : rest -> if k == k0 then Some v0 else em-lookup-nat k rest
 
-#[diverges]
 em-match-in-class: GrindGraph -> EMPat -> Int -> EMatchEnv -> list/List EMatchEnv
 em-match-in-class gg pat actual-id env =
   let rep = grind-find gg actual-id in
@@ -645,7 +639,6 @@ em-match-in-class gg pat actual-id env =
     EMPBin op pa pb ->
       em-match-class-bins gg rep op pa pb (gg.gg-nodes) env []
 
-#[diverges]
 em-match-class-nodes: GrindGraph -> Int -> String -> list/List EMPat -> list/List (Int, GrindNode) -> EMatchEnv -> list/List EMatchEnv -> list/List EMatchEnv
 em-match-class-nodes gg rep head arg-pats nodes env acc =
   if length-nat acc >= 24 then acc
@@ -660,7 +653,6 @@ em-match-class-nodes gg rep head arg-pats nodes env acc =
               _ -> acc in
       em-match-class-nodes gg rep head arg-pats rest env acc1
 
-#[diverges]
 em-match-class-bins: GrindGraph -> Int -> String -> EMPat -> EMPat -> list/List (Int, GrindNode) -> EMatchEnv -> list/List EMatchEnv -> list/List EMatchEnv
 em-match-class-bins gg rep op pa pb nodes env acc =
   if length-nat acc >= 24 then acc
@@ -677,13 +669,11 @@ em-match-class-bins gg rep op pa pb nodes env acc =
               _ -> acc in
       em-match-class-bins gg rep op pa pb rest env acc1
 
-#[diverges]
 em-match-pair: GrindGraph -> EMPat -> EMPat -> Int -> Int -> EMatchEnv -> list/List EMatchEnv
 em-match-pair gg pa pb ia ib env =
   let mid = em-match-in-class gg pa ia env in
   em-match-in-envs gg pb ib mid
 
-#[diverges]
 em-match-in-envs: GrindGraph -> EMPat -> Int -> list/List EMatchEnv -> list/List EMatchEnv
 em-match-in-envs gg pat nid envs = case envs of
   [] -> []
@@ -692,7 +682,6 @@ em-match-in-envs gg pat nid envs = case envs of
         more = em-match-in-envs gg pat nid rest
     in if length-nat m >= 24 then m else m <> more
 
-#[diverges]
 em-match-slice: GrindGraph -> list/List EMPat -> list/List Int -> list/List EMatchEnv -> list/List EMatchEnv
 em-match-slice gg pats nids envs = case (pats, nids) of
   ([], []) -> envs

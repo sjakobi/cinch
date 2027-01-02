@@ -40,7 +40,6 @@ data Decoded = {
   ok: U8,
   pad0: U8,
   pad1: U16,
-
 }
 -- | Native compile-time ABI verification of the 16-byte `#[repr(C, value)]` decode result.
 proof quic-varint-decoded-abi:

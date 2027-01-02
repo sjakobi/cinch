@@ -1,0 +1,61 @@
+-- expect: run 0
+import algebra/semigroup ((<>))
+import category/foldable (to-list)
+import data/query as query
+import data/table (Closed, Open, Table, close, open)
+
+data Route = {
+  method: String,
+  path: String,
+  auth: Bool,
+} deriving (Eq)
+
+routes: Table Open Route
+routes = open
+
+meta insert routes
+  [ Route { method = "GET", path = "/health", auth = False }
+  , Route { method = "POST", path = "/login", auth = False }
+  ]
+
+meta insert routes (Some (Route { method = "GET", path = "/me", auth = True }))
+
+meta insert routes $ do
+  r <- routes
+  query/guard (r.path == "/me")
+  pure (Route { method = "DELETE", path = "/me", auth = True })
+
+public-routes: Table Closed Route
+public-routes = close $ do
+  r <- routes
+  query/guard (not r.auth)
+  pure r
+
+authed-endpoints: query/Query (String, String)
+authed-endpoints = do
+  r <- query/by (.auth) True routes
+  pure (r.method, r.path)
+
+authed-paths: query/Query String
+authed-paths = do
+  r <- query/by (.auth) True routes
+  pure r.path
+
+main: Int
+main =
+  let total-open = query/count (query/into-query routes)
+      total-public = query/count (query/into-query public-routes)
+      authed-n = query/count authed-endpoints
+      authed-distinct-paths = query/count authed-paths
+      has-health = query/any? (query/by (.path) "/health" public-routes)
+      no-admin = query/none? (query/by (.path) "/admin" routes)
+      folded-n = query/count (to-list public-routes)
+  in if total-open == 4
+        && total-public == 2
+        && authed-n == 2
+        && authed-distinct-paths == 1
+        && has-health
+        && no-admin
+        && folded-n == 2
+     then 0
+     else 1

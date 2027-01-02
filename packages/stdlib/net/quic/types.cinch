@@ -23,6 +23,7 @@ import data/core
 import data/machine
 import data/nat
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- Versions

@@ -111,7 +111,7 @@ fn vector_folds_preserve_order_across_branches() {
 
 #[test]
 fn alloc_in_place_accepts_consuming_and_rejects_aliased_cow() {
-    // Positive: consuming COW update inside #[alloc("in-place")] compiles and runs cleanly.
+    // Positive: consuming COW update inside #[in-place] compiles and runs cleanly.
     run_leak_checked(
         "fip-cow-ok",
         common::cinch_corpus::source("cow_sequences", "alloc_in_place_accepts_consuming_and_rejects_aliased_cow"),

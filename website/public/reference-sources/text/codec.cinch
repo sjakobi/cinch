@@ -24,9 +24,9 @@
 -- `ParseError` sits with its parsers.
 
 import data/core
-import data/string
 import data/json
 import data/result
+import data/string
 
 export Codec, encode, decode
 export JsonCodec, encode-json, decode-json

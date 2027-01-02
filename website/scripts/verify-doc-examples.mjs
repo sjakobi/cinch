@@ -109,7 +109,10 @@ function invoke(command, args, directory, env) {
 async function runCase(example, worker) {
   const directory = path.join(workspace, example.case);
   mkdirSync(directory);
-  for (const [name, source] of Object.entries(example.files)) writeFileSync(path.join(directory, name), source + '\n');
+  for (const [name, source] of Object.entries(example.files)) {
+    const diskName = name === 'main.cinch' && !Object.hasOwn(example.files, 'Main.cinch') ? 'Main.cinch' : name;
+    writeFileSync(path.join(directory, diskName), source + '\n');
+  }
   const env = { ...process.env, CINCH_STORE: path.join(workspace, `store-${worker}`), CINCH_HEAP_LIMIT: '512M' };
   const result = { case: example.case, mode: example.mode, passed: false, source_sha256: sha256(sourceJson(example.files)) };
   try {

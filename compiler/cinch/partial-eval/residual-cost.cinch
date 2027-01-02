@@ -11,7 +11,7 @@ import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast,
   CChar, CDischarge, CForget, CGuard, CHandle, CHandler, CHandlerEnd, CHandlerOperation, CIf,
   CInt, CLambda, CLet, CLocal, CMethod, CPrimitive, CProved, CQualifiedUse, CRefine, CRefineProof,
-  CRequire, CString, CTuple, CUnit, CUse, CoreTerm, core-term-children
+  CRequire, CBytes, CString, CTuple, CUnit, CUse, CoreTerm, core-term-children
 )
 import cinch/nominal (GlobalSymbol)
 import cinch/type (arrow-shape)
@@ -91,6 +91,7 @@ site worker arity supplied term =
     CRefineProof _ _ _ _ -> Some plain
     CInt _ _ _ -> Some plain
     CString _ _ _ -> Some plain
+    CBytes _ _ _ -> Some plain
     CChar _ _ _ -> Some plain
     CUnit _ _ -> Some plain
     _ -> None

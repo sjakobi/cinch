@@ -1,19 +1,21 @@
-import data/result (Result, Ok, Err)
+-- expect: refuse "no-alloc"
+import data/result (Err, Ok, Result)
+import mem/heap (allow-alloc, no-alloc)
 
 data Failure
   | Failure: Int -> Failure
 
-#[alloc("no-alloc-on-ok")]
 may-alloc-on-err: Bool -> Result Failure Int
 may-alloc-on-err fail =
   if fail then Err (Failure 1) else Ok 7
 
-#[alloc("no-alloc-on-ok")]
-caller-recovers: Bool -> Result Failure Int
+-- Calling an allocating callee without `#[allow-alloc]` violates `#[no-alloc]`.
+#[no-alloc]
+caller-recovers: Bool -> Int
 caller-recovers fail =
   case may-alloc-on-err fail of
-    Ok v -> Ok v
-    Err _ -> Ok 0
+    Ok v -> v
+    Err _ -> 0
 
 main: Int
 main = 0

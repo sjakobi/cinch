@@ -1,9 +1,10 @@
+import data/array as array
 -- Packed scalar constructors. Result is an ordinary Array: the element
 -- format travels with the buffer, so generic reads and updates preserve it.
 import data/core
-import data/array as array
 
-export from-i8s, from-i16s, from-i32s, from-i64s, from-u8s, from-u16s, from-u32s, from-u64s, from-f32s, from-f64s, from-chars, from-usizes, from-isizes
+export from-i8s, from-i16s, from-i32s, from-i64s, from-u8s, from-u16s, from-u32s, from-u64s,
+  from-f32s, from-f64s, from-chars, from-usizes, from-isizes
 foreign import ccall "cinch.runtime.arrayFromListI8" from-i8s: List I8 -> Array I8
 foreign import ccall "cinch.runtime.arrayFromListI16" from-i16s: List I16 -> Array I16
 foreign import ccall "cinch.runtime.arrayFromListI32" from-i32s: List I32 -> Array I32

@@ -21,7 +21,7 @@ image geometry contracts. Every declaration is pure and immutable.
 # Types
 
 <article class="doc-entry" id="t-Point">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Point</strong></code><span class="doc-sig-links"><a href="#t-Point" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L28" title="View source at line 28">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Point</strong></code><span class="doc-sig-links"><a href="#t-Point" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L37" title="View source at line 37">Source</a></span></div>
 <div class="doc-body">
 
 A 2D signed coordinate pair `(X, Y)`.
@@ -32,7 +32,7 @@ A 2D signed coordinate pair `(X, Y)`.
 </article>
 
 <article class="doc-entry" id="t-Rectangle">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rectangle</strong></code><span class="doc-sig-links"><a href="#t-Rectangle" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L96" title="View source at line 96">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rectangle</strong></code><span class="doc-sig-links"><a href="#t-Rectangle" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L105" title="View source at line 105">Source</a></span></div>
 <div class="doc-body">
 
 A half-open 2D rectangle `[Min, Max)` with signed integer coordinates.
@@ -43,7 +43,7 @@ A half-open 2D rectangle `[Min, Max)` with signed integer coordinates.
 </article>
 
 <article class="doc-entry" id="t-SubRaster">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SubRaster</strong></code><span class="doc-sig-links"><a href="#t-SubRaster" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L219" title="View source at line 219">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SubRaster</strong></code><span class="doc-sig-links"><a href="#t-SubRaster" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L228" title="View source at line 228">Source</a></span></div>
 <div class="doc-body">
 
 A bounded sub-image view sharing an underlying `Raster` without copying pixels.
@@ -55,7 +55,7 @@ A bounded sub-image view sharing an underlying `Raster` without copying pixels.
 # Values
 
 <article class="doc-entry" id="v-point-add">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-add" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L49" title="View source at line 49">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-add" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L58" title="View source at line 58">Source</a></span></div>
 <div class="doc-body">
 
 Vector sum `p + q`.
@@ -64,7 +64,7 @@ Vector sum `p + q`.
 </article>
 
 <article class="doc-entry" id="v-point-div">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-div</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-div" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L61" title="View source at line 61">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-div</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-div" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L70" title="View source at line 70">Source</a></span></div>
 <div class="doc-body">
 
 Divide a point's coordinates by `k` (truncating toward zero; dividing by 0 yields `(0, 0)`).
@@ -73,7 +73,7 @@ Divide a point's coordinates by `k` (truncating toward zero; dividing by 0 yield
 </article>
 
 <article class="doc-entry" id="v-point-eq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-point-eq" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L65" title="View source at line 65">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-point-eq" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L74" title="View source at line 74">Source</a></span></div>
 <div class="doc-body">
 
 Structural equality of points.
@@ -82,7 +82,7 @@ Structural equality of points.
 </article>
 
 <article class="doc-entry" id="v-point-in">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-in</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-point-in" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L79" title="View source at line 79">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-in</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-point-in" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L88" title="View source at line 88">Source</a></span></div>
 <div class="doc-body">
 
 Whether `p` lies inside the half-open rectangle `r` (`Min.X <= X < Max.X` and `Min.Y <= Y < Max.Y`).
@@ -91,7 +91,7 @@ Whether `p` lies inside the half-open rectangle `r` (`Min.X <= X < Max.X` and `M
 </article>
 
 <article class="doc-entry" id="v-point-mod">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-mod</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-mod" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L84" title="View source at line 84">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-mod</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-mod" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L93" title="View source at line 93">Source</a></span></div>
 <div class="doc-body">
 
 Wrap `p` into the non-empty rectangle `r` modulo its width and height (periodic wrapping).
@@ -100,7 +100,7 @@ Wrap `p` into the non-empty rectangle `r` modulo its width and height (periodic 
 </article>
 
 <article class="doc-entry" id="v-point-mul">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-mul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-mul" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L57" title="View source at line 57">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-mul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-mul" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L66" title="View source at line 66">Source</a></span></div>
 <div class="doc-body">
 
 Scale a point by an integer factor `k`.
@@ -109,7 +109,7 @@ Scale a point by an integer factor `k`.
 </article>
 
 <article class="doc-entry" id="v-point-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-point-string" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L74" title="View source at line 74">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-point-string" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L83" title="View source at line 83">Source</a></span></div>
 <div class="doc-body">
 
 Render a point as `(x,y)` in canonical coordinate notation.
@@ -118,7 +118,7 @@ Render a point as `(x,y)` in canonical coordinate notation.
 </article>
 
 <article class="doc-entry" id="v-point-sub">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-sub" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L53" title="View source at line 53">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-sub" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L62" title="View source at line 62">Source</a></span></div>
 <div class="doc-body">
 
 Vector difference `p - q`.
@@ -127,7 +127,7 @@ Vector difference `p - q`.
 </article>
 
 <article class="doc-entry" id="v-point-x">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-x</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-point-x" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L41" title="View source at line 41">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-x</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-point-x" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L50" title="View source at line 50">Source</a></span></div>
 <div class="doc-body">
 
 The horizontal coordinate of a point.
@@ -136,7 +136,7 @@ The horizontal coordinate of a point.
 </article>
 
 <article class="doc-entry" id="v-point-y">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-y</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-point-y" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L45" title="View source at line 45">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-y</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-point-y" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L54" title="View source at line 54">Source</a></span></div>
 <div class="doc-body">
 
 The vertical coordinate of a point.
@@ -145,7 +145,7 @@ The vertical coordinate of a point.
 </article>
 
 <article class="doc-entry" id="v-point-zero">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-zero</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-zero" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L37" title="View source at line 37">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">point-zero</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-point-zero" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L46" title="View source at line 46">Source</a></span></div>
 <div class="doc-body">
 
 The origin point `(0, 0)`.
@@ -154,7 +154,7 @@ The origin point `(0, 0)`.
 </article>
 
 <article class="doc-entry" id="v-pt">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-pt" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L33" title="View source at line 33">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-pt" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L42" title="View source at line 42">Source</a></span></div>
 <div class="doc-body">
 
 Shorthand constructor for `Point`.
@@ -163,7 +163,7 @@ Shorthand constructor for `Point`.
 </article>
 
 <article class="doc-entry" id="v-raster-alpha-at">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raster-alpha-at</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-raster-alpha-at" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L316" title="View source at line 316">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raster-alpha-at</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-raster-alpha-at" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L325" title="View source at line 325">Source</a></span></div>
 <div class="doc-body">
 
 Query the 16-bit alpha value at `(x, y)` (0 outside bounds).
@@ -172,7 +172,7 @@ Query the 16-bit alpha value at `(x, y)` (0 outside bounds).
 </article>
 
 <article class="doc-entry" id="v-raster-bounds">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raster-bounds</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-raster-bounds" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L215" title="View source at line 215">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">raster-bounds</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-raster-bounds" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L224" title="View source at line 224">Source</a></span></div>
 <div class="doc-body">
 
 The bounding rectangle `[0, width) x [0, height)` of a `Raster`.
@@ -181,7 +181,7 @@ The bounding rectangle `[0, width) x [0, height)` of a `Raster`.
 </article>
 
 <article class="doc-entry" id="v-rect">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L101" title="View source at line 101">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L110" title="View source at line 110">Source</a></span></div>
 <div class="doc-body">
 
 Construct a canonical rectangle from `(x0, y0, x1, y1)`, swapping inverted axes.
@@ -190,7 +190,7 @@ Construct a canonical rectangle from `(x0, y0, x1, y1)`, swapping inverted axes.
 </article>
 
 <article class="doc-entry" id="v-rect-add">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-add" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L138" title="View source at line 138">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-add" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L147" title="View source at line 147">Source</a></span></div>
 <div class="doc-body">
 
 Translate a rectangle by point `p`.
@@ -199,7 +199,7 @@ Translate a rectangle by point `p`.
 </article>
 
 <article class="doc-entry" id="v-rect-bounds">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-bounds</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-bounds" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L206" title="View source at line 206">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-bounds</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-bounds" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L215" title="View source at line 215">Source</a></span></div>
 <div class="doc-body">
 
 Identity bounds helper for `Rectangle`.
@@ -208,7 +208,7 @@ Identity bounds helper for `Rectangle`.
 </article>
 
 <article class="doc-entry" id="v-rect-canon">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-canon</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-canon" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L202" title="View source at line 202">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-canon</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-canon" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L211" title="View source at line 211">Source</a></span></div>
 <div class="doc-body">
 
 Canonical version of `r` with `Min <= Max` on both axes.
@@ -217,7 +217,7 @@ Canonical version of `r` with `Min <= Max` on both axes.
 </article>
 
 <article class="doc-entry" id="v-rect-dx">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-dx</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-rect-dx" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L122" title="View source at line 122">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-dx</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-rect-dx" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L131" title="View source at line 131">Source</a></span></div>
 <div class="doc-body">
 
 Width `Max.X - Min.X`.
@@ -226,7 +226,7 @@ Width `Max.X - Min.X`.
 </article>
 
 <article class="doc-entry" id="v-rect-dy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-dy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-rect-dy" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L126" title="View source at line 126">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-dy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-rect-dy" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L135" title="View source at line 135">Source</a></span></div>
 <div class="doc-body">
 
 Height `Max.Y - Min.Y`.
@@ -235,7 +235,7 @@ Height `Max.Y - Min.Y`.
 </article>
 
 <article class="doc-entry" id="v-rect-empty">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-empty</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-rect-empty" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L134" title="View source at line 134">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-empty</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-rect-empty" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L143" title="View source at line 143">Source</a></span></div>
 <div class="doc-body">
 
 Whether a rectangle contains no points (`Min.X >= Max.X || Min.Y >= Max.Y`).
@@ -244,7 +244,7 @@ Whether a rectangle contains no points (`Min.X >= Max.X || Min.Y >= Max.Y`).
 </article>
 
 <article class="doc-entry" id="v-rect-eq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-rect-eq" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L174" title="View source at line 174">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-rect-eq" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L183" title="View source at line 183">Source</a></span></div>
 <div class="doc-body">
 
 Whether `r` and `s` represent the same point set (all empty rectangles are equal).
@@ -253,7 +253,7 @@ Whether `r` and `s` represent the same point set (all empty rectangles are equal
 </article>
 
 <article class="doc-entry" id="v-rect-in">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-in</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-rect-in" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L194" title="View source at line 194">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-in</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-rect-in" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L203" title="View source at line 203">Source</a></span></div>
 <div class="doc-body">
 
 Whether every point of `r` is also in `s` (an empty `r` is in every `s`).
@@ -262,7 +262,7 @@ Whether every point of `r` is also in `s` (an empty `r` is in every `s`).
 </article>
 
 <article class="doc-entry" id="v-rect-inset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-inset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-inset" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L146" title="View source at line 146">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-inset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-inset" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L155" title="View source at line 155">Source</a></span></div>
 <div class="doc-body">
 
 Inset a rectangle on all four sides by `n` (negative `n` expands). Collapses to midpoint when width/height < 2*n.
@@ -271,7 +271,7 @@ Inset a rectangle on all four sides by `n` (negative `n` expands). Collapses to 
 </article>
 
 <article class="doc-entry" id="v-rect-intersect">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-intersect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-intersect" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L155" title="View source at line 155">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-intersect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-intersect" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L164" title="View source at line 164">Source</a></span></div>
 <div class="doc-body">
 
 Largest rectangle contained by both `r` and `s`, or `rect-zero` if disjoint.
@@ -280,7 +280,7 @@ Largest rectangle contained by both `r` and `s`, or `rect-zero` if disjoint.
 </article>
 
 <article class="doc-entry" id="v-rect-max">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-max</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-rect-max" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-max</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-rect-max" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L127" title="View source at line 127">Source</a></span></div>
 <div class="doc-body">
 
 Maximum corner of a rectangle.
@@ -289,7 +289,7 @@ Maximum corner of a rectangle.
 </article>
 
 <article class="doc-entry" id="v-rect-min">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-min</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-rect-min" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L114" title="View source at line 114">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-min</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-rect-min" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L123" title="View source at line 123">Source</a></span></div>
 <div class="doc-body">
 
 Minimum corner of a rectangle.
@@ -298,7 +298,7 @@ Minimum corner of a rectangle.
 </article>
 
 <article class="doc-entry" id="v-rect-overlaps">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-overlaps</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-rect-overlaps" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L186" title="View source at line 186">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-overlaps</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-rect-overlaps" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L195" title="View source at line 195">Source</a></span></div>
 <div class="doc-body">
 
 Whether `r` and `s` share a non-empty intersection.
@@ -307,7 +307,7 @@ Whether `r` and `s` share a non-empty intersection.
 </article>
 
 <article class="doc-entry" id="v-rect-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-rect-size" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L130" title="View source at line 130">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a></code><span class="doc-sig-links"><a href="#v-rect-size" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L139" title="View source at line 139">Source</a></span></div>
 <div class="doc-body">
 
 Size `(Dx, Dy)` as a `Point`.
@@ -316,7 +316,7 @@ Size `(Dx, Dy)` as a `Point`.
 </article>
 
 <article class="doc-entry" id="v-rect-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-rect-string" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L210" title="View source at line 210">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-rect-string" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L219" title="View source at line 219">Source</a></span></div>
 <div class="doc-body">
 
 Render a rectangle as `(x0,y0)-(x1,y1)`.
@@ -325,7 +325,7 @@ Render a rectangle as `(x0,y0)-(x1,y1)`.
 </article>
 
 <article class="doc-entry" id="v-rect-sub">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-sub" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L142" title="View source at line 142">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Point" title="image/geometry.Point">Point</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-sub" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L151" title="View source at line 151">Source</a></span></div>
 <div class="doc-body">
 
 Translate a rectangle by `-p`.
@@ -334,7 +334,7 @@ Translate a rectangle by `-p`.
 </article>
 
 <article class="doc-entry" id="v-rect-union">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-union</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-union" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L165" title="View source at line 165">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-union</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-union" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L174" title="View source at line 174">Source</a></span></div>
 <div class="doc-body">
 
 Smallest rectangle containing both `r` and `s` (empty inputs are ignored).
@@ -343,7 +343,7 @@ Smallest rectangle containing both `r` and `s` (empty inputs are ignored).
 </article>
 
 <article class="doc-entry" id="v-rect-zero">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-zero</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-zero" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L110" title="View source at line 110">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rect-zero</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-rect-zero" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L119" title="View source at line 119">Source</a></span></div>
 <div class="doc-body">
 
 The empty rectangle `(0,0)-(0,0)`.
@@ -352,7 +352,7 @@ The empty rectangle `(0,0)-(0,0)`.
 </article>
 
 <article class="doc-entry" id="v-sub-raster">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-SubRaster" title="image/geometry.SubRaster">SubRaster</a></code><span class="doc-sig-links"><a href="#v-sub-raster" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L224" title="View source at line 224">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-SubRaster" title="image/geometry.SubRaster">SubRaster</a></code><span class="doc-sig-links"><a href="#v-sub-raster" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L233" title="View source at line 233">Source</a></span></div>
 <div class="doc-body">
 
 Create a sub-image view of `r` clipped to `bounds` (sharing pixel storage).
@@ -361,7 +361,7 @@ Create a sub-image view of `r` clipped to `bounds` (sharing pixel storage).
 </article>
 
 <article class="doc-entry" id="v-sub-raster-bounds">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub-raster-bounds</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-SubRaster" title="image/geometry.SubRaster">SubRaster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-sub-raster-bounds" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L228" title="View source at line 228">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub-raster-bounds</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-SubRaster" title="image/geometry.SubRaster">SubRaster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-Rectangle" title="image/geometry.Rectangle">Rectangle</a></code><span class="doc-sig-links"><a href="#v-sub-raster-bounds" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L237" title="View source at line 237">Source</a></span></div>
 <div class="doc-body">
 
 Bounding rectangle of a `SubRaster`.
@@ -370,7 +370,7 @@ Bounding rectangle of a `SubRaster`.
 </article>
 
 <article class="doc-entry" id="v-sub-raster-pixel">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub-raster-pixel</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-SubRaster" title="image/geometry.SubRaster">SubRaster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>)</code><span class="doc-sig-links"><a href="#v-sub-raster-pixel" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L232" title="View source at line 232">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub-raster-pixel</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-SubRaster" title="image/geometry.SubRaster">SubRaster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>)</code><span class="doc-sig-links"><a href="#v-sub-raster-pixel" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L241" title="View source at line 241">Source</a></span></div>
 <div class="doc-body">
 
 Sample the 16-bit RGBA pixel at `(x, y)` in sub-image coordinates; `None` outside bounds.
@@ -379,7 +379,7 @@ Sample the 16-bit RGBA pixel at `(x, y)` in sub-image coordinates; `None` outsid
 </article>
 
 <article class="doc-entry" id="v-sub-raster-to-raster">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub-raster-to-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-SubRaster" title="image/geometry.SubRaster">SubRaster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-sub-raster-to-raster" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L239" title="View source at line 239">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub-raster-to-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/geometry/#t-SubRaster" title="image/geometry.SubRaster">SubRaster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-sub-raster-to-raster" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L248" title="View source at line 248">Source</a></span></div>
 <div class="doc-body">
 
 Materialize a `SubRaster` into an independent tight `Raster` of the same pixel format.
@@ -388,7 +388,7 @@ Materialize a `SubRaster` into an independent tight `Raster` of the same pixel f
 </article>
 
 <article class="doc-entry" id="v-to-alpha16">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-alpha16</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-to-alpha16" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L291" title="View source at line 291">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-alpha16</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-to-alpha16" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L300" title="View source at line 300">Source</a></span></div>
 <div class="doc-body">
 
 Extract a 16-bit alpha mask (`Gray16` raster holding each pixel's big-endian 16-bit alpha).
@@ -397,7 +397,7 @@ Extract a 16-bit alpha mask (`Gray16` raster holding each pixel's big-endian 16-
 </article>
 
 <article class="doc-entry" id="v-to-alpha8">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-alpha8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-to-alpha8" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L268" title="View source at line 268">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-alpha8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-to-alpha8" title="Permalink">#</a><a href="/packages/stdlib/image/geometry/source/#L277" title="View source at line 277">Source</a></span></div>
 <div class="doc-body">
 
 Extract an 8-bit alpha mask (`Gray8` raster holding each pixel's 8-bit alpha channel).

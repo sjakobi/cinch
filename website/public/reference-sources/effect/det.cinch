@@ -11,8 +11,8 @@
 -- are reported explicitly as `DetConflict` rather than racing silently.
 
 import data/list (List)
-import data/result (Result, Ok, Err)
-import effect/concurrent (par-both-scope, par-map-scope, par-for-each)
+import data/result (Err, Ok, Result)
+import effect/concurrent (par-both-scope, par-for-each, par-map-scope)
 
 export Error, Conflict, FreezeConflict
 export par-both, par-map, for-each
@@ -26,14 +26,14 @@ data Error
 
 -- | Run two deterministic shared-state computations in parallel, cancelling
 -- the sibling on `DetConflict` / `DetFreezeConflict`.
-par-both: forall r a b e. (Concurrent e) => ( [..e] Result Error a) %1 -> ( [..e] Result Error b) %1 -> [Async r, IO, Cancel r, ..e] Result Error (a, b)
+par-both: forall r a b e. (Concurrent e) => ([..e] Result Error a) %1 -> ([..e] Result Error b) %1 -> [Async r, IO, Cancel r, ..e] Result Error (a, b)
 par-both f g = par-both-scope f g
 
 -- | Run a list of deterministic shared-state tasks in parallel across
 -- work-stealing fibers, preserving exact input order.
-par-map: forall r a e. (Concurrent e) => List ( [..e] Result Error a) -> [Async r, IO, Cancel r, ..e] Result Error (List a)
+par-map: forall r a e. (Concurrent e) => List ([..e] Result Error a) -> [Async r, IO, Cancel r, ..e] Result Error (List a)
 par-map tasks = par-map-scope tasks
 
 -- | Execute a list of deterministic shared-state actions in parallel.
-for-each: forall r e. (Concurrent e) => List ( [..e] Result Error Unit) -> [Async r, IO, Cancel r, ..e] Result Error Unit
+for-each: forall r e. (Concurrent e) => List ([..e] Result Error Unit) -> [Async r, IO, Cancel r, ..e] Result Error Unit
 for-each tasks = par-for-each tasks

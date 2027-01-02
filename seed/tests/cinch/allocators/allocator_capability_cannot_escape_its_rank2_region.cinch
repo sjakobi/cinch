@@ -1,7 +1,7 @@
-import effect/allocator
+-- expect: refuse "escape"
+import mem/heap as heap
 
 main: Int
 main =
-  let leaked = with-bump-allocator (\alloc -> alloc) in
-  let _ = alloc-count leaked in
+  let _leaked = heap/open heap/bump (\h -> h) in
   0

@@ -3,36 +3,51 @@
 -- (Segment, Segment64, Symtab, Dysymtab, Dylib, Dylinker, Uuid, Rpath), sections,
 -- symbol tables, imported libraries and symbols, and multi-architecture fat archives.
 
-import text/binary as binary
-import data/string as string
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/list
 import data/machine hiding (BigEndian, LittleEndian)
 import data/nat (checked-from-i64, from-i64)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice)
-import text/binary (ByteOrder, LittleEndian, BigEndian)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
+import text/binary (BigEndian, ByteOrder, LittleEndian)
+import text/binary as binary
 
-export Error, Truncated, BadMagic, NotFat, InvalidCommand, InvalidSection, InvalidFatArch, NoSymtab, macho-error-message
+export Error, Truncated, BadMagic, NotFat, InvalidCommand, InvalidSection, InvalidFatArch, NoSymtab,
+  macho-error-message
 export macho-magic32, macho-magic64, macho-magic-fat
 export Cpu, Cpu386, CpuAmd64, CpuArm, CpuArm64, CpuPpc, CpuPpc64, CpuOther, macho-cpu-code
-export MachOType, MachOTypeObj, MachOTypeExec, MachOTypeDylib, MachOTypeBundle, MachOTypeOther, macho-type-code
-export lc-segment, lc-symtab, lc-thread, lc-unix-thread, lc-dysymtab, lc-load-dylib, lc-id-dylib, lc-load-dylinker, lc-id-dylinker, lc-segment64, lc-uuid, lc-load-weak-dylib, lc-rpath, lc-reexport-dylib
-export Header (..), macho-magic, macho-byte-order, macho-is64, macho-cpu, macho-subcpu, macho-file-type, macho-ncmd, macho-cmdsz, macho-flags
-export Segment (..), seg-cmd, seg-len, seg-name, seg-addr, seg-memsz, seg-offset, seg-filesz, seg-maxprot, seg-prot, seg-nsect, seg-flag
-export Section (..), sec-name, sec-seg, sec-addr, sec-size, sec-offset, sec-align, sec-reloff, sec-nreloc, sec-flags
+export MachOType, MachOTypeObj, MachOTypeExec, MachOTypeDylib, MachOTypeBundle, MachOTypeOther,
+  macho-type-code
+export lc-segment, lc-symtab, lc-thread, lc-unix-thread, lc-dysymtab, lc-load-dylib, lc-id-dylib,
+  lc-load-dylinker, lc-id-dylinker, lc-segment64, lc-uuid, lc-load-weak-dylib, lc-rpath,
+  lc-reexport-dylib
+export Header (..), macho-magic, macho-byte-order, macho-is64, macho-cpu, macho-subcpu,
+  macho-file-type, macho-ncmd, macho-cmdsz, macho-flags
+export Segment (..), seg-cmd, seg-len, seg-name, seg-addr, seg-memsz, seg-offset, seg-filesz,
+  seg-maxprot, seg-prot, seg-nsect, seg-flag
+export Section (..), sec-name, sec-seg, sec-addr, sec-size, sec-offset, sec-align, sec-reloff,
+  sec-nreloc, sec-flags
 export MachOSymbol (..), msym-name, msym-type, msym-sect, msym-desc, msym-value
 export Symtab (..), symtab-symoff, symtab-nsyms, symtab-stroff, symtab-strsize, symtab-syms
-export Dysymtab (..), dysym-ilocalsym, dysym-nlocalsym, dysym-iextdefsym, dysym-nextdefsym, dysym-iundefsym, dysym-nundefsym, dysym-indirectoff, dysym-nindirectsyms
+export Dysymtab (..), dysym-ilocalsym, dysym-nlocalsym, dysym-iextdefsym, dysym-nextdefsym,
+  dysym-iundefsym, dysym-nundefsym, dysym-indirectoff, dysym-nindirectsyms
 export Dylib (..), dylib-cmd, dylib-name, dylib-time, dylib-current-version, dylib-compat-version
 export Dylinker (..), dylinker-cmd, dylinker-name
-export LoadCmd, LoadSegment, LoadSymtab, LoadDysymtab, LoadDylib, LoadDylinker, LoadUuid, LoadRpath, LoadRaw
-export File (..), macho-parse, macho-header, macho-loads, macho-segments, macho-sections, macho-segment, macho-section, macho-section-data, macho-segment-data
-export macho-symtab, macho-dysymtab, macho-symbols, macho-imported-libraries, macho-imported-symbols, macho-dylibs, macho-rpaths, macho-uuid, macho-dylinker
-export FatArch (..), fat-arch-cpu, fat-arch-subcpu, fat-arch-offset, fat-arch-size, fat-arch-align, fat-arch-file
+export LoadCmd, LoadSegment, LoadSymtab, LoadDysymtab, LoadDylib, LoadDylinker, LoadUuid, LoadRpath,
+  LoadRaw
+export File (..), macho-parse, macho-header, macho-loads, macho-segments, macho-sections,
+  macho-segment, macho-section, macho-section-data, macho-segment-data
+export macho-symtab, macho-dysymtab, macho-symbols, macho-imported-libraries,
+  macho-imported-symbols, macho-dylibs, macho-rpaths, macho-uuid, macho-dylinker
+export FatArch (..), fat-arch-cpu, fat-arch-subcpu, fat-arch-offset, fat-arch-size, fat-arch-align,
+  fat-arch-file
 export FatFile (..), macho-parse-fat, macho-fat-magic, macho-fat-arches
 
 -- ---------------------------------------------------------------------

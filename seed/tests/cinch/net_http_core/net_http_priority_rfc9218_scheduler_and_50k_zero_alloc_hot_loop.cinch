@@ -11,6 +11,7 @@ import net/http/types (
   known-header-qpack-index, known-header-match-dma, RequestHead, req-has-header, req-flag-keep-alive)
 import net/http/priority
 import prim/atomic
+import mem/heap (no-alloc)
 
 copy-bytes-to-dma: Bytes -> I64 -> Nat -> [MVar] Unit
 copy-bytes-to-dma b base i =

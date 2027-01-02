@@ -11,14 +11,15 @@ import cinch/ast (
   EApp, EArg, EArgsEnd, EBin, EBind, EBinding, EBindingsEnd, ECase, ECon, EDo, EDoLet, EFamilyCon,
   EIf, ELam, ELet, ELetRec, ELetScope, EList, ELocalGroup, ELocalMemo, ELocalStrict, ENeg, EProject,
   EQuote, ERecord, ERecordField, ERecordInit, ERecordSpread, ESplice, ETuple, ETypeApp, EVar, Expr,
-  FactCell, FactRow, MetaFact, MetaFnEq, MetaFnSig, MetaLattice, MetaLint, MetaRule, Module, Pat,
-  Program, TApp, TForall, TFun, TFunEff, TName, TUsageArrow, TUsing, TypeExpr, TypeParam,
-  decl-spine, decls-of, module-decls
+  FactCell, FactRow, MetaFact, MetaFnEq, MetaFnSig, MetaInsert, MetaLattice, MetaLint, MetaRule,
+  Module, Pat, Program, TApp, TForall, TFun, TFunEff, TName, TUsageArrow, TUsing, TypeExpr,
+  TypeParam, decl-spine, decls-of, module-decls
 )
 import cinch/ast as ast
 import cinch/core/ops (CoreDefinition)
+import cinch/rel/ir (expression-limit)
 import cinch/meta/eval (
-  MetaEvalState, MetaFnEnv, build-fn-env, eval-meta-expr, eval-quote-payload, eval-rule-body
+  MetaEvalState, MetaFnEnv, build-fn-env, eval-meta-expr, eval-quote-payload, failed, run-rule
 )
 import cinch/meta/tables (
   builtin-compiler-row-decls, collect-class-mods, collect-snapshot-paths, head-ctor-symbol,
@@ -27,15 +28,18 @@ import cinch/meta/tables (
 )
 import cinch/meta/tables (populate-resolved-instances, reflect-generated-instances)
 import cinch/meta/types (
-  MVDeclAst, MVExprAst, MVInstanceDeclAst, MVInt, MVList, MVModulePath, MVNat, MVSpan, MVString,
-  MVSymbol, MVTypeDeclAst, MVTypeExpr, MVValueDeclAst, MetaSiteCtx, MetaTableStore, MetaVal,
-  empty-table-store, has-meta-work, meta-val-eq, table-insert-row, table-replace-rows, table-rows,
-  table-total-rows
+  MVDeclAst, MVExprAst, MVInstanceDeclAst, MVInt, MVList, MVModulePath, MVNat, MVOption, MVSpan,
+  MVString, MVSymbol, MVTuple, MVTypeDeclAst, MVTypeExpr, MVValueDeclAst, MetaSiteCtx,
+  MetaTableStore, MetaVal, empty-table-store, has-meta-work, meta-val-eq, table-insert-row,
+  table-insert-val, table-replace-rows, table-rows, table-total-rows
 )
 import cinch/meta/types (normalize-table-name)
 import cinch/parse (parse-generated-declarations)
 import cinch/parse/token (Fix)
+import cinch/rel/engine (run-rel-pipeline-with-interfaces)
+import cinch/rel/types (RelInspectionReport)
 import cinch/report (Diagnostic)
+import cinch/soa/index (nat-to-u64-clamped)
 import data/bool (not)
 import data/bytes
 import data/hash-map (HashMap, empty, to-list)
@@ -51,8 +55,10 @@ import text/scan (
   join, string-contains, string-drop, string-ends-with, string-index-of, string-split-on,
   string-starts-with, string-strip
 )
+import text/show (nat-to-string)
 
-export collect-snapshot-paths, has-meta-work, run-meta-program, run-meta-inspection,
+export collect-snapshot-paths, has-meta-work, run-meta-program, run-meta-program-with-interfaces,
+  run-meta-inspection, run-meta-inspection-with-rel, run-meta-inspection-with-interfaces,
   run-resolution-lints
 
 default-meta-fixes: List (String, Fix)
@@ -90,31 +96,57 @@ data MetaOutput = {
   mo-errors: List Diagnostic,
 }
 
--- | Execute all Step 1/2 relational rules and return the converged table store
--- alongside the rewritten program, notes, and diagnostics.
-run-meta-inspection: Program -> HashMap String Bytes -> (Program, MetaTableStore, List String, List Diagnostic)
-run-meta-inspection prog loaded-snaps =
-  if not (has-meta-work prog) then (prog, empty-table-store, [], [])
+-- | Execute all Step 1/2 relational rules, `meta insert` strata, `meta/attr` tables,
+-- `.rodata` CSR table reification, and runtime `query` lowering, returning `RelInspectionReport`.
+run-meta-inspection-with-interfaces:
+  List (String, String, String, Option TypeExpr) ->
+  Program ->
+  HashMap String Bytes ->
+  (Program, MetaTableStore, RelInspectionReport, List String, List Diagnostic)
+run-meta-inspection-with-interfaces iface-attrs prog loaded-snaps =
+  if not (has-meta-work prog) then (prog, empty-table-store, RelInspectionReport [] [], [], [])
   else
     let fn-env = build-fn-env prog in
     let store0 = populate-reflection-tables prog empty-table-store in
     let (store1, snap-errs) = populate-snapshots prog loaded-snaps store0 in
     let quote-args-errs = check-typed-quote-args-mods (prog.modules) []
         allow-gov-errs = check-inline-allow-governance loaded-snaps (prog.modules)
-        store2 = insert-fact-decls fn-env prog store1
-        store3 = run-rules-fixpoint 8 fn-env (prog.modules) store2
-        cap-errs = check-manifest-capabilities loaded-snaps store3
-    in case materialize-sinks fn-env prog store3 (snap-errs <> quote-args-errs <> allow-gov-errs <> cap-errs) of
-      (updated, notes, errors) ->
-        if not (any (\m -> any late-lint (module-decls m)) (updated.modules)) then (updated, store3, notes, errors)
-        else let frozen = filter-map freeze-input (to-list loaded-snaps)
-             in (Program (updated.span) (map (retain-lint-inputs frozen) (updated.modules)), store3, notes, errors)
+        facts = insert-fact-decls fn-env prog store1
+    in case (facts.eval-fns).failure of
+      Some err -> (prog, store1, RelInspectionReport [] [], [], snap-errs <> quote-args-errs <> allow-gov-errs <> [err])
+      None ->
+        let parse-gen-insts = \rows -> filter-map generated-instances (tag-origin-rows (prog.modules) rows)
+            (rel-prog, store3, rel-report, rel-errs) = run-rel-pipeline-with-interfaces iface-attrs fn-env reads-resolution parse-gen-insts prog facts.eval-tables
+            cap-errs = check-manifest-capabilities loaded-snaps store3
+        in case materialize-sinks fn-env rel-prog store3 (snap-errs <> quote-args-errs <> allow-gov-errs <> rel-errs <> cap-errs) of
+          (updated, notes, errors) ->
+            if not (any (\m -> any late-lint (module-decls m)) (updated.modules)) then (updated, store3, rel-report, notes, errors)
+            else let frozen = filter-map freeze-input (to-list loaded-snaps)
+                 in (Program (updated.span) (map (retain-lint-inputs frozen) (updated.modules)), store3, rel-report, notes, errors)
+
+run-meta-inspection-with-rel: Program -> HashMap String Bytes -> (Program, MetaTableStore, RelInspectionReport, List String, List Diagnostic)
+run-meta-inspection-with-rel prog loaded-snaps =
+  run-meta-inspection-with-interfaces [] prog loaded-snaps
+
+run-meta-inspection: Program -> HashMap String Bytes -> (Program, MetaTableStore, List String, List Diagnostic)
+run-meta-inspection prog loaded-snaps =
+  case run-meta-inspection-with-rel prog loaded-snaps of
+    (updated, store3, _, notes, errors) -> (updated, store3, notes, errors)
 
 -- | Execute all Step 1/2 relational rules and materialize declarations & diagnostics.
 run-meta-program: Program -> HashMap String Bytes -> (Program, List String, List Diagnostic)
 run-meta-program prog loaded-snaps =
   case run-meta-inspection prog loaded-snaps of
     (updated, _, notes, errors) -> (updated, notes, errors)
+
+run-meta-program-with-interfaces:
+  List (String, String, String, Option TypeExpr) ->
+  Program ->
+  HashMap String Bytes ->
+  (Program, List String, List Diagnostic)
+run-meta-program-with-interfaces iface-attrs prog loaded-snaps =
+  case run-meta-inspection-with-interfaces iface-attrs prog loaded-snaps of
+    (updated, _, _, notes, errors) -> (updated, notes, errors)
 
 -- Parsed module headers cross parMap. Bytes is mutable, so retain the
 -- validated JSON and manifest text as immutable Strings.
@@ -133,7 +165,7 @@ reads-resolution expr = case expr of
   EBind _ _ rhs -> reads-resolution rhs
   EApp _ fn arg -> reads-resolution fn || reads-resolution arg
   EBin _ _ l r -> reads-resolution l || reads-resolution r
-  EVar _ n -> normalize-table-name n == "meta/resolved-instances"
+  EVar _ n -> normalize-table-name n == "meta/resolved-instances" || n == "resolved-instances"
   ECon _ n _ -> normalize-table-name n == "meta/resolved-instances"
   ERecord _ n _ -> normalize-table-name n == "meta/resolved-instances"
   _ -> False
@@ -141,24 +173,49 @@ reads-resolution expr = case expr of
 late-lint: Decl -> Bool
 late-lint d = case d of
   DMeta _ (MetaLint _ _ _ body _) -> reads-resolution body
+  DMeta _ (MetaInsert _ _ _ rows-e) -> reads-resolution rows-e
   _ -> False
 
 retain-lint-inputs: List (String, String) -> Module -> Module
 retain-lint-inputs snaps m =
   let ds = module-decls m
   in if not (any late-lint ds) then m else
-    Module (m.span) (m.name) (decl-spine (m.span) (map (retain-lint-input snaps) ds))
+    Module (m.span) (m.name) (map (retain-lint-input snaps) ds)
 
 retain-lint-input: List (String, String) -> Decl -> Decl
 retain-lint-input snaps d = case d of
   DMeta sp (MetaLint s scoped n body _) | reads-resolution body ->
     DMeta sp (MetaLint s scoped n body (Some snaps))
+  DMeta sp (MetaInsert s scoped tbl-e rows-e) | reads-resolution rows-e ->
+    let wrapped = EApp sp (EApp sp (EVar sp "__late_meta_insert__") tbl-e) rows-e
+    in DMeta sp (MetaLint s scoped "__late_insert__" wrapped (Some snaps))
   _ -> d
 
 resolution-lints: Module -> List (String, Span, Expr, List (String, String))
 resolution-lints m = filter-map (\d -> case d of
   DMeta sp (MetaLint _ _ _ body (Some snaps)) -> Some (m.name, sp, body, snaps)
   _ -> None) (module-decls m)
+
+-- Preserve the first failure across fact declarations, rule passes and
+-- deferred lints. A failed operation cannot publish a partial row.
+with-store: MetaEvalState -> MetaTableStore -> MetaEvalState
+with-store st store = MetaEvalState st.eval-fns store st.eval-site
+
+eval-late-lint-item: MetaEvalState -> (String, Span, Expr, List (String, String)) -> MetaEvalState
+eval-late-lint-item prev (owner, sp, body, _) =
+  if failed prev then prev else
+  let st = MetaEvalState prev.eval-fns prev.eval-tables (MetaSiteCtx owner sp)
+  in case body of
+    EApp _ (EApp _ (EVar _ "__late_meta_insert__") tbl-e) rows-e ->
+      let tname = case tbl-e of
+            EVar _ raw ->
+              let norm = normalize-table-name raw
+              in if norm == "diagnostics" then "compiler/Diagnostic" else norm
+            _ -> "compiler/Diagnostic"
+          (mv, final) = eval-meta-expr expression-limit st [] rows-e
+          vals = case mv of MVList xs -> xs; MVOption (Some x) -> [x]; _ -> []
+      in if failed final then final else with-store final (foldl (\acc v -> table-insert-val owner tname v acc) prev.eval-tables vals)
+    _ -> run-rule expression-limit st body
 
 run-resolution-lints: Program -> List CoreDefinition -> List Diagnostic
 run-resolution-lints prog defs =
@@ -171,12 +228,15 @@ run-resolution-lints prog defs =
           snaps = foldl (\acc (path, txt) -> hash-map/insert path (to-bytes txt) acc) empty frozen
           (reflected, errors) = populate-snapshots prog snaps (populate-reflection-tables prog empty-table-store)
           facts = insert-fact-decls env prog reflected
-          rules = run-rules-fixpoint 8 env (prog.modules) facts
-          rows = populate-resolved-instances defs rules
-          checked = foldl (\store (owner, sp, body, _) ->
-            eval-rule-body 20000 (MetaEvalState env store (MetaSiteCtx owner sp)) body) rows lints
-          (_, diagnostics) = collect-diag-rows (table-rows "compiler/Diagnostic" checked) [] []
-      in errors <> check-manifest-capabilities snaps checked <> diagnostics
+          rules = run-rules-fixpoint 8 (prog.modules) facts
+          rows = with-store rules (populate-resolved-instances defs rules.eval-tables)
+          checked = foldl eval-late-lint-item rows lints
+      in case (checked.eval-fns).failure of
+        Some err -> errors <> [err]
+        None ->
+          let store = checked.eval-tables
+              (_, diagnostics) = collect-diag-rows (table-rows "compiler/Diagnostic" store) [] []
+          in errors <> check-manifest-capabilities snaps store <> diagnostics
 
 -- ---------------------------------------------------------------------------
 -- Manifest `[[meta_plugins]]` capability enforcement (`E-META-CAPABILITY`)
@@ -493,10 +553,10 @@ check-typed-quote-args-mods ms errs = case ms of
         mod-errs = check-typed-quote-args-decls code-fns ds []
     in check-typed-quote-args-mods rest (errs <> mod-errs)
 
-insert-fact-decls: MetaFnEnv -> Program -> MetaTableStore -> MetaTableStore
+insert-fact-decls: MetaFnEnv -> Program -> MetaTableStore -> MetaEvalState
 insert-fact-decls fn-env prog store =
   let lat-specs = collect-lattice-specs (prog.modules) empty in
-  insert-fact-mods fn-env lat-specs (prog.modules) store
+  insert-fact-mods lat-specs prog.modules (MetaEvalState fn-env store (MetaSiteCtx "" prog.span))
 
 collect-lattice-specs: List Module -> HashMap String (List String, String) -> HashMap String (List String, String)
 collect-lattice-specs ms acc = case ms of
@@ -515,10 +575,10 @@ collect-lattice-decls ds acc = case ds of
     in collect-lattice-decls rest (hash-map/insert (normalize-table-name tbl) (keys, kind) acc)
   _ : rest -> collect-lattice-decls rest acc
 
-insert-fact-mods: MetaFnEnv -> HashMap String (List String, String) -> List Module -> MetaTableStore -> MetaTableStore
-insert-fact-mods fn-env lat-specs ms store = case ms of
-  [] -> store
-  m : rest -> insert-fact-mods fn-env lat-specs rest (insert-fact-in-mod fn-env lat-specs (m.name) (module-decls m) store)
+insert-fact-mods: HashMap String (List String, String) -> List Module -> MetaEvalState -> MetaEvalState
+insert-fact-mods lat-specs ms st = case ms of
+  [] -> st
+  m : rest -> insert-fact-mods lat-specs rest (insert-fact-in-mod lat-specs m.name (module-decls m) st)
 
 join-lattice-val: String -> MetaVal -> MetaVal -> MetaVal
 join-lattice-val kind prev incoming = case (kind, prev, incoming) of
@@ -558,51 +618,58 @@ merge-lattice-rows rows kvs kind new-val found acc = case rows of
       in merge-lattice-rows rest kvs kind new-val True ((kvs <> [("value", joined)]) : acc)
     else merge-lattice-rows rest kvs kind new-val found (r : acc)
 
-insert-fact-cell: MetaFnEnv -> HashMap String (List String, String) -> String -> Span -> String -> List Expr -> Expr -> MetaTableStore -> MetaTableStore
-insert-fact-cell fn-env lat-specs mname sp tbl key-exprs val-expr store =
-  let st = MetaEvalState fn-env store (MetaSiteCtx mname sp)
-      kvals = map (\ke -> case eval-meta-expr 8000 st [] ke of (v, _) -> v) key-exprs
-      (val, _) = eval-meta-expr 8000 st [] val-expr
-  in case hash-map/lookup (normalize-table-name tbl) lat-specs of
-    Some (knames, kind) -> upsert-lattice-row tbl (zip-lattice-keys knames kvals) kind val store
-    None -> upsert-lattice-row tbl (zip-lattice-keys ["key"] kvals) "Max" val store
+fact-limit: Nat
+fact-limit = 8000
+
+insert-fact-cell: MetaEvalState -> HashMap String (List String, String) -> String -> List Expr -> Expr -> MetaEvalState
+insert-fact-cell st lat-specs tbl key-exprs val-expr =
+  let key = \(acc, prev) e ->
+        let (v, next) = eval-meta-expr fact-limit prev [] e
+        in (v : acc, next)
+      (rev-keys, after-keys) = foldl key ([], st) key-exprs
+      (val, final) = eval-meta-expr fact-limit after-keys [] val-expr
+      (knames, kind) = case hash-map/lookup (normalize-table-name tbl) lat-specs of
+        Some lattice -> lattice
+        None -> (["key"], "Max")
+  in if failed final then final else
+    with-store final (upsert-lattice-row tbl (zip-lattice-keys knames (reverse rev-keys)) kind val st.eval-tables)
 
 #[diverges]
-insert-fact-in-mod: MetaFnEnv -> HashMap String (List String, String) -> String -> List Decl -> MetaTableStore -> MetaTableStore
-insert-fact-in-mod fn-env lat-specs mname ds store = case ds of
-  [] -> store
+insert-fact-in-mod: HashMap String (List String, String) -> String -> List Decl -> MetaEvalState -> MetaEvalState
+insert-fact-in-mod lat-specs mname ds prev = case ds of
+  [] -> prev
+  _ | failed prev -> prev
   DMeta sp (MetaFact _ _ tbl payload) : rest ->
-    let next = case payload of
+    let st = MetaEvalState prev.eval-fns prev.eval-tables (MetaSiteCtx mname sp)
+        next = case payload of
           FactRow fs ->
-            let st = MetaEvalState fn-env store (MetaSiteCtx mname sp)
-                row = eval-fact-fields st fs []
-            in table-insert-row tbl row store
-          FactCell key-exprs val-expr ->
-            insert-fact-cell fn-env lat-specs mname sp tbl key-exprs val-expr store in
-    insert-fact-in-mod fn-env lat-specs mname rest next
+            let (row, final) = eval-fact-fields st fs []
+            in if failed final then final else with-store final (table-insert-row tbl row st.eval-tables)
+          FactCell key-exprs val-expr -> insert-fact-cell st lat-specs tbl key-exprs val-expr
+    in insert-fact-in-mod lat-specs mname rest next
   DGeneratedGroup _ owner _ inner : rest ->
-    if is-derive-req-stub owner then insert-fact-in-mod fn-env lat-specs mname rest store
-    else insert-fact-in-mod fn-env lat-specs mname (decls-of inner <> rest) store
-  _ : rest -> insert-fact-in-mod fn-env lat-specs mname rest store
+    if is-derive-req-stub owner then insert-fact-in-mod lat-specs mname rest prev
+    else insert-fact-in-mod lat-specs mname (decls-of inner <> rest) prev
+  _ : rest -> insert-fact-in-mod lat-specs mname rest prev
 
-eval-fact-fields: MetaEvalState -> List (String, Expr) -> List (String, MetaVal) -> List (String, MetaVal)
+eval-fact-fields: MetaEvalState -> List (String, Expr) -> List (String, MetaVal) -> (List (String, MetaVal), MetaEvalState)
 eval-fact-fields st fs acc = case fs of
-  [] -> reverse acc
+  [] -> (reverse acc, st)
   (k, expr) : rest ->
-    let (v, _) = eval-meta-expr 8000 st [] expr in
-    eval-fact-fields st rest ((k, v) : acc)
+    let (v, next) = eval-meta-expr fact-limit st [] expr in
+    eval-fact-fields next rest ((k, v) : acc)
 
 #[diverges]
-run-rules-fixpoint: Nat -> MetaFnEnv -> List Module -> MetaTableStore -> MetaTableStore
-run-rules-fixpoint rounds fn-env ms store =
-  if rounds == 0 then store
+run-rules-fixpoint: Nat -> List Module -> MetaEvalState -> MetaEvalState
+run-rules-fixpoint rounds ms st =
+  if rounds == 0 || failed st then st
   else
-    let before = table-total-rows store
-        pass = run-rules-pass fn-env ms store
-        emitted = tag-origin-rows ms (table-rows "compiler/InstanceDecl" pass)
-        next = reflect-generated-instances ms (filter-map generated-instances emitted) pass
-        after = table-total-rows next
-    in if after == before then next else run-rules-fixpoint (rounds - 1) fn-env ms next
+    let pass = foldl (\prev m -> run-mod-rules m.name (module-decls m) prev) st ms
+    in if failed pass then pass else
+      let emitted = tag-origin-rows ms (table-rows "compiler/InstanceDecl" pass.eval-tables)
+          store = reflect-generated-instances ms (filter-map generated-instances emitted) pass.eval-tables
+          next = with-store pass store
+      in if table-total-rows store == table-total-rows st.eval-tables then next else run-rules-fixpoint (rounds - 1) ms next
 
 -- Reflect generated heads on the next pass. Materialization reports
 -- parse errors once and sends every declaration through ordinary checking.
@@ -611,29 +678,21 @@ generated-instances (home, origin, _, src) = case parse-generated-declarations o
   Ok ds -> Some (home, ds)
   Err _ -> None
 
-run-rules-pass: MetaFnEnv -> List Module -> MetaTableStore -> MetaTableStore
-run-rules-pass fn-env ms store = case ms of
-  [] -> store
-  m : rest -> run-rules-pass fn-env rest (run-mod-rules fn-env (m.name) (module-decls m) store)
-
 #[diverges]
-run-mod-rules: MetaFnEnv -> String -> List Decl -> MetaTableStore -> MetaTableStore
-run-mod-rules fn-env mname ds store = case ds of
-  [] -> store
-  d : rest -> case d of
-    DGeneratedGroup _ owner _ inner ->
-      if is-derive-req-stub owner then run-mod-rules fn-env mname rest store
-      else run-mod-rules fn-env mname (decls-of inner <> rest) store
-    _ ->
-      let next = case d of
-            DMeta sp (MetaRule _ _ _ _ body) ->
-              let st = MetaEvalState fn-env store (MetaSiteCtx mname sp) in
-              eval-rule-body 20000 st body
-            DMeta sp (MetaLint _ _ _ body _) | not (reads-resolution body) ->
-              let st = MetaEvalState fn-env store (MetaSiteCtx mname sp) in
-              eval-rule-body 20000 st body
-            _ -> store in
-      run-mod-rules fn-env mname rest next
+run-mod-rules: String -> List Decl -> MetaEvalState -> MetaEvalState
+run-mod-rules mname ds st = case ds of
+  [] -> st
+  _ | failed st -> st
+  DGeneratedGroup _ owner _ inner : rest ->
+    if is-derive-req-stub owner then run-mod-rules mname rest st
+    else run-mod-rules mname (decls-of inner <> rest) st
+  d : rest ->
+    let run = \sp body -> run-rule expression-limit (MetaEvalState st.eval-fns st.eval-tables (MetaSiteCtx mname sp)) body
+        next = case d of
+          DMeta sp (MetaRule _ _ _ _ body) -> run sp body
+          DMeta sp (MetaLint _ _ _ body _) | not (reads-resolution body) -> run sp body
+          _ -> st
+    in run-mod-rules mname rest next
 
 -- | Materialize generated declarations, table row record types, and diagnostics.
 materialize-sinks: MetaFnEnv -> Program -> MetaTableStore -> List Diagnostic -> (Program, List String, List Diagnostic)
@@ -854,7 +913,7 @@ augment-modules has-mc fn-env store ms injected rev-mods rev-errs = case ms of
     let imp-src = imp-mc <> imp-sym in
     let (syn-decls, syn-errs) = parse-synthetic-list mname msp (imp-src <> builtin-src <> syn-srcs) [] [] in
     let extra-decls = case hash-map/lookup mname injected of Some ds -> ds; None -> [] in
-    let updated = Module msp mname (decl-spine msp (syn-decls <> rewritten-decls <> extra-decls)) in
+    let updated = Module msp mname (syn-decls <> rewritten-decls <> extra-decls) in
     augment-modules has-mc fn-env store rest injected (updated : rev-mods) (rev-errs <> eval-errs <> syn-errs)
 
 rewrite-eval-decls: MetaEvalState -> String -> List Decl -> List Decl -> List Diagnostic -> (List Decl, List Diagnostic)
@@ -877,8 +936,10 @@ rewrite-eval-clauses st mname clauses acc errs = case clauses of
 rewrite-eval-expr: MetaEvalState -> String -> Expr -> (Expr, List Diagnostic)
 rewrite-eval-expr st mname e = case e of
   EApp sp (EVar _ fn) (EQuote qsp payload) | fn == "eval" ->
-    case eval-quote-payload 8000 st [] payload of
-      (MVExprAst rendered, _) ->
+    let (value, final) = eval-quote-payload 8000 st [] payload
+    in case ((final.eval-fns).failure, value) of
+      (Some err, _) -> (e, [err])
+      (None, MVExprAst rendered) ->
         case parse-generated-declarations mname ("__eval_expr = " <> rendered) default-meta-fixes of
           Ok [DFun _ _ [([], parsed-expr)]] -> (parsed-expr, [])
           Ok _ -> (e, [Diagnostic "bootstrap.meta" qsp ("failed to parse eval quotation result: " <> rendered)])
@@ -945,6 +1006,14 @@ parse-synthetic-list mname sp srcs acc errs = case srcs of
     Err msg -> parse-synthetic-list mname sp rest acc (Diagnostic "bootstrap.meta" sp msg : errs)
     Ok ds -> parse-synthetic-list mname sp rest (acc <> ds) errs
 
+format-diag-note-mv: MetaVal -> Option String
+format-diag-note-mv mv = case mv of
+  MVTuple [MVSpan ln col, MVString nmsg] ->
+    if ln > 0 then Some ("  note (" <> nat-to-string ln <> ":" <> nat-to-string col <> "): " <> nmsg)
+    else Some ("  note: " <> nmsg)
+  MVString nmsg -> Some ("  note: " <> nmsg)
+  _ -> None
+
 collect-diag-rows: List (List (String, MetaVal)) -> List String -> List Diagnostic -> (List String, List Diagnostic)
 collect-diag-rows rows notes errs = case rows of
   [] -> (reverse notes, reverse errs)
@@ -952,9 +1021,19 @@ collect-diag-rows rows notes errs = case rows of
     let sev = case lookup "severity" row of Some (MVSymbol s) -> s; _ -> "Info" in
     let code = case lookup "code" row of Some (MVString c) -> c; _ -> "META" in
     let msg = case lookup "message" row of Some (MVString m) -> m; _ -> "" in
-    let line = "[" <> code <> "] " <> msg in
+    let sp = case lookup "span" row of
+          Some (MVSpan ln col) | ln > 0 ->
+            Span 0 0 (nat-to-u64-clamped ln) (nat-to-u64-clamped (if col == 0 then 1 else col))
+          _ -> Span 0 0 1 1 in
+    let row-notes = case lookup "notes" row of Some (MVList ns) -> ns; _ -> [] in
+    let row-flow = case lookup "code_flow" row of Some (MVList cfs) -> cfs; _ -> [] in
+    let rendered-notes = filter-map format-diag-note-mv (row-notes <> row-flow) in
+    let note-suffix = case rendered-notes of
+          [] -> ""
+          ns -> "\n" <> join "\n" ns in
+    let line = "[" <> code <> "] " <> msg <> note-suffix in
     if sev == "Error" then
-      collect-diag-rows rest notes (Diagnostic "bootstrap.meta" (Span 0 0 1 1) line : errs)
+      collect-diag-rows rest notes (Diagnostic "bootstrap.meta" sp line : errs)
     else
       collect-diag-rows rest (line : notes) errs
 

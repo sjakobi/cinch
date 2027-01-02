@@ -20,7 +20,7 @@ import cinch/type/pretty (empty-store)
 import cinch/type/subst (free-metas, kind-equal, store-errors, type-kind, unify, valid-type)
 import cinch/type/syntax (
   KFun, KRegion, KType, Kind, Quant, UApp, UArg, UBound, UCon, UEnd, UFun, UPi, URow, UTuple, UType,
-  borrow-constructor-kind
+  UUsageArrow, UsageZero, borrow-constructor-kind
 )
 import data/hash-map (HashMap, empty)
 -- | Checked defining field facts for task properties, separate from runtime constructor authority.
@@ -73,7 +73,7 @@ field name row = case row of JObj key value rest -> if name == key then value el
 
 -- | Recognize the closed scalar field vocabulary whose runtime carrier is compiler-owned.
 scalar: String -> Bool
-scalar name = elem name ["Nat", "Int", "Bool", "Unit", "Bytes", "Symbol", "Char", "AtomicCell", "SelectCell", "I8", "I16", "I32", "I64", "Isize", "U8", "U16", "U32", "U64", "Usize", "I128", "U128", "F32", "F64"]
+scalar name = elem name ["Nat", "Int", "Bool", "Unit", "Bytes", "Symbol", "Char", "AtomicCell", "SelectCell", "I8", "I16", "I32", "I64", "Isize", "U8", "U16", "U32", "U64", "Usize", "I128", "U128", "F32", "F64", "CVoid"]
 
 -- | Read only Type and Region binders in the initial first-order field tier.
 parameters: (seq: ResultSequencing String) => Json -> Nat -> Result String (list/List Quant)
@@ -138,14 +138,18 @@ usage-app-args: (seq: OptionSequencing) => list/List Quant -> TypeExpr -> Option
 usage-app-args params args = case args of
   TArgsEnd sp -> Some []
   TArg sp first rest -> case first of
-    TName at region -> (case parameter region params of
-      Some bound | kind-equal (bound.kind) KRegion -> do
+    TName at region ->
+      if region == "Global" then (do
         more <- usage-app-args params rest
-        Some ((UBound (bound.id) (bound.name) KRegion, KRegion) : more)
-      other -> do
-        carrier <- field-type params first
-        more <- usage-app-args params rest
-        Some ((carrier, KType) : more))
+        Some ((UCon "Global" KRegion, KRegion) : more))
+      else (case parameter region params of
+        Some bound | kind-equal (bound.kind) KRegion -> do
+          more <- usage-app-args params rest
+          Some ((UBound (bound.id) (bound.name) KRegion, KRegion) : more)
+        other -> do
+          carrier <- field-type params first
+          more <- usage-app-args params rest
+          Some ((carrier, KType) : more))
     other -> do
       carrier <- field-type params first
       more <- usage-app-args params rest
@@ -158,10 +162,13 @@ usage-arg-kinds items = list/map (\pair -> case pair of (ty, k) -> k) items
 apply-usage-args: UType -> list/List (UType, Kind) -> UType
 apply-usage-args head items = foldl (\acc pair -> case pair of (ty, k) -> UApp acc ty) head items
 
+usage-pointer-container: String -> Bool
+usage-pointer-container name = elem name ["RawPtr", "Borrowed", "Retained", "Out", "MaybeNull"]
+
 -- Keep the actual defining identity. Instantiation looks up structural
 -- properties of the container and its element in the checked context.
 usage-container: String -> Option String
-usage-container name = if cell-type-name name || array-type-name name then Some name
+usage-container name = if cell-type-name name || array-type-name name || usage-pointer-container name then Some name
   else if name == "data/core.List" then Some (global-data-core-list)
   else if name == "data/core.Option" then Some (global-data-core-option)
   else None
@@ -177,12 +184,16 @@ field-type params syntax = case syntax of
   TTuple sp fields -> do
     values <- field-types params fields
     Some (UTuple values)
-  TApp sp (TName at name) (TArg arg (TName rt region) (TArg vt value (TArgsEnd end))) | name == "Ref" || name == "Mut" -> do
-    bound <- parameter region params
-    carrier <- field-type params value
-    if kind-equal bound.kind KRegion then
-      Some (UApp (UApp (UCon name borrow-constructor-kind) (UBound bound.id bound.name KRegion)) carrier)
-      else None
+  TApp sp (TName at name) (TArg arg (TName rt region) (TArg vt value (TArgsEnd end))) | name == "Ref" || name == "Mut" || name == "In" ->
+    if region == "Global" then (do
+      carrier <- field-type params value
+      Some (UApp (UApp (UCon name borrow-constructor-kind) (UCon "Global" KRegion)) carrier))
+    else (do
+      bound <- parameter region params
+      carrier <- field-type params value
+      if kind-equal bound.kind KRegion then
+        Some (UApp (UApp (UCon name borrow-constructor-kind) (UBound bound.id bound.name KRegion)) carrier)
+        else None)
   TApp sp (TName at name) (TArg arg value (TArgsEnd end)) | (case usage-container name of Some _ -> True; None -> False) -> do
     owner <- usage-container name
     carrier <- field-type params value
@@ -316,7 +327,9 @@ decode-usage-fields (UsageHeader owner symbol params rows) = decoded-constructor
 usage-type-nominals-known: (String -> Option Kind) -> UType -> Bool
 usage-type-nominals-known kinds ty = case ty of
   UCon name expected ->
-    if scalar name || cell-type-name name || array-type-name name || name == "Ref" || name == "Mut" then True
+    if scalar name || cell-type-name name || array-type-name name || usage-pointer-container name
+      || name == "Ref" || name == "Mut" || name == "In"
+      || (name == "Global" && kind-equal expected KRegion) then True
     else declared-owner-kind name expected kinds
   UBound _ _ _ -> True
   UApp first last -> usage-type-nominals-known kinds first && usage-type-nominals-known kinds last
@@ -490,6 +503,11 @@ usage-constructor-agrees (UsageConstructor owner params expected) scheme = case 
 -- | Read ordinary actual constructor fields and verify the final owner with lexical binders preserved.
 actual-constructor-fields: String -> list/List Quant -> UType -> Option (list/List UType)
 actual-constructor-fields owner params ty = case ty of
+  UUsageArrow UsageZero arrow -> case arrow of
+    UFun _ rest -> actual-constructor-fields owner params rest
+    UPi _ _ _ (URow UEnd) rest -> actual-constructor-fields owner params rest
+    other -> None
+  UUsageArrow _ arrow -> actual-constructor-fields owner params arrow
   UFun field rest -> (case actual-constructor-fields owner params rest of Some fields -> Some (field : fields); None -> None)
   UPi id name field (URow UEnd) rest -> (case actual-constructor-fields owner params rest of Some fields -> Some (field : fields); None -> None)
   other -> if checked-result owner params (canonical-result-head ty) then Some [] else None
@@ -572,6 +590,9 @@ checked-nominal-args: Bool -> list/List Quant -> list/List (String, String, Bool
 checked-nominal-args allow-nominals params names args = case args of
   [] -> Some []
   first : rest -> case first of
+    UCon "Global" KRegion -> (case checked-nominal-args allow-nominals params names rest of
+      Some more -> Some (("Global", KRegion) : more)
+      None -> None)
     UBound id region KRegion -> (case (bound-name id KRegion params names, checked-nominal-args allow-nominals params names rest) of
       (Some rname, Some more) -> Some ((rname, KRegion) : more)
       other -> None)
@@ -585,6 +606,12 @@ checked-arg-kinds items = list/map (\pair -> case pair of (text, k) -> k) items
 checked-arg-words: list/List (String, Kind) -> String
 checked-arg-words items = concat-all (list/map (\pair -> case pair of (text, k) -> string/concat " " text) items)
 
+checked-region-name: UType -> list/List Quant -> list/List (String, String, Bool) -> Option String
+checked-region-name reg params names = case reg of
+  UCon "Global" KRegion -> Some "Global"
+  UBound id region KRegion -> bound-name id KRegion params names
+  other -> None
+
 -- | Print only the same closed first-order carriers accepted by the ownership reader.
 #[diverges]
 checked-field: Bool -> list/List Quant -> list/List (String, String, Bool) -> UType -> Option String
@@ -597,12 +624,16 @@ checked-field allow-nominals params names ty = case ty of
   UBound id name KType -> bound-name id KType params names
   UTuple fields -> (case checked-tuple allow-nominals params names fields of Some text -> Some (concat-all ["(", text, ")"]); None -> None)
   UApp first last -> case unwrap-usage-spine ty [] of
-    (UCon name kind, [UBound id region KRegion, carrier]) | (name == "Ref" || name == "Mut") && kind-equal kind borrow-constructor-kind ->
-      (case (bound-name id KRegion params names, checked-field allow-nominals params names carrier) of
+    (UCon name kind, [reg, carrier]) | (name == "Ref" || name == "Mut" || name == "In") && kind-equal kind borrow-constructor-kind ->
+      (case (checked-region-name reg params names, checked-field allow-nominals params names carrier) of
         (Some rname, Some value) -> Some (concat-all ["(", name, " ", rname, " ", value, ")"])
         other -> None)
     (UCon name kind, [carrier]) | kind-equal kind (KFun KType KType) ->
-      (case export-global name of
+      if usage-pointer-container name then
+        (case checked-field allow-nominals params names carrier of
+          Some value -> Some (concat-all ["(", name, " ", value, ")"])
+          None -> None)
+      else (case export-global name of
         Ok public -> (case usage-container public of
           Some container -> (case checked-field allow-nominals params names carrier of
             Some value -> Some (concat-all ["(", public, " ", value, ")"])

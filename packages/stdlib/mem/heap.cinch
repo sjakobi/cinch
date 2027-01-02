@@ -1,0 +1,361 @@
+-- Mem.Heap: destination-typed allocation, composable heaps, custom slabs, and
+-- referentially transparent memory scopes.
+--
+-- This module lives outside the effect system: heap allocation strategy is a
+-- lexical/value-level choice (`Heap`) rather than an effect row label, and
+-- every size, capacity, offset, alignment, and telemetry counter uses
+-- pointer-width `Usize` (zero bignum `Nat` conversions).
+--
+-- Destination-typed allocation (`In r a`) and the root process region
+-- (`Global : Region`) are ambient compiler-known builtins alongside `Ref` and
+-- `Mut`. `Handle (r: Region)` is an unforgeable `#[capability]` handle whose
+-- rank-2 `Region` index `r` establishes a 1-to-1 identity with a live physical
+-- heap activation (`r1 == r2` statically guarantees the exact same heap).
+--
+-- Built-in and custom strategies compose cleanly via `Heap`:
+--   * `default`, `system`, `bump`, `bump-over`, `fixed`, `fixed-on`, `pool`,
+--     `pool-on`, `limit`, `synchronized`, `zero-on-free`
+--   * `from-slab`, `from-slab-on`, `from-raw`
+--
+-- Scopes & handles:
+--   * `with-heap`, `try-with-heap`, `measure`, `loop`
+--   * `global`, `open`, `create`, `use`, `place`, `in-heap`
+
+import data/bool (not)
+import data/core (Err, None, Ok, Option, Result, Some)
+import data/table (Closed, Table)
+import mem/exhausted (Eq_Exhausted, Exhausted)
+import meta/attr (Attached, OnBranch, OnFunction, OnModule, attr)
+import relation/eq (Eq, (/=), (==))
+
+export Heap, Handle, Instance, Slab, StaticRegion, Exhausted (..), Eq_Exhausted, Step (..)
+export LintLevel (..), Eq_LintLevel
+export no-alloc, in-place, allow-alloc, global-heap, heap-promote
+export SlabOps (..), RawOps (..), HeapStats (..)
+export default, system, bump, bump-over, fixed, fixed-on, pool, pool-on
+export limit, synchronized, zero-on-free
+export from-slab, from-slab-on, from-raw
+export static-region, slab-from-static, slab-from-range, slab-from-range-uncached
+export slab-capacity, slab-load-usize, slab-store-usize
+export cache-line-bytes
+export with-heap, try-with-heap, measure
+export global, open, create, use, place, in-heap, loop
+
+-- ------------------------------------------------------------------
+-- Typed allocator attributes (`meta/attr` sealed Datalog tables)
+-- ------------------------------------------------------------------
+
+-- | Diagnostic severity level for typed allocator lint attributes such as
+-- `#[heap-promote Warn]` and `#[heap-promote Deny]`.
+data LintLevel
+  | Allow: LintLevel
+  | Warn: LintLevel
+  | Deny: LintLevel
+
+lint-level-tag: LintLevel -> Int
+lint-level-tag level = case level of
+  Allow -> 0
+  Warn -> 1
+  Deny -> 2
+
+instance Eq_LintLevel: Eq LintLevel
+  (==) a b = lint-level-tag a == lint-level-tag b
+  (/=) a b = not (lint-level-tag a == lint-level-tag b)
+
+-- | Assert zero heap allocation on a function or module (`#[no-alloc]` / `#![no-alloc]`).
+no-alloc: Table Closed (Attached Unit)
+no-alloc = attr [OnFunction, OnModule]
+
+-- | Assert in-place execution (zero net allocation; linear Perceus reuse only).
+in-place: Table Closed (Attached Unit)
+in-place = attr [OnFunction]
+
+-- | Exempt an annotated function (in a `no-alloc` module) or cold branch
+-- (`if` branch, `case` arm, guard, or clause) from `no-alloc` checking.
+allow-alloc: Table Closed (Attached Unit)
+allow-alloc = attr [OnFunction, OnBranch]
+
+-- | Designate a top-level `Heap` binding as the process root allocator.
+global-heap: Table Closed (Attached Unit)
+global-heap = attr [OnFunction]
+
+-- | Control heap-promotion diagnostics (`Allow`, `Warn`, `Deny`) on a function or module.
+heap-promote: Table Closed (Attached LintLevel)
+heap-promote = attr [OnFunction, OnModule]
+
+-- ------------------------------------------------------------------
+-- Core heap, slab, handle, and telemetry types
+-- ------------------------------------------------------------------
+
+-- | Opaque reference-counted heap allocation strategy specification (`Class::Obj`,
+-- `Copy`, `Share`). Constructed via `default`, `bump`, `fixed`, `pool`, etc.
+data Heap
+  | MkHeap: Bytes -> Heap
+
+-- | Opaque reference-counted backing memory slab (`Class::Obj`, `Copy`, `Share`)
+-- backed by static `.bss`, linker-script SRAM, DMA memory, or dynamic bytes.
+data Slab
+  | MkSlab: Bytes -> Slab
+
+-- | Region-free reference-counted heap instance (`d = 0`, `Class::Obj`, `Copy`,
+-- `Share`) storable in struct fields (`Shard`, `Table`, `Bank`). Its backing
+-- memory remains alive until both `handle_rc == 0` and `live_blocks == 0`.
+data Instance
+  | MkInstance: Bytes -> Instance
+
+-- | Statically allocated `.bss` byte region (`ptr`, `len`) guaranteed 8-byte
+-- aligned and live for the entire program lifetime. Hiding `RawPtr U8` inside
+-- this opaque carrier lets `slab-from-static` pass `#[no-raw-ptr]` checks while
+-- preserving full pointer provenance.
+data StaticRegion
+  | MkStaticRegion: RawPtr U8 -> Usize -> StaticRegion
+
+-- | Unforgeable region-indexed heap handle (`Usize` runtime representation;
+-- zero heap allocation, zero RC traffic). `r` is rank-2 universally
+-- quantified in `open` and `use`, preventing handles from escaping their scope.
+#[capability]
+#[repr(unboxed)]
+data Handle (r: Region)
+  | MkHandle: Usize -> Handle r
+
+-- | Iteration step for `loop`: `Continue s` (tag 0) resets the scratch heap and
+-- evacuates `s` into the next iteration; `Done a` (tag 1) evacuates `a` out.
+data Step s a
+  | Continue: s -> Step s a
+  | Done: a -> Step s a
+
+-- | Custom slab allocator callbacks operating on relative `Usize` byte offsets
+-- within a `Slab` (preserving strict pointer provenance without exposing `RawPtr`).
+data SlabOps s = {
+  alloc: s -> Slab -> Usize -> Usize -> (s, Option Usize),
+  free: s -> Slab -> Usize -> Usize -> Usize -> s,
+  resize: Option (s -> Slab -> Usize -> Usize -> Usize -> Usize -> (s, Bool)),
+}
+
+-- | Custom raw allocator callbacks operating on provenance-preserving
+-- `RawPtr U8` / `MaybeNull (RawPtr U8)` (verified `#[no-alloc]`; automatically
+-- rejected under `#[no-raw-ptr]`).
+data RawOps = {
+  alloc: Usize -> Usize -> MaybeNull (RawPtr U8),
+  free: RawPtr U8 -> Usize -> Usize -> Unit,
+  resize: Option (RawPtr U8 -> Usize -> Usize -> Usize -> Bool),
+  realloc: Option (RawPtr U8 -> Usize -> Usize -> Usize -> MaybeNull (RawPtr U8)),
+}
+
+-- | Referentially transparent heap telemetry returned by `measure`.
+#[repr(value)]
+data HeapStats = {
+  used: Usize,
+  peak: Usize,
+  blocks: Usize,
+  promoted: Usize,
+}
+
+-- ------------------------------------------------------------------
+-- Private runtime intrinsics (`seed/runtime/src/allocator.rs`)
+-- ------------------------------------------------------------------
+
+foreign import ccall "cinch.runtime.heapCacheLineBytes" prim-heap-cache-line-bytes: Unit -> Usize
+foreign import ccall "cinch.runtime.heapGlobalHandle" prim-heap-global-handle: Unit -> Usize
+
+foreign import ccall "cinch.runtime.slabFromStatic" prim-slab-from-static: RawPtr U8 -> Usize -> Slab
+foreign import ccall "cinch.runtime.slabFromRange" prim-slab-from-range: RawPtr U8 -> Usize -> Slab
+foreign import ccall "cinch.runtime.slabFromRangeUncached" prim-slab-from-range-uncached: RawPtr U8 -> Usize -> Slab
+foreign import ccall "cinch.runtime.slabCapacity" prim-slab-capacity: Slab -> Usize
+foreign import ccall "cinch.runtime.slabLoadUsize" prim-slab-load-usize: Slab -> Usize -> Usize
+foreign import ccall "cinch.runtime.slabStoreUsize" prim-slab-store-usize: Slab -> Usize -> Usize -> Unit
+
+foreign import ccall "cinch.runtime.heapSpecDefault" prim-heap-spec-default: Unit -> Heap
+foreign import ccall "cinch.runtime.heapSpecSystem" prim-heap-spec-system: Unit -> Heap
+foreign import ccall "cinch.runtime.heapSpecBumpOver" prim-heap-spec-bump-over: Heap -> Heap
+foreign import ccall "cinch.runtime.heapSpecFixed" prim-heap-spec-fixed: Usize -> Heap
+foreign import ccall "cinch.runtime.heapSpecFixedOn" prim-heap-spec-fixed-on: Slab -> Heap
+foreign import ccall "cinch.runtime.heapSpecPool" prim-heap-spec-pool: Usize -> Heap
+foreign import ccall "cinch.runtime.heapSpecPoolOn" prim-heap-spec-pool-on: Slab -> Heap
+foreign import ccall "cinch.runtime.heapSpecLimit" prim-heap-spec-limit: Usize -> Heap -> Heap
+foreign import ccall "cinch.runtime.heapSpecSynchronized" prim-heap-spec-synchronized: Heap -> Heap
+foreign import ccall "cinch.runtime.heapSpecZeroOnFree" prim-heap-spec-zero-on-free: Heap -> Heap
+foreign import ccall "cinch.runtime.heapSpecFromSlab" prim-heap-spec-from-slab: forall s. Usize -> s -> (s -> Slab -> Usize -> Usize -> (s, Option Usize)) -> (s -> Slab -> Usize -> Usize -> Usize -> s) -> Option (s -> Slab -> Usize -> Usize -> Usize -> Usize -> (s, Bool)) -> Heap
+foreign import ccall "cinch.runtime.heapSpecFromSlabOn" prim-heap-spec-from-slab-on: forall s. Slab -> s -> (s -> Slab -> Usize -> Usize -> (s, Option Usize)) -> (s -> Slab -> Usize -> Usize -> Usize -> s) -> Option (s -> Slab -> Usize -> Usize -> Usize -> Usize -> (s, Bool)) -> Heap
+foreign import ccall "cinch.runtime.heapSpecFromRaw" prim-heap-spec-from-raw: (Usize -> Usize -> MaybeNull (RawPtr U8)) -> (RawPtr U8 -> Usize -> Usize -> Unit) -> Option (RawPtr U8 -> Usize -> Usize -> Usize -> Bool) -> Option (RawPtr U8 -> Usize -> Usize -> Usize -> MaybeNull (RawPtr U8)) -> Heap
+
+foreign import ccall "cinch.runtime.heapWith" prim-heap-with: forall a (e: Row). Heap -> ([..e] a) %1 -> [..e] a
+foreign import ccall "cinch.runtime.heapTryWith" prim-heap-try-with: forall a r. Heap -> ([] a) -> (a -> r) -> (Unit -> r) -> r
+foreign import ccall "cinch.runtime.heapMeasure" prim-heap-measure: forall a (e: Row) r. Heap -> ([..e] a) %1 -> (a -> Usize -> Usize -> Usize -> Usize -> r) -> [..e] r
+foreign import ccall "cinch.runtime.heapOpen" prim-heap-open: forall a (e: Row) h. Heap -> (Usize -> h) -> (h -> [..e] a) %1 -> [..e] a
+foreign import ccall "cinch.runtime.heapCreate" prim-heap-create: Heap -> [IO] Instance
+foreign import ccall "cinch.runtime.heapUse" prim-heap-use: forall a (e: Row) h. Instance -> (Usize -> h) -> (h -> [..e] a) %1 -> [..e] a
+foreign import ccall "cinch.runtime.heapIn" prim-heap-in: forall (r: Region) a (e: Row). Usize -> ([..e] a) %1 -> [..e] (In r a)
+foreign import ccall "cinch.runtime.heapLoop" prim-heap-loop: forall s a (e: Row). Heap -> s -> (s -> [..e] Step s a) -> [..e] a
+
+-- ------------------------------------------------------------------
+-- Built-in & composable heap strategies
+-- ------------------------------------------------------------------
+
+-- | Default Cinch small-object + general heap strategy.
+default: Heap
+default = prim-heap-spec-default ()
+
+-- | Direct OS / libc system allocator strategy.
+system: Heap
+system = prim-heap-spec-system ()
+
+-- | Layer a zero-RC bump arena over any backing `Heap`.
+bump-over: Heap -> Heap
+bump-over backing = prim-heap-spec-bump-over backing
+
+-- | Fast zero-RC bump arena over `default` (reusing a warm 64 KiB TLS chunk).
+bump: Heap
+bump = bump-over default
+
+-- | Non-growing fixed-capacity bump buffer (`alloca` when small & stack-bounded).
+fixed: Usize -> Heap
+fixed cap = prim-heap-spec-fixed cap
+
+-- | Non-growing fixed-capacity bump buffer over a static `.bss` or physical SRAM `Slab`.
+fixed-on: Slab -> Heap
+fixed-on slab = prim-heap-spec-fixed-on slab
+
+-- | O(1) coalescing TLSF Perceus-recycling pool of `cap` bytes.
+pool: Usize -> Heap
+pool cap = prim-heap-spec-pool cap
+
+-- | O(1) coalescing TLSF Perceus-recycling pool over a static `.bss` or physical SRAM `Slab`.
+pool-on: Slab -> Heap
+pool-on slab = prim-heap-spec-pool-on slab
+
+-- | Hard live-byte cap over any backing `Heap`.
+limit: Usize -> Heap -> Heap
+limit max-bytes inner = prim-heap-spec-limit max-bytes inner
+
+-- | Lock wrapper with lock-free `remote_free` (applied automatically on `#[global-heap]`).
+synchronized: Heap -> Heap
+synchronized inner = prim-heap-spec-synchronized inner
+
+-- | Volatile-scrub freed blocks and reset arenas on teardown (crypto / bare-metal SRAM).
+zero-on-free: Heap -> Heap
+zero-on-free inner = prim-heap-spec-zero-on-free inner
+
+-- ------------------------------------------------------------------
+-- Custom allocators (dynamic/static `Slab` or raw provenance-preserving `RawOps`)
+-- ------------------------------------------------------------------
+
+-- | Custom allocator backed by a fresh `cap`-byte `Slab` with user state `s` and `SlabOps s`.
+from-slab: forall s. Usize -> s -> SlabOps s -> Heap
+from-slab cap init-state ops =
+  prim-heap-spec-from-slab cap init-state ops.alloc ops.free ops.resize
+
+-- | Custom allocator backed by a pre-existing static/physical `Slab` with user state `s`.
+from-slab-on: forall s. Slab -> s -> SlabOps s -> Heap
+from-slab-on slab init-state ops =
+  prim-heap-spec-from-slab-on slab init-state ops.alloc ops.free ops.resize
+
+-- | Custom allocator backed by raw provenance-preserving callbacks (`RawOps`).
+-- Automatically rejected inside `#[no-raw-ptr]` modules/functions.
+from-raw: RawOps -> Heap
+from-raw ops =
+  prim-heap-spec-from-raw ops.alloc ops.free ops.resize ops.realloc
+
+-- ------------------------------------------------------------------
+-- Backing `Slab` sources & target hardware cache-line query
+-- ------------------------------------------------------------------
+
+-- | Wrap an 8-byte-aligned static `.bss` region pointer and byte length into
+-- an opaque `StaticRegion` handle.
+static-region: RawPtr U8 -> Usize -> StaticRegion
+static-region ptr len = MkStaticRegion ptr len
+
+-- | Build a zero-syscall `Slab` over an 8-byte-aligned static `.bss` `StaticRegion`
+-- (passes `#[no-raw-ptr]`).
+slab-from-static: StaticRegion -> Slab
+slab-from-static region = case region of
+  MkStaticRegion ptr len -> prim-slab-from-static ptr len
+
+-- | Build a `Slab` over a provenance-preserving FFI or linker-script SRAM range.
+-- Automatically rejected inside `#[no-raw-ptr]`.
+slab-from-range: RawPtr U8 -> Usize -> Slab
+slab-from-range ptr len = prim-slab-from-range ptr len
+
+-- | Build a `Slab` over non-cacheable DMA / Device SRAM (strictly word-aligned
+-- zero/copy, never issuing `DC ZVA` or unaligned vector stores).
+slab-from-range-uncached: RawPtr U8 -> Usize -> Slab
+slab-from-range-uncached ptr len = prim-slab-from-range-uncached ptr len
+
+-- | Total byte capacity of `slab`.
+slab-capacity: Slab -> Usize
+slab-capacity slab = prim-slab-capacity slab
+
+-- | Bounds-checked word-aligned `Usize` load at `byte-offset` within `slab`.
+slab-load-usize: Slab -> Usize -> Usize
+slab-load-usize slab byte-offset = prim-slab-load-usize slab byte-offset
+
+-- | Bounds-checked word-aligned `Usize` store at `byte-offset` within `slab`.
+slab-store-usize: Slab -> Usize -> Usize -> Unit
+slab-store-usize slab byte-offset val = prim-slab-store-usize slab byte-offset val
+
+-- | Target D-cache / DMA coherence line size in bytes (128 Apple Silicon/POWER,
+-- 64 x86/ARM/RISC-V, 32 Cortex-M7).
+cache-line-bytes: Usize
+cache-line-bytes = prim-heap-cache-line-bytes ()
+
+-- ------------------------------------------------------------------
+-- Single-heap scopes & referentially transparent telemetry
+-- ------------------------------------------------------------------
+
+-- | Execute `body` with `h` as the active ambient heap, automatically promoting
+-- any surviving returned values into the enclosing heap before teardown.
+with-heap: forall a (e: Row). Heap -> ([..e] a) %1 -> [..e] a
+with-heap h body = prim-heap-with h body
+
+-- | Execute a pure computation inside `h`, returning `Err Exhausted` in O(1)
+-- on out-of-memory without leaking.
+try-with-heap: forall a. Heap -> ([] a) -> Result Exhausted a
+try-with-heap h body =
+  prim-heap-try-with h body (\v -> Ok v) (\_ -> Err Exhausted)
+
+mk-heap-stats: Usize -> Usize -> Usize -> Usize -> HeapStats
+mk-heap-stats used peak blocks promoted = HeapStats used peak blocks promoted
+
+-- | Execute `body` inside `h` and return both its result and exact `HeapStats`
+-- recorded for that activation.
+measure: forall a (e: Row). Heap -> ([..e] a) %1 -> [..e] (a, HeapStats)
+measure h body =
+  prim-heap-measure h body (\val used peak blocks promoted ->
+    (val, mk-heap-stats used peak blocks promoted))
+
+-- ------------------------------------------------------------------
+-- Multi-allocator handles, root target, persistent `Instance`, & loops
+-- ------------------------------------------------------------------
+
+-- | Unique handle to the root process heap (depth 0).
+global: Handle Global
+global = MkHandle (prim-heap-global-handle ())
+
+-- | Open a fresh scoped heap activation bound to a rank-2 region handle `Handle r`.
+open: forall a (e: Row). Heap -> (forall (r: Region). Handle r -> [..e] a) %1 -> [..e] a
+open h body = prim-heap-open h (\raw -> MkHandle raw) body
+
+-- | Create a region-free refcounted `Instance` (depth 0) storable in struct fields.
+create: Heap -> [IO] Instance
+create h = prim-heap-create h
+
+-- | Borrow a persistent `Instance` as a scoped rank-2 `Handle r` without changing
+-- its depth-0 lifetime.
+use: forall a (e: Row). Instance -> (forall (r: Region). Handle r -> [..e] a) %1 -> [..e] a
+use inst body = prim-heap-use inst (\raw -> MkHandle raw) body
+
+-- | Zero-cost destination-typed expression steering into `Handle r`.
+place: forall (r: Region) a. Handle r -> In r a -> In r a
+place _ x = x
+
+-- | Run `body` with the heap identified by `Handle r` temporarily installed as
+-- the active ambient heap, returning its result tagged `In r a`.
+in-heap: forall (r: Region) a (e: Row). Handle r -> ([..e] a) %1 -> [..e] (In r a)
+in-heap hd body = case hd of
+  MkHandle raw -> prim-heap-in raw body
+
+-- | Run a state loop where each iteration executes in a fresh/reset scratch heap
+-- built from `h` (capping retained warm chunks at 256 KiB) and evacuates only
+-- the loop carry state `s` on `Continue s` or the final answer `a` on `Done a`.
+loop: forall s a (e: Row). Heap -> s -> (s -> [..e] Step s a) -> [..e] a
+loop h init-state step = prim-heap-loop h init-state step

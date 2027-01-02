@@ -1,16 +1,19 @@
+import data/bool
+import data/bytes
+import data/machine
+import data/option hiding (from-list)
+import data/result hiding (from, map)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-len,
+  sb-new
+)
+import effect/buffered/internal/cell as Cell
+import effect/io
+import effect/stream hiding (ShortWrite, read, write)
 -- | Explicit byte-stream events, advanced continuations and transfer capabilities for buffered I/O.
 -- Raw callbacks report signed counts and may return data together with a failure.
 -- Buffered adapters validate those counts before reading or copying caller storage.
 import effect/stream as stream
-import data/bytes
-import data/bool
-import data/machine
-import data/option hiding (from-list)
-import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare)
-import effect/stream hiding (ShortWrite, read, write)
-import effect/io
-import effect/buffered/internal/cell as Cell
 
 export BufferError, End, Full, NegativeCount
 export InvalidUnreadByte, InvalidUnreadRune, InvalidReadCount, InvalidWriteCount
@@ -92,7 +95,7 @@ data BufferSource
   -- | Direct callbacks; the transfer writes through a supplied effectful operation.
   | SourceTransferStep: (U64 -> [IO] (ReadEvent, BufferSource)) -> ((Bytes -> [IO] WriteEvent) -> [IO] (TransferEvent, BufferSource)) -> BufferSource
   -- | Private forwarding operations observe an internal cell's current continuation and capabilities.
-  | SourceProxyStep: (U64 -> [IO] (ReadEvent, BufferSource)) -> ( [IO] Bool) -> ((Bytes -> [IO] WriteEvent) -> [IO] (Option TransferEvent, BufferSource)) -> BufferSource
+  | SourceProxyStep: (U64 -> [IO] (ReadEvent, BufferSource)) -> ([IO] Bool) -> ((Bytes -> [IO] WriteEvent) -> [IO] (Option TransferEvent, BufferSource)) -> BufferSource
 
 -- | A sink continuation with an optional direct-from-source transfer capability.
 data BufferSink
@@ -101,11 +104,11 @@ data BufferSink
   -- | Direct callbacks; the transfer reads through a supplied effectful operation.
   | SinkTransferStep: (Bytes -> [IO] (WriteEvent, BufferSink)) -> ((U64 -> [IO] ReadEvent) -> [IO] (TransferEvent, BufferSink)) -> BufferSink
   -- | Private forwarding operations preserve retained callbacks without exposing mutable cell storage.
-  | SinkProxyStep: (Bytes -> [IO] (WriteEvent, BufferSink)) -> ( [IO] Bool) -> ((U64 -> [IO] ReadEvent) -> [IO] (Option TransferEvent, BufferSink)) -> ( [IO] Bool) -> (Bytes -> [IO] (Option WriteEvent, BufferSink)) -> ( [IO] Bool) -> ( [IO] (Option (Option BufferError), BufferSink)) -> BufferSink
+  | SinkProxyStep: (Bytes -> [IO] (WriteEvent, BufferSink)) -> ([IO] Bool) -> ((U64 -> [IO] ReadEvent) -> [IO] (Option TransferEvent, BufferSink)) -> ([IO] Bool) -> (Bytes -> [IO] (Option WriteEvent, BufferSink)) -> ([IO] Bool) -> ([IO] (Option (Option BufferError), BufferSink)) -> BufferSink
   -- | An optional raw-text write operation; its returned sink determines all subsequent capabilities.
   | SinkTextStep: BufferSink -> (Bytes -> [IO] (WriteEvent, BufferSink)) -> BufferSink
   -- | An optional flush operation retains its advanced sink, including after a failure.
-  | SinkFlushStep: BufferSink -> ( [IO] (Option BufferError, BufferSink)) -> BufferSink
+  | SinkFlushStep: BufferSink -> ([IO] (Option BufferError, BufferSink)) -> BufferSink
 
 -- | Construct a source whose raw events are validated by each buffered consumer before copying.
 buffer-source: (U64 -> [IO] (ReadEvent, BufferSource)) -> BufferSource
@@ -360,7 +363,7 @@ sink-proxy-text cell input = do
 -- | Attach an optional flush operation whose advanced sink remains authoritative on both success and failure.
 -- A callback flushes buffered output owned by that sink; custom transports define
 -- whether their own subordinate layers require additional explicit finalization.
-buffer-sink-with-flush: BufferSink -> ( [IO] (Option BufferError, BufferSink)) -> BufferSink
+buffer-sink-with-flush: BufferSink -> ([IO] (Option BufferError, BufferSink)) -> BufferSink
 buffer-sink-with-flush sink flush = case sink of
   SinkFlushStep plain old -> SinkFlushStep plain flush
   other -> SinkFlushStep sink flush

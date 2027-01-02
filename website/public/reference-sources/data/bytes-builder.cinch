@@ -13,30 +13,24 @@
 --   * `BytesSink` streams bounded chunks straight to a handle/callback (or
 --     zero-copy `(buf, off, len)` span callback) reusing one staging buffer.
 
-import data/bytes as bytes
 import algebra/arithmetic
-import algebra/semigroup
 import algebra/monoid
+import algebra/semigroup
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/char
 import data/list hiding (sum)
 import data/nat hiding (rem)
 import data/option hiding (from-list, map)
 import prim/machine (
-  eq-i64, ne-i64, lt-i64, le-i64, gt-i64, ge-i64,
-  ov-add-i64, ov-mul-i64,
-  wrapping-add-i64, wrapping-sub-i64, wrapping-mul-i64, wrapping-shr-i64,
-  wrapping-i64-to-u8, wrapping-i64-to-u64, wrapping-u64-to-i64,
-  u8-to-i64, u16-to-i64, u32-to-i64,
-  wrapping-u64-to-u8, wrapping-u64-to-u32, wrapping-u32-to-u8, wrapping-u16-to-u8,
-  wrapping-shl-u32, wrapping-shr-u32, wrapping-add-u32, wrapping-sub-u32, wrapping-mul-u32,
-  bit-or-u32, lt-u32,
-  wrapping-shr-u64, wrapping-shr-u16,
-  wrapping-add-u64, wrapping-sub-u64, wrapping-mul-u64,
-  bit-and-u64, bit-or-u64, bit-and-i64,
-  eq-u64, ne-u64, lt-u64, ge-u64,
-  leading-zeros-u64,
-  raw-div-u64, wrapping-add-u8)
+  bit-and-i64, bit-and-u64, bit-or-u32, bit-or-u64, eq-i64, eq-u64, ge-i64, ge-u64, gt-i64, le-i64,
+  leading-zeros-u64, lt-i64, lt-u32, lt-u64, ne-i64, ne-u64, ov-add-i64, ov-mul-i64, raw-div-u64,
+  u16-to-i64, u32-to-i64, u8-to-i64, wrapping-add-i64, wrapping-add-u32, wrapping-add-u64,
+  wrapping-add-u8, wrapping-i64-to-u64, wrapping-i64-to-u8, wrapping-mul-i64, wrapping-mul-u32,
+  wrapping-mul-u64, wrapping-shl-u32, wrapping-shr-i64, wrapping-shr-u16, wrapping-shr-u32,
+  wrapping-shr-u64, wrapping-sub-i64, wrapping-sub-u32, wrapping-sub-u64, wrapping-u16-to-u8,
+  wrapping-u32-to-u8, wrapping-u64-to-i64, wrapping-u64-to-u32, wrapping-u64-to-u8
+)
 
 export BytesBuilder, Sink, Doc
 export u64-dec-len, u64-hex-len, write-u64-dec-end, write-u64-dec-padded

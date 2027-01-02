@@ -329,16 +329,30 @@ any-in-set names table = any (\name -> is-some (hash-map/lookup name table)) nam
 mark-name-list: list/List String -> HashMap String Nat -> HashMap String Nat
 mark-name-list names table = foldl (\acc name -> hash-map/insert name 1 acc) table names
 
--- Direct callers of an edited function may have inlined its small total
--- primitive body during RuntimeIr lowering (`imported-total-body`).
--- Invalidating 1-hop reverse-deps in the LINK unit cache keeps emitted IR
--- byte-identical to a fresh cold compile. Body checking itself never reuses
--- an independently cached Core definition.
+-- Transitive callers of an edited function may have inlined or partially
+-- evaluated its body (or propagated constant/borrow/CPR summaries) during
+-- RuntimeIr lowering. Closing reverse-deps in the unit IR cache keeps emitted
+-- IR byte-identical to a fresh cold compile while still reusing unrelated units.
+add-unseen-callers: list/List String -> HashMap String Nat -> list/List String -> (HashMap String Nat, list/List String)
+add-unseen-callers callers marked queue = case callers of
+  [] -> (marked, queue)
+  c : rest ->
+    if is-some (hash-map/lookup c marked) then add-unseen-callers rest marked queue
+    else add-unseen-callers rest (hash-map/insert c 1 marked) (c : queue)
+
+#[diverges]
+expand-ir-dirty-loop: list/List String -> HashMap String (list/List String) -> HashMap String (list/List String) -> HashMap String Nat -> HashMap String Nat
+expand-ir-dirty-loop queue old-rev new-rev marked = case queue of
+  [] -> marked
+  name : rest ->
+    let callers1 = case hash-map/lookup name old-rev of Some xs -> xs; None -> []
+        callers2 = case hash-map/lookup name new-rev of Some xs -> xs; None -> []
+        (marked1, q1) = add-unseen-callers callers1 marked rest
+        (marked2, q2) = add-unseen-callers callers2 marked1 q1
+    in expand-ir-dirty-loop q2 old-rev new-rev marked2
+
 expand-ir-dirty: list/List String -> HashMap String (list/List String) -> HashMap String (list/List String) -> HashMap String Nat -> HashMap String Nat
-expand-ir-dirty dirty old-rev new-rev acc = foldl (\marked name ->
-    let callers1 = case hash-map/lookup name old-rev of Some xs -> xs; None -> [] in
-    let callers2 = case hash-map/lookup name new-rev of Some xs -> xs; None -> [] in
-    mark-name-list callers2 (mark-name-list callers1 marked)) acc dirty
+expand-ir-dirty dirty old-rev new-rev acc = expand-ir-dirty-loop dirty old-rev new-rev acc
 
 plan-incremental-build: IncrementalSession -> Program -> IncrementalPlan
 plan-incremental-build session resolved =

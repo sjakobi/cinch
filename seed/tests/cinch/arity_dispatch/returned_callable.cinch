@@ -1,0 +1,51 @@
+-- expect: run 42
+-- The same closure is also called directly. Generic apply still needs it
+-- after more returns than the seed analyzes precisely.
+plus: Int -> Int
+plus n = n + 1
+
+other: Int -> Int
+other n = n + 2
+
+#[inline(never)]
+choose: Bool -> Int -> Int
+choose flag = if flag then plus else other
+
+#[inline(never)]
+hop0: Bool -> Bool -> Int -> Int
+hop0 _ = choose
+
+#[inline(never)]
+hop1: Bool -> Bool -> Bool -> Int -> Int
+hop1 _ = hop0
+
+#[inline(never)]
+hop2: Bool -> Bool -> Bool -> Bool -> Int -> Int
+hop2 _ = hop1
+
+#[inline(never)]
+hop3: Bool -> Bool -> Bool -> Bool -> Bool -> Int -> Int
+hop3 _ = hop2
+
+#[inline(never)]
+hop4: Bool -> Bool -> Bool -> Bool -> Bool -> Bool -> Int -> Int
+hop4 _ = hop3
+
+#[inline(never)]
+hop5: Bool -> Bool -> Bool -> Bool -> Bool -> Bool -> Bool -> Int -> Int
+hop5 _ = hop4
+
+#[inline(never)]
+hop6: Bool -> Bool -> Bool -> Bool -> Bool -> Bool -> Bool -> Bool -> Int -> Int
+hop6 _ = hop5
+
+#[inline(never)]
+plain: Bool -> Int -> Int
+plain flag n = let f = choose flag in f n
+
+#[inline(never)]
+test: Bool -> Int -> Int
+test flag n = hop6 flag flag flag flag flag flag flag flag n
+
+main: Int
+main = test True 20 + plain True 20

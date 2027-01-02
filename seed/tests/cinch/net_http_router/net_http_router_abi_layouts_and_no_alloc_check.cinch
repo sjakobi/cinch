@@ -2,6 +2,7 @@
 import data/machine
 import engine/types
 import net/http/router (route-not-found, ParamSpan, RouteMatch, param-span-make, route-match-none)
+import mem/heap (no-alloc)
 
 #[no-alloc]
 #[inline(never)]

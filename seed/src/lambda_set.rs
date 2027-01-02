@@ -406,6 +406,9 @@ struct Analyzer {
     /// Closure targets stored in evidence-handler vtables (`EvOp::Push`/`PushEx`),
     /// which must retain their closure-block ABI for runtime `VtableSlot` dispatch.
     ev_vtable_targets: HashSet<(String, usize)>,
+    /// Closures built or entered implicitly by generic apply. Only the
+    /// final layout pass needs these facts, after devirtualization.
+    runtime_targets: Option<HashSet<TargetKey>>,
     /// Higher-order summaries imported from external `.cpk` package objects.
     imported_lss: BTreeMap<String, ImportedLssSummary>,
 }
@@ -504,6 +507,7 @@ impl Analyzer {
             escaped_sites: HashSet::new(),
             top_units: HashSet::new(),
             ev_vtable_targets: HashSet::new(),
+            runtime_targets: None,
             imported_lss: program.imported_lss.clone(),
         }
     }
@@ -1035,9 +1039,29 @@ impl Analyzer {
         yes
     }
 
+    // The result of under-application has no construction site in Core.
+    // Record it here, while we still know which argument a callee returned.
+    fn partial_target(&mut self, target: &ClosureTarget, env_len: usize) -> ClosureTarget {
+        if let Some(runtime) = &mut self.runtime_targets {
+            runtime.insert((target.fn_id.clone(), env_len));
+        }
+        ClosureTarget { env_len, ..target.clone() }
+    }
+
     #[crate::grows_stack]
     fn eval_indirect_app(&mut self, unit: &str, hv: &AbsVal, arg_vals: &[AbsVal], depth: usize) -> AbsVal {
+        // Excess arguments call the returned closure via its apply stub.
+        if depth > 0 {
+            if let (Some(runtime), LamSet::Finite(set) | LamSet::OpenWith(set)) =
+                (&mut self.runtime_targets, &hv.lams)
+            {
+                runtime.extend(set.iter().map(|t| (t.fn_id.clone(), t.env_len)));
+            }
+        }
         if depth > 4 {
+            // The rest of this call is opaque. Its callee and any functions
+            // it returns must still be callable by the runtime.
+            self.mark_escape(hv);
             for a in arg_vals {
                 self.mark_escape(a);
             }
@@ -1071,17 +1095,15 @@ impl Analyzer {
                                     let ret = self.get_return(&t.fn_id);
                                     res.join_from(&ret);
                                 } else {
-                                    res.lams.insert(ClosureTarget {
-                                        fn_id: t.fn_id.clone(),
-                                        env_len: total,
-                                        classes: t.classes.clone(),
-                                    });
+                                    res.lams.insert(self.partial_target(t, total));
                                 }
                             } else {
                                 let need = ar - t.env_len;
                                 for (k, a) in arg_vals[..need].iter().enumerate() {
                                     self.join_local(&t.fn_id, LocalId(t.env_len + k), a);
                                 }
+                                // Open calls do not track the remaining applications.
+                                self.mark_escape(&self.get_return(&t.fn_id));
                             }
                         }
                     }
@@ -1136,11 +1158,7 @@ impl Analyzer {
                 for (k, a) in arg_vals.iter().enumerate() {
                     self.join_local(&t.fn_id, LocalId(t.env_len + k), a);
                 }
-                res.lams.insert(ClosureTarget {
-                    fn_id: t.fn_id.clone(),
-                    env_len: total,
-                    classes: t.classes.clone(),
-                });
+                res.lams.insert(self.partial_target(&t, total));
             } else {
                 let need = ar - t.env_len;
                 for (k, a) in arg_vals[..need].iter().enumerate() {
@@ -8458,15 +8476,15 @@ fn build_web_disjoint_set(
             uf.absorb_absval(fv);
         }
     }
-    for (fid, elen) in &analyzer.escaped_lams {
-        let id = uf.intern((fid.clone(), *elen));
-        let r = uf.find(id);
-        uf.tainted[r] = true;
-    }
     let escaped_sids: BTreeSet<CtorSiteId> = analyzer.escaped_sites.iter().copied().collect();
     uf.taint_ctors(analyzer, &CtorSet::Finite(escaped_sids));
-    for (fid, elen) in &analyzer.ev_vtable_targets {
-        let id = uf.intern((fid.clone(), *elen));
+    for key in analyzer
+        .escaped_lams
+        .iter()
+        .chain(&analyzer.ev_vtable_targets)
+        .chain(analyzer.runtime_targets.iter().flatten())
+    {
+        let id = uf.intern(key.clone());
         let r = uf.find(id);
         uf.tainted[r] = true;
     }
@@ -9205,6 +9223,7 @@ fn specialize_webs(program: &mut Program, next_local: &mut usize, stats: &mut Ls
         return 0;
     }
     let mut analyzer = Analyzer::new(program);
+    analyzer.runtime_targets = Some(HashSet::new());
     if !analyzer.run_fixpoint(program) {
         return 0;
     }

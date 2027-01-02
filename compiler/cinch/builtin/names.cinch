@@ -7,7 +7,7 @@
 import cinch/runtime-abi (runtime-abi-int)
 import data/list as list
 
-export primitive-type-names
+export primitive-type-names, sealed-cell-types
 export ScalarShape (..)
 export mvar-type-name, cell-type-name, cell-effect-name, array-type-name
 
@@ -35,6 +35,10 @@ data ScalarShape = {
   shape-width: Nat,
   shape-signed: Bool,
 }
+-- Names reserved by the kernel even when a target lacks a given operation.
+sealed-cell-types: list/List String
+sealed-cell-types = ["TVar", "MVarCell", "AtomicCell", "RwLockCell", "ChannelCell", "SelectCell"]
+
 -- | Recognize the sealed carrier at its minimum ABI; runtime capability admission remains separate.
 mvar-type-name: String -> Bool
 mvar-type-name name = runtime-abi-int >= 10 && (name == "MVarCell" || name == "RwLockCell" || name == "ChannelCell")

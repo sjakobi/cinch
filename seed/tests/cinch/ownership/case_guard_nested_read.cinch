@@ -1,0 +1,18 @@
+-- expect: check
+data %1 Token
+  | Token: Bool -> Token
+
+data Rec = { tok: Token, n: Int }
+
+data Nest = { inner: Rec, m: Int }
+
+consume: Token %1 -> Bool
+consume (Token flag) = flag
+
+test: Nest %1 -> Bool
+test v = case v of
+  x | x.m > 0 -> consume x.inner.tok
+  y -> consume y.inner.tok
+
+main: Int
+main = 0

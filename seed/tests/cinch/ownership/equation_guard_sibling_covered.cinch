@@ -1,0 +1,19 @@
+-- expect: check
+data %aff Token
+  | Token: Bool -> Token
+
+consume: Token %aff -> Bool
+consume (Token flag) = flag
+
+peek: Ref Token -> Bool
+peek _ = True
+
+test: Bool -> Bool -> Bool -> Token %aff -> Bool
+test True _ _ token | consume token = True
+test True _ _ _ = False
+test _ True True token | peek token = True
+test _ _ False _ = False
+test _ _ True _ = False
+
+main: Int
+main = 0

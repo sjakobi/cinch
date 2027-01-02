@@ -8,6 +8,7 @@
 -- - Never imports `cinch/parse/{decl,expr}` or `cinch/pipeline*`.
 
 import algebra/semigroup ((<>))
+import cinch/binary as binary
 import cinch/core/ops (CoreClause, CoreDefinition)
 import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar,
@@ -17,7 +18,7 @@ import cinch/core/syntax (
   CPWild, CPolyElim, CPolyIntro, CPrimitive, CProofComb, CProofRef, CProofRefl, CProofSearch,
   CProofTodo, CProved, CQualElim, CQualIntro, CQualifiedUse, CRecursiveBinding,
   CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire,
-  CScope, CSpawn, CString, CStructData, CSymbol, CTuple, CUnit, CUse, CWith, CoreGiven, CorePattern,
+  CScope, CSpawn, CBytes, CString, CStructData, CSymbol, CTuple, CUnit, CUse, CWith, CoreGiven, CorePattern,
   CoreTerm
 )
 import cinch/export-type (export-global)
@@ -168,6 +169,7 @@ render-term t = case t of
     "(dictproj (local d0) " <> nat-to-string slot <> " " <> quote-core-name (readable-sym cls) <> ")"
   CInt _ _ s -> "(int " <> s <> ")"
   CString _ _ s -> "(str \"" <> escape-core-str s <> "\")"
+  CBytes _ _ buf -> "(bytes \"" <> binary/encode buf <> "\")"
   CChar _ _ s -> "(char \"" <> escape-core-str s <> "\")"
   CSymbol _ _ s -> "(sym \"" <> escape-core-str s <> "\")"
   CUnit _ _ -> "(unit)"

@@ -24,7 +24,7 @@ import cinch/object/admission (
 )
 import cinch/object (RuntimeObject)
 import cinch/package/lazy (PackageDirectory)
-import cinch/parallel (CompileTuning, Release, tuning-is-latency, tuning-with-strategy)
+import cinch/parallel (CompileTuning, Latency, Release, Throughput, tuning-is-latency, tuning-with-strategy)
 import cinch/pipeline (dead-strip-flags)
 import cinch/pipeline/cli (
   IrOnly, TypesOnly, after-parse-with-tuned, check-object-client-tuned,
@@ -344,6 +344,7 @@ data UserLinkOpts = {
   ulo-native-objs: List String,
   ulo-runtime: Option String,
   ulo-opt-level: Option String,
+  ulo-lowering-scope: Option String,
   ulo-clang: String,
   ulo-target: Option String,
   ulo-format: String,
@@ -352,7 +353,7 @@ data UserLinkOpts = {
 
 default-user-link-opts: UserLinkOpts
 default-user-link-opts =
-  UserLinkOpts None None False [] None None "clang" None "text" []
+  UserLinkOpts None None False [] None None None "clang" None "text" []
 
 parse-user-link-args: Bool -> List String -> UserLinkOpts -> Result String UserLinkOpts
 parse-user-link-args is-run ws acc = case ws of
@@ -362,7 +363,7 @@ parse-user-link-args is-run ws acc = case ws of
       Ok
         (UserLinkOpts
           (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (reverse (acc.ulo-native-objs))
-          (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-clang) (acc.ulo-target)
+          (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target)
           (acc.ulo-format) (reverse (acc.ulo-prog-args) <> rest))
     else Err "cinch: unexpected trailing arguments after `--`"
   w : rest ->
@@ -371,82 +372,93 @@ parse-user-link-args is-run ws acc = case ws of
       parse-user-link-args is-run rest
         (UserLinkOpts
           (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs)
-          (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-clang) (acc.ulo-target)
+          (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target)
           (acc.ulo-format) (w : acc.ulo-prog-args))
     else case w of
       "-o" -> case rest of
         out : more ->
           parse-user-link-args is-run more
-            (UserLinkOpts (acc.ulo-source) (Some out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
+            (UserLinkOpts (acc.ulo-source) (Some out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
         [] -> Err "cinch: -o needs an output path"
       "--shared" ->
         parse-user-link-args is-run rest
-          (UserLinkOpts (acc.ulo-source) (acc.ulo-out) True (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
+          (UserLinkOpts (acc.ulo-source) (acc.ulo-out) True (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
       "--rebuild" -> parse-user-link-args is-run rest acc
       "--no-query-cache" -> parse-user-link-args is-run rest acc
       "--per-module" -> Err "cinch: `--per-module` is only supported on the Stage 0 seed emitter"
       "--native-object" -> case rest of
         obj : more ->
           parse-user-link-args is-run more
-            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (obj : acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
+            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (obj : acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
         [] -> Err "cinch: --native-object needs a path"
       "--runtime-archive" -> case rest of
         rt : more ->
           parse-user-link-args is-run more
-            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (Some rt) (acc.ulo-opt-level) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
+            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (Some rt) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
         [] -> Err "cinch: --runtime-archive needs a path to libcinchruntime.a"
       "--clang" -> case rest of
         cl : more | cl /= "" ->
           parse-user-link-args is-run more
-            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) cl (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
+            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) cl (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
         _ -> Err "cinch: --clang needs a path"
       "--opt-level" -> case rest of
         lvl : more | lvl == "0" || lvl == "1" || lvl == "2" || lvl == "3" ->
           parse-user-link-args is-run more
-            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (Some lvl) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
+            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (Some lvl) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
         _ -> Err "cinch: --opt-level needs 0, 1, 2 or 3"
+      "--lowering-scope" -> case rest of
+        sc : more | sc == "local" || sc == "module" || sc == "whole" ->
+          parse-user-link-args is-run more
+            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (Some sc) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
+        _ -> Err "cinch: --lowering-scope expects `local`, `module`, or `whole`"
       "--target" -> case rest of
         t : more ->
           parse-user-link-args is-run more
-            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-clang) (Some t) (acc.ulo-format) (acc.ulo-prog-args))
+            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (Some t) (acc.ulo-format) (acc.ulo-prog-args))
         [] -> Err "cinch: --target needs a target triple"
       "--format" -> case rest of
         fmt : more | fmt == "text" || fmt == "sarif" || fmt == "json" ->
           parse-user-link-args is-run more
-            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-clang) (acc.ulo-target) fmt (acc.ulo-prog-args))
+            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target) fmt (acc.ulo-prog-args))
         _ -> Err "cinch: --format takes `text` or `sarif`"
       _ ->
         if string-starts-with "--opt-level=" w then
           let lvl = string-drop 12 w in
           if lvl == "0" || lvl == "1" || lvl == "2" || lvl == "3" then
             parse-user-link-args is-run rest
-              (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (Some lvl) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
+              (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (Some lvl) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
           else Err "cinch: --opt-level needs 0, 1, 2 or 3"
+        else if string-starts-with "--lowering-scope=" w then
+          let sc = string-drop 17 w in
+          if sc == "local" || sc == "module" || sc == "whole" then
+            parse-user-link-args is-run rest
+              (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (Some sc) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
+          else Err "cinch: --lowering-scope expects `local`, `module`, or `whole`"
         else if string-starts-with "--target=" w then
           parse-user-link-args is-run rest
-            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-clang) (Some (string-drop 9 w)) (acc.ulo-format) (acc.ulo-prog-args))
+            (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (Some (string-drop 9 w)) (acc.ulo-format) (acc.ulo-prog-args))
         else if string-starts-with "--format=" w then
           let fmt = string-drop 9 w in
           if fmt == "text" || fmt == "sarif" || fmt == "json" then
             parse-user-link-args is-run rest
-              (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-clang) (acc.ulo-target) fmt (acc.ulo-prog-args))
+              (UserLinkOpts (acc.ulo-source) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target) fmt (acc.ulo-prog-args))
           else Err "cinch: --format takes `text` or `sarif`"
         else if string-starts-with "-" w then
           Err ("cinch: unknown flag `" <> w <> "`")
         else case (acc.ulo-source, acc.ulo-out) of
           (None, _) ->
             parse-user-link-args is-run rest
-              (UserLinkOpts (Some w) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
+              (UserLinkOpts (Some w) (acc.ulo-out) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
           (Some _, None) | bool/not is-run ->
             parse-user-link-args is-run rest
-              (UserLinkOpts (acc.ulo-source) (Some w) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
+              (UserLinkOpts (acc.ulo-source) (Some w) (acc.ulo-shared) (acc.ulo-native-objs) (acc.ulo-runtime) (acc.ulo-opt-level) (acc.ulo-lowering-scope) (acc.ulo-clang) (acc.ulo-target) (acc.ulo-format) (acc.ulo-prog-args))
           _ -> Err ("cinch: unexpected argument `" <> w <> "`")
 
 finalize-link-opts: UserLinkOpts -> UserLinkOpts
 finalize-link-opts o =
   UserLinkOpts
     (o.ulo-source) (o.ulo-out) (o.ulo-shared) (reverse (o.ulo-native-objs))
-    (o.ulo-runtime) (o.ulo-opt-level) (o.ulo-clang) (o.ulo-target)
+    (o.ulo-runtime) (o.ulo-opt-level) (o.ulo-lowering-scope) (o.ulo-clang) (o.ulo-target)
     (o.ulo-format) (reverse (o.ulo-prog-args))
 
 resolve-client-project:
@@ -545,11 +557,17 @@ clang-opt-flag tuning opt-override = case opt-override of
   Some lvl -> "-O" <> lvl
   None -> if tuning-is-latency tuning then "-O0" else "-O2"
 
-apply-opt-tuning: CompileTuning -> Option String -> CompileTuning
-apply-opt-tuning tuning opt-override = case opt-override of
-  Some "2" -> tuning-with-strategy Release tuning
-  Some "3" -> tuning-with-strategy Release tuning
-  _ -> tuning
+apply-opt-tuning: CompileTuning -> Option String -> Option String -> CompileTuning
+apply-opt-tuning tuning opt-override scope-override =
+  let after-opt = case opt-override of
+        Some "2" -> tuning-with-strategy Release tuning
+        Some "3" -> tuning-with-strategy Release tuning
+        _ -> tuning
+  in case scope-override of
+    Some "local" -> tuning-with-strategy Latency after-opt
+    Some "module" -> tuning-with-strategy Throughput after-opt
+    Some "whole" -> tuning-with-strategy Release after-opt
+    _ -> after-opt
 
 verify-extra-objects: List String -> [IO] Option String
 verify-extra-objects objs = case objs of
@@ -583,7 +601,7 @@ run-user-build-or-run-cli is-run base-tuning inlining debug reclaim wanted expli
           2
         Some source ->
           let
-            tuning = apply-opt-tuning base-tuning (opts.ulo-opt-level)
+            tuning = apply-opt-tuning base-tuning (opts.ulo-opt-level) (opts.ulo-lowering-scope)
             prof-res = case opts.ulo-target of
               Some t -> profile-of-triple t
               None -> wanted
@@ -646,11 +664,13 @@ link-and-maybe-exec is-run tuning profile ba opts source ir-text = do
             if is-run then join-p scratch "program.exe"
             else default-binary-output profile (opts.ulo-shared) source
         opt-flag = clang-opt-flag tuning (opts.ulo-opt-level)
+        lto-flags = if opt-flag == "-O2" || opt-flag == "-O3" then ("-flto=thin" : []) else []
         shared-flags = if opts.ulo-shared then ("-shared" : []) else []
         target-flags = if profile.triple == host-profile.triple then [] else (("--target=" <> profile.triple) : [])
         sys-libs = if string-contains "-linux" (profile.triple) then ("-ldl" : "-lpthread" : "-lm" : []) else []
         clang-args =
           (opt-flag : "-Wno-override-module" : target-flags)
+            <> lto-flags
             <> shared-flags
             <> dead-strip-flags tuning (profile.triple)
             <> (ir-file : ba.ba-object-file : (opts.ulo-native-objs))
@@ -717,7 +737,7 @@ run-user-emit-ir-cli base-tuning inlining debug reclaim wanted explicit-m explic
           2
         Some source ->
           let
-            tuning = apply-opt-tuning base-tuning (opts.ulo-opt-level)
+            tuning = apply-opt-tuning base-tuning (opts.ulo-opt-level) (opts.ulo-lowering-scope)
             prof-res = case opts.ulo-target of
               Some t -> profile-of-triple t
               None -> wanted
@@ -823,7 +843,7 @@ run-user-emit-object-cli base-tuning inlining debug reclaim wanted explicit-m ex
           2
         Some source ->
           let
-            tuning = apply-opt-tuning base-tuning (opts.ulo-opt-level)
+            tuning = apply-opt-tuning base-tuning (opts.ulo-opt-level) (opts.ulo-lowering-scope)
             prof-res = case opts.ulo-target of
               Some t -> profile-of-triple t
               None -> wanted

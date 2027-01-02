@@ -76,10 +76,12 @@ if-flat: Doc -> Doc -> Doc
 if-flat flat-doc break-doc = DIfFlat flat-doc break-doc
 
 append-doc: Doc -> Doc -> Doc
-append-doc a b = case (a, b) of
-  (DEmpty, _) -> b
-  (_, DEmpty) -> a
-  _ -> DConcat a b
+append-doc a b = case b of
+  DEmpty -> a
+  _ -> case a of
+    DEmpty -> b
+    DConcat x y -> DConcat x (append-doc y b)
+    _ -> DConcat a b
 
 instance Semigroup_Doc: Semigroup Doc
   (<>) a b = append-doc a b

@@ -21,6 +21,7 @@ import data/option hiding (from-list)
 import data/result hiding (from, map)
 import engine/mem/dma-pool (Slice)
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 import prim/sys/io/darwin hiding (is-err)
 import prim/sys/io/darwin as darwin

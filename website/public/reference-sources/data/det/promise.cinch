@@ -6,11 +6,11 @@
 -- twice with an equal value is idempotent (`Ok ()`); fulfilling with a distinct value
 -- returns `Err (DetConflict ...)`.
 
+import data/option (None, Option, Some)
+import data/result (Err, Ok, Result)
+import effect/concurrent/mvar (MVar, new-empty, put, read)
 import effect/concurrent/mvar as mvar
-import data/option (Option, Some, None)
-import data/result (Result, Ok, Err)
-import effect/concurrent/mvar (MVar, new-empty, read, put)
-import effect/det (Error, Conflict)
+import effect/det (Conflict, Error)
 import relation/eq (Eq)
 
 export Promise

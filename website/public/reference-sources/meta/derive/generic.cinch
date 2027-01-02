@@ -7,21 +7,23 @@
 -- fields' names and types. A `deriving (Generic)` clause loads this
 -- module and activates its rule.
 
-import data/list as list
-import data/reflect as reflect
-import data/option as option
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/generic (CtorInfo, DatatypeInfo, FieldInfo, Generic)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/option hiding (map)
+import data/option as option
 import data/reflect hiding (List, module-path-name)
-import data/generic (Generic, DatatypeInfo, CtorInfo, FieldInfo)
-import relation/eq ((==))
-import meta/compiler (decl, package)
-import meta/derive (fields-of, ctors-of, source-instance, derived-instance-name, unqualified-type-text, erased-fields, erased-field-error)
+import data/reflect as reflect
 import meta/ast as ast
+import meta/compiler (decl, package)
+import meta/derive (
+  ctors-of, derived-instance-name, erased-field-error, erased-fields, fields-of, source-instance,
+  unqualified-type-text
+)
+import relation/eq ((==))
 
 export generic-instance
-
 
 scoped meta rule derive-generic = do
   req <- compiler/DeriveRequest
@@ -32,7 +34,6 @@ scoped meta rule derive-generic = do
   ctors <- sort-by (.index) (ctors-of package ty.symbol)
   fields <- sort-by (.index) (fields-of package ty.symbol)
   insert compiler/InstanceDecl (decl/in req.target_module req.span (generic-instance ty ctors fields))
-
 scoped meta rule refuse-erased-generic = do
   req <- compiler/DeriveRequest
   guard (req.signature == 'data/generic/Generic)
@@ -53,7 +54,7 @@ meta generic-instance ty ctors fields =
       ast/list (map (ctor-info fields) ctors)]
   in quote-instance
     instance $(derived-instance-name "Generic" ty.name): Generic $(ty.applied_type)
-      datatype-info _ = DatatypeInfo $(#args info)
+      datatype-info _ = DatatypeInfo $(# args info)
 
 -- Whether the constructors are one record constructor.
 is-record: list/List MetaCtors -> Bool

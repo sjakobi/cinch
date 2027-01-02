@@ -529,7 +529,6 @@ skip-fraction: Bytes -> Nat -> Nat
 skip-fraction b i = if (at b i == 46 || at b i == 44) && digit-at b (i + 1) then skip-digits b (i + 1) else i
 
 -- | The index after digits from i.
-#[diverges]
 skip-digits: Bytes -> Nat -> Nat
 skip-digits b i = if digit-at b i then skip-digits b (i + 1) else i
 

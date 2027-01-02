@@ -13,28 +13,35 @@
 -- namespace prefixes for qualified attributes, and checks that tags balance.
 -- An element tree (a sibling spine of nodes) can be built from a document.
 
-import data/string as string
 import data/bool as bool
-import data/bytes as bytes
 import data/bytes hiding (find-byte-from, from-list, new)
+import data/bytes as bytes
 import data/bytes/build as build
 import data/list
 import data/machine
 import data/nat hiding (add)
-import data/result hiding (map, from)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice, sb-finish, empty)
+import data/result hiding (from, map)
+import data/string hiding (
+  compare, concat, empty, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at,
+  length, load-le64-at, load-u128-at, sb-finish, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
 import data/wide
 import text/show (nat-to-string)
 
 export XmlName (..), xml-name, name-space, name-local, Attr (..), attr, attr-name, attr-value
 export Token, StartElement, EndElement, CharData, Comment, ProcInst, Directive
-export Error, SyntaxError, UnsupportedVersion, UnsupportedEncoding, DepthLimit, EncodeError, error-message
+export Error, SyntaxError, UnsupportedVersion, UnsupportedEncoding, DepthLimit, EncodeError,
+  error-message
 export Decoder (..), decoder, decoder-with-depth-limit, next, next-raw, decoder-offset, tokens
-export Encoder (..), encoder, encoder-indent, encode-token, encoder-close, encode, escape-text, escape-attribute
-export Node, XmlElementNode, XmlTextNode, XmlCommentNode, XmlProcInstNode, XmlDirectiveNode, XmlNodesEnd
+export Encoder (..), encoder, encoder-indent, encode-token, encoder-close, encode, escape-text,
+  escape-attribute
+export Node, XmlElementNode, XmlTextNode, XmlCommentNode, XmlProcInstNode, XmlDirectiveNode,
+  XmlNodesEnd
 export document, nodes, child-elements, attribute, xml-text, render
 export QualifiedName, Qualified, SaxAttribute, SaxAttr, Declaration, Decl
-export SaxEvent, XmlStartDocument, XmlEndDocument, XmlOpen, XmlClose, XmlCharacters, XmlCdata, XmlSaxComment, XmlInstruction
+export SaxEvent, XmlStartDocument, XmlEndDocument, XmlOpen, XmlClose, XmlCharacters, XmlCdata,
+  XmlSaxComment, XmlInstruction
 export SaxDecoder, sax-decoder, sax-next, parse-sax, fold-sax
 export sax-next-span
 export SpanContext, sax-span-context, span-open, span-characters

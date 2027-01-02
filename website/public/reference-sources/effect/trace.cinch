@@ -34,12 +34,12 @@
 
 import data/json
 import data/list
-import data/string hiding (sb-is-empty, length, concat)
+import data/string hiding (concat, length, sb-is-empty)
 import effect/log (arr)
+
 export span, end-span
 export Context (..)
 export span-record, end-marker, span-scope
-
 
 -- The `Trace r` family (the scope signals). `span name fields` opens
 -- the scope `name`; `end-span name` closes the innermost open scope

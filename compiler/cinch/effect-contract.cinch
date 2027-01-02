@@ -1,0 +1,294 @@
+-- Optional invocation contracts. The portable declaration and resolved
+-- scheme are already checked at admission. Replay a deliberately small
+-- grammar over that exact declaration. Neither a digest nor a label alone
+-- can introduce an edge omission.
+import cinch/document
+import cinch/nominal (interface-global, raw-interface-global)
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list as list
+import data/option (from)
+
+export effect-section, valid-effects, effect-imports
+
+legacy-version: String
+legacy-version = "cinch/invocation/1"
+
+get: String -> Json -> Json
+get key doc = case doc of
+  JObj name value rest -> if name == key then value else get key rest
+  _ -> JNull
+
+variable: String -> Json
+variable name = JArr (JStr "EVar") (JArr (JStr name) JArrEnd)
+
+binder: Json -> String
+binder pat = case pat of
+  JArr (JStr "PVar") (JArr (JStr name) JArrEnd) -> name
+  _ -> ""
+
+-- These templates have two value arguments, no evidence prefix and a
+-- single application stage. The first formal is returned nowhere.
+rule: String -> String -> Json -> String
+rule f xs body =
+  if f == "" || xs == "" || f == xs then ""
+  else if json-eq body (variable xs) then "unused"
+  else case body of
+    JArr (JStr "EApp") (JArr partial (JArr last JArrEnd)) | json-eq last (variable xs) ->
+      case partial of
+        JArr (JStr "EApp") (JArr start (JArr seed JArrEnd)) ->
+          (case start of
+            JArr (JStr "EApp") (JArr head (JArr arg JArrEnd)) ->
+              if json-eq arg (variable f)
+                && json-eq head (variable (interface-global "data/list.foldl"))
+                && json-eq seed (JArr (JStr "ELitInt") (JArr (JStr "0") JArrEnd))
+              then "foldl" else ""
+            JArr (JStr "EVar") (JArr (JStr name) JArrEnd) ->
+              if json-eq seed (variable f) && name /= f && name /= xs then from "" (raw-interface-global name) else ""
+            _ -> "")
+        _ -> ""
+    _ -> ""
+
+definitions: Json -> HashMap String String -> HashMap String String
+definitions rows acc = case rows of
+  JArr row rest ->
+    let next = case row of
+          JArr (JStr "DFun") (JArr (JStr name) (JArr (JArr clause JArrEnd) JArrEnd)) ->
+            (case (raw-interface-global name, clause) of
+              (Some symbol, JArr (JArr a (JArr b JArrEnd)) (JArr body JArrEnd)) ->
+                hash-map/insert symbol (rule (binder a) (binder b) body) acc
+              _ -> acc)
+          _ -> acc
+    in definitions rest next
+  _ -> acc
+
+public: HashMap String String -> Json -> Json
+public rules values = case values of
+  JArr value rest ->
+    let more = public rules rest in
+    (case (get "symbol" value, get "arity" value, get "resolved" value) of
+      (JStr name, JNum 2, JObj _ _ _) -> case hash-map/lookup name rules of
+        Some claim | claim /= "" && claim /= name -> JArr (JArr (JStr name) (JArr (JStr claim) JArrEnd)) more
+        _ -> more
+      _ -> more)
+  _ -> JArrEnd
+
+legacy-section: Json -> Json
+legacy-section exports =
+  let table = get "native_module" exports
+      rows = public (definitions (get "declarations" table) hash-map/empty) (get "values" exports)
+  in case rows of
+    JArrEnd -> JNull
+    _ -> JArr (JStr legacy-version) rows
+
+-- Version 2 uses value positions, never lexical spellings. A call
+-- substitutes its arguments in source order. The caller must account
+-- for their strict evaluation even when the result is never demanded.
+-- Unknown parameter patterns, evidence applications, unresolved
+-- methods, escapes and oversize expressions provide no proof.
+version: String
+version = "cinch/invocation/2"
+
+pair: Json -> Json -> Json
+pair a b = JArr a (JArr b JArrEnd)
+
+application: String -> Json -> Json -> Json
+application kind head args = JArr (JStr kind) (pair head args)
+
+-- A bounded recognizer is sufficient here. Reaching either limit
+-- suppresses the entire claim including all its conditional branches.
+formals: Json -> Int -> List (String, Int) -> Option (Int, List (String, Int))
+formals pats n env = case pats of
+  JArrEnd -> if n == 0 then None else Some (n, env)
+  JArr (JArr (JStr "PWild") JArrEnd) rest | n < 16 -> formals rest (n + 1) env
+  JArr pat rest | n < 16 ->
+    let name = binder pat in
+    if name == "" || list/lookup name env /= None then None
+    else formals rest (n + 1) ((name, n) : env)
+  _ -> None
+
+-- Normalize a complete unguarded Boolean match. No binder or wildcard
+-- can match an earlier arm. Keep a single occurrence of the scrutinee.
+boolean-arm: Json -> String
+boolean-arm pat = case pat of
+  JArr (JStr "PCon") (JArr (JStr name) (JArr (JArr (JStr "PArgsEnd") JArrEnd) JArrEnd)) -> name
+  _ -> ""
+
+boolean-pair: Json -> Json -> Json -> Json -> Option (Json, Json)
+boolean-pair a x b y = case (boolean-arm a, boolean-arm b) of
+  ("True", "False") -> Some (x, y)
+  ("False", "True") -> Some (y, x)
+  _ -> None
+
+-- Stage 3 encodes a linked EAlt spine and the seed an array of arms.
+boolean-arms: Json -> Option (Json, Json)
+boolean-arms arms = case arms of
+  JArr (JStr "EAlt") (JArr a (JArr x (JArr more JArrEnd))) -> case more of
+    JArr (JStr "EAlt") (JArr b (JArr y (JArr (JArr (JStr "EAltsEnd") JArrEnd) JArrEnd))) ->
+      boolean-pair a x b y
+    _ -> None
+  JArr (JArr (JStr "EAlt") (JArr a (JArr x JArrEnd))) (JArr (JArr (JStr "EAlt") (JArr b (JArr y JArrEnd))) JArrEnd) ->
+    boolean-pair a x b y
+  _ -> None
+
+-- Reverse the curried EApp spine into a single list of argument
+-- expressions. No prefix alone is sufficient to replay a call.
+expression: List (String, Int) -> Nat -> Json -> Json -> Option Json
+expression env remaining args term =
+  if remaining == 0 then None else
+  let next = remaining - 1
+      sub = \child -> expression env next JArrEnd child
+      bare = json-eq args JArrEnd
+      branch = \test yes no -> case (sub test, sub yes, sub no) of
+        (Some c, Some t, Some e) -> Some (JArr (JStr "if") (JArr c (pair t e)))
+        _ -> None
+  in case term of
+    JArr (JStr "EApp") (JArr f (JArr x JArrEnd)) ->
+      (case sub x of
+        Some arg -> expression env next (JArr arg args) f
+        _ -> None)
+    JArr (JStr "EVar") (JArr (JStr name) JArrEnd) ->
+      (case list/lookup name env of
+        Some pos -> Some (if bare then pair (JStr "arg") (JNum pos) else application "call" (JNum pos) args)
+        None -> if bare then None else case raw-interface-global name of
+          Some target -> Some (application "global" (JStr target) args)
+          _ -> None)
+    JArr (JStr "ELitInt") (JArr (JStr number) JArrEnd) | bare -> Some (pair (JStr "int") (JStr number))
+    JArr (JStr "ECon") (JArr (JStr name) (JArr (JArr (JStr "EArgsEnd") JArrEnd) JArrEnd))
+      | bare && (name == "True" || name == "False") -> Some (pair (JStr "ctor") (JStr name))
+    JArr (JStr "EIf") (JArr c (JArr t (JArr e JArrEnd))) | bare -> branch c t e
+    JArr (JStr "ECase") (JArr c (JArr arms JArrEnd)) | bare ->
+      (case boolean-arms arms of
+        Some (t, e) -> branch c t e
+        _ -> None)
+    _ -> None
+
+-- Index once by canonical binding. Only public resolved declarations
+-- are candidates. A private implementation detail never generates a row.
+bodies: Json -> HashMap String (Json, Json) -> HashMap String (Json, Json)
+bodies rows acc = case rows of
+  JArr row rest ->
+    let next = case row of
+          JArr (JStr "DFun") (JArr (JStr name) (JArr (JArr clause JArrEnd) JArrEnd)) ->
+            (case clause of
+              JArr pats (JArr body JArrEnd) -> hash-map/insert name (pats, body) acc
+              _ -> acc)
+          _ -> acc
+    in bodies rest next
+  _ -> acc
+
+encode-rule: Int -> Json -> Json -> Option Json
+encode-rule arity pats body = case formals pats 0 [] of
+  Some (n, env) | n == arity -> case expression env 16 JArrEnd body of
+    Some expr -> Some (pair (JNum n) expr)
+    _ -> None
+  _ -> None
+
+claims: HashMap String (Json, Json) -> Json -> Json
+claims defs values = case values of
+  JArr value rest ->
+    let more = claims defs rest in
+    (case (get "symbol" value, get "arity" value, get "resolved" value) of
+      (JStr name, JNum n, JObj _ _ _) | n > 0 && n <= 16 ->
+        (case hash-map/lookup (interface-global name) defs of
+          Some (pats, body) -> case encode-rule n pats body of
+            Some claim -> JArr (pair (JStr name) claim) more
+            _ -> more
+          _ -> more)
+      _ -> more)
+  _ -> JArrEnd
+
+effect-section: Json -> Json
+effect-section exports =
+  let table = get "native_module" exports
+      rows = claims (bodies (get "declarations" table) hash-map/empty) (get "values" exports)
+  in case rows of
+    JArrEnd -> JNull
+    _ -> JArr (JStr version) rows
+
+-- Schema 2 headers are admitted without decoding the full syntax tree.
+-- Its declaration stream must still have a unique witness, owned by a
+-- checked binding with exactly the scheme of every contributing export.
+unique-definitions: Json -> HashMap String () -> Bool
+unique-definitions rows seen = case rows of
+  JArr (JArr (JStr tag) (JArr (JStr name) _)) rest | tag == "DFun" || tag == "DPrim" || tag == "DInstance" ->
+    (case hash-map/lookup name seen of
+      Some _ -> False
+      None -> unique-definitions rest (hash-map/insert name () seen))
+  JArr _ rest -> unique-definitions rest seen
+  JArrEnd -> True
+  _ -> False
+
+binding-schemes: Json -> HashMap String Json -> HashMap String Json
+binding-schemes rows acc = case rows of
+  JArr row rest -> case get "identity" row of
+    JStr name -> binding-schemes rest (hash-map/insert name (get "resolved" row) acc)
+    _ -> acc
+  _ -> acc
+
+claim-names: Json -> HashMap String () -> HashMap String ()
+claim-names rows acc = case rows of
+  JArr (JArr (JStr name) _) rest -> claim-names rest (hash-map/insert name () acc)
+  _ -> acc
+
+matching-schemes: HashMap String () -> HashMap String Json -> Json -> Bool
+matching-schemes claimed bindings values = case values of
+  JArr value rest ->
+    let valid = case get "symbol" value of
+          JStr name -> case hash-map/lookup name claimed of
+            None -> True
+            Some _ -> case hash-map/lookup name bindings of
+              Some scheme -> json-eq scheme (get "resolved" value)
+              None -> False
+          _ -> False
+    in valid && matching-schemes claimed bindings rest
+  JArrEnd -> True
+  _ -> False
+
+checked-witnesses: Json -> Json -> Bool
+checked-witnesses exports rows =
+  let table = get "native_module" exports in
+  case get "schema" table of
+    JNum 1 -> True
+    JNum 2 -> unique-definitions (get "declarations" table) hash-map/empty
+      && matching-schemes (claim-names rows hash-map/empty)
+        (binding-schemes (get "bindings" table) hash-map/empty) (get "values" exports)
+    _ -> False
+
+valid-effects: Json -> Bool
+valid-effects exports =
+  let section = get "effect_refinements" exports in
+  case section of
+    JNull -> True
+    JArr (JStr tag) rows | tag == version -> json-eq section (effect-section exports) && checked-witnesses exports rows
+    JArr (JStr tag) rows | tag == legacy-version -> json-eq section (legacy-section exports) && checked-witnesses exports rows
+    JArr (JStr _) _ -> True
+    _ -> False
+
+-- Admission in cinch/load replayed the full section over its witness.
+-- Adapt old claims individually. Re-running v2 inference on a v1
+-- artifact could silently strengthen an older public guarantee.
+convert-rule: Json -> Json
+convert-rule claim =
+  let f = pair (JStr "arg") (JNum 0)
+      xs = pair (JStr "arg") (JNum 1)
+      body = case claim of
+        JStr "unused" -> xs
+        JStr "foldl" -> application "global" (JStr "data/list.foldl")
+          (JArr f (pair (pair (JStr "int") (JStr "0")) xs))
+        _ -> application "global" claim (pair f xs)
+  in pair (JNum 2) body
+
+import-rows: Bool -> Json -> HashMap String Json -> HashMap String Json
+import-rows legacy rows acc = case rows of
+  JArr (JArr (JStr name) (JArr claim JArrEnd)) rest ->
+    import-rows legacy rest (hash-map/insert (interface-global name) (if legacy then convert-rule claim else claim) acc)
+  _ -> acc
+
+effect-imports: List (String, Json) -> HashMap String Json
+effect-imports docs =
+  let step = \acc (_, doc) ->
+        case get "effect_refinements" (get "exports" doc) of
+          JArr (JStr tag) rows | tag == version || tag == legacy-version -> import-rows (tag == legacy-version) rows acc
+          _ -> acc
+  in list/foldl step hash-map/empty docs

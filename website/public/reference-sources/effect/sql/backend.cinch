@@ -7,7 +7,7 @@
 -- multi-resultset streaming, and causal primary/replica tokens.
 
 import algebra/semigroup ((<>))
-import category/applicative (Applicative, pure, (<*>))
+import category/applicative (Applicative, (<*>), pure)
 import category/functor (Functor, (<$>))
 import category/monad (Monad, (>>=))
 import data/bool
@@ -16,17 +16,21 @@ import data/bytes-builder (BytesBuilder, format-u64-dec-bytes)
 import data/list hiding (foldl)
 import data/machine
 import data/nat hiding (rem)
-import data/option hiding (or-else, from-list, map)
-import data/result (Result, Ok, Err, is-ok)
+import data/option hiding (from-list, map, or-else)
+import data/result (Err, Ok, Result, is-ok)
 import data/sql as sql
 import data/sql/dialect (TypeIdent)
 import data/sql/kernel as kernel
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, join)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, join, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import effect/stm (
-  STM, atomically, retry, stm-pure, stm-bind, stm-then, tvar-read, tvar-write, tvar-modify,
-  tvar-new-io, tvar-read-io)
+  STM, atomically, retry, stm-bind, stm-pure, stm-then, tvar-modify, tvar-new-io, tvar-read,
+  tvar-read-io, tvar-write
+)
 import function/combinators (($), (|>))
-import relation/eq (Eq, (==), (/=))
+import relation/eq (Eq, (/=), (==))
 import relation/ord ((<), (<=), (>), (>=))
 import text/show (Show, show)
 

@@ -51,7 +51,7 @@ Part 2 — **Prefix-Compressed SSTable 4 KiB Block Codec (`SstBlockBuilder` & `S
 # Types
 
 <article class="doc-entry" id="t-PoolPinResult">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PoolPinResult</strong></code><span class="doc-sig-links"><a href="#t-PoolPinResult" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L211" title="View source at line 211">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PoolPinResult</strong></code><span class="doc-sig-links"><a href="#t-PoolPinResult" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L210" title="View source at line 210">Source</a></span></div>
 <div class="doc-body">
 
 32-byte POD result returned by `pool-pin-hit` and `pool-pin`.
@@ -73,7 +73,7 @@ Part 2 — **Prefix-Compressed SSTable 4 KiB Block Codec (`SstBlockBuilder` & `S
 </article>
 
 <article class="doc-entry" id="t-SstBlockBuilder">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SstBlockBuilder</strong></code><span class="doc-sig-links"><a href="#t-SstBlockBuilder" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1208" title="View source at line 1208">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SstBlockBuilder</strong></code><span class="doc-sig-links"><a href="#t-SstBlockBuilder" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1206" title="View source at line 1206">Source</a></span></div>
 <div class="doc-body">
 
 8-byte POD handle to a reusable 4 KiB SSTable block builder.
@@ -84,7 +84,7 @@ Part 2 — **Prefix-Compressed SSTable 4 KiB Block Codec (`SstBlockBuilder` & `S
 </article>
 
 <article class="doc-entry" id="t-SstBlockReader">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SstBlockReader</strong></code><span class="doc-sig-links"><a href="#t-SstBlockReader" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1215" title="View source at line 1215">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SstBlockReader</strong></code><span class="doc-sig-links"><a href="#t-SstBlockReader" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1212" title="View source at line 1212">Source</a></span></div>
 <div class="doc-body">
 
 24-byte POD handle to an opened, CRC32C-verified 4 KiB SSTable block.
@@ -95,7 +95,7 @@ Part 2 — **Prefix-Compressed SSTable 4 KiB Block Codec (`SstBlockBuilder` & `S
 </article>
 
 <article class="doc-entry" id="t-SstLookupResult">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SstLookupResult</strong></code><span class="doc-sig-links"><a href="#t-SstLookupResult" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1230" title="View source at line 1230">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">SstLookupResult</strong></code><span class="doc-sig-links"><a href="#t-SstLookupResult" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1226" title="View source at line 1226">Source</a></span></div>
 <div class="doc-body">
 
 32-byte POD result of a zero-allocation SSTable block point lookup.
@@ -108,7 +108,7 @@ Part 2 — **Prefix-Compressed SSTable 4 KiB Block Codec (`SstBlockBuilder` & `S
 # Values
 
 <article class="doc-entry" id="v-capacity">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">capacity</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-capacity" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1066" title="View source at line 1066">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">capacity</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-capacity" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1064" title="View source at line 1064">Source</a></span></div>
 <div class="doc-body">
 
 Total page-frame capacity of `pool`.
@@ -117,7 +117,7 @@ Total page-frame capacity of `pool`.
 </article>
 
 <article class="doc-entry" id="v-contains">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">contains</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-contains" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1044" title="View source at line 1044">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">contains</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-contains" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1042" title="View source at line 1042">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` iff `(file-id, page-no)` is currently resident in `pool`.
@@ -126,7 +126,7 @@ Return `True` iff `(file-id, page-no)` is currently resident in `pool`.
 </article>
 
 <article class="doc-entry" id="v-evict-one">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evict-one</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-evict-one" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L984" title="View source at line 984">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evict-one</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-evict-one" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L982" title="View source at line 982">Source</a></span></div>
 <div class="doc-body">
 
 Explicitly evict one unpinned resident frame via S3-FIFO and return it to
@@ -137,7 +137,7 @@ the free stack (`#[no-alloc]`). Returns the freed frame index, or
 </article>
 
 <article class="doc-entry" id="v-evictions">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evictions</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-evictions" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1126" title="View source at line 1126">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">evictions</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-evictions" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1124" title="View source at line 1124">Source</a></span></div>
 <div class="doc-body">
 
 Cumulative eviction counter.
@@ -146,7 +146,7 @@ Cumulative eviction counter.
 </article>
 
 <article class="doc-entry" id="v-frame-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-frame-addr" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1008" title="View source at line 1008">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-frame-addr" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1006" title="View source at line 1006">Source</a></span></div>
 <div class="doc-body">
 
 Return the 4 KiB-aligned DMA address of frame `frame-idx` (or `0` if out of bounds).
@@ -155,7 +155,7 @@ Return the 4 KiB-aligned DMA address of frame `frame-idx` (or `0` if out of boun
 </article>
 
 <article class="doc-entry" id="v-frame-freq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-freq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-frame-freq" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1026" title="View source at line 1026">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-freq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-frame-freq" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1024" title="View source at line 1024">Source</a></span></div>
 <div class="doc-body">
 
 Return the 2-bit access frequency (`0..3`) of frame `frame-idx`.
@@ -164,7 +164,7 @@ Return the 2-bit access frequency (`0..3`) of frame `frame-idx`.
 </article>
 
 <article class="doc-entry" id="v-frame-pin-count">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-pin-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-frame-pin-count" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1017" title="View source at line 1017">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-pin-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-frame-pin-count" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1015" title="View source at line 1015">Source</a></span></div>
 <div class="doc-body">
 
 Return the current `pin-count` of frame `frame-idx`.
@@ -173,7 +173,7 @@ Return the current `pin-count` of frame `frame-idx`.
 </article>
 
 <article class="doc-entry" id="v-frame-queue">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-queue</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-frame-queue" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1035" title="View source at line 1035">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-queue</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a></code><span class="doc-sig-links"><a href="#v-frame-queue" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1033" title="View source at line 1033">Source</a></span></div>
 <div class="doc-body">
 
 Return the queue membership (`pool-queue-free`, `pool-queue-small`, `pool-queue-main`) of frame `frame-idx`.
@@ -182,7 +182,7 @@ Return the queue membership (`pool-queue-free`, `pool-queue-small`, `pool-queue-
 </article>
 
 <article class="doc-entry" id="v-free-count">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">free-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-free-count" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1108" title="View source at line 1108">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">free-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-free-count" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1106" title="View source at line 1106">Source</a></span></div>
 <div class="doc-body">
 
 Number of unallocated free frames remaining in `pool`.
@@ -191,7 +191,7 @@ Number of unallocated free frames remaining in `pool`.
 </article>
 
 <article class="doc-entry" id="v-ghost-cap">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ghost-cap</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-ghost-cap" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1084" title="View source at line 1084">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ghost-cap</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-ghost-cap" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1082" title="View source at line 1082">Source</a></span></div>
 <div class="doc-body">
 
 Capacity of Ghost FIFO queue `G` (`= main-cap`).
@@ -200,7 +200,7 @@ Capacity of Ghost FIFO queue `G` (`= main-cap`).
 </article>
 
 <article class="doc-entry" id="v-ghost-contains">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ghost-contains</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ghost-contains" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1055" title="View source at line 1055">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ghost-contains</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-ghost-contains" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1053" title="View source at line 1053">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` iff `(file-id, page-no)` is currently tracked in Ghost queue `G`.
@@ -209,7 +209,7 @@ Return `True` iff `(file-id, page-no)` is currently tracked in Ghost queue `G`.
 </article>
 
 <article class="doc-entry" id="v-ghost-hits">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ghost-hits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ghost-hits" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1138" title="View source at line 1138">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ghost-hits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ghost-hits" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1136" title="View source at line 1136">Source</a></span></div>
 <div class="doc-body">
 
 Cumulative Ghost queue `G` hit promotions directly into `M`.
@@ -218,7 +218,7 @@ Cumulative Ghost queue `G` hit promotions directly into `M`.
 </article>
 
 <article class="doc-entry" id="v-ghost-len">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ghost-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-ghost-len" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1102" title="View source at line 1102">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ghost-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-ghost-len" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1100" title="View source at line 1100">Source</a></span></div>
 <div class="doc-body">
 
 Number of entries currently in Ghost FIFO ring `G`.
@@ -227,7 +227,7 @@ Number of entries currently in Ghost FIFO ring `G`.
 </article>
 
 <article class="doc-entry" id="v-hits">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-hits" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1114" title="View source at line 1114">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-hits" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1112" title="View source at line 1112">Source</a></span></div>
 <div class="doc-body">
 
 Cumulative cache hit counter.
@@ -236,7 +236,7 @@ Cumulative cache hit counter.
 </article>
 
 <article class="doc-entry" id="v-main-cap">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">main-cap</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-main-cap" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1078" title="View source at line 1078">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">main-cap</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-main-cap" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1076" title="View source at line 1076">Source</a></span></div>
 <div class="doc-body">
 
 Target capacity of Main FIFO queue `M` (~90%).
@@ -245,7 +245,7 @@ Target capacity of Main FIFO queue `M` (~90%).
 </article>
 
 <article class="doc-entry" id="v-main-len">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">main-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-main-len" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1096" title="View source at line 1096">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">main-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-main-len" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1094" title="View source at line 1094">Source</a></span></div>
 <div class="doc-body">
 
 Number of resident frames currently in Main FIFO queue `M`.
@@ -254,7 +254,7 @@ Number of resident frames currently in Main FIFO queue `M`.
 </article>
 
 <article class="doc-entry" id="v-misses">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">misses</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-misses" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1120" title="View source at line 1120">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">misses</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-misses" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1118" title="View source at line 1118">Source</a></span></div>
 <div class="doc-body">
 
 Cumulative cache miss counter.
@@ -263,7 +263,7 @@ Cumulative cache miss counter.
 </article>
 
 <article class="doc-entry" id="v-pin">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-PoolPinResult" title="store/lsm/buffer-pool.PoolPinResult">PoolPinResult</a></code><span class="doc-sig-links"><a href="#v-pin" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L887" title="View source at line 887">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-PoolPinResult" title="store/lsm/buffer-pool.PoolPinResult">PoolPinResult</a></code><span class="doc-sig-links"><a href="#v-pin" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L885" title="View source at line 885">Source</a></span></div>
 <div class="doc-body">
 
 Complete `#[no-alloc]` S3-FIFO pin operation for `(file-id, page-no)`:
@@ -279,7 +279,7 @@ Complete `#[no-alloc]` S3-FIFO pin operation for `(file-id, page-no)`:
 </article>
 
 <article class="doc-entry" id="v-pin-hit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pin-hit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-PoolPinResult" title="store/lsm/buffer-pool.PoolPinResult">PoolPinResult</a></code><span class="doc-sig-links"><a href="#v-pin-hit" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L858" title="View source at line 858">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pin-hit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-PoolPinResult" title="store/lsm/buffer-pool.PoolPinResult">PoolPinResult</a></code><span class="doc-sig-links"><a href="#v-pin-hit" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L856" title="View source at line 856">Source</a></span></div>
 <div class="doc-body">
 
 Fast-path `#[no-alloc]` buffer-pool cache-hit pin for `(file-id, page-no)`.
@@ -292,7 +292,7 @@ On miss: returns `pool-status-miss` without evicting or mutating queues.
 </article>
 
 <article class="doc-entry" id="v-promotions">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">promotions</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-promotions" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1132" title="View source at line 1132">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">promotions</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-promotions" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1130" title="View source at line 1130">Source</a></span></div>
 <div class="doc-body">
 
 Cumulative promotion counter (`S -> M` and `G -> M`).
@@ -328,7 +328,7 @@ Frame queue state: resident in S3-FIFO Small queue `S` (`1`).
 </article>
 
 <article class="doc-entry" id="v-reset-stats">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reset-stats</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-reset-stats" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1143" title="View source at line 1143">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reset-stats</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-reset-stats" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1141" title="View source at line 1141">Source</a></span></div>
 <div class="doc-body">
 
 Reset hit/miss/eviction/promotion/ghost-hit telemetry counters to zero (`#[no-alloc]`).
@@ -346,7 +346,7 @@ Sentinel index denoting absent frame, empty queue link, or empty hash slot.
 </article>
 
 <article class="doc-entry" id="v-s3fifo-pack-page-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">s3fifo-pack-page-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-s3fifo-pack-page-key" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L244" title="View source at line 244">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">s3fifo-pack-page-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-s3fifo-pack-page-key" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L242" title="View source at line 242">Source</a></span></div>
 <div class="doc-body">
 
 Pack `(file-id, page-no)` into a single 64-bit page key `(file-id << 32) | page-no`.
@@ -364,7 +364,7 @@ Fixed `O_DIRECT` page frame size (`4096` bytes).
 </article>
 
 <article class="doc-entry" id="v-s3fifo-pool-destroy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">s3fifo-pool-destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-s3fifo-pool-destroy" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L831" title="View source at line 831">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">s3fifo-pool-destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-s3fifo-pool-destroy" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L829" title="View source at line 829">Source</a></span></div>
 <div class="doc-body">
 
 Unmap both the contiguous 4 KiB page-frame DMA slab and the metadata slab.
@@ -373,7 +373,7 @@ Unmap both the contiguous 4 KiB page-frame DMA slab and the metadata slab.
 </article>
 
 <article class="doc-entry" id="v-s3fifo-pool-invalid">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">s3fifo-pool-invalid</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a></code><span class="doc-sig-links"><a href="#v-s3fifo-pool-invalid" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L231" title="View source at line 231">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">s3fifo-pool-invalid</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a></code><span class="doc-sig-links"><a href="#v-s3fifo-pool-invalid" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L229" title="View source at line 229">Source</a></span></div>
 <div class="doc-body">
 
 Construct an invalid sentinel `S3FifoPool`.
@@ -382,7 +382,7 @@ Construct an invalid sentinel `S3FifoPool`.
 </article>
 
 <article class="doc-entry" id="v-s3fifo-pool-is-valid">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">s3fifo-pool-is-valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-s3fifo-pool-is-valid" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L237" title="View source at line 237">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">s3fifo-pool-is-valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-s3fifo-pool-is-valid" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L235" title="View source at line 235">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` iff `pool` has non-null DMA slabs.
@@ -391,7 +391,7 @@ Return `True` iff `pool` has non-null DMA slabs.
 </article>
 
 <article class="doc-entry" id="v-s3fifo-pool-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">s3fifo-pool-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a></code><span class="doc-sig-links"><a href="#v-s3fifo-pool-new" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L767" title="View source at line 767">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">s3fifo-pool-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a></code><span class="doc-sig-links"><a href="#v-s3fifo-pool-new" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L765" title="View source at line 765">Source</a></span></div>
 <div class="doc-body">
 
 Allocate a new 4 KiB-aligned S3-FIFO `O_DIRECT` page buffer pool with
@@ -403,7 +403,7 @@ Partitioning follows S3-FIFO: `small-cap = max(1, capacity / 10)`,
 </article>
 
 <article class="doc-entry" id="v-small-cap">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">small-cap</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-small-cap" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1072" title="View source at line 1072">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">small-cap</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-small-cap" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1070" title="View source at line 1070">Source</a></span></div>
 <div class="doc-body">
 
 Target capacity of Small FIFO queue `S` (~10%).
@@ -412,7 +412,7 @@ Target capacity of Small FIFO queue `S` (~10%).
 </article>
 
 <article class="doc-entry" id="v-small-len">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">small-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-small-len" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1090" title="View source at line 1090">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">small-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-small-len" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1088" title="View source at line 1088">Source</a></span></div>
 <div class="doc-body">
 
 Number of resident frames currently in Small FIFO queue `S`.
@@ -421,7 +421,7 @@ Number of resident frames currently in Small FIFO queue `S`.
 </article>
 
 <article class="doc-entry" id="v-sst-block-builder-add-raw">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-add-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-add-raw" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1499" title="View source at line 1499">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-add-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-add-raw" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1490" title="View source at line 1490">Source</a></span></div>
 <div class="doc-body">
 
 Append one sorted `(key, value, seq-no, is-tombstone)` entry into the
@@ -433,7 +433,7 @@ is full (caller should finalize and start a fresh block) or invalid.
 </article>
 
 <article class="doc-entry" id="v-sst-block-builder-count">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-count" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1601" title="View source at line 1601">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-count" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1592" title="View source at line 1592">Source</a></span></div>
 <div class="doc-body">
 
 Return number of entries encoded so far in `b`.
@@ -442,7 +442,7 @@ Return number of entries encoded so far in `b`.
 </article>
 
 <article class="doc-entry" id="v-sst-block-builder-destroy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-destroy" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1473" title="View source at line 1473">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-destroy" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1464" title="View source at line 1464">Source</a></span></div>
 <div class="doc-body">
 
 Free the 4 KiB workspace slab of an `SstBlockBuilder`.
@@ -451,7 +451,7 @@ Free the 4 KiB workspace slab of an `SstBlockBuilder`.
 </article>
 
 <article class="doc-entry" id="v-sst-block-builder-finish">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-finish</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-finish" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1568" title="View source at line 1568">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-finish</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-finish" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1559" title="View source at line 1559">Source</a></span></div>
 <div class="doc-body">
 
 Finalize the 4 KiB SSTable block: zero-pad unused middle space, write the
@@ -463,7 +463,7 @@ Returns `4096` on success or `0` on invalid builder.
 </article>
 
 <article class="doc-entry" id="v-sst-block-builder-invalid">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-invalid</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-invalid" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1447" title="View source at line 1447">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-invalid</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-invalid" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1438" title="View source at line 1438">Source</a></span></div>
 <div class="doc-body">
 
 Construct an invalid sentinel `SstBlockBuilder`.
@@ -472,7 +472,7 @@ Construct an invalid sentinel `SstBlockBuilder`.
 </article>
 
 <article class="doc-entry" id="v-sst-block-builder-is-valid">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-is-valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-is-valid" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1453" title="View source at line 1453">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-is-valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-is-valid" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1444" title="View source at line 1444">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` iff `b` owns a valid workspace slab.
@@ -481,7 +481,7 @@ Return `True` iff `b` owns a valid workspace slab.
 </article>
 
 <article class="doc-entry" id="v-sst-block-builder-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-new" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1457" title="View source at line 1457">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-new" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1448" title="View source at line 1448">Source</a></span></div>
 <div class="doc-body">
 
 Allocate a reusable `SstBlockBuilder` targeting a 4 KiB DMA block at `block-addr`.
@@ -490,7 +490,7 @@ Allocate a reusable `SstBlockBuilder` targeting a 4 KiB DMA block at `block-addr
 </article>
 
 <article class="doc-entry" id="v-sst-block-builder-reset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-reset" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1482" title="View source at line 1482">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-reset" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1473" title="View source at line 1473">Source</a></span></div>
 <div class="doc-body">
 
 Reset `b` to encode a fresh 4 KiB SSTable block at `new-block-addr` (`#[no-alloc]`).
@@ -499,7 +499,7 @@ Reset `b` to encode a fresh 4 KiB SSTable block at `new-block-addr` (`#[no-alloc
 </article>
 
 <article class="doc-entry" id="v-sst-block-builder-restart-count">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-restart-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-restart-count" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1617" title="View source at line 1617">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-restart-count</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-restart-count" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1608" title="View source at line 1608">Source</a></span></div>
 <div class="doc-body">
 
 Return number of restart anchors recorded in `b`.
@@ -508,7 +508,7 @@ Return number of restart anchors recorded in `b`.
 </article>
 
 <article class="doc-entry" id="v-sst-block-builder-used-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-used-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-used-bytes" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1609" title="View source at line 1609">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-builder-used-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockBuilder" title="store/lsm/buffer-pool.SstBlockBuilder">SstBlockBuilder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-block-builder-used-bytes" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1600" title="View source at line 1600">Source</a></span></div>
 <div class="doc-body">
 
 Return current payload bytes written in `b` (excluding restart table & footer).
@@ -517,7 +517,7 @@ Return current payload bytes written in `b` (excluding restart table & footer).
 </article>
 
 <article class="doc-entry" id="v-sst-block-get-raw">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-get-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstLookupResult" title="store/lsm/buffer-pool.SstLookupResult">SstLookupResult</a></code><span class="doc-sig-links"><a href="#v-sst-block-get-raw" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1810" title="View source at line 1810">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-get-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstLookupResult" title="store/lsm/buffer-pool.SstLookupResult">SstLookupResult</a></code><span class="doc-sig-links"><a href="#v-sst-block-get-raw" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1801" title="View source at line 1801">Source</a></span></div>
 <div class="doc-body">
 
 Verify CRC32C on block load and perform an O(log R) binary-search +
@@ -528,7 +528,7 @@ SSTable block (`#[no-alloc]`).
 </article>
 
 <article class="doc-entry" id="v-sst-block-open-raw">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-open-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockReader" title="store/lsm/buffer-pool.SstBlockReader">SstBlockReader</a></code><span class="doc-sig-links"><a href="#v-sst-block-open-raw" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1654" title="View source at line 1654">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-open-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockReader" title="store/lsm/buffer-pool.SstBlockReader">SstBlockReader</a></code><span class="doc-sig-links"><a href="#v-sst-block-open-raw" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1645" title="View source at line 1645">Source</a></span></div>
 <div class="doc-body">
 
 Validate CRC32C and footer metadata of a 4 KiB SSTable block at `block-addr`,
@@ -538,7 +538,7 @@ returning an `SstBlockReader` (`#[no-alloc]`).
 </article>
 
 <article class="doc-entry" id="v-sst-block-reader-get-raw">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-reader-get-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockReader" title="store/lsm/buffer-pool.SstBlockReader">SstBlockReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstLookupResult" title="store/lsm/buffer-pool.SstLookupResult">SstLookupResult</a></code><span class="doc-sig-links"><a href="#v-sst-block-reader-get-raw" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1780" title="View source at line 1780">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-reader-get-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockReader" title="store/lsm/buffer-pool.SstBlockReader">SstBlockReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstLookupResult" title="store/lsm/buffer-pool.SstLookupResult">SstLookupResult</a></code><span class="doc-sig-links"><a href="#v-sst-block-reader-get-raw" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1771" title="View source at line 1771">Source</a></span></div>
 <div class="doc-body">
 
 Point lookup on an already-opened, CRC32C-verified `SstBlockReader`:
@@ -549,7 +549,7 @@ O(log R) binary search over restart anchors + scan of at most 16 entries,
 </article>
 
 <article class="doc-entry" id="v-sst-block-reader-is-valid">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-reader-is-valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockReader" title="store/lsm/buffer-pool.SstBlockReader">SstBlockReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-sst-block-reader-is-valid" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1674" title="View source at line 1674">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-reader-is-valid</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-SstBlockReader" title="store/lsm/buffer-pool.SstBlockReader">SstBlockReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-sst-block-reader-is-valid" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1665" title="View source at line 1665">Source</a></span></div>
 <div class="doc-body">
 
 Return `True` iff `r` refers to a valid CRC32C-verified SSTable block.
@@ -558,7 +558,7 @@ Return `True` iff `r` refers to a valid CRC32C-verified SSTable block.
 </article>
 
 <article class="doc-entry" id="v-sst-block-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-block-size" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1161" title="View source at line 1161">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-block-size" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1159" title="View source at line 1159">Source</a></span></div>
 <div class="doc-body">
 
 Fixed SSTable data block size (`4096` bytes, 1 `O_DIRECT` page).
@@ -567,7 +567,7 @@ Fixed SSTable data block size (`4096` bytes, 1 `O_DIRECT` page).
 </article>
 
 <article class="doc-entry" id="v-sst-block-verify-crc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-verify-crc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-sst-block-verify-crc" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1642" title="View source at line 1642">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-block-verify-crc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-sst-block-verify-crc" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1633" title="View source at line 1633">Source</a></span></div>
 <div class="doc-body">
 
 Verify the 4-byte LRAT-verified Castagnoli CRC32C trailer at bytes
@@ -577,7 +577,7 @@ Verify the 4-byte LRAT-verified Castagnoli CRC32C trailer at bytes
 </article>
 
 <article class="doc-entry" id="v-sst-footer-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-footer-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-footer-size" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1173" title="View source at line 1173">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-footer-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-footer-size" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1171" title="View source at line 1171">Source</a></span></div>
 <div class="doc-body">
 
 Fixed block footer size (`12` bytes: `num-restarts`, `entry-count|data-end`, `crc32c`).
@@ -586,7 +586,7 @@ Fixed block footer size (`12` bytes: `num-restarts`, `entry-count|data-end`, `cr
 </article>
 
 <article class="doc-entry" id="v-sst-restart-interval">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-restart-interval</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-restart-interval" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1167" title="View source at line 1167">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-restart-interval</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-restart-interval" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1165" title="View source at line 1165">Source</a></span></div>
 <div class="doc-body">
 
 Restart point spacing (`16` keys between full-key restart anchors).
@@ -595,7 +595,7 @@ Restart point spacing (`16` keys between full-key restart anchors).
 </article>
 
 <article class="doc-entry" id="v-sst-status-bad-crc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-status-bad-crc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-status-bad-crc" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1197" title="View source at line 1197">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-status-bad-crc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-status-bad-crc" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1195" title="View source at line 1195">Source</a></span></div>
 <div class="doc-body">
 
 Lookup status: 4-byte Castagnoli CRC32C block integrity check failed (`3`).
@@ -604,7 +604,7 @@ Lookup status: 4-byte Castagnoli CRC32C block integrity check failed (`3`).
 </article>
 
 <article class="doc-entry" id="v-sst-status-corrupt">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-status-corrupt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-status-corrupt" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1203" title="View source at line 1203">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-status-corrupt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-status-corrupt" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1201" title="View source at line 1201">Source</a></span></div>
 <div class="doc-body">
 
 Lookup status: malformed block header, footer, or entry encoding (`4`).
@@ -613,7 +613,7 @@ Lookup status: malformed block header, footer, or entry encoding (`4`).
 </article>
 
 <article class="doc-entry" id="v-sst-status-found">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-status-found</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-status-found" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1179" title="View source at line 1179">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-status-found</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-status-found" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1177" title="View source at line 1177">Source</a></span></div>
 <div class="doc-body">
 
 Lookup status: exact live key match found (`0`).
@@ -622,7 +622,7 @@ Lookup status: exact live key match found (`0`).
 </article>
 
 <article class="doc-entry" id="v-sst-status-not-found">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-status-not-found</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-status-not-found" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1185" title="View source at line 1185">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-status-not-found</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-status-not-found" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1183" title="View source at line 1183">Source</a></span></div>
 <div class="doc-body">
 
 Lookup status: key not present in block (`1`).
@@ -631,7 +631,7 @@ Lookup status: key not present in block (`1`).
 </article>
 
 <article class="doc-entry" id="v-sst-status-tombstone">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-status-tombstone</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-status-tombstone" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1191" title="View source at line 1191">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sst-status-tombstone</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-sst-status-tombstone" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L1189" title="View source at line 1189">Source</a></span></div>
 <div class="doc-body">
 
 Lookup status: exact key match found, marked as deletion tombstone (`2`).
@@ -676,7 +676,7 @@ Pin status: page missed and was assigned a frame (`1`).
 </article>
 
 <article class="doc-entry" id="v-unpin">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unpin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-unpin" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L960" title="View source at line 960">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unpin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/store/lsm/buffer-pool/#t-S3FifoPool" title="store/lsm/buffer-pool.S3FifoPool">S3FifoPool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-unpin" title="Permalink">#</a><a href="/packages/stdlib/store/lsm/buffer-pool/source/#L958" title="View source at line 958">Source</a></span></div>
 <div class="doc-body">
 
 Unpin frame `frame-idx`, optionally marking it dirty (`#[no-alloc]`).

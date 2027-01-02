@@ -26,72 +26,75 @@ import text/lex/token (Span)
 import text/parse (Failed, Outcome, Parsed)
 
 identity-source: String
-identity-source = "module Main where\n  identity :: forall a. a -> a\n  identity x = x\n"
+identity-source = "module Main\n  identity: forall a. a -> a\n  identity x = x\n"
 sequence-source: String
-sequence-source = "module Main where\n  data Seq a where\n    End :: Seq a\n    Link :: a -> Seq a -> Seq a\n"
+sequence-source = "module Main\n  data Seq a\n    | End: Seq a\n    | Link: a -> Seq a -> Seq a\n"
 positive: list/List String
 positive =
-  [string/concat identity-source "  main :: Int\n  main = if identity True then identity 0 else 1\n"
-  , "module Main where\n  main :: Int\n  main = let local = \\x -> x in if local True then local 0 else 1\n"
-  , "module Main where\n  a :: Bool\n  a = True\n  main :: Int\n  main = let local = ((\\x -> if a then (x :: a) else x) :: forall a. a -> a) in if local True then local 0 else 1\n"
-  , string/concat sequence-source "  map-seq :: forall a b. (a -> b) -> Seq a -> Seq b\n  map-seq f End = End\n  map-seq f (Link x xs) = Link (f x) (map-seq f xs)\n  size :: forall a. Seq a -> Int\n  size xs = case xs of End -> 0; Link x rest -> 1 + size rest\n  main :: Int\n  main = size (map-seq (\\x -> x + 1) (Link 1 End))\n"
-  , "module Main where\n  data Wrap (f :: Type -> Type) a where\n    Wrap :: f a -> Wrap f a\n  unwrap :: forall (f :: Type -> Type) a. Wrap f a -> f a\n  unwrap (Wrap x) = x\n  main :: Int\n  main = 0\n"
-  , "module Main where\n  identity :: forall {a :: Type}. a -> a\n  identity x = (x :: a)\n  main :: Int\n  main = identity 0\n"
-  , "module Main where\n  first :: forall a. a -> a\n  first x = second x\n  second :: forall b. b -> b\n  second x = x\n  main :: Int\n  main = first 0\n"
-  , "module Main where\n  data Box a where\n    Box :: a -> Box a\n  unbox :: forall a. Box a -> a\n  unbox (Box x) = x\n  main :: Int\n  main = if unbox (Box True) then unbox (Box 0) else 1\n"
-  , "module Main where\n  consume :: forall a. a -> Unit -> a\n  consume x () = x\n  main :: Int\n  main = consume 0 ()\n"
-  , string/concat identity-source "  pick :: (Int, Bool) -> Int\n  pick (n, True) = n\n  pick (n, False) = 0\n  main :: Int\n  main = pick (identity (0, True))\n"
-  , "module Main where\n  data Empty where {}\n  absurd :: forall a. Empty -> a\n  absurd value = case value of {}\n  main :: Int\n  main = 0\n"
-  , "module Main where\n  constant :: forall a b. a -> b -> a\n  constant x = \\y -> x\n  main :: Int\n  main = constant 0 True\n"
-  , "module Main where\n  constant :: forall (n :: Nat). Int -> Int\n  constant x = x\n  main :: Int\n  main = 0\n"
-  , "module Main where\n  constant :: forall a (x :: a). Int -> Int\n  constant y = y\n  main :: Int\n  main = 0\n"
-  , "module Main where\n  constant :: forall a (f :: a -> a). Int -> Int\n  constant y = y\n  main :: Int\n  main = 0\n"
-  , "module Main where\n  constant :: forall (f :: Type -> Type) a (x :: f a). Int -> Int\n  constant y = y\n  main :: Int\n  main = 0\n"
-  , "module Main where\n  data Token where\n    Token :: Token\n  constant :: forall (x :: Token). Int -> Int\n  constant y = y\n  main :: Int\n  main = 0\n"
-  , "module Main where\n  data Crate a where\n    Pack :: a -> Crate a\n  zero :: Crate Nat -> Bool\n  zero value = case value of Pack 0 -> True; Pack n -> False\n  main :: Int\n  main = 0\n"
-  , "module Main where\n  data Crate a where\n    Pack :: a -> Crate a\n  zero :: (Crate Nat, Bool) -> Bool\n  zero ((Pack 0), flag) = flag\n  zero _ = False\n  main :: Int\n  main = 0\n"
-  , "module Main where\n  data Crate a where\n    Pack :: a -> Crate a\n  edge :: Crate I8 -> Bool\n  edge value = case value of Pack 127 -> True; Pack n -> False\n  main :: Int\n  main = 0\n"
-  , string/concat identity-source "  choose :: Int -> Int\n  choose x = case x of _ | True -> 0\n  main :: Int\n  main = choose 1\n"
-  , string/concat sequence-source "  size :: forall a. Seq a -> Int\n  size xs = case xs of End | True -> 0; Link x rest | True -> 1 + size rest\n  main :: Int\n  main = size (Link (1 :: Int) End)\n"
-  , string/concat identity-source "  main :: Int\n  main = case True of True | True -> 0; False | True -> 1\n"
-  , string/concat identity-source "  main :: Int\n  main = if identity 18446744073709551616 == 18446744073709551616 then 0 else 1\n"
-  , string/concat identity-source "  needNat :: Nat -> Int\n  needNat n = 0\n  main :: Int\n  main = case identity 1 of n -> if n == n then needNat n else 1\n"
-  , string/concat identity-source "  data Wrap a where\n    Wrap :: a -> Wrap a\n  unwrap :: forall a. Wrap a -> a\n  unwrap (Wrap x) = x\n  main :: Int\n  main = if unwrap (Wrap 18446744073709551616) == 18446744073709551616 then 0 else 1\n"
-  , "module Main where\n  data Box a where\n    Box :: a -> Box Bool\n  main :: Int\n  main = 0\n"
-  , "module Main where\n  data Box a where\n    Box :: a -> Box a\n  data Nest a where\n    Node :: Box (Nest a) -> Nest a\n  main :: Int\n  main = 0\n"
+  [string/concat identity-source "  main: Int\n  main = if identity True then identity 0 else 1\n"
+  , "module Main\n  main: Int\n  main = let local = \\x -> x in if local True then local 0 else 1\n"
+  , "module Main\n  a: Bool\n  a = True\n  main: Int\n  main = let local = ((\\x -> if a then (x: a) else x): forall a. a -> a) in if local True then local 0 else 1\n"
+  , string/concat sequence-source "  map-seq: forall a b. (a -> b) -> Seq a -> Seq b\n  map-seq f End = End\n  map-seq f (Link x xs) = Link (f x) (map-seq f xs)\n  size: forall a. Seq a -> Int\n  size xs = case xs of End -> 0; Link x rest -> 1 + size rest\n  main: Int\n  main = size (map-seq (\\x -> x + 1) (Link 1 End))\n"
+  , "module Main\n  data Wrap (f: Type -> Type) a\n    | Wrap: f a -> Wrap f a\n  unwrap: forall (f: Type -> Type) a. Wrap f a -> f a\n  unwrap (Wrap x) = x\n  main: Int\n  main = 0\n"
+  , "module Main\n  identity: forall {a: Type}. a -> a\n  identity x = (x: a)\n  main: Int\n  main = identity 0\n"
+  , "module Main\n  first: forall a. a -> a\n  first x = second x\n  second: forall b. b -> b\n  second x = x\n  main: Int\n  main = first 0\n"
+  , "module Main\n  data Box a\n    | Box: a -> Box a\n  unbox: forall a. Box a -> a\n  unbox (Box x) = x\n  main: Int\n  main = if unbox (Box True) then unbox (Box 0) else 1\n"
+  , "module Main\n  consume: forall a. a -> Unit -> a\n  consume x () = x\n  main: Int\n  main = consume 0 ()\n"
+  , string/concat identity-source "  pick: (Int, Bool) -> Int\n  pick (n, True) = n\n  pick (n, False) = 0\n  main: Int\n  main = pick (identity (0, True))\n"
+  , "module Main\n  data Empty\n  absurd: forall a. Empty -> a\n  absurd value = case value of {}\n  main: Int\n  main = 0\n"
+  , "module Main\n  constant: forall a b. a -> b -> a\n  constant x = \\y -> x\n  main: Int\n  main = constant 0 True\n"
+  , "module Main\n  constant: forall (n: Nat). Int -> Int\n  constant x = x\n  main: Int\n  main = 0\n"
+  , "module Main\n  constant: forall a (x: a). Int -> Int\n  constant y = y\n  main: Int\n  main = 0\n"
+  , "module Main\n  constant: forall a (f: a -> a). Int -> Int\n  constant y = y\n  main: Int\n  main = 0\n"
+  , "module Main\n  constant: forall (f: Type -> Type) a (x: f a). Int -> Int\n  constant y = y\n  main: Int\n  main = 0\n"
+  , "module Main\n  data Token\n    | Token: Token\n  constant: forall (x: Token). Int -> Int\n  constant y = y\n  main: Int\n  main = 0\n"
+  , "module Main\n  data Crate a\n    | Pack: a -> Crate a\n  zero: Crate Nat -> Bool\n  zero value = case value of Pack 0 -> True; Pack n -> False\n  main: Int\n  main = 0\n"
+  , "module Main\n  data Crate a\n    | Pack: a -> Crate a\n  zero: (Crate Nat, Bool) -> Bool\n  zero ((Pack 0), flag) = flag\n  zero _ = False\n  main: Int\n  main = 0\n"
+  , "module Main\n  data Crate a\n    | Pack: a -> Crate a\n  edge: Crate I8 -> Bool\n  edge value = case value of Pack 127 -> True; Pack n -> False\n  main: Int\n  main = 0\n"
+  , string/concat identity-source "  choose: Int -> Int\n  choose x = case x of _ | True -> 0\n  main: Int\n  main = choose 1\n"
+  , string/concat sequence-source "  size: forall a. Seq a -> Int\n  size xs = case xs of End | True -> 0; Link x rest | True -> 1 + size rest\n  main: Int\n  main = size (Link (1: Int) End)\n"
+  , string/concat identity-source "  main: Int\n  main = case True of True | True -> 0; False | True -> 1\n"
+  , string/concat identity-source "  main: Int\n  main = if identity 18446744073709551616 == 18446744073709551616 then 0 else 1\n"
+  , string/concat identity-source "  needNat: Nat -> Int\n  needNat n = 0\n  main: Int\n  main = case identity 1 of n -> if n == n then needNat n else 1\n"
+  , string/concat identity-source "  data Wrap a\n    | Wrap: a -> Wrap a\n  unwrap: forall a. Wrap a -> a\n  unwrap (Wrap x) = x\n  main: Int\n  main = if unwrap (Wrap 18446744073709551616) == 18446744073709551616 then 0 else 1\n"
+  -- A constructor may specialize a value index. The negative suite checks
+  -- that replacing a declared type parameter with Bool is rejected.
+  , "module Main\n  data Box (tag: Nat)\n    | Box: forall a. a -> Box 0\n  main: Int\n  main = 0\n"
+  , "module Main\n  data Box a\n    | Box: a -> Box a\n  data Nest a\n    | Node: Box (Nest a) -> Nest a\n  main: Int\n  main = 0\n"
   ]
 
 negative: list/List (String, String)
 negative =
-  [("module Main where\n  data Crate a where\n    Pack :: a -> Crate a\n  bad :: Crate Bool -> Bool\n  bad value = case value of Pack 0 -> True; Pack n -> False\n  main :: Int\n  main = 0\n", "type mismatch")
-  , ("module Main where\n  data Crate a where\n    Pack :: a -> Crate a\n  bad :: Crate I8 -> Bool\n  bad value = case value of Pack 128 -> True; Pack n -> False\n  main :: Int\n  main = 0\n", "out of range for I8")
-  , ("module Main where\n  bad :: forall a. a -> a\n  bad x = 1\n  main :: Int\n  main = 0\n", "type mismatch")
-  , ("module Main where\n  bad :: forall a. a -> Int\n  bad x = x\n  main :: Int\n  main = 0\n", "type mismatch")
-  , (string/concat identity-source "  main :: Int\n  main = let bad = \\f -> f f in 0\n", "infinite type")
-  , (string/concat identity-source "  main :: Int\n  main = (\\f -> if f True then f 0 else 0) (\\x -> x)\n", "type mismatch")
-  , ("module Main where\n  main :: Int\n  main = let local = ((\\x -> True) :: forall a. a -> a) in if local True then 0 else 1\n", "type mismatch")
-  , ("module Main where\n  data Box a where\n    Box :: a -> Box a\n  bad :: Box Int Int -> Int\n  bad x = 0\n  main :: Int\n  main = 0\n", "too many arguments")
-  , ("module Main where\n  bad :: forall (f :: Type -> Type). f -> Int\n  bad x = 0\n  main :: Int\n  main = 0\n", "must have kind Type")
-  , ("module Main where\n  data Contra a where\n    Contra :: (a -> Int) -> Contra a\n  data BadNest where\n    BadNode :: Contra BadNest -> BadNest\n  main :: Int\n  main = 0\n", "positivity")
-  , ("module Main where\n  data Bad a where\n    Bad :: (Bad a -> a) -> Bad a\n  main :: Int\n  main = 0\n", "positivity")
-  , (string/concat sequence-source "  first :: forall a. Seq a -> a\n  first (Link x xs) = x\n  main :: Int\n  main = 0\n", "non-exhaustive")
-  , ("module Main where\n  same-value :: forall a. a -> Bool\n  same-value x = x == x\n  main :: Int\n  main = 0\n", "Eq dictionary")
-  , (string/concat identity-source "  helper x = x\n  main :: Int\n  main = 0\n", "no signature")
-  , ("module Main where\n  identity :: forall a. a -> a\n", "missing defining equation for identity")
-  , (string/concat sequence-source "  first :: forall a. Seq a -> a\n  first xs = case xs of End -> 0; Link x rest -> x\n  main :: Int\n  main = 0\n", "type mismatch")
-  , ("module Main where\n  bad :: forall a. using (io :: Io r) => a -> a\n  bad x = x\n  main :: Int\n  main = 0\n", "checked signature type")
-  , (string/concat identity-source "  bad :: Int -> Int\n  bad x = x / 0\n  main :: Int\n  main = 0\n", "division needs checked NonZero evidence for its divisor")
-  , ("module Main where\n  data Hidden where\n    Pack :: forall a. a -> Hidden\n  unpack :: Hidden -> Int\n  unpack (Pack x) = x\n  main :: Int\n  main = 0\n", "type mismatch")
-  , (string/concat identity-source "  constant :: Int -> Int\n  constant x = 0\n  constant y = 1\n  main :: Int\n  main = 0\n", "unreachable clause")
-  , ("module Main where\n  main :: Int\n  main = (\\f -> let local = \\y -> f y in if local True then local 0 else 0) (\\x -> x)\n", "type mismatch")
-  , ("module Main where\n  bad :: forall (x :: later) later. Int -> Int\n  bad y = y\n  main :: Int\n  main = 0\n", "unbound type variable")
-  , ("module Main where\n  bad :: forall (f :: Type -> Type) (x :: f). Int -> Int\n  bad y = y\n  main :: Int\n  main = 0\n", "proper type")
-  , ("module Main where\n  bad :: forall (n :: Nat) (x :: n). Int -> Int\n  bad y = y\n  main :: Int\n  main = 0\n", "proper type")
-  , ("module Main where\n  bad :: forall a a. Int -> Int\n  bad y = y\n  main :: Int\n  main = 0\n", "duplicate quantified parameter")
-  , (string/concat identity-source "  choose :: Int -> Int\n  choose x = case x of _ | False -> 0\n  main :: Int\n  main = 0\n", "non-exhaustive")
-  , (string/concat identity-source "  choose :: Int -> Int\n  choose x = case x of _ | (if True then True else True) -> 0\n  main :: Int\n  main = 0\n", "non-exhaustive")
-  , (string/concat identity-source "  main :: Int\n  main = case True of True | True -> 0\n", "non-exhaustive")
-  , (string/concat identity-source "  main :: Int\n  main = let equals = \\x -> x == x in 0\n", "Eq dictionary")
+  [("module Main\n  data Crate a\n    | Pack: a -> Crate a\n  bad: Crate Bool -> Bool\n  bad value = case value of Pack 0 -> True; Pack n -> False\n  main: Int\n  main = 0\n", "type mismatch")
+  , ("module Main\n  data Crate a\n    | Pack: a -> Crate a\n  bad: Crate I8 -> Bool\n  bad value = case value of Pack 128 -> True; Pack n -> False\n  main: Int\n  main = 0\n", "out of range for I8")
+  , ("module Main\n  bad: forall a. a -> a\n  bad x = 1\n  main: Int\n  main = 0\n", "type mismatch")
+  , ("module Main\n  bad: forall a. a -> Int\n  bad x = x\n  main: Int\n  main = 0\n", "type mismatch")
+  , (string/concat identity-source "  main: Int\n  main = let bad = \\f -> f f in 0\n", "infinite type")
+  , (string/concat identity-source "  main: Int\n  main = (\\f -> if f True then f 0 else 0) (\\x -> x)\n", "type mismatch")
+  , ("module Main\n  main: Int\n  main = let local = ((\\x -> True): forall a. a -> a) in if local True then 0 else 1\n", "type mismatch")
+  , ("module Main\n  data Box a\n    | Box: a -> Box a\n  bad: Box Int Int -> Int\n  bad x = 0\n  main: Int\n  main = 0\n", "too many arguments")
+  , ("module Main\n  bad: forall (f: Type -> Type). f -> Int\n  bad x = 0\n  main: Int\n  main = 0\n", "must have kind Type")
+  , ("module Main\n  data Contra a\n    | Contra: (a -> Int) -> Contra a\n  data BadNest\n    | BadNode: Contra BadNest -> BadNest\n  main: Int\n  main = 0\n", "positivity")
+  , ("module Main\n  data Bad a\n    | Bad: (Bad a -> a) -> Bad a\n  main: Int\n  main = 0\n", "positivity")
+  , (string/concat sequence-source "  first: forall a. Seq a -> a\n  first (Link x xs) = x\n  main: Int\n  main = 0\n", "non-exhaustive")
+  , ("module Main\n  same-value: forall a. a -> Bool\n  same-value x = x == x\n  main: Int\n  main = 0\n", "Eq dictionary")
+  , (string/concat identity-source "  helper x = x\n  main: Int\n  main = 0\n", "no signature")
+  , ("module Main\n  identity: forall a. a -> a\n", "missing defining equation for identity")
+  , (string/concat sequence-source "  first: forall a. Seq a -> a\n  first xs = case xs of End -> 0; Link x rest -> x\n  main: Int\n  main = 0\n", "type mismatch")
+  , ("module Main\n  bad: forall a. using (io: Io r) => a -> a\n  bad x = x\n  main: Int\n  main = 0\n", "checked signature type")
+  , (string/concat identity-source "  bad: Int -> Int\n  bad x = x / 0\n  main: Int\n  main = 0\n", "division needs checked NonZero evidence for its divisor")
+  , ("module Main\n  data Hidden\n    | Pack: forall a. a -> Hidden\n  unpack: Hidden -> Int\n  unpack (Pack x) = x\n  main: Int\n  main = 0\n", "type mismatch")
+  , (string/concat identity-source "  constant: Int -> Int\n  constant x = 0\n  constant y = 1\n  main: Int\n  main = 0\n", "unreachable clause")
+  , ("module Main\n  main: Int\n  main = (\\f -> let local = \\y -> f y in if local True then local 0 else 0) (\\x -> x)\n", "type mismatch")
+  , ("module Main\n  bad: forall (x: later) later. Int -> Int\n  bad y = y\n  main: Int\n  main = 0\n", "unbound type variable")
+  , ("module Main\n  bad: forall (f: Type -> Type) (x: f). Int -> Int\n  bad y = y\n  main: Int\n  main = 0\n", "proper type")
+  , ("module Main\n  bad: forall (n: Nat) (x: n). Int -> Int\n  bad y = y\n  main: Int\n  main = 0\n", "proper type")
+  , ("module Main\n  bad: forall a a. Int -> Int\n  bad y = y\n  main: Int\n  main = 0\n", "duplicate quantified parameter")
+  , (string/concat identity-source "  choose: Int -> Int\n  choose x = case x of _ | False -> 0\n  main: Int\n  main = 0\n", "non-exhaustive")
+  , (string/concat identity-source "  choose: Int -> Int\n  choose x = case x of _ | (if True then True else True) -> 0\n  main: Int\n  main = 0\n", "non-exhaustive")
+  , (string/concat identity-source "  main: Int\n  main = case True of True | True -> 0\n", "non-exhaustive")
+  , (string/concat identity-source "  main: Int\n  main = let equals = \\x -> x == x in 0\n", "Eq dictionary")
+  , ("module Main\n  data Box a\n    | Box: a -> Box Bool\n  main: Int\n  main = 0\n", "must return Box applied to its parameters")
   ]
 
 starts: list/List Char -> list/List Char -> Bool
@@ -130,7 +133,7 @@ find-context name contexts = case contexts of
 find-binding: String -> list/List CheckedBinding -> Option CheckedBinding
 find-binding name bindings = case bindings of list/Nil -> None; list/Cons b rest -> if string/compare name (checked-name b) == 0 then Some b else find-binding name rest
 scope-source: String
-scope-source = "module A where\n  export identity\n  identity :: forall {a :: Type}. a -> a\n  identity x = x\n  hidden :: Int\n  hidden = 1\nmodule Main where\n  import A (identity as use)\n  main :: Int\n  main = use 0\n"
+scope-source = "module A\n  export identity\n  identity: forall {a: Type}. a -> a\n  identity x = x\n  hidden: Int\n  hidden = 1\nmodule Main\n  import A (identity as use)\n  main: Int\n  main = use 0\n"
 scopes-ok: Bool
 scopes-ok = case parse-program "scopes" (to-bytes scope-source) of
   Parsed program list/Nil -> case resolve-program program of
@@ -154,7 +157,7 @@ scopes-ok = case parse-program "scopes" (to-bytes scope-source) of
 -- the actual preceding type parameter's identity.
 parameter-carriers-ok: Bool
 parameter-carriers-ok = case parse-program "parameter-carriers" (to-bytes
-  "module Main where\n  constant :: forall a (f :: a -> a) (x :: a). Int -> Int\n  constant y = y\n  main :: Int\n  main = 0\n") of
+  "module Main\n  constant: forall a (f: a -> a) (x: a). Int -> Int\n  constant y = y\n  main: Int\n  main = 0\n") of
   Parsed program list/Nil -> let result = elaborate-program "parameter-carriers" program in
     case (result.errors, find-binding "constant" (elaboration-bindings result)) of
       (list/Nil, Some binding) -> case scheme-params (checked-scheme binding) of
@@ -189,13 +192,22 @@ failed-domain-keeps-effect-meta =
   let rejected = unify sp left right initial in
   case normalize rejected label of UMeta id KType -> length-nat (store-errors rejected) > 0; other -> False
 
+failed-row-keeps-result-meta: Bool
+failed-row-keeps-result-meta =
+  let sp = Span 0 0 1 1
+      (result, initial) = fresh-meta KType (empty-store "failed-row")
+      arg = UCon "Int" KType
+      row = URow (UArg (UApp (UCon "Throw" (KFun KType KEffect)) arg) UEnd)
+      rejected = unify sp (UFunEff arg row result) (UFun arg arg) initial
+  in case normalize rejected result of UMeta id KType -> length-nat (store-errors rejected) > 0; other -> False
+
 malformed-spine-refused: Bool
 malformed-spine-refused =
   let sp = Span 0 0 1 1 in
   let int = TName sp "Int" in
   let ty = TForall sp (TName sp "lost-binders") (TFun sp int int) in
   let body = DFun sp "identity" [([PVar sp "x"], EVar sp "x")] in
-  let program = Program sp [Module sp "Main" (decl-spine sp [DSig sp "identity" ty, body])] in
+  let program = Program sp [Module sp "Main" [DSig sp "identity" ty, body]] in
   has-diagnostic "malformed quantified parameter spine" (check-program program)
 
 describe: list/List (Bool, String) -> Int -> String
@@ -211,5 +223,5 @@ main =
     Err error -> 255
     Ok _ -> let first = check-results positives 1 in
       if first == 0 then let second = check-results negatives 101 in
-        if second == 0 then if scopes-ok then if kernel-invariants && malformed-spine-refused && failed-domain-keeps-effect-meta then if parameter-carriers-ok then 0 else 203 else 202 else 201 else second
+        if second == 0 then if scopes-ok then if kernel-invariants && malformed-spine-refused && failed-domain-keeps-effect-meta && failed-row-keeps-result-meta then if parameter-carriers-ok then 0 else 203 else 202 else 201 else second
       else first

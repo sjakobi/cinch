@@ -1,3 +1,25 @@
+import data/char
+import data/list
+import data/machine
+import data/option hiding (map)
+import data/string hiding (concat, length, sb-is-empty)
+import data/string as string
+import data/unicode/kernel (
+  CaseError, CaseInvalidAlternating, CaseInvalidBounds, CaseInvalidMapping, CaseInvalidOrder,
+  CaseRange, CaseTooManyRules, Lower, MkUnicodeCaseRange, SpecialCase, Title, UnicodeCase, Upper,
+  azeri-case, case-count, case-error-index, case-index, case-range-at, case-range-count,
+  case-range-high, case-range-low, case-range-lower, case-range-title, case-range-upper, equal-fold,
+  equal-fold-code, is-control, is-control-code, is-digit, is-digit-code, is-graphic,
+  is-graphic-code, is-letter, is-letter-code, is-lower, is-lower-code, is-mark, is-mark-code,
+  is-number, is-number-code, is-print, is-print-code, is-punct, is-punct-code, is-scalar-code,
+  is-space, is-space-code, is-symbol, is-symbol-code, is-title, is-title-code, is-upper,
+  is-upper-code, max-ascii, max-codepoint, max-latin1, replacement, simple-fold, simple-fold-code,
+  special-affects-ascii, special-case, special-case-count, special-case-range-at, special-to,
+  special-to-lower, special-to-lower-code, special-to-title, special-to-title-code,
+  special-to-upper, special-to-upper-code, to-code, to-lower, to-lower-code, to-title,
+  to-title-code, to-upper, to-upper-code, turkish-case, upper-lower, version-major, version-minor,
+  version-patch
+)
 -- | Unicode 17.0.0 classification, simple casing, fold cycles and immutable named range tables.
 -- Character APIs accept only Unicode scalars. Numeric table membership includes
 -- all Unicode code points, including surrogates; UTF-8 validity is a separate
@@ -5,34 +27,15 @@
 -- tables report malformed bounds, strides, ordering and metadata explicitly.
 -- Built-in classification never materializes or copies the complete tables.
 import data/unicode/kernel as kernel
-import data/unicode/names as names
-import data/string as string
-import data/unicode/kernel (
-  version-major, version-minor, version-patch, max-codepoint, max-ascii, max-latin1, replacement,
-  upper-lower, UnicodeCase, Upper, Lower, Title, case-count, case-index, to-code, to-lower, to-upper,
-  to-title, to-lower-code, to-upper-code, to-title-code, simple-fold, simple-fold-code, equal-fold,
-  equal-fold-code, is-scalar-code, is-control, is-control-code, is-digit, is-digit-code, is-letter,
-  is-letter-code, is-lower, is-lower-code, is-upper, is-upper-code, is-title, is-title-code, is-mark,
-  is-mark-code, is-number, is-number-code, is-punct, is-punct-code, is-symbol, is-symbol-code,
-  is-graphic, is-graphic-code, is-print, is-print-code, is-space, is-space-code, special-affects-ascii,
-  CaseRange, MkUnicodeCaseRange, case-range-low, case-range-high, case-range-upper, case-range-lower,
-  case-range-title, CaseError, CaseInvalidBounds, CaseInvalidOrder, CaseInvalidMapping,
-  CaseInvalidAlternating, CaseTooManyRules, case-error-index, SpecialCase, turkish-case, azeri-case,
-  special-case, special-to, special-case-count, special-case-range-at, case-range-at, case-range-count,
-  special-to-upper, special-to-upper-code, special-to-lower, special-to-lower-code, special-to-title,
-  special-to-title-code)
-import data/unicode/range
 import data/unicode/names (
-  category, category-count, category-name, category-names, script, script-count, script-name,
-  script-names, property, property-count, property-name, property-names, fold-category,
-  fold-category-count, fold-category-name, fold-category-names, fold-script, fold-script-count,
-  fold-script-name, fold-script-names, table-count, table-name, table-names, category-canonical,
-  category-alias-count, category-alias-at, category-of-code, script-of-code)
-import data/char
-import data/list
-import data/machine
-import data/option hiding (map)
-import data/string hiding (sb-is-empty, length, concat)
+  category, category-alias-at, category-alias-count, category-canonical, category-count,
+  category-name, category-names, category-of-code, fold-category, fold-category-count,
+  fold-category-name, fold-category-names, fold-script, fold-script-count, fold-script-name,
+  fold-script-names, property, property-count, property-name, property-names, script, script-count,
+  script-name, script-names, script-of-code, table-count, table-name, table-names
+)
+import data/unicode/names as names
+import data/unicode/range
 
 export version-major, version-minor, version-patch, max-codepoint, max-ascii, max-latin1
 export replacement, upper-lower, UnicodeCase, Upper, Lower, Title
@@ -44,17 +47,22 @@ export is-upper-code, is-title, is-title-code, is-mark, is-mark-code, is-number
 export is-number-code, is-punct, is-punct-code, is-symbol, is-symbol-code, is-graphic
 export is-graphic-code, is-print, is-print-code, is-space, is-space-code
 export special-affects-ascii
-export CaseRange, MkUnicodeCaseRange, case-range-low, case-range-high, case-range-upper, case-range-lower
-export case-range-title, CaseError, CaseInvalidBounds, CaseInvalidOrder, CaseInvalidMapping, CaseInvalidAlternating
+export CaseRange, MkUnicodeCaseRange, case-range-low, case-range-high, case-range-upper,
+  case-range-lower
+export case-range-title, CaseError, CaseInvalidBounds, CaseInvalidOrder, CaseInvalidMapping,
+  CaseInvalidAlternating
 export CaseTooManyRules, case-error-index, SpecialCase, turkish-case, azeri-case, special-case
-export special-to, special-case-count, special-case-range-at, case-range-at, case-range-count, special-to-upper
-export special-to-upper-code, special-to-lower, special-to-lower-code, special-to-title, special-to-title-code
+export special-to, special-case-count, special-case-range-at, case-range-at, case-range-count,
+  special-to-upper
+export special-to-upper-code, special-to-lower, special-to-lower-code, special-to-title,
+  special-to-title-code
 export UnicodeRange16, MkUnicodeRange16, range16-low, range16-high, range16-stride
 export UnicodeRange32, MkUnicodeRange32, range32-low, range32-high, range32-stride
 export Table, range-table, table-with-offset, table-clone
 export range16-count, range32-count, latin-offset, range16-at, range32-at
 export range-contains, range-contains-code, unicode-in, in-code, is-one-of, is-one-of-code
-export Error, RangeInvalidBounds, RangeZeroStride, RangeInvalidOrder, RangeInvalidLatinOffset, RangeTooManyRecords
+export Error, RangeInvalidBounds, RangeZeroStride, RangeInvalidOrder, RangeInvalidLatinOffset,
+  RangeTooManyRecords
 export error-index, error-is-wide
 export category, category-count, category-name, category-names
 export script, script-count, script-name, script-names

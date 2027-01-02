@@ -77,7 +77,20 @@ impl Drop for Temp { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); }
 pub struct Lsp { child: Child, input: Option<ChildStdin>, messages: Receiver<Result<Json,String>>, stderr: Option<thread::JoinHandle<String>>, notes: Vec<Json>, next_id: i64, closed: bool }
 impl Lsp {
     pub fn new() -> Self {
-        let mut child = Command::new(compiler()).args(["--interfaces",base().to_str().unwrap(),"lsp"]).env("CINCH_LEAK_CHECK","1").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        Self::with_args(&[])
+    }
+    pub fn with_args(args: &[&str]) -> Self {
+        let mut child = Command::new(compiler())
+            .args(args)
+            .arg("--interfaces")
+            .arg(base())
+            .arg("lsp")
+            .env("CINCH_LEAK_CHECK", "1")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
         let input = child.stdin.take(); let stdout = child.stdout.take().unwrap(); let mut stderr = child.stderr.take().unwrap();
         let (tx,rx) = mpsc::channel();
         thread::spawn(move || { let mut reader = BufReader::new(stdout); loop {

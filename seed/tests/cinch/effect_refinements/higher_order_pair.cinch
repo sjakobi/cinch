@@ -1,0 +1,13 @@
+#[diverges]
+spin: Bool -> Bool
+spin b = spin b
+
+pair-run: (Bool -> Bool) -> (Bool, Bool)
+pair-run f = (f True, False)
+
+#[deny(undeclared-diverges)]
+check: Bool -> (Bool, Bool)
+check x = pair-run (\b -> if b then False else spin b)
+
+main: Int
+main = 0

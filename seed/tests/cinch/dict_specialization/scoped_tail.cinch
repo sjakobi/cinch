@@ -1,0 +1,6 @@
+-- expect: run 42
+-- modules: Queue.cinch
+import Queue (total)
+
+main: Int
+main = total [10, 11] [2, 4, 6, 8]

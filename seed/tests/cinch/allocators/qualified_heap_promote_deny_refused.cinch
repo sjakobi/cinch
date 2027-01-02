@@ -1,0 +1,11 @@
+-- expect: refuse "heap-promote"
+import data/list as list
+import mem/heap (Handle, place)
+import mem/heap as heap
+
+#[heap/heap-promote heap/Deny]
+bad-promote: forall (r: Region). Handle r -> list/List Int -> In r (list/List Int)
+bad-promote h plain = place h (list/Cons 1 plain)
+
+main: Int
+main = 0

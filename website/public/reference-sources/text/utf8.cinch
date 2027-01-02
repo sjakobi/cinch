@@ -1,14 +1,14 @@
+import data/bytes/utf8 hiding (Step, count, first, last)
 -- | Raw UTF-8 byte utilities and constant-space observations of valid immutable text.
 -- Byte APIs preserve malformed input and report exact one-byte replacement progress.
 -- String APIs rely on the valid UTF-8 invariant; their first/last observations
 -- retain exact scalar width without copying the full input or exposing its backing.
 import data/bytes/utf8 as utf8
-import data/string as string
-import data/bytes/utf8 hiding (last, first, Step, count)
-import data/string (String, utf8-first, utf8-last, length, byte-length)
 import data/char
 import data/nat
 import data/option
+import data/string (String, byte-length, length, utf8-first, utf8-last)
+import data/string as string
 
 export Status, End, Valid, Invalid, OutOfBounds, utf8/Step
 export scalar-step, end-step

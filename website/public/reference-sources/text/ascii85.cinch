@@ -12,14 +12,18 @@ import data/machine
 import data/nat
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, sb-finish)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-finish, sb-len, sb-new
+)
 import data/wide
 
 export Error, InvalidAscii85Byte, TruncatedAscii85Quantum
 export error-offset, error-message
 export Encoder, Decoder
 export max-encoded-length, encode, decode, decode-bytes
-export BufferError, ShortDestination, InvalidSourceOffset, InvalidDestinationOffset, buffer-error-message
+export BufferError, ShortDestination, InvalidSourceOffset, InvalidDestinationOffset,
+  buffer-error-message
 export encode-bytes, encode-into, decode-prefix, decode-into, decode-at
 export encoder, encoder-feed, encoder-finish
 export decoder, decoder-feed, decoder-finish

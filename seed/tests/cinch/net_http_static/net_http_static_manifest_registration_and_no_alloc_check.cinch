@@ -4,6 +4,7 @@ import data/machine
 import engine/timer
 import net/http/types (method-code-get)
 import net/http/static
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-static-hot-path: FileCache -> CoarseClockCache -> I64 -> I64 -> I64 -> I64 -> [MVar] U32

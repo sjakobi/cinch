@@ -23,12 +23,12 @@
 import data/int (from-i64)
 import data/json
 import data/list
+
 export Level, Debug, Info, Warn, Error, debug, info, warn, error, level-name
 export MetricKind, Counter, Gauge, Histogram, counter, gauge, histogram, metric-kind-name
 export log, metric
 export no-fields, fields, num, str, flag, arr
 export log-record, metric-record
-
 
 -- The level of a log record. The lowercase values (`info` and
 -- friends) are the DX spelling at a `log` call; the constructors

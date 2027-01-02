@@ -1,6 +1,0 @@
--- A nested quantifier over an effect row.
-import data/int as int
-run: (forall e. ( [..e] I64) -> [..e] I64) -> I64
-run h = h (\u -> 21)
-main: Int
-main = int/from-i64 (run (\k -> k ())) * 2

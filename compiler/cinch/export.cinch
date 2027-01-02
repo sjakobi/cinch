@@ -6,11 +6,11 @@ import cinch/ast (
 )
 import cinch/ast as ast
 import cinch/builtin (array-plan, mvar-plan, scalar-intrinsic)
-import cinch/core/ops (CoreDefinition, core-def-index)
+import cinch/core/ops (CoreClause, CoreDefinition, core-def-index)
 import cinch/core/scheme (scheme-equivalent)
 import cinch/core/syntax (
-  CoreData, CoreEffect, CoreOperation, DataLayout, core-constructor-fields, core-data-constructors,
-  core-data-name
+  CLocal, CPVar, CSpawn, CoreData, CoreEffect, CoreOperation, DataLayout, core-constructor-fields,
+  core-data-constructors, core-data-name
 )
 import cinch/document
 import cinch/elaboration (
@@ -30,20 +30,23 @@ import cinch/elaboration/verify (elaboration-unrepresented-contract, scalar-prom
 import cinch/export-nominal
 import cinch/export-type
 import cinch/export/index (
-  ExportIndex, abstract-type-row, append, binding-index, constructor-present
+  ExportIndex, abstract-type-row, append, binding-index, class-index, constructor-present
 )
 import cinch/export/index (
-  data-index, declared-type-mult-opt, equation-method-present, field, find-binding,
-  foreign-drop-prefix, guarded-instances
+  data-index, data-layout-ctor-indices, declared-type-mult-opt, equation-method-present, field,
+  find-binding, foreign-drop-prefix, fused-decl-indices, guarded-instances
 )
 import cinch/export/index (
-  has-symbol, identity-safety-hint-index, imported-refinement-type, imported-value-row,
-  indexed-binding, insert-row, insert-string, instance-rows, layouts, loaded-share-usage,
-  mutator-symbol-index, native-declaration-name, native-decls-by-home, resolved-value-scheme,
-  row-kind, set-field, signature-rows, sort-list, sort-rows
+  has-symbol, has-symbol-in-set, identity-safety-hint-index, imported-refinement-type,
+  imported-value-row, indexed-binding, indexed-class, indexed-constructor-present,
+  indexed-imported-abstract-type, insert-row, insert-string, instance-rows, layouts,
+  loaded-share-usage, mutator-symbol-index, native-declaration-name, native-decls-by-home,
+  resolved-value-scheme, row-kind, set-field, signature-rows, sort-list, sort-rows,
+  symbol-set-from-json
 )
 import cinch/export/index (
-  source-mult-usage, strings, text, type-row, unboxed-layouts, value-row, with-type-mult
+  source-mult-usage, strings, text, type-row, type-row-with-usage, unboxed-layouts, value-row,
+  with-type-mult
 )
 import cinch/export/slots (public-slot-contracts)
 import cinch/foreign (
@@ -52,6 +55,7 @@ import cinch/foreign (
 )
 import cinch/instance
 import cinch/interface (fnv-source-hash, iface-hash-document, iface-schema-version)
+import cinch/effect-contract (effect-section)
 import cinch/load (LoadedInterface, nominal-owner)
 import cinch/logical (specification-names)
 import cinch/mutation-wire (
@@ -95,27 +99,24 @@ export export-object-interfaces, interface-hash
 
 export-index: Bool -> Bool -> Elaboration -> list/List LoadedInterface -> ExportIndex
 export-index require-worker alias-display typed interfaces =
-  ExportIndex require-worker alias-display
-    (binding-index (elaboration-bindings typed))
-    (data-index (elaboration-data typed))
-    (declaration-reference-index (elaboration-declarations typed) interfaces)
-    (unboxed-layouts (elaboration-data typed))
-    (guarded-instances (elaboration-declarations typed))
-    (core-def-index (elaboration-core typed))
-    (native-decls-by-home (elaboration-declarations typed))
-    (mutator-symbol-index (elaboration-declarations typed))
-    (portable-default-export-table (elaboration-bindings typed) (elaboration-classes typed))
-    (identity-safety-hint-index (elaboration-declarations typed) (divergence-hints typed))
+  let
+    (refs, ((bindings, core-defs, portable-globals), ((datas, layouts-map, ctors), classes-map, (guarded, native-decls, mutators, hints)))) =
+      parBoth
+        (\() -> declaration-reference-index (elaboration-declarations typed) interfaces)
+        (\() -> parBoth
+          (\() -> (binding-index (elaboration-bindings typed), core-def-index (elaboration-core typed), portable-default-export-table (elaboration-bindings typed) (elaboration-classes typed)))
+          (\() -> (data-layout-ctor-indices (elaboration-data typed), class-index (elaboration-classes typed), fused-decl-indices (elaboration-declarations typed) (divergence-hints typed))))
+  in ExportIndex require-worker alias-display bindings datas classes-map ctors refs layouts-map guarded core-defs native-decls mutators portable-globals hints
 
 -- | Whether a definition may diverge is a fact of the checked bodies: the
 -- marker on it, or a call that reaches a marked one. It joins the safety
 -- facts of the interface so an importer sees it without the bodies.
 divergence-hints: Elaboration -> HashMap String (list/List String)
-divergence-hints typed = foldl (\acc (name, stated) -> hash-map/insert name [stated] acc) hash-map/empty (elaboration-divergence typed)
+divergence-hints typed = foldl (\acc (name, stated) -> hash-map/insert-str name [stated] acc) hash-map/empty (elaboration-divergence typed)
 guarded-instance-name: String -> list/List Decl -> Bool
 guarded-instance-name name ds = any (\d -> case d of DInstance sp flag symbol params head members -> symbol == name; other -> False) ds
 indexed-data: String -> ExportIndex -> Option CoreData
-indexed-data name index = hash-map/lookup name (index.datas)
+indexed-data name index = hash-map/lookup-str name (index.datas)
 -- Public labels need their own type row even when no exported value
 -- uses the effect. The importer assigns operation slots in declaration
 -- order. A private operation keeps its slot but exposes no binding.
@@ -133,46 +134,95 @@ effect-type-row name eff surface = case core-effect-identity eff of
 -- tables. Neither needs an ordinary value row.
 exports: Elaboration -> ExportIndex -> list/List LoadedInterface -> Json -> Json -> Result String (Json, Json)
 exports typed index interfaces surface rows =
-  let share-usage = loaded-share-usage interfaces hash-map/empty in
+  let share-usage = source-mult-usage (elaboration-declarations typed) (loaded-share-usage interfaces hash-map/empty) in
   exports-with-share typed index interfaces share-usage surface rows
-exports-with-share: Elaboration -> ExportIndex -> list/List LoadedInterface -> HashMap String UsageShape -> Json -> Json -> Result String (Json, Json)
-exports-with-share typed index interfaces share-usage surface rows = let references = index.references in case rows of
-  JArr row rest -> let name = text (field "name" row) in let symbol = text (field "symbol" row) in
-    case exports-with-share typed index interfaces share-usage surface rest of
-      Err error -> Err error
-      Ok (values, types) -> case indexed-data symbol index of
-        Some declaration -> case type-row typed interfaces share-usage references surface name declaration of
-          Err error -> Err error
-          Ok actual -> Ok (values, insert-row "name" actual types)
-        None -> case find-class symbol (elaboration-classes typed) of
-          Some description -> case class-nominal description of
-            Ok nominal -> Ok (values, insert-row "name" (abstract-type-row name "full" nominal) types)
-            Err error -> Err error
-          None -> case indexed-abstract-type (elaboration-declarations typed) references symbol of
-            Some (Ok nominal) -> Ok (values, insert-row "name" (with-type-mult (declared-type-mult-opt symbol (elaboration-declarations typed)) (abstract-type-row name "full" nominal)) types)
-            Some (Err error) -> Err error
-            None -> case imported-refinement-type interfaces symbol of
-              Some row -> Ok (values, insert-row "name" (set-field "name" (JStr name) row) types)
-              None -> if constructor-present symbol (elaboration-data typed) then Ok (values, types)
-                else case indexed-binding symbol index of
-                  None -> case find (\eff -> symbol == eff.effect-name) (elaboration-effects typed) of
-                    Some eff -> case effect-type-row name eff surface of
-                      Ok actual -> Ok (values, insert-row "name" actual types)
-                      Err error -> Err error
-                    None -> if equation-method-present symbol (elaboration-classes typed) || guarded-instance-name symbol (index.guarded) || promoted-ctor-present symbol (elaboration-promoted-ctors typed) then Ok (values, types)
-                      -- A name re-exported from an imported module keeps its defining row.
-                      else if is-imported-symbol symbol then (case imported-value-row interfaces name symbol of
-                        Ok actual -> Ok (insert-row "name" actual values, types)
-                        Err error -> Err error)
-                      else Err (string/concat "export has no retained checked declaration: " name)
-                  -- Methods and instance factories have their own contract tables.
-                  Some binding -> let role = checked-role binding in
-                    if role == "method" || role == "instance" || role == "implicit-instance" then Ok (values, types)
-                    else case value-row (index.requires-worker) (index.alias-display) typed interfaces references name symbol binding of
-                      Err error -> Err error
-                      Ok actual -> Ok (insert-row "name" actual values, types)
-  JArrEnd -> Ok (JArrEnd, JArrEnd)
+
+json-rows-to-list: Json -> list/List Json -> Nat -> Result String (list/List Json, Nat)
+json-rows-to-list rows acc count = case rows of
+  JArr row rest -> json-rows-to-list rest (row : acc) (count + 1)
+  JArrEnd -> Ok (reverse acc, count)
   other -> Err "module has no retained public export table"
+
+chunk-json-rows: Nat -> Nat -> list/List Json -> list/List Json -> list/List (list/List Json) -> list/List (list/List Json)
+chunk-json-rows width remaining items group acc = case items of
+  [] -> case group of
+    [] -> reverse acc
+    _ -> reverse (reverse group : acc)
+  first : rest ->
+    if remaining <= 1 then chunk-json-rows width width rest [] (reverse (first : group) : acc)
+    else chunk-json-rows width (remaining - 1) rest (first : group) acc
+
+export-rows-chunk: Elaboration -> ExportIndex -> list/List LoadedInterface -> HashMap String UsageShape -> Json -> list/List Json -> list/List Json -> list/List Json -> Result String (list/List Json, list/List Json)
+export-rows-chunk typed index interfaces all-share-usage surface rows values types = case rows of
+  [] -> Ok (values, types)
+  row : rest ->
+    let references = index.references
+        name = text (field "name" row)
+        symbol = text (field "symbol" row)
+    in case indexed-data symbol index of
+      Some declaration -> case type-row-with-usage typed interfaces all-share-usage references surface name declaration of
+        Err error -> Err error
+        Ok actual -> export-rows-chunk typed index interfaces all-share-usage surface rest values (actual : types)
+      None -> case indexed-class symbol index of
+        Some description -> case class-nominal description of
+          Ok nominal -> export-rows-chunk typed index interfaces all-share-usage surface rest values (abstract-type-row name "full" nominal : types)
+          Err error -> Err error
+        None -> case indexed-abstract-type (elaboration-declarations typed) references symbol of
+          Some (Ok nominal) -> export-rows-chunk typed index interfaces all-share-usage surface rest values (with-type-mult (declared-type-mult-opt symbol (elaboration-declarations typed)) (abstract-type-row name "full" nominal) : types)
+          Some (Err error) -> Err error
+          None -> case indexed-imported-abstract-type references symbol of
+            Some found -> export-rows-chunk typed index interfaces all-share-usage surface rest values (set-field "name" (JStr name) found : types)
+            None -> if indexed-constructor-present symbol index then export-rows-chunk typed index interfaces all-share-usage surface rest values types
+              else case indexed-binding symbol index of
+                None -> case find (\eff -> symbol == eff.effect-name) (elaboration-effects typed) of
+                  Some eff -> case effect-type-row name eff surface of
+                    Ok actual -> export-rows-chunk typed index interfaces all-share-usage surface rest values (actual : types)
+                    Err error -> Err error
+                  None -> if equation-method-present symbol (elaboration-classes typed) || guarded-instance-name symbol (index.guarded) || promoted-ctor-present symbol (elaboration-promoted-ctors typed) then
+                      export-rows-chunk typed index interfaces all-share-usage surface rest values types
+                    -- A name re-exported from an imported module keeps its defining row.
+                    else if is-imported-symbol symbol then (case imported-value-row interfaces name symbol of
+                      Ok actual -> export-rows-chunk typed index interfaces all-share-usage surface rest (actual : values) types
+                      Err error -> Err error)
+                    else Err (string/concat "export has no retained checked declaration: " name)
+                -- Methods and instance factories have their own contract tables.
+                Some binding -> let role = checked-role binding in
+                  if role == "method" || role == "instance" || role == "implicit-instance" then
+                    export-rows-chunk typed index interfaces all-share-usage surface rest values types
+                  else case value-row (index.requires-worker) (index.alias-display) typed interfaces references name symbol binding of
+                    Err error -> Err error
+                    Ok actual -> export-rows-chunk typed index interfaces all-share-usage surface rest (actual : values) types
+
+prepend-list-to-jarr: list/List Json -> Json -> Json
+prepend-list-to-jarr items acc = case items of
+  [] -> acc
+  first : rest -> prepend-list-to-jarr rest (JArr first acc)
+
+merge-export-chunks: list/List (Result String (list/List Json, list/List Json)) -> Json -> Json -> Result String (Json, Json)
+merge-export-chunks chunks values types = case chunks of
+  [] -> Ok (values, types)
+  (Err error) : _ -> Err error
+  (Ok (vs-rev, ts-rev)) : rest ->
+    merge-export-chunks rest (prepend-list-to-jarr (reverse vs-rev) values) (prepend-list-to-jarr (reverse ts-rev) types)
+
+exports-with-share: Elaboration -> ExportIndex -> list/List LoadedInterface -> HashMap String UsageShape -> Json -> Json -> Result String (Json, Json)
+exports-with-share typed index interfaces all-share-usage surface rows =
+  case json-rows-to-list rows [] 0 of
+    Err error -> Err error
+    Ok (row-list, count) ->
+      let merged =
+            if count >= 24 then
+              let chunks = chunk-json-rows 8 8 row-list [] []
+                  results = parMap (\batch -> export-rows-chunk typed index interfaces all-share-usage surface batch [] []) chunks
+              in merge-export-chunks results JArrEnd JArrEnd
+            else case export-rows-chunk typed index interfaces all-share-usage surface row-list [] [] of
+              Err error -> Err error
+              Ok (vs-rev, ts-rev) -> Ok (prepend-list-to-jarr (reverse vs-rev) JArrEnd, prepend-list-to-jarr (reverse ts-rev) JArrEnd)
+      in case merged of
+        Err error -> Err error
+        Ok (values, types) ->
+          Ok (sort-rows "name" values, sort-rows "name" types)
+
 symbols: Json -> Json
 symbols values = case values of
   JArr row rest -> JArr (JStr (concat-all [text (field "name" row), "=", text (field "symbol" row)])) (symbols rest)
@@ -229,8 +279,18 @@ signature-owners: Json -> list/List String
 signature-owners signatures = case signatures of
   JArr row rest -> (nominal-owner (text (field "identity" row))) : (resolved-owners (field "methods" row) <> signature-owners rest)
   other -> []
+add-import-owners-loop: String -> list/List String -> HashMap String () -> Json -> Json
+add-import-owners-loop home owners seen names = case owners of
+  [] -> names
+  owner : rest ->
+    if home == owner || has-symbol-in-set owner seen then
+      add-import-owners-loop home rest seen names
+    else
+      add-import-owners-loop home rest (hash-map/insert-str owner () seen) (JArr (JStr owner) names)
+
 add-import-owners: String -> list/List String -> Json -> Json
-add-import-owners home owners names = foldl (\acc owner -> if home == owner || has-symbol owner acc then acc else JArr (JStr owner) acc) names owners
+add-import-owners home owners names =
+  add-import-owners-loop home owners (symbol-set-from-json names hash-map/empty) names
 -- The interface itself may retain a defining nominal reached through an
 -- imported signature. Record the direct checked dependency even when the
 -- original source only imported that signature's home.
@@ -795,26 +855,38 @@ native-declaration-rows typed index globals interfaces home declarations = case 
 export-one-task: Elaboration -> ExportIndex -> list/List LoadedInterface -> list/List (String, String) -> ExportTask -> Result String (Nat, String, Json, String)
 export-one-task typed index interfaces produced task = case task of
   ExportTask position name context hash deps ->
-    case exports typed index interfaces (field "exports" context) (field "exports" context) of
+    let surface = field "exports" context
+        (exports-res, ((instances-res, foreign-res, laws-res), native-res)) =
+          parBoth
+            (\() -> exports typed index interfaces surface surface)
+            (\() -> parBoth
+              (\() -> (instance-rows typed interfaces (index.references) context (index.guarded) (elaboration-instances typed),
+                source-foreign-rows name (elaboration-bindings typed) (source-intrinsic-foreign context (typed.contexts)),
+                law-observations context (elaboration-law-observations typed)))
+              (\() -> native-module-table typed index interfaces name hash))
+    in case exports-res of
       Err error -> Err (concat-all [name, ": ", error])
-      Ok (values, types) -> case instance-rows typed interfaces (index.references) context (index.guarded) (elaboration-instances typed) of
+      Ok (values, types) -> case instances-res of
         Err error -> Err error
-        Ok instances -> case signature-rows typed interfaces index (field "exports" context) (JArr values (JArr instances JArrEnd)) types (elaboration-classes typed) of
+        Ok instances -> case signature-rows typed interfaces index surface (JArr values (JArr instances JArrEnd)) types (elaboration-classes typed) of
           Err error -> Err error
-          Ok signatures -> case (imports (checked-imports name (field "imports" context) values types signatures instances) produced interfaces,
-            source-foreign-rows name (elaboration-bindings typed) (source-intrinsic-foreign context (typed.contexts)),
-            law-observations context (elaboration-law-observations typed)) of
+          Ok signatures -> case (imports (checked-imports name (field "imports" context) values types signatures instances) produced interfaces, foreign-res, laws-res) of
             (Err error, other, more) -> Err (concat-all [name, ": ", error])
             (other, Err error, more) -> Err error
             (other, more, Err error) -> Err error
             (Ok dependencies, Ok foreign-rows, Ok laws) ->
-              case native-module-table typed index interfaces name hash of
+              case native-res of
                 Err error -> Err (name <> ": " <> error)
                 Ok native ->
                   let original = document typed (index.layouts) (index.safety-hints) context hash dependencies values types signatures instances (interface-assumptions context typed foreign-rows) foreign-rows laws in
                   let doc = case native of
                         JNull -> original
-                        other -> set-field "exports" (set-field "native_module" native (field "exports" original)) original in
+                        other ->
+                          let surface = set-field "native_module" native (field "exports" original)
+                              checked = case effect-section surface of
+                                JNull -> surface
+                                section -> set-field "effect_refinements" section surface
+                          in set-field "exports" checked original in
                   Ok (position, name, doc, interface-hash doc)
 
 collect-wave-outputs: list/List (Result String (Nat, String, Json, String)) -> list/List (String, String) -> HashMap String Nat -> HashMap String (String, Json) -> Result String (list/List (String, String), HashMap String Nat, HashMap String (String, Json))
@@ -823,7 +895,7 @@ collect-wave-outputs results produced done-set outputs = case results of
   item : rest -> case item of
     Err error -> Err error
     Ok (position, name, doc, hash) ->
-      collect-wave-outputs rest ((name, hash) : produced) (hash-map/insert name 0 done-set) (hash-map/insert name (hash, doc) outputs)
+      collect-wave-outputs rest ((name, hash) : produced) (hash-map/insert-str name 0 done-set) (hash-map/insert-str name (hash, doc) outputs)
 
 #[diverges]
 export-waves: Elaboration -> ExportIndex -> list/List LoadedInterface -> HashMap String Nat -> list/List (String, String) -> HashMap String Nat -> HashMap String (String, Json) -> list/List ExportTask -> Result String (HashMap String (String, Json))
@@ -836,7 +908,7 @@ export-waves typed index interfaces local produced done-set outputs remaining = 
     let results = case wave of
           [] -> []
           [single] -> [export-one-task typed index interfaces produced single]
-          multiple -> map (\task -> export-one-task typed index interfaces produced task) wave in
+          multiple -> parMap (\task -> export-one-task typed index interfaces produced task) multiple in
     case collect-wave-outputs results produced done-set outputs of
       Err error -> Err error
       Ok (more-produced, more-done, more-outputs) ->
@@ -845,7 +917,7 @@ export-waves typed index interfaces local produced done-set outputs remaining = 
 ordered-export-outputs-hashed: list/List ExportTask -> HashMap String (String, Json) -> list/List (String, String, Json) -> list/List (String, String, Json)
 ordered-export-outputs-hashed tasks outputs backwards =
   reverse backwards <> filter-map (\task -> case task of
-    ExportTask position name context hash deps -> case hash-map/lookup name outputs of
+    ExportTask position name context hash deps -> case hash-map/lookup-str name outputs of
       Some (h, doc) -> Some (name, h, doc)
       None -> None) tasks
 
@@ -866,9 +938,14 @@ export-loop typed index interfaces source produced contexts =
     Ok rows -> Ok (map (\row -> case row of (name, hash, doc) -> (name, doc)) rows)
 -- A direct task forwarder is callable from source. Its transfer
 -- obligations cannot travel through this interface schema.
+is-spawn-forwarder-shape: CoreDefinition -> Bool
+is-spawn-forwarder-shape definition = case (definition: CoreDefinition).clauses of
+  [CoreClause _ [CPVar _ _ _ _, CPVar _ _ _ _] (CSpawn _ _ (CLocal _ _ _ _ []) (CLocal _ _ _ _ []))] -> True
+  _ -> False
+
 source-only-task-forwarders: list/List CoreDefinition -> list/List String
 source-only-task-forwarders definitions = filter-map (\definition ->
-  if task-forwarder-type (scheme-body ((definition: CoreDefinition).scheme)) && task-source-forwarder definition then Some (definition.name) else None) definitions
+  if is-spawn-forwarder-shape definition && task-forwarder-type (scheme-body ((definition: CoreDefinition).scheme)) && task-source-forwarder definition then Some (definition.name) else None) definitions
 interface-export-surface: list/List String -> Json -> Json
 interface-export-surface source-only rows = case rows of
   JArr row rest -> if elem (text (field "symbol" row)) source-only then interface-export-surface source-only rest

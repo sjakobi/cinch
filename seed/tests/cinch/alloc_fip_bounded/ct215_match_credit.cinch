@@ -1,7 +1,8 @@
 import data/list
 import data/int
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 via: List Int -> List Int
 via xs =
   let ys = xs in

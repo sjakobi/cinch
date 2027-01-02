@@ -21,12 +21,38 @@
 //! escapes region `r`), no `%1` linear binder is captured across the jump, and
 //! no `Async`/`Spawn` runs inside the jump extent.
 
+use std::cell::Cell;
+
 use crate::arena::{self, Arena};
 use crate::effects::{self, EvEntry};
 
 pub(crate) const STATUS_OK: i64 = 0;
 pub(crate) const STATUS_ABORT: i64 = 1;
 pub(crate) const STATUS_EXHAUSTED: i64 = 2;
+
+thread_local! {
+    /// Nesting depth of active [`EscapeFrame`] prompts on the current
+    /// thread/fiber (`try-with-heap`, arena escape).
+    static ESCAPE_DEPTH: Cell<usize> = const { Cell::new(0) };
+}
+
+/// Whether the current thread/fiber is executing inside an active
+/// [`EscapeFrame`] prompt (`try-with-heap` / arena escape).
+///
+/// Checked by [`crate::par`] (`wants_work()`) so pure work-stealing runs
+/// sequentially while an OOM `longjmp` prompt is active, preventing an escape
+/// jump from orphaning worker threads or freeing bump chunks under them.
+#[inline]
+pub(crate) fn escape_frame_active() -> bool {
+    ESCAPE_DEPTH.try_with(|d| d.get() > 0).unwrap_or(false)
+}
+
+/// Exchange the current thread's [`ESCAPE_DEPTH`] (used on fiber context
+/// switch so a yielding fiber never leaks escape prompt depth).
+#[inline(never)]
+pub(crate) fn swap_escape_depth(depth: usize) -> usize {
+    ESCAPE_DEPTH.with(|d| d.replace(depth))
+}
 
 type ApplyStub = unsafe extern "C" fn(i64, i64, *mut i64) -> i64;
 
@@ -40,7 +66,7 @@ unsafe fn apply1(clo: i64, arg: i64) -> i64 {
 
 /// Saved prompt state for $O(1)$ stack escape.
 ///
-/// Field offsets are pinned for the naked assembly in [`cinch_escape_call`]
+/// Field offsets are pinned for the naked assembly in [`cinch_escape_call_raw`]
 /// and [`cinch_escape_jump`] and verified by compile-time assertions below.
 #[cfg(target_arch = "x86_64")]
 #[repr(C, align(16))]
@@ -103,7 +129,94 @@ const _: () = {
     assert!(core::mem::offset_of!(EscapeFrame, payload) == 176);
 };
 
-#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(target_arch = "riscv64")]
+#[repr(C, align(16))]
+pub struct EscapeFrame {
+    pub s0_s11: [u64; 12],   // +0..96
+    pub ra: u64,             // +96
+    pub sp: u64,             // +104
+    pub fs0_fs11: [u64; 12], // +112..208
+    pub status: i64,         // +208
+    pub payload: i64,        // +216
+    pub arena: *mut Arena,
+    pub saved_ev_head: *mut EvEntry,
+    pub saved_yielding: u8,
+}
+
+#[cfg(target_arch = "riscv64")]
+const _: () = {
+    assert!(core::mem::offset_of!(EscapeFrame, s0_s11) == 0);
+    assert!(core::mem::offset_of!(EscapeFrame, ra) == 96);
+    assert!(core::mem::offset_of!(EscapeFrame, sp) == 104);
+    assert!(core::mem::offset_of!(EscapeFrame, fs0_fs11) == 112);
+    assert!(core::mem::offset_of!(EscapeFrame, status) == 208);
+    assert!(core::mem::offset_of!(EscapeFrame, payload) == 216);
+};
+
+#[cfg(target_arch = "riscv32")]
+#[repr(C, align(16))]
+pub struct EscapeFrame {
+    pub s0_s11: [u32; 12],   // +0..48
+    pub ra: u32,             // +48
+    pub sp: u32,             // +52
+    pub fs0_fs11: [u64; 12], // +56..152
+    pub status: i64,         // +152
+    pub payload: i64,        // +160
+    pub arena: *mut Arena,
+    pub saved_ev_head: *mut EvEntry,
+    pub saved_yielding: u8,
+}
+
+#[cfg(target_arch = "riscv32")]
+const _: () = {
+    assert!(core::mem::offset_of!(EscapeFrame, s0_s11) == 0);
+    assert!(core::mem::offset_of!(EscapeFrame, ra) == 48);
+    assert!(core::mem::offset_of!(EscapeFrame, sp) == 52);
+    assert!(core::mem::offset_of!(EscapeFrame, fs0_fs11) == 56);
+    assert!(core::mem::offset_of!(EscapeFrame, status) == 152);
+    assert!(core::mem::offset_of!(EscapeFrame, payload) == 160);
+};
+
+#[cfg(all(
+    target_arch = "arm",
+    any(not(target_feature = "thumb-mode"), target_feature = "thumb2")
+))]
+#[repr(C, align(8))]
+pub struct EscapeFrame {
+    pub r4_r11: [u32; 8], // +0..32
+    pub sp: u32,          // +32
+    pub lr: u32,          // +36
+    pub d8_d15: [u64; 8], // +40..104
+    pub status: i64,      // +104
+    pub payload: i64,     // +112
+    pub arena: *mut Arena,
+    pub saved_ev_head: *mut EvEntry,
+    pub saved_yielding: u8,
+}
+
+#[cfg(all(
+    target_arch = "arm",
+    any(not(target_feature = "thumb-mode"), target_feature = "thumb2")
+))]
+const _: () = {
+    assert!(core::mem::offset_of!(EscapeFrame, r4_r11) == 0);
+    assert!(core::mem::offset_of!(EscapeFrame, sp) == 32);
+    assert!(core::mem::offset_of!(EscapeFrame, lr) == 36);
+    assert!(core::mem::offset_of!(EscapeFrame, d8_d15) == 40);
+    assert!(core::mem::offset_of!(EscapeFrame, status) == 104);
+    assert!(core::mem::offset_of!(EscapeFrame, payload) == 112);
+};
+
+#[cfg(not(any(
+    target_arch = "x86_64",
+    target_arch = "aarch64",
+    target_arch = "riscv64",
+    target_arch = "riscv32",
+    all(
+        target_arch = "arm",
+        any(not(target_feature = "thumb-mode"), target_feature = "thumb2")
+    )
+)))]
 #[repr(C)]
 pub struct EscapeFrame {
     pub status: i64,
@@ -120,11 +233,30 @@ impl EscapeFrame {
     }
 }
 
-/// Save callee-saved state into `frame`, invoke `body(frame, ctx)`, and return
-/// `STATUS_OK` on normal return or the jump `status` on [`cinch_escape_jump`].
+/// Save callee-saved state into `frame`, invoke `body(frame, ctx)` with
+/// [`escape_frame_active`] returning `true`, and return `STATUS_OK` on normal
+/// return or the jump `status` on [`cinch_escape_jump`].
+#[inline(never)]
+pub unsafe extern "C" fn cinch_escape_call(
+    frame: *mut EscapeFrame,
+    body: unsafe extern "C" fn(*mut EscapeFrame, i64) -> i64,
+    ctx: i64,
+) -> i64 {
+    let saved_depth = ESCAPE_DEPTH.with(|d| {
+        let prev = d.get();
+        d.set(prev.saturating_add(1));
+        prev
+    });
+    let status = unsafe { cinch_escape_call_raw(frame, body, ctx) };
+    // Restore exact pre-call depth so nested escape jumps skipping inner
+    // `cinch_escape_call` epilogues leave no stale depth behind.
+    ESCAPE_DEPTH.with(|d| d.set(saved_depth));
+    status
+}
+
 #[cfg(target_arch = "x86_64")]
 #[unsafe(naked)]
-pub unsafe extern "C" fn cinch_escape_call(
+unsafe extern "C" fn cinch_escape_call_raw(
     frame: *mut EscapeFrame,
     body: unsafe extern "C" fn(*mut EscapeFrame, i64) -> i64,
     ctx: i64,
@@ -185,7 +317,7 @@ pub unsafe extern "C" fn cinch_escape_jump(
 
 #[cfg(target_arch = "aarch64")]
 #[unsafe(naked)]
-pub unsafe extern "C" fn cinch_escape_call(
+unsafe extern "C" fn cinch_escape_call_raw(
     frame: *mut EscapeFrame,
     body: unsafe extern "C" fn(*mut EscapeFrame, i64) -> i64,
     ctx: i64,
@@ -243,9 +375,629 @@ pub unsafe extern "C" fn cinch_escape_jump(
     )
 }
 
-/// Cooperative fallback for targets without naked-asm (e.g. `wasm32`).
-#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
-pub unsafe extern "C" fn cinch_escape_call(
+#[cfg(all(target_arch = "riscv64", target_feature = "d"))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_call_raw(
+    frame: *mut EscapeFrame,
+    body: unsafe extern "C" fn(*mut EscapeFrame, i64) -> i64,
+    ctx: i64,
+) -> i64 {
+    core::arch::naked_asm!(
+        "sd s0, 0(a0)",
+        "sd s1, 8(a0)",
+        "sd s2, 16(a0)",
+        "sd s3, 24(a0)",
+        "sd s4, 32(a0)",
+        "sd s5, 40(a0)",
+        "sd s6, 48(a0)",
+        "sd s7, 56(a0)",
+        "sd s8, 64(a0)",
+        "sd s9, 72(a0)",
+        "sd s10, 80(a0)",
+        "sd s11, 88(a0)",
+        "sd ra, 96(a0)",
+        "sd sp, 104(a0)",
+        "fsd fs0, 112(a0)",
+        "fsd fs1, 120(a0)",
+        "fsd fs2, 128(a0)",
+        "fsd fs3, 136(a0)",
+        "fsd fs4, 144(a0)",
+        "fsd fs5, 152(a0)",
+        "fsd fs6, 160(a0)",
+        "fsd fs7, 168(a0)",
+        "fsd fs8, 176(a0)",
+        "fsd fs9, 184(a0)",
+        "fsd fs10, 192(a0)",
+        "fsd fs11, 200(a0)",
+        "mv s0, a0",
+        "mv t0, a1",
+        "mv a1, a2",
+        "jalr ra, t0, 0",
+        "sd zero, 208(s0)",
+        "sd a0, 216(s0)",
+        "li a0, 0",
+        "ld ra, 96(s0)",
+        "ld s0, 0(s0)",
+        "ret",
+    )
+}
+
+#[cfg(all(target_arch = "riscv64", target_feature = "d"))]
+#[unsafe(naked)]
+pub unsafe extern "C" fn cinch_escape_jump(
+    frame: *mut EscapeFrame,
+    status: i64,
+    payload: i64,
+) -> ! {
+    core::arch::naked_asm!(
+        "sd a1, 208(a0)",
+        "sd a2, 216(a0)",
+        "ld s0, 0(a0)",
+        "ld s1, 8(a0)",
+        "ld s2, 16(a0)",
+        "ld s3, 24(a0)",
+        "ld s4, 32(a0)",
+        "ld s5, 40(a0)",
+        "ld s6, 48(a0)",
+        "ld s7, 56(a0)",
+        "ld s8, 64(a0)",
+        "ld s9, 72(a0)",
+        "ld s10, 80(a0)",
+        "ld s11, 88(a0)",
+        "ld ra, 96(a0)",
+        "ld sp, 104(a0)",
+        "fld fs0, 112(a0)",
+        "fld fs1, 120(a0)",
+        "fld fs2, 128(a0)",
+        "fld fs3, 136(a0)",
+        "fld fs4, 144(a0)",
+        "fld fs5, 152(a0)",
+        "fld fs6, 160(a0)",
+        "fld fs7, 168(a0)",
+        "fld fs8, 176(a0)",
+        "fld fs9, 184(a0)",
+        "fld fs10, 192(a0)",
+        "fld fs11, 200(a0)",
+        "mv a0, a1",
+        "ret",
+    )
+}
+
+#[cfg(all(target_arch = "riscv64", target_feature = "f", not(target_feature = "d")))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_call_raw(
+    frame: *mut EscapeFrame,
+    body: unsafe extern "C" fn(*mut EscapeFrame, i64) -> i64,
+    ctx: i64,
+) -> i64 {
+    core::arch::naked_asm!(
+        "sd s0, 0(a0)",
+        "sd s1, 8(a0)",
+        "sd s2, 16(a0)",
+        "sd s3, 24(a0)",
+        "sd s4, 32(a0)",
+        "sd s5, 40(a0)",
+        "sd s6, 48(a0)",
+        "sd s7, 56(a0)",
+        "sd s8, 64(a0)",
+        "sd s9, 72(a0)",
+        "sd s10, 80(a0)",
+        "sd s11, 88(a0)",
+        "sd ra, 96(a0)",
+        "sd sp, 104(a0)",
+        "fsw fs0, 112(a0)",
+        "fsw fs1, 120(a0)",
+        "fsw fs2, 128(a0)",
+        "fsw fs3, 136(a0)",
+        "fsw fs4, 144(a0)",
+        "fsw fs5, 152(a0)",
+        "fsw fs6, 160(a0)",
+        "fsw fs7, 168(a0)",
+        "fsw fs8, 176(a0)",
+        "fsw fs9, 184(a0)",
+        "fsw fs10, 192(a0)",
+        "fsw fs11, 200(a0)",
+        "mv s0, a0",
+        "mv t0, a1",
+        "mv a1, a2",
+        "jalr ra, t0, 0",
+        "sd zero, 208(s0)",
+        "sd a0, 216(s0)",
+        "li a0, 0",
+        "ld ra, 96(s0)",
+        "ld s0, 0(s0)",
+        "ret",
+    )
+}
+
+#[cfg(all(target_arch = "riscv64", target_feature = "f", not(target_feature = "d")))]
+#[unsafe(naked)]
+pub unsafe extern "C" fn cinch_escape_jump(
+    frame: *mut EscapeFrame,
+    status: i64,
+    payload: i64,
+) -> ! {
+    core::arch::naked_asm!(
+        "sd a1, 208(a0)",
+        "sd a2, 216(a0)",
+        "ld s0, 0(a0)",
+        "ld s1, 8(a0)",
+        "ld s2, 16(a0)",
+        "ld s3, 24(a0)",
+        "ld s4, 32(a0)",
+        "ld s5, 40(a0)",
+        "ld s6, 48(a0)",
+        "ld s7, 56(a0)",
+        "ld s8, 64(a0)",
+        "ld s9, 72(a0)",
+        "ld s10, 80(a0)",
+        "ld s11, 88(a0)",
+        "ld ra, 96(a0)",
+        "ld sp, 104(a0)",
+        "flw fs0, 112(a0)",
+        "flw fs1, 120(a0)",
+        "flw fs2, 128(a0)",
+        "flw fs3, 136(a0)",
+        "flw fs4, 144(a0)",
+        "flw fs5, 152(a0)",
+        "flw fs6, 160(a0)",
+        "flw fs7, 168(a0)",
+        "flw fs8, 176(a0)",
+        "flw fs9, 184(a0)",
+        "flw fs10, 192(a0)",
+        "flw fs11, 200(a0)",
+        "mv a0, a1",
+        "ret",
+    )
+}
+
+#[cfg(all(target_arch = "riscv64", not(target_feature = "f")))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_call_raw(
+    frame: *mut EscapeFrame,
+    body: unsafe extern "C" fn(*mut EscapeFrame, i64) -> i64,
+    ctx: i64,
+) -> i64 {
+    core::arch::naked_asm!(
+        "sd s0, 0(a0)",
+        "sd s1, 8(a0)",
+        "sd s2, 16(a0)",
+        "sd s3, 24(a0)",
+        "sd s4, 32(a0)",
+        "sd s5, 40(a0)",
+        "sd s6, 48(a0)",
+        "sd s7, 56(a0)",
+        "sd s8, 64(a0)",
+        "sd s9, 72(a0)",
+        "sd s10, 80(a0)",
+        "sd s11, 88(a0)",
+        "sd ra, 96(a0)",
+        "sd sp, 104(a0)",
+        "mv s0, a0",
+        "mv t0, a1",
+        "mv a1, a2",
+        "jalr ra, t0, 0",
+        "sd zero, 208(s0)",
+        "sd a0, 216(s0)",
+        "li a0, 0",
+        "ld ra, 96(s0)",
+        "ld s0, 0(s0)",
+        "ret",
+    )
+}
+
+#[cfg(all(target_arch = "riscv64", not(target_feature = "f")))]
+#[unsafe(naked)]
+pub unsafe extern "C" fn cinch_escape_jump(
+    frame: *mut EscapeFrame,
+    status: i64,
+    payload: i64,
+) -> ! {
+    core::arch::naked_asm!(
+        "sd a1, 208(a0)",
+        "sd a2, 216(a0)",
+        "ld s0, 0(a0)",
+        "ld s1, 8(a0)",
+        "ld s2, 16(a0)",
+        "ld s3, 24(a0)",
+        "ld s4, 32(a0)",
+        "ld s5, 40(a0)",
+        "ld s6, 48(a0)",
+        "ld s7, 56(a0)",
+        "ld s8, 64(a0)",
+        "ld s9, 72(a0)",
+        "ld s10, 80(a0)",
+        "ld s11, 88(a0)",
+        "ld ra, 96(a0)",
+        "ld sp, 104(a0)",
+        "mv a0, a1",
+        "ret",
+    )
+}
+
+/// Pointer-sized argument bridge for 32-bit architectures (`riscv32`, `arm`)
+/// so the naked register save/restore assembly never depends on 64-bit
+/// register-pair alignment rules.
+#[cfg(any(
+    target_arch = "riscv32",
+    all(
+        target_arch = "arm",
+        any(not(target_feature = "thumb-mode"), target_feature = "thumb2")
+    )
+))]
+#[repr(C)]
+struct CallArgs32 {
+    body: unsafe extern "C" fn(*mut EscapeFrame, i64) -> i64,
+    ctx: i64,
+}
+
+#[cfg(any(
+    target_arch = "riscv32",
+    all(
+        target_arch = "arm",
+        any(not(target_feature = "thumb-mode"), target_feature = "thumb2")
+    )
+))]
+unsafe extern "C" fn call_trampoline_32(frame: *mut EscapeFrame, args: *const CallArgs32) {
+    let r = unsafe { ((*args).body)(frame, (*args).ctx) };
+    unsafe {
+        (*frame).status = STATUS_OK;
+        (*frame).payload = r;
+    }
+}
+
+#[cfg(any(
+    target_arch = "riscv32",
+    all(
+        target_arch = "arm",
+        any(not(target_feature = "thumb-mode"), target_feature = "thumb2")
+    )
+))]
+unsafe extern "C" fn cinch_escape_call_raw(
+    frame: *mut EscapeFrame,
+    body: unsafe extern "C" fn(*mut EscapeFrame, i64) -> i64,
+    ctx: i64,
+) -> i64 {
+    let args = CallArgs32 { body, ctx };
+    let _ = unsafe { cinch_escape_call_ptr(frame, call_trampoline_32, &raw const args) };
+    unsafe { (*frame).status }
+}
+
+#[cfg(any(
+    target_arch = "riscv32",
+    all(
+        target_arch = "arm",
+        any(not(target_feature = "thumb-mode"), target_feature = "thumb2")
+    )
+))]
+pub unsafe extern "C" fn cinch_escape_jump(
+    frame: *mut EscapeFrame,
+    status: i64,
+    payload: i64,
+) -> ! {
+    unsafe {
+        (*frame).status = status;
+        (*frame).payload = payload;
+        cinch_escape_jump_ptr(frame)
+    }
+}
+
+#[cfg(all(target_arch = "riscv32", target_feature = "d"))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_call_ptr(
+    frame: *mut EscapeFrame,
+    trampoline: unsafe extern "C" fn(*mut EscapeFrame, *const CallArgs32),
+    args: *const CallArgs32,
+) -> usize {
+    core::arch::naked_asm!(
+        "sw s0, 0(a0)",
+        "sw s1, 4(a0)",
+        "sw s2, 8(a0)",
+        "sw s3, 12(a0)",
+        "sw s4, 16(a0)",
+        "sw s5, 20(a0)",
+        "sw s6, 24(a0)",
+        "sw s7, 28(a0)",
+        "sw s8, 32(a0)",
+        "sw s9, 36(a0)",
+        "sw s10, 40(a0)",
+        "sw s11, 44(a0)",
+        "sw ra, 48(a0)",
+        "sw sp, 52(a0)",
+        "fsd fs0, 56(a0)",
+        "fsd fs1, 64(a0)",
+        "fsd fs2, 72(a0)",
+        "fsd fs3, 80(a0)",
+        "fsd fs4, 88(a0)",
+        "fsd fs5, 96(a0)",
+        "fsd fs6, 104(a0)",
+        "fsd fs7, 112(a0)",
+        "fsd fs8, 120(a0)",
+        "fsd fs9, 128(a0)",
+        "fsd fs10, 136(a0)",
+        "fsd fs11, 144(a0)",
+        "mv s0, a0",
+        "mv t0, a1",
+        "mv a1, a2",
+        "jalr ra, t0, 0",
+        "li a0, 0",
+        "lw ra, 48(s0)",
+        "lw s0, 0(s0)",
+        "ret",
+    )
+}
+
+#[cfg(all(target_arch = "riscv32", target_feature = "d"))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_jump_ptr(frame: *mut EscapeFrame) -> ! {
+    core::arch::naked_asm!(
+        "lw s0, 0(a0)",
+        "lw s1, 4(a0)",
+        "lw s2, 8(a0)",
+        "lw s3, 12(a0)",
+        "lw s4, 16(a0)",
+        "lw s5, 20(a0)",
+        "lw s6, 24(a0)",
+        "lw s7, 28(a0)",
+        "lw s8, 32(a0)",
+        "lw s9, 36(a0)",
+        "lw s10, 40(a0)",
+        "lw s11, 44(a0)",
+        "lw ra, 48(a0)",
+        "lw sp, 52(a0)",
+        "fld fs0, 56(a0)",
+        "fld fs1, 64(a0)",
+        "fld fs2, 72(a0)",
+        "fld fs3, 80(a0)",
+        "fld fs4, 88(a0)",
+        "fld fs5, 96(a0)",
+        "fld fs6, 104(a0)",
+        "fld fs7, 112(a0)",
+        "fld fs8, 120(a0)",
+        "fld fs9, 128(a0)",
+        "fld fs10, 136(a0)",
+        "fld fs11, 144(a0)",
+        "li a0, 1",
+        "ret",
+    )
+}
+
+#[cfg(all(target_arch = "riscv32", target_feature = "f", not(target_feature = "d")))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_call_ptr(
+    frame: *mut EscapeFrame,
+    trampoline: unsafe extern "C" fn(*mut EscapeFrame, *const CallArgs32),
+    args: *const CallArgs32,
+) -> usize {
+    core::arch::naked_asm!(
+        "sw s0, 0(a0)",
+        "sw s1, 4(a0)",
+        "sw s2, 8(a0)",
+        "sw s3, 12(a0)",
+        "sw s4, 16(a0)",
+        "sw s5, 20(a0)",
+        "sw s6, 24(a0)",
+        "sw s7, 28(a0)",
+        "sw s8, 32(a0)",
+        "sw s9, 36(a0)",
+        "sw s10, 40(a0)",
+        "sw s11, 44(a0)",
+        "sw ra, 48(a0)",
+        "sw sp, 52(a0)",
+        "fsw fs0, 56(a0)",
+        "fsw fs1, 64(a0)",
+        "fsw fs2, 72(a0)",
+        "fsw fs3, 80(a0)",
+        "fsw fs4, 88(a0)",
+        "fsw fs5, 96(a0)",
+        "fsw fs6, 104(a0)",
+        "fsw fs7, 112(a0)",
+        "fsw fs8, 120(a0)",
+        "fsw fs9, 128(a0)",
+        "fsw fs10, 136(a0)",
+        "fsw fs11, 144(a0)",
+        "mv s0, a0",
+        "mv t0, a1",
+        "mv a1, a2",
+        "jalr ra, t0, 0",
+        "li a0, 0",
+        "lw ra, 48(s0)",
+        "lw s0, 0(s0)",
+        "ret",
+    )
+}
+
+#[cfg(all(target_arch = "riscv32", target_feature = "f", not(target_feature = "d")))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_jump_ptr(frame: *mut EscapeFrame) -> ! {
+    core::arch::naked_asm!(
+        "lw s0, 0(a0)",
+        "lw s1, 4(a0)",
+        "lw s2, 8(a0)",
+        "lw s3, 12(a0)",
+        "lw s4, 16(a0)",
+        "lw s5, 20(a0)",
+        "lw s6, 24(a0)",
+        "lw s7, 28(a0)",
+        "lw s8, 32(a0)",
+        "lw s9, 36(a0)",
+        "lw s10, 40(a0)",
+        "lw s11, 44(a0)",
+        "lw ra, 48(a0)",
+        "lw sp, 52(a0)",
+        "flw fs0, 56(a0)",
+        "flw fs1, 64(a0)",
+        "flw fs2, 72(a0)",
+        "flw fs3, 80(a0)",
+        "flw fs4, 88(a0)",
+        "flw fs5, 96(a0)",
+        "flw fs6, 104(a0)",
+        "flw fs7, 112(a0)",
+        "flw fs8, 120(a0)",
+        "flw fs9, 128(a0)",
+        "flw fs10, 136(a0)",
+        "flw fs11, 144(a0)",
+        "li a0, 1",
+        "ret",
+    )
+}
+
+#[cfg(all(target_arch = "riscv32", not(target_feature = "f")))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_call_ptr(
+    frame: *mut EscapeFrame,
+    trampoline: unsafe extern "C" fn(*mut EscapeFrame, *const CallArgs32),
+    args: *const CallArgs32,
+) -> usize {
+    core::arch::naked_asm!(
+        "sw s0, 0(a0)",
+        "sw s1, 4(a0)",
+        "sw s2, 8(a0)",
+        "sw s3, 12(a0)",
+        "sw s4, 16(a0)",
+        "sw s5, 20(a0)",
+        "sw s6, 24(a0)",
+        "sw s7, 28(a0)",
+        "sw s8, 32(a0)",
+        "sw s9, 36(a0)",
+        "sw s10, 40(a0)",
+        "sw s11, 44(a0)",
+        "sw ra, 48(a0)",
+        "sw sp, 52(a0)",
+        "mv s0, a0",
+        "mv t0, a1",
+        "mv a1, a2",
+        "jalr ra, t0, 0",
+        "li a0, 0",
+        "lw ra, 48(s0)",
+        "lw s0, 0(s0)",
+        "ret",
+    )
+}
+
+#[cfg(all(target_arch = "riscv32", not(target_feature = "f")))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_jump_ptr(frame: *mut EscapeFrame) -> ! {
+    core::arch::naked_asm!(
+        "lw s0, 0(a0)",
+        "lw s1, 4(a0)",
+        "lw s2, 8(a0)",
+        "lw s3, 12(a0)",
+        "lw s4, 16(a0)",
+        "lw s5, 20(a0)",
+        "lw s6, 24(a0)",
+        "lw s7, 28(a0)",
+        "lw s8, 32(a0)",
+        "lw s9, 36(a0)",
+        "lw s10, 40(a0)",
+        "lw s11, 44(a0)",
+        "lw ra, 48(a0)",
+        "lw sp, 52(a0)",
+        "li a0, 1",
+        "ret",
+    )
+}
+
+#[cfg(all(
+    target_arch = "arm",
+    any(not(target_feature = "thumb-mode"), target_feature = "thumb2"),
+    target_feature = "vfp2"
+))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_call_ptr(
+    frame: *mut EscapeFrame,
+    trampoline: unsafe extern "C" fn(*mut EscapeFrame, *const CallArgs32),
+    args: *const CallArgs32,
+) -> usize {
+    core::arch::naked_asm!(
+        "stmia r0, {{r4-r11}}",
+        "str sp, [r0, #32]",
+        "str lr, [r0, #36]",
+        "add r3, r0, #40",
+        "vstmia r3, {{d8-d15}}",
+        "mov r4, r0",
+        "mov r3, r1",
+        "mov r1, r2",
+        "blx r3",
+        "mov r0, #0",
+        "ldr lr, [r4, #36]",
+        "ldr r4, [r4, #0]",
+        "bx lr",
+    )
+}
+
+#[cfg(all(
+    target_arch = "arm",
+    any(not(target_feature = "thumb-mode"), target_feature = "thumb2"),
+    target_feature = "vfp2"
+))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_jump_ptr(frame: *mut EscapeFrame) -> ! {
+    core::arch::naked_asm!(
+        "ldmia r0, {{r4-r11}}",
+        "ldr sp, [r0, #32]",
+        "ldr lr, [r0, #36]",
+        "add r3, r0, #40",
+        "vldmia r3, {{d8-d15}}",
+        "mov r0, #1",
+        "bx lr",
+    )
+}
+
+#[cfg(all(
+    target_arch = "arm",
+    any(not(target_feature = "thumb-mode"), target_feature = "thumb2"),
+    not(target_feature = "vfp2")
+))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_call_ptr(
+    frame: *mut EscapeFrame,
+    trampoline: unsafe extern "C" fn(*mut EscapeFrame, *const CallArgs32),
+    args: *const CallArgs32,
+) -> usize {
+    core::arch::naked_asm!(
+        "stmia r0, {{r4-r11}}",
+        "str sp, [r0, #32]",
+        "str lr, [r0, #36]",
+        "mov r4, r0",
+        "mov r3, r1",
+        "mov r1, r2",
+        "blx r3",
+        "mov r0, #0",
+        "ldr lr, [r4, #36]",
+        "ldr r4, [r4, #0]",
+        "bx lr",
+    )
+}
+
+#[cfg(all(
+    target_arch = "arm",
+    any(not(target_feature = "thumb-mode"), target_feature = "thumb2"),
+    not(target_feature = "vfp2")
+))]
+#[unsafe(naked)]
+unsafe extern "C" fn cinch_escape_jump_ptr(frame: *mut EscapeFrame) -> ! {
+    core::arch::naked_asm!(
+        "ldmia r0, {{r4-r11}}",
+        "ldr sp, [r0, #32]",
+        "ldr lr, [r0, #36]",
+        "mov r0, #1",
+        "bx lr",
+    )
+}
+
+/// Cooperative fallback for targets without naked-asm (e.g. `wasm32`, `thumbv6m`).
+#[cfg(not(any(
+    target_arch = "x86_64",
+    target_arch = "aarch64",
+    target_arch = "riscv64",
+    target_arch = "riscv32",
+    all(
+        target_arch = "arm",
+        any(not(target_feature = "thumb-mode"), target_feature = "thumb2")
+    )
+)))]
+unsafe extern "C" fn cinch_escape_call_raw(
     frame: *mut EscapeFrame,
     body: unsafe extern "C" fn(*mut EscapeFrame, i64) -> i64,
     ctx: i64,
@@ -258,7 +1010,16 @@ pub unsafe extern "C" fn cinch_escape_call(
     status
 }
 
-#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(not(any(
+    target_arch = "x86_64",
+    target_arch = "aarch64",
+    target_arch = "riscv64",
+    target_arch = "riscv32",
+    all(
+        target_arch = "arm",
+        any(not(target_feature = "thumb-mode"), target_feature = "thumb2")
+    )
+)))]
 pub unsafe extern "C" fn cinch_escape_jump(
     frame: *mut EscapeFrame,
     status: i64,
@@ -414,5 +1175,33 @@ mod tests {
         let (_, _, chunks1, chunk_bytes1) = arena::stats();
         assert_eq!(chunks1, chunks0);
         assert_eq!(chunk_bytes1, chunk_bytes0);
+    }
+
+    unsafe extern "C" fn inner_jump_to_outer(_inner: *mut EscapeFrame, outer_addr: i64) -> i64 {
+        assert!(escape_frame_active());
+        let outer = outer_addr as usize as *mut EscapeFrame;
+        unsafe { cinch_escape_jump(outer, STATUS_ABORT, 99) }
+    }
+
+    unsafe extern "C" fn outer_nested_escape(outer: *mut EscapeFrame, _ctx: i64) -> i64 {
+        assert!(escape_frame_active());
+        let mut inner = EscapeFrame::zeroed();
+        unsafe { cinch_escape_call(&raw mut inner, inner_jump_to_outer, outer as usize as i64) }
+    }
+
+    #[test]
+    fn escape_frame_active_tracks_nesting_and_restores_on_jump() {
+        assert!(!escape_frame_active());
+        let mut f1 = EscapeFrame::zeroed();
+        let s1 = unsafe { cinch_escape_call(&raw mut f1, normal_return, 7) };
+        assert_eq!(s1, STATUS_OK);
+        assert_eq!(f1.payload, 14);
+        assert!(!escape_frame_active());
+
+        let mut outer = EscapeFrame::zeroed();
+        let s2 = unsafe { cinch_escape_call(&raw mut outer, outer_nested_escape, 0) };
+        assert_eq!(s2, STATUS_ABORT);
+        assert_eq!(outer.payload, 99);
+        assert!(!escape_frame_active(), "jumping past an inner frame must restore depth to 0");
     }
 }

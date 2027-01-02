@@ -4,6 +4,7 @@ import data/machine
 import net/http/types (method-code-get, method-code-post, hdr-authorization)
 import net/http/client/policy
 import net/http/v2/conn
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-policy-and-h2-client: Conn -> I64 -> I64 -> [MVar] U64

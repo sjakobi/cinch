@@ -3,6 +3,7 @@ import prim/machine
 import data/nat
 import data/string (concat, to-bytes)
 import text/show (nat-to-string)
+import mem/heap (no-alloc)
 
 signature ArmSme
   sme-ev: Unit -> Unit

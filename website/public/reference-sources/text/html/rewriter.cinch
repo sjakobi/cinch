@@ -2,23 +2,27 @@
 -- Selector matches use the open-element path. Unedited tokens are copied
 -- directly from their source spans, with no detour through a DOM serializer.
 
-import text/html/tokenizer as tokenizer
-import data/bytes-builder as bytes-builder
-import data/bytes as bytes
 import data/bool as bool
-import data/string as string
 import data/bytes hiding (len, new)
-import data/bytes-builder (BytesBuilder, with-capacity, push-u8, push-bytes, push-bytes-slice)
+import data/bytes as bytes
+import data/bytes-builder (BytesBuilder, push-bytes, push-bytes-slice, push-u8, with-capacity)
+import data/bytes-builder as bytes-builder
 import data/list hiding (append)
 import data/machine
-import data/option hiding (from-list, map, from)
+import data/option hiding (from, from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import text/html/document
 import text/html/selector
 import text/html/tokenizer (
-  Token, StartTag, EndTag, Characters, SourceText, Null, CommentToken, DocumentType, End, Mode, Data,
-  RawText, stream-script-token, text-span, ascii-lower)
+  Characters, CommentToken, Data, DocumentType, End, EndTag, Mode, Null, RawText, SourceText,
+  StartTag, Token, ascii-lower, stream-script-token, text-span
+)
+import text/html/tokenizer as tokenizer
 
 export RewriteError, InvalidRewriteSelector, UnsupportedRewriteSelector
 export HtmlRule, element-rule, Content, PlainText, Markup

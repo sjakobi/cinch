@@ -43,11 +43,11 @@ export PTOThroughputBytes, PTOThroughputElements, PTOTimeout, PTOWarmup, PTOpt, 
 export ParsedTestItem, ParsedTestOpt, compile-fail-attribute,
   con-name-p
 export recover-decl, recover-field, exported-fixities, field-attribute-tail, hotpatch-attribute
-export indexed-exported-fixities, indexed-module-scope-fixes, is-boundary-tok, is-eof-t
+export indexed-exported-fixities, indexed-module-scope-fixes, is-boundary-tok, is-eof-t, section-scopes
 export resolve-keyword-t, resolve-is-tilde, clause-stop, is-word-t, list-end-span, list-start-span,
   lookup-fix, module-fix-errors
 export module-attribute, module-attributes, module-scope-fixes, name-seen, op-expr-of,
-  parse-check-mutations-body, run-span
+  parse-check-mutations-body, is-retired-alloc-lint-arg, run-span
 export scan-fixities-table, slice-src, str-nat, strip-attr-parens
 export attribute-argument, strip-attr-parens, strip-attr-quotes, take-region, test-attribute
 
@@ -434,6 +434,36 @@ indexed-module-scope-fixes name headers fallback = case hash-map/lookup name hea
   None -> fallback
   Some m -> (private-module-fixes (fix-walk-fuel headers) m headers ([name]) hash-map/empty).fixes
 
+-- Reuse completed export surfaces across roots in a source bundle.
+-- module-fixes checks seen before the cache and excludes cyclic results.
+-- A fuel cutoff is also path dependent. A simple path visits each module
+-- once, descending at most one export list and one declaration list plus
+-- the fixed calls between them. Keep independent walks if that upper bound
+-- could exhaust the original fuel, including unusually large interfaces.
+section-scopes: HashMap String Module -> List Module -> HashMap String (List (String, Fix))
+section-scopes headers roots = case roots of
+  _ : _ : _ -> shared-scopes headers roots
+  _ -> hash-map/empty
+
+shared-scopes: HashMap String Module -> List Module -> HashMap String (List (String, Fix))
+shared-scopes headers roots =
+  let fuel = fix-walk-fuel headers
+      bound = foldl (\total m ->
+        total + 12 + length-nat (module-decls m) + length-nat (fix-export-items (module-decls m))) 0 (hash-map/values headers)
+  in if bound >= fuel then hash-map/empty
+    else gather-scopes fuel headers roots hash-map/empty hash-map/empty
+
+gather-scopes: Nat -> HashMap String Module -> List Module ->
+  HashMap String (List (String, Fix)) -> HashMap String (List (String, Fix)) -> HashMap String (List (String, Fix))
+gather-scopes fuel headers roots cache acc = case roots of
+  [] -> acc
+  Module _ name _ : rest ->
+    -- Resolve duplicate names through the same complete index as the parser.
+    case hash-map/lookup name headers of
+      None -> gather-scopes fuel headers rest cache acc
+      Some m -> case private-module-fixes fuel m headers [name] cache of
+        FixWalk scope next _ -> gather-scopes fuel headers rest next (hash-map/insert name scope acc)
+
 -- Interface output uses the same defining facts as source parsing,
 -- including selected/renamed reexports and prefix-only shadowing.
 -- Ordinary export names need no traversal of the import fixity graph.
@@ -477,8 +507,10 @@ fix-conflict sp name current seen = case seen of
 module-fix-errors: List Module -> List Error
 module-fix-errors = foldr (\m acc ->
   let ds = module-decls m
-  in duplicate-fixes (m: Module).span (declared-fixes ds) []
-    <> owner-fix-errors ds (operator-declarations ds) <> acc) []
+  in case declared-fixes ds of
+    [] -> acc
+    fixes -> duplicate-fixes (m: Module).span fixes []
+      <> owner-fix-errors ds (operator-declarations ds) <> acc) []
 
 owner-fix-errors: List Decl -> List String -> List Error
 owner-fix-errors ds declared = foldr (\d acc -> (case d of
@@ -566,52 +598,19 @@ recover-run toks field depth start last = case toks of
 -- Module header and the block structure.
 -- ------------------------------------------------------------------
 
-parse-pool-size-digits: List Char -> Nat -> (Nat, List Char)
-parse-pool-size-digits chars acc = case chars of
-  [] -> (acc, [])
-  ch : rest -> let code = char/code ch in
-    if code >= 48 && code <= 57 then parse-pool-size-digits rest (acc * 10 + (code - 48))
-    else (acc, chars)
-
-parse-pool-size-bytes: String -> Result String Nat
-parse-pool-size-bytes raw =
-  let s = string-strip raw in
-  if string/length s == 0 then
-    Err "`pool(N)` requires a positive byte size (e.g. `pool(65536)`, `pool(64K)`, `pool(1M)`)"
-  else case unpack s of
-    ch : _ | char/code ch < 48 || char/code ch > 57 ->
-      Err ("`" <> s <> "` is not a valid pool size: expected a positive integer optionally followed by `B`, `K`, `M`, or `G`")
-    chars ->
-      let (base, rem) = parse-pool-size-digits chars 0 in
-      let suf = string-strip (pack rem) in
-      let mult =
-            if suf == "" || suf == "B" || suf == "b" then Some 1
-            else if suf == "K" || suf == "k" || suf == "KB" || suf == "kb" || suf == "KiB" || suf == "KIB" || suf == "kib" then Some 1024
-            else if suf == "M" || suf == "m" || suf == "MB" || suf == "mb" || suf == "MiB" || suf == "MIB" || suf == "mib" then Some 1048576
-            else if suf == "G" || suf == "g" || suf == "GB" || suf == "gb" || suf == "GiB" || suf == "GIB" || suf == "gib" then Some 1073741824
-            else None in
-      case mult of
-        None -> Err ("unknown pool size suffix `" <> suf <> "`: expected `B`, `K`, `M`, or `G`")
-        Some m ->
-          let total = base * m in
-          if total == 0 then Err "`pool(0)` is invalid: pool capacity must be at least 1 byte"
-          else Ok total
-
-parse-global-alloc-module: String -> String
-parse-global-alloc-module raw =
-  case strip-attr-quotes raw of
-    None -> "global-allocator-err:`#[global-allocator]` takes one string argument in quotes"
-    Some inner ->
-      if inner == "default" then "global-allocator=default"
-      else if inner == "system" then "global-allocator=system"
-      else if inner == "pool" then "global-allocator=pool"
-      else if string-starts-with "pool(" inner && string-ends-with ")" inner then
-        let nlen = string/length inner
-            body = if nlen >= 6 then string-strip (string-take (nat-to-u64-clamped (nlen - 6)) (string-drop 5 inner)) else ""
-        in case parse-pool-size-bytes body of
-          Ok bytes -> "global-allocator=pool(" <> nat-to-string bytes <> ")"
-          Err msg -> "global-allocator-err:" <> msg
-      else "global-allocator-err:`" <> inner <> "` is not a module global allocator policy: expected `\"default\"`, `\"system\"`, `\"pool\"`, or `\"pool(N)\"`"
+is-retired-alloc-lint-arg: String -> String -> Bool
+is-retired-alloc-lint-arg fam raw-arg =
+  let items = map (\p ->
+        let s = string-strip p
+            n = string/length s
+        in if 2 <= n && string-starts-with "\"" s && string-ends-with "\"" s then
+          slice s 1 (n - 1)
+        else s) (string-split-on "," raw-arg)
+  in any (\code ->
+    (fam == "allow" && code == "alloc")
+      || code == "heap-promote"
+      || code == "heap_promote"
+      || code == "W-HEAP-PROMOTE") items
 
 profile-attribute: String -> Option String
 profile-attribute raw =
@@ -619,19 +618,22 @@ profile-attribute raw =
   if attr == "deny-warnings" then Some "deny-warnings"
   else if string-starts-with "allow(" attr && string-ends-with ")" attr then
     let len = string/length attr in
-    if 8 <= len then Some ("allow:" <> string-strip (slice attr 6 (len - 1)))
+    if 8 <= len then
+      let inner = string-strip (slice attr 6 (len - 1)) in
+      if is-retired-alloc-lint-arg "allow" inner then None else Some ("allow:" <> inner)
+    else None
+  else if string-starts-with "warn(" attr && string-ends-with ")" attr then
+    let len = string/length attr in
+    if 7 <= len then
+      let inner = string-strip (slice attr 5 (len - 1)) in
+      if is-retired-alloc-lint-arg "warn" inner then None else Some ("warn:" <> inner)
     else None
   else if string-starts-with "deny(" attr && string-ends-with ")" attr then
     let len = string/length attr in
-    if 7 <= len then Some ("deny:" <> string-strip (slice attr 5 (len - 1)))
+    if 7 <= len then
+      let inner = string-strip (slice attr 5 (len - 1)) in
+      if is-retired-alloc-lint-arg "deny" inner then None else Some ("deny:" <> inner)
     else None
-  else if string-starts-with "global-allocator(" attr && string-ends-with ")" attr then
-    let len = string/length attr in
-    if 19 <= len then
-      Some (parse-global-alloc-module (slice attr 17 (len - 1)))
-    else Some "global-allocator-err:`#[global-allocator]` takes one string argument in quotes"
-  else if string-starts-with "global-allocator " attr then
-    Some (parse-global-alloc-module (string-drop 17 attr))
   else if string-starts-with "profile(" attr && string-ends-with ")" attr then
     let len = string/length attr in
     if 10 <= len then

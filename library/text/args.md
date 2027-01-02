@@ -47,7 +47,7 @@ implement; each is a named boundary, never a silent gap):
 # Types
 
 <article class="doc-entry" id="t-ArgSpec">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ArgSpec</strong></code><span class="doc-sig-links"><a href="#t-ArgSpec" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L52" title="View source at line 52">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ArgSpec</strong></code><span class="doc-sig-links"><a href="#t-ArgSpec" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L50" title="View source at line 50">Source</a></span></div>
 <div class="doc-body">
 
 One option's spec: a flag (no value), a value option, or a
@@ -58,7 +58,7 @@ required wrapper around either.
 </article>
 
 <article class="doc-entry" id="t-Args">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Args</strong></code><span class="doc-sig-links"><a href="#t-Args" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L72" title="View source at line 72">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Args</strong></code><span class="doc-sig-links"><a href="#t-Args" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L70" title="View source at line 70">Source</a></span></div>
 <div class="doc-body">
 
 The parse result: the option occurrences in argv order and the
@@ -69,7 +69,7 @@ positional values in argv order.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L86" title="View source at line 86">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L84" title="View source at line 84">Source</a></span></div>
 <div class="doc-body">
 
 The named errors: an option the specs do not know, a value option
@@ -81,7 +81,7 @@ not occur.
 </article>
 
 <article class="doc-entry" id="t-OptVal">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">OptVal</strong></code><span class="doc-sig-links"><a href="#t-OptVal" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L59" title="View source at line 59">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">OptVal</strong></code><span class="doc-sig-links"><a href="#t-OptVal" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L57" title="View source at line 57">Source</a></span></div>
 <div class="doc-body">
 
 One option occurrence: its name and its value (a flag's value is
@@ -94,19 +94,19 @@ One option occurrence: its name and its value (a flag's value is
 # Values
 
 <article class="doc-entry" id="v-opt-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-OptVal" title="text/args.OptVal">OptVal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-opt-name" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L62" title="View source at line 62">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-OptVal" title="text/args.OptVal">OptVal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-opt-name" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L60" title="View source at line 60">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-opt-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-OptVal" title="text/args.OptVal">OptVal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-opt-value" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L66" title="View source at line 66">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">opt-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-OptVal" title="text/args.OptVal">OptVal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-opt-value" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L64" title="View source at line 64">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-options">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Args" title="text/args.Args">Args</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-OptVal" title="text/args.OptVal">OptVal</a></code><span class="doc-sig-links"><a href="#v-options" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L75" title="View source at line 75">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Args" title="text/args.Args">Args</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-OptVal" title="text/args.OptVal">OptVal</a></code><span class="doc-sig-links"><a href="#v-options" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L73" title="View source at line 73">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-parse">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-ArgSpec" title="text/args.ArgSpec">ArgSpec</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Error" title="text/args.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Args" title="text/args.Args">Args</a></code><span class="doc-sig-links"><a href="#v-parse" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L124" title="View source at line 124">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-ArgSpec" title="text/args.ArgSpec">ArgSpec</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Error" title="text/args.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Args" title="text/args.Args">Args</a></code><span class="doc-sig-links"><a href="#v-parse" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L122" title="View source at line 122">Source</a></span></div>
 <div class="doc-body">
 
 The argv walk: options and values accumulate in order; `--` ends
@@ -116,7 +116,7 @@ the options.
 </article>
 
 <article class="doc-entry" id="v-render-argv">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-argv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Args" title="text/args.Args">Args</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-argv" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L203" title="View source at line 203">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-argv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Args" title="text/args.Args">Args</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-argv" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L201" title="View source at line 201">Source</a></span></div>
 <div class="doc-body">
 
 The canonical argv of one parse: `--name=value` per value
@@ -126,9 +126,9 @@ occurrence, `--name` per flag, then the positional values.
 </article>
 
 <article class="doc-entry" id="v-render-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Error" title="text/args.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-error" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L92" title="View source at line 92">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Error" title="text/args.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-error" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L90" title="View source at line 90">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-values">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">values</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Args" title="text/args.Args">Args</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-values" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L79" title="View source at line 79">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">values</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/args/#t-Args" title="text/args.Args">Args</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-values" title="Permalink">#</a><a href="/packages/stdlib/text/args/source/#L77" title="View source at line 77">Source</a></span></div>
 </article>

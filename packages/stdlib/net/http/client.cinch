@@ -78,6 +78,7 @@ import engine/types (
   Fd, IoError, IoNoMem, IoToken, core-id, engine-dma-alloc, engine-dma-free, fd-invalid,
   fd-is-valid, fd-of
 )
+import mem/heap (no-alloc)
 import net/http/client/policy
 import net/http/hpack/codec (header-read-at)
 import net/http/priority (Scheduler)

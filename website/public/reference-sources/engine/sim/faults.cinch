@@ -6,10 +6,10 @@
 -- so fault models compose deterministically with integer arithmetic and zero
 -- floating-point drift across hosts and architectures.
 
-import data/chacha8 as chacha8
 import data/bool
 import data/bytes
 import data/chacha8 (ChaCha8)
+import data/chacha8 as chacha8
 import data/core
 import data/machine
 import data/nat
@@ -67,7 +67,6 @@ data FaultConfig = {
   disk-bitflip-ppm: U32,
   -- | Asymmetric 8x8 network partition matrix across simulated node IDs `0..7`.
   partition-mask: U64,
-
 }
 -- | Zero-fault baseline preset: zero packet loss, zero jitter, zero disk
 -- corruption, and full network connectivity.

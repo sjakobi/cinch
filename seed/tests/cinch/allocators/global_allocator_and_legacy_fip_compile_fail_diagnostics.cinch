@@ -1,11 +1,9 @@
-#[global-allocator("alloc")]
-my-alloc: U64 -> U64 -> U64
-my-alloc _ _ = 0
+-- expect: refuse "Heap"
+import mem/heap (global-heap)
 
-#[no-alloc]
-#[global-allocator("free")]
-my-free: U64 -> U64 -> U64 -> Unit
-my-free _ _ _ = ()
+#[global-heap]
+bad-heap: Int
+bad-heap = 42
 
 main: Int
 main = 0

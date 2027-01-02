@@ -1,6 +1,12 @@
-#![global-allocator("pool")]
+-- expect: run 42
 import data/list as list
-#[alloc("bounded(2)")]
+import mem/heap (Heap, global-heap, no-alloc)
+import mem/heap as heap
+
+#[global-heap]
+root-heap: Heap
+root-heap = heap/limit (65536: Usize) (heap/zero-on-free heap/default)
+
 make-pair: Int -> list/List Int
 make-pair x = list/Cons x (list/Cons (x + 1) list/Nil)
 
@@ -10,7 +16,6 @@ sum-list xs = case xs of
   list/Nil -> 0
   list/Cons h t -> h + sum-list t
 
-#[alloc("bounded(3)")]
 main: Int
 main =
   let xs = make-pair 20 in

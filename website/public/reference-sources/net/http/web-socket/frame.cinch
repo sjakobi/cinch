@@ -37,11 +37,14 @@ import data/bytes hiding (len)
 import data/core
 import data/machine
 import data/nat hiding (rem)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
 import data/wide
 import engine/simd/mask
 import engine/types
-import net/http/types (method-code-connect, Status, status-ok)
+import net/http/types (Status, method-code-connect, status-ok)
 import prim/atomic
 import prim/simd-ext
 import text/base64
@@ -365,46 +368,46 @@ guid-byte: U32 -> U8
 guid-byte i =
   if lt-u32 i 18 then
     if lt-u32 i 9 then
-      if eq-u32 i 0 then 50        -- '2'
-      else if eq-u32 i 1 then 53   -- '5'
-      else if eq-u32 i 2 then 56   -- '8'
-      else if eq-u32 i 3 then 69   -- 'E'
-      else if eq-u32 i 4 then 65   -- 'A'
-      else if eq-u32 i 5 then 70   -- 'F'
-      else if eq-u32 i 6 then 65   -- 'A'
-      else if eq-u32 i 7 then 53   -- '5'
-      else 45                      -- '-'
+      if eq-u32 i 0 then 50 -- '2'
+      else if eq-u32 i 1 then 53 -- '5'
+      else if eq-u32 i 2 then 56 -- '8'
+      else if eq-u32 i 3 then 69 -- 'E'
+      else if eq-u32 i 4 then 65 -- 'A'
+      else if eq-u32 i 5 then 70 -- 'F'
+      else if eq-u32 i 6 then 65 -- 'A'
+      else if eq-u32 i 7 then 53 -- '5'
+      else 45 -- '-'
     else
-      if eq-u32 i 9 then 69        -- 'E'
-      else if eq-u32 i 10 then 57  -- '9'
-      else if eq-u32 i 11 then 49  -- '1'
-      else if eq-u32 i 12 then 52  -- '4'
-      else if eq-u32 i 13 then 45  -- '-'
-      else if eq-u32 i 14 then 52  -- '4'
-      else if eq-u32 i 15 then 55  -- '7'
-      else if eq-u32 i 16 then 68  -- 'D'
-      else 65                      -- 'A'
+      if eq-u32 i 9 then 69 -- 'E'
+      else if eq-u32 i 10 then 57 -- '9'
+      else if eq-u32 i 11 then 49 -- '1'
+      else if eq-u32 i 12 then 52 -- '4'
+      else if eq-u32 i 13 then 45 -- '-'
+      else if eq-u32 i 14 then 52 -- '4'
+      else if eq-u32 i 15 then 55 -- '7'
+      else if eq-u32 i 16 then 68 -- 'D'
+      else 65 -- 'A'
   else
     if lt-u32 i 27 then
-      if eq-u32 i 18 then 45       -- '-'
-      else if eq-u32 i 19 then 57  -- '9'
-      else if eq-u32 i 20 then 53  -- '5'
-      else if eq-u32 i 21 then 67  -- 'C'
-      else if eq-u32 i 22 then 65  -- 'A'
-      else if eq-u32 i 23 then 45  -- '-'
-      else if eq-u32 i 24 then 67  -- 'C'
-      else if eq-u32 i 25 then 53  -- '5'
-      else 65                      -- 'A'
+      if eq-u32 i 18 then 45 -- '-'
+      else if eq-u32 i 19 then 57 -- '9'
+      else if eq-u32 i 20 then 53 -- '5'
+      else if eq-u32 i 21 then 67 -- 'C'
+      else if eq-u32 i 22 then 65 -- 'A'
+      else if eq-u32 i 23 then 45 -- '-'
+      else if eq-u32 i 24 then 67 -- 'C'
+      else if eq-u32 i 25 then 53 -- '5'
+      else 65 -- 'A'
     else
-      if eq-u32 i 27 then 66       -- 'B'
-      else if eq-u32 i 28 then 48  -- '0'
-      else if eq-u32 i 29 then 68  -- 'D'
-      else if eq-u32 i 30 then 67  -- 'C'
-      else if eq-u32 i 31 then 56  -- '8'
-      else if eq-u32 i 32 then 53  -- '5'
-      else if eq-u32 i 33 then 66  -- 'B'
-      else if eq-u32 i 34 then 49  -- '1'
-      else 49                      -- '1'
+      if eq-u32 i 27 then 66 -- 'B'
+      else if eq-u32 i 28 then 48 -- '0'
+      else if eq-u32 i 29 then 68 -- 'D'
+      else if eq-u32 i 30 then 67 -- 'C'
+      else if eq-u32 i 31 then 56 -- '8'
+      else if eq-u32 i 32 then 53 -- '5'
+      else if eq-u32 i 33 then 66 -- 'B'
+      else if eq-u32 i 34 then 49 -- '1'
+      else 49 -- '1'
 
 -- Register-only #[no-alloc] SHA-1 over virtual stream `key[0..key-len) || GUID || padding`.
 #[repr(C, value)]
@@ -414,7 +417,6 @@ data Sha1RegState = {
   sh-h2: U32,
   sh-h3: U32,
   sh-h4: U32,
-
 }
 proof ws-sha1-state-abi:
   Eq (SizeOf Sha1RegState) 20
@@ -694,8 +696,8 @@ handshake-write-upgrade-dma dst pos cap key-addr key-len =
   else if gt-u32 pos (wrapping-sub-u32 cap 129) then 0
   else do
     -- "HTTP/1.1 101 Switching Protocols\r\n" (34B)
-    p1 <- put8 dst pos 72 84 84 80 47 49 46 49     -- "HTTP/1.1"
-    p2 <- put8 dst p1 32 49 48 49 32 83 119 105    -- " 101 Swi"
+    p1 <- put8 dst pos 72 84 84 80 47 49 46 49 -- "HTTP/1.1"
+    p2 <- put8 dst p1 32 49 48 49 32 83 119 105 -- " 101 Swi"
     p3 <- put8 dst p2 116 99 104 105 110 103 32 80 -- "tching P"
     p4 <- put8 dst p3 114 111 116 111 99 111 108 115 -- "rotocols"
     p5 <- store-u8-at dst p4 13
@@ -703,18 +705,18 @@ handshake-write-upgrade-dma dst pos cap key-addr key-len =
     -- "Upgrade: websocket\r\n" (20B)
     p7 <- put8 dst p6 85 112 103 114 97 100 101 58 -- "Upgrade:"
     p8 <- put8 dst p7 32 119 101 98 115 111 99 107 -- " websock"
-    p9 <- put4 dst p8 101 116 13 10                -- "et\r\n"
+    p9 <- put4 dst p8 101 116 13 10 -- "et\r\n"
     -- "Connection: Upgrade\r\n" (21B)
     p10 <- put8 dst p9 67 111 110 110 101 99 116 105 -- "Connecti"
     p11 <- put8 dst p10 111 110 58 32 85 112 103 114 -- "on: Upgr"
-    p12 <- put4 dst p11 97 100 101 13                -- "ade\r"
-    p13 <- store-u8-at dst p12 10                    -- "\n"
+    p12 <- put4 dst p11 97 100 101 13 -- "ade\r"
+    p13 <- store-u8-at dst p12 10 -- "\n"
     -- "Sec-WebSocket-Accept: " (22B)
-    p14 <- put8 dst p13 83 101 99 45 87 101 98 83    -- "Sec-WebS"
-    p15 <- put8 dst p14 111 99 107 101 116 45 65 99  -- "ocket-Ac"
-    p16 <- put4 dst p15 99 101 112 116               -- "cept"
-    p17 <- store-u8-at dst p16 58                    -- ":"
-    p18 <- store-u8-at dst p17 32                    -- " "
+    p14 <- put8 dst p13 83 101 99 45 87 101 98 83 -- "Sec-WebS"
+    p15 <- put8 dst p14 111 99 107 101 116 45 65 99 -- "ocket-Ac"
+    p16 <- put4 dst p15 99 101 112 116 -- "cept"
+    p17 <- store-u8-at dst p16 58 -- ":"
+    p18 <- store-u8-at dst p17 32 -- " "
     -- 28-byte Base64(SHA-1(key || GUID))
     let accept-addr = wrapping-add-i64 dst (u32-to-i64 p18)
     n <- compute-accept-dma key-addr key-len accept-addr
@@ -722,7 +724,7 @@ handshake-write-upgrade-dma dst pos cap key-addr key-len =
       True -> 0
       False ->
         let p19 = wrapping-add-u32 p18 28 in
-        put4 dst p19 13 10 13 10                             -- "\r\n\r\n"
+        put4 dst p19 13 10 13 10 -- "\r\n\r\n"
 
 -- | Exact RFC 8441 `:protocol = websocket` matcher in DMA memory (`#[no-alloc]`).
 #[no-alloc]
@@ -790,9 +792,9 @@ rfc8441-write-ok-h3-dma dst pos cap =
   if lt-u32 cap 3 then 0
   else if gt-u32 pos (wrapping-sub-u32 cap 3) then 0
   else do
-    p1 <- store-u8-at dst pos 0   -- Required Insert Count = 0
-    p2 <- store-u8-at dst p1 0    -- Delta Base = 0
-    store-u8-at dst p2 217              -- 0xC0 | 25 = 0xD9 (RFC 9204 Appendix A index 25: :status 200)
+    p1 <- store-u8-at dst pos 0 -- Required Insert Count = 0
+    p2 <- store-u8-at dst p1 0 -- Delta Base = 0
+    store-u8-at dst p2 217 -- 0xC0 | 25 = 0xD9 (RFC 9204 Appendix A index 25: :status 200)
 
 -- | Canonical HTTP `200` status for RFC 8441 Extended `CONNECT` responses.
 #[inline(always)]
@@ -842,17 +844,17 @@ utf8-is-rejected st = eq-u8 st utf8-reject
 utf8-validate-step: U8 -> U8 -> U8
 utf8-validate-step st b =
   if eq-u8 st 0 then
-    if lt-u8 b 128 then 0                       -- 0x00..0x7F ASCII
-    else if lt-u8 b 194 then 1                  -- 0x80..0xC1 lone cont or overlong 2B
-    else if lt-u8 b 224 then 2                  -- 0xC2..0xDF 2-byte lead
-    else if eq-u8 b 224 then 4                  -- 0xE0 3-byte lead (next 0xA0..0xBF)
-    else if lt-u8 b 237 then 3                  -- 0xE1..0xEC 3-byte lead
-    else if eq-u8 b 237 then 5                  -- 0xED 3-byte lead (next 0x80..0x9F)
-    else if lt-u8 b 240 then 3                  -- 0xEE..0xEF 3-byte lead
-    else if eq-u8 b 240 then 7                  -- 0xF0 4-byte lead (next 0x90..0xBF)
-    else if lt-u8 b 244 then 6                  -- 0xF1..0xF3 4-byte lead
-    else if eq-u8 b 244 then 8                  -- 0xF4 4-byte lead (next 0x80..0x8F)
-    else 1                                      -- 0xF5..0xFF invalid
+    if lt-u8 b 128 then 0 -- 0x00..0x7F ASCII
+    else if lt-u8 b 194 then 1 -- 0x80..0xC1 lone cont or overlong 2B
+    else if lt-u8 b 224 then 2 -- 0xC2..0xDF 2-byte lead
+    else if eq-u8 b 224 then 4 -- 0xE0 3-byte lead (next 0xA0..0xBF)
+    else if lt-u8 b 237 then 3 -- 0xE1..0xEC 3-byte lead
+    else if eq-u8 b 237 then 5 -- 0xED 3-byte lead (next 0x80..0x9F)
+    else if lt-u8 b 240 then 3 -- 0xEE..0xEF 3-byte lead
+    else if eq-u8 b 240 then 7 -- 0xF0 4-byte lead (next 0x90..0xBF)
+    else if lt-u8 b 244 then 6 -- 0xF1..0xF3 4-byte lead
+    else if eq-u8 b 244 then 8 -- 0xF4 4-byte lead (next 0x80..0x8F)
+    else 1 -- 0xF5..0xFF invalid
   else if eq-u8 st 2 then
     if both (ge-u8 b 128) (lt-u8 b 192) then 0 else 1
   else if eq-u8 st 3 then
@@ -909,7 +911,6 @@ data ParserState = {
   ws-ps-pad0: U8,
   ws-ps-pad1: U16,
   ws-ps-max-frame-size: U64,
-
 }
 -- | Initialize server-side parser state (requires client frames to be masked,
 -- rejects RSV1/2/3).
@@ -949,7 +950,6 @@ data Header = {
   mask-key: U32,
   pad: U32,
   payload-len: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -1139,7 +1139,6 @@ data WsFrameResult = {
   next-utf8-state: U8,
   next-closed: U8,
   pad: U8,
-
 }
 #[inline(always)]
 #[no-alloc]

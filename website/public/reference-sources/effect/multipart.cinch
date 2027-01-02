@@ -1,25 +1,27 @@
--- | Explicit shared multipart sessions with borrowed byte I/O capabilities.
--- Callbacks preserve confirmed prefixes alongside arbitrary caller failures.
--- Session and part cells form an acyclic ownership graph; retained aliases see
--- progress, metadata updates and part completion through the same named effects.
-import text/quoted-printable as quoted-printable
-import effect/stream as stream
-import data/mutable/var as var
-import text/multipart as multipart
-import text/multipart hiding (headers, UnexpectedEnd, prefix)
-import text/mime (MediaResult, parse-media-type, media-base, media-parameters, parameter-find)
-import text/quoted-printable (Decoder, decoder, decoder-feed, decoder-error, decoder-capacity, decoder-end)
-import effect/stream hiding (UnexpectedEnd, ShortWrite, InvalidCount, reader, writer, read, write)
 import data/bool
 import data/bytes
 import data/list hiding (concat)
 import data/machine
 import data/mutable/var (Var)
+import data/mutable/var as var
 import data/nat
 import data/option hiding (from-list, map)
 import data/ordering
 import data/result hiding (from, map)
-import data/string (String, to-bytes, concat)
+import data/string (String, concat, to-bytes)
+import effect/stream hiding (InvalidCount, ShortWrite, UnexpectedEnd, read, reader, write, writer)
+import effect/stream as stream
+import text/mime (MediaResult, media-base, media-parameters, parameter-find, parse-media-type)
+import text/multipart hiding (UnexpectedEnd, headers, prefix)
+import text/multipart as multipart
+import text/quoted-printable (
+  Decoder, decoder, decoder-capacity, decoder-end, decoder-error, decoder-feed
+)
+-- | Explicit shared multipart sessions with borrowed byte I/O capabilities.
+-- Callbacks preserve confirmed prefixes alongside arbitrary caller failures.
+-- Session and part cells form an acyclic ownership graph; retained aliases see
+-- progress, metadata updates and part completion through the same named effects.
+import text/quoted-printable as quoted-printable
 
 export Error, ProtocolFailure, CallerFailure
 export InvalidCount, ShortWrite, AfterWrite, FinishedPart
@@ -1400,7 +1402,7 @@ form-drop-files form name = case form of
 -- | A failed cleanup retains both its typed error and exact retry capability.
 data Cleanup r e
   -- | Private action closure owns every key/handle needed for a later retry.
-  | Cleanup: Error e -> ( [IO, Mut r] Result (Error e) Unit) -> Cleanup r e
+  | Cleanup: Error e -> ([IO, Mut r] Result (Error e) Unit) -> Cleanup r e
 
 -- | Observe the original cleanup error without discarding pending ownership.
 cleanup-error: forall (r: Region) e. Cleanup r e -> Error e

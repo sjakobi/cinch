@@ -1,15 +1,18 @@
-import data/result
-import effect/arena
+-- expect: refuse "%1"
+import data/result (Err, Ok)
+import mem/heap (try-with-heap)
+import mem/heap as heap
 
-data Handle
-  | Handle: Int -> Handle
+data Resource
+  | Resource: Int -> Resource
 
-consume: (%1 h: Handle) -> Int
+consume: Resource %1 -> Int
 consume h = case h of
-  Handle n -> n
+  Resource n -> n
 
-bad: (%1 h: Handle) -> Int
-bad h = case with-arena (\tok -> consume h) of
+-- Linear `%1` binder cannot be captured inside `try-with-heap`'s unrestricted `([] a)` jump extent.
+bad: Resource %1 -> Int
+bad h = case try-with-heap (heap/fixed (4096: Usize)) (consume h) of
   Ok v -> v
   Err _ -> 0
 

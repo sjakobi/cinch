@@ -27,7 +27,10 @@ import data/bytes
 import data/core
 import data/machine
 import data/option hiding (from-list)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-len,
+  sb-new
+)
 import engine/types
 import prim/atomic
 
@@ -54,12 +57,10 @@ export coarse-date-byte, coarse-date-last-sec, coarse-date-to-string
 -- the backing DMA slab in place with zero heap allocations and zero atomic RC.
 data Wheel = {
   base: U64,
-
 }
 -- | Handle to a DMA-backed 1-second RFC 9110 HTTP Date cache.
 data CoarseClockCache = {
   base: U64,
-
 }
 -- Internal 16-byte POD result for O(1) bitmap scan (avoids tuple boxing).
 -- `wake-level`: 0..3 = wheel level, 4 = overflow, 5 = empty.
@@ -68,7 +69,6 @@ data WakeTarget = {
   wake-level: U32,
   wake-slot: U32,
   wake-ms: U64,
-
 }
 -- Sentinel index for empty intrusive list links and free node buckets.
 nil-idx: U32
@@ -679,28 +679,28 @@ store-ascii3 buf off c0 c1 c2 = do
 
 store-wday: U64 -> U64 -> [MVar] Unit
 store-wday buf wday =
-  if eq-u64 wday 0 then store-ascii3 buf 0 83 117 110       -- Sun
-  else if eq-u64 wday 1 then store-ascii3 buf 0 77 111 110  -- Mon
-  else if eq-u64 wday 2 then store-ascii3 buf 0 84 117 101  -- Tue
-  else if eq-u64 wday 3 then store-ascii3 buf 0 87 101 100  -- Wed
-  else if eq-u64 wday 4 then store-ascii3 buf 0 84 104 117  -- Thu
-  else if eq-u64 wday 5 then store-ascii3 buf 0 70 114 105  -- Fri
-  else store-ascii3 buf 0 83 97 116                         -- Sat
+  if eq-u64 wday 0 then store-ascii3 buf 0 83 117 110 -- Sun
+  else if eq-u64 wday 1 then store-ascii3 buf 0 77 111 110 -- Mon
+  else if eq-u64 wday 2 then store-ascii3 buf 0 84 117 101 -- Tue
+  else if eq-u64 wday 3 then store-ascii3 buf 0 87 101 100 -- Wed
+  else if eq-u64 wday 4 then store-ascii3 buf 0 84 104 117 -- Thu
+  else if eq-u64 wday 5 then store-ascii3 buf 0 70 114 105 -- Fri
+  else store-ascii3 buf 0 83 97 116 -- Sat
 
 store-month: U64 -> U64 -> [MVar] Unit
 store-month buf m =
-  if eq-u64 m 1 then store-ascii3 buf 8 74 97 110           -- Jan
-  else if eq-u64 m 2 then store-ascii3 buf 8 70 101 98      -- Feb
-  else if eq-u64 m 3 then store-ascii3 buf 8 77 97 114      -- Mar
-  else if eq-u64 m 4 then store-ascii3 buf 8 65 112 114     -- Apr
-  else if eq-u64 m 5 then store-ascii3 buf 8 77 97 121      -- May
-  else if eq-u64 m 6 then store-ascii3 buf 8 74 117 110     -- Jun
-  else if eq-u64 m 7 then store-ascii3 buf 8 74 117 108     -- Jul
-  else if eq-u64 m 8 then store-ascii3 buf 8 65 117 103     -- Aug
-  else if eq-u64 m 9 then store-ascii3 buf 8 83 101 112     -- Sep
-  else if eq-u64 m 10 then store-ascii3 buf 8 79 99 116     -- Oct
-  else if eq-u64 m 11 then store-ascii3 buf 8 78 111 118    -- Nov
-  else store-ascii3 buf 8 68 101 99                         -- Dec
+  if eq-u64 m 1 then store-ascii3 buf 8 74 97 110 -- Jan
+  else if eq-u64 m 2 then store-ascii3 buf 8 70 101 98 -- Feb
+  else if eq-u64 m 3 then store-ascii3 buf 8 77 97 114 -- Mar
+  else if eq-u64 m 4 then store-ascii3 buf 8 65 112 114 -- Apr
+  else if eq-u64 m 5 then store-ascii3 buf 8 77 97 121 -- May
+  else if eq-u64 m 6 then store-ascii3 buf 8 74 117 110 -- Jun
+  else if eq-u64 m 7 then store-ascii3 buf 8 74 117 108 -- Jul
+  else if eq-u64 m 8 then store-ascii3 buf 8 65 117 103 -- Aug
+  else if eq-u64 m 9 then store-ascii3 buf 8 83 101 112 -- Sep
+  else if eq-u64 m 10 then store-ascii3 buf 8 79 99 116 -- Oct
+  else if eq-u64 m 11 then store-ascii3 buf 8 78 111 118 -- Nov
+  else store-ascii3 buf 8 68 101 99 -- Dec
 
 #[inline(always)]
 digit-u8: U64 -> U8
@@ -750,21 +750,21 @@ format-imf-fixdate buf unix-sec = do
   let month = if lt-u64 mp 10 then wrapping-add-u64 mp 3 else wrapping-sub-u64 mp 9
   let year = if le-u64 month 2 then wrapping-add-u64 y0 1 else y0
   _ <- store-wday buf wday
-  _ <- raw-store-u8 (addr-at buf 3) 44        -- ','
-  _ <- raw-store-u8 (addr-at buf 4) 32        -- ' '
+  _ <- raw-store-u8 (addr-at buf 3) 44 -- ','
+  _ <- raw-store-u8 (addr-at buf 4) 32 -- ' '
   _ <- store-two-digits buf 5 day
-  _ <- raw-store-u8 (addr-at buf 7) 32        -- ' '
+  _ <- raw-store-u8 (addr-at buf 7) 32 -- ' '
   _ <- store-month buf month
-  _ <- raw-store-u8 (addr-at buf 11) 32       -- ' '
+  _ <- raw-store-u8 (addr-at buf 11) 32 -- ' '
   _ <- store-four-digits buf 12 year
-  _ <- raw-store-u8 (addr-at buf 16) 32       -- ' '
+  _ <- raw-store-u8 (addr-at buf 16) 32 -- ' '
   _ <- store-two-digits buf 17 hour
-  _ <- raw-store-u8 (addr-at buf 19) 58       -- ':'
+  _ <- raw-store-u8 (addr-at buf 19) 58 -- ':'
   _ <- store-two-digits buf 20 minute
-  _ <- raw-store-u8 (addr-at buf 22) 58       -- ':'
+  _ <- raw-store-u8 (addr-at buf 22) 58 -- ':'
   _ <- store-two-digits buf 23 second
-  _ <- raw-store-u8 (addr-at buf 25) 32       -- ' '
-  store-ascii3 buf 26 71 77 84                -- "GMT"
+  _ <- raw-store-u8 (addr-at buf 25) 32 -- ' '
+  store-ascii3 buf 26 71 77 84 -- "GMT"
 
 -- | Refresh the cached 29-byte RFC 9110 `Date:` value if and only if
 -- `unix-sec /= last-sec` (or on initial call). Returns `True` when reformatted

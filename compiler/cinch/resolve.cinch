@@ -1,12 +1,13 @@
 import algebra/semigroup
 import cinch/ast
 import cinch/ast as ast
+import cinch/builtin/names (sealed-cell-types)
 import cinch/builtin (
   box-declaration, builtin-declarations, finite-index-declaration, represent-class-declaration,
   unbox-declarations, vector-declaration
 )
 import cinch/contracts (
-  declaration-references, imported-class-references, interface-declarations,
+  declaration-references, decls-mention-name, imported-class-references, interface-declarations,
   interface-fixity-header, kernel-references, materialize-externals, overload-references,
   public-global, reference-index, reference-index-from, referenced
 )
@@ -56,7 +57,7 @@ import cinch/resolve/scope (
   opaque-name-reserved
 )
 import cinch/resolve/scope (
-  orphan-group-signatures, own-bindings, pattern-names, patterns-names, qualify, rename-pat,
+  do-binder-name, orphan-group-signatures, own-bindings, pattern-names, patterns-names, qualify, rename-pat,
   rename-pats
 )
 import cinch/resolve/scope (
@@ -68,7 +69,8 @@ import cinch/resolve/scope (
 import cinch/resolve/scope (
   split-symbol-slash, vector-alternative, view-index, visible-lookup, visible-origin, visible-scopes
 )
-import cinch/resolve/attribute (validate-program-attributes)
+import cinch/resolve/attribute (validate-program-attributes-with)
+import cinch/resolve/iface-attr (extract-interface-typed-attrs)
 import cinch/resolve/shapes (resolve-shapes, structural-contracts)
 import cinch/resolve/slots (lower-slots)
 import cinch/soa/index (u64-to-nat-clamped)
@@ -81,7 +83,7 @@ import text/lex (span-end, span-start)
 import text/lex/token (Span)
 import text/scan (string-drop, string-starts-with, string-strip)
 
-export build-scope
+export build-scope, source-binding-scopes
 export MacroNamespaces (..), lookup-macro, macro-namespaces, mutation-source-spelling
 export ResolutionCache, empty-resolution-cache, prepare-resolution-cache, add-resolution-scope
 export PreparedScope (..), prepare-interface-scope, prepare-admitted-resolution-with,
@@ -118,7 +120,7 @@ macro-namespaces modules headers =
   case module-order (map macro-header modules) (reference-index (map (\r -> (r: Scoped).name) imported)) of
     (ordered, blocked) ->
       let all-sources = reference-index (map (\r -> (r: Module).name) ordered) in
-      MacroNamespaces (macro-scope-order all-sources ordered (scope-index (reverse imported) empty) empty)
+      MacroNamespaces (collect-binding-scopes all-sources ordered (scope-index (reverse imported) empty) empty)
 external-macro-headers: HashMap String Bool -> list/List Module -> list/List Scoped
 external-macro-headers sources headers = case headers of
   [] -> []
@@ -131,7 +133,7 @@ external-names home declarations = case declarations of
   (DExternal site name role declared-type metadata) : rest -> (Binding name home (GlobalId home name (GlobalSymbol name))) : (external-names home rest)
   other : rest -> external-names home rest
 macro-header: Module -> Module
-macro-header m = Module (m.span) (m.name) (decl-spine (m.span) (map macro-declaration (module-decls m)))
+macro-header m = Module (m.span) (m.name) (map macro-declaration (module-decls m))
 macro-declaration: Decl -> Decl
 macro-declaration declaration = case declaration of
   DStage s (DDeclarationMacro at name patterns body) -> DMacroBinding s name
@@ -140,15 +142,27 @@ macro-declaration declaration = case declaration of
   DMacro s (DFun at name clauses) -> DMacroBinding s name
   DMacro s (DSig at name ty) -> DMacroBinding s name
   other -> declaration
-macro-scope-order: HashMap String Bool -> list/List Module -> HashMap String Scoped -> HashMap String (list/List Binding) -> HashMap String (list/List Binding)
-macro-scope-order all-sources ordered done scopes = case ordered of
+-- Surface bindings for passes which run before ordinary body resolution.
+-- Use the same visibility, selection and re-export rules as build-scope.
+-- The main resolver still owns diagnostics for the completed program.
+source-binding-scopes: list/List Module -> HashMap String (list/List Binding)
+source-binding-scopes modules =
+  let sources = reference-index (map (\r -> (r: Module).name) modules)
+      -- Interface-only imports do not have a source body to wait for.
+      imports = list/concat-map (\m -> declared-imports (module-decls m) []) modules
+      external = reference-index (filter (\home -> not (referenced home sources)) imports)
+  in case module-order modules external of
+    (ordered, blocked) -> collect-binding-scopes sources (ordered <> blocked) empty empty
+
+collect-binding-scopes: HashMap String Bool -> list/List Module -> HashMap String Scoped -> HashMap String (list/List Binding) -> HashMap String (list/List Binding)
+collect-binding-scopes all-sources ordered done scopes = case ordered of
   [] -> scopes
   m : rest -> let (declared, visible, views, diagnostics) = module-visibility m done [] [] in
     let home = m.name in
     let (surface, errors) = (case export-items (module-decls m) of
       [] -> (if has-export-declaration (module-decls m) then [] else declared, [])
       first : more -> build-exports home all-sources (module-decls m) (first : more) (binding-index visible) (view-index views) (BindingRows [] empty) done) in
-    macro-scope-order all-sources rest (hash-map/insert home (Scoped home surface [] visible empty) done) (hash-map/insert home visible scopes)
+    collect-binding-scopes all-sources rest (hash-map/insert home (Scoped home surface [] visible empty) done) (hash-map/insert home visible scopes)
 lookup-macro: MacroNamespaces -> String -> String -> Option (String, String)
 lookup-macro names owner spelling = case macro-site-binding names owner spelling of
   Some binding | macro-binding binding -> Some ((binding-owner binding), string-drop 7 (binding-symbol binding))
@@ -217,9 +231,16 @@ parameter-names params = case params of
   [] -> []
   p : rest -> (p.name) : (parameter-names rest)
 
+has-path-sep: list/List Char -> Bool
+has-path-sep cs = case cs of
+  [] -> False
+  c : rest -> let n = code c in n == 46 || n == 47 || has-path-sep rest
+
 is-pattern-var-name: String -> Bool
 is-pattern-var-name name = case unpack name of
-  c : rest -> let code = code c in (code >= 97 && code <= 122) || code == 95
+  c : rest ->
+    let n = code c in
+    ((n >= 97 && n <= 122) || n == 95) && not (has-path-sep rest)
   [] -> False
 
 pattern-type-vars: TypeExpr -> list/List String
@@ -366,7 +387,7 @@ rename-do: Visible -> list/List String -> Expr -> (Expr, list/List Diagnostic)
 rename-do visible locals statements = case statements of
   EArgsEnd sp -> (statements, [])
   EArg sp (EBind at name rhs) rest | string-starts-with "#using-default:" name ->
-    let binder = string-drop 15 name
+    let binder = do-binder-name name
         res-name = "#using_res"
         close-syntax = ELam at [PVar at res-name] (EApp at (EVar at "dispose") (EVar at res-name)) in
     (case rename-expr visible locals rhs of
@@ -375,15 +396,9 @@ rename-do visible locals statements = case statements of
           let pair = ETuple at (EArg at value (EArg at close (EArgsEnd at))) in
           case rename-do visible (if binder == "_" then locals else binder : locals) rest of
             (more, others) -> (EArg sp (EBind at (string/concat "#using:" binder) pair) more, errors <> close-errors <> others))
-  EArg sp (EBind at name rhs) rest | string-starts-with "#using:" name ->
-    let binder = string-drop 7 name in
-    (case rename-expr visible locals rhs of
-      (value, errors) ->
-        case rename-do visible (if binder == "_" then locals else binder : locals) rest of
-          (more, others) -> (EArg sp (EBind at name value) more, errors <> others))
   EArg sp (EBind at name rhs) rest -> (case rename-expr visible locals rhs of
     (value, errors) ->
-      let real-name = if string-starts-with "#try:" name then string-drop 5 name else name in
+      let real-name = do-binder-name name in
       case rename-do visible (if real-name == "_" then locals else real-name : locals) rest of
         (more, others) -> (EArg sp (EBind at name value) more, errors <> others))
   EArg sp (EDoLet at simple bindings) rest ->
@@ -501,6 +516,7 @@ rename-expr visible locals e = case e of
   ELitInt s digits -> (e, [])
   ELitFloat s digits -> (e, [])
   ELitStr s text -> (e, [])
+  ELitBytes _ _ -> (e, [])
   ELitSym s text -> (e, [])
   ELitChar s text -> (e, [])
   EUnit s -> (e, [])
@@ -620,6 +636,8 @@ rename-expr visible locals e = case e of
       (rhs, more) -> (EGuarded s condition rhs, errors <> more)
   EForget s atoms x -> case rename-expr visible locals x of
     (value, errors) -> (EForget s (type-arg-spine s (map (rename-predicate visible locals) (type-args-of atoms))) value, errors)
+  EAttr s attr x -> case rename-expr visible locals x of
+    (value, errors) -> (EAttr s attr value, errors)
   ETypeApp s x ty -> case rename-expr visible locals x of
     (renamed, errors) -> (ETypeApp s renamed (rename-type visible locals ty), errors)
   EAnn s x ty -> case rename-expr visible (annotation-type-locals ty <> locals) x of
@@ -741,6 +759,11 @@ rename-instance-members-with visible locals all members = case members of
   DResolveClause s label edges guard body ->
     case rename-instance-members-with visible locals (method-scopes (decls-of body)) body of
       (renamed, errors) -> (DResolveClause s label edges (rename-type visible locals guard) renamed, errors)
+  -- Keep the local method name until the checked class supplies its slot.
+  DInlineHint s name (Err message) -> (members, fail s message)
+  DInlineHint s name (Ok hint) ->
+    if hint == "inlinehint" || hint == "alwaysinline" || hint == "noinline" then (members, [])
+    else (members, fail s "only inline hints are supported on instance methods")
   DSig s name ty -> (DSig s name (rename-type visible locals ty), [])
   DFun s name clauses -> case rename-member-clauses visible (method-locals name all <> locals) clauses of
     (renamed, errors) -> (DFun s name renamed, errors)
@@ -784,7 +807,7 @@ reserved-primitive-message name = if name == c-scalar-name name then name <> " i
   else "a C ABI scalar cannot be redefined (builtin type " <> name <> ")"
 structural-class-head: TypeExpr -> Bool
 structural-class-head ty = case ty of
-  TName s name -> has-name name ["Copy", "Share", "Kernel", "Boxed", "Direct", "Concurrent", "ParSafe", "Runtime"]
+  TName s name -> has-name name ["Copy", "Share", "Kernel", "Boxed", "Direct", "Concurrent", "ParSafe", "Runtime", "Apart", "ReprInto"]
   TApp s head args -> structural-class-head head
   other -> False
 -- Generated names belong to the destination module. Their templates see
@@ -855,7 +878,7 @@ rename-decl machines home visible declarations methods d = case d of
             [] -> (ctor, ty)
             _ -> (ctor, TForall s (forall-param-spine s (map (\n -> TypeParam s n None True) hidden)) ty)
     in rename-decl machines home visible declarations methods (DData s name params (map close (ctors <> extra)))
-  DData s name params ctors -> if has-name name ["TVar", "MVarCell", "AtomicCell", "RwLockCell", "ChannelCell", "SelectCell"] then ([], fail s ("the builtin kernel " <> name <> " carrier cannot be redefined")) else if has-name name ["Array", "Tensor", "Columnar"] then ([], fail s "a builtin array primitive cannot be redefined")
+  DData s name params ctors -> if has-name name sealed-cell-types then ([], fail s ("the builtin kernel " <> name <> " carrier cannot be redefined")) else if has-name name ["Array", "Tensor", "Columnar"] then ([], fail s "a builtin array primitive cannot be redefined")
     else if has-name name ["Ref", "Mut", "Thunk", "Lazy", "Later"] then ([], fail s "a builtin ownership type cannot be redefined")
     else ([DData s (global-name home name) (rename-params visible [] params)
     (rename-ctors home visible (parameter-names params) ctors)], [])
@@ -878,7 +901,7 @@ rename-decl machines home visible declarations methods d = case d of
     let pvars = pattern-type-vars args in
     ([DDataInstance s (type-name visible [] fam) (rename-type visible pvars args)
       (rename-ctors home visible pvars ctors)], [])
-  DRecord s name params fields -> if has-name name ["TVar", "MVarCell", "AtomicCell", "RwLockCell", "ChannelCell", "SelectCell"] then ([], fail s ("the builtin kernel " <> name <> " carrier cannot be redefined as a record")) else if has-name name ["Array", "Tensor", "Columnar"] then
+  DRecord s name params fields -> if has-name name sealed-cell-types then ([], fail s ("the builtin kernel " <> name <> " carrier cannot be redefined as a record")) else if has-name name ["Array", "Tensor", "Columnar"] then
     ([], fail s "a builtin array primitive cannot be redefined as a record")
     else if has-name name ["Ref", "Mut", "Thunk", "Lazy", "Later"] then ([], fail s "a builtin ownership type cannot be redefined")
     else ((DRecord s (global-name home name) (rename-params visible [] params)
@@ -888,10 +911,10 @@ rename-decl machines home visible declarations methods d = case d of
     else ([DCodata s (global-name home name) (rename-params visible [] params)
       (rename-record-fields False visible (parameter-names params) observations)], [])
   DClass s name params members ->
-    if has-name name ["Copy", "Share", "Kernel", "Boxed", "Direct", "Concurrent", "ParSafe", "Runtime"] then ([], fail s "Copy, Share, Kernel, Boxed, Direct, Concurrent, ParSafe and Runtime are compiler-known classes and cannot be declared") else
+    if has-name name ["Copy", "Share", "Kernel", "Boxed", "Direct", "Concurrent", "ParSafe", "Runtime", "Apart", "ReprInto"] then ([], fail s "Copy, Share, Kernel, Boxed, Direct, Concurrent, ParSafe, Runtime, Apart and ReprInto are compiler-known classes and cannot be declared") else
       case rename-class-members home name visible (parameter-names params) (decls-of members) of
         (renamed, errors) -> ([DClass s (defining-symbol home name visible) (rename-params visible [] params) (decl-spine s renamed)], errors)
-  DRefine s name params binder predicate -> if has-name name ["TVar", "MVarCell", "AtomicCell", "RwLockCell", "ChannelCell", "SelectCell"] then ([], fail s ("the builtin kernel " <> name <> " carrier cannot be redefined as a refinement")) else
+  DRefine s name params binder predicate -> if has-name name sealed-cell-types then ([], fail s ("the builtin kernel " <> name <> " carrier cannot be redefined as a refinement")) else
     let names = parameter-names params in
     let renamed-binder = case binder of TypeParam at local kind only -> TypeParam at local (case kind of None -> None; Some carrier -> Some (rename-type visible names carrier)) only in
     ([DRefine s (global-name home name) (rename-params visible [] params) renamed-binder
@@ -932,7 +955,9 @@ rename-decl machines home visible declarations methods d = case d of
   DModuleProfile s profile ->
     if profile == "jpl" then ([DModuleProfile s "jpl", DModuleProfile s ("mod-jpl:" <> home)], [])
     else if profile == "deny-warnings" then ([DModuleProfile s ("mod-deny-warnings:" <> home)], [])
+    else if profile == "no-alloc" then ([DModuleProfile s ("mod-no-alloc:" <> home)], [])
     else if string-starts-with "allow:" profile then ([DModuleProfile s ("mod-allow:" <> home <> ":" <> string-drop 6 profile)], [])
+    else if string-starts-with "warn:" profile then ([DModuleProfile s ("mod-warn:" <> home <> ":" <> string-drop 5 profile)], [])
     else if string-starts-with "deny:" profile then ([DModuleProfile s ("mod-deny:" <> home <> ":" <> string-drop 5 profile)], [])
     else ([DModuleProfile s profile], [])
   DImport s path mods alias members hidden args -> ([], [])
@@ -1287,9 +1312,24 @@ rename-law visible locals syntax = case syntax of
       (second, more) -> (LawEquation first second, errors <> more)
   LawProposition ty -> (LawProposition (rename-type visible locals ty), [])
 
+chunk-decls-loop: Nat -> Nat -> list/List Decl -> list/List Decl -> list/List (list/List Decl) -> list/List (list/List Decl)
+chunk-decls-loop width remaining items group acc = case items of
+  [] -> case group of
+    [] -> reverse acc
+    _ -> reverse (reverse group : acc)
+  first : rest ->
+    if remaining <= 1 then chunk-decls-loop width width rest [] (reverse (first : group) : acc)
+    else chunk-decls-loop width (remaining - 1) rest (first : group) acc
+
+prepend-rev-list: forall a. list/List a -> list/List a -> list/List a
+prepend-rev-list items acc = case items of
+  [] -> acc
+  first : rest -> prepend-rev-list rest (first : acc)
+
 #[diverges]
 rename-decls: MachineIndex -> String -> Visible -> list/List Decl -> (list/List Decl, list/List Diagnostic)
-rename-decls machines home visible ds = rename-decls-with machines home visible ds (method-scopes ds) ds
+rename-decls machines home visible ds =
+  rename-decls-with machines home visible ds (method-scopes ds) ds
 #[diverges]
 rename-decls-with: MachineIndex -> String -> Visible -> list/List Decl -> HashMap String (list/List String) -> list/List Decl -> (list/List Decl, list/List Diagnostic)
 rename-decls-with machines home visible all methods ds = case ds of
@@ -1407,9 +1447,13 @@ prepare-resolution-cache scopes ready =
   let ordered = ready.interfaces-members in
   ResolutionCache scopes (Some (ordered, extend-declarations scopes initial-declarations ordered))
 
-add-resolution-scope: PreparedScope -> ResolutionCache -> ResolutionCache
-add-resolution-scope entry (ResolutionCache scopes prefix) =
-  ResolutionCache (hash-map/insert (entry.scope-header.name) entry scopes) prefix
+add-resolution-scope: LoadedInterface -> PreparedScope -> ResolutionCache -> ResolutionCache
+add-resolution-scope iface entry (ResolutionCache scopes prefix) =
+  let scopes1 = hash-map/insert (entry.scope-header.name) entry scopes
+      prefix1 = case prefix of
+        Some (base, prepared) -> Some (base <> [iface], extend-declarations scopes1 prepared [iface])
+        None -> None
+  in ResolutionCache scopes1 prefix1
 
 -- Declaration positions determine precedence. Reuse requires the exact
 -- ordered prefix, even when every individual digest is already cached.
@@ -1529,7 +1573,7 @@ resolve-context-with prepared p available base checked = case p of
     let imported = (case prepared of
       Some (PreparedDeclarations externals records indexed headers known scopes) -> known
       None -> reference-index (map (\r -> (r: LoadedInterface).name) available)) in
-    case validate-modules sources imported modules empty <> validate-program-attributes modules of
+    case validate-modules sources imported modules empty <> validate-program-attributes-with (extract-interface-typed-attrs available) modules of
       [] -> let (sorted, stuck) = module-order modules imported
                 ready = resolve-shapes available sorted
             in case ((ready, stuck), prepared) of
@@ -1537,18 +1581,18 @@ resolve-context-with prepared p available base checked = case p of
           -- Lexical lookup reaches package scopes only through an import
           -- or Prelude. The ordered resolution result needs source rows
           -- alone, since the package declarations already have a separate index.
-          finish-resolution p sp ordered sources prepared
+          finish-resolution (case checked of [] -> True; _ -> False) p sp ordered sources prepared
             (resolve-ordered (index-machines ordered) sources ordered blocked [] scopes base [] checked []) [] base
         ((ordered, blocked), None) ->
           let targets = import-target-index ordered (reference-index ["prelude", "prelude"]) in
           case interface-contexts empty targets available of
-            (interfaces, headers) -> finish-resolution p sp ordered sources prepared
+            (interfaces, headers) -> finish-resolution (case checked of [] -> True; _ -> False) p sp ordered sources prepared
               (resolve-ordered (index-machines ordered) sources ordered blocked (reverse interfaces) (scope-index interfaces empty) base [] checked [])
               headers base
       errors -> (p, errors, False)
 
-finish-resolution: Program -> Span -> list/List Module -> HashMap String Bool -> Option PreparedDeclarations -> (list/List Scoped, HashMap String Scoped, list/List Diagnostic) -> list/List Module -> list/List Binding -> (Program, list/List Diagnostic, Bool)
-finish-resolution p sp modules sources prepared resolution headers base = case resolution of
+finish-resolution: Bool -> Program -> Span -> list/List Module -> HashMap String Bool -> Option PreparedDeclarations -> (list/List Scoped, HashMap String Scoped, list/List Diagnostic) -> list/List Module -> list/List Binding -> (Program, list/List Diagnostic, Bool)
+finish-resolution reuse-visible p sp modules sources prepared resolution headers base = case resolution of
   (done, indexed, []) ->
     let source-surfaces = (case prepared of Some package -> done; None -> source-scopes sources done) in
     let (select, imported-records, imported-record-index) = resolution-declarations prepared sources done source-surfaces in
@@ -1561,10 +1605,10 @@ finish-resolution p sp modules sources prepared resolution headers base = case r
     let header-index = (case prepared of
       Some (PreparedDeclarations externals names indexed-records imports known scopes) -> index-module-names (reverse modules) imports
       None -> module-name-index (modules <> headers)) in
-    let contexts = source-contexts header-index indexed source-surfaces prelude-available (records, record-index) base in
-    -- Package scopes contain only DExternal, DInterface and refusal
-    -- stubs. Their syntax contributes no source references.
-    let own-references = declaration-references builtin-declarations <> scoped-references source-surfaces in
+    let (contexts, own-refs-tail) = parBoth
+          (\() -> source-contexts reuse-visible header-index indexed source-surfaces prelude-available (records, record-index) base)
+          (\() -> scoped-references source-surfaces) in
+    let own-references = declaration-references builtin-declarations <> own-refs-tail in
     let surface-references = export-references source-surfaces <> record-context-references contexts in
     let reference-set = reference-index-from surface-references (reference-index own-references) in
     let candidates = select reference-set in
@@ -1588,14 +1632,14 @@ finish-resolution p sp modules sources prepared resolution headers base = case r
         let
           needs-represent =
             not (referenced "b.Represent" all-reference-set || referenced "b.represent-to" all-reference-set || referenced "b.represent-from" all-reference-set)
-            && referenced "b.Represent" (reference-index (declaration-references body))
+            && decls-mention-name "b.Represent" body
           final-body = if needs-represent then represent-class-declaration : body else body
           retained = case (prepared, errors) of
             (Some package, []) -> True
             other -> False
         in case lower-slots final-body of
           (expanded, slot-errors) ->
-            (Program sp [Module sp "Main" (decl-spine sp (contexts <> expanded))], errors <> slot-errors, retained)
+            (Program sp [Module sp "Main" (contexts <> expanded)], errors <> slot-errors, retained)
   (done, indexed, errors) -> (p, errors, False)
 
 package-scopes: HashMap String Bool -> list/List Scoped -> list/List Scoped
@@ -1635,15 +1679,23 @@ source-scopes sources done = case done of
   [] -> []
   s : rest -> if referenced (s.name) sources then s : (source-scopes sources rest) else source-scopes sources rest
 
+parallel-declaration-references: list/List Decl -> list/List String
+parallel-declaration-references ds =
+  let n = list/length-nat ds
+  in if n < 48 then declaration-references ds
+     else let width = if n <= 128 then 16 else 32
+              chunks = chunk-decls-loop width width ds [] []
+              parts = parMap (\batch -> declaration-references batch) chunks
+          in foldl (\acc part -> prepend-rev-list part acc) [] parts
 scoped-references: list/List Scoped -> list/List String
 scoped-references scopes = case scopes of
   [] -> []
-  (Scoped home surface body bindings abstracts) : rest -> declaration-references body <> scoped-references rest
+  (Scoped home surface body bindings abstracts) : rest -> parallel-declaration-references body <> scoped-references rest
 
 -- The fragment backend uses one aggregate, but checked interface output
 -- must still know each source module's public aliases and declarations.
-source-contexts: HashMap String Module -> HashMap String Scoped -> list/List Scoped -> Option String -> (list/List String, HashMap String Bool) -> list/List Binding -> list/List Decl
-source-contexts available all-scopes scopes prelude records base = case scopes of
+source-contexts: Bool -> HashMap String Module -> HashMap String Scoped -> list/List Scoped -> Option String -> (list/List String, HashMap String Bool) -> list/List Binding -> list/List Decl
+source-contexts reuse-visible available all-scopes scopes prelude records base = case scopes of
   [] -> []
   (Scoped name surface body bindings abstracts) : rest ->
     let source = hash-map/lookup name available in
@@ -1652,7 +1704,7 @@ source-contexts available all-scopes scopes prelude records base = case scopes o
     let begin = u64-to-nat-clamped (span-start at)
         finish = u64-to-nat-clamped (span-end at)
     in (DSource at name
-      (record-source-context source all-scopes records base
+      (record-source-context reuse-visible bindings source all-scopes records base
       (JObj "module" (JStr name)
         (JObj "source_start" (JNum (to-int begin))
           (JObj "source_end" (JNum (to-int finish))
@@ -1660,7 +1712,7 @@ source-contexts available all-scopes scopes prelude records base = case scopes o
               (JObj "exports" (export-surface-json (export-exposure declarations) (select-phase False surface))
                 (JObj "declarations" (symbols-json body)
                   (JObj "imports" (strings-json (module-imports name declarations prelude base surface body))
-                    (JObj "fixities" (fixity-json (indexed-exported-fixities name available (surface-names surface))) JObjEnd))))))))))) : (source-contexts available all-scopes rest prelude records base)
+                    (JObj "fixities" (fixity-json (indexed-exported-fixities name available (surface-names surface))) JObjEnd))))))))))) : (source-contexts reuse-visible available all-scopes rest prelude records base)
 
 -- What each exported name was written with. `T (..)` marks the name
 -- full; a plain `export T` marks it abstract. A name absent from the
@@ -1828,28 +1880,16 @@ visible-record-index records bindings found = case bindings of
   binding : rest -> let symbol = (binding-symbol binding) in
     visible-record-index records rest
       (if referenced symbol records then hash-map/insert symbol True found else found)
-record-source-context: Option Module -> HashMap String Scoped -> (list/List String, HashMap String Bool) -> list/List Binding -> Json -> Json
-record-source-context source scopes records base document =
-  JObj "abstract_types" (strings-json (module-abstract-types source scopes base)) (record-scope-context source scopes records base document)
-record-scope-context: Option Module -> HashMap String Scoped -> (list/List String, HashMap String Bool) -> list/List Binding -> Json -> Json
-record-scope-context source scopes records base document = case records of
-  ([], index) -> document
-  (names, index) -> JObj "record_scope" (strings-json (module-record-scope source scopes names index base)) document
-
--- The type symbols this module's body may not construct, update, match on
--- or read fields of: everything it sees from another module whose
--- declaring module exports it abstractly. A facade re-export inherits the
--- declaring answer, so this is the same set every importer computes.
-module-abstract-types: Option Module -> HashMap String Scoped -> list/List Binding -> list/List String
-module-abstract-types source scopes base = case source of
-  None -> []
-  Some m -> case module-visibility m scopes base [] of
-    (declared, visible, views, errors) -> abstract-symbols (imported-abstracts m visible scopes)
-module-record-scope: Option Module -> HashMap String Scoped -> list/List String -> HashMap String Bool -> list/List Binding -> list/List String
-module-record-scope source scopes names records base = case source of
-  None -> []
-  Some m -> case module-visibility m scopes base [] of
-    (declared, visible, views, errors) -> visible-record-symbols (visible-record-index records visible empty) names
+record-source-context: Bool -> list/List Binding -> Option Module -> HashMap String Scoped -> (list/List String, HashMap String Bool) -> list/List Binding -> Json -> Json
+record-source-context reuse-visible bindings source scopes records base document = case source of
+  None -> JObj "abstract_types" JArrEnd (case records of ([], _) -> document; _ -> JObj "record_scope" JArrEnd document)
+  Some m ->
+    let visible = if reuse-visible then bindings else case module-visibility m scopes base [] of (_, v, _, _) -> v
+        abs-json = strings-json (abstract-symbols (imported-abstracts m visible scopes))
+        with-rec = case records of
+          ([], _) -> document
+          (names, index) -> JObj "record_scope" (strings-json (visible-record-symbols (visible-record-index index visible empty) names)) document
+    in JObj "abstract_types" abs-json with-rec
 
 -- Retain consumed imports and the parser's definition-owned fixity facts
 -- before elaboration drops source declarations. Reexport metadata carries

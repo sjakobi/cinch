@@ -28,10 +28,11 @@
 -- D2 (operators are class methods with per-module fixity
 -- declarations), so no per-type operator stand-ins are defined here.
 
-import category/functor
 import category/applicative
+import category/functor
 import category/monad
 
+#[role(representational)]
 data Identity a
   | Identity: a -> Identity a
 

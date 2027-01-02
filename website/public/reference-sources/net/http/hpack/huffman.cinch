@@ -147,14 +147,12 @@ trie-leaf-bit = 2147483648 -- 0x80000000
 data Table = {
   slab-addr: U64,
   slab-bytes: U64,
-
 }
 -- | 8-byte POD result from `hpack-huffman-encode-raw` / `hpack-huffman-decode-raw`.
 #[repr(C, value)]
 data HpackHuffmanResult = {
   hr-status: U32,
   hr-len: U32,
-
 }
 #[inline(always)]
 #[no-alloc]

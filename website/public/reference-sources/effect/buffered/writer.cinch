@@ -1,10 +1,3 @@
--- | Buffered byte output with sticky failures, exact partial progress and independently owned reservations.
--- Buffered input is snapshotted into immutable chunk spines. Flushes join once,
--- retain an unwritten suffix on failure, and never expose private buffer storage.
-import effect/buffered/core as core
-import effect/buffered/core hiding (ShortWrite)
-import effect/io
-import effect/stream (ByteWriter)
 import data/bool
 import data/bytes
 import data/bytes/build as build
@@ -15,7 +8,17 @@ import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import effect/buffered/core hiding (ShortWrite)
+-- | Buffered byte output with sticky failures, exact partial progress and independently owned reservations.
+-- Buffered input is snapshotted into immutable chunk spines. Flushes join once,
+-- retain an unwritten suffix on failure, and never expose private buffer storage.
+import effect/buffered/core as core
+import effect/io
+import effect/stream (ByteWriter)
 
 export Writer, BufferSpace
 export writer, sized, from-stream, from-stream-sized
@@ -23,7 +26,8 @@ export size, buffered, available
 export reset, reset-self, rebuffer, as-sink
 export write, write-byte, write-rune, write-char, write-text, write-text-bytes
 export flush, read-from, flush-through, sink, finish
-export space, buffer-space-capacity, buffer-space-length, buffer-space-append, buffer-space-reserve, buffer-space-bytes, write-space
+export space, buffer-space-capacity, buffer-space-length, buffer-space-append, buffer-space-reserve,
+  buffer-space-bytes, write-space
 
 -- | An advanced buffered output with immutable private pending chunks and sticky failure state.
 data Writer

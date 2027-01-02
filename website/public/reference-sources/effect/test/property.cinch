@@ -14,18 +14,22 @@
 -- and reuse the exact same pure action functions with `prop-check-machine` for
 -- fast native randomized simulation over large or unbounded state spaces.
 
-import data/nat as nat
-import data/int as int
 import data/bool
 import data/finite (Finite, enumerate)
 import data/int hiding (neg, rem)
+import data/int as int
 import data/list
 import data/machine hiding (Finite)
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/nat as nat
 import data/non-zero as non-zero
 import data/option hiding (map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, from-int, length, from-i64, concat, sb-len)
+import data/string hiding (concat, from-i64, from-int, length, sb-is-empty, sb-len)
 import relation/eq
 
 export Gen, ChoiceSource, PropSeed (..), prop-seed, prop-next-u64
@@ -35,12 +39,16 @@ export gen-bool, gen-element, gen-finite, gen-one-of, gen-option, gen-pair, gen-
 export gen-run-live, gen-run-replay
 export Sample, sample
 export MutateValue, perturb, perturb-finite
-export PropConfig (..), default-prop-config, prop-config-trials, prop-config-max-choices, prop-config-max-shrinks, prop-config-seed
-export PropFailure (..), prop-failure-trial, prop-failure-original, prop-failure-shrunk, prop-failure-shrinks, prop-failure-choices
+export PropConfig (..), default-prop-config, prop-config-trials, prop-config-max-choices,
+  prop-config-max-shrinks, prop-config-seed
+export PropFailure (..), prop-failure-trial, prop-failure-original, prop-failure-shrunk,
+  prop-failure-shrinks, prop-failure-choices
 export prop-check, prop-check-with, prop-check-for, prop-check-perturbed
-export prop-check-assoc, prop-check-comm, prop-check-idempotent, prop-check-unit, prop-check-roundtrip
+export prop-check-assoc, prop-check-comm, prop-check-idempotent, prop-check-unit,
+  prop-check-roundtrip
 export StepAction, step-action, step-action-total, step-action-gen
-export MachineFailure (..), machine-failure-trial, machine-failure-trace, machine-failure-final-state, machine-failure-shrinks, machine-failure-choices
+export MachineFailure (..), machine-failure-trial, machine-failure-trace,
+  machine-failure-final-state, machine-failure-shrinks, machine-failure-choices
 export prop-check-machine, prop-check-machine-with
 
 -- | Deterministic 48-bit LCG PRNG state (high 32 bits output) for choice-stream draws.

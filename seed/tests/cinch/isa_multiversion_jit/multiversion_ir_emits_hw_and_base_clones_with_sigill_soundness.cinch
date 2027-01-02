@@ -1,6 +1,7 @@
 import data/wide
 import prim/wide
 import prim/machine (ne-u32, eq-u32, eq-u64, wrapping-sub-u32)
+import mem/heap (no-alloc)
 
 #[multiversion]
 #[no-alloc]

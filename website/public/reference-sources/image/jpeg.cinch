@@ -20,24 +20,35 @@
 -- readers do. The forward DCT follows the Independent JPEG Group's integer jfdctint; its row pass, its
 -- column pass with rounding quantization, colour conversion and chroma averaging run in portable SIMD lanes.
 
-import image/raster as raster
-import data/string as string
-import data/bytes as bytes
 import data/bool as bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/bytes/build as build
 import data/bytes/word
 import data/list hiding (sum)
 import data/machine
 import data/nat
 import data/result hiding (map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, sb-finish)
-import data/wide (wrapping-u128-to-u64, wrapping-u128-to-u32, wrapping-shr-u128, u64-to-u128, wrapping-shl-u128, bit-or-u128, bit-and-u128, eq-u128, ne-u128, trailing-zeros-u128, simd-u8x16-splat, simd-u8x16-cmpeq, simd-u8x16-movemask, simd-u16x8-splat, simd-u16x8-add, simd-u16x8-shr, simd-u32x4-splat, simd-u32x4-add, simd-u32x4-sub, simd-u32x4-mul, simd-u32x4-shl, simd-u32x4-shr, simd-i32x4-ashr, simd-i32x4-smin, simd-i32x4-smax, simd-u32x4-cmplt, simd-u32x4-pack)
-import image/raster (Gray8, Rgb8, Rgba8, Raster, format)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-finish, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import data/wide (
+  bit-and-u128, bit-or-u128, eq-u128, ne-u128, simd-i32x4-ashr, simd-i32x4-smax, simd-i32x4-smin,
+  simd-u16x8-add, simd-u16x8-shr, simd-u16x8-splat, simd-u32x4-add, simd-u32x4-cmplt,
+  simd-u32x4-mul, simd-u32x4-pack, simd-u32x4-shl, simd-u32x4-shr, simd-u32x4-splat, simd-u32x4-sub,
+  simd-u8x16-cmpeq, simd-u8x16-movemask, simd-u8x16-splat, trailing-zeros-u128, u64-to-u128,
+  wrapping-shl-u128, wrapping-shr-u128, wrapping-u128-to-u32, wrapping-u128-to-u64
+)
+import image/raster (Gray8, Raster, Rgb8, Rgba8, format)
+import image/raster as raster
 
 export Error, FormatError, Unsupported, Truncated, TooLarge, error-message
-export ChromaRatio, Chroma444, Chroma422, Chroma420, Chroma440, Chroma411, Chroma410, chroma-width, chroma-height
-export YcbcrImage (..), ycbcr-image, ycbcr-from-planes, ycbcr-ratio, ycbcr-width, ycbcr-height, ycbcr-y-stride, ycbcr-c-stride
+export ChromaRatio, Chroma444, Chroma422, Chroma420, Chroma440, Chroma411, Chroma410, chroma-width,
+  chroma-height
+export YcbcrImage (..), ycbcr-image, ycbcr-from-planes, ycbcr-ratio, ycbcr-width, ycbcr-height,
+  ycbcr-y-stride, ycbcr-c-stride
 export ycbcr-y, ycbcr-cb, ycbcr-cr, ycbcr-y-offset, ycbcr-c-offset, ycbcr-to-raster
 export CmykImage (..), cmyk-image, cmyk-width, cmyk-height, cmyk-pixels, cmyk-to-raster
 export Image, Gray, Ycbcr, Rgb, Cmyk, to-raster

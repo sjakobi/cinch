@@ -1,0 +1,47 @@
+-- expect: run 0
+-- A pattern variable with the scrutinee's name is the pattern's: a list's tail, a tuple's first
+-- field, under a guard, in a nested case and in a pattern let. The renamed ones are controls.
+tail: List I64 -> List I64
+tail xs = case xs of
+  x : xs -> xs
+  [] -> []
+
+tail-renamed: List I64 -> List I64
+tail-renamed xs = case xs of
+  x : ys -> ys
+  [] -> []
+
+guarded: List I64 -> List I64
+guarded xs = case xs of
+  x : xs | x == 1 -> xs
+  other -> other
+
+twice: List I64 -> List I64
+twice xs = case xs of
+  x : xs -> (case xs of
+    y : xs -> xs
+    [] -> [])
+  [] -> []
+
+first: (Int, Int) -> Int
+first p = case p of (p, q) -> p
+
+bound: (Int, Int) -> Int
+bound p =
+  let (p, q) = p
+  in p
+
+size: List I64 -> Int
+size xs = case xs of
+  y : ys -> 1 + size ys
+  [] -> 0
+
+main: Int
+main =
+  if size (tail-renamed [1, 2, 3]) /= 2 then 1
+  else if size (tail [1, 2, 3]) /= 2 then 2
+  else if size (guarded [1, 2, 3]) /= 2 then 3
+  else if size (twice [1, 2, 3]) /= 1 then 4
+  else if first (2, 7) /= 2 then 5
+  else if bound (2, 7) /= 2 then 6
+  else 0

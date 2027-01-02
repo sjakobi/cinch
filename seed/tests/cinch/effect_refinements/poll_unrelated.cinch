@@ -1,0 +1,1 @@
+let other = \u -> False in if other () then 0 else worker n

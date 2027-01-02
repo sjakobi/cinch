@@ -1,0 +1,11 @@
+-- expect: run 0
+import data/query as q
+import data/table (Open, Table, open)
+
+entries: Table Open Unit
+entries = open
+meta insert entries [()]
+meta insert entries []
+
+main: Int
+main = if q/count entries == 1 then 0 else 1

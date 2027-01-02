@@ -1,3 +1,18 @@
+import data/bool
+import data/bytes
+import data/list
+import data/machine
+import data/nat
+import data/option hiding (from-list, map)
+import data/result hiding (from, map)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import text/url/codec (query-escape, query-unescape)
+import text/url/error (Failure, QuerySemicolon, TooManyParameters, failure-kind, failure-shift)
+import text/url/error as error
+import text/url/scan (copy, count-byte, find-byte)
 -- | Persistent, byte-preserving URL query multimaps and bounded form decoding.
 -- Keys are ordered lexicographically by raw bytes; values preserve insertion
 -- order. Parsing retains valid pairs after malformed fields and reports one
@@ -6,18 +21,6 @@
 -- empty fields; a zero explicit limit disables it. All external byte buffers are
 -- copied. A balanced tree bounds lookup and updates even for sorted input.
 import text/url/scan as scan
-import text/url/error as error
-import text/url/codec (query-escape, query-unescape)
-import text/url/error (QuerySemicolon, TooManyParameters, Failure, failure-kind, failure-shift)
-import text/url/scan (copy, find-byte, count-byte)
-import data/bool
-import data/bytes
-import data/list
-import data/machine
-import data/nat
-import data/option hiding (from-list, map)
-import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
 
 export Values, values-empty, values-size, values-clone
 export values-add, values-set, values-set-all, values-delete

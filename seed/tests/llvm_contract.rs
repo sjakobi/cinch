@@ -219,6 +219,24 @@ fn pure_definitions_carry_memory_none_and_speculatable() {
 }
 
 #[test]
+fn calls_to_separately_emitted_allocators_do_not_claim_purity() {
+    let source = common::cinch_corpus::source("llvm_contract", "external_marker");
+    let program = check_sources(source, "<test>").expect("check source marker");
+    let ir = cinch::codegen::emit_for_modules(
+        &cinch::core::TargetProfile::native(),
+        &program,
+        &["main".into()],
+    ).expect("emit only the consumer");
+    // The registry knows to-bytes, but its allocating body lives in the base
+    // object. Merging two calls would leave two drops for one allocation.
+    let attrs = attrs_of(&ir, "main.marker");
+    assert!(attrs.contains("memory(readwrite)"), "{attrs}");
+    for claim in ["speculatable", "nounwind", "norecurse", "nofree", "willreturn"] {
+        assert!(!attrs.contains(claim), "{attrs}");
+    }
+}
+
+#[test]
 fn io_definitions_carry_no_purity_claims() {
     let ir = ir_of(
         "io-attrs",

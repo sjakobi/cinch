@@ -2,22 +2,21 @@
 import effect/concurrent/rwlock as rwlock
 import effect/concurrent/rwlock (RwLock, new, read, write, try-read, try-write)
 import data/list
-import data/machine
+
+#[decreases(n)]
+read-loop: RwLock (List Nat) -> Nat -> Nat -> [MVar] Nat
+read-loop lock n acc = if n == 0 then acc else do
+  xs <- read lock
+  read-loop lock (n - 1) (acc + sum 0 xs)
+
+#[decreases(n)]
+write-loop: RwLock (List Nat) -> Nat -> Nat -> [MVar] Nat
+write-loop lock n k = if n == 0 then k else do
+  old <- rwlock/swap lock [1, 2, 3]
+  write-loop lock (n - 1) (k + sum 0 old)
 
 #[diverges]
-read-loop: RwLock (List Nat) -> I64 -> Nat -> [MVar] Nat
-read-loop lock n acc = if n == 0 then acc else
-  let xs = read lock in
-  read-loop lock (wrapping-sub-i64 n 1) (acc + sum 0 xs)
-
-#[diverges]
-write-loop: RwLock (List Nat) -> I64 -> Nat -> [MVar] Nat
-write-loop lock n k = if n == 0 then k else
-  let old = rwlock/swap lock [1, 2, 3] in
-  write-loop lock (wrapping-sub-i64 n 1) (k + sum 0 old)
-
-#[diverges]
-work: forall r. RwLock (List Nat) -> [Async r, Cancel r, MVar] Result LoadError (Nat, Nat, Nat, Nat)
+work: forall r. RwLock (List Nat) -> [Async r, Cancel r, IO, MVar] Result LoadError (Nat, Nat, Nat, Nat)
 work lock = withScope $ \s -> do
   r1 <- spawn s (\() -> Ok (read-loop lock 400 0))
   r2 <- spawn s (\() -> Ok (read-loop lock 400 0))
@@ -26,7 +25,7 @@ work lock = withScope $ \s -> do
   joinAllOrCancel s r1 r2 r3 w1
 
 #[diverges]
-main: [Async r, Cancel r, MVar] Int
+main: [Async r, Cancel r, IO, MVar] Int
 main = do
   lock <- new ([1, 2, 3]: List Nat)
   tr <- try-read lock

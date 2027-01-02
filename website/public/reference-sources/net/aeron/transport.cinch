@@ -30,8 +30,9 @@ import engine/ring/disruptor
 import engine/types
 import net/aeron/protocol
 import net/quic/pacer (
-  State, default-burst-packets, default-max-ahead-ns, init-with-burst, can-send-now, burst-budget,
-  next-send-time-ns, on-packet-sent)
+  State, burst-budget, can-send-now, default-burst-packets, default-max-ahead-ns, init-with-burst,
+  next-send-time-ns, on-packet-sent
+)
 import prim/atomic
 
 -- Offer / RX / Control result codes
@@ -220,7 +221,6 @@ data Publication = {
   term-length: U32,
   -- | `log2(pub-term-length)` shift for stream position arithmetic.
   pos-bits: U32,
-
 }
 -- | Unboxed handle to a DMA-backed 3-partition Aeron reassembly subscription.
 #[repr(C, value)]
@@ -237,7 +237,6 @@ data Subscription = {
   term-length: U32,
   -- | `log2(sub-term-length)` shift for stream position arithmetic.
   pos-bits: U32,
-
 }
 -- | Zero-copy producer claim inside the publisher's active term buffer.
 #[repr(C, value)]
@@ -256,7 +255,6 @@ data BufferClaim = {
   claim-term-offset: U32,
   -- | Reserved alignment padding.
   claim-pad: U32,
-
 }
 -- | Result of polling one outbound UDP datagram from `AeronPublication`.
 #[repr(C, value)]
@@ -277,7 +275,6 @@ data TxResult = {
   tx-term-offset: U32,
   -- | Direct zero-copy DMA address of the encoded frame inside the publication slab.
   tx-frame-addr: I64,
-
 }
 -- | Result of coalescing an outbound paced burst via `Net.Quic.Pacer`.
 #[repr(C, value)]
@@ -296,7 +293,6 @@ data TxBurstResult = {
   burst-pad1: U16,
   -- | Reserved alignment padding.
   burst-pad2: U32,
-
 }
 -- | Result of polling one outbound control frame (`NAK` or `SM`) from `AeronSubscription`.
 #[repr(C, value)]
@@ -315,7 +311,6 @@ data CtrlResult = {
   ctrl-aux-len: U32,
   -- | Reserved alignment padding.
   ctrl-pad2: U32,
-
 }
 -- | Result of polling one strictly ordered message from `AeronSubscription` or `AeronIpcSub`.
 #[repr(C, value)]
@@ -336,7 +331,6 @@ data PollResult = {
   poll-position: U64,
   -- | Direct DMA payload pointer (zero-copy for unfragmented frames or reassembly buffer).
   poll-payload-addr: I64,
-
 }
 -- | Local-host Disruptor IPC consumer cursor backed by an 8-byte DMA slot.
 #[repr(C, value)]
@@ -345,7 +339,6 @@ data IpcSub = {
   ipc-hdr-addr: I64,
   -- | Total DMA bytes allocated (`4096`).
   ipc-slab-bytes: U64,
-
 }
 -- =========================================================================
 -- 2. Publication DMA Header Offsets & PacerState Helpers

@@ -1,0 +1,25 @@
+-- expect: run 42
+#![no-alloc]
+import data/list as list
+import mem/heap (allow-alloc, no-alloc)
+
+effect Fail
+  fail-with: list/List Int -> [Fail] Int
+
+-- Unannotated zero-alloc helper passes automatically inside `#![no-alloc]`.
+add-one: Int -> Int
+add-one x = x + 1
+
+-- Explicit `#[no-alloc]` function with a 0-alloc hot path and a cold `#[allow-alloc]` failure branch.
+#[no-alloc]
+checked-double: Int -> [Fail] Int
+checked-double x =
+  if x < 0 then #[allow-alloc] (fail-with (list/Cons x list/Nil))
+  else add-one x + x - 1
+
+-- Setup function exempted via `#[allow-alloc]` inside a `#![no-alloc]` module.
+#[allow-alloc]
+main: Int
+main = handle (checked-double 21) with (handler Fail
+  return n -> n
+  fail-with _ resume _k -> 1)

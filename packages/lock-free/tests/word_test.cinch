@@ -1,0 +1,106 @@
+import data/array as array
+import effect/concurrent/atomic (Relaxed, u64-load, u64-store)
+import data/bool as bool
+import data/machine
+import lock-free/word
+
+export main
+
+bounds: Unit -> [MVar] Bool
+bounds () = do
+  let maximum = bit-not-u64 0
+  c <- counter maximum
+  first <- try-add c maximum
+  over <- try-add c 1
+  highest <- count c
+  last <- try-subtract c maximum
+  under <- try-subtract c 1
+  lowest <- count c
+  case (first, over, last, under) of
+    (Applied x, AtLimit, Applied y, AtLimit) ->
+      x == 0 && y == maximum && highest == maximum && lowest == 0
+    _ -> False
+
+notifications: Unit -> [MVar] Bool
+notifications () = do
+  set <- ready-set ()
+  high <- signal set 63
+  low <- signal set 0
+  duplicate <- signal set 63
+  invalid <- signal set 64
+  first <- try-take set
+  remaining <- drain set
+  empty <- try-take set
+  case (first, empty) of
+    (Applied index, AtLimit) ->
+      high && low && bool/not duplicate && bool/not invalid && index == 0
+        && remaining == wrapping-shl-u64 1 63
+    _ -> False
+
+#[decreases(left)]
+exhaust: SlotPool -> Nat -> U32 -> [MVar] Bool
+exhaust pool left index =
+  if left == 0 then do
+    extra <- try-acquire pool
+    case extra of
+      AtLimit -> True
+      _ -> False
+  else do
+    result <- try-acquire pool
+    case result of
+      Applied i -> if i == index then exhaust pool (left - 1) (wrapping-add-u32 i 1) else False
+      _ -> False
+
+pools: Unit -> [MVar] Bool
+pools () = do
+  bad <- slots 65
+  zero <- slots 0
+  full <- slots 64
+  case (bad, zero, full) of
+    (None, Some empty, Some pool) -> do
+      none <- exhaust empty 0 0
+      all <- exhaust pool 64 0
+      invalid <- release-slot pool 64
+      released <- release-slot pool 63
+      duplicate <- release-slot pool 63
+      result <- try-acquire pool
+      case result of
+        Applied i -> none && all && bool/not invalid && released && bool/not duplicate && i == 63
+        _ -> False
+    _ -> False
+
+messages: Unit -> [MVar] Bool
+messages () = do
+  box <- mailbox ()
+  initial <- receive box
+  sent <- try-send box 0
+  full <- try-send box 1
+  first <- receive box
+  high <- try-send box (bit-not-u32 0)
+  second <- receive box
+  final <- receive box
+  case (initial, first, second, final) of
+    (None, Some lo, Some hi, None) ->
+      sent && bool/not full && high && lo == 0 && hi == bit-not-u32 0
+    _ -> False
+
+distinct: Unit -> [MVar] Bool
+distinct () = do
+  none <- zeroed-cells 0
+  pair <- zeroed-cells 2
+  case array/to-list pair of
+    [first, second] -> do
+      _ <- u64-store first 42 Relaxed
+      x <- u64-load first Relaxed
+      y <- u64-load second Relaxed
+      array/is-empty none && x == 42 && y == 0
+    _ -> False
+
+main: [MVar] Int
+main = do
+  c <- bounds ()
+  r <- notifications ()
+  p <- pools ()
+  m <- messages ()
+  separate <- distinct ()
+  if c && r && p && m && separate then 0 else 1

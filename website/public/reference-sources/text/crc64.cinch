@@ -5,18 +5,27 @@
 -- and SIMD lane generation. Digest and checkpoint words use network order.
 -- Retaining a state branches the computation. This checksum does not authenticate data.
 
-import data/list as list
 import algebra/arithmetic
 import algebra/bits
 import data/bytes hiding (set)
 import data/bytes/word
+import data/list as list
 import data/machine hiding (BigEndian, LittleEndian)
 import data/nat hiding (add)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, join)
-import data/wide (ArmAes, u64-to-u128, wrapping-u128-to-u64, simd-u64x2-splat, simd-u64x2-pack, simd-u64x2-sub, simd-u64x2-shr)
-import prim/wide (cpu-has-clmul, cpu-has-sha3, cpu-has-avx512, clmul-u64, clmul-u64-hi, clmul-u64-lo-hi, simd-eor3-u128)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, join, load-le64-at,
+  load-u128-at, sb-clear, sb-len, sb-new
+)
+import data/wide (
+  ArmAes, simd-u64x2-pack, simd-u64x2-shr, simd-u64x2-splat, simd-u64x2-sub, u64-to-u128,
+  wrapping-u128-to-u64
+)
+import prim/wide (
+  clmul-u64, clmul-u64-hi, clmul-u64-lo-hi, cpu-has-avx512, cpu-has-clmul, cpu-has-sha3,
+  simd-eor3-u128
+)
 import text/binary
 
 export iso, ecma, size, sum, update
@@ -25,7 +34,8 @@ export table-sum, table-update
 export State, state, state-update, state-reset
 export state-size, state-block-size, state-word
 export state-sum, state-append, state-save, state-append-save, state-load
-export StateError, InvalidCrc64StateIdentifier, InvalidCrc64StateSize, StateTableMismatch, state-error-message
+export StateError, InvalidCrc64StateIdentifier, InvalidCrc64StateSize, StateTableMismatch,
+  state-error-message
 
 -- | Digest size in bytes, always eight.
 size: Nat

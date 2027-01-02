@@ -803,7 +803,6 @@ verify-recurrence claim-name display formula params prop owner clauses failure =
 -- and `joinAllOrCancel`. The finite liveness claims read them as their
 -- subject (core specification section 10; concurrency specification
 -- section 2).
-#[diverges]
 string-contains-at: String -> String -> Nat -> Nat -> Bool
 string-contains-at haystack needle idx limit =
   if idx > limit then False

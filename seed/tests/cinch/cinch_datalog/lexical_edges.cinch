@@ -1,0 +1,20 @@
+-- expect: run 0
+import data/query as query
+import data/table (Open, Table, open)
+
+entries: Table Open Int
+entries = open
+
+-- These four local uses are independent of the table being populated.
+meta insert entries (let entries = [1] in if query/none? entries then [2] else [3])
+meta insert entries $ do
+  entries <- [[1]]
+  query/guard (query/none? entries)
+  pure 4
+meta insert entries (case Some [1] of
+  Some entries -> if query/none? entries then [5] else [3]
+  None -> [6])
+meta insert entries ((\entries -> if query/none? (query/singleton entries) then query/singleton 7 else query/singleton 3) 1)
+
+main: Int
+main = if query/one entries == Some 3 then 0 else 1

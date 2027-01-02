@@ -5,7 +5,7 @@ data Box
 
 #[inline(never)]
 build: Int -> List Int -> List Int
-build n xs = if n == 0 then xs else build (n - 1) (Cons n xs)
+build n xs = if n <= 0 then xs else build (n - 1) (Cons n xs)
 
 #[inline(never)]
 count: Int -> List Int -> Int

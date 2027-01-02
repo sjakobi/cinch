@@ -20,17 +20,17 @@
 -- Formal safety, deadlock-freedom, liveness, and abstract-map refinement proofs
 -- live in `Engine.Mem.Slab.Spec` (M1 `SlabMachine`).
 
-import data/mutable/array as array
-import data/mutable/var as var
 import data/bool
 import data/core
 import data/machine
+import data/mutable/array (MutArray)
+import data/mutable/array as array
+import data/mutable/var (Var, read, write)
+import data/mutable/var as var
 import data/nat
 import data/option
-import data/mutable/array (MutArray)
-import data/mutable/var (Var, read, write)
-import prim/atomic
 import engine/types
+import prim/atomic
 
 -- Raw DMA-backed POD generational slab
 export RawSlab (..)
@@ -142,7 +142,6 @@ data RawSlab = {
   raw-slab-data-off: U64,
   raw-slab-cap: U32,
   raw-slab-stride: U32,
-
 }
 #[inline(always)]
 #[no-alloc]

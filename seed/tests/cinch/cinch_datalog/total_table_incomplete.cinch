@@ -1,0 +1,31 @@
+-- expect: refuse "E-TABLE-INCOMPLETE"
+import data/finite (Finite)
+import data/table (Open, Table, TotalTable, close-total, lookup-total, open)
+
+data Phase
+  | Parse
+  | Check
+  | Lower
+  | Emit
+  deriving (Eq, Finite)
+
+data PhaseBudget = {
+  phase: Phase,
+  budget-ms: Int,
+} deriving (Eq)
+
+raw-budgets: Table Open PhaseBudget
+raw-budgets = open
+
+-- Intentionally omit `Lower` to verify compile-time exhaustiveness enforcement.
+meta insert raw-budgets
+  [ PhaseBudget { phase = Parse, budget-ms = 10 }
+  , PhaseBudget { phase = Check, budget-ms = 40 }
+  , PhaseBudget { phase = Emit, budget-ms = 25 }
+  ]
+
+budgets: TotalTable Phase PhaseBudget
+budgets = close-total (.phase) raw-budgets
+
+main: Int
+main = (lookup-total Parse budgets).budget-ms

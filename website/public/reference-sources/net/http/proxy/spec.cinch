@@ -49,15 +49,14 @@ br-phase-eq a b = br-phase-rank a == br-phase-rank b
 
 data PoolState = {
   cb: BreakerPhase,
-  active: Nat,              -- Active in-flight upstream connections (0..2)
-  idle: Nat,                -- Pooled keep-alive idle connections (0..2)
-  err-streak: Nat,          -- Consecutive upstream failures (0..2; trips at 2)
-  probe-in-flight: Bool,    -- True while the single HalfOpen health probe is active
-  upstream-healthy: Bool,   -- Environment flag for liveness (True when backend healed)
-  healed: Bool,             -- Ghost latch: upstream came back at a cooldown; never cleared
-  double-probe: Bool,       -- Ghost monitor: True iff >1 probe admitted in HalfOpen
+  active: Nat, -- Active in-flight upstream connections (0..2)
+  idle: Nat, -- Pooled keep-alive idle connections (0..2)
+  err-streak: Nat, -- Consecutive upstream failures (0..2; trips at 2)
+  probe-in-flight: Bool, -- True while the single HalfOpen health probe is active
+  upstream-healthy: Bool, -- Environment flag for liveness (True when backend healed)
+  healed: Bool, -- Ghost latch: upstream came back at a cooldown; never cleared
+  double-probe: Bool, -- Ghost monitor: True iff >1 probe admitted in HalfOpen
   admitted-when-open: Bool, -- Ghost monitor: True iff request admitted while BrOpen
-
 }
 init: PoolState
 init = PoolState {
@@ -223,7 +222,6 @@ safety-ok s =
 
 data AbsBrState = {
   abs-cb: BreakerPhase,
-
 }
 abs-br-io: AbsBrState -> Option AbsBrState
 abs-br-io s = Some s

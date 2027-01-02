@@ -483,3 +483,114 @@ fn test_collect_stage_link_objects_supports_per_module_and_legacy_shards() {
     let legacy_objs = nightly::collect_stage_link_objects(&stage_legacy).unwrap();
     assert_eq!(legacy_objs, vec![s0, s1]);
 }
+
+#[test]
+fn test_is_llvm_bitcode() {
+    let dir = TempDir::new("nightly-bitcode-magic-").unwrap();
+    let raw_bc = dir.path().join("raw.o");
+    let wrap_bc = dir.path().join("wrap.o");
+    let elf = dir.path().join("elf.o");
+    let short = dir.path().join("short.o");
+    fs::write(&raw_bc, [0x42, 0x43, 0xc0, 0xde, 0x01, 0x02]).unwrap();
+    fs::write(&wrap_bc, [0xde, 0xc0, 0x17, 0x0b, 0x00, 0x00]).unwrap();
+    fs::write(&elf, [0x7f, b'E', b'L', b'F', 0x02, 0x01]).unwrap();
+    fs::write(&short, [0x42, 0x43]).unwrap();
+    assert!(nightly::is_llvm_bitcode(&raw_bc).unwrap());
+    assert!(nightly::is_llvm_bitcode(&wrap_bc).unwrap());
+    assert!(!nightly::is_llvm_bitcode(&elf).unwrap());
+    assert!(!nightly::is_llvm_bitcode(&short).unwrap());
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn test_materialize_bitcode_objects_static_link() {
+    use std::process::Command;
+
+    let clang = std::env::var_os("CINCH_CLANG")
+        .map(std::path::PathBuf::from)
+        .filter(|p| p.is_file())
+        .or_else(|| cinch_bootstrap::sys::which("clang"));
+    let lld = std::env::var_os("CINCH_LLD")
+        .map(std::path::PathBuf::from)
+        .filter(|p| p.is_file())
+        .or_else(|| {
+            clang.as_deref().and_then(|c| {
+                c.parent()
+                    .map(|d| d.join("ld.lld"))
+                    .filter(|p| p.is_file())
+            })
+        })
+        .or_else(|| cinch_bootstrap::sys::which("ld.lld"));
+    let gcc = Path::new("/usr/bin/gcc");
+    let (Some(clang), Some(lld)) = (clang, lld) else {
+        return;
+    };
+    if !gcc.is_file() {
+        return;
+    }
+
+    let dir = TempDir::new("nightly-thinlto-link-").unwrap();
+    let a_ll = dir.path().join("a.ll");
+    let b_ll = dir.path().join("b.ll");
+    let a_o = dir.path().join("a.o");
+    let b_o = dir.path().join("b.o");
+    let combined = dir.path().join("combined.o");
+    let exe = dir.path().join("prog");
+
+    fs::write(
+        &a_ll,
+        "@meta = internal constant i64 123\n\
+         define linkonce_odr i64 @shared_fn(i64 %x) {\n  %r = add i64 %x, 10\n  ret i64 %r\n}\n\
+         define i64 @helper(i64 %x) prefix i64 ptrtoint (ptr @meta to i64) {\n  %s = call i64 @shared_fn(i64 %x)\n  %r = add i64 %s, 27\n  ret i64 %r\n}\n",
+    )
+    .unwrap();
+    fs::write(
+        &b_ll,
+        "declare i64 @helper(i64)\n\
+         define linkonce_odr i64 @shared_fn(i64 %x) {\n  %r = add i64 %x, 10\n  ret i64 %r\n}\n\
+         define i32 @main() {\n  %v = call i64 @helper(i64 5)\n  %r = trunc i64 %v to i32\n  ret i32 %r\n}\n",
+    )
+    .unwrap();
+
+    for (ll, o) in [(&a_ll, &a_o), (&b_ll, &b_o)] {
+        let status = Command::new(&clang)
+            .args([
+                "-O2",
+                "-Wno-override-module",
+                "-ffunction-sections",
+                "-fdata-sections",
+                "-flto=thin",
+                "-c",
+            ])
+            .arg(ll)
+            .arg("-o")
+            .arg(o)
+            .status()
+            .unwrap();
+        assert!(status.success());
+        assert!(nightly::is_llvm_bitcode(o).unwrap());
+    }
+
+    nightly::materialize_bitcode_objects(&[a_o, b_o], &lld, &combined).unwrap();
+    assert!(!nightly::is_llvm_bitcode(&combined).unwrap());
+
+    let link = Command::new(gcc)
+        .args(["-static", "-no-pie", "-Wl,--gc-sections"])
+        .arg(&combined)
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&exe)
+        .status()
+        .unwrap();
+    assert!(link.success());
+
+    let ph = Command::new("readelf")
+        .args(["--program-headers"])
+        .arg(&exe)
+        .output()
+        .unwrap();
+    assert!(ph.status.success());
+    assert!(!String::from_utf8_lossy(&ph.stdout).contains("INTERP"));
+
+    let run = Command::new(&exe).status().unwrap();
+    assert_eq!(run.code(), Some(42));
+}

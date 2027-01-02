@@ -25,14 +25,14 @@ braces) read this vocabulary, so a new token kind is one edit.
 # Types
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L336" title="View source at line 336">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L338" title="View source at line 338">Source</a></span></div>
 <div class="doc-body">
 <div class="doc-children"><h4>Constructors</h4><ul><li id="k-Error"><code><strong class="tok-constructor">Error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-ErrorKind" title="text/lex/token.ErrorKind">ErrorKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Error" title="text/lex/token.Error">Error</a></code></li></ul></div>
 </div>
 </article>
 
 <article class="doc-entry" id="t-ErrorKind">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ErrorKind</strong></code><span class="doc-sig-links"><a href="#t-ErrorKind" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L313" title="View source at line 313">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ErrorKind</strong></code><span class="doc-sig-links"><a href="#t-ErrorKind" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L315" title="View source at line 315">Source</a></span></div>
 <div class="doc-body">
 
 Every rejection this module can produce. The layout kinds carry
@@ -44,7 +44,7 @@ the named unproductions of the module header.
 </article>
 
 <article class="doc-entry" id="t-LToken">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LToken</strong></code><span class="doc-sig-links"><a href="#t-LToken" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L119" title="View source at line 119">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">LToken</strong></code><span class="doc-sig-links"><a href="#t-LToken" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L121" title="View source at line 121">Source</a></span></div>
 <div class="doc-body">
 
 A token with its span; the flag marks `{`, `;`, `}` inserted by
@@ -54,14 +54,14 @@ the layout pass (the compiler's `Token.virtual_`).
 </article>
 
 <article class="doc-entry" id="t-Lexed">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Lexed</strong></code><span class="doc-sig-links"><a href="#t-Lexed" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L371" title="View source at line 371">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Lexed</strong></code><span class="doc-sig-links"><a href="#t-Lexed" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L373" title="View source at line 373">Source</a></span></div>
 <div class="doc-body">
 <div class="doc-children"><h4>Constructors</h4><ul><li id="k-Tokens"><code><strong class="tok-constructor">Tokens</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Lexed" title="text/lex/token.Lexed">Lexed</a></code></li><li id="k-Fail"><code><strong class="tok-constructor">Fail</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-ErrorKind" title="text/lex/token.ErrorKind">ErrorKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Lexed" title="text/lex/token.Lexed">Lexed</a></code></li></ul></div>
 </div>
 </article>
 
 <article class="doc-entry" id="t-Span">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Span</strong></code><span class="doc-sig-links"><a href="#t-Span" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L43" title="View source at line 43">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Span</strong></code><span class="doc-sig-links"><a href="#t-Span" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L45" title="View source at line 45">Source</a></span></div>
 <div class="doc-body">
 
 A source span: byte offsets [start, end) and the start position as
@@ -72,7 +72,7 @@ line and character column (the compiler's `Span` shape).
 </article>
 
 <article class="doc-entry" id="t-Token">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Token</strong></code><span class="doc-sig-links"><a href="#t-Token" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L69" title="View source at line 69">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Token</strong></code><span class="doc-sig-links"><a href="#t-Token" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L71" title="View source at line 71">Source</a></span></div>
 <div class="doc-body">
 
 One token of the surface grammar's tokenization: the lexical
@@ -90,7 +90,7 @@ decoded UTF-8 content, `TChar` the decoded scalar.
 # Values
 
 <article class="doc-entry" id="v-eq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-eq" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L149" title="View source at line 149">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">eq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-eq" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L151" title="View source at line 151">Source</a></span></div>
 <div class="doc-body">
 
 Token equality over the kind and its spelling: `Text.Parse`'s
@@ -100,39 +100,39 @@ token matchers compare with this.
 </article>
 
 <article class="doc-entry" id="v-error-kind">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-kind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Error" title="text/lex/token.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-ErrorKind" title="text/lex/token.ErrorKind">ErrorKind</a></code><span class="doc-sig-links"><a href="#v-error-kind" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L343" title="View source at line 343">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-kind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Error" title="text/lex/token.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-ErrorKind" title="text/lex/token.ErrorKind">ErrorKind</a></code><span class="doc-sig-links"><a href="#v-error-kind" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L345" title="View source at line 345">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-ErrorKind" title="text/lex/token.ErrorKind">ErrorKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L347" title="View source at line 347">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-ErrorKind" title="text/lex/token.ErrorKind">ErrorKind</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L349" title="View source at line 349">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-error-span">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-span</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Error" title="text/lex/token.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a></code><span class="doc-sig-links"><a href="#v-error-span" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L339" title="View source at line 339">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-span</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Error" title="text/lex/token.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a></code><span class="doc-sig-links"><a href="#v-error-span" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L341" title="View source at line 341">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-kind-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kind-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-kind-name" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L212" title="View source at line 212">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">kind-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-kind-name" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L214" title="View source at line 214">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-lt-span">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lt-span</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a></code><span class="doc-sig-links"><a href="#v-lt-span" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L125" title="View source at line 125">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lt-span</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a></code><span class="doc-sig-links"><a href="#v-lt-span" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L127" title="View source at line 127">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-lt-token">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lt-token</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a></code><span class="doc-sig-links"><a href="#v-lt-token" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L133" title="View source at line 133">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lt-token</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a></code><span class="doc-sig-links"><a href="#v-lt-token" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L135" title="View source at line 135">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-lt-virtual">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lt-virtual</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-lt-virtual" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L129" title="View source at line 129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lt-virtual</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-lt-virtual" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L131" title="View source at line 131">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-mk-ltoken">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mk-ltoken</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a></code><span class="doc-sig-links"><a href="#v-mk-ltoken" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L122" title="View source at line 122">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mk-ltoken</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a></code><span class="doc-sig-links"><a href="#v-mk-ltoken" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L124" title="View source at line 124">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-render">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L265" title="View source at line 265">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-LToken" title="text/lex/token.LToken">LToken</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L267" title="View source at line 267">Source</a></span></div>
 <div class="doc-body">
 
 The canonical rendering the drift tests compare against the
@@ -147,21 +147,21 @@ records the decoded char).
 </article>
 
 <article class="doc-entry" id="v-span-col">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-col</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-span-col" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L58" title="View source at line 58">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-col</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-span-col" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L60" title="View source at line 60">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-span-end">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-end</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-span-end" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L50" title="View source at line 50">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-end</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-span-end" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L52" title="View source at line 52">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-span-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-span-line" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L54" title="View source at line 54">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-span-line" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L56" title="View source at line 56">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-span-start">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-start</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-span-start" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L46" title="View source at line 46">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">span-start</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Span" title="text/lex/token.Span">Span</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-span-start" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L48" title="View source at line 48">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-spelling">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spelling</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-spelling" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L235" title="View source at line 235">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">spelling</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lex/token/#t-Token" title="text/lex/token.Token">Token</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-spelling" title="Permalink">#</a><a href="/packages/stdlib/text/lex/token/source/#L237" title="View source at line 237">Source</a></span></div>
 </article>

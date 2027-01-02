@@ -1,0 +1,11 @@
+-- expect: refuse "ReprInto"
+import data/convert (retype)
+import data/table (Closed, Open, Table)
+
+-- `Table` carries `#[role(_, representational)]`: `mode` has no role fact
+-- (absence = `nominal`), so `Table Open Int -> Table Closed Int` is rejected!
+bad-seal: Table Open Int -> Table Closed Int
+bad-seal t = retype t
+
+main: Int
+main = 0

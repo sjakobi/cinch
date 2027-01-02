@@ -5,29 +5,20 @@
 //! The Cinch program this test runs is
 //! `compiler/programs/Run.Parse.cinch` (shipped as the entry, with
 //! `__DIR__` substituted for the project directory), beside
-//! `compiler/Cinch.Parse.cinch` and the toolkit. It parses the two
+//! `compiler/cinch/parse.cinch` and the toolkit. It parses the two
 //! hand-checked examples and the whole prelude corpus and writes
 //! `report.txt`; the test reads that back. The evidence pinned here:
 //!
 //!   * `examples/compiler/fib.cinch` and `classes.cinch` parse with ZERO
 //!     unmodeled nodes, and their declaration names, constructor names
 //!     and fixity facts are the hand-listed ones;
-//!   * every corpus module (the 59 of
-//!     `packages/stdlib/package.toml` plus `examples/source/*.cinch`)
-//!     is fed through the parser in its OWN process (one module's
-//!     allocation per process, while the runtime frees nothing), and its
-//!     unmodeled count matches the measured table;
+//!   * each prelude, regression and example source is parsed in its
+//!     own process and checked against its own unmodeled count;
 //!   * the agreement relation against the compiler's own parser: for each
 //!     corpus module the compiler parses, every declaration name the
 //!     compiler finds is also found by `Cinch.Parse`, unless the
 //!     module has an unmodeled node to account for the miss. A missing
 //!     name with no unmodeled node is the silent drop this catches.
-//!
-//! What is still unmodeled (named, so the boundary is honest): the `when`
-//! clauses of a conditional import (`Prim.Sys` selects its backend that
-//! way, one unmodeled node per conditional import), and any form only
-//! `examples/source` (the surface proposals, "not compiled") uses.
-//! `EXPECTED_UNMODELED` is the measured residual per module.
 
 mod common;
 
@@ -46,153 +37,80 @@ const CLASSES: &str = include_str!("../../examples/compiler/classes.cinch");
 /// purpose: the table is the record of what the parser covers, and the
 /// failure message prints the whole measured table to replace this one.
 const EXPECTED_UNMODELED: &[(&str, usize)] = &[
-    ("Cinch.Ast", 0),
-    ("Cinch.Builtin", 0),
-    ("Cinch.BodyContract", 0),
-    ("Cinch.BodyScope", 0),
-    ("Cinch.Check", 0),
-    ("Cinch.Contracts", 0),
-    ("Cinch.Core", 0),
-    ("Cinch.CoreBody", 0),
-    ("Cinch.Dictionary", 0),
-    ("Cinch.Document", 0),
-    ("Cinch.Eager", 0),
-    ("Cinch.Driver", 0),
-    ("Cinch.Eval", 0),
-    ("Cinch.Expand", 0),
-    ("Cinch.Export", 0),
-    ("Cinch.ExportNominal", 0),
-    ("Cinch.ExportType", 0),
-    ("Cinch.Foreign", 0),
-    ("Cinch.Index", 0),
-    ("Cinch.Infer", 0),
-    ("Cinch.Inputs", 0),
-    ("Cinch.Instance", 0),
-    ("Cinch.Global", 0),
-    ("Cinch.Guarded", 0),
-    ("Cinch.Kinds", 0),
-    ("Cinch.Layout", 0),
-    ("Cinch.Typing", 0),
-    ("Cinch.Target", 0),
-    ("Cinch.TargetLiterals", 0),
-    ("Cinch.Usage", 0),
-    ("Cinch.Interface", 0),
-    ("Cinch.Ir", 0),
-    ("Cinch.Load", 0),
-    ("Cinch.Logical", 0),
-    ("Cinch.Manifest", 0),
-    ("Cinch.Nominal", 0),
-    ("Cinch.Object", 0),
-    ("Cinch.Package", 0),
-    ("Cinch.PackageHash", 0),
-    ("Cinch.PackageWrite", 0),
-    ("Cinch.PackedBody", 0),
-    ("Cinch.Parse", 0),
-    ("Cinch.Pipeline", 0),
-    ("Cinch.Proof", 0),
-    ("Cinch.Report", 0),
-    ("Cinch.Resolve", 0),
-    ("Cinch.RuntimeAbi", 0),
-    ("Cinch.RuntimeIr", 0),
-    ("Cinch.Stage", 0),
-    ("Cinch.Temporal", 0),
-    ("Cinch.TemporalCheck", 0),
-    ("Cinch.StageEval", 0),
-    ("Cinch.Test", 0),
-    ("Cinch.Total", 0),
-    ("Cinch.TotalRules", 0),
-    ("Cinch.TotalSemantics", 0),
-    ("Cinch.Type", 0),
-    ("Cinch.Unpack", 0),
-    ("Cinch.UnpackMatch", 0),
-    ("Text.Lex", 0),
-    ("Text.Scan", 0),
-    ("Text.Parse", 0),
-    ("Text.Json", 0),
-    ("Text.Builder", 0),
-    ("Data.Bytes.Word", 0),
-    ("Text.Fnv", 0),
-    ("Data.Core", 0),
-    ("Data.Ordering", 0),
-    ("Relation.Eq", 0),
-    ("Relation.Ord", 0),
-    ("Algebra.Arithmetic", 0),
-    ("Algebra.Bits", 0),
-    ("Function.Combinators", 0),
-    ("Data.Nat", 0),
-    ("Data.Int", 0),
-    ("Data.Option", 0),
-    ("Data.Result", 0),
-    ("Data.List", 0),
-    ("Data.Enum", 0),
-    ("Prim.Machine", 0),
-    ("Data.Char", 0),
-    ("Data.Bool", 0),
-    ("Data.Machine", 0),
-    ("Data.Wide", 0),
-    ("Data.Bytes", 0),
-    ("Data.Map", 0),
-    ("Prim.Wide", 0),
-    ("Data.String", 0),
-    ("Data.Json", 0),
-    ("Data.Producer", 0),
-    ("Data.Target", 0),
-    ("Data.Path", 0),
-    ("Effect.Sequencing", 0),
-    ("Effect.Concurrent", 0),
-    ("Effect.Concurrent.MVar", 0),
-    ("Effect.Clock", 0),
-    ("Prim.Sys.Darwin", 0),
-    ("Prim.Sys.Linux", 0),
-    ("Prim.Sys.Portable", 0),
-    ("Prim.Sys", 0),
-    ("Effect.Fs", 0),
-    ("Effect.Process", 0),
-    ("Effect.Io", 0),
-    ("Effect.Stm", 0),
-    ("Effect.Stm.TMVar", 0),
-    ("Effect.Stm.TQueue", 0),
-    ("Effect.Stm.TBQueue", 0),
-    ("Effect.Stm.TSem", 0),
-    ("Data.FromList", 0),
-    ("Data.FromMap", 0),
-    ("Text.Show", 0),
-    ("Data.Symbol", 0),
-    ("Prelude", 0),
-    ("Algebra.Semigroup", 0),
-    ("Algebra.Group", 0),
-    ("Algebra.Semiring", 0),
-    ("Algebra.Monoid", 0),
-    ("Category.Functor", 0),
-    ("Category.Applicative", 0),
-    ("Category.Monad", 0),
-    ("Category.Alternative", 0),
-    ("Category.Foldable", 0),
-    ("Category.Traversable", 0),
-    ("Data.Identity", 0),
-    ("Data.Const", 0),
-    ("Data.Compose", 0),
-    ("Data.NonEmpty", 0),
-    ("Data.Sorted", 0),
-    ("Data.NonZero", 0),
-    ("Data.Ascii", 0),
-    ("Data.Set", 0),
-    ("Data.Hash", 0),
-    ("Text.Codec", 0),
-    ("Data.HashMap", 0),
+    ("algebra/arithmetic", 0),
+    ("algebra/bits", 0),
+    ("algebra/group", 0),
+    ("data/core", 0),
+    ("relation/eq", 0),
+    ("algebra/semigroup", 0),
+    ("algebra/monoid", 0),
+    ("algebra/semiring", 0),
+    ("data/ordering", 0),
+    ("relation/ord", 0),
+    ("category/foldable", 0),
+    ("function/combinators", 0),
+    ("category/functor", 0),
+    ("data/hash", 0),
+    ("category/applicative", 2),
+    ("category/alternative", 0),
+    ("category/filterable", 0),
+    ("category/monad", 0),
+    ("category/traversable", 0),
+    ("data/from-list", 0),
+    ("data/list", 0),
+    ("data/enum", 0),
+    ("data/nat", 0),
+    ("prim/machine", 0),
+    ("prim/wide", 0),
+    ("data/bytes", 0),
+    ("effect/sequencing", 0),
+    ("data/option", 0),
+    ("data/char", 0),
+    ("data/bytes-builder", 0),
+    ("data/int", 0),
+    ("prim/simd-ext", 0),
+    ("data/string", 0),
+    ("data/json", 0),
+    ("data/result", 0),
+    ("text/codec", 0),
+    ("data/bool", 0),
+    ("data/from-map", 0),
+    ("data/machine", 0),
+    ("data/map", 0),
+    ("data/producer", 0),
+    ("text/show", 0),
+    ("data/symbol", 0),
+    ("data/reflect", 0),
+    ("data/target", 0),
+    ("effect/concurrent", 0),
+    ("effect/dispose", 0),
+    ("data/path", 0),
+    ("effect/throw", 0),
+    ("prim/sys/darwin", 0),
+    ("prim/sys/linux", 0),
+    ("prim/sys/bsd", 0),
+    ("prim/sys/posix", 0),
+    ("prim/sys/windows", 0),
+    ("prim/sys/portable", 0),
+    ("prim/sys", 0),
+    ("effect/fs", 0),
+    ("effect/io", 0),
+    ("foreign/managed", 0),
+    ("foreign/ptr", 0),
+    ("prelude", 0),
     ("stdlib-byte-split-literal-depth-host-stack-repro", 0),
     ("stdlib-byte-view-nested-abi-repro", 0),
     ("stdlib-byte-view-nested-abi-sequenced", 0),
     ("stdlib-csv-char-contract-repro", 0),
     ("stdlib-csv-expected-text-stack-repro", 0),
     ("01-bounded-index", 0),
-    ("02-vector-filter", 2),
-    ("03-map-fusion", 0),
+    ("02-vector-filter", 0),
+    ("03-map-fusion", 1),
     ("04-productive-stream", 0),
-    ("05-schema-generator", 1),
+    ("05-schema-generator", 4),
     ("06-counter-upgrade", 0),
     ("07-rejected-programs", 0),
-    ("08-platform-simd", 0),
+    ("08-platform-simd", 1),
     ("09-foreign-codec", 0),
     ("10-wasm-component", 0),
     ("11-structured-tasks", 0),
@@ -203,9 +121,10 @@ const EXPECTED_UNMODELED: &[(&str, usize)] = &[
 /// and the source.
 fn corpus() -> Vec<(String, String, String)> {
     let mut out: Vec<(String, String, String)> = Vec::new();
-    for (path, src) in cinch::driver::prelude_sources() {
-        let name = module_name(src).unwrap_or_else(|| path.to_string());
-        out.push((name, path.to_string(), src.to_string()));
+    // Pathless scans give every implicit module the same name, "main".
+    // Use the package identities so one module cannot hide another in the map.
+    for (module, _, src) in cinch::driver::base_package().ordered_module_entries().unwrap() {
+        out.push((module.name.clone(), module.path.clone(), src.to_owned()));
     }
     // Keep the five standalone parser regressions separate even though
     // they all declare Main. Other files in this suite are test fragments.
@@ -236,13 +155,6 @@ fn corpus() -> Vec<(String, String, String)> {
         out.push((key.clone(), format!("examples/source/{key}"), src));
     }
     out
-}
-
-/// The `module X` header's name, from the source, without a full parse.
-fn module_name(src: &str) -> Option<String> {
-    cinch::driver::scan_file(src, "<scan>")
-        .ok()
-        .and_then(|s| s.modules.into_iter().next().map(|(m, _)| m))
 }
 
 /// One module's parse result from the report.
@@ -361,6 +273,15 @@ fn built_program(tag: &str) -> (PathBuf, PathBuf) {
 /// process: its exit code, its stderr (the `cinch-alloc` line among it) and
 /// the report it wrote.
 fn run_one(dir: &std::path::Path, exe: &std::path::Path, module: Option<(&str, &str, &str)>) -> (Option<i32>, String, String) {
+    run_with_workers(dir, exe, module, None)
+}
+
+fn run_with_workers(
+    dir: &std::path::Path,
+    exe: &std::path::Path,
+    module: Option<(&str, &str, &str)>,
+    workers: Option<&str>,
+) -> (Option<i32>, String, String) {
     let mut manifest = String::new();
     if let Some((name, generated, src)) = module {
         let file = dir.join("corpus").join(format!("{generated}.cinch"));
@@ -373,8 +294,11 @@ fn run_one(dir: &std::path::Path, exe: &std::path::Path, module: Option<(&str, &
     }
     std::fs::write(dir.join("corpus.txt"), manifest).expect("write manifest");
     let _ = std::fs::remove_file(dir.join("report.txt"));
-    let out = std::process::Command::new(exe)
-        .current_dir(dir)
+    let mut command = std::process::Command::new(exe);
+    if let Some(count) = workers {
+        command.env("CINCH_THREADS", count).env("CINCH_LEAK_CHECK", "1");
+    }
+    let out = command.current_dir(dir)
         .env("CINCH_ALLOC_STATS", "1")
         .output()
         .expect("run the parse program");
@@ -427,6 +351,167 @@ fn parallel_module_token_ranges_preserve_layout_and_order() {
     assert_eq!(parse_report(&report).0["LONG"].unmodeled, 0);
     let declarations: BTreeSet<_> = report.lines().filter_map(|s| s.strip_prefix("D LONG ")).collect();
     assert_eq!(declarations, names.iter().map(String::as_str).collect());
+    let template = common::cinch_corpus::source("bootstrap_parse", "parallel_groups");
+    let large: String = (0..1200)
+        .map(|i| common::cinch_corpus::fill(template, &[("index", &i.to_string())]))
+        .collect();
+    // Exceed the raw-source partition threshold. Every group must see
+    // the same prelude and keep its equations in source order.
+    let plain: String = (0..2560)
+        .map(|i| common::cinch_corpus::fill(template, &[("index", &i.to_string())]))
+        .collect();
+    let module_template = common::cinch_corpus::source("bootstrap_parse", "module_groups");
+    // A single named module with many indented members. Hints must
+    // stay with their subjects and case alternatives with their equations.
+    let member = common::cinch_corpus::source("bootstrap_parse", "layout_member");
+    let body: String = (0..1200)
+        .map(|i| common::cinch_corpus::fill(member, &[("index", &i.to_string())]))
+        .collect();
+    let members = body.trim_end().replace('\n', "\n  ");
+    let layout = common::cinch_corpus::fill(module_template, &[("index", "0"), ("members", &members)]);
+    assert!(layout.len() >= 131_072);
+    // Separate the two hints by more than a full worker range.
+    let duplicate = common::cinch_corpus::fill(
+        common::cinch_corpus::source("bootstrap_parse", "layout_duplicate_hint"),
+        &[("groups", large.trim_end())],
+    );
+    let members = duplicate.trim_end().replace('\n', "\n  ");
+    let hints = common::cinch_corpus::fill(module_template, &[("index", "0"), ("members", &members)]);
+    assert!(hints.len() >= 65_536);
+    let modules: String = (0..40)
+        .map(|m| {
+            let body: String = (m * 64..(m + 1) * 64)
+                .map(|i| common::cinch_corpus::fill(template, &[("index", &i.to_string())]))
+                .collect();
+            let members = body.trim_end().replace('\n', "\n  ");
+            common::cinch_corpus::fill(module_template, &[("index", &m.to_string()), ("members", &members)])
+        })
+        .collect();
+    // The final equation belongs to a function named query. It must
+    // not become a relational declaration defining x in a later task.
+    let query = common::cinch_corpus::fill(
+        common::cinch_corpus::source("bootstrap_parse", "query_after_groups"),
+        &[("groups", &plain)],
+    );
+    assert!(plain.len() >= 131_072 && modules.len() >= 131_072);
+    let markers = common::cinch_corpus::source("bootstrap_parse", "module_markers");
+    let islands = common::cinch_corpus::source("bootstrap_parse", "section_islands");
+    let windows = common::cinch_corpus::source("bootstrap_parse", "section_windows");
+    let operators = common::cinch_corpus::source("bootstrap_parse", "section_operators");
+    for (tag, input) in [
+        ("PLAIN", plain.as_str()), ("MODULES", modules.as_str()), ("QUERY", query.as_str()),
+        ("LAYOUT", layout.as_str()), ("HINTS", hints.as_str()), ("GROUPS", large.as_str()),
+        ("BUNDLE", sections), ("REC", recovery), ("MARKERS", markers),
+        ("ISLANDS", islands), ("OPERATORS", operators), ("WINDOWS", windows),
+    ] {
+        let mut reports = BTreeSet::new();
+        for workers in ["1", "2", "4"] {
+            let (code, stderr, report) = run_with_workers(
+                &dir, &exe, Some((tag, "worker-comparison", input)), Some(workers),
+            );
+            assert_eq!(code, Some(0), "{tag}, {workers} workers: {stderr}");
+            assert!(
+                stderr.split_whitespace().any(|word| word == "leaked=0"),
+                "{tag}, {workers} workers: {stderr}"
+            );
+            if tag == "HINTS" {
+                assert!(report.lines().any(|s| s == "H HINTS hinted one function carries one inline hint"));
+            }
+            if tag == "LAYOUT" {
+                assert_eq!(parse_report(&report).0[tag].unmodeled, 0);
+                let ctors = report.lines().filter_map(|s| s.strip_prefix("C LAYOUT "));
+                assert!(ctors.eq((0..1200).map(|i| format!("Wrap{i}"))));
+                let values = report.lines().filter_map(|s| s.strip_prefix("D LAYOUT value"));
+                assert!(values.eq((0..2400).map(|i| (i / 2).to_string())));
+            }
+            if matches!(tag, "GROUPS" | "PLAIN" | "MODULES" | "QUERY") {
+                assert_eq!(parse_report(&report).0[tag].unmodeled, 0);
+                let prefix = format!("D {tag} ");
+                let names: Vec<_> = report.lines().filter_map(|s| s.strip_prefix(&prefix)).collect();
+                let values = if tag == "QUERY" {
+                    assert_eq!(names.first(), Some(&"query"));
+                    assert_eq!(names.last(), Some(&"query"));
+                    &names[1..names.len() - 1]
+                } else {
+                    names.as_slice()
+                };
+                assert_eq!(values.len(), if tag == "GROUPS" { 2400 } else { 5120 });
+                for (i, pair) in values.chunks_exact(2).enumerate() {
+                    let name = format!("function{i}");
+                    assert_eq!(pair, [name.as_str(), name.as_str()]);
+                }
+            }
+            if tag == "WINDOWS" {
+                // The two comment openers straddle 16-byte windows starting
+                // at the newline after a header. The quote in the first
+                // comment must not hide the later Unicode operator.
+                assert_eq!(parse_report(&report).0[tag].unmodeled, 0, "{report}");
+                let names: Vec<_> = report.lines()
+                    .filter_map(|s| s.strip_prefix("D WINDOWS "))
+                    .collect();
+                assert_eq!(names, ["dash-name", "next-name", "text", "window", "tail"], "{report}");
+                assert!(report.lines().any(|s| s == "B WINDOWS window <= left"), "{report}");
+            }
+            if tag == "OPERATORS" {
+                // Each importer parses successfully without the later module,
+                // but gets a different tree. Check both direct and reexported
+                // fixity, plus an unaffected file between the two retries.
+                assert_eq!(parse_report(&report).0[tag].unmodeled, 0, "{report}");
+                let chains: Vec<_> = report.lines()
+                    .filter_map(|s| s.strip_prefix("B OPERATORS "))
+                    .collect();
+                assert_eq!(chains, [
+                    "direct + right", "ordinary + left", "indirect + right",
+                ], "{report}");
+            }
+            if tag == "ISLANDS" {
+                // The first real bang follows a complete 16-byte scan window
+                // starting at the preceding newline. Keep the padding in the
+                // fixture. Eighteen sections exceed the worker task budget,
+                // exercising source-size partitioning and ordered reassembly.
+                assert_eq!(parse_report(&report).0[tag].unmodeled, 0, "{report}");
+                let names: Vec<_> = report.lines()
+                    .filter_map(|s| s.strip_prefix("D ISLANDS "))
+                    .collect();
+                assert_eq!(names, [
+                    "before", "quoted", "line", "nested", "plain", "fenced",
+                    "ticks", "letter", "after", "pad0", "pad1", "pad2", "pad3",
+                    "pad4", "pad5", "pad6", "pad7", "pad8", "tail",
+                ], "{report}");
+            }
+            if tag == "MARKERS" {
+                // A quoted marker contributes nothing. Only the second module
+                // requests witnesses, and only the third has an unchecked
+                // invariant. Neither may affect the surrounding declarations.
+                assert_eq!(parse_report(&report).0[tag].unmodeled, 1, "{report}");
+                let names: Vec<_> = report.lines()
+                    .filter_map(|s| s.strip_prefix("D MARKERS "))
+                    .collect();
+                assert_eq!(names, [
+                    "keep-first", "capture", "effect/throw", "data/trace", "data/option",
+                    "data/list", "packTraceRetryable", "packTraceRetryable",
+                    "visitTraceRetryable", "visitTraceRetryable", "keep-last",
+                ], "{report}");
+            }
+            reports.insert(report);
+        }
+        assert_eq!(reports.len(), 1, "{tag} changed with worker count");
+    }
+    // Both files fail lexing. The earlier unterminated string must win
+    // over the later block comment, regardless of which worker returns first.
+    let errors = common::cinch_corpus::source("bootstrap_parse", "section_errors");
+    let mut reports = BTreeSet::new();
+    for workers in ["1", "2", "4"] {
+        let (code, stderr, report) = run_with_workers(
+            &dir, &exe, Some(("ERROR", "worker-errors", errors)), Some(workers),
+        );
+        assert_eq!(code, Some(5), "{workers} workers: {stderr}\n{report}");
+        assert!(stderr.split_whitespace().any(|word| word == "leaked=0"), "{stderr}");
+        assert!(report.contains("ERROR failed ERROR:11:17:"), "{report}");
+        reports.insert(report);
+    }
+    assert_eq!(reports.len(), 1, "first lexical error changed with worker count");
+    common::cleanup(&dir);
 }
 
 #[test]
@@ -491,6 +576,7 @@ fn the_parser_reads_the_examples_and_agrees_on_the_corpus() {
 
     let expected: BTreeMap<&str, usize> = EXPECTED_UNMODELED.iter().copied().collect();
     let got: BTreeMap<&str, usize> = measured.iter().map(|(n, c)| (n.as_str(), *c)).collect();
+    assert_eq!(got.len(), measured.len(), "duplicate parser corpus label");
     if expected != got {
         let table: String = measured
             .iter()
@@ -564,20 +650,21 @@ fn record_syntax_keeps_labels_order_patterns_and_nested_values() {
     assert_eq!(output.status.code(), Some(0), "{}\n{report}", String::from_utf8_lossy(&output.stderr));
     for expected in [
         "make[]=record(Box:value=42;name=string(kept);zed=7;)",
-        "nested[]=apply(use:record(Box:value=record(Other.Pair:second=2;first=1;);zed=0;name=string(nested);))",
+        "nested[]=apply(use:record(Box:value=record(other/Pair:second=2;first=1;);zed=0;name=string(nested);))",
         "read[record(Box:value=x;zed=n;);]=x",
         "project[box;]=project(box:value)",
         "direct[box;]=project(box:value)",
-        "qualified[]=project(Module.value:field)",
+        "qualified[]=project(other/value:field)",
         "applied[]=project(apply(make:42):value)",
         "empty[]=record(Box:)",
+        "trailing[]=record(Box:value=42;)",
         "duplicates[]=record(Box:value=1;value=2;)",
     ] {
         assert!(report.lines().any(|line| line == expected), "missing {expected}\n{report}");
     }
     // A malformed field must remain a parser failure or an explicit
     // unmodeled node; it must not become an empty/shortened record.
-    for body in ["Box { value = 42", "Box { value 42 }", "Box { value = }", "Box { value = 42 name = 7 }", "Box { _ = 42 }", "Box { value = 42, }", "Box { value = 42; name = 7 }", "(Box {}). _"] {
+    for body in ["Box { value = 42", "Box { value 42 }", "Box { value = }", "Box { value = 42 name = 7 }", "Box { _ = 42 }", "Box { value = 42; name = 7 }", "(Box {}). _"] {
         let malformed = format!("make = {body}\n");
         assert!(cinch::driver::parse_source(&malformed, "malformed-record", &prelude.base, &prelude.exported_fixities).is_err(), "Native accepts negative parser control: {body}");
         std::fs::write(dir.join("source.cinch"), malformed).unwrap();

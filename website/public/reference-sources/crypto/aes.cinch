@@ -14,10 +14,13 @@ import crypto/cipher (BlockCipher, block-cipher, block-from-bytes, block-to-byte
 import data/bytes hiding (set)
 import data/bytes/word
 import data/machine
-import data/wide
 import data/nat
 import data/result
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-clear, sb-len, sb-new
+)
+import data/wide
 
 export Key, key, portable-key, key-size, key-hardware, block-size
 export KeyError, InvalidAesKeySize, InvalidAesBlockSize, key-error-message
@@ -259,7 +262,6 @@ portable-encrypt14 block k0 k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 k11 k12 k13 k14 =
 portable-decrypt14: U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128
 portable-decrypt14 block k0 k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 k11 k12 k13 k14 =
   aes-decrypt-last (aes-decrypt-round (aes-decrypt-round (aes-decrypt-round (aes-decrypt-round (aes-decrypt-round (aes-decrypt-round (aes-decrypt-round (aes-decrypt-round (aes-decrypt-round (aes-decrypt-round (aes-decrypt-round (aes-decrypt-round (aes-decrypt-round (block ^ k0) k1) k2) k3) k4) k5) k6) k7) k8) k9) k10) k11) k12) k13) k14
-
 
 -- | Constant-time bit-sliced GF(2^8) inversion over all sixteen byte lanes in parallel.
 -- Uses Canright's normal-basis tower field GF(((2^2)^2)^2) so every gate is a

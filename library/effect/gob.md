@@ -25,7 +25,7 @@ are never closed or flushed.
 # Types
 
 <article class="doc-entry" id="t-Decoder">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Decoder</strong></code><span class="doc-sig-links"><a href="#t-Decoder" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L58" title="View source at line 58">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Decoder</strong></code><span class="doc-sig-links"><a href="#t-Decoder" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L62" title="View source at line 62">Source</a></span></div>
 <div class="doc-body">
 
 Immutable streaming gob decoder pairing a ByteReader with persistent wire-type state.
@@ -34,7 +34,7 @@ Immutable streaming gob decoder pairing a ByteReader with persistent wire-type s
 </article>
 
 <article class="doc-entry" id="t-Encoder">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoder</strong></code><span class="doc-sig-links"><a href="#t-Encoder" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L53" title="View source at line 53">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoder</strong></code><span class="doc-sig-links"><a href="#t-Encoder" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L57" title="View source at line 57">Source</a></span></div>
 <div class="doc-body">
 
 Immutable streaming gob encoder pairing a ByteWriter with persistent type-ID state.
@@ -43,7 +43,7 @@ Immutable streaming gob encoder pairing a ByteWriter with persistent type-ID sta
 </article>
 
 <article class="doc-entry" id="t-StreamError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StreamError</strong></code><span class="doc-sig-links"><a href="#t-StreamError" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L32" title="View source at line 32">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StreamError</strong></code><span class="doc-sig-links"><a href="#t-StreamError" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L36" title="View source at line 36">Source</a></span></div>
 <div class="doc-body">
 
 Named errors produced by streaming gob encoders and decoders.
@@ -55,7 +55,7 @@ Named errors produced by streaming gob encoders and decoders.
 # Values
 
 <article class="doc-entry" id="v-stream-decode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-StreamError" title="effect/gob.StreamError">StreamError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-GobType" title="text/gob.GobType">GobType</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a>), <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a>)</code><span class="doc-sig-links"><a href="#v-stream-decode" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L241" title="View source at line 241">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-StreamError" title="effect/gob.StreamError">StreamError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-GobType" title="text/gob.GobType">GobType</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a>), <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a>)</code><span class="doc-sig-links"><a href="#v-stream-decode" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L245" title="View source at line 245">Source</a></span></div>
 <div class="doc-body">
 
 Decode the next value from the gob stream, updating persistent wire-type state.
@@ -65,7 +65,7 @@ Returns GobStreamEndOfInput at clean EOF before the next message.
 </article>
 
 <article class="doc-entry" id="v-stream-decode-all">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-decode-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-StreamError" title="effect/gob.StreamError">StreamError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-GobType" title="text/gob.GobType">GobType</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a>)), <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a>)</code><span class="doc-sig-links"><a href="#v-stream-decode-all" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L255" title="View source at line 255">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-decode-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-StreamError" title="effect/gob.StreamError">StreamError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-GobType" title="text/gob.GobType">GobType</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a>)), <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a>)</code><span class="doc-sig-links"><a href="#v-stream-decode-all" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L259" title="View source at line 259">Source</a></span></div>
 <div class="doc-body">
 
 Decode all remaining values from the gob stream until clean EOF.
@@ -74,7 +74,7 @@ Decode all remaining values from the gob stream until clean EOF.
 </article>
 
 <article class="doc-entry" id="v-stream-decoder">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-decoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a></code><span class="doc-sig-links"><a href="#v-stream-decoder" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L77" title="View source at line 77">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-decoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a></code><span class="doc-sig-links"><a href="#v-stream-decoder" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L81" title="View source at line 81">Source</a></span></div>
 <div class="doc-body">
 
 Create a new streaming gob decoder over the given ByteReader.
@@ -83,7 +83,7 @@ Create a new streaming gob decoder over the given ByteReader.
 </article>
 
 <article class="doc-entry" id="v-stream-decoder-source">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-decoder-source</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-stream-decoder-source" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L81" title="View source at line 81">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-decoder-source</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-stream-decoder-source" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L85" title="View source at line 85">Source</a></span></div>
 <div class="doc-body">
 
 Extract the underlying advanced ByteReader from a streaming gob decoder.
@@ -92,7 +92,7 @@ Extract the underlying advanced ByteReader from a streaming gob decoder.
 </article>
 
 <article class="doc-entry" id="v-stream-decoder-state">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-decoder-state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-DecoderState" title="text/gob.DecoderState">DecoderState</a></code><span class="doc-sig-links"><a href="#v-stream-decoder-state" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L86" title="View source at line 86">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-decoder-state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Decoder" title="effect/gob.Decoder">Decoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-DecoderState" title="text/gob.DecoderState">DecoderState</a></code><span class="doc-sig-links"><a href="#v-stream-decoder-state" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L90" title="View source at line 90">Source</a></span></div>
 <div class="doc-body">
 
 Extract the persistent GobDecoderState from a streaming gob decoder.
@@ -101,7 +101,7 @@ Extract the persistent GobDecoderState from a streaming gob decoder.
 </article>
 
 <article class="doc-entry" id="v-stream-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-GobType" title="text/gob.GobType">GobType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-StreamError" title="effect/gob.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a>)</code><span class="doc-sig-links"><a href="#v-stream-encode" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L141" title="View source at line 141">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-GobType" title="text/gob.GobType">GobType</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-StreamError" title="effect/gob.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a>)</code><span class="doc-sig-links"><a href="#v-stream-encode" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L145" title="View source at line 145">Source</a></span></div>
 <div class="doc-body">
 
 Encode one typed value onto the stream, reusing previously transmitted type IDs.
@@ -111,7 +111,7 @@ Type-mismatch errors fail before touching the sink or advancing encoder state.
 </article>
 
 <article class="doc-entry" id="v-stream-encode-all">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-encode-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-GobType" title="text/gob.GobType">GobType</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a>) <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-StreamError" title="effect/gob.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a>)</code><span class="doc-sig-links"><a href="#v-stream-encode-all" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L160" title="View source at line 160">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-encode-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-GobType" title="text/gob.GobType">GobType</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-Value" title="text/gob.Value">Value</a>) <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-StreamError" title="effect/gob.StreamError">StreamError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a>)</code><span class="doc-sig-links"><a href="#v-stream-encode-all" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L164" title="View source at line 164">Source</a></span></div>
 <div class="doc-body">
 
 Encode every (GobType, GobValue) pair onto the stream, reusing transmitted type IDs.
@@ -120,7 +120,7 @@ Encode every (GobType, GobValue) pair onto the stream, reusing transmitted type 
 </article>
 
 <article class="doc-entry" id="v-stream-encoder">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-encoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-stream-encoder" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L63" title="View source at line 63">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-encoder</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a></code><span class="doc-sig-links"><a href="#v-stream-encoder" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L67" title="View source at line 67">Source</a></span></div>
 <div class="doc-body">
 
 Create a new streaming gob encoder over the given ByteWriter.
@@ -129,7 +129,7 @@ Create a new streaming gob encoder over the given ByteWriter.
 </article>
 
 <article class="doc-entry" id="v-stream-encoder-sink">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-encoder-sink</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a></code><span class="doc-sig-links"><a href="#v-stream-encoder-sink" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L67" title="View source at line 67">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-encoder-sink</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a></code><span class="doc-sig-links"><a href="#v-stream-encoder-sink" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L71" title="View source at line 71">Source</a></span></div>
 <div class="doc-body">
 
 Extract the underlying advanced ByteWriter from a streaming gob encoder.
@@ -138,7 +138,7 @@ Extract the underlying advanced ByteWriter from a streaming gob encoder.
 </article>
 
 <article class="doc-entry" id="v-stream-encoder-state">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-encoder-state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-EncoderState" title="text/gob.EncoderState">EncoderState</a></code><span class="doc-sig-links"><a href="#v-stream-encoder-state" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L72" title="View source at line 72">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-encoder-state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-Encoder" title="effect/gob.Encoder">Encoder</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/gob/#t-EncoderState" title="text/gob.EncoderState">EncoderState</a></code><span class="doc-sig-links"><a href="#v-stream-encoder-state" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L76" title="View source at line 76">Source</a></span></div>
 <div class="doc-body">
 
 Extract the persistent GobEncoderState from a streaming gob encoder.
@@ -147,7 +147,7 @@ Extract the persistent GobEncoderState from a streaming gob encoder.
 </article>
 
 <article class="doc-entry" id="v-stream-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-StreamError" title="effect/gob.StreamError">StreamError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-stream-error-message" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L43" title="View source at line 43">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/gob/#t-StreamError" title="effect/gob.StreamError">StreamError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-stream-error-message" title="Permalink">#</a><a href="/packages/stdlib/effect/gob/source/#L47" title="View source at line 47">Source</a></span></div>
 <div class="doc-body">
 
 Render a human-readable diagnostic message for a GobStreamError.

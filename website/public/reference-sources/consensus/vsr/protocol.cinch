@@ -14,11 +14,11 @@
 --     codecs (`vsr-encode-msg-raw`, `vsr-validate-msg-raw`, `vsr-decode-msg-raw`)
 --     rejecting bad magic, version, kind, truncation, or CRC32C tamper.
 
-import engine/simd/crc32c as crc32c
 import data/bool
 import data/core
 import data/machine
 import engine/simd/crc32c (finish, update-dma)
+import engine/simd/crc32c as crc32c
 import prim/atomic
 import prim/simd-ext
 
@@ -367,7 +367,6 @@ data Header = {
   vsr-crc32c: U32,
   -- | Auxiliary 64-bit metadata (payload digest, nonce, or target view).
   vsr-aux: U64,
-
 }
 -- | Construct a valid `VsrHeader` ready for encoding via `vsr-encode-msg-raw`.
 #[inline(always)]

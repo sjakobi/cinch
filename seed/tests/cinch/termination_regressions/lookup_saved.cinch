@@ -1,0 +1,10 @@
+-- expect: check
+import data/array as array
+scan: Array Nat -> Nat -> Nat
+scan items i = let probe = array/get items i
+  in case probe of
+    None -> i
+    Some _ -> scan items (i + 1)
+
+main: Int
+main = 0

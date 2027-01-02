@@ -120,6 +120,11 @@ fn inline() {
 }
 
 #[test]
+fn literal_shape_domains_under_quantifiers_and_effects() {
+    run("quantified_and_effectful");
+}
+
+#[test]
 fn open() {
     run("open");
 }
@@ -203,6 +208,14 @@ fn modules() {
     refuse("private_contract");
 }
 #[test]
+fn indexed_views() {
+    run("indexed");
+    // The pinned string hash puts both dune and fog in bit 5. The
+    // candidate passes the mask, but must fail exact label matching.
+    refuse("indexed_collision");
+}
+
+#[test]
 fn caller_records() {
     run("caller");
     run("caller_update");
@@ -216,13 +229,12 @@ fn caller_records() {
 #[test]
 fn public_contracts() {
     let producer = source("shape_syntax", "package");
-    let api = common::source_frontend::check_package_client(
+    let (_, doc) = common::source_frontend::check_package_document(
         producer,
         "Api",
         source("shape_syntax", "consumer"),
     )
     .unwrap();
-    let doc = api.to_json();
     let json: serde_json::Value = serde_json::from_str(&doc).unwrap();
     // A client needs the body to specialize the update for its own record.
     let decls = json["exports"]["native_module"]["declarations"]

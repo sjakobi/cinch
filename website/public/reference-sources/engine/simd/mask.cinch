@@ -8,15 +8,15 @@
 -- 4-byte + 1-byte XORs. Supports arbitrary chunk phase rotation via
 -- `ws-mask-rotate`.
 
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/machine
 import data/nat hiding (rem)
 import data/wide
 import prim/atomic
 import prim/simd-ext
-import prim/wide (cpu-has-sme, cpu-has-sve, cpu-has-avx512, cpu-has-avx2, wide-xor-mask-dma)
+import prim/wide (cpu-has-avx2, cpu-has-avx512, cpu-has-sme, cpu-has-sve, wide-xor-mask-dma)
 
 export ws-rotate
 export ws-bytes-in-place

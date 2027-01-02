@@ -1,0 +1,95 @@
+-- | A sparse two-level radix map for 16-bit keys and U32 values.
+-- The high ten bits select a page. The low six select its payload word.
+-- Publish an empty page once and keep it for the lifetime of the map.
+import data/array as array
+import data/list (List)
+import data/machine
+import effect/concurrent/atomic (
+  Acquire, AcqRel, AtomicU64, Relaxed, Release, u64-cas, u64-load, u64-swap)
+import lock-free/word (Applied, SlotPool, release-slot, slots, try-acquire, zeroed-cells)
+
+export Map, Write, Added, Replaced, Unavailable, InvalidKey
+export empty, lookup, insert, remove
+
+type Page = Array AtomicU64
+data Map | Table Page (Array Page) SlotPool | NoPages
+data Write | Added | Replaced U32 | Unavailable | InvalidKey
+
+#[decreases(n)]
+pages: Nat -> List Page -> [MVar] (Array Page)
+pages n acc = if n == 0 then array/from-list acc else do
+  page <- zeroed-cells 64
+  pages (n - 1) (page : acc)
+
+-- | Allocate whole pages within the payload word budget. At most 64
+-- distinct prefixes are supported. The directory is separate overhead.
+empty: U32 -> [MVar] Map
+empty budget =
+  let count = if budget >= 4096 then 64 else wrapping-shr-u32 budget 6
+  in if count == 0 then NoPages else do
+    free <- slots count
+    case free of
+      None -> NoPages
+      Some pool -> do
+        directory <- zeroed-cells 1024
+        leaves <- pages (u32-to-nat count) []
+        Table directory leaves pool
+
+-- A losing publisher returns its unused page. No writer has touched
+-- that page yet. A nonzero directory entry is permanent.
+install: AtomicU64 -> SlotPool -> [MVar] U64
+install entry free = do
+  reservation <- try-acquire free
+  case reservation of
+    Applied index -> do
+      let code = wrapping-add-u64 (u32-to-u64 index) 1
+      won <- u64-cas entry 0 code Release Relaxed
+      if won then code else do
+        _ <- release-slot free index
+        u64-load entry Acquire
+    _ -> u64-load entry Acquire
+
+locate: Map -> U32 -> Bool -> [MVar] (Option AtomicU64)
+locate table key create = case table of
+  NoPages -> None
+  Table directory leaves free ->
+    case array/get directory (u32-to-nat (wrapping-shr-u32 key 6)) of
+      None -> None
+      Some entry -> do
+        prior <- u64-load entry Acquire
+        code <- if prior == 0 && create then install entry free else prior
+        if code == 0 then None else
+          case array/get leaves (u32-to-nat (wrapping-u64-to-u32 (wrapping-sub-u64 code 1))) of
+            None -> None
+            Some page -> array/get page (u32-to-nat (bit-and-u32 key 63))
+
+decode: U64 -> Option U32
+decode word = if word == 0 then None else Some (wrapping-u64-to-u32 (wrapping-sub-u64 word 1))
+
+lookup: Map -> U32 -> [MVar] (Option U32)
+lookup table key = do
+  slot <- locate table key False
+  case slot of
+    None -> None
+    Some cell -> decode (u64-load cell Acquire)
+
+-- | Unavailable means a page was needed and the reservation failed.
+-- It can indicate contention or exhaustion of the page budget.
+insert: Map -> U32 -> U32 -> [MVar] Write
+insert table key value = if key > 65535 then InvalidKey else do
+  slot <- locate table key True
+  case slot of
+    None -> Unavailable
+    Some cell -> do
+      old <- u64-swap cell (wrapping-add-u64 (u32-to-u64 value) 1) AcqRel
+      case decode old of
+        None -> Added
+        Some prior -> Replaced prior
+
+-- | Clear only this key. Other keys in the page remain accessible.
+remove: Map -> U32 -> [MVar] (Option U32)
+remove table key = do
+  slot <- locate table key False
+  case slot of
+    None -> None
+    Some cell -> decode (u64-swap cell 0 AcqRel)

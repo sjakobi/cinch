@@ -294,7 +294,6 @@ data FrameHeader = {
   h3f-status: U8,
   h3f-pad0: U8,
   h3f-pad1: U16,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -310,7 +309,6 @@ data Settings = {
   h3s-h3-datagram: U8,
   h3s-pad0: U16,
   h3s-pad1: U32,
-
 }
 -- | Zero-HOL RFC 9114 default settings: `QPACK_MAX_TABLE_CAPACITY = 0`,
 -- `MAX_FIELD_SECTION_SIZE = 65536`, `QPACK_BLOCKED_STREAMS = 0`,
@@ -334,7 +332,6 @@ data SettingsDecodeRes = {
   h3sd-pad0: U8,
   h3sd-pad1: U16,
   h3sd-pad2: U32,
-
 }
 #[repr(C, value)]
 data VarintFrameRes = {
@@ -344,7 +341,6 @@ data VarintFrameRes = {
   h3vf-pad0: U8,
   h3vf-pad1: U16,
   h3vf-pad2: U32,
-
 }
 #[repr(C, value)]
 data PriorityUpdateRes = {
@@ -356,7 +352,6 @@ data PriorityUpdateRes = {
   h3pu-pad0: U8,
   h3pu-pad1: U16,
   h3pu-pad2: U32,
-
 }
 #[repr(C, value)]
 data DgramDecoded = {
@@ -369,7 +364,6 @@ data DgramDecoded = {
   h3dg-pad0: U8,
   h3dg-pad1: U16,
   h3dg-pad2: U32,
-
 }
 -- =========================================================================
 -- 3. Unidirectional Stream Header & Generic Frame Header Codecs (#[no-alloc])
@@ -722,21 +716,21 @@ format-alt-svc-raw buf off cap port max-age =
   if gt-u32 total (saturating-sub-u32 cap off) then 0
   else do
     let p = wrapping-add-i64 buf (u32-to-i64 off)
-    _ <- raw-store-u8 p 104                              -- 'h'
-    _ <- raw-store-u8 (wrapping-add-i64 p 1) 51          -- '3'
-    _ <- raw-store-u8 (wrapping-add-i64 p 2) 61          -- '='
-    _ <- raw-store-u8 (wrapping-add-i64 p 3) 34          -- '"'
-    _ <- raw-store-u8 (wrapping-add-i64 p 4) 58          -- ':'
+    _ <- raw-store-u8 p 104 -- 'h'
+    _ <- raw-store-u8 (wrapping-add-i64 p 1) 51 -- '3'
+    _ <- raw-store-u8 (wrapping-add-i64 p 2) 61 -- '='
+    _ <- raw-store-u8 (wrapping-add-i64 p 3) 34 -- '"'
+    _ <- raw-store-u8 (wrapping-add-i64 p 4) 58 -- ':'
     let p-off = wrapping-add-u32 off 5
     pw <- write-u64-dec buf p-off cap (u16-to-u64 port)
     let mid-off = wrapping-add-u32 p-off pw
     let pm = wrapping-add-i64 buf (u32-to-i64 mid-off)
-    _ <- raw-store-u8 pm 34                              -- '"'
-    _ <- raw-store-u8 (wrapping-add-i64 pm 1) 59         -- ';'
-    _ <- raw-store-u8 (wrapping-add-i64 pm 2) 32         -- ' '
-    _ <- raw-store-u8 (wrapping-add-i64 pm 3) 109        -- 'm'
-    _ <- raw-store-u8 (wrapping-add-i64 pm 4) 97         -- 'a'
-    _ <- raw-store-u8 (wrapping-add-i64 pm 5) 61         -- '='
+    _ <- raw-store-u8 pm 34 -- '"'
+    _ <- raw-store-u8 (wrapping-add-i64 pm 1) 59 -- ';'
+    _ <- raw-store-u8 (wrapping-add-i64 pm 2) 32 -- ' '
+    _ <- raw-store-u8 (wrapping-add-i64 pm 3) 109 -- 'm'
+    _ <- raw-store-u8 (wrapping-add-i64 pm 4) 97 -- 'a'
+    _ <- raw-store-u8 (wrapping-add-i64 pm 5) 61 -- '='
     let ma-off = wrapping-add-u32 mid-off 6
     maw <- write-u64-dec buf ma-off cap max-age
     case either (eq-u32 pw 0) (eq-u32 maw 0) of

@@ -18,6 +18,7 @@ import data/bool
 import data/core
 import data/machine
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 export BumpArena (..)

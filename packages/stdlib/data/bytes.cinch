@@ -17,9 +17,11 @@
 -- a plausible key: a compiler's names arrive as the lexer's bytes).
 
 import algebra/arithmetic
+import data/core (Err, None, Ok, Option, Result, Some)
 import data/hash
 import data/list
 import data/nat hiding (rem)
+import mem/exhausted (Exhausted)
 import prim/machine (
   bit-and-u32, bit-or-u64, bit-xor-u64, eq-i64, eq-u32, eq-u64, eq-u8, ge-i64, gt-i64, le-i64,
   lt-i64, mask-i64, ne-i64, trailing-zeros-u32, u32-to-i64, u32-to-u64, u8-to-i64, u8-to-u64,
@@ -28,7 +30,8 @@ import prim/machine (
 )
 import prim/wide (bit-and-u128, simd-u8x16-cmpeq, simd-u8x16-movemask, simd-u8x16-splat)
 
-export new, len, len-i64, get, set, get-u8, set-u8, get-u8-at, set-u8-at
+export new, new-aligned, try-new, try-new-aligned, len, len-i64, get, set, get-u8, set-u8,
+  get-u8-at, set-u8-at
 export load-le32, store-le32, load-le32-at, store-le32-at
 export load-le64, store-le64, load-le64-at, store-le64-at
 export load-u128, store-u128, load-u128-at, store-u128-at
@@ -50,6 +53,30 @@ export split-spans
 foreign import ccall "cinch.runtime.bytesLen" len: Bytes -> InRange 0 9223372036854775807 Nat
 foreign import ccall "cinch.runtime.bytesLenI64" len-i64: (b: Bytes) -> { r: I64 | 0 <= r && r == len b }
 foreign import ccall "cinch.runtime.bytesNew" new: (n: Nat) -> { out: Bytes | len out == n }
+foreign import ccall "cinch.runtime.bytesNewAligned" prim-bytes-new-aligned: Usize -> Usize -> Bytes
+foreign import ccall "cinch.runtime.bytesTryNew" prim-bytes-try-new: Usize -> Option Bytes
+foreign import ccall "cinch.runtime.bytesTryNewAligned" prim-bytes-try-new-aligned: Usize -> Usize -> Option Bytes
+
+-- | Allocate a zeroed `Bytes` buffer of `n` bytes whose payload pointer is
+-- aligned to `max(align, 8)` and whose physical grant tail is padded to
+-- `align` for DMA and cache-line isolation.
+new-aligned: Usize -> Usize -> Bytes
+new-aligned n align = prim-bytes-new-aligned n align
+
+-- | Fallible `Bytes` allocation returning `Err Exhausted` on OOM without
+-- escaping via a non-local jump (safe inside `[IO]` and baseline MVP Wasm).
+try-new: Usize -> Result Exhausted Bytes
+try-new n = case prim-bytes-try-new n of
+  Some b -> Ok b
+  None -> Err Exhausted
+
+-- | Fallible aligned `Bytes` allocation returning `Err Exhausted` on OOM or
+-- invalid alignment without escaping via a non-local jump.
+try-new-aligned: Usize -> Usize -> Result Exhausted Bytes
+try-new-aligned n align = case prim-bytes-try-new-aligned n align of
+  Some b -> Ok b
+  None -> Err Exhausted
+
 foreign import ccall "cinch.runtime.bytesGet" get: (i < len b) => (b: Bytes) -> (i: Nat) -> InRange 0 255 Nat
 foreign import ccall "cinch.runtime.bytesSet" set: (i < len b) => (b: Bytes) -> (i: Nat) -> InRange 0 255 Nat -> Unit
 foreign import ccall "cinch.runtime.bytesGetU8" get-u8: (i < len b) => (b: Bytes) -> (i: Nat) -> U8

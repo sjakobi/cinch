@@ -256,6 +256,7 @@ next-special input start mode decoding =
   else len input
 
 -- | Copy ordinary spans and write plus substitutions or one checked percent-triplet copy.
+#[decreases(len input - start)]
 encode-from: Bytes -> Nat -> Bytes -> Nat -> U8 -> Bytes -> Unit
 encode-from input start out oi mode table =
   let stop = next-special input start mode False in
@@ -394,6 +395,7 @@ validate-one input i mode counts = if i < len input then
   else Ok counts
 
 -- | Decode already validated input, copying complete ordinary spans exactly once.
+#[decreases(len input - start)]
 decode-from: Bytes -> Nat -> Bytes -> Nat -> U8 -> Unit
 decode-from input start out oi mode =
   let stop = next-special input start mode True in

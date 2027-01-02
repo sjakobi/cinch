@@ -1,7 +1,10 @@
-import data/list as list
-import effect/allocator
-import data/string (String, length)
+-- expect: run 42
 import algebra/semigroup
+import data/list as list
+import data/machine (gt-usize)
+import data/string (String, length)
+import mem/heap (HeapStats, with-heap)
+import mem/heap as heap
 
 build: Int -> list/List Int
 build n =
@@ -20,11 +23,10 @@ check-two-strings xs = case xs of
 
 main: Int
 main =
-  let evacuated = with-bump-allocator (\alloc ->
+  let (evacuated, stats) = heap/measure heap/bump (
     let scratch = build 50 in
     let _ = sum-list scratch in
-    let used = alloc-used-bytes alloc in
-    if used > 0 then build 10 else list/Nil) in
-  let strs = with-bump-allocator (\_alloc ->
+    build 10) in
+  let strs = with-heap heap/bump (
     list/Cons ("hi-" <> "bump") (list/Cons ("ok-" <> "evac") list/Nil)) in
-  if sum-list evacuated == 55 && check-two-strings strs then 42 else 1
+  if gt-usize stats.used (0: Usize) && sum-list evacuated == 55 && check-two-strings strs then 42 else 1

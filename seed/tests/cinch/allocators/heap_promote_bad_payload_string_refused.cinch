@@ -1,0 +1,9 @@
+-- expect: refuse "LintLevel"
+import mem/heap (heap-promote)
+
+#[heap-promote "deny"]
+bad: Int -> Int
+bad x = x + 1
+
+main: Int
+main = bad 1

@@ -1,0 +1,72 @@
+-- expect: run 0
+import algebra/semigroup ((<>))
+import data/query as query
+import data/table (Open, Table, open)
+
+data Edge = {
+  src: Int,
+  dst: Int,
+} deriving (Eq)
+
+edges: Table Open Edge
+edges = open
+
+-- Directed triangles: (1 -> 2, 2 -> 3, 1 -> 3) and (2 -> 3, 3 -> 4, 2 -> 4),
+-- plus high-degree fan-out hub 1 -> 100..103 and 200..203 -> 3 that form no triangles.
+meta insert edges
+  [ Edge { src = 1, dst = 2 }
+  , Edge { src = 2, dst = 3 }
+  , Edge { src = 1, dst = 3 }
+  , Edge { src = 3, dst = 4 }
+  , Edge { src = 2, dst = 4 }
+  , Edge { src = 1, dst = 100 }
+  , Edge { src = 1, dst = 101 }
+  , Edge { src = 1, dst = 102 }
+  , Edge { src = 200, dst = 3 }
+  , Edge { src = 201, dst = 3 }
+  , Edge { src = 202, dst = 3 }
+  ]
+
+-- Three-way join with one equality for each pair of edges.
+triangles: query/Query (Int, Int, Int)
+triangles = do
+  e1 <- edges
+  e2 <- edges
+  e3 <- edges
+  query/guard (e1.dst == e2.src && e2.dst == e3.dst && e1.src == e3.src)
+  pure (e1.src, e1.dst, e2.dst)
+
+-- Multi-premise nonlinear self-join transitive closure exercising textbook Bancilhon
+-- 2-premise semi-naive delta expansion: `(delta, tot) <> (tot, delta)`.
+chain-edges: Table Open Edge
+chain-edges = open
+
+meta insert chain-edges
+  [ Edge { src = 1, dst = 2 }
+  , Edge { src = 2, dst = 3 }
+  , Edge { src = 3, dst = 4 }
+  , Edge { src = 4, dst = 5 }
+  ]
+
+query nonlinear-tc: query/Query Edge
+nonlinear-tc =
+  (do
+    e <- chain-edges
+    pure e)
+  <> (do
+    p1 <- nonlinear-tc
+    p2 <- nonlinear-tc
+    query/guard (p1.dst == p2.src)
+    pure (Edge { src = p1.src, dst = p2.dst }))
+
+main: Int
+main =
+  let tri-n = query/count triangles
+      tc-n = query/count nonlinear-tc
+      has-one-five = query/any? $ do
+        e <- nonlinear-tc
+        query/guard (e.src == 1 && e.dst == 5)
+        pure e
+  in if tri-n == 2 && tc-n == 10 && has-one-five
+     then 0
+     else 1

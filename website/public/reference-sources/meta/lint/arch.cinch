@@ -1,0 +1,47 @@
+-- | meta/lint/arch: standard architectural (`arch/*`) diagnostic builders for
+-- project-local `lint-rules/*.cinch` and `meta lint` rules (`design/lint-and-deslop.md` §4).
+
+import algebra/semigroup ((<>))
+import data/reflect (Span, Symbol)
+import meta/compiler (diag)
+
+export sibling-cycle, tangle, field-leak, shallow-module, internal-frontier
+
+sibling-cycle: Span -> String -> String -> String -> CompilerDiagnostic
+sibling-cycle sp key picture-block cut-hint =
+  diag/warning "arch/sibling-cycle" sp "circular dependency across sibling modules"
+    |> diag/key key
+    |> diag/picture picture-block
+    |> diag/guidance cut-hint
+    |> diag/policy 'Architectural
+
+tangle: Span -> String -> String -> CompilerDiagnostic
+tangle sp key picture-block =
+  diag/warning "arch/tangle" sp "mutually recursive definition tangle exceeds cognitive limit (7)"
+    |> diag/key key
+    |> diag/picture picture-block
+    |> diag/guidance "break the mutual cycle via a data-driven dispatch table or stratified pass boundary"
+    |> diag/policy 'Architectural
+
+field-leak: Span -> String -> String -> String -> CompilerDiagnostic
+field-leak sp key type-and-field picture-block =
+  diag/warning "arch/field-leak" sp ("internal field `" <> type-and-field <> "` is projected outside its owning module")
+    |> diag/key key
+    |> diag/picture picture-block
+    |> diag/guidance "export the domain record abstractly and move invariant operations into its owner module"
+    |> diag/policy 'Architectural
+
+shallow-module: Span -> String -> String -> CompilerDiagnostic
+shallow-module sp mod-name picture-block =
+  diag/hint "arch/shallow-module" sp ("shallow module `" <> mod-name <> "` exposes more working surface than it hides")
+    |> diag/key mod-name
+    |> diag/picture picture-block
+    |> diag/guidance "narrow the public export surface behind fewer deep entry points"
+    |> diag/policy 'Architectural
+
+internal-frontier: Span -> String -> String -> String -> CompilerDiagnostic
+internal-frontier sp from-mod target-mod facade-mod =
+  diag/error "arch/internal-frontier" sp ("module `" <> from-mod <> "` crosses internal frontier by importing `" <> target-mod <> "`")
+    |> diag/key (from-mod <> "->" <> target-mod)
+    |> diag/guidance ("import the public facade `" <> facade-mod <> "` instead")
+    |> diag/policy 'Architectural

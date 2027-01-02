@@ -83,7 +83,11 @@ impl Value {
             && format != block::SCAN_UNIQUE as i64
             && rc::reclaiming()
         {
-            unsafe { rc::cinch_mark_mt(word) };
+            // Exclusive move transfer: channels never duplicate a stored `Value`,
+            // so uniquely owned leaves (`rc == +1`, `n_ptrs == 0`) stay ST (`+1`)
+            // in O(1) across the mutex handoff, while aliased leaves and all
+            // non-leaf containers fall through to `cinch_mark_mt`.
+            unsafe { rc::cinch_mark_mt_move(word) };
         }
         Self { word, format }
     }
@@ -1081,25 +1085,37 @@ mod tests {
     fn counted_values_are_published_and_reclaimed_cleanly() {
         unsafe {
             rc::cinch_reclaim_enable();
-            let ch = cinch_channel_new(2, block::SCAN_OBJ as i64);
+            let ch = cinch_channel_new(3, block::SCAN_OBJ as i64);
             let v1 = abi::cinch_bytes_new(8);
             let v2 = abi::cinch_bytes_new(8);
+            let aliased = abi::cinch_bytes_new(8);
+            rc::cinch_dup(aliased); // sender keeps one ref -> rc = 2
             let count = |w: i64| block::rc(block::read_header(w as usize as *const u8));
             let mut out = 0;
 
+            // Unique leaves (`rc == +1`, `n_ptrs == 0`) move exclusively in O(1),
+            // staying single-threaded (`+1`) across the synchronizing mutex handoff.
             assert_eq!(cinch_channel_send(ch, v1, &mut out), 0);
-            assert_eq!(count(v1), -1); // MT-marked, 1 owner (the channel buffer)
+            assert_eq!(count(v1), 1);
 
             assert_eq!(cinch_channel_send(ch, v2, &mut out), 0);
-            assert_eq!(count(v2), -1);
+            assert_eq!(count(v2), 1);
 
-            // Receive v1; ownership transfers to caller.
+            // Aliased leaf (`rc == +2`) MUST be marked MT (`-2`).
+            assert_eq!(cinch_channel_send(ch, aliased, &mut out), 0);
+            assert_eq!(count(aliased), -2);
+
+            // Receive v1; ownership transfers to caller as ST (`+1`).
             assert_eq!(cinch_channel_recv(ch, &mut out), 1);
             assert_eq!(out, v1);
-            assert_eq!(count(out), -1);
+            assert_eq!(count(out), 1);
             rc::cinch_drop(out);
 
-            // Dropping channel frees remaining buffered v2 cleanly.
+            // Drop sender's remaining ref to `aliased` (`-2 -> -1`).
+            rc::cinch_drop(aliased);
+            assert_eq!(count(aliased), -1);
+
+            // Dropping channel frees remaining buffered v2 and aliased cleanly.
             rc::cinch_drop(ch);
         }
     }

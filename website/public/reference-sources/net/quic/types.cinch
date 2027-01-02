@@ -16,9 +16,9 @@
 --   * `StreamId` with RFC 9000 section 2.1 client/server and bidi/uni predicates
 --   * `QuicTransportError` with RFC 9000 section 20.1 transport and CRYPTO error codes
 
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
 import data/machine
 import data/nat
@@ -112,7 +112,6 @@ version-raw-v2 = 0x6b3343cf
 #[repr(C, value)]
 data Version = {
   quic-version-raw: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -181,7 +180,6 @@ pn-space-code-app-data = 2
 #[repr(C, value)]
 data PnSpace = {
   pn-space-raw: U8,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -260,7 +258,6 @@ pkt-type-code-invalid = 255
 #[repr(C, value)]
 data PacketType = {
   packet-type-raw: U8,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -378,7 +375,6 @@ data ConnId = {
   cid-pad0: U8,
   cid-pad1: U16,
   cid-pad2: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -631,7 +627,6 @@ stream-id-max = 4611686018427387903
 #[repr(C, value)]
 data StreamId = {
   stream-id-raw: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -783,7 +778,6 @@ err-crypto-base = 0x0100
 #[repr(C, value)]
 data TransportError = {
   quic-err-raw: U64,
-
 }
 #[inline(always)]
 #[no-alloc]

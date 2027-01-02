@@ -6,13 +6,6 @@ URL host IP-literal and port validation with explicit IPv6 and zone rules.
 
 **Dependencies:** [data/bool](../../data/bool.md), [data/bytes](../../data/bytes.md), [data/nat](../../data/nat.md), [data/option](../../data/option.md), [text/url/scan](scan.md).
 
-<details class="doc-notes"><summary>Module notes</summary>
-
-Strict bracketed IPv6 syntax, including terminal IPv4 and nonempty zones.
-Validation preserves spelling and performs no network resolution.
-
-</details>
-
 <details class="doc-synopsis" open><summary>Synopsis (1 declarations)</summary>
 <ul class="doc-synopsis-list"><li><a class="syn-name" href="#v-valid-ipv6">valid-ipv6</a><code class="syn-sig"><strong class="doc-decl-name tok-variable">valid-ipv6</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code></li></ul>
 </details>
@@ -20,7 +13,7 @@ Validation preserves spelling and performs no network resolution.
 # Values
 
 <article class="doc-entry" id="v-valid-ipv6">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">valid-ipv6</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-valid-ipv6" title="Permalink">#</a><a href="/packages/stdlib/text/url/ip/source/#L60" title="View source at line 60">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">valid-ipv6</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-valid-ipv6" title="Permalink">#</a><a href="/packages/stdlib/text/url/ip/source/#L61" title="View source at line 61">Source</a></span></div>
 <div class="doc-body">
 
 Validate an unbracketed decoded IPv6 address, allowing one nonempty percent zone.

@@ -1,10 +1,11 @@
--- | Strict bracketed IPv6 syntax, including terminal IPv4 and nonempty zones.
--- Validation preserves spelling and performs no network resolution.
-import text/url/scan (find-byte)
 import data/bool
 import data/bytes
 import data/nat
 import data/option hiding (from-list)
+-- | Strict bracketed IPv6 syntax, including terminal IPv4 and nonempty zones.
+-- Validation preserves spelling and performs no network resolution.
+import text/url/scan (find-byte)
+
 export valid-ipv6
 
 -- | Recognize one ASCII hexadecimal digit.

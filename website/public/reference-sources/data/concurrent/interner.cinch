@@ -5,12 +5,14 @@
 -- from multiple tasks always returns the unique canonical ID that resolves
 -- back to an equal value.
 
-import data/concurrent/hash-map (HashMap, cmap-new, cmap-get, cmap-insert, cmap-get-or-insert, cmap-size)
+import data/concurrent/hash-map (
+  HashMap, cmap-get, cmap-get-or-insert, cmap-insert, cmap-new, cmap-size
+)
 import data/hash (Hash)
 import data/machine (wrapping-u64-to-i64)
 import data/nat (from-i64)
-import data/option (Option, Some, None)
-import effect/concurrent/atomic (AtomicU64, MemoryOrder, Relaxed, u64-new, u64-fetch-add)
+import data/option (None, Option, Some)
+import effect/concurrent/atomic (AtomicU64, MemoryOrder, Relaxed, u64-fetch-add, u64-new)
 import relation/eq (Eq)
 
 export Interner

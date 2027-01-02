@@ -1,0 +1,14 @@
+-- expect: run 42
+-- modules: Stepper.cinch
+import Stepper (Step, step, run-steps)
+
+data Box a | Wrap a
+
+instance Step_Int: Step Int
+  step k x = x + k
+
+instance Step_Box: Step a => Step (Box a)
+  step (Wrap inner) x = step inner x
+
+main: Int
+main = run-steps (Wrap (Wrap (3: Int))) 14 0

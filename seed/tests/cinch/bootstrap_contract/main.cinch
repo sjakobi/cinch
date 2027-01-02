@@ -2,6 +2,7 @@ import text/lex as lex
 import data/list as list
 import data/string as string
 import cinch/ast
+import cinch/ast/codec (program-unmodeled-count)
 import cinch/report
 import text/lex (Span, span-start, span-end, span-col)
 
@@ -19,8 +20,8 @@ clause: (list/List Pat, Expr)
 clause = (list/Nil, EIf sp (EBin sp "==" (ELitInt sp "1") (ELitInt sp "2")) (ELitInt sp "0") (ELitInt sp "1"))
 
 -- one module, one function declaration.
-decls: Decl
-decls = decl-spine sp (list/Cons (DFun sp "main" (list/Cons clause list/Nil)) list/Nil)
+decls: list/List Decl
+decls = (list/Cons (DFun sp "main" (list/Cons clause list/Nil)) list/Nil)
 
 ast: Program
 ast = Program sp (list/Cons (Module sp "Main" decls) list/Nil)
@@ -52,10 +53,10 @@ step1: Int
 step1 = if string/compare (program-name ast) "Main" == 0 then step2 else 2
 
 step2: Int
-step2 = if length-nat (module-decls (case ast.modules of list/Cons m rest -> m; list/Nil -> Module sp "x" (DDeclsEnd sp))) == 1 then step3 else 3
+step2 = if list/length-nat (module-decls (case ast.modules of list/Cons m rest -> m; list/Nil -> Module sp "x" [])) == 1 then step3 else 3
 
 step3: Int
-step3 = if length-nat (ctor-arg-exprs ctor-args) == 2 then step4 else 4
+step3 = if list/length-nat (ctor-arg-exprs ctor-args) == 2 then step4 else 4
 
 step4: Int
 step4 = if span-start wide == 0 then step5 else 5

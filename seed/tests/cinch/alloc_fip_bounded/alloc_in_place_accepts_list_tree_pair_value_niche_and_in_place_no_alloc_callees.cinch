@@ -1,5 +1,6 @@
 
 import data/list as list
+import mem/heap (in-place, no-alloc)
 data Pair
   | MkPair: Int -> Int -> Pair
 
@@ -22,37 +23,37 @@ data SmallOpt
 inc: Int -> Int
 inc x = x + 1
 
-#[alloc("in-place")]
+#[in-place]
 swapPair: Pair -> Pair
 swapPair (MkPair a b) = MkPair b a
 
-#[alloc("in-place")]
+#[in-place]
 incList: list/List Int -> list/List Int
 incList xs = case xs of
   list/Nil -> list/Nil
   list/Cons x rest -> list/Cons (inc x) (incList rest)
 
-#[alloc("in-place")]
+#[in-place]
 revAcc: list/List Int -> list/List Int -> list/List Int
 revAcc xs acc = case xs of
   list/Nil -> acc
   list/Cons x rest -> revAcc rest (list/Cons x acc)
 
-#[alloc("in-place")]
+#[in-place]
 mirror: Tree -> Tree
 mirror t = case t of
   Leaf x -> Leaf (inc x)
   Node l x r -> Node (mirror r) x (mirror l)
 
-#[alloc("in-place")]
+#[in-place]
 addPoints: Point -> Point -> Point
 addPoints a b = Point { px = wrapping-add-i64 a.px b.px, py = wrapping-add-i64 a.py b.py }
 
-#[alloc("in-place")]
+#[in-place]
 wrapSmall: U8 -> SmallOpt
 wrapSmall x = SSome x
 
-#[alloc("in-place")]
+#[in-place]
 doubleIncList: list/List Int -> list/List Int
 doubleIncList xs = incList (incList xs)
 

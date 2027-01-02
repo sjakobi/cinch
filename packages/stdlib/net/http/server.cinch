@@ -67,6 +67,7 @@ import engine/security/dos (
 import engine/sim (World, tcp-recv, tcp-send, world-wall-now)
 import engine/timer
 import engine/types
+import mem/heap (no-alloc)
 import net/http/grpc (
   code-ok, code-unimplemented, ct-invalid, decode-ok, default-max-message-size, frame-decode-raw,
   send-message, send-response-headers, send-trailers, send-trailers-only, validate-content-type-dma,

@@ -1,0 +1,29 @@
+-- Immutable literal storage. Unlike a mutable Bytes buffer, Array U8 can
+-- be shared by independent definition workers without aliasing the encoder.
+import data/array as array
+import data/bytes as bytes
+import data/bytes-builder as builder
+import data/result (Err, Ok)
+import text/hex as hex
+
+export freeze, to-bytes, equal, encode, decode
+
+foreign import ccall "cinch.runtime.arrayTabulateU8" tabulate-u8: Nat -> (Nat -> U8) -> Array U8
+
+freeze: Bytes -> Array U8
+freeze buf = tabulate-u8 (bytes/len buf) (\i -> if i < bytes/len buf then bytes/get-u8 buf i else 0)
+
+to-bytes: Array U8 -> Bytes
+to-bytes buf = builder/finish (array/foldl (\out b -> builder/push-u8 out b) (builder/new ()) buf)
+
+equal: Array U8 -> Array U8 -> Bool
+equal a b = a == b
+
+-- Text is confined to serialization and diagnostic boundaries.
+encode: Array U8 -> String
+encode buf = hex/encode (to-bytes buf)
+
+decode: String -> Option (Array U8)
+decode text = case hex/decode text of
+  Ok buf -> Some (freeze buf)
+  Err _ -> None

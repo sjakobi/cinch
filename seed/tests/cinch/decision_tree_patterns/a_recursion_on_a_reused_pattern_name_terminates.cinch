@@ -1,0 +1,9 @@
+-- expect: run 3
+-- The call is on the tail, which is smaller, though the tail has the scrutinee's name.
+size: List I64 -> Int
+size xs = case xs of
+  x : xs -> 1 + size xs
+  [] -> 0
+
+main: Int
+main = size [1, 2, 3]

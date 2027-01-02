@@ -14,19 +14,23 @@
 -- path first by text order, then oldest, then first set) with the jar that has dropped expired cookies and
 -- recorded the access. Times are Unix seconds and are passed in, so the jar is deterministic.
 
-import text/cookie as cookie
-import text/url as url
 import data/bool as bool
 import data/bytes
 import data/list
 import data/nat
 import data/result hiding (map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice
+)
 import text/cookie (
-  Cookie, name, value, quoted, expires, max-age, secure, http-only, same-site, SameSite, SameSiteUnset,
-  SameSiteDefault, SameSiteLax, SameSiteStrict, is-ipv4, ascii-lower)
+  Cookie, SameSite, SameSiteDefault, SameSiteLax, SameSiteStrict, SameSiteUnset, ascii-lower,
+  expires, http-only, is-ipv4, max-age, name, quoted, same-site, secure, value
+)
+import text/cookie as cookie
 import text/punycode (to-ascii)
 import text/url (Url)
+import text/url as url
 
 export CookieJar (..), new, set-cookies, cookies, set-cookies-url, cookies-url, size
 

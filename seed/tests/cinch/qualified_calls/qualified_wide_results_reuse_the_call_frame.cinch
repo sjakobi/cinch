@@ -1,0 +1,13 @@
+-- expect: run 0
+import data/wide as wide
+
+-- The first dictionary returns a closure. The second returns a U128.
+#[inline(never)]
+check-all: Nat -> ((e: Eq U64, f: Eq I64) => U128) -> Int
+check-all n v =
+  if n == 0 then 0
+  else if wide/eq-u128 v 18446744073709551637 then check-all (n - 1) v
+  else 1
+
+main: Int
+main = check-all 200000 18446744073709551637

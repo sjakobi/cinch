@@ -1,23 +1,29 @@
+module Flags
+  export Flag (..), Down, Up
+  data Flag
+    | Down: Flag
+    | Up: Flag
 
-data Flag
-  | Down: Flag
-  | Up: Flag
-#[no-alloc]
-down: Unit -> Flag
-down _ = Down
-#[no-alloc]
-up: Unit -> Flag
-up _ = Main/Up
-#[no-alloc]
-choose: Bool -> Flag
-choose first = if first then Down else Main/Up
-main: Int
-main = case down () of
-  Up -> 1
-  Down -> case up () of
-    Down -> 2
-    Up -> case choose True of
-      Up -> 3
-      Down -> case choose False of
-        Down -> 4
-        Up -> 0
+module main
+  import Flags (Flag, Down, Up)
+  import Flags as flags
+  import mem/heap (no-alloc)
+  #[no-alloc]
+  down: Unit -> Flag
+  down _ = Down
+  #[no-alloc]
+  up: Unit -> Flag
+  up _ = flags/Up
+  #[no-alloc]
+  choose: Bool -> Flag
+  choose first = if first then Down else flags/Up
+  main: Int
+  main = case down () of
+    Up -> 1
+    Down -> case up () of
+      Down -> 2
+      Up -> case choose True of
+        Up -> 3
+        Down -> case choose False of
+          Down -> 4
+          Up -> 0

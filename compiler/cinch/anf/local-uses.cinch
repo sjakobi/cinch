@@ -1,0 +1,553 @@
+-- | Shadowing-aware local uses and parameter bindings for ANF ownership.
+-- These depend only on the frozen slab, independent of callee summaries.
+
+import cinch/anf/slab (
+  AnfNodeId, AnfSlab, ClauseId, DefId, LocalId, ParamBinding, ParamIdx, ParamMask,
+  anf-cflag-directed, anf-header-aux, anf-header-flags, anf-header-tag, anf-slab-a, anf-slab-b,
+  anf-slab-clause, anf-slab-def, anf-slab-def-count, anf-slab-extra, anf-slab-header-word,
+  anf-slab-tag, anf-tag-alt, anf-tag-app, anf-tag-ctor, anf-tag-global, anf-tag-if, anf-tag-join,
+  anf-tag-lambda, anf-tag-let, anf-tag-lit, anf-tag-local, anf-tag-prim, anf-tag-region,
+  anf-tag-switch, local-id-raw, no-local, no-local-u32, param-idx-raw, param-mask-empty,
+  param-mask-is-empty, param-mask-test, unpack-def-clause-len
+)
+import cinch/soa/index (ExtraPool, extra-get, nat-to-u64-clamped, u64-to-nat-clamped)
+import cinch/soa/storable (FrozenCol, fcol-length, fcol-raw-bytes, safe-load-u64-le)
+import cinch/soa/sym-pool (sym-raw-tuple)
+import cinch/soa/table (DenseBitSet, bitset-empty, bitset-set, bitset-test)
+import data/array as array
+import data/bool as bool
+import data/list (Cons, List, Nil)
+import data/machine (
+  bit-and-u64, bit-and-u8, bit-or-u64, bit-xor-u64, lt-u64, u16-to-u64, u32-to-u64,
+  wrapping-add-u32, wrapping-mul-u32, wrapping-mul-u64, wrapping-shl-u64, wrapping-sub-u32,
+  wrapping-u64-to-i64, wrapping-u64-to-u32
+)
+import data/option (None, Option, Some)
+
+export extra-u32, extra-range-contains-u32, anf-uses-local, anf-local-use-count
+export lookup-pid, filter-pid, filter-pids-in-extra, filter-pids-by-mask
+export bitset-add-extra-range, clause-all-pids, clause-masked-pids, clause-borrowed-bindings
+export EscapeClause (..), prepare-escape-inputs, prepare-escape-inputs-bytes
+
+extra-u32: ExtraPool -> U32 -> U32
+extra-u32 epool idx = case extra-get epool (u32-to-u64 idx) of
+  Some w -> wrapping-u64-to-u32 w
+  None -> 0
+
+extra-range-contains-u32: ExtraPool -> U32 -> U32 -> U32 -> Bool
+extra-range-contains-u32 epool cur lim needle =
+  if cur < lim then
+    if extra-u32 epool cur == needle then True
+    else extra-range-contains-u32 epool (wrapping-add-u32 cur 1) lim needle
+  else False
+
+-- ------------------------------------------------------------------
+-- Exact Shadowing-Aware Liveness & Bounded Use-Count over `AnfSlab`
+-- ------------------------------------------------------------------
+
+#[diverges]
+anf-range-uses-local: AnfSlab -> LocalId -> U32 -> U32 -> Bool
+anf-range-uses-local slab needle cur lim =
+  if cur < lim then
+    let child = AnfNodeId (extra-u32 slab.anf-extra-pool cur)
+    in anf-uses-local slab needle child || anf-range-uses-local slab needle (wrapping-add-u32 cur 1) lim
+  else False
+
+#[diverges]
+anf-uses-local: AnfSlab -> LocalId -> AnfNodeId -> Bool
+anf-uses-local slab needle nid =
+  let hw = anf-slab-header-word slab nid
+      tag = anf-header-tag hw
+      raw = local-id-raw needle
+  in if tag == anf-tag-local then
+    anf-slab-a slab nid == raw
+  else if tag == anf-tag-lit || tag == anf-tag-global then
+    False
+  else
+    let
+      a = anf-slab-a slab nid
+      b = anf-slab-b slab nid
+      ext = anf-slab-extra slab nid
+      aux = anf-header-aux hw
+    in if tag == anf-tag-let then
+      anf-uses-local slab needle (AnfNodeId a)
+        || ((aux == no-local-u32 || aux /= raw) && anf-uses-local slab needle (AnfNodeId b))
+    else if tag == anf-tag-lambda || tag == anf-tag-alt then
+      bool/not (extra-range-contains-u32 slab.anf-extra-pool b (wrapping-add-u32 b ext) raw)
+        && anf-uses-local slab needle (AnfNodeId a)
+    else if tag == anf-tag-join then
+      if extra-range-contains-u32 slab.anf-extra-pool aux (wrapping-add-u32 aux ext) raw then False
+      else anf-range-uses-local slab needle b (wrapping-add-u32 b ext) || anf-uses-local slab needle (AnfNodeId a)
+    else if tag == anf-tag-if then
+      if aux == 1 then
+        anf-uses-local slab needle (AnfNodeId a) || anf-uses-local slab needle (AnfNodeId b)
+      else
+        anf-uses-local slab needle (AnfNodeId a)
+          || anf-uses-local slab needle (AnfNodeId b)
+          || anf-uses-local slab needle (AnfNodeId ext)
+    else if tag == anf-tag-switch || tag == anf-tag-app then
+      (if tag == anf-tag-switch && aux == 1 then False else anf-uses-local slab needle (AnfNodeId a))
+        || anf-range-uses-local slab needle b (wrapping-add-u32 b ext)
+    else if tag == anf-tag-prim then
+      anf-range-uses-local slab needle b (wrapping-add-u32 b ext)
+    else if tag == anf-tag-ctor then
+      (if bit-and-u8 (anf-header-flags hw) anf-cflag-directed /= 0 then anf-uses-local slab needle (AnfNodeId ext) else False)
+        || anf-range-uses-local slab needle a (wrapping-add-u32 a b)
+    else if tag == anf-tag-region then
+      if aux == 0 || aux == 5 then
+        anf-uses-local slab needle (AnfNodeId a) || anf-uses-local slab needle (AnfNodeId b)
+      else if aux == 1 || aux == 4 then
+        anf-uses-local slab needle (AnfNodeId a) || anf-range-uses-local slab needle b (wrapping-add-u32 b ext)
+      else
+        anf-uses-local slab needle (AnfNodeId a)
+    else False
+
+cap2-add: U32 -> U32 -> U32
+cap2-add x y =
+  let s = wrapping-add-u32 x y
+  in if (2: U32) < s then 2 else s
+
+cap2-max: U32 -> U32 -> U32
+cap2-max x y = if x < y then y else x
+
+#[diverges]
+anf-alts-use-count: AnfSlab -> LocalId -> U32 -> U32 -> U32
+anf-alts-use-count slab needle cur lim =
+  if cur < lim then
+    let
+      alt-nid = AnfNodeId (extra-u32 slab.anf-extra-pool cur)
+      c1 =
+        if anf-slab-tag slab alt-nid == anf-tag-alt then
+          let
+            b = anf-slab-b slab alt-nid
+            ext = anf-slab-extra slab alt-nid
+          in if extra-range-contains-u32 slab.anf-extra-pool b (wrapping-add-u32 b ext) (local-id-raw needle) then 0
+          else anf-local-use-count slab needle (AnfNodeId (anf-slab-a slab alt-nid))
+        else anf-local-use-count slab needle alt-nid
+    in if (2: U32) <= c1 then 2
+    else cap2-max c1 (anf-alts-use-count slab needle (wrapping-add-u32 cur 1) lim)
+  else 0
+
+#[diverges]
+anf-range-sum-use-count: AnfSlab -> LocalId -> U32 -> U32 -> U32 -> U32
+anf-range-sum-use-count slab needle cur lim acc =
+  if cur < lim && acc < 2 then
+    let
+      child = AnfNodeId (extra-u32 slab.anf-extra-pool cur)
+      c = anf-local-use-count slab needle child
+    in anf-range-sum-use-count slab needle (wrapping-add-u32 cur 1) lim (cap2-add acc c)
+  else acc
+
+#[diverges]
+anf-local-use-count: AnfSlab -> LocalId -> AnfNodeId -> U32
+anf-local-use-count slab needle nid =
+  let hw = anf-slab-header-word slab nid
+      tag = anf-header-tag hw
+      raw = local-id-raw needle
+  in if tag == anf-tag-local then
+    if anf-slab-a slab nid == raw then 1 else 0
+  else if tag == anf-tag-lit || tag == anf-tag-global then
+    0
+  else
+    let
+      a = anf-slab-a slab nid
+      b = anf-slab-b slab nid
+      ext = anf-slab-extra slab nid
+      aux = anf-header-aux hw
+    in if tag == anf-tag-let && aux /= no-local-u32 then
+      let c1 = anf-local-use-count slab needle (AnfNodeId a)
+      in if (2: U32) <= c1 || aux == raw then c1
+      else cap2-add c1 (anf-local-use-count slab needle (AnfNodeId b))
+    else if tag == anf-tag-if then
+      if aux == 1 then
+        cap2-add (anf-local-use-count slab needle (AnfNodeId a)) (anf-local-use-count slab needle (AnfNodeId b))
+      else
+        let
+          c1 = anf-local-use-count slab needle (AnfNodeId a)
+          cy = anf-local-use-count slab needle (AnfNodeId b)
+          cn = anf-local-use-count slab needle (AnfNodeId ext)
+        in cap2-add c1 (cap2-max cy cn)
+    else if tag == anf-tag-switch && aux == 0 then
+      let c1 = anf-local-use-count slab needle (AnfNodeId a)
+      in if (2: U32) <= c1 then 2 else cap2-add c1 (anf-alts-use-count slab needle b (wrapping-add-u32 b ext))
+    else if tag == anf-tag-app then
+      let c0 = anf-local-use-count slab needle (AnfNodeId a)
+      in anf-range-sum-use-count slab needle b (wrapping-add-u32 b ext) c0
+    else if tag == anf-tag-ctor then
+      if aux == sym-raw-tuple then
+        if anf-uses-local slab needle nid then 2 else 0
+      else
+        let c0 = if bit-and-u8 (anf-header-flags hw) anf-cflag-directed /= 0 then anf-local-use-count slab needle (AnfNodeId ext) else 0
+        in anf-range-sum-use-count slab needle a (wrapping-add-u32 a b) c0
+    else
+      if anf-uses-local slab needle nid then 2 else 0
+
+-- ------------------------------------------------------------------
+-- Local -> Parameter Environment Helpers
+-- ------------------------------------------------------------------
+
+lookup-pid: LocalId -> List ParamBinding -> Option ParamIdx
+lookup-pid needle pids = case pids of
+  Nil -> None
+  Cons pb rest ->
+    if pb.local == needle then Some pb.param else lookup-pid needle rest
+
+filter-pid: LocalId -> List ParamBinding -> List ParamBinding
+filter-pid needle pids = case pids of
+  Nil -> Nil
+  Cons pb rest ->
+    if pb.local == needle then filter-pid needle rest
+    else Cons pb (filter-pid needle rest)
+
+filter-pids-in-extra: ExtraPool -> U32 -> U32 -> List ParamBinding -> List ParamBinding
+filter-pids-in-extra epool start len pids = case pids of
+  Nil -> Nil
+  Cons pb rest ->
+    let tail = filter-pids-in-extra epool start len rest
+    in if extra-range-contains-u32 epool start (wrapping-add-u32 start len) (local-id-raw pb.local) then tail
+    else Cons pb tail
+
+filter-pids-by-mask: List ParamBinding -> ParamMask -> List ParamBinding
+filter-pids-by-mask pids mask = case pids of
+  Nil -> Nil
+  Cons pb rest ->
+    if param-mask-test mask pb.param then Cons pb (filter-pids-by-mask rest mask)
+    else filter-pids-by-mask rest mask
+
+bitset-add-extra-range: ExtraPool -> U32 -> U32 -> DenseBitSet -> DenseBitSet
+bitset-add-extra-range epool cur lim bs =
+  if cur < lim then
+    let w = u32-to-u64 (extra-u32 epool cur)
+    in bitset-add-extra-range epool (wrapping-add-u32 cur 1) lim (bitset-set bs w)
+  else bs
+
+clause-all-pids-step: ExtraPool -> U32 -> U32 -> U32 -> List ParamBinding -> List ParamBinding
+clause-all-pids-step epool pstart raw-idx count acc =
+  if raw-idx < count then
+    let
+      base = wrapping-add-u32 pstart (wrapping-mul-u32 raw-idx 3)
+      top-var = LocalId (extra-u32 epool base)
+      acc1 = if top-var /= no-local then Cons (ParamBinding top-var (ParamIdx raw-idx)) acc else acc
+    in clause-all-pids-step epool pstart (wrapping-add-u32 raw-idx 1) count acc1
+  else acc
+
+clause-all-pids: ExtraPool -> U32 -> ParamIdx -> U32 -> List ParamBinding -> List ParamBinding
+clause-all-pids epool pstart idx count acc =
+  clause-all-pids-step epool pstart (param-idx-raw idx) count acc
+
+clause-masked-pids-step: ExtraPool -> U32 -> U32 -> U32 -> ParamMask -> List ParamBinding -> List ParamBinding
+clause-masked-pids-step epool pstart raw-idx count mask acc =
+  if raw-idx < count then
+    let pidx = ParamIdx raw-idx
+        acc1 =
+          if param-mask-test mask pidx then
+            let base = wrapping-add-u32 pstart (wrapping-mul-u32 raw-idx 3)
+                top-var = LocalId (extra-u32 epool base)
+            in if top-var /= no-local then Cons (ParamBinding top-var pidx) acc else acc
+          else acc
+    in clause-masked-pids-step epool pstart (wrapping-add-u32 raw-idx 1) count mask acc1
+  else acc
+
+clause-masked-pids: ExtraPool -> U32 -> ParamIdx -> U32 -> ParamMask -> List ParamBinding -> List ParamBinding
+clause-masked-pids epool pstart idx count mask acc =
+  clause-masked-pids-step epool pstart (param-idx-raw idx) count mask acc
+
+clause-borrowed-bindings-step: ExtraPool -> U32 -> U32 -> U32 -> ParamMask -> List ParamBinding -> DenseBitSet -> (List ParamBinding, DenseBitSet)
+clause-borrowed-bindings-step epool pstart raw-idx count mask pids bvars =
+  if raw-idx < count then
+    let pidx = ParamIdx raw-idx
+    in if param-mask-test mask pidx then
+      let
+        base = wrapping-add-u32 pstart (wrapping-mul-u32 raw-idx 3)
+        top-var = LocalId (extra-u32 epool base)
+        bstart = extra-u32 epool (wrapping-add-u32 base 1)
+        blen = extra-u32 epool (wrapping-add-u32 base 2)
+        pids1 = if top-var /= no-local then Cons (ParamBinding top-var pidx) pids else pids
+        bvars1 = bitset-add-extra-range epool bstart (wrapping-add-u32 bstart blen) bvars
+      in clause-borrowed-bindings-step epool pstart (wrapping-add-u32 raw-idx 1) count mask pids1 bvars1
+    else
+      clause-borrowed-bindings-step epool pstart (wrapping-add-u32 raw-idx 1) count mask pids bvars
+  else (pids, bvars)
+
+clause-borrowed-bindings: ExtraPool -> U32 -> ParamIdx -> U32 -> ParamMask -> List ParamBinding -> DenseBitSet -> (List ParamBinding, DenseBitSet)
+clause-borrowed-bindings epool pstart idx count mask pids bvars =
+  clause-borrowed-bindings-step epool pstart (param-idx-raw idx) count mask pids bvars
+
+mask-diff: U64 -> U64 -> U64
+mask-diff a b = bit-xor-u64 a (bit-and-u64 a b)
+
+swar-add: (U64, U64) -> (U64, U64) -> (U64, U64)
+swar-add lhs rhs = case (lhs, rhs) of
+  ((o1, t1), (o2, t2)) -> (bit-or-u64 o1 o2, bit-or-u64 (bit-or-u64 t1 t2) (bit-and-u64 o1 o2))
+
+swar-max: (U64, U64) -> (U64, U64) -> (U64, U64)
+swar-max lhs rhs = case (lhs, rhs) of
+  ((o1, t1), (o2, t2)) -> (bit-or-u64 o1 o2, bit-or-u64 t1 t2)
+
+build-pid-watch: List ParamBinding -> List (U32, U64) -> DenseBitSet -> U64 -> Option (List (U32, U64), DenseBitSet, U64)
+build-pid-watch pids entries watched all-mask = case pids of
+  Nil -> Some (entries, watched, all-mask)
+  Cons pb rest ->
+    let p = param-idx-raw pb.param
+    in if p < 64 then
+      let
+        raw = local-id-raw pb.local
+        m = wrapping-shl-u64 1 p
+      in build-pid-watch rest (Cons (raw, m) entries) (bitset-set watched (u32-to-u64 raw)) (bit-or-u64 all-mask m)
+    else None
+
+pid-entries-mask: List (U32, U64) -> U32 -> U64 -> U64
+pid-entries-mask entries needle acc = case entries of
+  Nil -> acc
+  Cons (lid, m) rest ->
+    let next = if lid == needle then bit-or-u64 acc m else acc
+    in pid-entries-mask rest needle next
+
+pid-watch-mask: List (U32, U64) -> DenseBitSet -> U64 -> U32 -> U64
+pid-watch-mask entries watched active raw =
+  if bitset-test watched (u32-to-u64 raw) then
+    bit-and-u64 active (pid-entries-mask entries raw 0)
+  else 0
+
+clear-local-bit: List (U32, U64) -> DenseBitSet -> U32 -> U64 -> U64
+clear-local-bit entries watched raw active =
+  let hit = pid-watch-mask entries watched active raw
+  in mask-diff active hit
+
+clear-extra-bits: ExtraPool -> List (U32, U64) -> DenseBitSet -> U32 -> U32 -> U64 -> U64
+clear-extra-bits epool entries watched cur lim active =
+  if cur < lim && active /= 0 then
+    let next = clear-local-bit entries watched (extra-u32 epool cur) active
+    in clear-extra-bits epool entries watched (wrapping-add-u32 cur 1) lim next
+  else active
+
+#[diverges]
+anf-range-uses-mask: AnfSlab -> List (U32, U64) -> DenseBitSet -> U32 -> U32 -> U64 -> U64 -> U64
+anf-range-uses-mask slab entries watched cur lim active acc =
+  if cur < lim && mask-diff active acc /= 0 then
+    let
+      child = AnfNodeId (extra-u32 slab.anf-extra-pool cur)
+      u = anf-uses-mask slab entries watched (mask-diff active acc) child
+    in anf-range-uses-mask slab entries watched (wrapping-add-u32 cur 1) lim active (bit-or-u64 acc u)
+  else acc
+
+#[diverges]
+anf-uses-mask: AnfSlab -> List (U32, U64) -> DenseBitSet -> U64 -> AnfNodeId -> U64
+anf-uses-mask slab entries watched active nid =
+  if active == 0 then 0
+  else
+    let hw = anf-slab-header-word slab nid
+        tag = anf-header-tag hw
+    in if tag == anf-tag-local then
+      pid-watch-mask entries watched active (anf-slab-a slab nid)
+    else if tag == anf-tag-lit || tag == anf-tag-global then
+      0
+    else
+      let
+        a = anf-slab-a slab nid
+        b = anf-slab-b slab nid
+        ext = anf-slab-extra slab nid
+        aux = anf-header-aux hw
+      in if tag == anf-tag-let then
+        let
+          u1 = anf-uses-mask slab entries watched active (AnfNodeId a)
+          rem-body = mask-diff active u1
+        in if rem-body == 0 then u1
+        else
+          let active-body = if aux == no-local-u32 then rem-body else clear-local-bit entries watched aux rem-body
+          in bit-or-u64 u1 (anf-uses-mask slab entries watched active-body (AnfNodeId b))
+      else if tag == anf-tag-lambda || tag == anf-tag-alt then
+        let active-inner = clear-extra-bits slab.anf-extra-pool entries watched b (wrapping-add-u32 b ext) active
+        in anf-uses-mask slab entries watched active-inner (AnfNodeId a)
+      else if tag == anf-tag-join then
+        let
+          active-inner = clear-extra-bits slab.anf-extra-pool entries watched aux (wrapping-add-u32 aux ext) active
+          u1 = anf-range-uses-mask slab entries watched b (wrapping-add-u32 b ext) active-inner 0
+          rem-body = mask-diff active-inner u1
+        in bit-or-u64 u1 (anf-uses-mask slab entries watched rem-body (AnfNodeId a))
+      else if tag == anf-tag-if then
+        let
+          u1 = anf-uses-mask slab entries watched active (AnfNodeId a)
+          u2 = bit-or-u64 u1 (anf-uses-mask slab entries watched (mask-diff active u1) (AnfNodeId b))
+        in if aux == 1 then u2
+        else bit-or-u64 u2 (anf-uses-mask slab entries watched (mask-diff active u2) (AnfNodeId ext))
+      else if tag == anf-tag-switch || tag == anf-tag-app then
+        let u1 = if tag == anf-tag-switch && aux == 1 then 0 else anf-uses-mask slab entries watched active (AnfNodeId a)
+        in anf-range-uses-mask slab entries watched b (wrapping-add-u32 b ext) active u1
+      else if tag == anf-tag-prim then
+        anf-range-uses-mask slab entries watched b (wrapping-add-u32 b ext) active 0
+      else if tag == anf-tag-ctor then
+        let u0 = if bit-and-u8 (anf-header-flags hw) anf-cflag-directed /= 0 then anf-uses-mask slab entries watched active (AnfNodeId ext) else 0
+        in anf-range-uses-mask slab entries watched a (wrapping-add-u32 a b) active u0
+      else if tag == anf-tag-region then
+        let u1 = anf-uses-mask slab entries watched active (AnfNodeId a)
+        in if aux == 0 || aux == 5 then
+          bit-or-u64 u1 (anf-uses-mask slab entries watched (mask-diff active u1) (AnfNodeId b))
+        else if aux == 1 || aux == 4 then
+          anf-range-uses-mask slab entries watched b (wrapping-add-u32 b ext) active u1
+        else u1
+      else 0
+
+#[diverges]
+anf-alts-count-mask: AnfSlab -> List (U32, U64) -> DenseBitSet -> U32 -> U32 -> U64 -> (U64, U64) -> (U64, U64)
+anf-alts-count-mask slab entries watched cur lim active acc = case acc of
+  (o-acc, t-acc) ->
+    if cur < lim && mask-diff active t-acc /= 0 then
+      let
+        alt-nid = AnfNodeId (extra-u32 slab.anf-extra-pool cur)
+        pair =
+          if anf-slab-tag slab alt-nid == anf-tag-alt then
+            let
+              b = anf-slab-b slab alt-nid
+              ext = anf-slab-extra slab alt-nid
+              active-arm = clear-extra-bits slab.anf-extra-pool entries watched b (wrapping-add-u32 b ext) (mask-diff active t-acc)
+            in anf-count-mask slab entries watched active-arm (AnfNodeId (anf-slab-a slab alt-nid))
+          else anf-count-mask slab entries watched (mask-diff active t-acc) alt-nid
+      in anf-alts-count-mask slab entries watched (wrapping-add-u32 cur 1) lim active (swar-max acc pair)
+    else acc
+
+#[diverges]
+anf-range-sum-count-mask: AnfSlab -> List (U32, U64) -> DenseBitSet -> U32 -> U32 -> U64 -> (U64, U64) -> (U64, U64)
+anf-range-sum-count-mask slab entries watched cur lim active acc = case acc of
+  (o-acc, t-acc) ->
+    if cur < lim && mask-diff active t-acc /= 0 then
+      let
+        child = AnfNodeId (extra-u32 slab.anf-extra-pool cur)
+        c = anf-count-mask slab entries watched (mask-diff active t-acc) child
+      in anf-range-sum-count-mask slab entries watched (wrapping-add-u32 cur 1) lim active (swar-add acc c)
+    else acc
+
+#[diverges]
+anf-count-mask: AnfSlab -> List (U32, U64) -> DenseBitSet -> U64 -> AnfNodeId -> (U64, U64)
+anf-count-mask slab entries watched active nid =
+  if active == 0 then (0, 0)
+  else
+    let hw = anf-slab-header-word slab nid
+        tag = anf-header-tag hw
+    in if tag == anf-tag-local then
+      (pid-watch-mask entries watched active (anf-slab-a slab nid), 0)
+    else if tag == anf-tag-lit || tag == anf-tag-global then
+      (0, 0)
+    else
+      let
+        a = anf-slab-a slab nid
+        b = anf-slab-b slab nid
+        ext = anf-slab-extra slab nid
+        aux = anf-header-aux hw
+      in if tag == anf-tag-let && aux /= no-local-u32 then
+        case anf-count-mask slab entries watched active (AnfNodeId a) of
+          (o1, t1) ->
+            let rem-body = clear-local-bit entries watched aux (mask-diff active t1)
+            in if rem-body == 0 then (o1, t1)
+            else swar-add (o1, t1) (anf-count-mask slab entries watched rem-body (AnfNodeId b))
+      else if tag == anf-tag-if then
+        if aux == 1 then
+          let p1 = anf-count-mask slab entries watched active (AnfNodeId a)
+          in case p1 of
+            (_, t1) -> swar-add p1 (anf-count-mask slab entries watched (mask-diff active t1) (AnfNodeId b))
+        else
+          let p1 = anf-count-mask slab entries watched active (AnfNodeId a)
+          in case p1 of
+            (_, t1) ->
+              let active-br = mask-diff active t1
+              in if active-br == 0 then p1
+              else
+                let py = anf-count-mask slab entries watched active-br (AnfNodeId b)
+                in case py of
+                  (_, ty) ->
+                    let pn = anf-count-mask slab entries watched (mask-diff active-br ty) (AnfNodeId ext)
+                    in swar-add p1 (swar-max py pn)
+      else if tag == anf-tag-switch && aux == 0 then
+        let p1 = anf-count-mask slab entries watched active (AnfNodeId a)
+        in case p1 of
+          (_, t1) ->
+            let active-alts = mask-diff active t1
+            in if active-alts == 0 then p1
+            else swar-add p1 (anf-alts-count-mask slab entries watched b (wrapping-add-u32 b ext) active-alts (0, 0))
+      else if tag == anf-tag-app then
+        let p0 = anf-count-mask slab entries watched active (AnfNodeId a)
+        in anf-range-sum-count-mask slab entries watched b (wrapping-add-u32 b ext) active p0
+      else if tag == anf-tag-ctor then
+        if aux == sym-raw-tuple then
+          let u = anf-uses-mask slab entries watched active nid in (u, u)
+        else
+          let p0 = if bit-and-u8 (anf-header-flags hw) anf-cflag-directed /= 0 then anf-count-mask slab entries watched active (AnfNodeId ext) else (0, 0)
+          in anf-range-sum-count-mask slab entries watched a (wrapping-add-u32 a b) active p0
+      else
+        let u = anf-uses-mask slab entries watched active nid in (u, u)
+
+collect-single-from-mask: List ParamBinding -> U64 -> DenseBitSet -> DenseBitSet
+collect-single-from-mask pids twice acc = case pids of
+  Nil -> acc
+  Cons pb rest ->
+    let
+      m = wrapping-shl-u64 1 (param-idx-raw pb.param)
+      acc1 = if bit-and-u64 twice m == 0 then bitset-set acc (u32-to-u64 (local-id-raw pb.local)) else acc
+    in collect-single-from-mask rest twice acc1
+
+single-use-pids-anf: AnfSlab -> List ParamBinding -> AnfNodeId -> DenseBitSet -> DenseBitSet
+single-use-pids-anf slab pids body-nid acc = case pids of
+  Nil -> acc
+  Cons pb Nil ->
+    if anf-local-use-count slab pb.local body-nid <= 1 then bitset-set acc (u32-to-u64 (local-id-raw pb.local)) else acc
+  _ -> case build-pid-watch pids Nil bitset-empty 0 of
+    Some (entries, watched, all-mask) ->
+      case anf-count-mask slab entries watched all-mask body-nid of
+        (_, twice) -> collect-single-from-mask pids twice acc
+    None -> single-use-pids-anf-slow slab pids body-nid acc
+
+single-use-pids-anf-slow: AnfSlab -> List ParamBinding -> AnfNodeId -> DenseBitSet -> DenseBitSet
+single-use-pids-anf-slow slab pids body-nid acc = case pids of
+  Nil -> acc
+  Cons pb rest ->
+    let acc1 = if anf-local-use-count slab pb.local body-nid <= 1 then bitset-set acc (u32-to-u64 (local-id-raw pb.local)) else acc
+    in single-use-pids-anf-slow slab rest body-nid acc1
+
+-- Only the escape mask depends on the evolving callee masks. Keep the
+-- immutable clause inputs indexed by DefId across worklist revisits.
+data EscapeClause
+  | EscapeClause: AnfNodeId -> List ParamBinding -> DenseBitSet -> EscapeClause
+
+prepare-escape-clauses: AnfSlab -> U32 -> U32 -> List EscapeClause -> List EscapeClause
+prepare-escape-clauses slab start end acc =
+  if start < end then
+    let cur = wrapping-sub-u32 end 1
+    in case anf-slab-clause slab (ClauseId cur) of
+      None -> prepare-escape-clauses slab start cur acc
+      Some crow ->
+        let
+          body = AnfNodeId crow.acl-body-root
+          pids = clause-all-pids slab.anf-extra-pool crow.acl-param-start (ParamIdx 0) crow.acl-param-count Nil
+          singles = single-use-pids-anf slab pids body bitset-empty
+        in prepare-escape-clauses slab start cur (Cons (EscapeClause body pids singles) acc)
+  else acc
+
+prepare-escape-def-raw: AnfSlab -> Bytes -> U64 -> Nat -> List EscapeClause
+prepare-escape-def-raw slab mask-bytes mask-len i =
+  let idx = nat-to-u64-clamped i
+      raw-mask =
+        if lt-u64 idx mask-len then
+          safe-load-u64-le mask-bytes (wrapping-u64-to-i64 (wrapping-mul-u64 idx 8))
+        else 0
+  in if raw-mask == 0 then Nil
+  else case anf-slab-def slab (DefId (wrapping-u64-to-u32 idx)) of
+    None -> Nil
+    Some drow ->
+      let start = drow.adef-clause-start
+          len = wrapping-u64-to-u32 (u16-to-u64 (unpack-def-clause-len drow))
+      in prepare-escape-clauses slab start (wrapping-add-u32 start len) Nil
+
+-- Build the table only from the initial masks, before the first worklist
+-- update. The pinned bootstrap compiler cannot share FrozenCol across
+-- workers, so fill the table once on the initiating thread.
+prepare-escape-inputs: AnfSlab -> FrozenCol DefId ParamMask -> Array (List EscapeClause)
+prepare-escape-inputs slab initial =
+  let ndefs = anf-slab-def-count slab
+      count = u64-to-nat-clamped (u32-to-u64 ndefs)
+  in array/tabulate count (prepare-escape-def-raw slab (fcol-raw-bytes initial) (fcol-length initial))
+
+prepare-escape-inputs-bytes: AnfSlab -> Bytes -> U64 -> Array (List EscapeClause)
+prepare-escape-inputs-bytes slab mask-bytes mask-len =
+  let ndefs = anf-slab-def-count slab
+      count = u64-to-nat-clamped (u32-to-u64 ndefs)
+  in array/tabulate count (prepare-escape-def-raw slab mask-bytes mask-len)

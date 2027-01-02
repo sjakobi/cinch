@@ -7,16 +7,19 @@
 -- `SqlError` value. Byte buffers returned from `scan-bytes` are freshly copied
 -- so callers cannot alias or mutate an immutable `SqlRow`.
 
-import data/bytes as bytes
-import data/string as string
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/list
 import data/machine
 import data/nat (from-i64)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import relation/eq
 import text/show (Show)
 
@@ -30,12 +33,17 @@ export column-nullable, column-length, column-precision, column-scale, column-de
 export ExecResult (..), exec-result, exec-result-no-rows, last-insert-id, rows-affected
 export Error (..), error-message
 export Row (..), row, row-columns, row-values, row-len, row-column-index, row-get, row-get-by-name
-export value-as-i64, value-as-f64, value-as-bool, value-as-string, value-as-bytes, value-as-timestamp
-export value-as-null-i64, value-as-null-f64, value-as-null-bool, value-as-null-string, value-as-null-bytes, value-as-null-timestamp
+export value-as-i64, value-as-f64, value-as-bool, value-as-string, value-as-bytes,
+  value-as-timestamp
+export value-as-null-i64, value-as-null-f64, value-as-null-bool, value-as-null-string,
+  value-as-null-bytes, value-as-null-timestamp
 export scan-i64, scan-f64, scan-bool, scan-string, scan-bytes, scan-timestamp
-export scan-null-i64, scan-null-f64, scan-null-bool, scan-null-string, scan-null-bytes, scan-null-timestamp
-export scan-i64-by-name, scan-f64-by-name, scan-bool-by-name, scan-string-by-name, scan-bytes-by-name, scan-timestamp-by-name
-export scan-null-i64-by-name, scan-null-f64-by-name, scan-null-bool-by-name, scan-null-string-by-name, scan-null-bytes-by-name, scan-null-timestamp-by-name
+export scan-null-i64, scan-null-f64, scan-null-bool, scan-null-string, scan-null-bytes,
+  scan-null-timestamp
+export scan-i64-by-name, scan-f64-by-name, scan-bool-by-name, scan-string-by-name,
+  scan-bytes-by-name, scan-timestamp-by-name
+export scan-null-i64-by-name, scan-null-f64-by-name, scan-null-bool-by-name,
+  scan-null-string-by-name, scan-null-bytes-by-name, scan-null-timestamp-by-name
 
 -- | A typed SQL scalar value carried by query parameters and result rows.
 data Value

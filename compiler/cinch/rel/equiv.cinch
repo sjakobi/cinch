@@ -1,0 +1,212 @@
+-- | cinch/rel/equiv: path-compressed, rank-balanced Union-Find (`O(N * alpha(N))`)
+-- for compile-time `Table Equiv (a, a)` convergence and `meta` builtin evaluation.
+--
+-- Avoids quadratic `O(N^2)` transitive-closure materialization by maintaining
+-- one canonical `(element, first_seen_class_rep)` pair per distinct element.
+
+import algebra/semigroup ((<>))
+import cinch/meta/types (MVList, MVTuple, MetaVal, meta-val-eq, meta-val-render)
+import cinch/soa/index (nat-to-u64-clamped, u64-to-nat-clamped)
+import data/array as array
+import data/bool (not)
+import data/bytes as bytes
+import data/hash-map (HashMap, empty)
+import data/hash-map as hash-map
+import data/list (List, all, any, foldl, length-nat, map, reverse)
+import data/machine (eq-u64, lt-u64, wrapping-add-u64)
+import data/nat (saturating-sub)
+import data/option (None, Option, Some)
+
+export normalize-equiv-rows, meta-equiv-from-pairs
+export meta-equiv-rep, meta-same-equiv, meta-equiv-classes
+
+nat-to-u64-uf: Nat -> U64
+nat-to-u64-uf = nat-to-u64-clamped
+
+u64-to-nat-uf: U64 -> Nat
+u64-to-nat-uf = u64-to-nat-clamped
+
+uf-read-u64: Bytes -> Nat -> U64
+uf-read-u64 buf idx =
+  let off = idx * 8
+  in if off + 8 <= bytes/len buf then bytes/load-le64 buf off else 0
+
+uf-write-u64: Bytes -> Nat -> U64 -> Unit
+uf-write-u64 buf idx val =
+  let off = idx * 8
+  in if off + 8 <= bytes/len buf then bytes/store-le64 buf off val else ()
+
+lookup-bucket: MetaVal -> List (Nat, MetaVal) -> Option Nat
+lookup-bucket want bucket = case bucket of
+  [] -> None
+  (id, v) : rest -> if meta-val-eq want v then Some id else lookup-bucket want rest
+
+intern-mv:
+  MetaVal ->
+  HashMap String (List (Nat, MetaVal)) ->
+  List MetaVal ->
+  Nat ->
+  (Nat, HashMap String (List (Nat, MetaVal)), List MetaVal, Nat)
+intern-mv x id-map rev-elems count =
+  let key = meta-val-render x
+      bucket = case hash-map/lookup key id-map of Some b -> b; None -> []
+  in case lookup-bucket x bucket of
+    Some id -> (id, id-map, rev-elems, count)
+    None ->
+      let id = count
+          map1 = hash-map/insert key ((id, x) : bucket) id-map
+      in (id, map1, x : rev-elems, count + 1)
+
+intern-mv-pairs:
+  List MetaVal ->
+  HashMap String (List (Nat, MetaVal)) ->
+  List MetaVal ->
+  Nat ->
+  List (Nat, Nat) ->
+  (List MetaVal, Nat, List (Nat, Nat))
+intern-mv-pairs rows id-map rev-elems count rev-edges = case rows of
+  [] -> (reverse rev-elems, count, reverse rev-edges)
+  MVTuple [u, v] : rest ->
+    let (uid, m1, rev1, c1) = intern-mv u id-map rev-elems count
+        (vid, m2, rev2, c2) = intern-mv v m1 rev1 c1
+    in intern-mv-pairs rest m2 rev2 c2 ((uid, vid) : rev-edges)
+  _ : rest ->
+    intern-mv-pairs rest id-map rev-elems count rev-edges
+
+uf-init-bytes: Bytes -> Bytes -> Bytes -> U64 -> Nat -> Nat -> Unit
+uf-init-bytes parents ranks canon sentinel idx n =
+  if idx < n then
+    let _ = uf-write-u64 parents idx (nat-to-u64-uf idx)
+        _ = uf-write-u64 ranks idx 0
+        _ = uf-write-u64 canon idx sentinel
+    in uf-init-bytes parents ranks canon sentinel (idx + 1) n
+  else ()
+
+uf-find: Bytes -> Nat -> Nat -> Nat
+uf-find parents x fuel =
+  if fuel == 0 then x
+  else
+    let p = u64-to-nat-uf (uf-read-u64 parents x)
+    in if p == x then x
+       else
+         let gp-u64 = uf-read-u64 parents p
+             _ = uf-write-u64 parents x gp-u64
+         in uf-find parents (u64-to-nat-uf gp-u64) (saturating-sub fuel 1)
+
+uf-union: Bytes -> Bytes -> Nat -> Nat -> Nat -> Unit
+uf-union parents ranks fuel u v =
+  let ru = uf-find parents u fuel
+      rv = uf-find parents v fuel
+  in if ru == rv then ()
+     else
+       let rku = uf-read-u64 ranks ru
+           rkv = uf-read-u64 ranks rv
+       in if lt-u64 rku rkv then uf-write-u64 parents ru (nat-to-u64-uf rv)
+          else if lt-u64 rkv rku then uf-write-u64 parents rv (nat-to-u64-uf ru)
+          else
+            let _ = uf-write-u64 parents rv (nat-to-u64-uf ru)
+            in uf-write-u64 ranks ru (wrapping-add-u64 rku 1)
+
+uf-build-canonical:
+  Array MetaVal ->
+  Bytes ->
+  Bytes ->
+  U64 ->
+  Nat ->
+  Nat ->
+  List MetaVal ->
+  List MetaVal
+uf-build-canonical elem-arr parents canon sentinel idx n acc =
+  if idx < n then
+    let root = uf-find parents idx n
+        cur = uf-read-u64 canon root
+        rep-idx =
+          if eq-u64 cur sentinel then
+            let _ = uf-write-u64 canon root (nat-to-u64-uf idx) in idx
+          else u64-to-nat-uf cur
+        next-acc = case (array/get elem-arr idx, array/get elem-arr rep-idx) of
+          (Some el, Some rep) -> MVTuple [el, rep] : acc
+          _ -> acc
+    in uf-build-canonical elem-arr parents canon sentinel (idx + 1) n next-acc
+  else reverse acc
+
+-- Compress `pairs` into `M` canonical `(element, first_seen_rep)` tuples in O(N * alpha(M)).
+meta-equiv-from-pairs: List MetaVal -> List MetaVal
+meta-equiv-from-pairs rows =
+  let (elems, m, edges) = intern-mv-pairs rows empty [] 0 []
+  in if m == 0 then []
+     else
+       let elem-arr = array/from-list elems
+           parents = bytes/new (m * 8)
+           ranks = bytes/new (m * 8)
+           canon = bytes/new (m * 8)
+           sentinel = nat-to-u64-uf m
+           _ = uf-init-bytes parents ranks canon sentinel 0 m
+           _ = foldl (\_ (u, v) -> uf-union parents ranks m u v) () edges
+       in uf-build-canonical elem-arr parents canon sentinel 0 m []
+
+same-val-list: List MetaVal -> List MetaVal -> Bool
+same-val-list xs ys =
+  length-nat xs == length-nat ys && same-val-items xs ys
+
+same-val-items: List MetaVal -> List MetaVal -> Bool
+same-val-items xs ys = case (xs, ys) of
+  ([], []) -> True
+  (x : xr, y : yr) -> meta-val-eq x y && same-val-items xr yr
+  _ -> False
+
+-- Normalize `prev-canon <> incoming-pairs` and report whether the equivalence relation changed.
+normalize-equiv-rows: List MetaVal -> List MetaVal -> (List MetaVal, Bool)
+normalize-equiv-rows prev-canon incoming =
+  let combined = prev-canon <> incoming
+      next-canon = meta-equiv-from-pairs combined
+  in (next-canon, not (same-val-list prev-canon next-canon))
+
+-- Canonical representative of `x` in a `Table Equiv` row list (reflexive fallback to `x`).
+meta-equiv-rep: MetaVal -> List MetaVal -> MetaVal
+meta-equiv-rep x rows =
+  let canon = if is-already-canonical rows then rows else meta-equiv-from-pairs rows
+  in find-canon-rep x canon
+
+is-already-canonical: List MetaVal -> Bool
+is-already-canonical rows = all (\r -> case r of MVTuple [_, _] -> True; _ -> False) rows && check-unique-lhs rows []
+
+check-unique-lhs: List MetaVal -> List MetaVal -> Bool
+check-unique-lhs rows seen = case rows of
+  [] -> True
+  MVTuple [el, _] : rest ->
+    if any (meta-val-eq el) seen then False
+    else check-unique-lhs rest (el : seen)
+  _ -> False
+
+find-canon-rep: MetaVal -> List MetaVal -> MetaVal
+find-canon-rep x rows = case rows of
+  [] -> x
+  MVTuple [el, rep] : rest ->
+    if meta-val-eq x el then rep else find-canon-rep x rest
+  _ : rest -> find-canon-rep x rest
+
+meta-same-equiv: MetaVal -> MetaVal -> List MetaVal -> Bool
+meta-same-equiv x y rows =
+  if meta-val-eq x y then True
+  else
+    let canon = if is-already-canonical rows then rows else meta-equiv-from-pairs rows
+    in meta-val-eq (find-canon-rep x canon) (find-canon-rep y canon)
+
+insert-equiv-class-group: MetaVal -> MetaVal -> List (MetaVal, List MetaVal) -> List (MetaVal, List MetaVal)
+insert-equiv-class-group el rep groups = case groups of
+  [] -> [(rep, [el])]
+  (grep, members) : rest ->
+    if meta-val-eq rep grep then
+      let next-m = if any (meta-val-eq el) members then members else el : members
+      in (grep, next-m) : rest
+    else (grep, members) : insert-equiv-class-group el rep rest
+
+meta-equiv-classes: List MetaVal -> List MetaVal
+meta-equiv-classes rows =
+  let canon = if is-already-canonical rows then rows else meta-equiv-from-pairs rows
+      grouped = foldl (\acc r ->
+        case r of
+          MVTuple [el, rep] -> insert-equiv-class-group el rep acc
+          _ -> acc) [] canon
+  in map (\(rep, rev-ms) -> MVTuple [rep, MVList (reverse rev-ms)]) grouped

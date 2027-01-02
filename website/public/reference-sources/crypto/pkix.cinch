@@ -8,42 +8,61 @@
 -- together with RFC 4514 string formatting, OID utilities, RFC 5280 time codecs
 -- and exact DER TLV boundary helpers.
 
-import text/asn1 as asn1
-import data/string as string
-import data/bytes as bytes
-import data/nat as nat
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/bytes/build as build
 import data/int
 import data/list
 import data/machine
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/nat as nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
 import text/asn1 (
-  Asn1, Asn1Boolean, Asn1Integer, Asn1BitString, Asn1OctetString, Asn1Oid, Asn1String, Asn1UtcTime,
-  Asn1GeneralizedTime, Asn1Sequence, Asn1Set, Asn1Raw, sequence, members, explicit, tag-utf8-string,
-  tag-printable-string, tag-bmp-string, class-universal, class-context, time-seconds)
+  Asn1, Asn1BitString, Asn1Boolean, Asn1GeneralizedTime, Asn1Integer, Asn1OctetString, Asn1Oid,
+  Asn1Raw, Asn1Sequence, Asn1Set, Asn1String, Asn1UtcTime, class-context, class-universal, explicit,
+  members, sequence, tag-bmp-string, tag-printable-string, tag-utf8-string, time-seconds
+)
+import text/asn1 as asn1
 import text/hex as hex
 import text/show (nat-to-string)
 
 export Error, Asn1Error, InvalidStructure, InvalidTime, InvalidOid, error-message
 export oid-equal, oid-to-string, oid-from-string
-export oid-common-name, oid-serial-number, oid-country, oid-locality, oid-province, oid-street-address, oid-organization, oid-organizational-unit, oid-postal-code
+export oid-common-name, oid-serial-number, oid-country, oid-locality, oid-province,
+  oid-street-address, oid-organization, oid-organizational-unit, oid-postal-code
 export der-element-bounds, der-first-child-bytes, der-split-sequence
 export decode-time, encode-time
-export Attr (..), attr, attr-oid, attr-value, attr-string, attr-utf8, attr-printable, attr-for-string, attr-to-asn1, attr-from-asn1, attr-equal
+export Attr (..), attr, attr-oid, attr-value, attr-string, attr-utf8, attr-printable,
+  attr-for-string, attr-to-asn1, attr-from-asn1, attr-equal
 export Rdn (..), rdn, rdn-attrs, rdn-to-asn1, rdn-from-asn1, rdn-equal
 export PkixName (..), name-empty, name-from-rdns, name-rdns, name-add-rdn, name-add-attr
-export with-common-name, with-serial-number, with-country, with-organization, with-organizational-unit, with-locality, with-province, with-street-address, with-postal-code, with-extra-attr
-export common-name, serial-number, country, organization, organizational-unit, locality, province, street-address, postal-code
-export name-to-string, name-to-canonical-string, name-to-asn1, name-from-asn1, marshal-name, parse-name, name-equal
-export AlgorithmIdentifier (..), algorithm-identifier, alg-oid, alg-params, alg-to-asn1, alg-from-asn1, alg-equal
-export Extension (..), extension, ext-oid, ext-critical, ext-value, ext-to-asn1, ext-from-asn1, find-extension
-export RevokedCertificate (..), revoked-certificate, revoked-serial, revoked-time, revoked-extensions, revoked-to-asn1, revoked-from-asn1
-export Crl, crl-from-parts, crl-version, crl-tbs-signature-algorithm, crl-issuer, crl-this-update, crl-next-update, crl-revoked-certificates, crl-extensions, crl-raw-tbs, crl-signature-algorithm, crl-signature, crl-raw
+export with-common-name, with-serial-number, with-country, with-organization,
+  with-organizational-unit, with-locality, with-province, with-street-address, with-postal-code,
+  with-extra-attr
+export common-name, serial-number, country, organization, organizational-unit, locality, province,
+  street-address, postal-code
+export name-to-string, name-to-canonical-string, name-to-asn1, name-from-asn1, marshal-name,
+  parse-name, name-equal
+export AlgorithmIdentifier (..), algorithm-identifier, alg-oid, alg-params, alg-to-asn1,
+  alg-from-asn1, alg-equal
+export Extension (..), extension, ext-oid, ext-critical, ext-value, ext-to-asn1, ext-from-asn1,
+  find-extension
+export RevokedCertificate (..), revoked-certificate, revoked-serial, revoked-time,
+  revoked-extensions, revoked-to-asn1, revoked-from-asn1
+export Crl, crl-from-parts, crl-version, crl-tbs-signature-algorithm, crl-issuer, crl-this-update,
+  crl-next-update, crl-revoked-certificates, crl-extensions, crl-raw-tbs, crl-signature-algorithm,
+  crl-signature, crl-raw
 export parse-crl, marshal-crl, marshal-tbs-crl
 
 -- ---------------------------------------------------------------------

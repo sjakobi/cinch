@@ -1,10 +1,11 @@
 import algebra/semigroup
+import cinch/body-contract (binding-function, body-binding)
 import cinch/core (
   checked-native-runtime-primitive, checked-native-scalar-call, checked-native-scalar-reference
 )
 import cinch/core/contract-ops (guarded-call-spine, selected-method-function)
 import cinch/core/grind/simplex (erased-pattern)
-import cinch/core/ops (CoreClause, CoreDefinition, ProofScope)
+import cinch/core/ops (CoreClause, CoreDefinition, ProofScope, scope-bodies)
 import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CCase, CCast, CChar, CDecision,
   CDischarge, CEArgument, CEArgumentsEnd, CEBoxed, CECopy, CEGiven, CEInstance, CEKernel,
@@ -21,7 +22,7 @@ import cinch/index (IBound, IInteger)
 import cinch/instance (CoreDictionaryField, CoreInstance, field-at)
 import cinch/nominal (GlobalSymbol, definition-member)
 import cinch/nominal (global-data-core-none, global-data-core-some)
-import cinch/proof (AInteger, Arithmetic)
+import cinch/proof (AArgument, AArgumentsEnd, AInteger, Arithmetic)
 import cinch/report (Diagnostic)
 import cinch/temporal-mc/types (
   Footprint, FootprintKnown, FootprintOpaque, McActionInput, McActionReturn
@@ -67,9 +68,10 @@ import cinch/temporal-mc/value (
 )
 import cinch/temporal-mc/value (McBool, McCallable, McCaptured, McChar, McClosure, McDefined)
 import cinch/temporal-mc/value (McScope, McString, McTuple, McUnit, McValue)
-import cinch/total (total-decimal-value)
+import cinch/total (TotalFunction, total-decimal-value, total-parameters, total-result)
 import cinch/total-semantics (
-  arithmetic-constant, total-numeric-comparison, total-numeric-operation
+  arithmetic-constant, total-boolean-reading, total-numeric-comparison, total-numeric-operation,
+  total-numeric-reading
 )
 import cinch/type (mono, scheme-arity, scheme-body, scheme-requirements)
 import cinch/type/syntax (
@@ -236,7 +238,41 @@ mc-eval-use-in session ctx scope ty name role actuals dictionaries args fuel =
             else let (direct, extra) = split-at-nat arity args in
               (case mc-run-primitive session name direct fuel of Err error -> Err error; Ok (value, rem, after) -> mc-apply-list-in after ctx scope value extra rem)
             else Err ("native evaluation requires the actual checked definition: " <> name)
-        else (case mc-eval-external-use ctx None name role ty args fuel of Err error -> Err error; Ok (value, rem) -> Ok (value, rem, session))
+        else case body-binding name (scope-bodies certificate) of
+          Some binding ->
+            if fuel == 0 then Err "checked Core evaluator exhausted total-body fuel"
+            else let fn = binding-function binding
+                     arity = length-nat (total-parameters fn)
+                 in if length-nat args < arity then Ok (mc-callable scope ty name role dictionaries args, fuel, session)
+                    else let (direct, extra) = split-at-nat arity args in
+                      (case mc-eval-total-function fn direct of
+                        Some value -> mc-apply-list-in session ctx scope value extra (fuel - 1)
+                        None -> case mc-eval-external-use ctx None name role ty args fuel of Err error -> Err error; Ok (value, rem) -> Ok (value, rem, session))
+          None -> (case mc-eval-external-use ctx None name role ty args fuel of Err error -> Err error; Ok (value, rem) -> Ok (value, rem, session))
+
+mc-total-body-arguments: list/List String -> list/List McValue -> Option Arithmetic
+mc-total-body-arguments sorts args = case (sorts, args) of
+  ([], []) -> Some AArgumentsEnd
+  (sort : rest, first : more) -> case mc-total-body-arguments rest more of
+    None -> None
+    Some tail -> case first of
+      McInt n | sort == "Nat" || sort == "Int" || sort == "I64" -> Some (AArgument (AInteger n) tail)
+      McBool b | sort == "Bool" -> Some (AArgument (AInteger (if b then 1 else 0)) tail)
+      other -> None
+  other -> None
+
+mc-eval-total-function: TotalFunction -> list/List McValue -> Option McValue
+mc-eval-total-function fn args = case mc-total-body-arguments (total-parameters fn) args of
+  None -> None
+  Some spine ->
+    let res = total-result fn in
+    if res == "Bool" then
+      (case total-boolean-reading fn spine of Some flag -> Some (McBool flag); None -> None)
+    else if res == "Nat" || res == "Int" || res == "I64" then
+      (case total-numeric-reading fn spine of
+        Some arith -> (case arithmetic-constant arith of Some n -> Some (McInt n); None -> None)
+        None -> None)
+    else None
 #[diverges]
 mc-finite-map: McContext -> Option (String, CoreInstance) -> McValue -> list/List McValue -> Nat -> Result String (list/List McValue, Nat)
 mc-finite-map ctx self f xs fuel = case xs of

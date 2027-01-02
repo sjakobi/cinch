@@ -1,0 +1,140 @@
+import data/machine
+import lock-free/deque as deque
+import lock-free/word (Applied)
+
+foreign import ccall "window_enter" enter: I64 -> [IO] I64
+foreign import ccall "window_leave" leave: I64 -> I64 -> [IO] I64
+foreign import ccall "window_report" report: I64 -> [IO] I64
+foreign import ccall "word_config" config: I64 -> [IO] I64
+foreign import ccall "queue_plan" plan: I64 -> I64 -> [IO] I64
+
+#[diverges]
+send: deque/Deque -> I64 -> I64 -> [MVar] Unit
+send q ticket left = if left < 1 then () else do
+  result <- deque/push q (wrapping-i64-to-u64 ticket)
+  case result of
+    Applied _ -> send q (wrapping-add-i64 ticket 1) (wrapping-sub-i64 left 1)
+    _ -> send q ticket left
+
+#[diverges]
+receive: deque/Deque -> Bool -> I64 -> I64 -> [MVar] I64
+receive q oldest left total = if left < 1 then total else do
+  result <- if oldest then deque/steal q else deque/pop q
+  case result of
+    Applied x -> receive q oldest (wrapping-sub-i64 left 1) (wrapping-add-i64 total (wrapping-u64-to-i64 x))
+    _ -> receive q oldest left total
+
+#[decreases(left)]
+ordered: deque/Deque -> I64 -> I64 -> I64 -> [MVar] I64
+ordered q ticket left total = if left < 1 then total else do
+  result <- deque/steal q
+  case result of
+    Applied x | wrapping-u64-to-i64 x == ticket ->
+      ordered q (wrapping-add-i64 ticket 1) (wrapping-sub-i64 left 1) (wrapping-add-i64 total ticket)
+    _ -> -1
+
+#[diverges]
+fifo: deque/Deque -> I64 -> I64 -> I64 -> I64 -> [MVar] I64
+fifo q ticket left depth total = if left < 1 then total else do
+  _ <- send q ticket depth
+  next <- ordered q ticket depth total
+  if next < 0 then -1
+    else fifo q (wrapping-add-i64 ticket depth) (wrapping-sub-i64 left depth) depth next
+
+#[diverges]
+stack: deque/Deque -> I64 -> I64 -> I64 -> [MVar] I64
+stack q ticket left total = if left < 1 then total else do
+  _ <- send q ticket 1
+  next <- receive q False 1 total
+  stack q (wrapping-add-i64 ticket 1) (wrapping-sub-i64 left 1) next
+
+-- A mixed owner tries the newest end after each even ticket or failed
+-- push. Any remaining local quota is consumed after the final push.
+#[diverges]
+owner: deque/Deque -> I64 -> I64 -> I64 -> I64 -> [MVar] I64
+owner q ticket left quota total =
+  if left < 1 then receive q False quota total else do
+    result <- deque/push q (wrapping-i64-to-u64 ticket)
+    let sent = case result of Applied _ -> 1; _ -> 0
+    let next = wrapping-add-i64 ticket sent
+    let rest = wrapping-sub-i64 left sent
+    if quota == 0 || (sent == 1 && bit-and-i64 ticket 1 /= 0)
+      then owner q next rest quota total
+      else do
+        item <- deque/pop q
+        case item of
+          Applied x -> owner q next rest (wrapping-sub-i64 quota 1) (wrapping-add-i64 total (wrapping-u64-to-i64 x))
+          _ -> owner q next rest quota total
+
+#[diverges]
+worker: deque/Deque -> I64 -> [IO, MVar] I64
+worker shared index = do
+  depth <- config 0
+  workers <- config 1
+  separate <- config 3
+  role <- plan index 0
+  ticket <- plan index 1
+  count <- plan index 2
+  quota <- plan index 3
+  local <- if separate == 1 then deque/new (wrapping-i64-to-u32 depth) else Some shared
+  case local of
+    None -> -1
+    Some q -> do
+      _ <- enter workers
+      total <- case role of
+        0 -> fifo q ticket count depth 0
+        1 -> do
+          _ <- send q ticket count
+          0
+        3 -> stack q ticket count 0
+        4 -> owner q ticket count quota 0
+        _ -> receive q True count 0
+      leave workers total
+
+#[diverges]
+run: forall r. deque/Deque -> I64 -> [Async r, Cancel r, IO, MVar] Bool
+run queue workers = case workers of
+  1 -> do
+    status <- worker queue 0
+    status == 0
+  2 -> withScope $ \s -> do
+    a <- spawn s (\() -> Ok (worker queue 0))
+    b <- spawn s (\() -> Ok (worker queue 1))
+    result <- joinAllOrCancel s a b
+    case (result: Result LoadError (I64, I64)) of
+      Ok _ -> True
+      Err _ -> False
+  3 -> withScope $ \s -> do
+    a <- spawn s (\() -> Ok (worker queue 0))
+    b <- spawn s (\() -> Ok (worker queue 1))
+    c <- spawn s (\() -> Ok (worker queue 2))
+    result <- joinAllOrCancel s a b c
+    case (result: Result LoadError (I64, I64, I64)) of
+      Ok _ -> True
+      Err _ -> False
+  _ -> withScope $ \s -> do
+    a <- spawn s (\() -> Ok (worker queue 0))
+    b <- spawn s (\() -> Ok (worker queue 1))
+    c <- spawn s (\() -> Ok (worker queue 2))
+    d <- spawn s (\() -> Ok (worker queue 3))
+    result <- joinAllOrCancel s a b c d
+    case (result: Result LoadError (I64, I64, I64, I64)) of
+      Ok _ -> True
+      Err _ -> False
+
+#[diverges]
+main: [Async r, Cancel r, IO, MVar] Int
+main = do
+  depth <- config 0
+  workers <- config 1
+  n <- config 2
+  created <- deque/new (wrapping-i64-to-u32 depth)
+  case created of
+    None -> 1
+    Some q -> do
+      ran <- run q workers
+      let even = bit-and-i64 n 1 == 0
+      let half = wrapping-shr-u64 (wrapping-i64-to-u64 (if even then n else wrapping-add-i64 n 1)) 1
+      let sum = wrapping-mul-i64 (wrapping-u64-to-i64 half) (if even then wrapping-add-i64 n 1 else n)
+      status <- report sum
+      if ran && status == 0 then 0 else 2

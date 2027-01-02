@@ -1,0 +1,79 @@
+import data/machine
+import lock-free/deque as deque
+import lock-free/word (Applied, AtLimit, Contended, ReadySet, drain, ready-set, signal)
+
+export main
+
+#[decreases(fuel)]
+fill: deque/Deque -> U64 -> Nat -> Nat -> [MVar] Bool
+fill q value left fuel = if left == 0 then True else if fuel == 0 then False else do
+  result <- deque/push q value
+  case result of
+    Applied _ -> fill q (wrapping-add-u64 value 1) (left - 1) (fuel - 1)
+    Contended -> fill q value left (fuel - 1)
+    AtLimit -> False
+
+#[decreases(n)]
+ordered: deque/Deque -> U64 -> Nat -> [MVar] Bool
+ordered q expected n = if n == 0 then True else do
+  result <- deque/steal q
+  case result of
+    Applied x | x == expected -> ordered q (wrapping-add-u64 expected 1) (n - 1)
+    _ -> False
+
+-- Occupy the highest nibble and exercise both ends before draining.
+bounds: deque/Deque -> [MVar] Bool
+bounds q = do
+  filled <- fill q 0 15 15
+  full <- deque/push q 99
+  newest <- deque/pop q
+  again <- deque/push q (bit-not-u64 0)
+  first <- ordered q 0 14
+  last <- deque/steal q
+  empty <- deque/pop q
+  case (full, newest, again, last, empty) of
+    (AtLimit, Applied 14, Applied _, Applied value, AtLimit) ->
+      filled && first && value == bit-not-u64 0
+    _ -> False
+
+#[decreases(fuel)]
+take: deque/Deque -> ReadySet -> Bool -> Nat -> [MVar] Bool
+take q seen oldest fuel = if fuel == 0 then False else do
+  result <- if oldest then deque/steal q else deque/pop q
+  case result of
+    AtLimit -> True
+    Contended -> take q seen oldest (fuel - 1)
+    Applied x -> do
+      fresh <- signal seen (wrapping-u64-to-u32 x)
+      if fresh && x < 12 then take q seen oldest (fuel - 1) else False
+
+race: forall r. deque/Deque -> ReadySet -> [Async r, Cancel r, IO, MVar] Bool
+race q seen = withScope $ \s -> do
+  a <- spawn s (\() -> Ok (fill q 0 3 128))
+  b <- spawn s (\() -> Ok (fill q 3 3 128))
+  c <- spawn s (\() -> Ok (fill q 6 3 128))
+  d <- spawn s (\() -> Ok (fill q 9 3 128))
+  sent <- joinAllOrCancel s a b c d
+  x <- spawn s (\() -> Ok (take q seen False 16))
+  y <- spawn s (\() -> Ok (take q seen True 16))
+  z <- spawn s (\() -> Ok (take q seen True 16))
+  w <- spawn s (\() -> Ok (take q seen True 16))
+  received <- joinAllOrCancel s x y z w
+  case ((sent: Result LoadError (Bool, Bool, Bool, Bool)), (received: Result LoadError (Bool, Bool, Bool, Bool))) of
+    (Ok (True, True, True, True), Ok (True, True, True, True)) -> True
+    _ -> False
+
+main: [Async r, Cancel r, IO, MVar] Int
+main = do
+  small <- deque/new 0
+  large <- deque/new 16
+  full <- deque/new 15
+  shared <- deque/new 12
+  seen <- ready-set ()
+  case (small, large, full, shared) of
+    (None, None, Some q, Some other) -> do
+      valid <- bounds q
+      raced <- race other seen
+      mask <- drain seen
+      if valid && raced && mask == 4095 then 0 else 1
+    _ -> 2

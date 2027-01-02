@@ -1,0 +1,7 @@
+{{exports}}
+{{definitions}}
+#[alloc("bounded(0)")]
+caller: Int -> Int
+caller f001 = f000 (f297 f001)
+main: Int
+main = f299 (caller 0)

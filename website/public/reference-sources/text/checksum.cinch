@@ -8,12 +8,12 @@
 
 import algebra/arithmetic
 import algebra/bits
-import text/adler32 as Adler
-import text/crc64 as Crc
 import data/bytes hiding (set)
 import data/bytes/word
 import data/machine
-import data/nat hiding (sub, add)
+import data/nat hiding (add, sub)
+import text/adler32 as Adler
+import text/crc64 as Crc
 
 export adler32-sum, adler32-update
 export crc32-sum, crc32-with, crc32-update

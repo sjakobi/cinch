@@ -38,18 +38,21 @@
 -- Module scheme (design/base-library.md): `Text.*` is conversion to and from
 -- String/Bytes, so the builder lives here.
 
-import data/string as string
-import data/list as list
 import data/bool
 import data/bytes
+import data/list as list
 import data/machine
 import data/nat
 import data/option hiding (from-list)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, Builder)
+import data/string hiding (
+  Builder, compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at,
+  load-le64-at, load-u128-at, sb-len, sb-new
+)
+import data/string as string
 import text/show
 
-export Builder, new, is-empty, add-string, add-bytes, add-line, add-nat, add-int, add-u64, add-i64, run, bytes, chunks, size
-
+export Builder, new, is-empty, add-string, add-bytes, add-line, add-nat, add-int, add-u64, add-i64,
+  run, bytes, chunks, size
 
 -- A pending piece, each a retained argument with no copy made at append
 -- time. `BEnd` is the spine's end marker; `BLine` carries the text before

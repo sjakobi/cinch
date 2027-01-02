@@ -1,0 +1,15 @@
+-- expect: refuse "terminat"
+-- `odd (NonZero a)` would be its own negation.
+import data/bool (not)
+
+data Chain
+  | Stop: Chain
+  | NonZero: Chain -> Chain
+
+spec odd: Chain -> Bool
+odd t = case t of
+  Stop -> True
+  NonZero a -> not (odd (NonZero a))
+
+main: Int
+main = 0

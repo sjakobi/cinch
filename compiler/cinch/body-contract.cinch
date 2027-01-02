@@ -333,7 +333,7 @@ comparison name = if name == "<" then Some Less else if name == "<=" then Some A
 result-variable: Arithmetic
 result-variable = AVariable "#checked-body-result"
 result-index: Nat -> UType -> UType -> Option Arithmetic
-result-index id carrier term = if bool/not (valid-type term && typed-index-admissible term) then None else case term of
+result-index id carrier term = if bool/not (typed-index-admissible term) then None else case term of
   UIndex actual (IBound key name) -> if id == key && equal-type actual carrier then Some result-variable else None
   UIndex actual (IInteger n) -> if numeric actual && integer-literal-valid actual n then Some (AInteger n) else None
   UIndexPromote value -> result-index id carrier value

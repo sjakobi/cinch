@@ -47,7 +47,6 @@ export Duration (..), duration-from-millis, duration-millis, monotonic-elapsed
 export monotonic-ns, wall-ns
 export Timeout, TimedOut, Finished, timeout
 
-
 -- A length of time in milliseconds.
 data Duration
   | Duration: U64 -> Duration
@@ -103,7 +102,7 @@ data Timeout a
 -- is what cancels the watchdog sibling); if cancellation was
 -- observed during the run, the value is discarded and the timeout
 -- is reported instead.
-worker-body: forall r a e. ( [IO, Cancel r, ..e] a) %1 -> [IO, Cancel r, ..e] Result (Timeout a) Unit
+worker-body: forall r a e. ([IO, Cancel r, ..e] a) %1 -> [IO, Cancel r, ..e] Result (Timeout a) Unit
 worker-body work = case work of
   x -> case pollCancel () of
     True -> Err TimedOut
@@ -121,7 +120,7 @@ watchdog-body d = case ioSleep (nat-from-u64 (duration-millis d)) of
 -- Both task bodies end in `Err`, so the join can only report the
 -- first one observed: the computation's `Finished` or the watchdog's
 -- `TimedOut`.
-run-timeout: forall r a e. Concurrent e => Duration -> ( [IO, Cancel r, ..e] a) %1 -> [Async r, IO, Cancel r, ..e] Result (Timeout a) (Unit, Unit)
+run-timeout: forall r a e. Concurrent e => Duration -> ([IO, Cancel r, ..e] a) %1 -> [Async r, IO, Cancel r, ..e] Result (Timeout a) (Unit, Unit)
 run-timeout d work = withScope $ \s -> do
   h <- spawn s (worker-body work)
   h2 <- spawn s (watchdog-body d)
@@ -130,7 +129,7 @@ run-timeout d work = withScope $ \s -> do
 -- Run `work` under the deadline `d`: `Finished` its value when it
 -- ran first, `TimedOut` when the deadline fired first and cancelled
 -- it (the worked shape and its boundary above).
-timeout: forall r a e. Concurrent e => Duration -> ( [IO, Cancel r, ..e] a) %1 -> [Async r, IO, Cancel r, ..e] Timeout a
+timeout: forall r a e. Concurrent e => Duration -> ([IO, Cancel r, ..e] a) %1 -> [Async r, IO, Cancel r, ..e] Timeout a
 timeout d work = case run-timeout d work of
   Ok _ -> TimedOut
   Err o -> o

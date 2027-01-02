@@ -29,7 +29,7 @@ SIMD SHAKE128/SHAKE256 sampling.
 # Types
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L122" title="View source at line 122">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L127" title="View source at line 127">Source</a></span></div>
 <div class="doc-body">
 
 A rejected ML-DSA input or signing failure.
@@ -39,7 +39,7 @@ A rejected ML-DSA input or signing failure.
 </article>
 
 <article class="doc-entry" id="t-Parameters">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Parameters</strong></code><span class="doc-sig-links"><a href="#t-Parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L49" title="View source at line 49">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Parameters</strong></code><span class="doc-sig-links"><a href="#t-Parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L54" title="View source at line 54">Source</a></span></div>
 <div class="doc-body">
 
 An ML-DSA parameter set from FIPS 204 Table 1.
@@ -49,7 +49,7 @@ An ML-DSA parameter set from FIPS 204 Table 1.
 </article>
 
 <article class="doc-entry" id="t-PrivateKey">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PrivateKey</strong></code><span class="doc-sig-links"><a href="#t-PrivateKey" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L159" title="View source at line 159">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PrivateKey</strong></code><span class="doc-sig-links"><a href="#t-PrivateKey" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L164" title="View source at line 164">Source</a></span></div>
 <div class="doc-body">
 
 An ML-DSA private key: encoded sk bytes, 32-byte K, contiguous s1-hat [l*1024 B], s2-hat [k*1024 B], t0-hat [k*1024 B], and pk.
@@ -59,7 +59,7 @@ An ML-DSA private key: encoded sk bytes, 32-byte K, contiguous s1-hat [l*1024 B]
 </article>
 
 <article class="doc-entry" id="t-PublicKey">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PublicKey</strong></code><span class="doc-sig-links"><a href="#t-PublicKey" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L154" title="View source at line 154">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PublicKey</strong></code><span class="doc-sig-links"><a href="#t-PublicKey" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L159" title="View source at line 159">Source</a></span></div>
 <div class="doc-body">
 
 An ML-DSA public key: parameters, encoded bytes, contiguous NTT(t1 * 2^13) [k*1024 B], contiguous A-hat [k*l*1024 B], and tr.
@@ -71,7 +71,7 @@ An ML-DSA public key: parameters, encoded bytes, contiguous NTT(t1 * 2^13) [k*10
 # Values
 
 <article class="doc-entry" id="v-mldsa-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-mldsa-error-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L139" title="View source at line 139">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-mldsa-error-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L144" title="View source at line 144">Source</a></span></div>
 <div class="doc-body">
 
 Render an ML-DSA error as a diagnostic message.
@@ -80,7 +80,7 @@ Render an ML-DSA error as a diagnostic message.
 </article>
 
 <article class="doc-entry" id="v-mldsa-key-from-seed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-key-from-seed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a></code><span class="doc-sig-links"><a href="#v-mldsa-key-from-seed" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L184" title="View source at line 184">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-key-from-seed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a></code><span class="doc-sig-links"><a href="#v-mldsa-key-from-seed" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L189" title="View source at line 189">Source</a></span></div>
 <div class="doc-body">
 
 Derive an ML-DSA key pair from a 32-byte seed xi (FIPS 204 Algorithm 6).
@@ -89,7 +89,7 @@ Derive an ML-DSA key pair from a 32-byte seed xi (FIPS 204 Algorithm 6).
 </article>
 
 <article class="doc-entry" id="v-mldsa-private-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-private-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a></code><span class="doc-sig-links"><a href="#v-mldsa-private-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L238" title="View source at line 238">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-private-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a></code><span class="doc-sig-links"><a href="#v-mldsa-private-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L243" title="View source at line 243">Source</a></span></div>
 <div class="doc-body">
 
 Parse and validate an encoded ML-DSA private key (FIPS 204 skDecode), checking secret bounds and public-key consistency.
@@ -98,7 +98,7 @@ Parse and validate an encoded ML-DSA private key (FIPS 204 skDecode), checking s
 </article>
 
 <article class="doc-entry" id="v-mldsa-private-key-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-private-key-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mldsa-private-key-bytes" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L172" title="View source at line 172">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-private-key-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mldsa-private-key-bytes" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L177" title="View source at line 177">Source</a></span></div>
 <div class="doc-body">
 
 Return a fresh copy of an ML-DSA private key's encoded bytes.
@@ -107,7 +107,7 @@ Return a fresh copy of an ML-DSA private key's encoded bytes.
 </article>
 
 <article class="doc-entry" id="v-mldsa-private-key-parameters">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-private-key-parameters</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a></code><span class="doc-sig-links"><a href="#v-mldsa-private-key-parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L176" title="View source at line 176">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-private-key-parameters</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a></code><span class="doc-sig-links"><a href="#v-mldsa-private-key-parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L181" title="View source at line 181">Source</a></span></div>
 <div class="doc-body">
 
 Return the parameter set of an ML-DSA private key.
@@ -116,7 +116,7 @@ Return the parameter set of an ML-DSA private key.
 </article>
 
 <article class="doc-entry" id="v-mldsa-private-key-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-private-key-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mldsa-private-key-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L114" title="View source at line 114">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-private-key-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mldsa-private-key-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L119" title="View source at line 119">Source</a></span></div>
 <div class="doc-body">
 
 Encoded private key size in bytes: 2560 for ML-DSA-44, 4032 for ML-DSA-65, 4896 for ML-DSA-87.
@@ -125,7 +125,7 @@ Encoded private key size in bytes: 2560 for ML-DSA-44, 4032 for ML-DSA-65, 4896 
 </article>
 
 <article class="doc-entry" id="v-mldsa-public-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-public-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PublicKey" title="crypto/ml-dsa.PublicKey">PublicKey</a></code><span class="doc-sig-links"><a href="#v-mldsa-public-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L222" title="View source at line 222">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-public-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PublicKey" title="crypto/ml-dsa.PublicKey">PublicKey</a></code><span class="doc-sig-links"><a href="#v-mldsa-public-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L227" title="View source at line 227">Source</a></span></div>
 <div class="doc-body">
 
 Parse and validate an encoded ML-DSA public key (FIPS 204 pkDecode).
@@ -134,7 +134,7 @@ Parse and validate an encoded ML-DSA public key (FIPS 204 pkDecode).
 </article>
 
 <article class="doc-entry" id="v-mldsa-public-key-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-public-key-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PublicKey" title="crypto/ml-dsa.PublicKey">PublicKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mldsa-public-key-bytes" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L168" title="View source at line 168">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-public-key-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PublicKey" title="crypto/ml-dsa.PublicKey">PublicKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mldsa-public-key-bytes" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L173" title="View source at line 173">Source</a></span></div>
 <div class="doc-body">
 
 Return a fresh copy of an ML-DSA public key's encoded bytes.
@@ -143,7 +143,7 @@ Return a fresh copy of an ML-DSA public key's encoded bytes.
 </article>
 
 <article class="doc-entry" id="v-mldsa-public-key-of">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-public-key-of</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PublicKey" title="crypto/ml-dsa.PublicKey">PublicKey</a></code><span class="doc-sig-links"><a href="#v-mldsa-public-key-of" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L180" title="View source at line 180">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-public-key-of</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PublicKey" title="crypto/ml-dsa.PublicKey">PublicKey</a></code><span class="doc-sig-links"><a href="#v-mldsa-public-key-of" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L185" title="View source at line 185">Source</a></span></div>
 <div class="doc-body">
 
 Return the public key corresponding to an ML-DSA private key.
@@ -152,7 +152,7 @@ Return the public key corresponding to an ML-DSA private key.
 </article>
 
 <article class="doc-entry" id="v-mldsa-public-key-parameters">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-public-key-parameters</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PublicKey" title="crypto/ml-dsa.PublicKey">PublicKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a></code><span class="doc-sig-links"><a href="#v-mldsa-public-key-parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L164" title="View source at line 164">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-public-key-parameters</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PublicKey" title="crypto/ml-dsa.PublicKey">PublicKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a></code><span class="doc-sig-links"><a href="#v-mldsa-public-key-parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L169" title="View source at line 169">Source</a></span></div>
 <div class="doc-body">
 
 Return the parameter set of an ML-DSA public key.
@@ -161,7 +161,7 @@ Return the parameter set of an ML-DSA public key.
 </article>
 
 <article class="doc-entry" id="v-mldsa-public-key-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-public-key-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mldsa-public-key-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L110" title="View source at line 110">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-public-key-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mldsa-public-key-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L115" title="View source at line 115">Source</a></span></div>
 <div class="doc-body">
 
 Encoded public key size in bytes: 1312 for ML-DSA-44, 1952 for ML-DSA-65, 2592 for ML-DSA-87.
@@ -170,7 +170,7 @@ Encoded public key size in bytes: 1312 for ML-DSA-44, 1952 for ML-DSA-65, 2592 f
 </article>
 
 <article class="doc-entry" id="v-mldsa-seed-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-seed-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mldsa-seed-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L106" title="View source at line 106">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-seed-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mldsa-seed-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L111" title="View source at line 111">Source</a></span></div>
 <div class="doc-body">
 
 Key-generation seed size in bytes (32).
@@ -179,7 +179,7 @@ Key-generation seed size in bytes (32).
 </article>
 
 <article class="doc-entry" id="v-mldsa-sign-deterministic">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-sign-deterministic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mldsa-sign-deterministic" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L300" title="View source at line 300">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-sign-deterministic</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mldsa-sign-deterministic" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L305" title="View source at line 305">Source</a></span></div>
 <div class="doc-body">
 
 Produce a deterministic pure ML-DSA signature (FIPS 204 Algorithms 2 and 7 with rnd = 0^32).
@@ -188,7 +188,7 @@ Produce a deterministic pure ML-DSA signature (FIPS 204 Algorithms 2 and 7 with 
 </article>
 
 <article class="doc-entry" id="v-mldsa-sign-with">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-sign-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mldsa-sign-with" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L304" title="View source at line 304">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-sign-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PrivateKey" title="crypto/ml-dsa.PrivateKey">PrivateKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Error" title="crypto/ml-dsa.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mldsa-sign-with" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L309" title="View source at line 309">Source</a></span></div>
 <div class="doc-body">
 
 Produce a pure ML-DSA signature using 32 bytes of explicit randomness (FIPS 204 Algorithms 2 and 7).
@@ -197,7 +197,7 @@ Produce a pure ML-DSA signature using 32 bytes of explicit randomness (FIPS 204 
 </article>
 
 <article class="doc-entry" id="v-mldsa-signature-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-signature-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mldsa-signature-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-signature-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-Parameters" title="crypto/ml-dsa.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mldsa-signature-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L123" title="View source at line 123">Source</a></span></div>
 <div class="doc-body">
 
 Encoded signature size in bytes: 2420 for ML-DSA-44, 3309 for ML-DSA-65, 4627 for ML-DSA-87.
@@ -206,7 +206,7 @@ Encoded signature size in bytes: 2420 for ML-DSA-44, 3309 for ML-DSA-65, 4627 fo
 </article>
 
 <article class="doc-entry" id="v-mldsa-verify">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-verify</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PublicKey" title="crypto/ml-dsa.PublicKey">PublicKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-mldsa-verify" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L379" title="View source at line 379">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mldsa-verify</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-dsa/#t-PublicKey" title="crypto/ml-dsa.PublicKey">PublicKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-mldsa-verify" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-dsa/source/#L384" title="View source at line 384">Source</a></span></div>
 <div class="doc-body">
 
 Verify a pure ML-DSA signature over msg and ctx (FIPS 204 Algorithms 3 and 8).

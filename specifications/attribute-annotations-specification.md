@@ -340,7 +340,7 @@ applies.
 # 5 Inline hints
 
 `#[inline]`, `#[inline(always)]`, `#[inline(never)]`, and `#[noinline]`
-are hint attributes on function declarations (equations):
+are hint attributes on functions, instance declarations and instance methods:
 
 - `#[inline]`: inlining is desirable at the optimizer's discretion.
 - `#[inline(always)]`: inlining is required unless impossible (an
@@ -350,6 +350,14 @@ are hint attributes on function declarations (equations):
   LLVM and C/C++ attribute names. The two spellings carry the same hint
   and the same lowering; using both on one function is a duplicate
   attribute (section 1.3).
+
+An inline hint on an instance sets the default for its methods, including
+inherited implementations. A hint on a method signature or equation
+overrides that default for the entire method. At most one explicit hint
+is permitted across a method's signature and equations. Two instances of
+the same signature can choose different hints for the same method.
+The hint does not affect instance selection. Recursive calls can remain
+when further unfolding would repeat a method at the same instance type.
 
 Inline hints MUST NOT change program meaning (section 1.3). They are not
 part of the contract projection. When a function with inline hints and

@@ -415,19 +415,37 @@ digest-token table hash byte = case table of None -> hash; Some strings -> fnv-b
 digest-value: Option StringTable -> U64 -> Json -> U64
 digest-value table hash value = case table of None -> hash; Some strings -> fnv-json-value hash value
 
+-- Single-pass contract hash projection scope. Schema 10 blanks `compiler`,
+-- `source_hash`, and `units` at the root; schema 12 additionally omits
+-- `provenance`, `exports.typed_templates`, `exports.prim_evidence`,
+-- `exports.family_layout.units`, and `exports.native_module.{unsupported,
+-- bindings,source_hash}`, reduces `call_summary` to `{summary_digest}`, and
+-- projects `exports.native_module.declarations` to its header rows.
+data HashScope
+  | HashNormal: HashScope
+  | HashSchema10Root: HashScope
+  | HashSchema12Root: HashScope
+  | HashSchema12Exports: HashScope
+  | HashSchema12FamilyLayout: HashScope
+  | HashSchema12NativeModule: HashScope
+
 read-document: I64 -> ArrayList String -> Definitions -> Region -> [IO] Result String Json
-read-document address strings definitions region = case read-hashed-document False address strings definitions region None of
+read-document address strings definitions region = case read-hashed-document-pure False HashNormal address strings definitions region None of
   Err message -> Err message
   Ok (document, hash, decoded) -> Ok document
 
-read-hashed-document: Bool -> I64 -> ArrayList String -> Definitions -> Region -> Option StringTable -> [IO] Result String (Json, U64, Definitions)
-read-hashed-document ir-only address strings definitions (Region start size) table =
+read-hashed-document-pure: Bool -> HashScope -> I64 -> ArrayList String -> Definitions -> Region -> Option StringTable -> Result String (Json, U64, Definitions)
+read-hashed-document-pure ir-only scope address strings definitions (Region start size) table =
   let limit = wrapping-add-i64 start size
       safe-size = if ge-i64 size 0 then wrapping-i64-to-u64 size else 0
       budget = wrapping-add-u64 (wrapping-mul-u64 safe-size 2) 1024
-  in case read-value budget (if ir-only then IrContract else Complete) address strings definitions start limit 256 table 0xCBF29CE484222325 of
+  in case read-value budget (if ir-only then IrContract else Complete) scope address strings definitions start limit 256 table 0xCBF29CE484222325 of
     ReadError message -> Err message
     ReadValue value end hash decoded -> if eq-i64 end limit then Ok (value, hash, decoded) else Err "trailing bytes in structured contract"
+
+read-hashed-document: Bool -> I64 -> ArrayList String -> Definitions -> Region -> Option StringTable -> [IO] Result String (Json, U64, Definitions)
+read-hashed-document ir-only address strings definitions region table =
+  read-hashed-document-pure ir-only HashSchema10Root address strings definitions region table
 
 -- Publication needs complete documents. An IR-only client consumes the
 -- checked contract and never republishes its provenance or call graph.
@@ -454,8 +472,8 @@ data ReadResult
   | ReadValue: Json -> I64 -> U64 -> Definitions -> ReadResult
 
 #[decreases(rem)]
-read-value: U64 -> ReadView -> I64 -> ArrayList String -> Definitions -> I64 -> I64 -> U32 -> Option StringTable -> U64 -> [IO] ReadResult
-read-value rem view address strings definitions at limit depth table hash =
+read-value: U64 -> ReadView -> HashScope -> I64 -> ArrayList String -> Definitions -> I64 -> I64 -> U32 -> Option StringTable -> U64 -> ReadResult
+read-value rem view scope address strings definitions at limit depth table hash =
   if gt-u64 rem 0 then
     let next-rem = wrapping-sub-u64 rem 1 in
     if eq-u32 depth 0 || gt-i64 (wrapping-add-i64 at 4) limit then
@@ -481,7 +499,7 @@ read-value rem view address strings definitions at limit depth table hash =
       else if eq-u32 tag 6 then
         let next = wrapping-add-i64 cursor 4 in
         if gt-i64 next limit then ReadError "truncated object header" else
-          read-object next-rem view address strings definitions (load-word address cursor) next limit (wrapping-sub-u32 depth 1) None JObjEnd table (digest-token table hash 123)
+          read-object next-rem view scope address strings definitions (load-word address cursor) next limit (wrapping-sub-u32 depth 1) None JObjEnd table False (digest-token table hash 123)
       else if eq-u32 tag 8 then read-number address definitions cursor limit True table hash
       else if eq-u32 tag 9 then
         let next = wrapping-add-i64 cursor 4 in
@@ -546,12 +564,12 @@ object-from-reverse items out = case items of
   other -> out
 
 #[decreases(rem)]
-read-array: U64 -> ReadView -> I64 -> ArrayList String -> Definitions -> U32 -> I64 -> I64 -> U32 -> Json -> Option StringTable -> U64 -> [IO] ReadResult
+read-array: U64 -> ReadView -> I64 -> ArrayList String -> Definitions -> U32 -> I64 -> I64 -> U32 -> Json -> Option StringTable -> U64 -> ReadResult
 read-array rem view address strings definitions left at limit depth items table hash =
   if gt-u64 rem 0 then
     let next-rem = wrapping-sub-u64 rem 1 in
     if eq-u32 left 0 then ReadValue (array-from-reverse items JArrEnd) at (digest-token table hash 93) definitions else
-      (case read-value next-rem view address strings definitions at limit depth table hash of
+      (case read-value next-rem view HashNormal address strings definitions at limit depth table hash of
         ReadError message -> ReadError message
         ReadValue item end digest decoded ->
           read-array next-rem view address strings decoded (wrapping-sub-u32 left 1) end limit depth
@@ -564,15 +582,124 @@ out-of-order previous name = case previous of
   None -> False
   Some earlier -> string/compare earlier name >= 0
 
-contract-field-projection: String -> Option Json
-contract-field-projection name =
-  if name == "compiler" || name == "source_hash" then Some (JStr "")
-  else if name == "units" then Some JArrEnd
-  else None
+data FieldHashAction
+  | FieldHashNormal: HashScope -> FieldHashAction
+  | FieldHashSkip: FieldHashAction
+  | FieldHashReplace: Json -> FieldHashAction
+  | FieldHashCallSummary: FieldHashAction
+  | FieldHashHeaderDecls: FieldHashAction
+
+field-hash-action: HashScope -> String -> FieldHashAction
+field-hash-action scope name = case scope of
+  HashNormal -> FieldHashNormal HashNormal
+  HashSchema10Root ->
+    if name == "compiler" || name == "source_hash" then FieldHashReplace (JStr "")
+    else if name == "units" then FieldHashReplace JArrEnd
+    else FieldHashNormal HashNormal
+  HashSchema12Root ->
+    if name == "provenance" then FieldHashSkip
+    else if name == "compiler" || name == "source_hash" then FieldHashReplace (JStr "")
+    else if name == "units" then FieldHashReplace JArrEnd
+    else if name == "call_summary" then FieldHashCallSummary
+    else if name == "exports" then FieldHashNormal HashSchema12Exports
+    else FieldHashNormal HashNormal
+  HashSchema12Exports ->
+    if name == "typed_templates" || name == "prim_evidence" then FieldHashSkip
+    else if name == "family_layout" then FieldHashNormal HashSchema12FamilyLayout
+    else if name == "native_module" then FieldHashNormal HashSchema12NativeModule
+    else FieldHashNormal HashNormal
+  HashSchema12FamilyLayout ->
+    if name == "units" then FieldHashSkip
+    else FieldHashNormal HashNormal
+  HashSchema12NativeModule ->
+    if name == "unsupported" || name == "bindings" || name == "source_hash" then FieldHashSkip
+    else if name == "declarations" then FieldHashHeaderDecls
+    else FieldHashNormal HashNormal
+
+lookup-json-field: String -> Json -> Option Json
+lookup-json-field target doc = case doc of
+  JObj key value rest -> if key == target then Some value else lookup-json-field target rest
+  _ -> None
+
+-- Exact zero-allocation FNV-1a of `project-call-summary` (`{"summary_digest":<digest>}`).
+fnv-call-summary-projection: U64 -> Json -> U64
+fnv-call-summary-projection hash value =
+  let digest = case lookup-json-field "summary_digest" value of
+        Some found -> found
+        None -> JStr ""
+      prefix = fnv-byte (fnv-json-string (fnv-byte hash 123) "summary_digest") 58
+  in fnv-byte (fnv-json-value prefix digest) 125
+
+-- Matches `cinch/interface`'s `prim-body-justified` without allocating a list.
+prim-body-is-justified: Json -> Bool
+prim-body-is-justified body = case body of
+  JArr (JStr tag) (JArr _family (JArr _fragment (JArr unverified (JArr _when (JArr justification (JArr _uses (JArr _immarg JArrEnd))))))) ->
+    tag == "PrimBody" && json-eq unverified (JBool False) && (case justification of JNull -> False; _ -> True)
+  _ -> False
+
+all-prim-bodies-justified: Json -> Bool
+all-prim-bodies-justified bodies = case bodies of
+  JArr body rest -> prim-body-is-justified body && all-prim-bodies-justified rest
+  JArrEnd -> True
+  _ -> False
+
+fnv-prim-body-header: U64 -> Json -> U64
+fnv-prim-body-header hash body = case body of
+  JArr tag (JArr family (JArr _fragment (JArr unverified (JArr when-cond (JArr justification (JArr uses (JArr immarg JArrEnd))))))) ->
+    let h1 = fnv-json-value (fnv-byte hash 91) tag
+        h2 = fnv-json-value (fnv-byte h1 44) family
+        h3 = fnv-json-value (fnv-byte h2 44) JNull
+        h4 = fnv-json-value (fnv-byte h3 44) unverified
+        h5 = fnv-json-value (fnv-byte h4 44) when-cond
+        h6 = fnv-json-value (fnv-byte h5 44) justification
+        h7 = fnv-json-value (fnv-byte h6 44) uses
+        h8 = fnv-json-value (fnv-byte h7 44) immarg
+    in fnv-byte h8 93
+  other -> fnv-json-value hash other
+
+fnv-prim-bodies-header-loop: U64 -> Bool -> Json -> U64
+fnv-prim-bodies-header-loop hash emitted bodies = case bodies of
+  JArr body rest ->
+    let sep = if emitted then fnv-byte hash 44 else hash in
+    fnv-prim-bodies-header-loop (fnv-prim-body-header sep body) True rest
+  _ -> fnv-byte hash 93
+
+fnv-header-decl-row: U32 -> U64 -> Json -> U64
+fnv-header-decl-row fuel hash row = case row of
+  JArr (JStr tag) (JArr name (JArr annotation (JArr specification (JArr bodies JArrEnd)))) | tag == "DPrim" ->
+    if all-prim-bodies-justified bodies then
+      let h1 = fnv-json-string (fnv-byte hash 91) tag
+          h2 = fnv-json-value (fnv-byte h1 44) name
+          h3 = fnv-json-value (fnv-byte h2 44) annotation
+          h4 = fnv-json-value (fnv-byte h3 44) specification
+          h5 = fnv-prim-bodies-header-loop (fnv-byte (fnv-byte h4 44) 91) False bodies
+      in fnv-byte h5 93
+    else fnv-json-value hash row
+  JArr (JStr tag) (JArr attributes (JArr inner JArrEnd)) | tag == "DAttributed" && gt-u32 fuel 0 ->
+    let h1 = fnv-json-string (fnv-byte hash 91) tag
+        h2 = fnv-json-value (fnv-byte h1 44) attributes
+        h3 = fnv-header-decl-row (wrapping-sub-u32 fuel 1) (fnv-byte h2 44) inner
+    in fnv-byte h3 93
+  other -> fnv-json-value hash other
+
+fnv-header-decl-loop: U64 -> Bool -> Json -> U64
+fnv-header-decl-loop hash emitted rows = case rows of
+  JArr row rest ->
+    case row of
+      JArr (JStr tag) _ | tag == "DFun" || tag == "DWorld" ->
+        fnv-header-decl-loop hash emitted rest
+      _ ->
+        let sep = if emitted then fnv-byte hash 44 else hash in
+        fnv-header-decl-loop (fnv-header-decl-row 64 sep row) True rest
+  _ -> fnv-byte hash 93
+
+-- Exact zero-allocation FNV-1a of `cinch/interface`'s `header-declarations`.
+fnv-header-declarations: U64 -> Json -> U64
+fnv-header-declarations hash rows = fnv-header-decl-loop (fnv-byte hash 91) False rows
 
 #[decreases(rem)]
-read-object: U64 -> ReadView -> I64 -> ArrayList String -> Definitions -> U32 -> I64 -> I64 -> U32 -> Option String -> Json -> Option StringTable -> U64 -> [IO] ReadResult
-read-object rem view address strings definitions left at limit depth previous items table hash =
+read-object: U64 -> ReadView -> HashScope -> I64 -> ArrayList String -> Definitions -> U32 -> I64 -> I64 -> U32 -> Option String -> Json -> Option StringTable -> Bool -> U64 -> ReadResult
+read-object rem view scope address strings definitions left at limit depth previous items table emitted hash =
   if gt-u64 rem 0 then
     let next-rem = wrapping-sub-u64 rem 1 in
     if eq-u32 left 0 then ReadValue (object-from-reverse items JObjEnd) at (digest-token table hash 125) definitions
@@ -583,17 +710,72 @@ read-object rem view address strings definitions left at limit depth previous it
         (case arraylist-get strings id of
           None -> ReadError "field key outside package string table"
           Some name -> if out-of-order previous name then ReadError "unordered or duplicate structured contract field" else
-            let prefix = digest-token table (digest-string address table hash id name) 58
-                projected = (case table of Some spans | eq-u32 depth 255 -> contract-field-projection name; other -> None)
-                field-table = (case projected of None -> table; Some placeholder -> None)
-                child = field-view view name
-            in (case read-value next-rem child address strings definitions after-key limit depth field-table prefix of
-              ReadError message -> ReadError message
-              ReadValue item end digest decoded ->
-                let next = (case projected of None -> digest; Some placeholder -> digest-value table prefix placeholder) in
-                read-object next-rem view address strings decoded (wrapping-sub-u32 left 1) end limit depth (Some name)
-                  (case child of VerifyOnly -> items; _ -> JObj name item items)
-                  table (if eq-u32 left 1 then next else digest-token table next 44)))
+            let child = field-view view name in
+            case (table, scope) of
+              (None, _) ->
+                (case read-value next-rem child HashNormal address strings definitions after-key limit depth None hash of
+                  ReadError message -> ReadError message
+                  ReadValue item end _ decoded ->
+                    read-object next-rem view HashNormal address strings decoded (wrapping-sub-u32 left 1) end limit depth (Some name)
+                      (case child of VerifyOnly -> items; _ -> JObj name item items)
+                      None emitted hash)
+              (Some _, HashNormal) ->
+                let sep-hash = if emitted then digest-token table hash 44 else hash
+                    prefix = digest-token table (digest-string address table sep-hash id name) 58
+                in (case read-value next-rem child HashNormal address strings definitions after-key limit depth table prefix of
+                  ReadError message -> ReadError message
+                  ReadValue item end digest decoded ->
+                    read-object next-rem view HashNormal address strings decoded (wrapping-sub-u32 left 1) end limit depth (Some name)
+                      (case child of VerifyOnly -> items; _ -> JObj name item items)
+                      table True digest)
+              (Some _, _) ->
+                case field-hash-action scope name of
+                  FieldHashSkip ->
+                    (case read-value next-rem child HashNormal address strings definitions after-key limit depth None hash of
+                      ReadError message -> ReadError message
+                      ReadValue item end _ decoded ->
+                        read-object next-rem view scope address strings decoded (wrapping-sub-u32 left 1) end limit depth (Some name)
+                          (case child of VerifyOnly -> items; _ -> JObj name item items)
+                          table emitted hash)
+                  FieldHashNormal child-scope ->
+                    let sep-hash = if emitted then digest-token table hash 44 else hash
+                        prefix = digest-token table (digest-string address table sep-hash id name) 58
+                    in (case read-value next-rem child child-scope address strings definitions after-key limit depth table prefix of
+                      ReadError message -> ReadError message
+                      ReadValue item end digest decoded ->
+                        read-object next-rem view scope address strings decoded (wrapping-sub-u32 left 1) end limit depth (Some name)
+                          (case child of VerifyOnly -> items; _ -> JObj name item items)
+                          table True digest)
+                  FieldHashReplace placeholder ->
+                    let sep-hash = if emitted then digest-token table hash 44 else hash
+                        prefix = digest-token table (digest-string address table sep-hash id name) 58
+                    in (case read-value next-rem child HashNormal address strings definitions after-key limit depth None prefix of
+                      ReadError message -> ReadError message
+                      ReadValue item end _ decoded ->
+                        let next = digest-value table prefix placeholder in
+                        read-object next-rem view scope address strings decoded (wrapping-sub-u32 left 1) end limit depth (Some name)
+                          (case child of VerifyOnly -> items; _ -> JObj name item items)
+                          table True next)
+                  FieldHashCallSummary ->
+                    let sep-hash = if emitted then digest-token table hash 44 else hash
+                        prefix = digest-token table (digest-string address table sep-hash id name) 58
+                    in (case read-value next-rem child HashNormal address strings definitions after-key limit depth None prefix of
+                      ReadError message -> ReadError message
+                      ReadValue item end _ decoded ->
+                        let next = fnv-call-summary-projection prefix item in
+                        read-object next-rem view scope address strings decoded (wrapping-sub-u32 left 1) end limit depth (Some name)
+                          (case child of VerifyOnly -> items; _ -> JObj name item items)
+                          table True next)
+                  FieldHashHeaderDecls ->
+                    let sep-hash = if emitted then digest-token table hash 44 else hash
+                        prefix = digest-token table (digest-string address table sep-hash id name) 58
+                    in (case read-value next-rem child HashNormal address strings definitions after-key limit depth None prefix of
+                      ReadError message -> ReadError message
+                      ReadValue item end _ decoded ->
+                        let next = fnv-header-declarations prefix item in
+                        read-object next-rem view scope address strings decoded (wrapping-sub-u32 left 1) end limit depth (Some name)
+                          (case child of VerifyOnly -> items; _ -> JObj name item items)
+                          table True next))
   else ReadError "structured contract traversal limit exceeded"
 
 operand-region: Region -> U32 -> U32 -> Result String Region
@@ -1312,8 +1494,213 @@ document-is-schema-twelve doc = case doc of
     else document-is-schema-twelve rest
   _ -> False
 
-read-rows: Bool -> Bytes -> I64 -> Region -> StringTable -> ArrayList String -> Region -> Definitions -> I64 -> U64 -> U64 -> list/List PackageContract -> [IO] Result String (list/List PackageContract, Definitions)
-read-rows ir-only source address raw table strings documents definitions base count index items =
+#[decreases(rem)]
+skip-wire-value: U64 -> I64 -> I64 -> I64 -> U32 -> I64
+skip-wire-value rem address at limit depth =
+  if gt-u64 rem 0 && gt-u32 depth 0 && le-i64 (wrapping-add-i64 at 4) limit then
+    let next-rem = wrapping-sub-u64 rem 1
+        tag = load-word address at
+        cursor = wrapping-add-i64 at 4
+    in if eq-u32 tag 0 || eq-u32 tag 1 || eq-u32 tag 2 then cursor
+    else if eq-u32 tag 3 || eq-u32 tag 8 then
+      let next = wrapping-add-i64 cursor 8 in
+      if le-i64 next limit then next else -1
+    else if eq-u32 tag 4 || eq-u32 tag 9 then
+      let next = wrapping-add-i64 cursor 4 in
+      if le-i64 next limit then next else -1
+    else if eq-u32 tag 5 then
+      let next = wrapping-add-i64 cursor 4 in
+      if gt-i64 next limit then -1
+      else skip-wire-array next-rem address (load-word address cursor) next limit (wrapping-sub-u32 depth 1)
+    else if eq-u32 tag 6 then
+      let next = wrapping-add-i64 cursor 4 in
+      if gt-i64 next limit then -1
+      else skip-wire-object next-rem address (load-word address cursor) next limit (wrapping-sub-u32 depth 1)
+    else -1
+  else -1
+
+#[decreases(rem)]
+skip-wire-array: U64 -> I64 -> U32 -> I64 -> I64 -> U32 -> I64
+skip-wire-array rem address left at limit depth =
+  if eq-u32 left 0 then at
+  else if gt-u64 rem 0 then
+    let next-rem = wrapping-sub-u64 rem 1
+        after = skip-wire-value next-rem address at limit depth
+    in if lt-i64 after 0 then -1
+    else skip-wire-array next-rem address (wrapping-sub-u32 left 1) after limit depth
+  else -1
+
+#[decreases(rem)]
+skip-wire-object: U64 -> I64 -> U32 -> I64 -> I64 -> U32 -> I64
+skip-wire-object rem address left at limit depth =
+  if eq-u32 left 0 then at
+  else if gt-u64 rem 0 then
+    let next-rem = wrapping-sub-u64 rem 1
+        val-at = wrapping-add-i64 at 4
+    in if gt-i64 val-at limit then -1
+    else
+      let after = skip-wire-value next-rem address val-at limit depth in
+      if lt-i64 after 0 then -1
+      else skip-wire-object next-rem address (wrapping-sub-u32 left 1) after limit depth
+  else -1
+
+#[decreases(rem)]
+scan-fields-schema-twelve: U64 -> I64 -> ArrayList String -> U32 -> I64 -> I64 -> Bool
+scan-fields-schema-twelve rem address texts left at limit =
+  if eq-u32 left 0 then False
+  else if gt-u64 rem 0 && le-i64 (wrapping-add-i64 at 4) limit then
+    let next-rem = wrapping-sub-u64 rem 1
+        key-id = word-u64 address at
+        val-at = wrapping-add-i64 at 4
+    in case arraylist-get texts key-id of
+      None -> False
+      Some key ->
+        if key == "schema" then
+          le-i64 (wrapping-add-i64 val-at 12) limit
+            && eq-u32 (load-word address val-at) 3
+            && eq-u32 (load-word address (wrapping-add-i64 val-at 4)) 12
+            && eq-u32 (load-word address (wrapping-add-i64 val-at 8)) 0
+        else
+          let after = skip-wire-value next-rem address val-at limit 255 in
+          if lt-i64 after 0 then False
+          else scan-fields-schema-twelve next-rem address texts (wrapping-sub-u32 left 1) after limit
+  else False
+
+region-is-schema-twelve: I64 -> ArrayList String -> Region -> Bool
+region-is-schema-twelve address texts (Region start size) =
+  let limit = wrapping-add-i64 start size
+      safe-sz = if ge-i64 size 0 then wrapping-i64-to-u64 size else 0
+      budget = wrapping-add-u64 (wrapping-mul-u64 safe-sz 2) 1024
+  in if le-i64 (wrapping-add-i64 start 8) limit && eq-u32 (load-word address start) 6 then
+    scan-fields-schema-twelve budget address texts (load-word address (wrapping-add-i64 start 4)) (wrapping-add-i64 start 8) limit
+  else False
+
+decode-one-row: Bool -> I64 -> StringTable -> ArrayList String -> Definitions -> String -> String -> Region -> Result String (PackageContract, Definitions)
+decode-one-row ir-only address table strings definitions name digest region =
+  let is-s12 = region-is-schema-twelve address strings region
+      scope = if is-s12 then HashSchema12Root else HashSchema10Root
+  in case read-hashed-document-pure ir-only scope address strings definitions region (Some table) of
+    Err message -> Err message
+    Ok (document, computed, decoded) ->
+      let resolved-hash =
+            if is-s12 then u64-decimal computed
+            else if document-is-schema-twelve document then fnv-ordered-json (contract-document document)
+            else u64-decimal computed
+      in Ok (PackageContract name digest document resolved-hash None, decoded)
+
+-- Share-safe manifest entries extracted on the parent thread before `parMap`,
+-- stopping at the first manifest error so error ordering matches serial decode.
+data RowInput
+  | RowReady: String -> String -> Region -> RowInput
+  | RowFailed: String -> RowInput
+
+-- Share-safe view of `Definitions` (omitting `WireSyntax`'s `Bytes` buffers).
+data ShareDefinitions
+  | ShareNoDefinitions: ShareDefinitions
+  | ShareIndexedDefinitions: PackedTable -> CheckedBodyTable -> ShareDefinitions
+
+data ChunkOutcome
+  | ChunkOk: list/List PackageContract -> Option (ArrayList (Option Json)) -> ChunkOutcome
+  | ChunkErr: String -> ChunkOutcome
+
+collect-row-inputs: Bytes -> I64 -> Region -> Region -> I64 -> U64 -> U64 -> list/List RowInput -> list/List RowInput
+collect-row-inputs source address raw documents base count index acc =
+  if ge-u64 index count then reverse acc
+  else
+    let dir-off = wrapping-add-i64 base (wrapping-add-i64 (wrapping-mul-i64 (wrapping-u64-to-i64 index) 36) 32)
+        id = word-u64 address dir-off
+    in if ge-u64 id count then reverse ((RowFailed "invalid package manifest index") : acc)
+    else
+      let row = wrapping-add-i64 base (wrapping-mul-i64 (wrapping-u64-to-i64 id) 36) in
+      case text-at source address raw row of
+        Err message -> reverse ((RowFailed message) : acc)
+        Ok name -> case text-at source address raw (wrapping-add-i64 row 8) of
+          Err message -> reverse ((RowFailed message) : acc)
+          Ok digest -> case row-span address documents (wrapping-add-i64 row 24) of
+            Err message -> reverse ((RowFailed message) : acc)
+            Ok region -> collect-row-inputs source address raw documents base count (wrapping-add-u64 index 1) ((RowReady name digest region) : acc)
+
+chunk-row-inputs: U64 -> U64 -> list/List RowInput -> list/List RowInput -> list/List (list/List RowInput) -> list/List (list/List RowInput)
+chunk-row-inputs size left xs current chunks = case xs of
+  [] ->
+    case current of
+      [] -> reverse chunks
+      _ -> reverse ((reverse current) : chunks)
+  x : rest ->
+    if le-u64 left 1 then
+      chunk-row-inputs size size rest [] ((reverse (x : current)) : chunks)
+    else
+      chunk-row-inputs size (wrapping-sub-u64 left 1) rest (x : current) chunks
+
+local-definitions: ShareDefinitions -> Definitions
+local-definitions shared = case shared of
+  ShareNoDefinitions -> NoDefinitions
+  ShareIndexedDefinitions packed checked ->
+    let sig-count = arraylist-length (packed.signatures) in
+    if eq-u64 sig-count 0 then
+      IndexedDefinitions packed checked wire-syntax arraylist-empty arraylist-empty (BodyHashes 0 arraylist-empty)
+    else
+      IndexedDefinitions
+        packed
+        checked
+        wire-syntax
+        (arraylist-replicate sig-count None)
+        (arraylist-replicate sig-count None)
+        (BodyHashes 0 arraylist-empty)
+
+extract-chunk-rows: Definitions -> Option (ArrayList (Option Json))
+extract-chunk-rows defs = case defs of
+  IndexedDefinitions packed _ _ rows _ _ | gt-u64 (arraylist-length (packed.signatures)) 0 -> Some rows
+  _ -> None
+
+decode-row-chunk-loop: Bool -> I64 -> StringTable -> ArrayList String -> Definitions -> list/List RowInput -> list/List PackageContract -> ChunkOutcome
+decode-row-chunk-loop ir-only address table strings definitions inputs acc = case inputs of
+  [] -> ChunkOk (reverse acc) (extract-chunk-rows definitions)
+  input : rest -> case input of
+    RowFailed message -> ChunkErr message
+    RowReady name digest region ->
+      case decode-one-row ir-only address table strings definitions name digest region of
+        Err message -> ChunkErr message
+        Ok (contract, decoded) ->
+          decode-row-chunk-loop ir-only address table strings decoded rest (contract : acc)
+
+decode-row-chunk: Bool -> I64 -> StringTable -> ArrayList String -> ShareDefinitions -> list/List RowInput -> ChunkOutcome
+decode-row-chunk ir-only address table strings shared inputs =
+  decode-row-chunk-loop ir-only address table strings (local-definitions shared) inputs []
+
+merge-body-rows-loop: ArrayList (Option Json) -> ArrayList (Option Json) -> U64 -> U64 -> ArrayList (Option Json)
+merge-body-rows-loop dst src i total =
+  if lt-u64 i total then
+    let next = (case arraylist-get dst i of
+          Some (Some _) -> dst
+          _ -> case arraylist-get src i of
+            Some (Some row) -> arraylist-put dst i (Some row)
+            _ -> dst)
+    in merge-body-rows-loop next src (wrapping-add-u64 i 1) total
+  else dst
+
+merge-body-rows: ArrayList (Option Json) -> Option (ArrayList (Option Json)) -> ArrayList (Option Json)
+merge-body-rows dst maybe-src = case maybe-src of
+  None -> dst
+  Some src ->
+    let n = arraylist-length dst in
+    if eq-u64 n (arraylist-length src) then merge-body-rows-loop dst src 0 n else dst
+
+prepend-reversed: forall a. list/List a -> list/List a -> list/List a
+prepend-reversed xs acc = case xs of
+  [] -> acc
+  x : rest -> prepend-reversed rest (x : acc)
+
+merge-chunk-outcomes: list/List ChunkOutcome -> list/List PackageContract -> ArrayList (Option Json) -> Result String (list/List PackageContract, ArrayList (Option Json))
+merge-chunk-outcomes outcomes acc rows = case outcomes of
+  [] -> Ok (reverse acc, rows)
+  outcome : rest -> case outcome of
+    ChunkErr message -> Err message
+    ChunkOk contracts chunk-rows ->
+      merge-chunk-outcomes rest (prepend-reversed contracts acc) (merge-body-rows rows chunk-rows)
+
+read-rows-serial: Bool -> Bytes -> I64 -> Region -> StringTable -> ArrayList String -> Region -> Definitions -> I64 -> U64 -> U64 -> list/List PackageContract -> Result String (list/List PackageContract, Definitions)
+read-rows-serial ir-only source address raw table strings documents definitions base count index items =
   if ge-u64 index count then Ok (reverse items, definitions) else
     let dir-off = wrapping-add-i64 base (wrapping-add-i64 (wrapping-mul-i64 (wrapping-u64-to-i64 index) 36) 32)
         id = word-u64 address dir-off
@@ -1325,12 +1712,41 @@ read-rows ir-only source address raw table strings documents definitions base co
           Err message -> Err message
           Ok digest -> case row-span address documents (wrapping-add-i64 row 24) of
             Err message -> Err message
-            Ok region -> case read-hashed-document ir-only address strings definitions region (Some table) of
+            Ok region -> case decode-one-row ir-only address table strings definitions name digest region of
               Err message -> Err message
-              Ok (document, computed, decoded) ->
-                let resolved-hash = if document-is-schema-twelve document then fnv-ordered-json (contract-document document) else u64-decimal computed in
-                read-rows ir-only source address raw table strings documents decoded base count (wrapping-add-u64 index 1)
-                  ((PackageContract name digest document resolved-hash None) : items))
+              Ok (contract, decoded) ->
+                read-rows-serial ir-only source address raw table strings documents decoded base count (wrapping-add-u64 index 1)
+                  (contract : items))
+
+read-rows-parallel: Bool -> Bytes -> I64 -> Region -> StringTable -> ArrayList String -> Region -> Definitions -> I64 -> U64 -> Result String (list/List PackageContract, Definitions)
+read-rows-parallel ir-only source address raw table strings documents definitions base count =
+  let inputs = collect-row-inputs source address raw documents base count 0 []
+      (shared, sig-count, base-rows) = case definitions of
+        NoDefinitions -> (ShareNoDefinitions, 0, arraylist-empty)
+        IndexedDefinitions packed checked _ rows _ _ ->
+          (ShareIndexedDefinitions packed checked, arraylist-length (packed.signatures), rows)
+      chunk-size =
+        if eq-u64 sig-count 0 then 4
+        else
+          let q = wrapping-shr-u64 (wrapping-add-u64 count 15) 4 in
+          if lt-u64 q 4 then 4 else q
+      chunks = chunk-row-inputs chunk-size chunk-size inputs [] []
+      outcomes = hold-package-source source (parMap (\chunk -> decode-row-chunk ir-only address table strings shared chunk) chunks)
+  in case merge-chunk-outcomes outcomes [] base-rows of
+    Err message -> Err message
+    Ok (contracts, merged-rows) ->
+      let decoded = case definitions of
+            NoDefinitions -> NoDefinitions
+            IndexedDefinitions packed checked syntax _ cache hashes ->
+              IndexedDefinitions packed checked syntax merged-rows cache hashes
+      in Ok (contracts, decoded)
+
+read-rows: Bool -> Bytes -> I64 -> Region -> StringTable -> ArrayList String -> Region -> Definitions -> I64 -> U64 -> U64 -> list/List PackageContract -> [IO] Result String (list/List PackageContract, Definitions)
+read-rows ir-only source address raw table strings documents definitions base count index items =
+  if eq-u64 index 0 && ge-u64 count 8 then
+    read-rows-parallel ir-only source address raw table strings documents definitions base count
+  else
+    read-rows-serial ir-only source address raw table strings documents definitions base count index items
 
 decode-package: Bool -> Bytes -> [IO] Result String (list/List PackageContract, StringTable, ArrayList String, Region, Definitions)
 decode-package ir-only source =

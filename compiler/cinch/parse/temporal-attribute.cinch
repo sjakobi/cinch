@@ -20,7 +20,6 @@ import data/string hiding (
   compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
   load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
 )
-import function/combinators (snd)
 import text/lex (LToken, TAttr, TPunct, lt-token, span-start)
 import text/lex/token (Span)
 import text/scan (
@@ -65,8 +64,8 @@ machine-properties fix site attrs d declarations =
 -- Errors for the runs of attributes in `toks` that hold more contract attributes
 -- than their declarations `ds` state contracts. A module that already has an error
 -- is refused as it is.
-unchecked-attributes: List LToken -> List Decl -> List Decl
-unchecked-attributes toks ds =
+unchecked-attributes: U64 -> List LToken -> List Decl -> List Decl
+unchecked-attributes end toks ds =
   let sites = map span-start (concat-map contract-sites ds)
       check = \run ->
         let attrs = filter is-contract-attribute (filter-map attribute-text run)
@@ -74,17 +73,21 @@ unchecked-attributes toks ds =
         in if length-nat stated >= length-nat attrs then None
         else Some (DUnmodeled (list-start-span run) (concat-all
           ["`#[", join attrs "]`, `#[", "]` would not be checked here: a temporal contract belongs directly above the signature of a function on the state of a machine, and `#[measure(..)]` belongs beside a `#[refines(..)]`"]))
-  in if any has-error ds then [] else filter-map check (attribute-runs toks)
+  in case attribute-runs end toks [] [] of
+    [] -> []
+    runs -> if any has-error ds then [] else filter-map check runs
 
--- The attributes of `toks`, grouped by the declaration that they stand above.
-attribute-runs: List LToken -> List (List LToken)
-attribute-runs toks =
-  let step = \(run, runs) t -> case lt-token t of
-        TAttr _ -> (t : run, runs)
-        TPunct ";" -> (run, runs)
-        _ | is-empty run -> ([], runs)
-        _ -> ([], reverse run : runs)
-  in reverse (snd (foldl step ([], []) toks))
+-- Retain just the attributes. A separator does not split a run, and a
+-- run with no following token inside the module has no declaration.
+attribute-runs: U64 -> List LToken -> List LToken -> List (List LToken) -> List (List LToken)
+attribute-runs end toks run runs = case toks of
+  [] -> reverse runs
+  t : _ | span-start (sp-of t) >= end -> reverse runs
+  t : rest -> case lt-token t of
+    TAttr _ -> attribute-runs end rest (t : run) runs
+    TPunct ";" -> attribute-runs end rest run runs
+    _ | is-empty run -> attribute-runs end rest [] runs
+    _ -> attribute-runs end rest [] (reverse run : runs)
 
 attribute-text: LToken -> Option String
 attribute-text t = case lt-token t of

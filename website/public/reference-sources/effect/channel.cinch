@@ -32,11 +32,11 @@
 -- are `Copy`, and sharing across tasks requires the element type `a` to be
 -- `Share`.
 
+import data/list
+import data/machine
 import data/nat
 import data/option hiding (map)
 import data/result hiding (from, map)
-import data/list
-import data/machine
 import effect/sequencing
 
 export Channel, Sender, Receiver
@@ -45,8 +45,10 @@ export RecvError, RecvClosed, RecvEmpty, RecvCancelled
 export Select2, SelectFirst, SelectSecond
 export Select3, Select3First, Select3Second, Select3Third
 export SelectWait, Selected, SelectTimedOut, SelectCancelled
-export SendRecvOutcome, SentOk, SentClosed, Received, SendRecvPending, SendRecvCancelled, SendRecvTimedOut
-export Send2Outcome, Send2FirstOk, Send2FirstClosed, Send2SecondOk, Send2SecondClosed, Send2Pending, Send2Cancelled, Send2TimedOut
+export SendRecvOutcome, SentOk, SentClosed, Received, SendRecvPending, SendRecvCancelled,
+  SendRecvTimedOut
+export Send2Outcome, Send2FirstOk, Send2FirstClosed, Send2SecondOk, Send2SecondClosed, Send2Pending,
+  Send2Cancelled, Send2TimedOut
 export new, capacity, len, is-empty, is-full
 export close, is-closed
 export send, try-send, send-or-cancel, send-timeout
@@ -642,19 +644,19 @@ select-recv-any-timeout timeout-ms chs = case chs of
 -- Structured task `race` and concurrency combinators
 -- ---------------------------------------------------------------------------
 
-run-race2: forall r a b e. (Concurrent e) => ( [..e] a) %1 -> ( [..e] b) %1 -> [Async r, IO, Cancel r, ..e] Result (Select2 a b) (Select2 a b, Select2 a b)
+run-race2: forall r a b e. (Concurrent e) => ([..e] a) %1 -> ([..e] b) %1 -> [Async r, IO, Cancel r, ..e] Result (Select2 a b) (Select2 a b, Select2 a b)
 run-race2 left right = withScope $ \s -> do
   h1 <- spawn s (Err (SelectFirst (left)))
   h2 <- spawn s (Err (SelectSecond (right)))
   joinAllOrCancel s h1 h2
 
 -- | Race two computations in a structured scope. The first to finish wins; the loser is cooperatively cancelled and awaited to cleanup completion.
-race: forall r a b e. (Concurrent e) => ( [..e] a) %1 -> ( [..e] b) %1 -> [Async r, IO, Cancel r, ..e] Select2 a b
+race: forall r a b e. (Concurrent e) => ([..e] a) %1 -> ([..e] b) %1 -> [Async r, IO, Cancel r, ..e] Select2 a b
 race left right = case run-race2 left right of
   Err winner -> winner
   Ok (winner, _) -> winner
 
-run-race3: forall r a b c e. (Concurrent e) => ( [..e] a) %1 -> ( [..e] b) %1 -> ( [..e] c) %1 -> [Async r, IO, Cancel r, ..e] Result (Select3 a b c) (Select3 a b c, Select3 a b c, Select3 a b c)
+run-race3: forall r a b c e. (Concurrent e) => ([..e] a) %1 -> ([..e] b) %1 -> ([..e] c) %1 -> [Async r, IO, Cancel r, ..e] Result (Select3 a b c) (Select3 a b c, Select3 a b c, Select3 a b c)
 run-race3 first second third = withScope $ \s -> do
   h1 <- spawn s (Err (Select3First (first)))
   h2 <- spawn s (Err (Select3Second (second)))
@@ -662,7 +664,7 @@ run-race3 first second third = withScope $ \s -> do
   joinAllOrCancel s h1 h2 h3
 
 -- | Race three computations in a structured scope. The first to finish wins; both losers are cooperatively cancelled and awaited to cleanup completion.
-race3: forall r a b c e. (Concurrent e) => ( [..e] a) %1 -> ( [..e] b) %1 -> ( [..e] c) %1 -> [Async r, IO, Cancel r, ..e] Select3 a b c
+race3: forall r a b c e. (Concurrent e) => ([..e] a) %1 -> ([..e] b) %1 -> ([..e] c) %1 -> [Async r, IO, Cancel r, ..e] Select3 a b c
 race3 first second third = case run-race3 first second third of
   Err winner -> winner
   Ok (winner, _, _) -> winner
@@ -677,14 +679,14 @@ invert-second res = case res of
   Ok v -> Err (SelectSecond v)
   Err e -> Ok e
 
-run-race-ok2: forall r x a b e. (Concurrent e) => ( [..e] Result x a) %1 -> ( [..e] Result x b) %1 -> [Async r, IO, Cancel r, ..e] Result (Select2 a b) (x, x)
+run-race-ok2: forall r x a b e. (Concurrent e) => ([..e] Result x a) %1 -> ([..e] Result x b) %1 -> [Async r, IO, Cancel r, ..e] Result (Select2 a b) (x, x)
 run-race-ok2 left right = withScope $ \s -> do
   h1 <- spawn s (invert-first (left))
   h2 <- spawn s (invert-second (right))
   joinAllOrCancel s h1 h2
 
 -- | Hedged/fallback race: the first `Ok` cancels the sibling, awaits its cleanup, and returns `Ok (SelectFirst a)` or `Ok (SelectSecond b)`. Fails with `Err (e1, e2)` only if both fail.
-race-ok: forall r x a b e. (Concurrent e) => ( [..e] Result x a) %1 -> ( [..e] Result x b) %1 -> [Async r, IO, Cancel r, ..e] Result (x, x) (Select2 a b)
+race-ok: forall r x a b e. (Concurrent e) => ([..e] Result x a) %1 -> ([..e] Result x b) %1 -> [Async r, IO, Cancel r, ..e] Result (x, x) (Select2 a b)
 race-ok left right = case run-race-ok2 left right of
   Err winner -> Ok winner
   Ok errs -> Err errs
@@ -704,7 +706,7 @@ invert-three-third res = case res of
   Ok v -> Err (Select3Third v)
   Err e -> Ok e
 
-run-race-ok3: forall r x a b c e. (Concurrent e) => ( [..e] Result x a) %1 -> ( [..e] Result x b) %1 -> ( [..e] Result x c) %1 -> [Async r, IO, Cancel r, ..e] Result (Select3 a b c) (x, x, x)
+run-race-ok3: forall r x a b c e. (Concurrent e) => ([..e] Result x a) %1 -> ([..e] Result x b) %1 -> ([..e] Result x c) %1 -> [Async r, IO, Cancel r, ..e] Result (Select3 a b c) (x, x, x)
 run-race-ok3 first second third = withScope $ \s -> do
   h1 <- spawn s (invert-three-first (first))
   h2 <- spawn s (invert-three-second (second))
@@ -712,16 +714,16 @@ run-race-ok3 first second third = withScope $ \s -> do
   joinAllOrCancel s h1 h2 h3
 
 -- | Three-way hedged/fallback race: the first `Ok` cancels both siblings and awaits their cleanup; returns `Err (e1, e2, e3)` only if all three fail.
-race-ok3: forall r x a b c e. (Concurrent e) => ( [..e] Result x a) %1 -> ( [..e] Result x b) %1 -> ( [..e] Result x c) %1 -> [Async r, IO, Cancel r, ..e] Result (x, x, x) (Select3 a b c)
+race-ok3: forall r x a b c e. (Concurrent e) => ([..e] Result x a) %1 -> ([..e] Result x b) %1 -> ([..e] Result x c) %1 -> [Async r, IO, Cancel r, ..e] Result (x, x, x) (Select3 a b c)
 race-ok3 first second third = case run-race-ok3 first second third of
   Err winner -> Ok winner
   Ok errs -> Err errs
 
 -- | Race two fallible computations; the first to finish (whether `Ok` or `Err`) cancels the sibling, awaits cleanup, and returns its result.
-race-first: forall r x a b e. (Concurrent e) => ( [..e] Result x a) %1 -> ( [..e] Result x b) %1 -> [Async r, IO, Cancel r, ..e] Select2 (Result x a) (Result x b)
+race-first: forall r x a b e. (Concurrent e) => ([..e] Result x a) %1 -> ([..e] Result x b) %1 -> [Async r, IO, Cancel r, ..e] Select2 (Result x a) (Result x b)
 race-first left right = race left right
 
-run-race-timeout: forall r a e. (Concurrent e) => U64 -> ( [IO, Cancel r, ..e] a) %1 -> [Async r, IO, Cancel r, ..e] Result (Option a) (Unit, Unit)
+run-race-timeout: forall r a e. (Concurrent e) => U64 -> ([IO, Cancel r, ..e] a) %1 -> [Async r, IO, Cancel r, ..e] Result (Option a) (Unit, Unit)
 run-race-timeout ms work = withScope $ \s -> do
   h1 <- spawn s (case work of
     val -> case pollCancel () of
@@ -731,13 +733,13 @@ run-race-timeout ms work = withScope $ \s -> do
   joinAllOrCancel s h1 h2
 
 -- | Race a computation against a millisecond deadline. If the deadline fires first, the computation is cooperatively cancelled and awaited to cleanup completion before returning `None`.
-race-timeout: forall r a e. (Concurrent e) => U64 -> ( [IO, Cancel r, ..e] a) %1 -> [Async r, IO, Cancel r, ..e] Option a
+race-timeout: forall r a e. (Concurrent e) => U64 -> ([IO, Cancel r, ..e] a) %1 -> [Async r, IO, Cancel r, ..e] Option a
 race-timeout ms work = case run-race-timeout ms work of
   Err outcome -> outcome
   Ok _ -> None
 
 -- | Run two fallible computations concurrently; returns `Ok (a, b)` when both succeed, or cancels the sibling, awaits cleanup, and returns the first `Err`.
-concurrently-or-cancel: forall r x a b e. (Concurrent e) => ( [..e] Result x a) %1 -> ( [..e] Result x b) %1 -> [Async r, IO, Cancel r, ..e] Result x (a, b)
+concurrently-or-cancel: forall r x a b e. (Concurrent e) => ([..e] Result x a) %1 -> ([..e] Result x b) %1 -> [Async r, IO, Cancel r, ..e] Result x (a, b)
 concurrently-or-cancel left right = withScope $ \s -> do
   h1 <- spawn s (left)
   h2 <- spawn s (right)

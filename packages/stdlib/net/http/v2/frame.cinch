@@ -20,6 +20,7 @@ import data/machine
 import data/wide
 import engine/mem/dma-pool
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- Constants & protocol defaults

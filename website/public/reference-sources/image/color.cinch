@@ -10,7 +10,8 @@ import data/nat
 import data/option hiding (map)
 
 export Color, Kind, Model, Palette
-export Rgba8Kind, Rgba16Kind, Nrgba8Kind, Nrgba16Kind, Alpha8Kind, Alpha16Kind, Gray8Kind, Gray16Kind, YcbcrKind, YcbcraKind, CmykKind, RgbaSourceKind
+export Rgba8Kind, Rgba16Kind, Nrgba8Kind, Nrgba16Kind, Alpha8Kind, Alpha16Kind, Gray8Kind,
+  Gray16Kind, YcbcrKind, YcbcraKind, CmykKind, RgbaSourceKind
 export kind, source, rgba
 export model, model-total, model-kind, convert
 export palette, palette-colors, palette-index, palette-convert, palette-model

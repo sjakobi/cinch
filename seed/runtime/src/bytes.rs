@@ -136,6 +136,12 @@ impl Bytes {
         Bytes { len, data }
     }
 
+    /// Inline buffers keep their bytes immediately after this descriptor.
+    #[inline(always)]
+    pub(crate) fn is_inline(&self) -> bool {
+        std::ptr::eq(self.data, std::ptr::from_ref(self).wrapping_add(1).cast::<u8>())
+    }
+
     /// Free an owned region (a heap buffer's data, never a read-only
     /// constant one or an inline single-allocation `KIND_BYTES` buffer).
     ///
@@ -144,10 +150,23 @@ impl Bytes {
     /// `self` owns its region (its block kind is `KIND_BYTES`) and is not
     /// used again.
     pub(crate) unsafe fn release(&mut self) {
-        let inline_ptr = unsafe { (self as *mut Bytes as *mut u8).add(std::mem::size_of::<Bytes>()) };
-        if self.len > 0 && self.data != inline_ptr {
-            let region = std::ptr::slice_from_raw_parts_mut(self.data, self.len as usize);
-            drop(unsafe { Box::from_raw(region) });
+        if self.len > 0 && !self.is_inline() {
+            let p = self as *mut Bytes as *const u8;
+            let base_addr = crate::sys::untag_addr(p as usize);
+            let inline_lo = base_addr + std::mem::size_of::<Bytes>();
+            let data_addr = crate::sys::untag_addr(self.data as usize);
+            let aligned_inline = if let Some((payload_bytes, _)) =
+                unsafe { crate::block::payload_bytes(p, crate::block::read_header(p)) }
+            {
+                let inline_hi = base_addr + payload_bytes;
+                data_addr >= inline_lo && data_addr < inline_hi
+            } else {
+                data_addr == inline_lo
+            };
+            if !aligned_inline {
+                let region = std::ptr::slice_from_raw_parts_mut(self.data, self.len as usize);
+                drop(unsafe { Box::from_raw(region) });
+            }
         }
         self.len = 0;
     }
@@ -270,5 +289,29 @@ mod tests {
         }
         assert_eq!(b.as_slice(), &[1, 2, 3, 4, 4]);
         assert_eq!(unsafe { copy_range(p, 5, 5, p, 5, 5, 0) }, Ok(()));
+    }
+
+    #[test]
+    fn bytes_grow_shift_and_aligned_dma_release_cleanly() {
+        unsafe {
+            let b = crate::abi::cinch_bytes_new(4);
+            for i in 0..4 {
+                let _ = crate::abi::cinch_bytes_set(b, i, 10 + i);
+            }
+            // Grow with front shift = 4 (prepend headroom).
+            let shifted = crate::abi::cinch_bytes_grow(b, 12, 4);
+            assert_eq!(crate::abi::cinch_bytes_len(shifted), 12);
+            for i in 0..4 {
+                assert_eq!(crate::abi::cinch_bytes_get(shifted, 4 + i), 10 + i);
+            }
+            crate::rc::cinch_drop(shifted);
+
+            // Aligned 64-byte DMA Bytes allocates & releases inline without Box::from_raw crash.
+            let dma = crate::abi::cinch_bytes_new_aligned(33, 64);
+            let bp = &*(dma as usize as *const Bytes);
+            assert_eq!(bp.len(), 33);
+            assert_eq!(crate::sys::untag_addr(bp.data_ptr() as usize) % 64, 0);
+            crate::rc::cinch_drop(dma);
+        }
     }
 }

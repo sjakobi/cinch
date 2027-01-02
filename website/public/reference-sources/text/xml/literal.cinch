@@ -1,16 +1,20 @@
 -- | Entry points for XML literals and XSD source generation in ordinary Cinch builds.
 
-import text/xml/value as value
-import data/list as list
 import data/bytes
+import data/list as list
 import data/result
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare)
-import text/xml (Error, QualifiedName, Qualified, SaxAttribute, SaxAttr, Declaration, Decl)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-len,
+  sb-new
+)
+import text/xml (Decl, Declaration, Error, Qualified, QualifiedName, SaxAttr, SaxAttribute)
 import text/xml/code-gen
 import text/xml/schema
 import text/xml/value (
-  Document, ValueDoc, Element, Text, CdataValue, CommentValue, ProcessingInstruction, ValueChild,
-  ValueEnd, value-decode)
+  CdataValue, CommentValue, Document, Element, ProcessingInstruction, Text, ValueChild, ValueDoc,
+  ValueEnd, value-decode
+)
+import text/xml/value as value
 
 export literal, literal-source, xsd
 
@@ -24,8 +28,8 @@ literal-source input = case literal input of
   Err error -> Err error
   Ok (ValueDoc declaration root) ->
     Ok (concat-all [
-      "module Generated.XmlLiteral where\n  import Data.String\n  import Text.Xml\n  import Text.Xml.Value\n  export document\n\n",
-      "  document :: XmlValueDocument\n  document = XmlValueDoc ",
+      "import data/list (Cons, Nil)\nimport data/option (None, Some)\nimport data/string (to-bytes)\nimport text/xml (Decl, Qualified, SaxAttr)\nimport text/xml/value (CdataValue, CommentValue, Document, Element, ProcessingInstruction, Text, ValueChild, ValueDoc, ValueEnd)\nexport document\n\n",
+      "document: Document\ndocument = ValueDoc ",
       declaration-source declaration, " ", node-source root, "\n"])
 
 declaration-source: Option Declaration -> String
@@ -33,7 +37,7 @@ declaration-source declaration = case declaration of
   None -> "None"
   Some (Decl version encoding standalone) ->
     let flag = case standalone of None -> "None"; Some True -> "(Some True)"; Some False -> "(Some False)" in
-    concat-all ["(Some (XmlDecl ", cinch-literal version, " ", option-source encoding, " ", flag, "))"]
+    concat-all ["(Some (Decl ", cinch-literal version, " ", option-source encoding, " ", flag, "))"]
 
 option-source: Option String -> String
 option-source value = case value of
@@ -43,13 +47,13 @@ option-source value = case value of
 name-source: QualifiedName -> String
 name-source name = case name of
   Qualified local prefix space ->
-    concat-all ["(XmlQualified ", cinch-literal local, " ", option-source prefix, " ", option-source space, ")"]
+    concat-all ["(Qualified ", cinch-literal local, " ", option-source prefix, " ", option-source space, ")"]
 
 attribute-source: list/List SaxAttribute -> String
 attribute-source attrs = case attrs of
   list/Nil -> "Nil"
   list/Cons (SaxAttr name value) rest ->
-    concat-all ["(Cons (XmlSaxAttr ", name-source name, " ", cinch-literal value, ") ", attribute-source rest, ")"]
+    concat-all ["(Cons (SaxAttr ", name-source name, " ", cinch-literal value, ") ", attribute-source rest, ")"]
 
 bytes-source: Bytes -> String
 bytes-source bytes =
@@ -60,14 +64,14 @@ bytes-source bytes =
 node-source: value/Node -> String
 node-source node = case node of
   Element name attrs children ->
-    concat-all ["(XmlElement ", name-source name, " ", attribute-source attrs, " ", node-source children, ")"]
-  Text bytes -> concat-all ["(XmlText ", bytes-source bytes, ")"]
-  CdataValue bytes -> concat-all ["(XmlCdataValue ", bytes-source bytes, ")"]
-  CommentValue bytes -> concat-all ["(XmlCommentValue ", bytes-source bytes, ")"]
+    concat-all ["(Element ", name-source name, " ", attribute-source attrs, " ", node-source children, ")"]
+  Text bytes -> concat-all ["(Text ", bytes-source bytes, ")"]
+  CdataValue bytes -> concat-all ["(CdataValue ", bytes-source bytes, ")"]
+  CommentValue bytes -> concat-all ["(CommentValue ", bytes-source bytes, ")"]
   ProcessingInstruction goal bytes ->
-    concat-all ["(XmlProcessingInstruction ", cinch-literal goal, " ", bytes-source bytes, ")"]
-  ValueChild first rest -> concat-all ["(XmlValueChild ", node-source first, " ", node-source rest, ")"]
-  ValueEnd -> "XmlValueEnd"
+    concat-all ["(ProcessingInstruction ", cinch-literal goal, " ", bytes-source bytes, ")"]
+  ValueChild first rest -> concat-all ["(ValueChild ", node-source first, " ", node-source rest, ")"]
+  ValueEnd -> "ValueEnd"
 
 -- | Compile an XSD string literal into Cinch declarations and codec instances.
 xsd: String -> Result String String

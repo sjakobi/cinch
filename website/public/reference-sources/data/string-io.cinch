@@ -57,11 +57,14 @@
 --     name in the language carries a question mark; Data.List's `null`
 --     is the standing precedent for a Bool-valued name without one.
 
-import data/bytes as bytes
 import data/bytes hiding (len)
-import data/machine (checked-add-u64, checked-u64-to-i64, eq-u64, eq-u8, ge-u64, gt-u64, le-u64, wrapping-add-u64, wrapping-i64-to-u64, wrapping-sub-u64)
+import data/bytes as bytes
+import data/machine (
+  checked-add-u64, checked-u64-to-i64, eq-u64, eq-u8, ge-u64, gt-u64, le-u64, wrapping-add-u64,
+  wrapping-i64-to-u64, wrapping-sub-u64
+)
 import data/nat (checked-from-i64, from-i64)
-import data/option (Option, Some, None)
+import data/option (None, Option, Some)
 import data/result
 
 export StringIo, Error, SeekOutOfRange
@@ -69,7 +72,6 @@ export new, from-bytes, to-bytes, len
 export write, read, read-line
 export rewind, pos, seek, eof
 export truncate
-
 
 -- The buffer and the cursor. The representation is module-private: the
 -- constructor is deliberately NOT the type's name (`IoBuf`, not

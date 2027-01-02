@@ -1,0 +1,11 @@
+-- expect: refuse "region escape" "recursive binding `slot`"
+
+-- Only the second branch retains the recursive slot.
+pick: forall r. Mut r Bool -> Bool -> Bool -> Bool
+pick cell b =
+  letrec slot: (Bool, Bool -> Bool)
+         slot = (True, \_ -> case slot of (value, _) -> value)
+  in case slot of (_, f) -> if b then (\_ -> copyOut cell) else (\x -> f (f x))
+
+main: Int
+main = 0

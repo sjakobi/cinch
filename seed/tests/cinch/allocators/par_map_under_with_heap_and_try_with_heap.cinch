@@ -1,0 +1,33 @@
+-- expect: run 42
+import data/list as list
+import data/result (Err, Ok, Result)
+import mem/heap (Exhausted, try-with-heap, with-heap)
+import mem/heap as heap
+
+build: Int -> list/List Int
+build n =
+  if n <= 0 then list/Nil
+  else list/Cons n (build (n - 1))
+
+sum-list: list/List Int -> Int
+sum-list xs = case xs of
+  list/Nil -> 0
+  list/Cons h t -> h + sum-list t
+
+is-exhausted: Result Exhausted Int -> Bool
+is-exhausted r = case r of
+  Err Exhausted -> True
+  Ok _ -> False
+
+-- Exercises `parBoth` inside `with-heap heap/bump` (`mark_mt_all_active`) and
+-- inside `try-with-heap (heap/limit ...)` (`EscapeFrame` sequential guard on OOM).
+main: Int
+main =
+  let pair-sum = with-heap heap/bump (
+    let shared = build 20 in
+    case parBoth (\() -> sum-list shared) (\() -> sum-list (build 10)) of
+      (a, b) -> a + b) in
+  let oom-res = try-with-heap (heap/limit (512: Usize) heap/default) (
+    case parBoth (\() -> sum-list (build 500)) (\() -> sum-list (build 500)) of
+      (a, b) -> a + b) in
+  if pair-sum == 265 && is-exhausted oom-res then 42 else 1

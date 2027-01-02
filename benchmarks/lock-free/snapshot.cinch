@@ -1,0 +1,84 @@
+import data/array as array
+import data/machine
+import lock-free/snapshot
+
+foreign import ccall "window_enter" enter: I64 -> [IO] I64
+foreign import ccall "window_leave" leave: I64 -> I64 -> [IO] I64
+foreign import ccall "window_report" report: I64 -> [IO] I64
+foreign import ccall "word_config" config: I64 -> [IO] I64
+
+is-version: U64 -> Array U64 -> Bool
+is-version word values = array/length values == 8 && array/all (\x -> x == word) values
+
+#[diverges]
+read-many: Store -> I64 -> [MVar] Bool
+read-many store n = if n < 1 then True else do
+  result <- try-read store
+  case result of
+    None -> read-many store n
+    Some values ->
+      if is-version 0 values || is-version (bit-not-u64 0) values
+        then read-many store (wrapping-sub-i64 n 1)
+        else False
+
+#[diverges]
+write-many: Store -> Array U64 -> Array U64 -> I64 -> [MVar] Bool
+write-many store next other n = if n < 1 then True else do
+  result <- try-publish store next
+  case result of
+    Busy -> write-many store next other n
+    Published -> write-many store other next (wrapping-sub-i64 n 1)
+    WrongWidth -> False
+
+#[diverges]
+worker: Store -> I64 -> [IO, MVar] I64
+worker store role = do
+  writers <- config 0
+  workers <- config 1
+  count <- config 2
+  let zeros = array/replicate 8 (0: U64)
+  let ones = array/replicate 8 (bit-not-u64 0)
+  _ <- enter workers
+  valid <- if role < writers then write-many store ones zeros count else read-many store count
+  leave workers (if valid then 0 else 1)
+
+#[diverges]
+run: forall r. Store -> I64 -> [Async r, Cancel r, IO, MVar] Bool
+run store workers = case workers of
+  1 -> do
+    status <- worker store 0
+    status == 0
+  2 -> withScope $ \s -> do
+    a <- spawn s (\() -> Ok (worker store 0))
+    b <- spawn s (\() -> Ok (worker store 1))
+    result <- joinAllOrCancel s a b
+    case (result: Result LoadError (I64, I64)) of
+      Ok _ -> True
+      Err _ -> False
+  _ -> withScope $ \s -> do
+    a <- spawn s (\() -> Ok (worker store 0))
+    b <- spawn s (\() -> Ok (worker store 1))
+    c <- spawn s (\() -> Ok (worker store 2))
+    d <- spawn s (\() -> Ok (worker store 3))
+    result <- joinAllOrCancel s a b c d
+    case (result: Result LoadError (I64, I64, I64, I64)) of
+      Ok _ -> True
+      Err _ -> False
+
+#[diverges]
+main: [Async r, Cancel r, IO, MVar] Int
+main = do
+  writers <- config 0
+  workers <- config 1
+  count <- config 2
+  created <- new 6 (array/replicate 8 0)
+  case created of
+    None -> 1
+    Some store -> do
+      ran <- run store workers
+      final <- try-read store
+      status <- report 0
+      let expected = if writers == 0 || bit-and-i64 count 1 == 0 then 0 else bit-not-u64 0
+      case final of
+        Some values -> if ran && status == 0 && is-version expected values then 0 else 2
+        None -> 3

@@ -1,0 +1,26 @@
+-- expect: refuse "consumed"
+data %1 Token
+  | Token: Bool -> Token
+
+data Opt
+  | Non: Opt
+  | Som: Token -> Opt
+
+consume: Token %1 -> Bool
+consume (Token flag) = flag
+
+peek: Ref Token -> Bool
+peek r = case r of
+  Token flag -> copyOut flag
+
+data Outer
+  | Outer: Opt -> Bool -> Outer
+
+test: Outer %1 -> Bool
+test o = case o of
+  Outer (Som t) _ | consume t -> True
+  Outer (Som u) _ -> peek u
+  Outer Non _ -> False
+
+main: Int
+main = 0

@@ -1,0 +1,12 @@
+-- expect: refuse "E-META-STRATIFY"
+import data/query as query
+import data/table (Open, Table, open)
+
+entries: Table Open Int
+entries = open
+
+-- The strict binding is out of scope in its own initializer.
+meta insert entries (let entries = if query/none? entries then [1] else [] in entries)
+
+main: Int
+main = 0

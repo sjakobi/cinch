@@ -76,7 +76,7 @@ Named refusals (boundaries this module deliberately does not cross):
 # Types
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L87" title="View source at line 87">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L89" title="View source at line 89">Source</a></span></div>
 <div class="doc-body">
 
 The named seek refusal: the requested target and the length it
@@ -87,7 +87,7 @@ exceeds.
 </article>
 
 <article class="doc-entry" id="t-StringIo">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StringIo</strong></code><span class="doc-sig-links"><a href="#t-StringIo" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L82" title="View source at line 82">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StringIo</strong></code><span class="doc-sig-links"><a href="#t-StringIo" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L84" title="View source at line 84">Source</a></span></div>
 <div class="doc-body">
 
 The buffer and the cursor. The representation is module-private: the
@@ -105,7 +105,7 @@ a caller cannot put the cursor outside it.
 # Values
 
 <article class="doc-entry" id="v-eof">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">eof</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-eof" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L157" title="View source at line 157">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">eof</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-eof" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L159" title="View source at line 159">Source</a></span></div>
 <div class="doc-body">
 
 At or past the last byte: a read returns nothing and the cursor
@@ -115,7 +115,7 @@ does not move.
 </article>
 
 <article class="doc-entry" id="v-from-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-from-bytes" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L133" title="View source at line 133">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-from-bytes" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L135" title="View source at line 135">Source</a></span></div>
 <div class="doc-body">
 
 The conversion in copies (the wrap/copy discipline Data.String
@@ -127,19 +127,19 @@ starts at the beginning.
 </article>
 
 <article class="doc-entry" id="v-len">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-len" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L149" title="View source at line 149">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-len" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L151" title="View source at line 151">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L126" title="View source at line 126">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L128" title="View source at line 128">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-pos">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pos</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-pos" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L152" title="View source at line 152">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pos</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-pos" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L154" title="View source at line 154">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-read">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a>)</code><span class="doc-sig-links"><a href="#v-read" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L189" title="View source at line 189">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a>)</code><span class="doc-sig-links"><a href="#v-read" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L191" title="View source at line 191">Source</a></span></div>
 <div class="doc-body">
 
 Read up to n bytes from the cursor, advancing by the number
@@ -151,7 +151,7 @@ Ruby's nil is not spelled here).
 </article>
 
 <article class="doc-entry" id="v-read-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a>)</code><span class="doc-sig-links"><a href="#v-read-line" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L194" title="View source at line 194">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a>)</code><span class="doc-sig-links"><a href="#v-read-line" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L196" title="View source at line 196">Source</a></span></div>
 <div class="doc-body">
 
 Read through the next LF (0x0A), inclusive; the last line without a
@@ -161,7 +161,7 @@ terminator yields the rest of the buffer.
 </article>
 
 <article class="doc-entry" id="v-rewind">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rewind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-rewind" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L231" title="View source at line 231">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rewind</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-rewind" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L233" title="View source at line 233">Source</a></span></div>
 <div class="doc-body">
 
 The cursor to the start: what was read is read again.
@@ -170,7 +170,7 @@ The cursor to the start: what was read is read again.
 </article>
 
 <article class="doc-entry" id="v-seek">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seek</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-Error" title="data/string-io.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-seek" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L239" title="View source at line 239">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">seek</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-Error" title="data/string-io.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-seek" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L241" title="View source at line 241">Source</a></span></div>
 <div class="doc-body">
 
 The cursor to an absolute byte offset. A target past the buffer
@@ -183,7 +183,7 @@ cursor is a `U64`).
 </article>
 
 <article class="doc-entry" id="v-to-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-to-bytes" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L141" title="View source at line 141">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-to-bytes" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L143" title="View source at line 143">Source</a></span></div>
 <div class="doc-body">
 
 The conversion out copies too, for the same reason.
@@ -192,7 +192,7 @@ The conversion out copies too, for the same reason.
 </article>
 
 <article class="doc-entry" id="v-truncate">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">truncate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-truncate" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L249" title="View source at line 249">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">truncate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-truncate" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L251" title="View source at line 251">Source</a></span></div>
 <div class="doc-body">
 
 Shrink the buffer to at most n bytes (a larger n is a no-op: this
@@ -203,7 +203,7 @@ into the new length, which keeps 0 <= pos <= length.
 </article>
 
 <article class="doc-entry" id="v-write">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-write" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L165" title="View source at line 165">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string-io/#t-StringIo" title="data/string-io.StringIo">StringIo</a></code><span class="doc-sig-links"><a href="#v-write" title="Permalink">#</a><a href="/packages/stdlib/data/string-io/source/#L167" title="View source at line 167">Source</a></span></div>
 <div class="doc-body">
 
 Write at the cursor: `bs` overwrites the bytes already there and

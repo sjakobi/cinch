@@ -32,11 +32,11 @@
 --     binary-searches restart points in-place, and scans at most 16 entries
 --     using zero-scratch LCP tracking with zero heap allocations.
 
-import engine/simd/crc32c as crc32c
 import data/bool
 import data/core
 import data/machine
 import engine/simd/crc32c (finish, update-dma)
+import engine/simd/crc32c as crc32c
 import engine/types
 import prim/atomic
 
@@ -204,7 +204,6 @@ data S3FifoPool = {
   pool-meta-addr: I64,
   -- | Base address of the contiguous 4 KiB-aligned page-frame DMA data slab.
   pool-data-addr: I64,
-
 }
 -- | 32-byte POD result returned by `pool-pin-hit` and `pool-pin`.
 #[repr(C, value)]
@@ -223,7 +222,6 @@ data PoolPinResult = {
   pin-evicted-file-id: U32,
   -- | `page-no` of the evicted page (valid iff `pin-evicted-valid == 1`).
   pin-evicted-page-no: U32,
-
 }
 -- | Construct an invalid sentinel `S3FifoPool`.
 #[inline(always)]
@@ -1208,7 +1206,6 @@ sst-status-corrupt = 4
 data SstBlockBuilder = {
   -- | Base address of the builder's 4 KiB DMA workspace slab (`0` = invalid).
   builder-slab-addr: I64,
-
 }
 -- | 24-byte POD handle to an opened, CRC32C-verified 4 KiB SSTable block.
 #[repr(C, value)]
@@ -1223,7 +1220,6 @@ data SstBlockReader = {
   reader-num-restarts: U32,
   -- | Byte offset of the `U32` restart-offset array inside the 4 KiB block.
   reader-restarts-off: U32,
-
 }
 -- | 32-byte POD result of a zero-allocation SSTable block point lookup.
 #[repr(C, value)]
@@ -1240,7 +1236,6 @@ data SstLookupResult = {
   sst-seq-no: U64,
   -- | Direct zero-copy DMA pointer (`block-addr + sst-val-off`) to the matched value.
   sst-val-addr: I64,
-
 }
 -- | Internal POD result of decoding a 32-bit LEB128 varint.
 #[repr(C, value)]
@@ -1253,7 +1248,6 @@ data VarintU32 = {
   vu32-ok: U32,
   -- | Alignment padding.
   vu32-pad: U32,
-
 }
 -- | Internal POD result of decoding a 64-bit LEB128 varint.
 #[repr(C, value)]
@@ -1264,7 +1258,6 @@ data VarintU64 = {
   vu64-next: U32,
   -- | Validity flag (`1` = ok, `0` = truncated/malformed).
   vu64-ok: U32,
-
 }
 -- | Internal POD result of lexicographical DMA comparison plus LCP length.
 #[repr(C, value)]
@@ -1273,7 +1266,6 @@ data CmpLcp = {
   cl-cmp: I32,
   -- | Length of the longest common prefix in bytes.
   cl-lcp: U32,
-
 }
 -- | Internal POD representation of one decoded prefix-compressed SSTable entry.
 #[repr(C, value)]
@@ -1296,7 +1288,6 @@ data DecodedEntry = {
   de-next-off: U32,
   -- | 64-bit MVCC sequence number.
   de-seq: U64,
-
 }
 -- | Encoded LEB128 byte length of a `U32` value (`1..5`).
 #[inline(always)]

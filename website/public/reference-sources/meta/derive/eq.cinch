@@ -15,18 +15,20 @@
 -- all equal. The instance context asks `Eq` of each parameter a field
 -- needs it of (`derived-constraints`).
 
-import data/list as list
 import data/core
-import data/list hiding (Nil, Cons, List)
-import data/symbol
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/reflect hiding (List)
-import relation/eq (Eq, (==), (/=))
-import meta/compiler (decl, package)
-import meta/derive (DerivedConstraint, ctors-of, source-instance, derived-constraints, derived-instance-name, erased-fields, erased-field-error)
+import data/symbol
 import meta/ast as ast
+import meta/compiler (decl, package)
+import meta/derive (
+  DerivedConstraint, ctors-of, derived-constraints, derived-instance-name, erased-field-error,
+  erased-fields, source-instance
+)
+import relation/eq (Eq, (/=), (==))
 
 export eq-instance
-
 
 scoped meta rule derive-eq = do
   req <- compiler/DeriveRequest
@@ -37,7 +39,6 @@ scoped meta rule derive-eq = do
   ctors <- sort-by (.index) (ctors-of package ty.symbol)
   ctx <- derived-constraints req.signature ty.symbol
   insert compiler/InstanceDecl (decl/in req.target_module req.span (eq-instance ty ctors ctx))
-
 scoped meta rule refuse-erased-eq = do
   req <- compiler/DeriveRequest
   guard (req.signature == 'relation/eq/Eq)
@@ -49,13 +50,13 @@ scoped meta rule refuse-erased-eq = do
 meta eq-instance: MetaTypes -> list/List MetaCtors -> list/List DerivedConstraint -> InstanceDeclAst
 meta eq-instance ty ctors ctx = case ctors of
   list/Nil -> quote-instance
-    instance $(derived-instance-name "Eq" ty.name): $(#constraints ctx) => Eq $(ty.applied_type)
+    instance $(derived-instance-name "Eq" ty.name): $(# constraints ctx) => Eq $(ty.applied_type)
       (==) x y = True
       (/=) x y = if x == y then False else True
   _ -> quote-instance
-    instance $(derived-instance-name "Eq" ty.name): $(#constraints ctx) => Eq $(ty.applied_type)
+    instance $(derived-instance-name "Eq" ty.name): $(# constraints ctx) => Eq $(ty.applied_type)
       (==) x y = case (x, y) of
-        $(#alts (eq-alts ctors))
+        $(# alts (eq-alts ctors))
       (/=) x y = if x == y then False else True
 
 -- One alternative per constructor, and with more than one constructor a

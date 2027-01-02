@@ -1,0 +1,17 @@
+-- expect: refuse "multiplicity %1"
+data %1 Token
+  | Token: Bool -> Token
+
+consume: Token %1 -> Bool
+consume (Token flag) = flag
+
+mk: Bool -> Token
+mk b = Token b
+
+test: Bool -> Bool
+test c | c = consume t
+  where t = mk c
+test _ = False
+
+main: Int
+main = 0

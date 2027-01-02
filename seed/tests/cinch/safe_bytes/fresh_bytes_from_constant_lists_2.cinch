@@ -1,0 +1,19 @@
+-- expect: run 0
+import data/bytes as bytes
+
+data Box
+  | Box: Bytes -> Box
+
+main: Int
+main =
+  let wrapped = Box (bytes/from-u8s [97, 98]) in
+  let dst: Bytes; dst = [1, 2] in
+  case wrapped of
+    Box src ->
+      if bytes/len src == 2 then
+        if bytes/len dst == 2 then
+          let changed = bytes/set src 0 255 in
+          let copied = bytes/copy-range dst src 0 0 2 in
+          if bytes/get dst 0 == 255 && bytes/get dst 1 == 98 then 0 else 1
+        else 2
+      else 3

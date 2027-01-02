@@ -1,0 +1,14 @@
+export Token (..), Step (..), mk-yielded, mk-done
+
+data Token
+  | MkToken: Int %1 -> Token
+
+data Step h a
+  | Yielded: h %1 -> a -> Step h a
+  | Done: a -> Step h a
+
+mk-yielded: forall h a. h %1 -> a -> Step h a
+mk-yielded h x = Yielded h x
+
+mk-done: forall h a. a -> Step h a
+mk-done x = Done x

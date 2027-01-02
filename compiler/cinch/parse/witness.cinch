@@ -5,7 +5,7 @@ import cinch/parse/type (PBad, POk, Ps, is-punct-t, is-qual-slash-t)
 import data/bool
 import data/list
 import data/string hiding (concat, length, sb-is-empty)
-import text/lex (LToken, TCon, TVar, TWord, lt-token)
+import text/lex (LToken, TCon, TVar, TWord, lt-span, lt-token, span-start)
 import text/lex/token (Span)
 import text/scan (string-split-on)
 import text/show (nat-to-string)
@@ -57,8 +57,8 @@ witness-throw sp sigs raise value =
 
 -- Keep a single extension for all occurrences of the same signature in
 -- a module. Only parsed constructor paths enter the generated syntax.
-witness-source: List Decl -> List LToken -> String
-witness-source ds tokens = case collect-signatures tokens [] of
+witness-source: U64 -> List Decl -> List LToken -> String
+witness-source end ds tokens = case collect-signatures end tokens [] of
   [] -> ""
   names -> concat-all ([
     "import effect/throw as cinchTraceSupport\n",
@@ -72,17 +72,18 @@ has-exports d = case d of
   DExport _ _ _ -> True
   _ -> False
 
-collect-signatures: List LToken -> List String -> List String
-collect-signatures toks acc = case toks of
+collect-signatures: U64 -> List LToken -> List String -> List String
+collect-signatures end toks acc = case toks of
+  t : _ | span-start (lt-span t) >= end -> acc
   t : rest -> case rest of
     at : arg : more | is-punct-t (lt-token at) "@" ->
       let name = case lt-token t of TVar n -> n; TWord n -> n; _ -> "" in
       if (name == "throw" || name == "meta") && is-punct-t (lt-token arg) "{" then
         case witness-list more [] of
-          POk sigs _ -> collect-signatures rest (foldl add-signature acc sigs)
-          PBad -> collect-signatures rest acc
-      else collect-signatures rest acc
-    _ -> collect-signatures rest acc
+          POk sigs _ -> collect-signatures end rest (foldl add-signature acc sigs)
+          PBad -> collect-signatures end rest acc
+      else collect-signatures end rest acc
+    _ -> collect-signatures end rest acc
   [] -> acc
 
 add-signature: List String -> String -> List String

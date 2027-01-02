@@ -11,6 +11,7 @@ import store/lsm/buffer-pool
 import store/lsm/mem-table
 import store/lsm/compaction
 import store/lsm/engine (status-found, Engine, config-default, new, active-memtable, get-cached-raw)
+import mem/heap (no-alloc)
 
 -- Compile-time #[no-alloc] audit across MemTable, Compaction, and Engine hot paths.
 #[no-alloc]

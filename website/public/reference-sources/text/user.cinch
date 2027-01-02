@@ -4,7 +4,6 @@
 -- and comments, tolerate CRLF line endings, and return structured values or named
 -- `UserError` diagnostics without performing I/O.
 
-import data/string as string
 import algebra/arithmetic
 import data/bool
 import data/bytes
@@ -13,13 +12,19 @@ import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice-bytes)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice-bytes
+)
+import data/string as string
 import relation/eq
 
 export Info (..), uid, gid, username, name, home-dir, shell
 export GroupInfo (..), group-gid, group-name, group-members
-export Error, UnknownUserError, UnknownUserIdError, UnknownGroupError, UnknownGroupIdError, IoError, error-message
-export ProcIdentity (..), proc-real-uid, proc-effective-uid, proc-real-gid, proc-effective-gid, proc-supplementary-gids
+export Error, UnknownUserError, UnknownUserIdError, UnknownGroupError, UnknownGroupIdError, IoError,
+  error-message
+export ProcIdentity (..), proc-real-uid, proc-effective-uid, proc-real-gid, proc-effective-gid,
+  proc-supplementary-gids
 export parse-passwd, parse-group, parse-proc-status
 export lookup-in, lookup-id-in, lookup-group-in, lookup-group-id-in, group-ids-in
 

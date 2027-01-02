@@ -7,15 +7,15 @@
 --     with `mvar-take` / `mvar-put` so shard read-modify-write is strictly atomic with
 --     zero lost updates across concurrent writers.
 
-import data/hash-map as hash-map
-import effect/concurrent/mvar as mvar
 import data/bool
 import data/hash (Hash, hash)
 import data/hash-map (HashMap, empty, to-list)
-import data/list (List, Nil, Cons, reverse)
+import data/hash-map as hash-map
+import data/list (Cons, List, Nil, reverse)
 import data/nat (rem)
-import data/option (Option, Some, None)
-import effect/concurrent/mvar (MVar, new, read, put)
+import data/option (None, Option, Some)
+import effect/concurrent/mvar (MVar, new, put, read)
+import effect/concurrent/mvar as mvar
 import relation/eq (Eq)
 
 export HashMap
@@ -135,7 +135,7 @@ cmap-modify m key f = do
 -- | Look up `key`; if absent, compute `mk ()` outside the shard lock and
 -- atomically insert if still absent (if another task inserted first, keep
 -- and return the existing value).
-cmap-get-or-insert: forall k v. (h: Hash k, eq: Eq k, Nonempty v) => HashMap k v -> k -> ( [MVar] v) -> [MVar] v
+cmap-get-or-insert: forall k v. (h: Hash k, eq: Eq k, Nonempty v) => HashMap k v -> k -> ([MVar] v) -> [MVar] v
 cmap-get-or-insert m key mk = case cmap-get m key of
   Some existing -> existing
   None -> do

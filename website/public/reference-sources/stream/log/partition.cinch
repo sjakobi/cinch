@@ -29,20 +29,21 @@
 --     `Store.Wal` blocks (cleanly discarding any torn/corrupted tail) and
 --     rebuilds the exact `SparseIndex` and `high_watermark`.
 
-import store/wal/engine as engine
-import store/wal/format as format
 import data/bool
 import data/core
 import data/machine
 import data/option
 import data/result hiding (from, map)
-import engine/reactor/darwin (sendfile-fd, sendfile-dma, pread-dma, pwrite-dma, fsync-fd)
+import engine/reactor/darwin (fsync-fd, pread-dma, pwrite-dma, sendfile-dma, sendfile-fd)
 import engine/types
 import prim/atomic
+import store/wal/engine (DiskOps, Engine, append-dma, init-segment, write-offset)
+import store/wal/engine as engine
 import store/wal/format (
-  sector-size, sector-size-u64, record-magic, flag-data, align4k-u32, record-total-len,
-  write-segment-header-raw, read-record-header-raw, format-block-raw)
-import store/wal/engine (DiskOps, Engine, init-segment, write-offset, append-dma)
+  align4k-u32, flag-data, format-block-raw, read-record-header-raw, record-magic, record-total-len,
+  sector-size, sector-size-u64, write-segment-header-raw
+)
+import store/wal/format as format
 
 -- Constants & status codes
 export record-header-size, default-index-interval
@@ -229,7 +230,6 @@ data RecordHeader = {
   key-len: U32,
   -- | Value payload byte length.
   val-len: U32,
-
 }
 -- | 48-byte POD zero-copy decoded view of one log record inside a DMA buffer.
 #[repr(C, value)]
@@ -254,7 +254,6 @@ data RecordView = {
   key-addr: I64,
   -- | Direct raw DMA address of the payload bytes.
   val-addr: I64,
-
 }
 -- | Exact 16-byte `#[repr(C, value)]` entry in the 4 KiB-aligned DMA
 -- `SparseIndex` array (`base_offset: U64`, `byte_pos: U32`, `segment_id: U32`).
@@ -266,7 +265,6 @@ data SparseIndexEntry = {
   byte-pos: U32,
   -- | Monotonic segment identifier.
   segment-id: U32,
-
 }
 -- | 24-byte POD result returned by O(log N) binary search `sparse-index-lookup`.
 #[repr(C, value)]
@@ -285,7 +283,6 @@ data SparseLookupResult = {
   byte-pos: U32,
   -- | Segment identifier of the selected sparse index entry.
   segment-id: U32,
-
 }
 -- | 32-byte POD summary returned by `partition-fetch-dma`.
 #[repr(C, value)]
@@ -302,7 +299,6 @@ data FetchResult = {
   next-offset: U64,
   -- | Current durable `high_watermark` (`offset < hwm` enforced).
   hwm: U64,
-
 }
 -- | 40-byte POD result returned by `partition-fetch-sendfile-darwin` and
 -- `partition-fetch-sendfile-fd-darwin`.
@@ -320,7 +316,6 @@ data SendfileFetchResult = {
   sent-bytes: I64,
   -- | Current durable `high_watermark` at fetch time.
   hwm: U64,
-
 }
 -- | 40-byte POD zero-copy Linux `io_uring` `IORING_OP_SPLICE` plan produced by
 -- `partition-fetch-splice-plan`.
@@ -344,7 +339,6 @@ data SpliceFetchPlan = {
   base-offset: U64,
   -- | Durable `high_watermark` bounding visibility.
   hwm: U64,
-
 }
 -- | Summary returned by `partition-recover` after WAL replay and sparse index rebuild.
 data RecoveryReport = {
@@ -358,7 +352,6 @@ data RecoveryReport = {
   stop-status: U32,
   -- | Next 4 KiB-aligned file write cursor where subsequent group commits safely resume.
   next-write-offset: U64,
-
 }
 -- =========================================================================
 -- 3. Flat 4 KiB-Aligned DMA Sparse Offset Index (`SparseIndex`)
@@ -415,7 +408,6 @@ data SparseIndex = {
   cap: U32,
   -- | Byte interval between sparse index entries (default `4096`).
   interval-bytes: U32,
-
 }
 -- | Allocate a 4 KiB-aligned DMA `SparseIndex` holding up to `capacity`
 -- 16-byte entries, indexed every `interval-bytes` (`0` defaults to `4096`).
@@ -735,7 +727,6 @@ data Partition = {
   partition-id: U32,
   -- | Alignment padding.
   pad: U32,
-
 }
 -- | Internal scalar-parameter worker for `partition-new`.
 #[inline(never)]

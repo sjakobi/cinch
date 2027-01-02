@@ -5,12 +5,12 @@
 -- raw word nothing counts). Every cost and boundary is the table's; see
 -- that module's header.
 
-import data/mutable/hash-table as hash-table
-import data/list as list
-import data/option
 import data/hash
-import relation/eq
+import data/list as list
 import data/mutable/hash-table (HashTable, try-insert)
+import data/mutable/hash-table as hash-table
+import data/option
+import relation/eq
 
 export HashSet, new, with-capacity, size, is-empty
 export insert, member, delete, clear, reserve

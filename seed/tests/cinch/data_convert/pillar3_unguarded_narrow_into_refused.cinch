@@ -1,0 +1,10 @@
+-- expect: refuse "From"
+import data/convert (into)
+
+-- Without a bounding `n <= 255` guard in scope, narrowing `U64 -> U8` via
+-- total `into` must be statically refused.
+bad-unguarded: U64 -> U8
+bad-unguarded n = into n
+
+main: Int
+main = 0

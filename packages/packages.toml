@@ -2,6 +2,7 @@
 members = [
   "kafka-client",
   "kafka-protocol",
+  "lock-free",
   "opengl",
   "terminal-ui",
   "vulkan",

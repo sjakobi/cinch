@@ -99,6 +99,11 @@ pub fn emit_optimized_ir(source: &str) -> Result<String, String> {
 /// Check a separate client using only a serialized module and the base
 /// library. The producer's Main must never be visible to the client.
 pub fn check_package_client(producer: &str, module: &str, client: &str) -> Result<Iface, String> {
+    check_package_document(producer, module, client).map(|(iface, _)| iface)
+}
+
+/// Return the producer's actual wire document before any legacy migration.
+pub fn check_package_document(producer: &str, module: &str, client: &str) -> Result<(Iface, String), String> {
     use cinch_bootstrap::pack_interfaces::{pack, PackedInterfaces};
     let missing = || format!("missing interface for {module}");
     let Some(frontend) = external_frontend::configured()? else {
@@ -111,7 +116,8 @@ pub fn check_package_client(producer: &str, module: &str, client: &str) -> Resul
         let mut scx = cinch::check::StagingCx::default();
         scx.imported.insert(module.into(), restored);
         driver::check_sources_with(client, "Main.cinch", &mut scx).map_err(|e| e.to_string())?;
-        return Ok(api);
+        let original = api.to_json();
+        return Ok((api, original));
     };
     let (api, package) = source_project("Main.cinch", producer, |dir, entry| {
         let api = super::check_interfaces(dir, entry)?.into_iter()
@@ -121,7 +127,8 @@ pub fn check_package_client(producer: &str, module: &str, client: &str) -> Resul
         rows.retain(|(name, _, _)| name == module);
         let base = std::fs::read(&frontend.interfaces).map_err(|e| e.to_string())?;
         rows.extend(PackedInterfaces::parse(&base)?.documents()?);
-        Ok((api, pack(&rows, None)?))
+        let original = rows.iter().find(|r| r.0 == module).ok_or_else(missing)?.2.to_canonical();
+        Ok(((api, original), pack(&rows, None)?))
     })?;
     source_project("Main.cinch", client, |dir, entry| {
         // The normal external fixture driver accepts only base interfaces.
@@ -282,10 +289,31 @@ pub fn run_project_files_with_ir(files: &[(&str, &str)]) -> Result<(i32, String,
     run_project_ir_at_scope(files, false)
 }
 
+fn read_program_ir(exe: &Path) -> Result<String, String> {
+    let ir = exe.with_extension("ll");
+    std::fs::read_to_string(&ir).map_err(|error| format!("{}: {error}", ir.display()))
+}
+
 pub fn run_project_ir_at_scope(files: &[(&str, &str)], whole: bool) -> Result<(i32, String, String), String> {
-    run_project_build(files, b"", &[], whole, |exe| {
-        let ir = exe.with_extension("ll");
-        std::fs::read_to_string(&ir).map_err(|error| format!("{}: {error}", ir.display()))
+    run_project_build(files, b"", &[], whole, read_program_ir)
+}
+
+/// A single-file staged build normally uses the development profile.
+/// Request release lowering explicitly and inspect the IR we actually link.
+pub fn run_release_with_ir(source: &str) -> Result<(i32, String, String), String> {
+    let files = [("Main.cinch", source)];
+    let Some(frontend) = external_frontend::configured()? else {
+        return run_project_ir_at_scope(&files, true);
+    };
+    importing_project(&files, |dir, entry| {
+        let executable = dir.join("program");
+        let opts = driver::DriverOptions { opt_level: Some(2), ..Default::default() };
+        let mut request = external_frontend::options_request(Mode::Build, &opts)?;
+        request.flags.push("--release".into());
+        let code = external_frontend::drive_profile(
+            &frontend, Mode::Build, dir, entry, Some(executable.clone()), &request,
+        )?;
+        inspect_and_run(code, &executable, b"", &[], read_program_ir)
     })
 }
 
@@ -309,24 +337,34 @@ pub(crate) fn run_project_build<T>(
         } else {
             super::build_executable_with_profile(dir, entry, &executable, &TargetProfile::native())?
         };
-        if code != 0 {
-            return Err(format!("building source project returned {code}"));
-        }
-        let artifact = inspect(&executable)?;
-        let mut command = Command::new(&executable);
-        command.env("CINCH_HEAP_LIMIT", "32M")
-            .env("CINCH_RC_DEBUG", "1").env("CINCH_LEAK_CHECK", "1");
-        command.envs(environment.iter().copied());
-        let mut client = super::kafka_broker::BoundedClient::spawn(command)
-            .map_err(|error| error.to_string())?;
-        client.send(input).map_err(|error| error.to_string())?;
-        client.close_input();
-        let output = client.wait(std::time::Duration::from_secs(10))
-            .map_err(|error| error.to_string())?;
-        let code = output.status.code().ok_or("source project terminated without an exit code")?;
-        let stdout = String::from_utf8(output.stdout).map_err(|error| error.to_string())?;
-        Ok((code, stdout, artifact))
+        inspect_and_run(code, &executable, input, environment, inspect)
     })
+}
+
+fn inspect_and_run<T>(
+    code: i32,
+    executable: &Path,
+    input: &[u8],
+    environment: &[(&str, &str)],
+    inspect: impl FnOnce(&Path) -> Result<T, String>,
+) -> Result<(i32, String, T), String> {
+    if code != 0 {
+        return Err(format!("building source project returned {code}"));
+    }
+    let artifact = inspect(executable)?;
+    let mut command = Command::new(executable);
+    command.env("CINCH_HEAP_LIMIT", "32M")
+        .env("CINCH_RC_DEBUG", "1").env("CINCH_LEAK_CHECK", "1");
+    command.envs(environment.iter().copied());
+    let mut client = super::kafka_broker::BoundedClient::spawn(command)
+        .map_err(|error| error.to_string())?;
+    client.send(input).map_err(|error| error.to_string())?;
+    client.close_input();
+    let output = client.wait(std::time::Duration::from_secs(10))
+        .map_err(|error| error.to_string())?;
+    let code = output.status.code().ok_or("source project terminated without an exit code")?;
+    let stdout = String::from_utf8(output.stdout).map_err(|error| error.to_string())?;
+    Ok((code, stdout, artifact))
 }
 
 pub fn run_source_objects(source: &str, objects: &[&str]) -> Result<i32, String> {
@@ -392,17 +430,33 @@ pub fn build_source_objects_with_runtime(
 
 /// A runtime fault exits immediately, before the normal shutdown leak report.
 pub fn expect_source_object_fault(source: &str, objects: &[&str], diagnostic: &str) -> Result<(), String> {
+    expect_source_object_exit(source, objects, 71, diagnostic)
+}
+
+pub fn expect_source_object_exit(source: &str, objects: &[&str], code: i32, diagnostic: &str) -> Result<(), String> {
     source_project("Main.cinch", source, |dir, entry| {
         let program = dir.join("program");
         match external_frontend::configured()? {
+            // The staged frontend can compile imports as separate objects.
+            // Linking the entry IR alone would drop those dependencies.
+            Some(frontend) if objects.is_empty() => {
+                let mut request = external_frontend::Request::default();
+                request.discard_interfaces = true;
+                let status = external_frontend::drive_profile(
+                    &frontend, Mode::Build, dir, entry, Some(program.clone()), &request,
+                )?;
+                if status != 0 {
+                    return Err(format!("building fault fixture exited with {status}"));
+                }
+            }
             Some(frontend) => link_source_objects(&frontend, dir, entry, objects, &program)?,
             None => driver::build_source_objects(source, objects, &program).map_err(|error| error.to_string())?,
         }
         let output = Command::new(&program).env("CINCH_RC_DEBUG", "1").env("CINCH_LEAK_CHECK", "1")
             .output().map_err(|error| error.to_string())?;
         let stderr = String::from_utf8_lossy(&output.stderr);
-        if output.status.code() != Some(71) || !stderr.lines().any(|line| line == diagnostic) {
-            return Err(format!("expected runtime fault 71 with {diagnostic:?}, got {}: {stderr}", output.status));
+        if output.status.code() != Some(code) || !stderr.lines().any(|line| line == diagnostic) {
+            return Err(format!("expected exit {code} with {diagnostic:?}, got {}: {stderr}", output.status));
         }
         Ok(())
     })

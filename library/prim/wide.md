@@ -23,27 +23,27 @@ are re-exported through Data.Wide.
 # Signatures
 
 <article class="doc-entry" id="c-Adx">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Adx</strong></code><span class="doc-sig-links"><a href="#c-Adx" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L223" title="View source at line 223">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Adx</strong></code><span class="doc-sig-links"><a href="#c-Adx" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L237" title="View source at line 237">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-AesNi">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AesNi</strong></code><span class="doc-sig-links"><a href="#c-AesNi" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L193" title="View source at line 193">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AesNi</strong></code><span class="doc-sig-links"><a href="#c-AesNi" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L207" title="View source at line 207">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-AmxBf16">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AmxBf16</strong></code><span class="doc-sig-links"><a href="#c-AmxBf16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L316" title="View source at line 316">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AmxBf16</strong></code><span class="doc-sig-links"><a href="#c-AmxBf16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L330" title="View source at line 330">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-AmxInt8">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AmxInt8</strong></code><span class="doc-sig-links"><a href="#c-AmxInt8" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L313" title="View source at line 313">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AmxInt8</strong></code><span class="doc-sig-links"><a href="#c-AmxInt8" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L327" title="View source at line 327">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-AmxTile">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AmxTile</strong></code><span class="doc-sig-links"><a href="#c-AmxTile" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L310" title="View source at line 310">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AmxTile</strong></code><span class="doc-sig-links"><a href="#c-AmxTile" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L324" title="View source at line 324">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmAes">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmAes</strong></code><span class="doc-sig-links"><a href="#c-ArmAes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L33" title="View source at line 33">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmAes</strong></code><span class="doc-sig-links"><a href="#c-ArmAes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L47" title="View source at line 47">Source</a></span></div>
 <div class="doc-body">
 
 Target-profile evidence that the ARMv8 AES instructions may execute.
@@ -53,151 +53,151 @@ Only profiles that guarantee the cryptography extension should name this capabil
 </article>
 
 <article class="doc-entry" id="c-ArmBf16">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmBf16</strong></code><span class="doc-sig-links"><a href="#c-ArmBf16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L103" title="View source at line 103">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmBf16</strong></code><span class="doc-sig-links"><a href="#c-ArmBf16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L117" title="View source at line 117">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmBti">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmBti</strong></code><span class="doc-sig-links"><a href="#c-ArmBti" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L133" title="View source at line 133">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmBti</strong></code><span class="doc-sig-links"><a href="#c-ArmBti" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L147" title="View source at line 147">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmCrc32">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmCrc32</strong></code><span class="doc-sig-links"><a href="#c-ArmCrc32" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L40" title="View source at line 40">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmCrc32</strong></code><span class="doc-sig-links"><a href="#c-ArmCrc32" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L54" title="View source at line 54">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmCssc">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmCssc</strong></code><span class="doc-sig-links"><a href="#c-ArmCssc" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L145" title="View source at line 145">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmCssc</strong></code><span class="doc-sig-links"><a href="#c-ArmCssc" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L159" title="View source at line 159">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmDgh">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmDgh</strong></code><span class="doc-sig-links"><a href="#c-ArmDgh" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L148" title="View source at line 148">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmDgh</strong></code><span class="doc-sig-links"><a href="#c-ArmDgh" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L162" title="View source at line 162">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmDit">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmDit</strong></code><span class="doc-sig-links"><a href="#c-ArmDit" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L124" title="View source at line 124">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmDit</strong></code><span class="doc-sig-links"><a href="#c-ArmDit" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L138" title="View source at line 138">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmDotProd">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmDotProd</strong></code><span class="doc-sig-links"><a href="#c-ArmDotProd" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L49" title="View source at line 49">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmDotProd</strong></code><span class="doc-sig-links"><a href="#c-ArmDotProd" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L63" title="View source at line 63">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmFcma">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFcma</strong></code><span class="doc-sig-links"><a href="#c-ArmFcma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L106" title="View source at line 106">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFcma</strong></code><span class="doc-sig-links"><a href="#c-ArmFcma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L120" title="View source at line 120">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmFhm">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFhm</strong></code><span class="doc-sig-links"><a href="#c-ArmFhm" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L100" title="View source at line 100">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFhm</strong></code><span class="doc-sig-links"><a href="#c-ArmFhm" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L114" title="View source at line 114">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmFlagm">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFlagm</strong></code><span class="doc-sig-links"><a href="#c-ArmFlagm" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L115" title="View source at line 115">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFlagm</strong></code><span class="doc-sig-links"><a href="#c-ArmFlagm" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L129" title="View source at line 129">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmFlagm2">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFlagm2</strong></code><span class="doc-sig-links"><a href="#c-ArmFlagm2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFlagm2</strong></code><span class="doc-sig-links"><a href="#c-ArmFlagm2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L132" title="View source at line 132">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmFp16">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFp16</strong></code><span class="doc-sig-links"><a href="#c-ArmFp16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L97" title="View source at line 97">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFp16</strong></code><span class="doc-sig-links"><a href="#c-ArmFp16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L111" title="View source at line 111">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmFrintts">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFrintts</strong></code><span class="doc-sig-links"><a href="#c-ArmFrintts" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L112" title="View source at line 112">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmFrintts</strong></code><span class="doc-sig-links"><a href="#c-ArmFrintts" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L126" title="View source at line 126">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmI8mm">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmI8mm</strong></code><span class="doc-sig-links"><a href="#c-ArmI8mm" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L52" title="View source at line 52">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmI8mm</strong></code><span class="doc-sig-links"><a href="#c-ArmI8mm" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L66" title="View source at line 66">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmJscvt">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmJscvt</strong></code><span class="doc-sig-links"><a href="#c-ArmJscvt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L109" title="View source at line 109">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmJscvt</strong></code><span class="doc-sig-links"><a href="#c-ArmJscvt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L123" title="View source at line 123">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmLse">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmLse</strong></code><span class="doc-sig-links"><a href="#c-ArmLse" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L82" title="View source at line 82">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmLse</strong></code><span class="doc-sig-links"><a href="#c-ArmLse" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L96" title="View source at line 96">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmLse2">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmLse2</strong></code><span class="doc-sig-links"><a href="#c-ArmLse2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L85" title="View source at line 85">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmLse2</strong></code><span class="doc-sig-links"><a href="#c-ArmLse2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L99" title="View source at line 99">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmMops">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmMops</strong></code><span class="doc-sig-links"><a href="#c-ArmMops" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L142" title="View source at line 142">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmMops</strong></code><span class="doc-sig-links"><a href="#c-ArmMops" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L156" title="View source at line 156">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmMte">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmMte</strong></code><span class="doc-sig-links"><a href="#c-ArmMte" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L139" title="View source at line 139">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmMte</strong></code><span class="doc-sig-links"><a href="#c-ArmMte" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L153" title="View source at line 153">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmPaca">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmPaca</strong></code><span class="doc-sig-links"><a href="#c-ArmPaca" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L136" title="View source at line 136">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmPaca</strong></code><span class="doc-sig-links"><a href="#c-ArmPaca" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L150" title="View source at line 150">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmPmull">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmPmull</strong></code><span class="doc-sig-links"><a href="#c-ArmPmull" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L37" title="View source at line 37">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmPmull</strong></code><span class="doc-sig-links"><a href="#c-ArmPmull" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L51" title="View source at line 51">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmRand">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmRand</strong></code><span class="doc-sig-links"><a href="#c-ArmRand" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L130" title="View source at line 130">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmRand</strong></code><span class="doc-sig-links"><a href="#c-ArmRand" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L144" title="View source at line 144">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmRcpc">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmRcpc</strong></code><span class="doc-sig-links"><a href="#c-ArmRcpc" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L88" title="View source at line 88">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmRcpc</strong></code><span class="doc-sig-links"><a href="#c-ArmRcpc" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L102" title="View source at line 102">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmRcpc2">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmRcpc2</strong></code><span class="doc-sig-links"><a href="#c-ArmRcpc2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L91" title="View source at line 91">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmRcpc2</strong></code><span class="doc-sig-links"><a href="#c-ArmRcpc2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L105" title="View source at line 105">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmRcpc3">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmRcpc3</strong></code><span class="doc-sig-links"><a href="#c-ArmRcpc3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L94" title="View source at line 94">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmRcpc3</strong></code><span class="doc-sig-links"><a href="#c-ArmRcpc3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L108" title="View source at line 108">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmRdm">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmRdm</strong></code><span class="doc-sig-links"><a href="#c-ArmRdm" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L121" title="View source at line 121">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmRdm</strong></code><span class="doc-sig-links"><a href="#c-ArmRdm" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L135" title="View source at line 135">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSb">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSb</strong></code><span class="doc-sig-links"><a href="#c-ArmSb" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L127" title="View source at line 127">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSb</strong></code><span class="doc-sig-links"><a href="#c-ArmSb" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L141" title="View source at line 141">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSha2">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSha2</strong></code><span class="doc-sig-links"><a href="#c-ArmSha2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L43" title="View source at line 43">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSha2</strong></code><span class="doc-sig-links"><a href="#c-ArmSha2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L57" title="View source at line 57">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSha3">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSha3</strong></code><span class="doc-sig-links"><a href="#c-ArmSha3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L46" title="View source at line 46">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSha3</strong></code><span class="doc-sig-links"><a href="#c-ArmSha3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L60" title="View source at line 60">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSha512">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSha512</strong></code><span class="doc-sig-links"><a href="#c-ArmSha512" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L73" title="View source at line 73">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSha512</strong></code><span class="doc-sig-links"><a href="#c-ArmSha512" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L87" title="View source at line 87">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSm3">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSm3</strong></code><span class="doc-sig-links"><a href="#c-ArmSm3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L76" title="View source at line 76">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSm3</strong></code><span class="doc-sig-links"><a href="#c-ArmSm3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L90" title="View source at line 90">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSm4">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSm4</strong></code><span class="doc-sig-links"><a href="#c-ArmSm4" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L79" title="View source at line 79">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSm4</strong></code><span class="doc-sig-links"><a href="#c-ArmSm4" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L93" title="View source at line 93">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSme">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSme</strong></code><span class="doc-sig-links"><a href="#c-ArmSme" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L61" title="View source at line 61">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSme</strong></code><span class="doc-sig-links"><a href="#c-ArmSme" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L75" title="View source at line 75">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSme2">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSme2</strong></code><span class="doc-sig-links"><a href="#c-ArmSme2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L64" title="View source at line 64">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSme2</strong></code><span class="doc-sig-links"><a href="#c-ArmSme2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L78" title="View source at line 78">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSme2p1">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSme2p1</strong></code><span class="doc-sig-links"><a href="#c-ArmSme2p1" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L172" title="View source at line 172">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSme2p1</strong></code><span class="doc-sig-links"><a href="#c-ArmSme2p1" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L186" title="View source at line 186">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSmeF64f64">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSmeF64f64</strong></code><span class="doc-sig-links"><a href="#c-ArmSmeF64f64" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L169" title="View source at line 169">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSmeF64f64</strong></code><span class="doc-sig-links"><a href="#c-ArmSmeF64f64" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L183" title="View source at line 183">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSmeFa64">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSmeFa64</strong></code><span class="doc-sig-links"><a href="#c-ArmSmeFa64" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L70" title="View source at line 70">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSmeFa64</strong></code><span class="doc-sig-links"><a href="#c-ArmSmeFa64" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L84" title="View source at line 84">Source</a></span></div>
 <div class="doc-body">
 
 FEAT_SME_FA64: the full A64 instruction set (including Advanced SIMD / NEON)
@@ -208,217 +208,217 @@ mixes NEON `v`/`q` instructions with streaming SVE; without it those trap (SIGIL
 </article>
 
 <article class="doc-entry" id="c-ArmSmeI16i64">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSmeI16i64</strong></code><span class="doc-sig-links"><a href="#c-ArmSmeI16i64" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L166" title="View source at line 166">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSmeI16i64</strong></code><span class="doc-sig-links"><a href="#c-ArmSmeI16i64" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L180" title="View source at line 180">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSve">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve</strong></code><span class="doc-sig-links"><a href="#c-ArmSve" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L55" title="View source at line 55">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve</strong></code><span class="doc-sig-links"><a href="#c-ArmSve" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L69" title="View source at line 69">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSve2">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L58" title="View source at line 58">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L72" title="View source at line 72">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSve2Aes">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2Aes</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2Aes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L151" title="View source at line 151">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2Aes</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2Aes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L165" title="View source at line 165">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSve2BitPerm">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2BitPerm</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2BitPerm" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L157" title="View source at line 157">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2BitPerm</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2BitPerm" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L171" title="View source at line 171">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSve2Pmull">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2Pmull</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2Pmull" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L154" title="View source at line 154">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2Pmull</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2Pmull" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L168" title="View source at line 168">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSve2Sha3">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2Sha3</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2Sha3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L160" title="View source at line 160">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2Sha3</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2Sha3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L174" title="View source at line 174">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSve2Sm4">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2Sm4</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2Sm4" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L163" title="View source at line 163">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2Sm4</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2Sm4" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L177" title="View source at line 177">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ArmSve2p1">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2p1</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2p1" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L175" title="View source at line 175">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ArmSve2p1</strong></code><span class="doc-sig-links"><a href="#c-ArmSve2p1" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L189" title="View source at line 189">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx</strong></code><span class="doc-sig-links"><a href="#c-Avx" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L199" title="View source at line 199">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx</strong></code><span class="doc-sig-links"><a href="#c-Avx" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L213" title="View source at line 213">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx10_1">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx10_1</strong></code><span class="doc-sig-links"><a href="#c-Avx10_1" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L319" title="View source at line 319">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx10_1</strong></code><span class="doc-sig-links"><a href="#c-Avx10_1" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L333" title="View source at line 333">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx2">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx2</strong></code><span class="doc-sig-links"><a href="#c-Avx2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L202" title="View source at line 202">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx2</strong></code><span class="doc-sig-links"><a href="#c-Avx2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L216" title="View source at line 216">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Bf16">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Bf16</strong></code><span class="doc-sig-links"><a href="#c-Avx512Bf16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L280" title="View source at line 280">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Bf16</strong></code><span class="doc-sig-links"><a href="#c-Avx512Bf16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L294" title="View source at line 294">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Bitalg">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Bitalg</strong></code><span class="doc-sig-links"><a href="#c-Avx512Bitalg" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L274" title="View source at line 274">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Bitalg</strong></code><span class="doc-sig-links"><a href="#c-Avx512Bitalg" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L288" title="View source at line 288">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Bw">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Bw</strong></code><span class="doc-sig-links"><a href="#c-Avx512Bw" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L259" title="View source at line 259">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Bw</strong></code><span class="doc-sig-links"><a href="#c-Avx512Bw" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L273" title="View source at line 273">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Cd">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Cd</strong></code><span class="doc-sig-links"><a href="#c-Avx512Cd" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L256" title="View source at line 256">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Cd</strong></code><span class="doc-sig-links"><a href="#c-Avx512Cd" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L270" title="View source at line 270">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Dq">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Dq</strong></code><span class="doc-sig-links"><a href="#c-Avx512Dq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L250" title="View source at line 250">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Dq</strong></code><span class="doc-sig-links"><a href="#c-Avx512Dq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L264" title="View source at line 264">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512F">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512F</strong></code><span class="doc-sig-links"><a href="#c-Avx512F" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L247" title="View source at line 247">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512F</strong></code><span class="doc-sig-links"><a href="#c-Avx512F" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L261" title="View source at line 261">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Fp16">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Fp16</strong></code><span class="doc-sig-links"><a href="#c-Avx512Fp16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L283" title="View source at line 283">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Fp16</strong></code><span class="doc-sig-links"><a href="#c-Avx512Fp16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L297" title="View source at line 297">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Ifma">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Ifma</strong></code><span class="doc-sig-links"><a href="#c-Avx512Ifma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L253" title="View source at line 253">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Ifma</strong></code><span class="doc-sig-links"><a href="#c-Avx512Ifma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L267" title="View source at line 267">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Vbmi">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Vbmi</strong></code><span class="doc-sig-links"><a href="#c-Avx512Vbmi" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L265" title="View source at line 265">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Vbmi</strong></code><span class="doc-sig-links"><a href="#c-Avx512Vbmi" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L279" title="View source at line 279">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Vbmi2">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Vbmi2</strong></code><span class="doc-sig-links"><a href="#c-Avx512Vbmi2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L268" title="View source at line 268">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Vbmi2</strong></code><span class="doc-sig-links"><a href="#c-Avx512Vbmi2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L282" title="View source at line 282">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Vl">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Vl</strong></code><span class="doc-sig-links"><a href="#c-Avx512Vl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L262" title="View source at line 262">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Vl</strong></code><span class="doc-sig-links"><a href="#c-Avx512Vl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L276" title="View source at line 276">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Vnni">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Vnni</strong></code><span class="doc-sig-links"><a href="#c-Avx512Vnni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L271" title="View source at line 271">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Vnni</strong></code><span class="doc-sig-links"><a href="#c-Avx512Vnni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L285" title="View source at line 285">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Avx512Vpopcntdq">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Vpopcntdq</strong></code><span class="doc-sig-links"><a href="#c-Avx512Vpopcntdq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L277" title="View source at line 277">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Avx512Vpopcntdq</strong></code><span class="doc-sig-links"><a href="#c-Avx512Vpopcntdq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L291" title="View source at line 291">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-AvxIfma">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AvxIfma</strong></code><span class="doc-sig-links"><a href="#c-AvxIfma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L289" title="View source at line 289">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AvxIfma</strong></code><span class="doc-sig-links"><a href="#c-AvxIfma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L303" title="View source at line 303">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-AvxNeConvert">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AvxNeConvert</strong></code><span class="doc-sig-links"><a href="#c-AvxNeConvert" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L292" title="View source at line 292">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AvxNeConvert</strong></code><span class="doc-sig-links"><a href="#c-AvxNeConvert" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L306" title="View source at line 306">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-AvxVnni">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AvxVnni</strong></code><span class="doc-sig-links"><a href="#c-AvxVnni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L286" title="View source at line 286">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AvxVnni</strong></code><span class="doc-sig-links"><a href="#c-AvxVnni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L300" title="View source at line 300">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-AvxVnniInt16">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AvxVnniInt16</strong></code><span class="doc-sig-links"><a href="#c-AvxVnniInt16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L298" title="View source at line 298">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AvxVnniInt16</strong></code><span class="doc-sig-links"><a href="#c-AvxVnniInt16" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L312" title="View source at line 312">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-AvxVnniInt8">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AvxVnniInt8</strong></code><span class="doc-sig-links"><a href="#c-AvxVnniInt8" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L295" title="View source at line 295">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">AvxVnniInt8</strong></code><span class="doc-sig-links"><a href="#c-AvxVnniInt8" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L309" title="View source at line 309">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Bmi1">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Bmi1</strong></code><span class="doc-sig-links"><a href="#c-Bmi1" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L211" title="View source at line 211">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Bmi1</strong></code><span class="doc-sig-links"><a href="#c-Bmi1" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L225" title="View source at line 225">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Bmi2">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Bmi2</strong></code><span class="doc-sig-links"><a href="#c-Bmi2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L214" title="View source at line 214">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Bmi2</strong></code><span class="doc-sig-links"><a href="#c-Bmi2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L228" title="View source at line 228">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Clmul">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Clmul</strong></code><span class="doc-sig-links"><a href="#c-Clmul" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L196" title="View source at line 196">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Clmul</strong></code><span class="doc-sig-links"><a href="#c-Clmul" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L210" title="View source at line 210">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-F16c">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">F16c</strong></code><span class="doc-sig-links"><a href="#c-F16c" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L208" title="View source at line 208">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">F16c</strong></code><span class="doc-sig-links"><a href="#c-F16c" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L222" title="View source at line 222">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Fma">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Fma</strong></code><span class="doc-sig-links"><a href="#c-Fma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L205" title="View source at line 205">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Fma</strong></code><span class="doc-sig-links"><a href="#c-Fma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L219" title="View source at line 219">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Fsgsbase">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Fsgsbase</strong></code><span class="doc-sig-links"><a href="#c-Fsgsbase" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L232" title="View source at line 232">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Fsgsbase</strong></code><span class="doc-sig-links"><a href="#c-Fsgsbase" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L246" title="View source at line 246">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Gfni">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Gfni</strong></code><span class="doc-sig-links"><a href="#c-Gfni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L238" title="View source at line 238">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Gfni</strong></code><span class="doc-sig-links"><a href="#c-Gfni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L252" title="View source at line 252">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Lzcnt">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Lzcnt</strong></code><span class="doc-sig-links"><a href="#c-Lzcnt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L217" title="View source at line 217">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Lzcnt</strong></code><span class="doc-sig-links"><a href="#c-Lzcnt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L231" title="View source at line 231">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Movbe">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Movbe</strong></code><span class="doc-sig-links"><a href="#c-Movbe" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L220" title="View source at line 220">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Movbe</strong></code><span class="doc-sig-links"><a href="#c-Movbe" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L234" title="View source at line 234">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Popcnt">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Popcnt</strong></code><span class="doc-sig-links"><a href="#c-Popcnt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L190" title="View source at line 190">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Popcnt</strong></code><span class="doc-sig-links"><a href="#c-Popcnt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L204" title="View source at line 204">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Rdrand">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Rdrand</strong></code><span class="doc-sig-links"><a href="#c-Rdrand" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L226" title="View source at line 226">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Rdrand</strong></code><span class="doc-sig-links"><a href="#c-Rdrand" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L240" title="View source at line 240">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Rdseed">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Rdseed</strong></code><span class="doc-sig-links"><a href="#c-Rdseed" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L229" title="View source at line 229">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Rdseed</strong></code><span class="doc-sig-links"><a href="#c-Rdseed" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L243" title="View source at line 243">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Sha512Ni">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sha512Ni</strong></code><span class="doc-sig-links"><a href="#c-Sha512Ni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L301" title="View source at line 301">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sha512Ni</strong></code><span class="doc-sig-links"><a href="#c-Sha512Ni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L315" title="View source at line 315">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-ShaNi">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ShaNi</strong></code><span class="doc-sig-links"><a href="#c-ShaNi" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L235" title="View source at line 235">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">ShaNi</strong></code><span class="doc-sig-links"><a href="#c-ShaNi" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L249" title="View source at line 249">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Sm3Ni">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sm3Ni</strong></code><span class="doc-sig-links"><a href="#c-Sm3Ni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L304" title="View source at line 304">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sm3Ni</strong></code><span class="doc-sig-links"><a href="#c-Sm3Ni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L318" title="View source at line 318">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Sm4Ni">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sm4Ni</strong></code><span class="doc-sig-links"><a href="#c-Sm4Ni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L307" title="View source at line 307">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sm4Ni</strong></code><span class="doc-sig-links"><a href="#c-Sm4Ni" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L321" title="View source at line 321">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Sse3">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sse3</strong></code><span class="doc-sig-links"><a href="#c-Sse3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L178" title="View source at line 178">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sse3</strong></code><span class="doc-sig-links"><a href="#c-Sse3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L192" title="View source at line 192">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Sse41">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sse41</strong></code><span class="doc-sig-links"><a href="#c-Sse41" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L184" title="View source at line 184">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sse41</strong></code><span class="doc-sig-links"><a href="#c-Sse41" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L198" title="View source at line 198">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Sse42">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sse42</strong></code><span class="doc-sig-links"><a href="#c-Sse42" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L187" title="View source at line 187">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Sse42</strong></code><span class="doc-sig-links"><a href="#c-Sse42" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L201" title="View source at line 201">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Ssse3">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Ssse3</strong></code><span class="doc-sig-links"><a href="#c-Ssse3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L181" title="View source at line 181">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Ssse3</strong></code><span class="doc-sig-links"><a href="#c-Ssse3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L195" title="View source at line 195">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Vaes">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Vaes</strong></code><span class="doc-sig-links"><a href="#c-Vaes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L241" title="View source at line 241">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Vaes</strong></code><span class="doc-sig-links"><a href="#c-Vaes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L255" title="View source at line 255">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="c-Vpclmulqdq">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Vpclmulqdq</strong></code><span class="doc-sig-links"><a href="#c-Vpclmulqdq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L244" title="View source at line 244">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">signature</span> <strong class="doc-decl-name tok-constructor">Vpclmulqdq</strong></code><span class="doc-sig-links"><a href="#c-Vpclmulqdq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L258" title="View source at line 258">Source</a></span></div>
 </article>
 
 # Values
 
 <article class="doc-entry" id="v-aes-dec-last">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-dec-last</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-aes-dec-last" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L867" title="View source at line 867">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-dec-last</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-aes-dec-last" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L881" title="View source at line 881">Source</a></span></div>
 <div class="doc-body">
 
 Final hardware AES equivalent-inverse decryption round (InvShiftRows, InvSubBytes, AddRoundKey); callers must guard with cpu-has-aes.
@@ -428,7 +428,7 @@ Hardware x86_64 AES-NI and aarch64 ARMv8 AES arms are LRAT-verified bit-exact eq
 </article>
 
 <article class="doc-entry" id="v-aes-dec-round">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-dec-round</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-aes-dec-round" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L845" title="View source at line 845">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-dec-round</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-aes-dec-round" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L859" title="View source at line 859">Source</a></span></div>
 <div class="doc-body">
 
 One hardware AES equivalent-inverse decryption round (InvShiftRows, InvSubBytes, InvMixColumns, AddRoundKey); callers must guard with cpu-has-aes.
@@ -438,7 +438,7 @@ Hardware x86_64 AES-NI and aarch64 ARMv8 AES arms are LRAT-verified bit-exact eq
 </article>
 
 <article class="doc-entry" id="v-aes-enc-last">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-enc-last</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-aes-enc-last" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L823" title="View source at line 823">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-enc-last</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-aes-enc-last" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L837" title="View source at line 837">Source</a></span></div>
 <div class="doc-body">
 
 Final hardware AES encryption round (SubBytes, ShiftRows, AddRoundKey); callers must guard with cpu-has-aes.
@@ -448,7 +448,7 @@ Hardware x86_64 AES-NI and aarch64 ARMv8 AES arms are LRAT-verified bit-exact eq
 </article>
 
 <article class="doc-entry" id="v-aes-enc-round">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-enc-round</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-aes-enc-round" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L800" title="View source at line 800">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">aes-enc-round</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-aes-enc-round" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L814" title="View source at line 814">Source</a></span></div>
 <div class="doc-body">
 
 One hardware AES encryption round (SubBytes, ShiftRows, MixColumns, AddRoundKey); callers must guard with cpu-has-aes.
@@ -458,7 +458,7 @@ Hardware x86_64 AES-NI and aarch64 ARMv8 AES arms are LRAT-verified bit-exact eq
 </article>
 
 <article class="doc-entry" id="v-bit-and-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bit-and-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-bit-and-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L323" title="View source at line 323">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bit-and-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-bit-and-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L337" title="View source at line 337">Source</a></span></div>
 <div class="doc-body">
 
 Bitwise AND over two U128 values.
@@ -467,7 +467,7 @@ Bitwise AND over two U128 values.
 </article>
 
 <article class="doc-entry" id="v-clmul-u64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">clmul-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-clmul-u64" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L889" title="View source at line 889">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">clmul-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-clmul-u64" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L903" title="View source at line 903">Source</a></span></div>
 <div class="doc-body">
 
 64x64-bit carry-less multiplication into U128 (`GF(2)[x]` polynomial product).
@@ -477,7 +477,7 @@ All three arms (`x86_64` PCLMULQDQ, `aarch64` PMULL, and portable LLVM) are LRAT
 </article>
 
 <article class="doc-entry" id="v-clmul-u64-hi">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">clmul-u64-hi</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-clmul-u64-hi" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L1293" title="View source at line 1293">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">clmul-u64-hi</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-clmul-u64-hi" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L1307" title="View source at line 1307">Source</a></span></div>
 <div class="doc-body">
 
 64x64-bit carry-less multiplication of the high 64-bit lanes of two U128 values.
@@ -487,7 +487,7 @@ All three arms (`x86_64` PCLMULQDQ, `aarch64` PMULL, and portable LLVM) are LRAT
 </article>
 
 <article class="doc-entry" id="v-clmul-u64-lo-hi">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">clmul-u64-lo-hi</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-clmul-u64-lo-hi" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L1701" title="View source at line 1701">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">clmul-u64-lo-hi</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-clmul-u64-lo-hi" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L1715" title="View source at line 1715">Source</a></span></div>
 <div class="doc-body">
 
 64x64-bit carry-less multiplication of the low 64-bit lane of arg 0 and high 64-bit lane of arg 1.
@@ -497,7 +497,7 @@ All three arms (`x86_64` PCLMULQDQ, `aarch64` PMULL, and portable LLVM) are LRAT
 </article>
 
 <article class="doc-entry" id="v-cpu-has-aes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-aes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-aes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2678" title="View source at line 2678">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-aes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-aes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2692" title="View source at line 2692">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when hardware AES round instructions may execute on the target processor.
@@ -506,7 +506,7 @@ Report non-zero when hardware AES round instructions may execute on the target p
 </article>
 
 <article class="doc-entry" id="v-cpu-has-avx2">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-avx2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-avx2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2947" title="View source at line 2947">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-avx2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-avx2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2961" title="View source at line 2961">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when x86_64 AVX2 instructions may execute.
@@ -515,7 +515,7 @@ Report non-zero when x86_64 AVX2 instructions may execute.
 </article>
 
 <article class="doc-entry" id="v-cpu-has-avx512">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-avx512</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-avx512" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2956" title="View source at line 2956">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-avx512</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-avx512" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2970" title="View source at line 2970">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when x86_64 AVX-512F instructions may execute.
@@ -524,7 +524,7 @@ Report non-zero when x86_64 AVX-512F instructions may execute.
 </article>
 
 <article class="doc-entry" id="v-cpu-has-clmul">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-clmul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-clmul" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2690" title="View source at line 2690">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-clmul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-clmul" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2704" title="View source at line 2704">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when hardware carry-less multiplication instructions may execute on the target processor.
@@ -533,7 +533,7 @@ Report non-zero when hardware carry-less multiplication instructions may execute
 </article>
 
 <article class="doc-entry" id="v-cpu-has-sha2">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sha2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sha2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2702" title="View source at line 2702">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sha2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sha2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2716" title="View source at line 2716">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when hardware ARMv8 SHA2 instructions may execute.
@@ -542,7 +542,7 @@ Report non-zero when hardware ARMv8 SHA2 instructions may execute.
 </article>
 
 <article class="doc-entry" id="v-cpu-has-sha3">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sha3</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sha3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2711" title="View source at line 2711">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sha3</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sha3" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2725" title="View source at line 2725">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when hardware ARMv8.2 SHA3 (`eor3`, `xar`) instructions may execute.
@@ -551,7 +551,7 @@ Report non-zero when hardware ARMv8.2 SHA3 (`eor3`, `xar`) instructions may exec
 </article>
 
 <article class="doc-entry" id="v-cpu-has-sha512">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sha512</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sha512" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2720" title="View source at line 2720">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sha512</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sha512" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2734" title="View source at line 2734">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when hardware ARMv8.2 SHA-512 (`sha512h`/`sha512h2`/`sha512su0`/`sha512su1`) instructions may execute.
@@ -560,7 +560,7 @@ Report non-zero when hardware ARMv8.2 SHA-512 (`sha512h`/`sha512h2`/`sha512su0`/
 </article>
 
 <article class="doc-entry" id="v-cpu-has-shani">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-shani</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-shani" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2983" title="View source at line 2983">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-shani</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-shani" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2997" title="View source at line 2997">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when x86_64 SHA-NI instructions may execute.
@@ -569,7 +569,7 @@ Report non-zero when x86_64 SHA-NI instructions may execute.
 </article>
 
 <article class="doc-entry" id="v-cpu-has-sme">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sme</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sme" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2920" title="View source at line 2920">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sme</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sme" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2934" title="View source at line 2934">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when ARM SME Streaming SVE instructions may execute.
@@ -578,7 +578,7 @@ Report non-zero when ARM SME Streaming SVE instructions may execute.
 </article>
 
 <article class="doc-entry" id="v-cpu-has-sme-fa64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sme-fa64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sme-fa64" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2938" title="View source at line 2938">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sme-fa64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sme-fa64" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2952" title="View source at line 2952">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when ARM FEAT_SME_FA64 (full A64 ISA in streaming mode) is supported.
@@ -587,7 +587,7 @@ Report non-zero when ARM FEAT_SME_FA64 (full A64 ISA in streaming mode) is suppo
 </article>
 
 <article class="doc-entry" id="v-cpu-has-sme2">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sme2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sme2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2929" title="View source at line 2929">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sme2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sme2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2943" title="View source at line 2943">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when ARM SME2 instructions may execute.
@@ -596,7 +596,7 @@ Report non-zero when ARM SME2 instructions may execute.
 </article>
 
 <article class="doc-entry" id="v-cpu-has-sve">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sve</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sve" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2902" title="View source at line 2902">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sve</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sve" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2916" title="View source at line 2916">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when ARM SVE instructions may execute.
@@ -605,7 +605,7 @@ Report non-zero when ARM SVE instructions may execute.
 </article>
 
 <article class="doc-entry" id="v-cpu-has-sve2">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sve2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sve2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2911" title="View source at line 2911">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-sve2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-sve2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2925" title="View source at line 2925">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when ARM SVE2 instructions may execute.
@@ -614,7 +614,7 @@ Report non-zero when ARM SVE2 instructions may execute.
 </article>
 
 <article class="doc-entry" id="v-cpu-has-vaes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-vaes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-vaes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2965" title="View source at line 2965">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-vaes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-vaes" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2979" title="View source at line 2979">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when x86_64 VAES instructions may execute.
@@ -623,7 +623,7 @@ Report non-zero when x86_64 VAES instructions may execute.
 </article>
 
 <article class="doc-entry" id="v-cpu-has-vpclmul">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-vpclmul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-vpclmul" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2974" title="View source at line 2974">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cpu-has-vpclmul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-cpu-has-vpclmul" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2988" title="View source at line 2988">Source</a></span></div>
 <div class="doc-body">
 
 Report non-zero when x86_64 VPCLMULQDQ instructions may execute.
@@ -632,7 +632,7 @@ Report non-zero when x86_64 VPCLMULQDQ instructions may execute.
 </article>
 
 <article class="doc-entry" id="v-sha256-h-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha256-h-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha256-h-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2160" title="View source at line 2160">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha256-h-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha256-h-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2174" title="View source at line 2174">Source</a></span></div>
 <div class="doc-body">
 
 Hardware SHA-256 4-round update (upper state `abcd`), with bit-exact portable fallback.
@@ -641,7 +641,7 @@ Hardware SHA-256 4-round update (upper state `abcd`), with bit-exact portable fa
 </article>
 
 <article class="doc-entry" id="v-sha256-h2-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha256-h2-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha256-h2-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2318" title="View source at line 2318">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha256-h2-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha256-h2-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2332" title="View source at line 2332">Source</a></span></div>
 <div class="doc-body">
 
 Hardware SHA-256 4-round update (lower state `efgh`), with bit-exact portable fallback.
@@ -650,7 +650,7 @@ Hardware SHA-256 4-round update (lower state `efgh`), with bit-exact portable fa
 </article>
 
 <article class="doc-entry" id="v-sha256-rnds2-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha256-rnds2-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha256-rnds2-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2584" title="View source at line 2584">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha256-rnds2-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha256-rnds2-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2598" title="View source at line 2598">Source</a></span></div>
 <div class="doc-body">
 
 Hardware x86_64 SHA-NI 2-round SHA-256 update (`sha256rnds2`), with bit-exact portable fallback.
@@ -659,7 +659,7 @@ Hardware x86_64 SHA-NI 2-round SHA-256 update (`sha256rnds2`), with bit-exact po
 </article>
 
 <article class="doc-entry" id="v-sha256-su0-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha256-su0-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha256-su0-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2476" title="View source at line 2476">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha256-su0-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha256-su0-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2490" title="View source at line 2490">Source</a></span></div>
 <div class="doc-body">
 
 Hardware SHA-256 schedule update 0 (`w[0..3] + sigma0(w[1..4])`), with bit-exact portable fallback.
@@ -668,7 +668,7 @@ Hardware SHA-256 schedule update 0 (`w[0..3] + sigma0(w[1..4])`), with bit-exact
 </article>
 
 <article class="doc-entry" id="v-sha256-su1-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha256-su1-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha256-su1-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2514" title="View source at line 2514">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha256-su1-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha256-su1-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2528" title="View source at line 2528">Source</a></span></div>
 <div class="doc-body">
 
 Hardware SHA-256 schedule update 1 (`t[0..3] + w[9..12] + sigma1(w[14,15,d0,d1])`), with bit-exact portable fallback.
@@ -677,7 +677,7 @@ Hardware SHA-256 schedule update 1 (`t[0..3] + w[9..12] + sigma1(w[14,15,d0,d1])
 </article>
 
 <article class="doc-entry" id="v-sha512-h-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha512-h-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha512-h-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2731" title="View source at line 2731">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha512-h-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha512-h-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2745" title="View source at line 2745">Source</a></span></div>
 <div class="doc-body">
 
 Hardware ARMv8.2 SHA-512 first-half 2-round update (`sha512h`), with bit-exact portable fallback.
@@ -688,7 +688,7 @@ Returns `(T1_1, T1_0)`.
 </article>
 
 <article class="doc-entry" id="v-sha512-h2-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha512-h2-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha512-h2-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2780" title="View source at line 2780">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha512-h2-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha512-h2-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2794" title="View source at line 2794">Source</a></span></div>
 <div class="doc-body">
 
 Hardware ARMv8.2 SHA-512 second-half 2-round update (`sha512h2`), with bit-exact portable fallback.
@@ -699,7 +699,7 @@ Returns `(a'', a')`.
 </article>
 
 <article class="doc-entry" id="v-sha512-su0-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha512-su0-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha512-su0-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2829" title="View source at line 2829">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha512-su0-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha512-su0-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2843" title="View source at line 2843">Source</a></span></div>
 <div class="doc-body">
 
 Hardware ARMv8.2 SHA-512 schedule update part 0 (`sha512su0`), with bit-exact portable fallback.
@@ -708,7 +708,7 @@ Hardware ARMv8.2 SHA-512 schedule update part 0 (`sha512su0`), with bit-exact po
 </article>
 
 <article class="doc-entry" id="v-sha512-su1-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha512-su1-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha512-su1-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2862" title="View source at line 2862">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sha512-su1-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-sha512-su1-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2876" title="View source at line 2876">Source</a></span></div>
 <div class="doc-body">
 
 Hardware ARMv8.2 SHA-512 schedule update part 1 (`sha512su1`), with bit-exact portable fallback.
@@ -717,7 +717,7 @@ Hardware ARMv8.2 SHA-512 schedule update part 1 (`sha512su1`), with bit-exact po
 </article>
 
 <article class="doc-entry" id="v-simd-bitselect">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-bitselect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-bitselect" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L334" title="View source at line 334">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-bitselect</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-bitselect" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L348" title="View source at line 348">Source</a></span></div>
 <div class="doc-body">
 
 Bitwise select across 128 bits: (mask & when-one) | (~mask & when-zero).
@@ -726,7 +726,7 @@ Bitwise select across 128 bits: (mask & when-one) | (~mask & when-zero).
 </article>
 
 <article class="doc-entry" id="v-simd-eor3-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-eor3-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-eor3-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2109" title="View source at line 2109">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-eor3-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-eor3-u128" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2123" title="View source at line 2123">Source</a></span></div>
 <div class="doc-body">
 
 3-input 128-bit XOR: lowers to `eor3.16b` on ARMv8.2-SHA3 (`+sha3`) and `vpternlogd` on AVX-512VL (`+avx512f,+avx512vl`).
@@ -736,7 +736,7 @@ All three arms are LRAT-verified bit-exact equivalent (`justify verify`).
 </article>
 
 <article class="doc-entry" id="v-simd-i16x8-ashr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i16x8-ashr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i16x8-ashr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L481" title="View source at line 481">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i16x8-ashr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i16x8-ashr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L495" title="View source at line 495">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise arithmetic right shift (masked modulo 16) on 8 signed I16 lanes.
@@ -745,7 +745,7 @@ Lane-wise arithmetic right shift (masked modulo 16) on 8 signed I16 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-i16x8-cmplt">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i16x8-cmplt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i16x8-cmplt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L516" title="View source at line 516">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i16x8-cmplt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i16x8-cmplt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L530" title="View source at line 530">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise signed less-than mask on 8 I16 lanes.
@@ -754,7 +754,7 @@ Lane-wise signed less-than mask on 8 I16 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-i16x8-smax">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i16x8-smax</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i16x8-smax" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L537" title="View source at line 537">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i16x8-smax</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i16x8-smax" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L551" title="View source at line 551">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise signed maximum on 8 I16 lanes.
@@ -763,7 +763,7 @@ Lane-wise signed maximum on 8 I16 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-i16x8-smin">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i16x8-smin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i16x8-smin" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L527" title="View source at line 527">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i16x8-smin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i16x8-smin" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L541" title="View source at line 541">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise signed minimum on 8 I16 lanes.
@@ -772,7 +772,7 @@ Lane-wise signed minimum on 8 I16 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-i32x4-ashr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i32x4-ashr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i32x4-ashr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L610" title="View source at line 610">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i32x4-ashr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i32x4-ashr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L624" title="View source at line 624">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise arithmetic right shift (masked modulo 32) on 4 signed I32 lanes.
@@ -781,7 +781,7 @@ Lane-wise arithmetic right shift (masked modulo 32) on 4 signed I32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-i32x4-smax">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i32x4-smax</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i32x4-smax" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L654" title="View source at line 654">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i32x4-smax</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i32x4-smax" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L668" title="View source at line 668">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise signed maximum on 4 I32 lanes.
@@ -790,7 +790,7 @@ Lane-wise signed maximum on 4 I32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-i32x4-smin">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i32x4-smin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i32x4-smin" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L644" title="View source at line 644">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-i32x4-smin</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-i32x4-smin" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L658" title="View source at line 658">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise signed minimum on 4 I32 lanes.
@@ -799,7 +799,7 @@ Lane-wise signed minimum on 4 I32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u16x8-add">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-add" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L425" title="View source at line 425">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-add" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L439" title="View source at line 439">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise wrapping addition on 8 U16 lanes.
@@ -808,7 +808,7 @@ Lane-wise wrapping addition on 8 U16 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u16x8-cmpeq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-cmpeq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-cmpeq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L494" title="View source at line 494">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-cmpeq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-cmpeq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L508" title="View source at line 508">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise equality mask on 8 U16 lanes.
@@ -817,7 +817,7 @@ Lane-wise equality mask on 8 U16 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u16x8-cmplt">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-cmplt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-cmplt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L505" title="View source at line 505">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-cmplt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-cmplt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L519" title="View source at line 519">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise unsigned less-than mask on 8 U16 lanes.
@@ -826,7 +826,7 @@ Lane-wise unsigned less-than mask on 8 U16 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u16x8-mul">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-mul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-mul" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L445" title="View source at line 445">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-mul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-mul" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L459" title="View source at line 459">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise wrapping multiplication on 8 U16 lanes.
@@ -835,7 +835,7 @@ Lane-wise wrapping multiplication on 8 U16 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u16x8-shl">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-shl</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-shl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L455" title="View source at line 455">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-shl</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-shl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L469" title="View source at line 469">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise left shift (masked modulo 16) on 8 U16 lanes.
@@ -844,7 +844,7 @@ Lane-wise left shift (masked modulo 16) on 8 U16 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u16x8-shr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-shr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-shr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L468" title="View source at line 468">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-shr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-shr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L482" title="View source at line 482">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise logical right shift (masked modulo 16) on 8 U16 lanes.
@@ -853,7 +853,7 @@ Lane-wise logical right shift (masked modulo 16) on 8 U16 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u16x8-splat">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-splat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-splat" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L416" title="View source at line 416">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-splat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-splat" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L430" title="View source at line 430">Source</a></span></div>
 <div class="doc-body">
 
 Broadcast one U16 into all 8 16-bit lanes of a U128.
@@ -862,7 +862,7 @@ Broadcast one U16 into all 8 16-bit lanes of a U128.
 </article>
 
 <article class="doc-entry" id="v-simd-u16x8-sub">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-sub" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L435" title="View source at line 435">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u16x8-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u16x8-sub" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L449" title="View source at line 449">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise wrapping subtraction on 8 U16 lanes.
@@ -871,7 +871,7 @@ Lane-wise wrapping subtraction on 8 U16 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u32x4-add">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-add" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L556" title="View source at line 556">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-add" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L570" title="View source at line 570">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise wrapping addition on 4 U32 lanes.
@@ -880,7 +880,7 @@ Lane-wise wrapping addition on 4 U32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u32x4-cmpeq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-cmpeq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-cmpeq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L664" title="View source at line 664">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-cmpeq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-cmpeq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L678" title="View source at line 678">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise equality mask on 4 U32 lanes.
@@ -889,7 +889,7 @@ Lane-wise equality mask on 4 U32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u32x4-cmplt">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-cmplt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-cmplt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L675" title="View source at line 675">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-cmplt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-cmplt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L689" title="View source at line 689">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise unsigned less-than mask on 4 U32 lanes.
@@ -898,7 +898,7 @@ Lane-wise unsigned less-than mask on 4 U32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u32x4-mul">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-mul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-mul" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L576" title="View source at line 576">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-mul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-mul" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L590" title="View source at line 590">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise wrapping multiplication on 4 U32 lanes.
@@ -907,7 +907,7 @@ Lane-wise wrapping multiplication on 4 U32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u32x4-pack">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-pack</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-pack" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L686" title="View source at line 686">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-pack</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-pack" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L700" title="View source at line 700">Source</a></span></div>
 <div class="doc-body">
 
 Pack four U32 lanes into a U128 with lane 0 in the least-significant 32 bits.
@@ -916,7 +916,7 @@ Pack four U32 lanes into a U128 with lane 0 in the least-significant 32 bits.
 </article>
 
 <article class="doc-entry" id="v-simd-u32x4-rotl">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-rotl</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-rotl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L622" title="View source at line 622">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-rotl</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-rotl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L636" title="View source at line 636">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise left rotation on 4 U32 lanes.
@@ -925,7 +925,7 @@ Lane-wise left rotation on 4 U32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u32x4-rotr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-rotr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-rotr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L633" title="View source at line 633">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-rotr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-rotr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L647" title="View source at line 647">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise right rotation on 4 U32 lanes.
@@ -934,7 +934,7 @@ Lane-wise right rotation on 4 U32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u32x4-shl">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-shl</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-shl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L586" title="View source at line 586">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-shl</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-shl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L600" title="View source at line 600">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise left shift (masked modulo 32) on 4 U32 lanes.
@@ -943,7 +943,7 @@ Lane-wise left shift (masked modulo 32) on 4 U32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u32x4-shr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-shr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-shr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L598" title="View source at line 598">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-shr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-shr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L612" title="View source at line 612">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise logical right shift (masked modulo 32) on 4 U32 lanes.
@@ -952,7 +952,7 @@ Lane-wise logical right shift (masked modulo 32) on 4 U32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u32x4-splat">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-splat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-splat" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L547" title="View source at line 547">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-splat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-splat" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L561" title="View source at line 561">Source</a></span></div>
 <div class="doc-body">
 
 Broadcast one U32 into all 4 32-bit lanes of a U128.
@@ -961,7 +961,7 @@ Broadcast one U32 into all 4 32-bit lanes of a U128.
 </article>
 
 <article class="doc-entry" id="v-simd-u32x4-sub">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-sub" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L566" title="View source at line 566">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u32x4-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u32x4-sub" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L580" title="View source at line 580">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise wrapping subtraction on 4 U32 lanes.
@@ -970,7 +970,7 @@ Lane-wise wrapping subtraction on 4 U32 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u64x2-add">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-add" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L714" title="View source at line 714">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-add" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L728" title="View source at line 728">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise wrapping addition on 2 U64 lanes.
@@ -979,7 +979,7 @@ Lane-wise wrapping addition on 2 U64 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u64x2-pack">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-pack</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-pack" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L784" title="View source at line 784">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-pack</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-pack" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L798" title="View source at line 798">Source</a></span></div>
 <div class="doc-body">
 
 Pack two U64 lanes into a U128 with lane 0 in the least-significant 64 bits.
@@ -988,7 +988,7 @@ Pack two U64 lanes into a U128 with lane 0 in the least-significant 64 bits.
 </article>
 
 <article class="doc-entry" id="v-simd-u64x2-rotl">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-rotl</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-rotl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L760" title="View source at line 760">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-rotl</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-rotl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L774" title="View source at line 774">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise left rotation on 2 U64 lanes.
@@ -997,7 +997,7 @@ Lane-wise left rotation on 2 U64 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u64x2-rotr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-rotr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-rotr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L772" title="View source at line 772">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-rotr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-rotr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L786" title="View source at line 786">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise right rotation on 2 U64 lanes.
@@ -1006,7 +1006,7 @@ Lane-wise right rotation on 2 U64 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u64x2-shl">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-shl</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-shl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L734" title="View source at line 734">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-shl</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-shl" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L748" title="View source at line 748">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise left shift (masked modulo 64) on 2 U64 lanes.
@@ -1015,7 +1015,7 @@ Lane-wise left shift (masked modulo 64) on 2 U64 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u64x2-shr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-shr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-shr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L747" title="View source at line 747">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-shr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-shr" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L761" title="View source at line 761">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise logical right shift (masked modulo 64) on 2 U64 lanes.
@@ -1024,7 +1024,7 @@ Lane-wise logical right shift (masked modulo 64) on 2 U64 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u64x2-splat">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-splat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-splat" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L705" title="View source at line 705">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-splat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-splat" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L719" title="View source at line 719">Source</a></span></div>
 <div class="doc-body">
 
 Broadcast one U64 into both 64-bit lanes of a U128.
@@ -1033,7 +1033,7 @@ Broadcast one U64 into both 64-bit lanes of a U128.
 </article>
 
 <article class="doc-entry" id="v-simd-u64x2-sub">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-sub" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L724" title="View source at line 724">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u64x2-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u64x2-sub" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L738" title="View source at line 738">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise wrapping subtraction on 2 U64 lanes.
@@ -1042,7 +1042,7 @@ Lane-wise wrapping subtraction on 2 U64 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u8x16-add">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-add" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L353" title="View source at line 353">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-add" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L367" title="View source at line 367">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise wrapping addition on 16 U8 lanes.
@@ -1051,7 +1051,7 @@ Lane-wise wrapping addition on 16 U8 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u8x16-cmpeq">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-cmpeq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-cmpeq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L373" title="View source at line 373">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-cmpeq</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-cmpeq" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L387" title="View source at line 387">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise equality mask (0xFF per matching lane, 0x00 otherwise) on 16 U8 lanes.
@@ -1060,7 +1060,7 @@ Lane-wise equality mask (0xFF per matching lane, 0x00 otherwise) on 16 U8 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u8x16-cmpgt">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-cmpgt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-cmpgt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L395" title="View source at line 395">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-cmpgt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-cmpgt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L409" title="View source at line 409">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise unsigned greater-than mask on 16 U8 lanes.
@@ -1069,7 +1069,7 @@ Lane-wise unsigned greater-than mask on 16 U8 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u8x16-cmplt">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-cmplt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-cmplt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L384" title="View source at line 384">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-cmplt</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-cmplt" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L398" title="View source at line 398">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise unsigned less-than mask on 16 U8 lanes.
@@ -1078,7 +1078,7 @@ Lane-wise unsigned less-than mask on 16 U8 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-u8x16-movemask">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-movemask</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> { <span class="tok-variable">cinch-result</span>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> | 0 <span class="tok-operator">&lt;=</span> <span class="tok-variable">cinch-result</span> <span class="tok-operator">&amp;&amp;</span> <span class="tok-variable">cinch-result</span> <span class="tok-operator">&lt;=</span> 65535 }</code><span class="doc-sig-links"><a href="#v-simd-u8x16-movemask" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L406" title="View source at line 406">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-movemask</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> { <span class="tok-variable">cinch-result</span>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> | 0 <span class="tok-operator">&lt;=</span> <span class="tok-variable">cinch-result</span> <span class="tok-operator">&amp;&amp;</span> <span class="tok-variable">cinch-result</span> <span class="tok-operator">&lt;=</span> 65535 }</code><span class="doc-sig-links"><a href="#v-simd-u8x16-movemask" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L420" title="View source at line 420">Source</a></span></div>
 <div class="doc-body">
 
 Extract the sign bit of each of the 16 byte lanes into the low 16 bits of a U32.
@@ -1087,7 +1087,7 @@ Extract the sign bit of each of the 16 byte lanes into the low 16 bits of a U32.
 </article>
 
 <article class="doc-entry" id="v-simd-u8x16-splat">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-splat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-splat" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L344" title="View source at line 344">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-splat</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-splat" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L358" title="View source at line 358">Source</a></span></div>
 <div class="doc-body">
 
 Broadcast one U8 into all 16 byte lanes of a U128.
@@ -1096,7 +1096,7 @@ Broadcast one U8 into all 16 byte lanes of a U128.
 </article>
 
 <article class="doc-entry" id="v-simd-u8x16-sub">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-sub" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L363" title="View source at line 363">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-u8x16-sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-u8x16-sub" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L377" title="View source at line 377">Source</a></span></div>
 <div class="doc-body">
 
 Lane-wise wrapping subtraction on 16 U8 lanes.
@@ -1105,7 +1105,7 @@ Lane-wise wrapping subtraction on 16 U8 lanes.
 </article>
 
 <article class="doc-entry" id="v-simd-xar-u64x2">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-xar-u64x2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-xar-u64x2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2135" title="View source at line 2135">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">simd-xar-u64x2</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-simd-xar-u64x2" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L2149" title="View source at line 2149">Source</a></span></div>
 <div class="doc-body">
 
 Fused 2x64-bit XOR + rotate-right: lowers to `xar.2d` on ARMv8.2-SHA3 (`+sha3`) when rotate count is constant.
@@ -1114,7 +1114,7 @@ Fused 2x64-bit XOR + rotate-right: lowers to `xar.2d` on ARMv8.2-SHA3 (`+sha3`) 
 </article>
 
 <article class="doc-entry" id="v-wide-chacha20-xor-blocks-dma">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wide-chacha20-xor-blocks-dma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-wide-chacha20-xor-blocks-dma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L3474" title="View source at line 3474">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wide-chacha20-xor-blocks-dma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-wide-chacha20-xor-blocks-dma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L3488" title="View source at line 3488">Source</a></span></div>
 <div class="doc-body">
 
 XOR `[buf, buf + len)` in place with RFC 8439 ChaCha20 keystream using 32-byte key at `key-ptr`,
@@ -1126,7 +1126,7 @@ AVX2 (8-block), and 128-bit NEON/SSE2 portable baseline.
 </article>
 
 <article class="doc-entry" id="v-wide-find-byte-dma">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wide-find-byte-dma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-wide-find-byte-dma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L3260" title="View source at line 3260">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wide-find-byte-dma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-wide-find-byte-dma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L3274" title="View source at line 3274">Source</a></span></div>
 <div class="doc-body">
 
 Find the first byte equal to `needle` in `[addr, addr + len)`, returning `len` if absent.
@@ -1136,7 +1136,7 @@ Automatically dispatches across SME2 (512-bit), SVE, AVX-512BW, AVX2, and 128-bi
 </article>
 
 <article class="doc-entry" id="v-wide-vaes4x-round">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wide-vaes4x-round</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-wide-vaes4x-round" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L3524" title="View source at line 3524">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wide-vaes4x-round</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-wide-vaes4x-round" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L3538" title="View source at line 3538">Source</a></span></div>
 <div class="doc-body">
 
 Compute 4 parallel 128-bit AES encryption rounds from `state-ptr` and `rk-ptr` into `out-ptr` (64 bytes).
@@ -1145,7 +1145,7 @@ Compute 4 parallel 128-bit AES encryption rounds from `state-ptr` and `rk-ptr` i
 </article>
 
 <article class="doc-entry" id="v-wide-vpclmul4x">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wide-vpclmul4x</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-wide-vpclmul4x" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L3576" title="View source at line 3576">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wide-vpclmul4x</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-wide-vpclmul4x" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L3590" title="View source at line 3590">Source</a></span></div>
 <div class="doc-body">
 
 Compute 4 parallel 64x64->128 GF(2) carry-less products over low 64-bit lanes of 4 U128 pairs.
@@ -1154,7 +1154,7 @@ Compute 4 parallel 64x64->128 GF(2) carry-less products over low 64-bit lanes of
 </article>
 
 <article class="doc-entry" id="v-wide-xor-mask-dma">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wide-xor-mask-dma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-wide-xor-mask-dma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L3165" title="View source at line 3165">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">wide-xor-mask-dma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-wide-xor-mask-dma" title="Permalink">#</a><a href="/packages/stdlib/prim/wide/source/#L3179" title="View source at line 3179">Source</a></span></div>
 <div class="doc-body">
 
 XOR `[addr, addr + len)` in place with repeating little-endian 4-byte `mask`.

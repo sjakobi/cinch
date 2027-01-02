@@ -1,0 +1,13 @@
+peel: List Nat -> Option (List Nat)
+peel xs = case xs of
+  Nil -> None
+  Cons x rest -> Some rest
+
+walk: List Nat -> Nat
+walk xs = case peel xs of
+  None -> 0
+  Some ys -> 1 + walk ys
+
+
+main: Int
+main = if walk [1, 2, 3] == 3 then 0 else 1

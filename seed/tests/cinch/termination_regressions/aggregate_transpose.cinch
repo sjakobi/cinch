@@ -1,0 +1,21 @@
+-- expect: check
+import data/list (length-nat)
+import data/ordering
+transpose: forall a. List (List a) -> List (List a)
+transpose xss = case peel-column xss of
+  None -> Nil
+  Some p -> case p of
+    (column, rest) -> Cons column (transpose rest)
+
+peel-column: forall a. List (List a) -> Option (List a, List (List a))
+peel-column xss = case xss of
+  Nil -> None
+  Cons row rows -> case row of
+    Nil -> peel-column rows
+    Cons x xs -> case peel-column rows of
+      None -> Some (Cons x Nil, Cons xs Nil)
+      Some p -> case p of
+        (column, rest) -> Some (Cons x column, Cons xs rest)
+
+main: Int
+main = 0

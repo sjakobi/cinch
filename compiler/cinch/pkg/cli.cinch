@@ -72,7 +72,6 @@ is-builtin-stdlib: String -> Bool
 is-builtin-stdlib name =
   name == "cinch/stdlib" || name == "stdlib" || name == "cinch/base" || name == "cinch-base"
 
-#[diverges]
 ancestor-stdlib-paths: String -> Nat -> List String -> List String
 ancestor-stdlib-paths dir depth acc =
   if depth == 0 then reverse acc

@@ -33,7 +33,6 @@ find-stage4-binary = first-existing candidate-paths
 
 -- | Run `cinch stage4 <args...>` via the native single-process 18-core + Metal
 -- GPU engine, returning `(exit-ok, stdout)`.
-#[diverges]
 run-stage4-cli: List String -> [IO] (Bool, String)
 run-stage4-cli args = case find-stage4-binary of
   None ->

@@ -40,35 +40,106 @@
 //! untouched by the release, so a released block still reads its tag and
 //! its map.
 //!
-//! # Counts shared across tasks
+//! # Counts shared across tasks (Reversible Biased Perceus)
 //!
-//! A positive count is single-threaded: only one thread can reach the
-//! block, and its count changes with ordinary loads and stores. A negative
-//! count `-n` is atomic: `n` references, held by any number of threads,
-//! changed only by atomic read-modify-writes ([`cinch_dup_mt`],
-//! [`cinch_drop_mt`]). A block becomes atomic by marking, never the other
-//! way: [`cinch_mark_mt`] negates the count of every mortal block
-//! reachable from a task body before its thread starts (mark on spawn,
-//! section 8), so the marked set is closed under reachability and an
-//! unmarked block is reachable from one thread only. Blocks are immutable
-//! once built, apart from slots their maps do not scan (a memo cell's
-//! value, a knot's value), so a marked block never gains an unmarked
-//! child. A block allocated later is unmarked, and stays thread-local
-//! until a spawn marks it or a join hands it, with its finished task's
-//! whole history, to the joiner.
+//! ## Signed-RC state machine
 //!
-//! The count is the low `RC_BITS` of the header word, in two's
-//! complement. An atomic dup subtracts one from the whole word: the field
-//! of `-n` is `2^RC_BITS - n`, which never borrows from the kind above it.
-//! An atomic drop adds one, which carries into the kind only when it
-//! takes the last reference (`-1` to `0`); the thread that sees that
-//! carry owns the block alone, so it rewrites the header from the value
-//! its read-modify-write returned before anything reads the kind again.
-//! The orderings are `Arc`'s: a dup is relaxed (its caller already holds
-//! a reference, so the count cannot reach zero under it), a drop is a
-//! release, and the drop that takes the last reference is followed by an
-//! acquire fence, so every other thread's use of the block happens before
-//! its release.
+//! Every heap block carries a 35-bit two's-complement reference count in the
+//! low bits of its 64-bit header (`RC_SHIFT == 0`, followed by 5-bit `kind`
+//! and 24-bit `layout`):
+//!
+//! - `rc > 0` (`1 .. RC_FRAME_RELEASED - 1`): **single-threaded (ST)** count,
+//!   owned exclusively by one thread. Mutated with plain non-atomic stores
+//!   after a `load atomic monotonic` header read (which compiles to a single
+//!   ordinary `mov`/`ldr` on x86-64/ARM64 while remaining race-free if the
+//!   block is actually MT).
+//! - `rc == 0` (`RC_IMMORTAL`): **persistent / static / arena** block. Never
+//!   counted and never freed.
+//! - `rc < 0` (`-n`, `RC_MIN .. -1`): **multi-threaded (MT)** atomic count of
+//!   `n` references, shared across threads. `rc == -1` is the **sole-owned MT**
+//!   state (exactly one owning reference remains in the entire process).
+//! - `RC_FRAME` / `RC_FRAME_RELEASED`: stack-allocated frame blocks (see above).
+//!
+//! ## Asymmetric closure invariant (`MT -> ST` forbidden; `ST -> MT` allowed)
+//!
+//! [`cinch_mark_mt`] negates the count of every mortal ST block reachable from
+//! a shared root before another thread can observe it, establishing the
+//! **asymmetric closure invariant**:
+//!
+//! - **Forbidden (`MT -> ST`):** No MT block (`rc < 0`) may ever point to a
+//!   mortal ST block (`rc > 0`). Every mortal child reachable from an MT block
+//!   is itself MT (`rc < 0`).
+//! - **Allowed (`ST -> MT`):** An ST block (`rc > 0`) may freely point to MT
+//!   children (`rc < 0`).
+//!
+//! Because `ST -> MT` is permitted, **lazy O(1) sole-ownership demotion
+//! (`-1 -> +1`) requires zero reverse graph walk**: demoting a sole-owned
+//! parent from `-1` back to `+1` can never create an `MT -> ST` edge (zero
+//! parents point to it!), and any MT children remain `< 0` until they
+//! themselves become sole-owned (`rc == -1`) and heal lazily on contact.
+//!
+//! ## Owned-vs-borrowed soundness boundary
+//!
+//! Lazy `-1 -> +1` demotion is sound **if and only if the caller holds an
+//! owned reference** (1 unit of `|rc|`):
+//!
+//! - **`is_unique` ([`cinch_is_unique`], [`is_unique_or_demote`], and inline
+//!   `@cinch.typed.rc.unique` / `@cinch.rc.unique`)** and **`drop`
+//!   ([`cinch_drop`], [`cinch_drop_mt`], [`release_graph`], inline drop
+//!   helpers)**: the caller holds an *owned* reference. Observing `rc == -1`
+//!   proves `|-1| - 1 = 0` other owning references exist anywhere in the
+//!   universe—no other thread, no parent block, and no shared container holds
+//!   an owning reference, so zero borrowed references can exist on any other
+//!   thread either. Demoting `-1 -> +1` (restoring FBIP in-place reuse in
+//!   `is_unique`, or skipping `atomicrmw add` on final `drop`) is 100%
+//!   data-race-free and preserves `MT -> ST` forbidden.
+//! - **`dup` / `dup.n` ([`cinch_dup`], [`cinch_dup_mt`], inline dup helpers)**:
+//!   MUST NOT demote `-1 -> +2`! A caller may invoke `dup` on a *borrowed*
+//!   projection of a `rc == -1` child owned solely by an MT-shared `rc == -2`
+//!   parent (or inside `RwLock::read`, `MVar::read`, `CustomWaker::wake`, or
+//!   `par_map`). Two threads can concurrently call `dup(child)` while
+//!   `rc(child) == -1`, and the MT parent still points to `child`; demoting
+//!   there would both lose concurrent increments and violate `MT -> ST`
+//!   forbidden. All negative counts in `dup` therefore stay atomic
+//!   (`fetch_sub(1, Relaxed)`).
+//!
+//! ## C11 / RC11 acquire-release proof obligation
+//!
+//! The count occupies the low `RC_BITS` (35 bits) in two's complement. An
+//! atomic dup subtracts 1 (`fetch_sub(1, Relaxed)`), which never borrows from
+//! `kind`. An atomic drop adds 1 (`fetch_add(1, Release)`), which carries into
+//! `kind` only on the `-1 -> 0` transition; the winning thread repairs `kind`
+//! and `layout` from `old`.
+//!
+//! Because *every* mutation of a negative header is an atomic read-modify-write
+//! (`fetch_sub` or `fetch_add`, never a plain store), all negative-RC updates
+//! form a single uninterrupted C++20 `[intro.races]/14` **release sequence**
+//! headed by every prior thread's `Release` drop. Consequently, when a sole
+//! owner observes `rc == -1` via `load atomic monotonic` (`Ordering::Relaxed`)
+//! and executes `fence(Ordering::Acquire)`, C++20 `[atomics.fences]/2`
+//! guarantees that `fence(Acquire)` **synchronizes-with every prior thread's
+//! `Release` decrement** (and any prior spawn/channel/join happens-before).
+//! All prior reads and writes by other threads therefore happen-before the
+//! subsequent plain store `rc = +1`, in-place FBIP mutation, non-atomic ST RC
+//! updates, or deallocation.
+//!
+//! ## O(1) exclusive leaf move transfer ([`cinch_mark_mt_move`])
+//!
+//! When a caller performs an *exclusive move* across a synchronizing handoff
+//! (such as sending on a channel where the sender relinquishes its reference
+//! and the channel never duplicates the stored value), a block with
+//! `rc == +1` AND zero counted pointer children (`is_leaf_block`, `n_ptrs == 0`,
+//! e.g. `Bytes`, `Nat`, `Int`, flat scalar records/closures) can transfer in
+//! O(1) with zero header write and zero graph walk, remaining `rc == +1` (ST)
+//! on the receiving thread.
+//!
+//! **Soundness boundary:**
+//! 1. A `rc == +1` container with counted pointer children (`n_ptrs > 0`) MUST
+//!    NOT skip child walking, because its children may still be aliased
+//!    (`rc >= 2`) on the sending thread.
+//! 2. Non-exclusive [`cinch_mark_mt`] MUST still negate `rc == +1 -> -1` even
+//!    on leaves, because shared containers (`MVar`, `RwLock`, `CustomWaker`,
+//!    `TVar`) may subsequently duplicate the stored leaf concurrently.
 //!
 //! # Release
 //!
@@ -94,19 +165,19 @@
 //!
 //! # Marking
 //!
-//! [`cinch_mark_mt`] is a pointer-reversal walk too, over live blocks,
-//! and also needs no memory beyond them. A block's count must survive the
-//! walk (it only changes sign), so there is no field for a resume cursor.
-//! Instead the slot through which the walk descended holds the parent
-//! link tagged with [`MARK_LINK`] in its low two bits, a pattern no
+//! [`cinch_mark_mt`] uses a fixed local stack, then pointer reversal
+//! over live blocks. A block's count must survive the walk (it only
+//! changes sign), so there is no header field for a resume cursor.
+//! The slot through which the walk descended holds the parent
+//! link tagged with [`MARK_LINK`] in its low three bits, a pattern no
 //! scanned slot otherwise holds (a block word has its low three bits
 //! clear, an immediate its low bit set). Returning to a block, the walk
-//! finds that slot by scanning down from the top for the tag, restores
-//! the child's word in it, and resumes below it. Finding the slot costs
-//! the counted slots above it, so a block of `w` scanned words costs at
-//! most `w^2 / 2` extra reads in all; every block a map covers inline has
-//! at most 16 words, and a constructor with one counted child (a list
-//! cell) costs one. A block is marked when the walk first reaches it,
+//! restores the child's word and resumes below it. A small second
+//! stack records the slot for wide blocks alone, so even below a long
+//! list spine a nested array normally takes linear time. Narrow blocks
+//! and wide blocks beyond that stack scan down from the top for the
+//! tag, at worst `w^2 / 2` extra reads for `w` counted words.
+//! A block is marked when the walk first reaches it,
 //! before its children, so a shared child or a cycle through a scanned
 //! slot is visited once.
 //!
@@ -146,7 +217,12 @@ fn untag_block(word: i64) -> i64 {
 
 /// Local stack capacity for [`cinch_mark_mt`]'s fast path before spilling
 /// deeper subtrees to O(1)-stack pointer reversal.
-const MARK_STACK: usize = 64;
+const MARK_STACK: usize = 256;
+
+// Keep return cursors for wide blocks even when a deep spine has
+// exhausted the ordinary mark stack.
+const WIDE_MARK_STACK: usize = 8;
+const NARROW_WORDS: usize = 16;
 
 /// Low `RC_BITS` mask for in-place header count updates (`RC_SHIFT == 0`
 /// is asserted in `block_kinds.rs`).
@@ -173,7 +249,7 @@ unsafe fn is_leaf_block(p: *const u8, h: u64) -> bool {
         let l = block::layout(h);
         !block::shape_escaped(l) && block::shape_field_mask(l) == 0
     } else if k == block::KIND_ARRAY {
-        let entry = unsafe { p.cast::<u64>().read() };
+        let entry = unsafe { p.cast::<u64>().read() } & crate::arrays::ARRAY_FORMAT_MASK;
         entry == SCAN_RAW || entry > block::SCAN_TOBJ
     } else {
         matches!(
@@ -243,8 +319,69 @@ fn check(word: i64, h: u64) {
     }
 }
 
+/// Test whether the caller holds the sole owning reference to the heap block
+/// at `p`, lazily demoting a sole-owned MT block (`rc == -1`) back to
+/// single-threaded (`rc == +1`) in O(1) with zero atomic RMW.
+///
+/// # Safety
+///
+/// `p` is the payload pointer of a live block whose **owned** reference the
+/// caller holds (NEVER a borrowed projection from an MT-shared parent or
+/// container). Because the caller owns 1 reference and `|-1| == 1`, zero other
+/// owners, parents, or borrows can exist anywhere in the process; `fence(Acquire)`
+/// synchronizes with every prior thread's `Release` decrement in the RMW release
+/// sequence before the plain store restores `rc = +1` (preserving `kind` and
+/// `layout`) and before any subsequent FBIP in-place mutation.
+#[inline]
+pub(crate) unsafe fn is_unique_or_demote(p: *mut u8) -> bool {
+    let h = unsafe { block::read_header(p) };
+    match block::rc(h) {
+        block::RC_FRESH => true,
+        -1 => {
+            fence(Ordering::Acquire);
+            let demoted = with_rc(h, block::RC_FRESH);
+            debug_assert_eq!(
+                demoted,
+                block::header(block::RC_FRESH, block::kind(h), block::layout(h))
+            );
+            unsafe { block::write_header(p, demoted) };
+            true
+        }
+        _ => false,
+    }
+}
+
+/// Test whether `word` is a uniquely owned heap block (`rc == +1`, or
+/// sole-owned MT `rc == -1` which is lazily demoted to `+1` in O(1) after an
+/// `Acquire` fence). Returns `1` if unique and `0` otherwise.
+///
+/// # Safety
+///
+/// `word` is 0, an immediate, or a live block word whose **owned** reference
+/// the caller holds (never a borrowed projection of a shared parent).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_is_unique(word: i64) -> i64 {
+    if !is_block_word(word) {
+        return 0;
+    }
+    let raw = untag_block(word);
+    let p = raw as usize as *mut u8;
+    if crate::heap::rc_debug() {
+        let h = unsafe { block::read_header(p) };
+        check(raw, h);
+    }
+    i64::from(unsafe { is_unique_or_demote(p) })
+}
+
 /// Add one reference to the block behind `word`. Immediates, 0 and
 /// immortal blocks are ignored.
+///
+/// All negative counts (including `-1`) take [`dup_atomic`] (`fetch_sub(1,
+/// Relaxed)`): `dup` may be called on a *borrowed* projection of a `rc == -1`
+/// child held inside an MT-shared `rc == -2` parent (or inside `RwLock::read`,
+/// `MVar::read`, `CustomWaker::wake`, or `par_map`), so demoting `-1 -> +2`
+/// here would race with concurrent `dup`s and violate the `MT -> ST` forbidden
+/// closure invariant.
 ///
 /// # Safety
 ///
@@ -272,6 +409,7 @@ pub unsafe extern "C" fn cinch_dup(word: i64) {
             debug_assert_eq!(next, block::header(n + 1, block::kind(h), block::layout(h)));
             unsafe { block::write_header(p, next) };
         }
+        // All MT counts (`<= -1`), including `-1`, MUST stay atomic (see doc above).
         _ => unsafe { dup_atomic(p) },
     }
 }
@@ -280,10 +418,16 @@ pub unsafe extern "C" fn cinch_dup(word: i64) {
 /// only it kept alive) when that was the last. Immediates, 0 and immortal
 /// blocks are ignored.
 ///
+/// When `rc == -1`, the caller consumes the *sole* remaining owning reference
+/// (`|-1| - 1 = 0` other owners, parents, or borrows anywhere). Rather than
+/// issuing an `atomicrmw add`, we pair with prior `Release` decrements via
+/// `fence(Acquire)`, restore `RC_FRESH` (`+1`, preserving `kind` and `layout`),
+/// and enter [`release`] directly with zero atomic RMW.
+///
 /// # Safety
 ///
-/// `word` is 0, an immediate, or a live block word whose reference the
-/// caller owns and does not use again.
+/// `word` is 0, an immediate, or a live block word whose **owned** reference
+/// the caller owns and does not use again.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_drop(word: i64) {
     if !is_block_word(word) {
@@ -308,9 +452,22 @@ pub unsafe extern "C" fn cinch_drop(word: i64) {
             debug_assert_eq!(next, block::header(n - 1, block::kind(h), block::layout(h)));
             unsafe { block::write_header(p, next) };
         }
+        // Sole-owned MT block (`rc == -1`): skip `atomicrmw add`, acquire prior
+        // Release drops, restore `+1` preserving kind/layout, and release directly.
+        -1 => {
+            fence(Ordering::Acquire);
+            let restored = with_rc(h, block::RC_FRESH);
+            debug_assert_eq!(
+                restored,
+                block::header(block::RC_FRESH, block::kind(h), block::layout(h))
+            );
+            unsafe { block::write_header(p, restored) };
+            unsafe { release(p, restored, debug) };
+        }
         _ => unsafe { drop_atomic(p, debug) },
     }
 }
+
 
 /// Release the block behind `word`, whose count is one: the reference
 /// being dropped is its last. This is the zero-crossing path of an
@@ -478,21 +635,37 @@ pub unsafe extern "C" fn cinch_dup_mt(word: i64) {
 /// (negative), releasing it when this was the last reference on any
 /// thread. This is the shared path of an inlined drop.
 ///
+/// When `rc == -1`, the caller consumes the sole remaining owning reference
+/// (`|-1| - 1 = 0` other owners anywhere): skip `atomicrmw add`, pair with
+/// prior `Release` drops via `fence(Acquire)`, restore `+1`, and release.
+///
 /// # Safety
 ///
-/// `word` is a live block word with a negative count whose reference the
-/// caller owns and does not use again.
+/// `word` is a live block word with a negative count whose **owned** reference
+/// the caller owns and does not use again.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_drop_mt(word: i64) {
     let raw = untag_block(word);
     let p = raw as usize as *mut u8;
     let debug = crate::heap::rc_debug();
+    let h = unsafe { block::read_header(p) };
+    let rc = block::rc(h);
     if debug {
-        let h = unsafe { block::read_header(p) };
         check(raw, h);
-        if block::rc(h) >= 0 {
+        if rc >= 0 {
             corrupt();
         }
+    }
+    if rc == -1 {
+        fence(Ordering::Acquire);
+        let restored = with_rc(h, block::RC_FRESH);
+        debug_assert_eq!(
+            restored,
+            block::header(block::RC_FRESH, block::kind(h), block::layout(h))
+        );
+        unsafe { block::write_header(p, restored) };
+        unsafe { release(p, restored, debug) };
+        return;
     }
     unsafe { drop_atomic(p, debug) }
 }
@@ -544,7 +717,8 @@ fn atomic_rc_overflow() -> ! {
 #[inline]
 unsafe fn dup_atomic(p: *mut u8) {
     record_atomic_rc();
-    let old = unsafe { block::header_cell(p) }.fetch_sub(1, Ordering::Relaxed);
+    let hdr = unsafe { p.sub(block::HEADER_BYTES).cast::<u64>() };
+    let old = unsafe { crate::sys::atomic::fetch_sub_u64(hdr, 1, Ordering::Relaxed) };
     if block::rc(old) <= block::RC_ATOMIC_OVERFLOW {
         atomic_rc_overflow();
     }
@@ -575,7 +749,8 @@ unsafe fn drop_atomic(p: *mut u8, debug: bool) {
 #[inline]
 unsafe fn take_atomic(p: *mut u8) -> Option<u64> {
     record_atomic_rc();
-    let old = unsafe { block::header_cell(p) }.fetch_add(1, Ordering::Release);
+    let hdr = unsafe { p.sub(block::HEADER_BYTES).cast::<u64>() };
+    let old = unsafe { crate::sys::atomic::fetch_add_u64(hdr, 1, Ordering::Release) };
     if block::rc(old) != -1 {
         return None;
     }
@@ -593,12 +768,63 @@ unsafe fn take_atomic(p: *mut u8) -> Option<u64> {
     Some(restored)
 }
 
+/// Prepare `word` for an **exclusive cross-thread move transfer** (e.g.,
+/// channel send where the sender relinquishes its reference and the channel
+/// never duplicates the stored value).
+///
+/// # O(1) zero-write, zero-walk fast path for unique leaves
+///
+/// If `word` is a uniquely owned (`rc == +1`) leaf block (`is_leaf_block`,
+/// `n_ptrs == 0` — e.g. `Bytes`, `Nat`, `Int`, flat scalar records/closures),
+/// this function returns immediately in O(1) without negating `rc` or walking
+/// anything: the block remains single-threaded (`rc == +1`) across the
+/// caller's synchronizing handoff (such as a mutex unlock -> lock).
+///
+/// # Soundness boundary
+///
+/// 1. **Aliased leaves (`rc >= 2`):** Another reference still lives on the
+///    sending thread, so we fall through to [`cinch_mark_mt`] (`+n -> -n`).
+/// 2. **Non-leaf containers (`rc == +1`, `n_ptrs > 0`):** Even though the
+///    outer container is uniquely owned, its counted children may still be
+///    aliased (`rc >= 2`) on the sending thread! We MUST fall through to
+///    [`cinch_mark_mt`] so every reachable mortal child is marked atomic.
+/// 3. **Non-exclusive containers (`MVar`, `RwLock`, `CustomWaker`, `TVar`):**
+///    Callers that may later duplicate a stored value from multiple threads
+///    MUST call [`cinch_mark_mt`], NEVER `cinch_mark_mt_move`.
+///
+/// # Safety
+///
+/// `word` is 0, an immediate, or a live block word whose **owned** reference
+/// is being moved exclusively to a single future owner via a synchronizing
+/// handoff, and every unmarked block reachable from it is currently reachable
+/// from this thread only.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_mark_mt_move(word: i64) {
+    if !is_block_word(word) {
+        return;
+    }
+    let raw = untag_block(word);
+    let p = raw as usize as *const u8;
+    let h = unsafe { block::read_header(p) };
+    if crate::heap::rc_debug() {
+        check(raw, h);
+    }
+    if block::rc(h) == block::RC_FRESH && unsafe { is_leaf_block(p, h) } {
+        return;
+    }
+    unsafe { cinch_mark_mt(word) };
+}
+
 /// Make every mortal block reachable from `word` atomically counted: the
 /// mark on spawn of design/reclamation.md section 8. The task runtime
 /// calls it on a body closure before the body's thread exists, and the
 /// thread's creation publishes the marks to it. The walk stops at
 /// immortal blocks, which are never counted, and at blocks already
 /// marked, whose reachable blocks are all marked already (module docs).
+///
+/// Unlike [`cinch_mark_mt_move`], this function ALWAYS negates `rc == +1`
+/// leaves to `-1` because callers (`MVar`, `RwLock`, `CustomWaker`, `TVar`,
+/// `view_force`) may subsequently duplicate the stored leaf across threads.
 ///
 /// Uses a fixed 64-entry local stack for the common depth <= 64 case
 /// (zero heap slot mutation and O(1) returns without rescanning), with
@@ -626,14 +852,20 @@ pub unsafe extern "C" fn cinch_mark_mt(word: i64) {
     }
     let mut stack = [std::mem::MaybeUninit::<(*mut u8, usize)>::uninit(); MARK_STACK];
     let mut sp: usize = 0;
-    // The slots of `cur` still to visit, or `None` on a fresh visit.
-    let mut resume: Option<usize> = None;
+    // Lazy heap overflow stack so deep non-cons graphs stay read-only
+    // and O(1) per pop; pointer reversal remains strictly as an OOM fallback.
+    let mut overflow: Vec<(*mut u8, usize)> = Vec::new();
+    // The next slot of `cur` to visit (0 on a fresh visit). Scanning
+    // low-to-high lets `Cons(head, tail)` visit `head` first and
+    // tail-descend on `tail` in O(1) stack depth without spilling.
+    let mut resume: usize = 0;
     loop {
         let scan = unsafe { Scan::of(cur, h) };
-        let mut next = resume.take().unwrap_or_else(|| scan.words());
+        let mut next = resume;
+        resume = 0;
         let mut child: Option<(*mut u8, u64, usize)> = None;
-        while let Some((at, _)) = scan.counted_below(next) {
-            next = at;
+        while let Some((at, _)) = scan.counted_from(next) {
+            next = at + 1;
             let w = unsafe { cur.cast::<i64>().add(at).read() };
             if is_block_word(w) {
                 let cw = untag_block(w);
@@ -642,13 +874,13 @@ pub unsafe extern "C" fn cinch_mark_mt(word: i64) {
                     if unsafe { is_leaf_block(c, ch) } {
                         continue;
                     }
-                    child = Some((c, ch, at));
+                    child = Some((c, ch, next));
                     break;
                 }
             }
         }
-        if let Some((c, ch, at)) = child {
-            if scan.counted_below(at).is_none() {
+        if let Some((c, ch, after)) = child {
+            if scan.counted_from(after).is_none() {
                 // `at` is the last counted slot of `cur`: tail-descend
                 // without consuming a stack entry.
                 cur = c;
@@ -656,28 +888,36 @@ pub unsafe extern "C" fn cinch_mark_mt(word: i64) {
                 continue;
             }
             if sp < MARK_STACK {
-                stack[sp].write((cur, at));
+                stack[sp].write((cur, after));
                 sp += 1;
                 cur = c;
                 h = ch;
                 continue;
             }
-            // Depth exceeded `MARK_STACK`: mark the entire subtree rooted
-            // at `c` using strictly O(1)-stack pointer reversal, then
-            // resume scanning `cur` below `at`.
+            if overflow.try_reserve(1).is_ok() {
+                overflow.push((cur, after));
+                cur = c;
+                h = ch;
+                continue;
+            }
+            // Out of memory for the overflow stack: mark the subtree
+            // rooted at `c` using strictly O(1)-stack pointer reversal.
             unsafe { mark_mt_pointer_reversal(c, ch) };
-            resume = Some(at);
+            resume = after;
             continue;
         }
-        if sp == 0 {
+        let (parent, after) = if let Some(entry) = overflow.pop() {
+            entry
+        } else if sp == 0 {
             return;
-        }
-        sp -= 1;
-        // SAFETY: `stack[0..sp]` was written before `sp` was incremented.
-        let (parent, at) = unsafe { stack[sp].assume_init() };
+        } else {
+            sp -= 1;
+            // SAFETY: `stack[0..sp]` was written before `sp` was incremented.
+            unsafe { stack[sp].assume_init() }
+        };
         cur = parent;
         h = unsafe { block::read_header(cur) };
-        resume = Some(at);
+        resume = after;
     }
 }
 
@@ -694,6 +934,8 @@ pub unsafe extern "C" fn cinch_mark_mt(word: i64) {
 unsafe fn mark_mt_pointer_reversal(root: *mut u8, mut h: u64) {
     let mut cur = root;
     let mut parent: *mut u8 = std::ptr::null_mut();
+    let mut wide_slots = [0usize; WIDE_MARK_STACK];
+    let mut wide_depth = 0usize;
     // The slots of `cur` still to visit, or `None` on a fresh visit.
     let mut resume: Option<usize> = None;
     loop {
@@ -718,6 +960,14 @@ unsafe fn mark_mt_pointer_reversal(root: *mut u8, mut h: u64) {
                 if unsafe { is_leaf_block(c, ch) } {
                     continue;
                 }
+                // Count every pending wide parent, including overflow.
+                // Its word count is unchanged when we unwind the link.
+                if scan.words() > NARROW_WORDS {
+                    if let Some(cursor) = wide_slots.get_mut(wide_depth) {
+                        *cursor = at;
+                    }
+                    wide_depth += 1;
+                }
                 unsafe { slot.write(parent as usize as i64 | MARK_LINK) };
                 child = Some((c, ch));
                 break;
@@ -739,6 +989,13 @@ unsafe fn mark_mt_pointer_reversal(root: *mut u8, mut h: u64) {
         h = unsafe { block::read_header(cur) };
         let pscan = unsafe { Scan::of(cur, h) };
         let mut at = pscan.words();
+        if at > NARROW_WORDS {
+            wide_depth -= 1;
+            if let Some(cursor) = wide_slots.get(wide_depth) {
+                // counted_below is exclusive. Start on the link itself.
+                at = *cursor + 1;
+            }
+        }
         let link = loop {
             let Some((slot, _)) = pscan.counted_below(at) else {
                 corrupt();
@@ -846,12 +1103,14 @@ pub(crate) unsafe fn take_field(word: i64, slot: usize) -> i64 {
     }
     let at = unsafe { p.cast::<i64>().add(slot) };
     let field = unsafe { at.read() };
-    if block::rc(h) == block::RC_FRESH {
-        // Only the caller can reach the block: the slot gives its
+    if unsafe { is_unique_or_demote(p) } {
+        // Only the caller can reach the block (either `rc == +1` or lazily
+        // demoted `-1 -> +1` after `fence(Acquire)`): the slot gives its
         // reference up, and 0 is a word the release skips.
+        let fresh_h = with_rc(h, block::RC_FRESH);
         unsafe {
             at.write(0);
-            release(p, h, crate::heap::rc_debug());
+            release(p, fresh_h, crate::heap::rc_debug());
         }
     } else {
         if unsafe { field_counted(word, slot) } {
@@ -876,18 +1135,89 @@ pub(crate) unsafe fn take_field(word: i64, slot: usize) -> i64 {
 unsafe fn release(root: *mut u8, h: u64, debug: bool) {
     let local = crate::small::local();
     if block::kind(h) == block::KIND_FINALIZED || unsafe { is_leaf_block(root, h) } {
-        unsafe { dispose_fast(root, h, debug, local) };
+        unsafe { dispose_fast(root, h, debug, local, None) };
         return;
     }
     unsafe { release_graph(root, h, debug, local) };
+}
+
+struct ReleaseBatch<'a> {
+    local: Option<&'a crate::small::Heap>,
+    blocks: u64,
+    bytes: usize,
+}
+
+impl Drop for ReleaseBatch<'_> {
+    #[inline]
+    fn drop(&mut self) {
+        crate::heap::finish_release_batch(self.local, self.blocks, self.bytes);
+    }
+}
+
+/// Local stack capacity for [`release_graph`]'s fast path before spilling
+/// deeper subtrees to O(1)-stack pointer reversal.
+const RELEASE_STACK: usize = 64;
+
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn dispose_inline_shaped_block(
+    p: *mut u8,
+    h: u64,
+    debug: bool,
+    local: Option<&crate::small::Heap>,
+    local_ptr: *const crate::small::Heap,
+    fast_free: bool,
+    range_base: usize,
+    range_len: usize,
+    batch: &mut crate::small::RemoteBatch,
+    stats: &mut ReleaseBatch<'_>,
+) {
+    if fast_free {
+        let base = unsafe { p.sub(block::HEADER_BYTES) };
+        if (base as usize).wrapping_sub(range_base) < range_len {
+            let sz = unsafe { crate::small::free_small_counted(base, local_ptr, batch) };
+            stats.blocks += 1;
+            stats.bytes += sz;
+            return;
+        }
+    }
+    unsafe { dispose(p, h, debug, local) };
+}
+
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn dispose_graph_block(
+    p: *mut u8,
+    h: u64,
+    debug: bool,
+    local: Option<&crate::small::Heap>,
+    local_ptr: *const crate::small::Heap,
+    fast_free: bool,
+    range_base: usize,
+    range_len: usize,
+    batch: &mut crate::small::RemoteBatch,
+    stats: &mut ReleaseBatch<'_>,
+) {
+    if fast_free && unsafe { crate::abi::can_free_directly(p, h) } {
+        let base = unsafe { p.sub(block::HEADER_BYTES) };
+        if (base as usize).wrapping_sub(range_base) < range_len {
+            let sz = unsafe { crate::small::free_small_counted(base, local_ptr, batch) };
+            stats.blocks += 1;
+            stats.bytes += sz;
+            return;
+        }
+    }
+    unsafe { dispose(p, h, debug, local) };
 }
 
 /// The iterative release (module docs) for a non-leaf block `root` whose
 /// header is `h`: free `root` and every block only it kept alive, children
 /// before parents, slots in reverse order.
 ///
-/// Leaf children are disposed inline without parking `cur`, avoiding two
-/// header writes, a slot write, and a rescan per leaf child.
+/// Uses a fixed 64-entry L1-hot local stack for inline-shaped parents (zero
+/// pointer-reversal writes/re-reads/re-masks for depth <= 64) with seamless
+/// O(1)-stack pointer-reversal fallback beyond depth 64 or across non-inline
+/// blocks. Leaf children are disposed inline without parking `cur`.
 ///
 /// # Safety
 ///
@@ -904,25 +1234,45 @@ unsafe fn release_graph(
     if !live_kind(block::kind(h)) {
         corrupt();
     }
+    // Batch only the return of dead small blocks to other heaps and the
+    // per-walk freed-block/byte tally. Counts, finalizers and local reuse
+    // retain the walk's normal order.
+    let fast_free = !debug && !recording_disposal_order() && crate::heap::fast_free_enabled();
+    let tail_free = !debug && !recording_disposal_order();
+    let forward = release_forward(tail_free);
+    let (range_base, range_len) = crate::small::range_snapshot();
+    let local_ptr = local.map_or(std::ptr::null(), |hp| hp as *const crate::small::Heap);
+    let mut batch = crate::small::RemoteBatch::default();
+    let mut stats = ReleaseBatch {
+        local,
+        blocks: 0,
+        bytes: 0,
+    };
+    let mut stack = [std::mem::MaybeUninit::<(*mut u8, u64, u64)>::uninit(); RELEASE_STACK];
+    let mut sp: usize = 0;
     let mut cur = root;
+    let mut cur_mask = unsafe { block::inline_tobj_mask(cur, h) };
     let mut parent: *mut u8 = std::ptr::null_mut();
-    // The slots of `cur` still to visit, or `None` on a fresh visit.
+    // The slots of `cur` still to visit (non-inline path only), or `None` on a fresh visit.
     let mut resume: Option<usize> = None;
     'outer: loop {
-        let mut child: Option<(*mut u8, u64)> = None;
-        if let Some(mut mask) = unsafe { block::inline_tobj_mask(cur, h) } {
+        if let Some(mut mask) = cur_mask {
             // Fast path for inline shaped blocks (`CTOR`, `CLOSURE`, `DICT`
             // with `!shape_escaped`): walk the 1-bit counted-slot mask directly
-            // without SWAR `counted_codes` expansion, and test `mask == 0` for
-            // tail-free descent.
-            if let Some(limit) = resume.take() {
-                if limit < 64 {
-                    mask &= (1u64 << limit) - 1;
-                }
-            }
+            // without SWAR `counted_codes` expansion. When no finalizers exist,
+            // scan low-to-high so recursive tails (`Cons.tail`, `JObj.rest`,
+            // `JArr.rest`, `UArg.rest`) visit LAST with `mask == 0` and trigger
+            // tail-free descent on 100% of spine cells.
             while mask != 0 {
-                let at = 63 - mask.leading_zeros() as usize;
-                mask ^= 1u64 << at;
+                let at = if forward {
+                    let tz = mask.trailing_zeros() as usize;
+                    mask &= mask - 1;
+                    tz
+                } else {
+                    let lz = 63 - mask.leading_zeros() as usize;
+                    mask ^= 1u64 << lz;
+                    lz
+                };
                 let slot = unsafe { cur.cast::<i64>().add(at) };
                 let w = unsafe { slot.read() };
                 if !is_block_word(w) {
@@ -946,20 +1296,94 @@ unsafe fn release_graph(
                         unsafe { block::write_header(c, dec) };
                         None
                     }
+                    // Sole-owned MT child: dying `cur` holds the last ref; skip
+                    // `atomicrmw add`, acquire prior Release drops, restore `+1`.
+                    -1 => {
+                        fence(Ordering::Acquire);
+                        let restored = with_rc(ch, block::RC_FRESH);
+                        unsafe { block::write_header(c, restored) };
+                        Some(restored)
+                    }
                     _ => unsafe { take_atomic(c) },
                 };
                 if let Some(ch) = dying {
+                    if let Some(cm) = unsafe { block::inline_tobj_mask(c, ch) } {
+                        if cm == 0 {
+                            unsafe {
+                                dispose_inline_shaped_block(
+                                    c, ch, debug, local, local_ptr, fast_free, range_base,
+                                    range_len, &mut batch, &mut stats,
+                                )
+                            };
+                            continue;
+                        }
+                        if tail_free && mask == 0 {
+                            unsafe {
+                                dispose_inline_shaped_block(
+                                    cur, h, debug, local, local_ptr, fast_free, range_base,
+                                    range_len, &mut batch, &mut stats,
+                                )
+                            };
+                            cur = c;
+                            h = ch;
+                            cur_mask = Some(cm);
+                            continue 'outer;
+                        }
+                        if parent.is_null() && sp < RELEASE_STACK {
+                            stack[sp].write((cur, h, mask));
+                            sp += 1;
+                            cur = c;
+                            h = ch;
+                            cur_mask = Some(cm);
+                            continue 'outer;
+                        }
+                        let parked = with_rc(h, at as i64);
+                        debug_assert_eq!(
+                            parked,
+                            block::header(at as i64, block::kind(h), block::layout(h))
+                        );
+                        unsafe {
+                            block::write_header(cur, parked);
+                            slot.write(parent as usize as i64);
+                        }
+                        parent = cur;
+                        cur = c;
+                        h = ch;
+                        cur_mask = Some(cm);
+                        continue 'outer;
+                    }
                     if block::kind(ch) == block::KIND_FINALIZED || unsafe { is_leaf_block(c, ch) } {
-                        unsafe { dispose_fast(c, ch, debug, local) };
+                        unsafe {
+                            dispose_graph_block(
+                                c, ch, debug, local, local_ptr, fast_free, range_base, range_len,
+                                &mut batch, &mut stats,
+                            )
+                        };
                         continue;
                     }
                     if !live_kind(block::kind(ch)) {
                         corrupt();
                     }
-                    if !debug && !recording_disposal_order() && mask == 0 {
-                        unsafe { dispose_fast(cur, h, debug, local) };
+                    if tail_free && mask == 0 {
+                        unsafe {
+                            dispose_inline_shaped_block(
+                                cur, h, debug, local, local_ptr, fast_free, range_base, range_len,
+                                &mut batch, &mut stats,
+                            )
+                        };
                         cur = c;
                         h = ch;
+                        cur_mask = None;
+                        resume = None;
+                        continue 'outer;
+                    }
+                    if parent.is_null() && sp < RELEASE_STACK {
+                        stack[sp].write((cur, h, mask));
+                        sp += 1;
+                        cur = c;
+                        h = ch;
+                        cur_mask = None;
+                        resume = None;
                         continue 'outer;
                     }
                     let parked = with_rc(h, at as i64);
@@ -971,10 +1395,20 @@ unsafe fn release_graph(
                         block::write_header(cur, parked);
                         slot.write(parent as usize as i64);
                     }
-                    child = Some((c, ch));
-                    break;
+                    parent = cur;
+                    cur = c;
+                    h = ch;
+                    cur_mask = None;
+                    resume = None;
+                    continue 'outer;
                 }
             }
+            unsafe {
+                dispose_inline_shaped_block(
+                    cur, h, debug, local, local_ptr, fast_free, range_base, range_len, &mut batch,
+                    &mut stats,
+                )
+            };
         } else {
             let scan = unsafe { Scan::of(cur, h) };
             let mut next = resume.take().unwrap_or_else(|| scan.words());
@@ -1016,28 +1450,60 @@ unsafe fn release_graph(
                         unsafe { block::write_header(c, dec) };
                         None
                     }
+                    // Sole-owned MT child: dying `cur` holds the last ref; skip
+                    // `atomicrmw add`, acquire prior Release drops, restore `+1`.
+                    -1 => {
+                        fence(Ordering::Acquire);
+                        let restored = with_rc(ch, block::RC_FRESH);
+                        unsafe { block::write_header(c, restored) };
+                        Some(restored)
+                    }
                     // Shared with other threads: whichever drop takes the last
                     // reference frees it, here or there.
                     _ => unsafe { take_atomic(c) },
                 };
                 if let Some(ch) = dying {
-                    if block::kind(ch) == block::KIND_FINALIZED || unsafe { is_leaf_block(c, ch) } {
-                        // Leaf child: dispose directly without parking `cur`.
-                        unsafe { dispose(c, ch, debug, local) };
+                    let child_mask = unsafe { block::inline_tobj_mask(c, ch) };
+                    if child_mask == Some(0) {
+                        unsafe {
+                            dispose_inline_shaped_block(
+                                c, ch, debug, local, local_ptr, fast_free, range_base, range_len,
+                                &mut batch, &mut stats,
+                            )
+                        };
                         continue;
                     }
-                    if !live_kind(block::kind(ch)) {
-                        corrupt();
+                    if child_mask.is_none() {
+                        if block::kind(ch) == block::KIND_FINALIZED || unsafe { is_leaf_block(c, ch) } {
+                            // Leaf child: dispose directly without parking `cur`.
+                            unsafe {
+                                dispose_graph_block(
+                                    c, ch, debug, local, local_ptr, fast_free, range_base,
+                                    range_len, &mut batch, &mut stats,
+                                )
+                            };
+                            continue;
+                        }
+                        if !live_kind(block::kind(ch)) {
+                            corrupt();
+                        }
                     }
                     // Tail-free: when `cur` has no remaining counted fields below
                     // `at`, dispose `cur` immediately and descend into `c` without
                     // parking `cur` or writing `parent` (single forward pass on
                     // lists and right-leaning spines). Disabled under `RC_DEBUG`
                     // and when test-only disposal-order logging (`freed_by`) is active.
-                    if !debug && !recording_disposal_order() && scan.counted_below(at).is_none() {
-                        unsafe { dispose(cur, h, debug, local) };
+                    if tail_free && scan.counted_below(at).is_none() {
+                        unsafe {
+                            dispose_graph_block(
+                                cur, h, debug, local, local_ptr, fast_free, range_base, range_len,
+                                &mut batch, &mut stats,
+                            )
+                        };
                         cur = c;
                         h = ch;
+                        cur_mask = child_mask;
+                        resume = None;
                         continue 'outer;
                     }
                     // `c` dies and may have children: park `cur` (its cursor in
@@ -1051,28 +1517,59 @@ unsafe fn release_graph(
                         block::write_header(cur, parked);
                         slot.write(parent as usize as i64);
                     }
-                    child = Some((c, ch));
-                    break;
+                    parent = cur;
+                    cur = c;
+                    h = ch;
+                    cur_mask = child_mask;
+                    resume = None;
+                    continue 'outer;
                 }
             }
+            unsafe {
+                dispose_graph_block(
+                    cur, h, debug, local, local_ptr, fast_free, range_base, range_len, &mut batch,
+                    &mut stats,
+                )
+            };
         }
-        if let Some((c, ch)) = child {
-            parent = cur;
-            cur = c;
-            h = ch;
-            continue;
-        }
-        unsafe { dispose_fast(cur, h, debug, local) };
-        if parent.is_null() {
+        if !parent.is_null() {
+            // Return to the pointer-reversed parent: its cursor names the slot
+            // holding its own parent link. Restore a mortal count immediately
+            // because parking at slot `0` stores `0` (`RC_IMMORTAL`) in the
+            // count field, which would otherwise mislead `block::payload_bytes`
+            // when freeing a non-`small` (e.g. `#[global-heap]` / custom-heap)
+            // shaped block under `RC_DEBUG`.
+            cur = parent;
+            h = unsafe { block::read_header(cur) };
+            let at = block::rc(h) as usize;
+            parent = unsafe { cur.cast::<i64>().add(at).read() } as usize as *mut u8;
+            h = with_rc(h, block::RC_FRESH);
+            unsafe { block::write_header(cur, h) };
+            if let Some(mut m) = unsafe { block::inline_tobj_mask(cur, h) } {
+                if forward {
+                    if at + 1 < 64 {
+                        m &= !((1u64 << (at + 1)) - 1);
+                    } else {
+                        m = 0;
+                    }
+                } else if at < 64 {
+                    m &= (1u64 << at) - 1;
+                }
+                cur_mask = Some(m);
+            } else {
+                cur_mask = None;
+                resume = Some(at);
+            }
+        } else if sp > 0 {
+            sp -= 1;
+            // SAFETY: `stack[0..sp]` was written before `sp` was incremented.
+            let (p_cur, p_h, p_mask) = unsafe { stack[sp].assume_init() };
+            cur = p_cur;
+            h = p_h;
+            cur_mask = Some(p_mask);
+        } else {
             return;
         }
-        // Return to the parent: its cursor names the slot holding its own
-        // parent link.
-        cur = parent;
-        h = unsafe { block::read_header(cur) };
-        let at = block::rc(h) as usize;
-        parent = unsafe { cur.cast::<i64>().add(at).read() } as usize as *mut u8;
-        resume = Some(at);
     }
 }
 
@@ -1087,15 +1584,17 @@ unsafe fn release_graph(
 /// `p` is a dead heap block whose children have been released; `debug`
 /// and `local` are as [`block::free_in`] takes them.
 #[inline(always)]
-unsafe fn dispose_fast(p: *mut u8, h: u64, debug: bool, local: Option<&crate::small::Heap>) {
-    let k = block::kind(h);
-    // A finalized block is shaped too, but its reclaimer runs in `dispose`.
+unsafe fn dispose_fast(
+    p: *mut u8,
+    h: u64,
+    debug: bool,
+    local: Option<&crate::small::Heap>,
+    batch: Option<&mut crate::small::RemoteBatch>,
+) {
     if !debug
         && !recording_disposal_order()
-        && block::kind_has_shape(k)
-        && k != block::KIND_FINALIZED
-        && !block::shape_escaped(block::layout(h))
-        && unsafe { crate::heap::try_free_small_fast(local, p.sub(block::HEADER_BYTES)) }
+        && unsafe { crate::abi::can_free_directly(p, h) }
+        && unsafe { crate::heap::try_free_small_fast(local, p.sub(block::HEADER_BYTES), batch) }
     {
         return;
     }
@@ -1133,6 +1632,9 @@ thread_local! {
     /// The blocks this thread's releases freed, in order, while a test
     /// records them.
     static FREE_LOG: std::cell::RefCell<Option<Vec<usize>>> = const { std::cell::RefCell::new(None) };
+    /// Optional per-thread override for `release_graph` low-to-high traversal
+    /// so unit tests exercise both forward and reverse modes deterministically.
+    static FORCE_RELEASE_FORWARD: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }
 
 #[cfg(test)]
@@ -1147,6 +1649,623 @@ const fn recording_disposal_order() -> bool {
     false
 }
 
+#[inline(always)]
+fn release_forward(tail_free: bool) -> bool {
+    #[cfg(test)]
+    if let Some(forced) = FORCE_RELEASE_FORWARD.with(std::cell::Cell::get) {
+        return forced;
+    }
+    tail_free && !crate::finalized::has_finalizers()
+}
+
+// ===========================================================================
+// Read-only graph pin pool (`cinch_pin_pool_*`)
+// ===========================================================================
+
+/// High-byte handle tags distinguishing encoded [`PinPool`] handles (pin mode
+/// vs protect mode) from GPU device context IDs (`>= 1`), error codes (`-1..-64`),
+/// and `0`.
+const PIN_POOL_MAGIC_MASK: u64 = 0xFF00_0000_0000_0000;
+const PIN_POOL_MAGIC_TAG: u64 = 0xA500_0000_0000_0000;
+const PIN_POOL_PROTECT_TAG: u64 = 0xA600_0000_0000_0000;
+
+/// Maximum initial `Vec` capacity accepted from `cap_hint` in [`cinch_pin_pool_new`].
+const PIN_POOL_MAX_HINT: usize = 1 << 20;
+
+/// Cached `CINCH_PIN_POOL` toggle: `0` unread, `1` enabled (default), `2` disabled (`=0`).
+static PIN_POOL_ENABLED: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+#[inline]
+fn pin_pool_enabled() -> bool {
+    match PIN_POOL_ENABLED.load(Ordering::Relaxed) {
+        1 => true,
+        2 => false,
+        _ => {
+            let off = crate::heap::env_bytes(c"CINCH_PIN_POOL") == Some(b"0");
+            PIN_POOL_ENABLED.store(if off { 2 } else { 1 }, Ordering::Relaxed);
+            !off
+        }
+    }
+}
+
+/// Fast open-addressing power-of-2 pointer set (linear probing, `0` = empty)
+/// with a 64-bit 2-bit Bloom filter so misses in [`cinch_pin_graph`] exit in
+/// ~1-2 instructions without touching the backing table or SipHash.
+struct PtrSet {
+    bloom: u64,
+    slots: Vec<usize>,
+    len: usize,
+}
+
+impl PtrSet {
+    const INITIAL_CAP: usize = 256;
+
+    #[inline]
+    const fn new() -> Self {
+        Self {
+            bloom: 0,
+            slots: Vec::new(),
+            len: 0,
+        }
+    }
+
+    #[inline(always)]
+    fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+
+    #[inline(always)]
+    fn mix(addr: usize) -> u64 {
+        ((addr as u64) >> 3).wrapping_mul(0x9E37_79B9_7F4A_7C15)
+    }
+
+    #[inline(always)]
+    fn bloom_bits(h: u64) -> u64 {
+        (1u64 << (h >> 58)) | (1u64 << ((h >> 52) & 63))
+    }
+
+    #[inline(always)]
+    fn contains(&self, addr: usize) -> bool {
+        if self.len == 0 {
+            return false;
+        }
+        let h = Self::mix(addr);
+        let b = Self::bloom_bits(h);
+        if (self.bloom & b) != b {
+            return false;
+        }
+        let mask = self.slots.len() - 1;
+        let mut i = (h >> 32) as usize & mask;
+        loop {
+            let s = unsafe { *self.slots.get_unchecked(i) };
+            if s == addr {
+                return true;
+            }
+            if s == 0 {
+                return false;
+            }
+            i = (i + 1) & mask;
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn grow(&mut self) {
+        let new_cap = if self.slots.is_empty() {
+            Self::INITIAL_CAP
+        } else {
+            self.slots.len() * 2
+        };
+        let mut next = vec![0usize; new_cap];
+        let mask = new_cap - 1;
+        for &addr in &self.slots {
+            if addr != 0 {
+                let mut i = (Self::mix(addr) >> 32) as usize & mask;
+                while next[i] != 0 {
+                    i = (i + 1) & mask;
+                }
+                next[i] = addr;
+            }
+        }
+        self.slots = next;
+    }
+
+    #[inline(always)]
+    fn insert(&mut self, addr: usize) -> bool {
+        debug_assert_ne!(addr, 0);
+        if (self.len + 1) * 2 > self.slots.len() {
+            self.grow();
+        }
+        let h = Self::mix(addr);
+        let mask = self.slots.len() - 1;
+        let mut i = (h >> 32) as usize & mask;
+        loop {
+            let slot = unsafe { self.slots.get_unchecked_mut(i) };
+            if *slot == addr {
+                return false;
+            }
+            if *slot == 0 {
+                *slot = addr;
+                self.len += 1;
+                self.bloom |= Self::bloom_bits(h);
+                return true;
+            }
+            i = (i + 1) & mask;
+        }
+    }
+}
+
+/// Session- or request-scoped owner of immutable heap graphs pinned to `RC_IMMORTAL` (`0`).
+///
+/// Pinned blocks become zero-write no-ops for `cinch_dup`, `cinch_drop`, and
+/// `cinch_mark_mt` across all threads, eliminating cross-core `lock xadd`
+/// contention on long-lived read-only graphs while preserving exact
+/// `CINCH_LEAK_CHECK=1` (`leaked=0`) and `CINCH_RC_DEBUG=1` soundness when
+/// [`cinch_pin_pool_destroy`] runs after all references have ended.
+struct PinPool {
+    /// Every mortal heap block whose header `rc` was transitioned to `RC_IMMORTAL`
+    /// by this pool (each block recorded exactly once).
+    blocks: Vec<*mut u8>,
+    /// Counted references owned by pinned blocks pointing to non-pinnable
+    /// (mutable, synchronization, finalized, or protected) mortal blocks. Each
+    /// edge is recorded once and released via `cinch_drop` at [`cinch_pin_pool_destroy`].
+    unpinned_refs: Vec<i64>,
+    /// Optional set of caller-owned mortal block addresses (e.g. `TargetProfile`,
+    /// `CompileTuning`, `ServeObjectRequest`) that must NEVER be pinned into a
+    /// shorter-lived per-request pool; treated identically to non-pinnable kinds.
+    protected: PtrSet,
+    /// Reusable DFS worklist across [`cinch_pin_pool_protect`] and
+    /// [`cinch_pin_graph`] calls to avoid per-call scratch Vec alloc/free.
+    worklist: Vec<(*mut u8, u64)>,
+}
+
+#[inline]
+fn encode_pin_pool(ptr: *mut PinPool) -> i64 {
+    let addr = ptr as usize as u64;
+    if (addr & PIN_POOL_MAGIC_MASK) != 0 {
+        crate::abi::panic_exit(b"compiler bug: pin pool pointer collides with handle tag");
+    }
+    (addr | PIN_POOL_MAGIC_TAG) as i64
+}
+
+/// Whether `handle` is an encoded [`PinPool`] handle created by [`cinch_pin_pool_new`].
+#[inline(always)]
+pub(crate) fn is_pin_pool_handle(handle: i64) -> bool {
+    ((handle as u64) & PIN_POOL_MAGIC_MASK) == PIN_POOL_MAGIC_TAG
+}
+
+/// Whether `handle` is an encoded protect-mode [`PinPool`] handle created by
+/// [`cinch_pin_pool_protect_handle`].
+#[inline(always)]
+pub(crate) fn is_pin_protect_handle(handle: i64) -> bool {
+    ((handle as u64) & PIN_POOL_MAGIC_MASK) == PIN_POOL_PROTECT_TAG
+}
+
+#[inline]
+fn decode_pin_pool(handle: i64) -> *mut PinPool {
+    if handle == 0 {
+        return std::ptr::null_mut();
+    }
+    if is_pin_pool_handle(handle) || is_pin_protect_handle(handle) {
+        ((handle as u64) & !PIN_POOL_MAGIC_MASK) as usize as *mut PinPool
+    } else if handle > 0 {
+        handle as usize as *mut PinPool
+    } else {
+        std::ptr::null_mut()
+    }
+}
+
+/// Whether blocks of kind `k` are immutable and safe to pin as `RC_IMMORTAL`.
+///
+/// Mutable cells (`KIND_MEMO`, `KIND_KNOT`, `KIND_TVAR`), synchronization
+/// primitives (`KIND_MVAR`, `KIND_ATOMIC`, `KIND_RWLOCK`, `KIND_CHANNEL`,
+/// `KIND_SELECT`), and finalized boxes (`KIND_FINALIZED`) stay on normal RC.
+#[inline(always)]
+fn is_pinnable_kind(k: u8) -> bool {
+    matches!(
+        k,
+        block::KIND_CTOR
+            | block::KIND_CLOSURE
+            | block::KIND_DICT
+            | block::KIND_NAT
+            | block::KIND_INT
+            | block::KIND_BYTES
+            | block::KIND_CODE
+            | block::KIND_BOXED_SCALAR
+            | block::KIND_RAW
+            | block::KIND_ARRAY
+            | block::KIND_TENSOR
+            | block::KIND_COLUMNAR
+            | block::KIND_BYTES_MAPPED
+            | block::KIND_BYTES_VIEW
+    )
+}
+
+/// Create a new read-only graph pin pool with optional initial block capacity
+/// hint `cap_hint`. Returns an opaque handle (or `0` when `CINCH_PIN_POOL=0`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_pin_pool_new(cap_hint: i64) -> i64 {
+    if !pin_pool_enabled() {
+        return 0;
+    }
+    let cap = if cap_hint <= 0 {
+        0
+    } else {
+        (cap_hint as usize).min(PIN_POOL_MAX_HINT)
+    };
+    let pool = Box::new(PinPool {
+        blocks: Vec::with_capacity(cap),
+        unpinned_refs: Vec::new(),
+        protected: PtrSet::new(),
+        worklist: Vec::new(),
+    });
+    encode_pin_pool(Box::into_raw(pool))
+}
+
+/// Convert a live [`cinch_pin_pool_new`] handle into its protect-mode handle
+/// for [`cinch_device_upload_array`] dispatch (`0` stays `0`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_pin_pool_protect_handle(pool: i64) -> i64 {
+    if pool == 0 {
+        return 0;
+    }
+    let ptr = decode_pin_pool(pool);
+    if ptr.is_null() {
+        return 0;
+    }
+    ((ptr as usize as u64) | PIN_POOL_PROTECT_TAG) as i64
+}
+
+/// IO sequencing barrier for polymorphic pin/protect calls (`serve-object.cinch`),
+/// returning `count` unchanged so pure-expression simplification cannot elide
+/// or reorder pinning past [`cinch_pin_pool_destroy`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_pin_pool_commit(_pool: i64, count: i64) -> i64 {
+    count
+}
+
+/// Record every mortal heap block reachable from `root` in `pool`'s protected
+/// set so subsequent [`cinch_pin_graph`] calls leave those blocks on normal RC
+/// (recording any edges from pinned parents in `unpinned_refs`). Skips
+/// `RC_IMMORTAL` blocks in O(1). Returns the number of newly protected blocks.
+///
+/// # Safety
+///
+/// `pool` is `0` or a live pin pool handle, and `root` is `0`, an immediate,
+/// or a live block word.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_pin_pool_protect(pool: i64, root: i64) -> i64 {
+    let pool_ptr = decode_pin_pool(pool);
+    if pool_ptr.is_null() || !is_block_word(root) {
+        return 0;
+    }
+    let pool = unsafe { &mut *pool_ptr };
+    let debug = crate::heap::rc_debug();
+    pool.worklist.clear();
+    let mut count: i64 = 0;
+
+    #[inline(always)]
+    unsafe fn mark_protected(
+        protected: &mut PtrSet,
+        worklist: &mut Vec<(*mut u8, u64)>,
+        count: &mut i64,
+        word: i64,
+        debug: bool,
+    ) {
+        if !is_block_word(word) {
+            return;
+        }
+        let raw = untag_block(word);
+        let p = raw as usize as *mut u8;
+        let h = unsafe { block::read_header(p) };
+        if debug {
+            check(raw, h);
+        } else if !live_kind(block::kind(h)) {
+            corrupt();
+        }
+        let rc = block::rc(h);
+        if rc == block::RC_IMMORTAL || rc == block::RC_FRAME || rc == block::RC_FRAME_RELEASED {
+            return;
+        }
+        if !protected.insert(p as usize) {
+            return;
+        }
+        *count += 1;
+        if let Some(m) = unsafe { block::inline_tobj_mask(p, h) } {
+            if m != 0 {
+                worklist.push((p, h));
+            }
+        } else if !unsafe { is_leaf_block(p, h) } {
+            worklist.push((p, h));
+        }
+    }
+
+    let protected = &mut pool.protected;
+    let worklist = &mut pool.worklist;
+    unsafe { mark_protected(protected, worklist, &mut count, root, debug) };
+    while let Some((cur, ch)) = worklist.pop() {
+        if let Some(mut mask) = unsafe { block::inline_tobj_mask(cur, ch) } {
+            while mask != 0 {
+                let at = mask.trailing_zeros() as usize;
+                mask &= mask - 1;
+                let w = unsafe { cur.cast::<i64>().add(at).read() };
+                unsafe { mark_protected(protected, worklist, &mut count, w, debug) };
+            }
+        } else {
+            let scan = unsafe { Scan::of(cur, ch) };
+            let mut next = 0usize;
+            while let Some((at, _)) = scan.counted_from(next) {
+                next = at + 1;
+                let w = unsafe { cur.cast::<i64>().add(at).read() };
+                unsafe { mark_protected(protected, worklist, &mut count, w, debug) };
+            }
+        }
+    }
+    count
+}
+
+/// Iteratively walk every reachable mortal immutable heap block from `root`
+/// (positive OR negative RC), transition its header `rc` to `RC_IMMORTAL` (`0`)
+/// preserving `kind` and `layout`, record it once in `pool`, and return the
+/// number of newly pinned blocks.
+///
+/// # Safety
+///
+/// * `pool` is `0` or a live handle returned by [`cinch_pin_pool_new`] and not
+///   yet passed to [`cinch_pin_pool_destroy`].
+/// * `root` is `0`, an immediate, or a live block word.
+/// * No other thread is concurrently mutating headers of blocks reachable from
+///   `root`, and no value that outlives [`cinch_pin_pool_destroy`] may retain
+///   a reference to any block pinned into `pool`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_pin_graph(pool: i64, root: i64) -> i64 {
+    let pool_ptr = decode_pin_pool(pool);
+    if pool_ptr.is_null() || !is_block_word(root) {
+        return 0;
+    }
+    let pool = unsafe { &mut *pool_ptr };
+    let debug = crate::heap::rc_debug();
+    let has_protected = !pool.protected.is_empty();
+    pool.worklist.clear();
+    let mut pinned: i64 = 0;
+
+    #[inline(always)]
+    #[allow(clippy::too_many_arguments)]
+    unsafe fn visit_word(
+        blocks: &mut Vec<*mut u8>,
+        unpinned_refs: &mut Vec<i64>,
+        protected: &PtrSet,
+        worklist: &mut Vec<(*mut u8, u64)>,
+        pinned: &mut i64,
+        word: i64,
+        from_pinned_parent: bool,
+        has_protected: bool,
+        debug: bool,
+    ) {
+        if !is_block_word(word) {
+            return;
+        }
+        let raw = untag_block(word);
+        let p = raw as usize as *mut u8;
+        let h = unsafe { block::read_header(p) };
+        if debug {
+            check(raw, h);
+        } else if !live_kind(block::kind(h)) {
+            corrupt();
+        }
+        let rc = block::rc(h);
+        if rc == block::RC_IMMORTAL || rc == block::RC_FRAME || rc == block::RC_FRAME_RELEASED {
+            return;
+        }
+        let k = block::kind(h);
+        if !is_pinnable_kind(k) || (has_protected && protected.contains(p as usize)) {
+            if from_pinned_parent {
+                unpinned_refs.push(raw);
+            }
+            return;
+        }
+        #[cfg(test)]
+        if k == block::KIND_ARRAY {
+            crate::cycle::retire_array(p as usize);
+        }
+        let pinned_h = with_rc(h, block::RC_IMMORTAL);
+        debug_assert_eq!(pinned_h, block::header(block::RC_IMMORTAL, k, block::layout(h)));
+        unsafe { block::write_header(p, pinned_h) };
+        blocks.push(p);
+        *pinned += 1;
+        if let Some(m) = unsafe { block::inline_tobj_mask(p, pinned_h) } {
+            if m != 0 {
+                worklist.push((p, pinned_h));
+            }
+        } else if !unsafe { is_leaf_block(p, pinned_h) } {
+            worklist.push((p, pinned_h));
+        }
+    }
+
+    let blocks = &mut pool.blocks;
+    let unpinned_refs = &mut pool.unpinned_refs;
+    let protected = &pool.protected;
+    let worklist = &mut pool.worklist;
+    unsafe {
+        visit_word(
+            blocks,
+            unpinned_refs,
+            protected,
+            worklist,
+            &mut pinned,
+            root,
+            false,
+            has_protected,
+            debug,
+        )
+    };
+    while let Some((cur, ch)) = worklist.pop() {
+        if let Some(mut mask) = unsafe { block::inline_tobj_mask(cur, ch) } {
+            while mask != 0 {
+                let at = mask.trailing_zeros() as usize;
+                mask &= mask - 1;
+                let w = unsafe { cur.cast::<i64>().add(at).read() };
+                unsafe {
+                    visit_word(
+                        blocks,
+                        unpinned_refs,
+                        protected,
+                        worklist,
+                        &mut pinned,
+                        w,
+                        true,
+                        has_protected,
+                        debug,
+                    )
+                };
+            }
+        } else {
+            let scan = unsafe { Scan::of(cur, ch) };
+            let mut next = 0usize;
+            while let Some((at, _)) = scan.counted_from(next) {
+                next = at + 1;
+                let w = unsafe { cur.cast::<i64>().add(at).read() };
+                unsafe {
+                    visit_word(
+                        blocks,
+                        unpinned_refs,
+                        protected,
+                        worklist,
+                        &mut pinned,
+                        w,
+                        true,
+                        has_protected,
+                        debug,
+                    )
+                };
+            }
+        }
+    }
+    if pinned > 0 {
+        std::sync::atomic::fence(Ordering::Release);
+    }
+    pinned
+}
+
+/// Pin every counted element of `arr` (`KIND_ARRAY`) into `pool`, leaving `arr`
+/// itself mortal so the caller's temporary wrapper array is freed immediately.
+///
+/// # Safety
+///
+/// `pool` is a valid pin pool handle (or `0`) and `arr` is a live `KIND_ARRAY`
+/// word.
+pub(crate) unsafe fn pin_array_elements(pool: i64, arr: i64) -> i64 {
+    if pool == 0 || !is_block_word(arr) {
+        return 0;
+    }
+    let raw = untag_block(arr);
+    let p = raw as usize as *const u8;
+    let h = unsafe { block::read_header(p) };
+    if block::kind(h) != block::KIND_ARRAY {
+        return 0;
+    }
+    let scan = unsafe { Scan::of(p, h) };
+    let mut total: i64 = 0;
+    let mut next = 0usize;
+    while let Some((at, _)) = scan.counted_from(next) {
+        next = at + 1;
+        let elem = unsafe { p.cast::<i64>().add(at).read() };
+        total = total.wrapping_add(unsafe { cinch_pin_graph(pool, elem) });
+    }
+    total
+}
+
+/// Protect every counted element of `arr` (`KIND_ARRAY`) in `pool` so
+/// subsequent [`cinch_pin_graph`] calls leave those subgraphs on normal RC.
+///
+/// # Safety
+///
+/// `pool` is a valid protect-mode pin pool handle (or `0`) and `arr` is a live
+/// `KIND_ARRAY` word.
+pub(crate) unsafe fn protect_array_elements(pool: i64, arr: i64) -> i64 {
+    if pool == 0 || !is_block_word(arr) {
+        return 0;
+    }
+    let raw = untag_block(arr);
+    let p = raw as usize as *const u8;
+    let h = unsafe { block::read_header(p) };
+    if block::kind(h) != block::KIND_ARRAY {
+        return 0;
+    }
+    let scan = unsafe { Scan::of(p, h) };
+    let mut total: i64 = 0;
+    let mut next = 0usize;
+    while let Some((at, _)) = scan.counted_from(next) {
+        next = at + 1;
+        let elem = unsafe { p.cast::<i64>().add(at).read() };
+        total = total.wrapping_add(unsafe { cinch_pin_pool_protect(pool, elem) });
+    }
+    total
+}
+
+/// Destroy `pool`, releasing every recorded reference to non-pinnable mortal
+/// children and shallowly freeing every pinned block (including external
+/// Rust-owned payloads for `BYTES`, `BYTES_MAPPED`, `NAT`, `INT`) so
+/// `LIVE_BLOCKS` returns cleanly to zero and `CINCH_RC_DEBUG=1` poisons each
+/// freed block. Returns the number of pinned blocks freed.
+///
+/// # Safety
+///
+/// * `pool` is `0` or a live handle returned by [`cinch_pin_pool_new`] that
+///   has not yet been destroyed.
+/// * Every reference to any block pinned in `pool` is dead and will never be
+///   dereferenced or dropped after this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_pin_pool_destroy(pool: i64) -> i64 {
+    let pool_ptr = decode_pin_pool(pool);
+    if pool_ptr.is_null() {
+        return 0;
+    }
+    let pool = unsafe { Box::from_raw(pool_ptr) };
+    // Drop non-pinnable child references FIRST while pinned blocks are still
+    // intact (e.g., in case a finalized/memo/mvar child drops a pinned block).
+    for w in pool.unpinned_refs {
+        unsafe { cinch_drop(w) };
+    }
+    let debug = crate::heap::rc_debug();
+    let local = crate::small::local();
+    let fast_free = !debug && !recording_disposal_order() && crate::heap::fast_free_enabled();
+    let (range_base, range_len) = crate::small::range_snapshot();
+    let local_ptr = local.map_or(std::ptr::null(), |hp| hp as *const crate::small::Heap);
+    let mut batch = crate::small::RemoteBatch::default();
+    let mut stats = ReleaseBatch {
+        local,
+        blocks: 0,
+        bytes: 0,
+    };
+    let freed = pool.blocks.len() as i64;
+    for p in pool.blocks.into_iter().rev() {
+        let h = unsafe { block::read_header(p) };
+        let k = block::kind(h);
+        if fast_free
+            && ((block::kind_has_shape(k) && !block::shape_escaped(block::layout(h)))
+                || (k == block::KIND_BYTES_VIEW && block::layout(h) != block::LAYOUT_BIG)
+                || (k == block::KIND_BYTES
+                    && block::layout(h) != block::LAYOUT_BIG
+                    && unsafe { (*p.cast::<crate::bytes::Bytes>()).is_inline() }))
+        {
+            let base = unsafe { p.sub(block::HEADER_BYTES) };
+            if (base as usize).wrapping_sub(range_base) < range_len {
+                let sz = unsafe { crate::small::free_small_counted(base, local_ptr, &mut batch) };
+                stats.blocks += 1;
+                stats.bytes += sz;
+                continue;
+            }
+        }
+        let live_h = with_rc(h, block::RC_FRESH);
+        if !block::kind_has_shape(k) {
+            unsafe { crate::abi::drop_box_payload(p, k) };
+        }
+        unsafe { block::free_in(p, live_h, debug, local) };
+    }
+    freed
+}
+
 /// The leak check at program exit: under `CINCH_LEAK_CHECK=1`, write
 /// `cinch-leak: live=<n> immortal=<n> leaked=<n>` to stderr, where
 /// `leaked` is the live header blocks that are not immortal, and return
@@ -1158,6 +2277,7 @@ pub extern "C" fn cinch_exit_check(code: i64) -> i64 {
     if !crate::heap::leak_check() {
         return code;
     }
+    crate::arena::drain_chunk_pool();
     let (_, _, immortal, _) = crate::heap::block_stats();
     let live = crate::heap::live_blocks();
     let leaked = live.saturating_sub(immortal);
@@ -1166,6 +2286,60 @@ pub extern "C" fn cinch_exit_check(code: i64) -> i64 {
         code
     } else {
         i64::from(crate::abi::EXIT_LEAK)
+    }
+}
+
+/// Force a `KIND_MEMO` (`delay`) cell inside the heap that owns `cell`
+/// (`owner(memo_cell)`), preventing a depth-0 memo cell forced inside a
+/// depth-1 `with-heap heap/bump` from caching a depth-1 pointer inside depth 0.
+///
+/// Mirrors the state machine of `__cinch_demand` / `@cinch.typed.memo.demand`:
+/// * `state == 0`: transitions to `1`, moves the thunk out of word 1, switches
+///   `CURRENT_ALLOC` to `owner(cell)` via [`crate::allocator::with_memo_owner`],
+///   invokes `thunk(0)`, stores the cached result (and owned word when
+///   `counted != 0` and non-immediate), transitions to `2`, and returns the
+///   value word (borrowed; caller dups if counted).
+/// * `state == 2`: returns the cached value word in word 2.
+/// * `state == 1` or corrupt: traps with [`crate::abi::cinch_blackhole`].
+///
+/// # Safety
+///
+/// `cell` must be a live `KIND_MEMO` block word (24-byte payload).
+#[inline(never)]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cinch_memo_force(cell: i64, counted: i64) -> i64 {
+    if !is_block_word(cell) {
+        crate::abi::cinch_blackhole();
+    }
+    let raw = untag_block(cell);
+    let p = raw as usize as *mut i64;
+    let state = unsafe { p.add(0).read() };
+    match state {
+        2 => unsafe { p.add(2).read() },
+        0 => {
+            let thunk = unsafe { p.add(1).read() };
+            if thunk == 0 {
+                crate::abi::cinch_blackhole();
+            }
+            unsafe {
+                p.add(0).write(1);
+                p.add(1).write(0);
+            }
+            let v = crate::allocator::with_memo_owner(p.cast::<u8>(), || unsafe {
+                crate::task::apply_closure(thunk, 0)
+            });
+            if crate::effects::cinch_ev_is_yielding() != 0 {
+                return 0;
+            }
+            let owned = if counted != 0 && (v & 1) == 0 { v } else { 0 };
+            unsafe {
+                p.add(1).write(owned);
+                p.add(2).write(v);
+                p.add(0).write(2);
+            }
+            v
+        }
+        _ => crate::abi::cinch_blackhole(),
     }
 }
 
@@ -1221,6 +2395,32 @@ mod tests {
             })
             .expect("spawn");
         assert_eq!(handle.join().expect("release thread"), N);
+    }
+
+    #[test]
+    fn releasing_remote_inline_bytes_keeps_a_shared_leaf_alive() {
+        // Several full remote batches and a partial one after the owner exits.
+        const N: u64 = 257;
+        let (root, retained) = std::thread::spawn(|| {
+            let retained = crate::abi::box_bytes_copy_slice(b"keep");
+            unsafe { cinch_dup(retained) };
+            let mut list = ctor(CONS_O, &[retained, immortal_nil()]);
+            for _ in 1..N {
+                let leaf = crate::abi::box_bytes_copy_slice(b"drop");
+                list = ctor(CONS_O, &[leaf, list]);
+            }
+            (list, retained)
+        })
+        .join()
+        .unwrap();
+
+        let before = crate::heap::thread_freed();
+        unsafe { cinch_drop(root) };
+        assert_eq!(crate::heap::thread_freed() - before, 2 * N - 1);
+        assert_eq!(rc_of(retained), 1);
+        assert_eq!(unsafe { crate::abi::as_bytes(retained) }.as_slice(), b"keep");
+        unsafe { cinch_drop(retained) };
+        assert_eq!(crate::heap::thread_freed() - before, 2 * N);
     }
 
     #[test]
@@ -1739,6 +2939,38 @@ mod tests {
     }
 
     #[test]
+    fn mark_mt_restores_wide_slots_across_both_stack_limits() {
+        // The narrow spine fills the normal stack. Inside the spill,
+        // mix narrow and wide parents and exceed the wide cursor stack.
+        let mut root = ctor(CONS_O, &[immortal_nil(), immortal_nil()]);
+        let mut nodes = vec![root];
+        let mut wide_nodes = Vec::new();
+        for i in 0..WIDE_MARK_STACK + 3 {
+            let mut fields = vec![immortal_nil(); WIDE_WORDS as usize];
+            let sibling = ctor(CONS_O, &[immortal_nil(), immortal_nil()]);
+            fields[0] = sibling;
+            fields[3 + i % 4 * 3] = root;
+            fields[2] = MARK_LINK; // Raw data must never be treated as a link.
+            let parent = ctor(wide(), &fields);
+            wide_nodes.push((parent, fields));
+            root = ctor(CONS_O, &[immortal_nil(), parent]);
+            nodes.extend([sibling, parent, root]);
+        }
+        for _ in 0..MARK_STACK + 2 {
+            root = ctor(CONS_O, &[immortal_nil(), root]);
+            nodes.push(root);
+        }
+        unsafe { cinch_mark_mt(root) };
+        for (parent, fields) in wide_nodes {
+            assert_eq!(words_of(parent, fields.len()), fields);
+        }
+        for &node in &nodes {
+            assert_eq!(rc_of(node), -1);
+        }
+        assert_eq!(freed_by(|| unsafe { cinch_drop(root) }).len(), nodes.len());
+    }
+
+    #[test]
     fn mark_mt_handles_wide_nodes_deep_lists_and_rc_debug() {
         crate::heap::FORCE_RC_DEBUG.with(|d| d.set(true));
 
@@ -1927,6 +3159,833 @@ mod tests {
                 block::header(block::RC_FRESH, block::kind(pos_h), block::layout(pos_h)),
             );
             cinch_drop(pos_w);
+        }
+    }
+
+    #[test]
+    fn mark_mt_deep_cons_list_marks_heads_and_tail() {
+        const LEN: usize = 600;
+        let mut heads = Vec::with_capacity(LEN);
+        let mut cells = Vec::with_capacity(LEN);
+        let mut tail = immortal_nil();
+        for _ in 0..LEN {
+            let inner = ctor(CONS_O, &[immortal_nil(), immortal_nil()]);
+            let cell = ctor(CONS_O, &[inner, tail]);
+            heads.push(inner);
+            cells.push(cell);
+            tail = cell;
+        }
+        let root = tail;
+        unsafe { cinch_mark_mt(root) };
+        for (&inner, &cell) in heads.iter().zip(cells.iter()) {
+            assert_eq!(rc_of(inner), -1, "cons head must be marked atomic");
+            assert_eq!(rc_of(cell), -1, "cons cell must be marked atomic");
+        }
+        let freed = freed_by(|| unsafe { cinch_drop_mt(root) });
+        assert_eq!(freed.len(), LEN * 2);
+    }
+
+    #[test]
+    fn mark_mt_deep_left_nested_tree_uses_overflow_stack() {
+        const DEPTH: usize = 1000;
+        let mut nodes = Vec::with_capacity(DEPTH);
+        let mut cur = immortal_nil();
+        for _ in 0..DEPTH {
+            // Put the deep chain in slot 0 so slot 1 is still pending,
+            // forcing `cinch_mark_mt` past `MARK_STACK` onto `overflow`.
+            let sibling = ctor(CONS_O, &[immortal_nil(), immortal_nil()]);
+            let parent = ctor(CONS_O, &[cur, sibling]);
+            nodes.push(sibling);
+            nodes.push(parent);
+            cur = parent;
+        }
+        unsafe { cinch_mark_mt(cur) };
+        for &n in &nodes {
+            assert_eq!(rc_of(n), -1, "every node must be marked atomic");
+        }
+        let freed = freed_by(|| unsafe { cinch_drop_mt(cur) });
+        assert_eq!(freed.len(), DEPTH * 2);
+    }
+
+    #[test]
+    fn mark_mt_pointer_reversal_fallback_direct() {
+        const DEPTH: usize = 80;
+        let mut nodes = Vec::with_capacity(DEPTH + WIDE_MARK_STACK + 4);
+        let mut cur = immortal_nil();
+        for i in 0..DEPTH {
+            let n = if i % 10 == 0 {
+                // Include wide nodes (> NARROW_WORDS) to exercise `wide_slots`
+                let mut fields = vec![immortal_nil(); WIDE_MARK_STACK + 3];
+                fields[WIDE_MARK_STACK + 1] = cur;
+                let wide = unsafe {
+                    let p = block::allocate_ctor_desc(
+                        (WIDE_MARK_STACK + 3) * 8,
+                        {
+                            let mut d = vec![0u64; 3];
+                            d[block::DESC_TAG_WORD] = 0;
+                            d[block::DESC_WORDS_WORD] = (WIDE_MARK_STACK + 3) as u64;
+                            d[block::DESC_MASK_WORD] = (1u64 << (WIDE_MARK_STACK + 3)) - 1;
+                            Box::leak(d.into_boxed_slice()).as_ptr()
+                        },
+                        false,
+                    );
+                    for (slot, &val) in fields.iter().enumerate() {
+                        p.cast::<i64>().add(slot).write(val);
+                    }
+                    p as usize as i64
+                };
+                wide
+            } else {
+                let sib = ctor(CONS_O, &[immortal_nil(), immortal_nil()]);
+                nodes.push(sib);
+                ctor(CONS_O, &[cur, sib])
+            };
+            nodes.push(n);
+            cur = n;
+        }
+        let h = unsafe { claim(cur).expect("root must be claimable") };
+        unsafe { mark_mt_pointer_reversal(cur as usize as *mut u8, h) };
+        for &n in &nodes {
+            assert_eq!(rc_of(n), -1, "pointer-reversal fallback must mark all reachable nodes");
+        }
+        let freed = freed_by(|| unsafe { cinch_drop_mt(cur) });
+        assert_eq!(freed.len(), nodes.len());
+    }
+
+    #[test]
+    fn pin_pool_dag_array_bytes_nat_int_and_live_blocks_zero() {
+        let base_live = crate::heap::local_live_blocks();
+        let pool = unsafe { cinch_pin_pool_new(64) };
+        assert_ne!(pool, 0);
+        assert!(is_pin_pool_handle(pool));
+
+        // Build a rich shared DAG covering CTOR, ARRAY (counted + raw), BYTES
+        // (inline + external heap), BYTES_VIEW, NAT bignum, INT bignum,
+        // BOXED_SCALAR, RAW, CLOSURE, DICT, negative-RC marked node, and a
+        // non-pinnable KIND_KNOT child that must remain mortal and not leak.
+        let big_nat = unsafe {
+            crate::abi::cinch_nat_add(
+                crate::abi::cinch_nat_from_i64(i64::MAX),
+                crate::abi::cinch_nat_from_i64(1),
+            )
+        };
+        assert!(is_block_word(big_nat), "big_nat must be heap-boxed KIND_NAT");
+        let min_int = crate::abi::cinch_int_from_i64(i64::MIN);
+        let big_int = unsafe {
+            crate::abi::cinch_int_sub(min_int, crate::abi::cinch_int_from_i64(1))
+        };
+        unsafe { cinch_drop(min_int) };
+        assert!(is_block_word(big_int), "big_int must be heap-boxed KIND_INT");
+
+        // External-backing Bytes (> inline threshold) + BytesView pointing to it.
+        let ext_bytes = {
+            let b = crate::bytes::Bytes::from(vec![0x42u8; 256]);
+            block::allocate_value(block::KIND_BYTES, block::RC_FRESH, b) as usize as i64
+        };
+        let bytes_view = unsafe {
+            let slice = std::slice::from_raw_parts((*((ext_bytes as usize) as *const crate::bytes::Bytes)).data, 16);
+            let view = crate::bytes::ByteView::new(slice, ext_bytes);
+            block::allocate_value(block::KIND_BYTES_VIEW, block::RC_FRESH, view) as usize as i64
+        };
+        // Inline-backing Bytes.
+        let inline_bytes = unsafe { crate::abi::cinch_bytes_new(crate::abi::cinch_nat_from_i64(8)) };
+
+        // KIND_BOXED_SCALAR and KIND_RAW.
+        let boxed_scalar = unsafe { block::allocate(8, block::KIND_BOXED_SCALAR, block::RC_FRESH, true) as usize as i64 };
+        let raw_blk = unsafe { block::allocate(16, block::KIND_RAW, block::RC_FRESH, true) as usize as i64 };
+
+        // Raw packed array + counted SCAN_TOBJ array sharing big_nat & big_int.
+        let raw_arr = unsafe { crate::arrays::array(4, block::SCAN_RAW as i64) };
+        let obj_arr = unsafe { crate::arrays::array(4, block::SCAN_TOBJ as i64) };
+        unsafe {
+            cinch_dup(big_nat);
+            cinch_dup(big_int);
+            cinch_dup(bytes_view);
+            cinch_dup(inline_bytes);
+            crate::arrays::write(obj_arr, 0, big_nat);
+            crate::arrays::write(obj_arr, 1, big_int);
+            crate::arrays::write(obj_arr, 2, bytes_view);
+            crate::arrays::write(obj_arr, 3, inline_bytes);
+        }
+
+        // Shared leaf with a non-pinnable KIND_KNOT child (must stay mortal!).
+        let knot = unsafe { block::allocate(16, block::KIND_KNOT, block::RC_FRESH, true) as usize as i64 };
+        // Already-marked negative-RC subtree.
+        let marked_leaf = ctor(NIL, &[]);
+        unsafe { cinch_mark_mt(marked_leaf) };
+        assert_eq!(rc_of(marked_leaf), -1);
+
+        let shared_quad = ctor(QUAD, &[obj_arr, raw_arr, boxed_scalar, raw_blk]);
+        let closure = unsafe {
+            let p = block::allocate_described(4 * 8, KIND_CLOSURE, CLOSURE_OTR, false).cast::<i64>();
+            p.add(0).write(0); // code
+            p.add(1).write(3); // arity
+            p.add(2).write(1); // nfilled = 1
+            cinch_dup(shared_quad);
+            p.add(3).write(shared_quad);
+            p as usize as i64
+        };
+        let dict = unsafe {
+            let p = block::allocate_described(3 * 8, KIND_DICT, DICT_OR, false).cast::<i64>();
+            p.add(0).write(2);
+            cinch_dup(closure);
+            p.add(1).write(closure);
+            p.add(2).write(0);
+            p as usize as i64
+        };
+
+        // Diamond DAG: both left and right reference `shared_quad` & `knot`!
+        unsafe {
+            cinch_dup(shared_quad);
+            cinch_dup(knot);
+        }
+        let left = ctor(QUAD, &[shared_quad, dict, knot, marked_leaf]);
+        let right = ctor(QUAD, &[shared_quad, closure, knot, immortal_nil()]);
+        let root = ctor(CONS_O, &[left, right]);
+
+        // Release our local extra references to children now owned by the DAG
+        // (big_nat, big_int, bytes_view, inline_bytes, ext_bytes).
+        unsafe {
+            cinch_drop(big_nat);
+            cinch_drop(big_int);
+            cinch_drop(bytes_view);
+            cinch_drop(inline_bytes);
+            cinch_drop(ext_bytes);
+        }
+
+        let pinned_first = unsafe { cinch_pin_graph(pool, root) };
+        assert!(pinned_first >= 15, "expected all immutable blocks pinned, got {pinned_first}");
+        // Idempotent: second pin visits 0 blocks because root is already RC_IMMORTAL.
+        assert_eq!(unsafe { cinch_pin_graph(pool, root) }, 0);
+
+        // Every immutable block is now RC_IMMORTAL (`0`), while `knot` stayed mortal (`rc == 2`).
+        for &w in &[
+            root, left, right, shared_quad, obj_arr, raw_arr, big_nat, big_int, ext_bytes,
+            bytes_view, inline_bytes, boxed_scalar, raw_blk, closure, dict, marked_leaf,
+        ] {
+            assert_eq!(rc_of(w), block::RC_IMMORTAL, "expected pinned block to be RC_IMMORTAL");
+        }
+        assert_eq!(rc_of(knot), 2, "non-pinnable KIND_KNOT must stay on normal RC");
+
+        // dup/drop/mark_mt on pinned root are no-ops.
+        unsafe {
+            cinch_dup(root);
+            cinch_drop(root);
+            cinch_mark_mt(root);
+        }
+        assert_eq!(rc_of(root), block::RC_IMMORTAL);
+
+        let freed = unsafe { cinch_pin_pool_destroy(pool) };
+        assert_eq!(freed, pinned_first);
+        assert_eq!(
+            crate::heap::local_live_blocks(),
+            base_live,
+            "pin_pool_destroy must return local live blocks to exact baseline (leaked=0)"
+        );
+    }
+
+    #[test]
+    fn sole_owned_mt_is_unique_demotes_to_st_preserving_kind_and_layout() {
+        crate::block::install_test_layouts();
+        reset_thread_atomic_rc_count();
+        let child = ctor(NIL, &[]);
+        let w = ctor(CONS_O, &[child, immortal_nil()]);
+        let p = w as usize as *const u8;
+        let orig_h = unsafe { read_header(p) };
+        let (orig_kind, orig_layout) = (block::kind(orig_h), block::layout(orig_h));
+
+        // Mark MT (`-1`) then share (`-2`): `cinch_is_unique` must return 0 and NOT demote.
+        unsafe { cinch_mark_mt(w) };
+        assert_eq!((rc_of(w), rc_of(child)), (-1, -1));
+        unsafe { cinch_dup(w) };
+        assert_eq!(rc_of(w), -2);
+        assert_eq!(unsafe { cinch_is_unique(w) }, 0);
+        assert_eq!(rc_of(w), -2);
+
+        // Drop back to sole-owned MT (`-1`): `cinch_is_unique` demotes `-1 -> +1`
+        // in O(1) with zero atomic RMW, preserving exact `kind` and `layout`.
+        unsafe { cinch_drop(w) };
+        assert_eq!(rc_of(w), -1);
+        reset_thread_atomic_rc_count();
+        assert_eq!(unsafe { cinch_is_unique(w) }, 1);
+        assert_eq!(thread_atomic_rc_count(), 0, "demotion must not issue an atomic RMW");
+        let demoted_h = unsafe { read_header(p) };
+        assert_eq!(block::rc(demoted_h), block::RC_FRESH);
+        assert_eq!(
+            (block::kind(demoted_h), block::layout(demoted_h)),
+            (orig_kind, orig_layout),
+            "kind and layout/tag bits must be strictly preserved across -1 -> +1 demotion"
+        );
+        // Asymmetric closure (`ST -> MT` allowed): child stays `-1` without reverse walk.
+        assert_eq!(rc_of(child), -1);
+
+        // Subsequent ST dup/drop on demoted parent use zero atomic RMWs.
+        unsafe {
+            cinch_dup(w);
+            assert_eq!(rc_of(w), 2);
+            cinch_drop(w);
+            assert_eq!(rc_of(w), 1);
+        }
+        assert_eq!(thread_atomic_rc_count(), 0);
+
+        // Re-marking an ST parent pointing to an already-MT child stops at the child.
+        unsafe { cinch_mark_mt(w) };
+        assert_eq!((rc_of(w), rc_of(child)), (-1, -1));
+
+        // Dropping the parent frees parent and child cleanly with 0 atomic RMWs.
+        reset_thread_atomic_rc_count();
+        let freed = freed_by(|| unsafe { cinch_drop(w) });
+        assert_eq!(freed, vec![child as usize, w as usize]);
+        assert_eq!(
+            thread_atomic_rc_count(),
+            0,
+            "dropping sole-owned -1 parent and -1 child must use zero atomic RMWs"
+        );
+    }
+
+    #[test]
+    fn pin_pool_concurrent_4_threads_zero_atomic_rc() {
+        let base_live = crate::heap::local_live_blocks();
+        let pool = unsafe { cinch_pin_pool_new(32) };
+        assert_ne!(pool, 0);
+
+        let s = unsafe { crate::abi::cinch_bytes_new(crate::abi::cinch_nat_from_i64(24)) };
+        let leaf = ctor(NIL, &[]);
+        let arr = unsafe { crate::arrays::array(2, block::SCAN_TOBJ as i64) };
+        unsafe {
+            cinch_dup(s);
+            cinch_dup(leaf);
+            crate::arrays::write(arr, 0, s);
+            crate::arrays::write(arr, 1, leaf);
+        }
+        let root = ctor(CONS_O, &[arr, s]);
+        unsafe { cinch_drop(leaf) };
+
+        let pinned = unsafe { cinch_pin_graph(pool, root) };
+        assert_eq!(pinned, 4);
+
+        let barrier = std::sync::Arc::new(std::sync::Barrier::new(4));
+        let mut handles = Vec::new();
+        for _ in 0..4 {
+            let b = barrier.clone();
+            handles.push(std::thread::spawn(move || {
+                reset_thread_atomic_rc_count();
+                b.wait();
+                for _ in 0..10_000 {
+                    unsafe {
+                        cinch_dup(root);
+                        cinch_dup(arr);
+                        cinch_dup(s);
+                        cinch_mark_mt(root);
+                        cinch_drop(s);
+                        cinch_drop(arr);
+                        cinch_drop(root);
+                    }
+                }
+                assert_eq!(
+                    thread_atomic_rc_count(),
+                    0,
+                    "pinned graph must perform zero atomic RC ops across 4 threads"
+                );
+            }));
+        }
+        for h in handles {
+            h.join().expect("worker thread must succeed");
+        }
+
+        assert_eq!(unsafe { cinch_pin_pool_destroy(pool) }, pinned);
+        assert_eq!(crate::heap::local_live_blocks(), base_live);
+    }
+
+    #[test]
+    fn pin_pool_rc_debug_poison_and_clean_destroy() {
+        let base_live = crate::heap::local_live_blocks();
+        crate::heap::FORCE_RC_DEBUG.with(|d| d.set(true));
+        let pool = unsafe { cinch_pin_pool_new(8) };
+        let leaf = ctor(NIL, &[]);
+        let s = unsafe { crate::abi::cinch_bytes_new(crate::abi::cinch_nat_from_i64(16)) };
+        let root = ctor(CONS_O, &[leaf, s]);
+
+        let pinned = unsafe { cinch_pin_graph(pool, root) };
+        assert_eq!(pinned, 3);
+        unsafe {
+            cinch_dup(root);
+            cinch_drop(root);
+        }
+        let freed = unsafe { cinch_pin_pool_destroy(pool) };
+        assert_eq!(freed, 3);
+
+        // Under RC_DEBUG, every destroyed block must be poisoned with KIND_FREED + POISON.
+        for &w in &[root, leaf, s] {
+            let p = w as usize as *const u8;
+            let h = unsafe { block::read_header(p) };
+            assert_eq!(block::kind(h), block::KIND_FREED);
+            assert_eq!(unsafe { p.cast::<u64>().read() }, block::POISON);
+        }
+        crate::heap::FORCE_RC_DEBUG.with(|d| d.set(false));
+        assert_eq!(crate::heap::local_live_blocks(), base_live);
+    }
+
+    #[test]
+    fn pin_pool_array_bridge_pins_elements_not_wrapper() {
+        let base_live = crate::heap::local_live_blocks();
+        let pool = unsafe { cinch_pin_pool_new(8) };
+        let leaf = ctor(NIL, &[]);
+        let root = ctor(CONS_O, &[leaf, immortal_nil()]);
+
+        // Simulate `serve-object.cinch`: box `root` in a 1-element Array and call
+        // `cinch_device_upload_array(pool, arr)`.
+        let arr = unsafe { crate::arrays::cinch_array_replicate(1, root, block::SCAN_OBJ as i64) };
+        assert_eq!(rc_of(root), 2);
+        let pinned = unsafe { crate::metal::cinch_device_upload_array(pool, arr) };
+        assert_eq!(pinned, 2, "must pin root + leaf, NOT the wrapper array");
+        assert_eq!(rc_of(root), block::RC_IMMORTAL);
+        assert_eq!(rc_of(leaf), block::RC_IMMORTAL);
+        assert_eq!(rc_of(arr), block::RC_FRESH, "wrapper array must stay mortal");
+
+        // Drop wrapper array immediately; its drop of `root` is a no-op and `arr` frees.
+        unsafe { cinch_drop(arr) };
+        assert_eq!(unsafe { cinch_pin_pool_destroy(pool) }, 2);
+        assert_eq!(crate::heap::local_live_blocks(), base_live);
+    }
+
+    #[test]
+    fn release_graph_deep_list_and_tree_reverse_order() {
+        // Depth > RELEASE_STACK (64) exercises BOTH the L1-hot stack and
+        // seamless pointer-reversal spillover, preserving exact D390 reverse order.
+        const DEPTH: usize = 128;
+        let mut heads = Vec::with_capacity(DEPTH);
+        let mut cons = Vec::with_capacity(DEPTH);
+        let mut cur = immortal_nil();
+        for _ in 0..DEPTH {
+            let h = ctor(CONS_O, &[ctor(NIL, &[]), ctor(NIL, &[])]);
+            let c = ctor(CONS_O, &[h, cur]);
+            heads.push(h);
+            cons.push(c);
+            cur = c;
+        }
+        let freed = freed_by(|| unsafe { cinch_drop(cur) });
+        // Each depth has 1 cons + 1 head + 2 NIL leaves = 4 blocks.
+        assert_eq!(freed.len(), DEPTH * 4);
+        // Reverse order: tail (cons[0], deepest) is freed before cons[DEPTH - 1] (root).
+        let pos_deep = freed.iter().position(|&a| a == cons[0] as usize).unwrap();
+        let pos_root = freed.iter().position(|&a| a == cons[DEPTH - 1] as usize).unwrap();
+        assert!(pos_deep < pos_root, "deepest tail must be freed before root in reverse order");
+        assert_eq!(*freed.last().unwrap(), cons[DEPTH - 1] as usize);
+
+        // Also exercise the non-recording fast path (`fast_free` + `tail_free`) with depth > 64.
+        let base_live = crate::heap::local_live_blocks();
+        let mut cur2 = immortal_nil();
+        for _ in 0..DEPTH {
+            let h = ctor(CONS_O, &[ctor(NIL, &[]), ctor(NIL, &[])]);
+            cur2 = ctor(CONS_O, &[h, cur2]);
+        }
+        unsafe { cinch_drop(cur2) };
+        assert_eq!(crate::heap::local_live_blocks(), base_live);
+    }
+
+    #[test]
+    fn release_graph_forward_and_reverse_modes_handle_deep_spines_and_trees() {
+        const DEPTH: usize = 128;
+
+        // 1. Forward mode (`forward = true`): tail-free on deep right-leaning Cons list
+        //    AND pointer-reversal spillover (> RELEASE_STACK=64) on a deep left-leaning tree!
+        let base_live = crate::heap::local_live_blocks();
+        FORCE_RELEASE_FORWARD.with(|f| f.set(Some(true)));
+
+        // Right-leaning Cons spine of depth 1000 (slot 0 = compound head, slot 1 = tail).
+        let mut list = immortal_nil();
+        for _ in 0..1000 {
+            let head = ctor(CONS_O, &[ctor(NIL, &[]), ctor(NIL, &[])]);
+            list = ctor(CONS_O, &[head, list]);
+        }
+        unsafe { cinch_drop(list) };
+        assert_eq!(
+            crate::heap::local_live_blocks(),
+            base_live,
+            "forward mode must release 1000-cell list with zero leaks"
+        );
+
+        // Deep left-leaning tree of depth 128 (slot 0 = deep left subtree, slot 1 = compound right):
+        // forces > RELEASE_STACK=64 pointer-reversal parking at slot 0, then unwinds to slot 1!
+        let mut tree = immortal_nil();
+        for _ in 0..DEPTH {
+            let right_branch = ctor(CONS_O, &[ctor(NIL, &[]), ctor(NIL, &[])]);
+            tree = ctor(CONS_O, &[tree, right_branch]);
+        }
+        unsafe { cinch_drop(tree) };
+        assert_eq!(
+            crate::heap::local_live_blocks(),
+            base_live,
+            "forward mode pointer-reversal unwind must visit slots > at with zero leaks"
+        );
+
+        // 2. Reverse mode (`forward = false`): exact D390 reverse slot order preserved.
+        FORCE_RELEASE_FORWARD.with(|f| f.set(Some(false)));
+        let mut cons = Vec::with_capacity(DEPTH);
+        let mut cur = immortal_nil();
+        for _ in 0..DEPTH {
+            let head = ctor(CONS_O, &[ctor(NIL, &[]), ctor(NIL, &[])]);
+            let c = ctor(CONS_O, &[head, cur]);
+            cons.push(c);
+            cur = c;
+        }
+        let freed = freed_by(|| unsafe { cinch_drop(cur) });
+        FORCE_RELEASE_FORWARD.with(|f| f.set(None));
+        assert_eq!(freed.len(), DEPTH * 4);
+        assert_eq!(*freed.last().unwrap(), cons[DEPTH - 1] as usize);
+        assert_eq!(crate::heap::local_live_blocks(), base_live);
+    }
+
+    #[test]
+    fn pin_pool_protect_excludes_caller_owned_subgraphs_cleanly() {
+        let base_live = crate::heap::local_live_blocks();
+        crate::heap::FORCE_RC_DEBUG.with(|d| d.set(true));
+
+        // Caller-owned values (analogous to `base.base-profile` + `req.req-name`)
+        let profile_leaf = unsafe { crate::abi::cinch_bytes_new(crate::abi::cinch_nat_from_i64(16)) };
+        let profile = ctor(CONS_O, &[profile_leaf, immortal_nil()]);
+        let req_name = unsafe { crate::abi::cinch_bytes_new(crate::abi::cinch_nat_from_i64(12)) };
+
+        // Session-pinned base graph (already RC_IMMORTAL)
+        let session_pool = unsafe { cinch_pin_pool_new(8) };
+        let session_data = ctor(CONS_O, &[ctor(NIL, &[]), immortal_nil()]);
+        assert_eq!(unsafe { cinch_pin_graph(session_pool, session_data) }, 2);
+
+        // Per-request pool protecting `profile` and `req_name` via the array bridge
+        let req_pool = unsafe { cinch_pin_pool_new(16) };
+        let protect_h = unsafe { cinch_pin_pool_protect_handle(req_pool) };
+        assert!(is_pin_protect_handle(protect_h));
+        let prot_arr1 = unsafe { crate::arrays::cinch_array_replicate(1, profile, block::SCAN_OBJ as i64) };
+        let prot_arr2 = unsafe { crate::arrays::cinch_array_replicate(1, req_name, block::SCAN_OBJ as i64) };
+        assert_eq!(unsafe { crate::metal::cinch_device_upload_array(protect_h, prot_arr1) }, 2);
+        assert_eq!(unsafe { crate::metal::cinch_device_upload_array(protect_h, prot_arr2) }, 1);
+        unsafe {
+            cinch_drop(prot_arr1);
+            cinch_drop(prot_arr2);
+        }
+
+        // Request-scoped `checked` graph referencing:
+        // - fresh request nodes
+        // - session-pinned `session_data` (already RC_IMMORTAL)
+        // - protected `profile` and `req_name` (must NOT be pinned!)
+        unsafe {
+            cinch_dup(profile);
+            cinch_dup(req_name);
+        }
+        let req_leaf = ctor(NIL, &[]);
+        let checked = ctor(QUAD, &[req_leaf, session_data, profile, req_name]);
+
+        let pinned_req = unsafe { cinch_pin_graph(req_pool, checked) };
+        assert_eq!(pinned_req, 2, "must pin ONLY checked + req_leaf, not session/protected blocks");
+        assert_eq!(rc_of(checked), block::RC_IMMORTAL);
+        assert_eq!(rc_of(req_leaf), block::RC_IMMORTAL);
+        assert_eq!(rc_of(profile), 2, "protected profile must stay mortal with exact RC");
+        assert_eq!(rc_of(profile_leaf), 1, "protected child must stay mortal");
+        assert_eq!(rc_of(req_name), 2, "protected req_name must stay mortal with exact RC");
+
+        // Destroy per-request pool while `profile`, `req_name`, and `session_data` are still alive!
+        assert_eq!(unsafe { cinch_pin_pool_destroy(req_pool) }, 2);
+
+        // Protected values must still be 100% live with RC restored to 1 (NOT poisoned!).
+        assert_eq!(rc_of(profile), 1);
+        assert_eq!(rc_of(profile_leaf), 1);
+        assert_eq!(rc_of(req_name), 1);
+        assert_eq!(rc_of(session_data), block::RC_IMMORTAL);
+
+        // Clean up caller-owned values and session pool -> exact 0 leaked!
+        unsafe {
+            cinch_drop(profile);
+            cinch_drop(req_name);
+            assert_eq!(cinch_pin_pool_destroy(session_pool), 2);
+        }
+        crate::heap::FORCE_RC_DEBUG.with(|d| d.set(false));
+        assert_eq!(crate::heap::local_live_blocks(), base_live);
+    }
+
+    #[test]
+    fn ptr_set_grows_dedups_and_matches_exact_membership() {
+        let mut set = PtrSet::new();
+        assert!(set.is_empty());
+        assert!(!set.contains(0x1000));
+
+        // Insert 600 aligned addresses (> INITIAL_CAP=256, forcing multiple grows).
+        for i in 1..=600usize {
+            let addr = 0x10_0000 + i * 16;
+            assert!(set.insert(addr), "first insert of {addr:#x} must succeed");
+            assert!(!set.insert(addr), "duplicate insert of {addr:#x} must return false");
+        }
+        assert!(!set.is_empty());
+        assert_eq!(set.len, 600);
+        for i in 1..=600usize {
+            let present = 0x10_0000 + i * 16;
+            let absent = present + 8;
+            assert!(set.contains(present), "expected {present:#x} in PtrSet");
+            assert!(!set.contains(absent), "did not expect {absent:#x} in PtrSet");
+        }
+    }
+
+    #[test]
+    fn memo_force_inside_bump_heap_evaluates_in_birth_heap_without_poisoning() {
+        let _heavy = crate::heap::TEST_HEAVY.lock().unwrap_or_else(|e| e.into_inner());
+        crate::block::install_test_layouts();
+        let before = crate::heap::live_blocks();
+
+        // Thunk `(\_ -> Cons(777, Nil))`: must allocate in the memo cell's birth heap (depth 0),
+        // even when forced inside a depth-1 `heap/bump`.
+        unsafe extern "C" fn memo_thunk_apply(self_clo: i64, _argc: i64, _argv: *mut i64) -> i64 {
+            assert_eq!(
+                crate::allocator::current_depth(),
+                0,
+                "KIND_MEMO thunk must evaluate in its birth heap (depth 0), not the caller's bump heap"
+            );
+            let nil = immortal_nil();
+            let val = ctor(CONS_T, &[((777i64) << 1) | 1, nil]);
+            unsafe { cinch_drop(self_clo) };
+            val
+        }
+
+        // Thunk run inside depth-1 bump heap that forces the depth-0 memo cell.
+        unsafe extern "C" fn bump_forcer_apply(self_clo: i64, _argc: i64, _argv: *mut i64) -> i64 {
+            let cell = unsafe { *(self_clo as usize as *const i64).add(3) };
+            assert_eq!(crate::allocator::current_depth(), 1);
+            let forced = unsafe { cinch_memo_force(cell, 1) };
+            // Depth must be restored to 1 after forcing!
+            assert_eq!(crate::allocator::current_depth(), 1);
+            // Verify cached value right away.
+            let head = unsafe { *(forced as usize as *const i64) };
+            assert_eq!(head, ((777i64) << 1) | 1);
+            unsafe { cinch_drop(self_clo) };
+            head
+        }
+
+        unsafe {
+            // Allocate depth-0 KIND_MEMO cell and its thunk at depth 0.
+            let thunk = block::allocate_shaped(3 * 8, KIND_CLOSURE, block::shape_field(0, 0), false).cast::<i64>();
+            thunk.add(0).write(memo_thunk_apply as *const () as usize as i64);
+            thunk.add(1).write(1);
+            thunk.add(2).write(0);
+            let cell = crate::abi::cinch_alloc(24, i64::from(block::KIND_MEMO));
+            let cell_p = cell as usize as *mut i64;
+            cell_p.add(0).write(0); // state = unevaluated
+            cell_p.add(1).write(thunk as usize as i64);
+            cell_p.add(2).write(0);
+
+            // Force the depth-0 memo cell from inside a depth-1 bump heap.
+            let forcer = block::allocate_shaped(4 * 8, KIND_CLOSURE, block::shape_field(0, 0), false).cast::<i64>();
+            forcer.add(0).write(bump_forcer_apply as *const () as usize as i64);
+            forcer.add(1).write(1);
+            forcer.add(2).write(1);
+            forcer.add(3).write(cell);
+
+            let default_spec = crate::allocator::cinch_heap_spec_default();
+            let bump_spec = crate::allocator::cinch_heap_spec_bump_over(default_spec);
+            let r = crate::allocator::cinch_heap_with(
+                bump_spec,
+                block::SCAN_RAW as i64,
+                forcer as usize as i64,
+            );
+            assert_eq!(r, ((777i64) << 1) | 1);
+            cinch_drop(forcer as usize as i64);
+            cinch_drop(bump_spec);
+            cinch_drop(default_spec);
+
+            // Depth-1 bump heap is now torn down! Re-forcing the depth-0 memo cell
+            // must return the live depth-0 cached block with intact payload and RC_FRESH.
+            let cached = cinch_memo_force(cell, 1);
+            assert_eq!(rc_of(cached), block::RC_FRESH);
+            assert_eq!(*(cached as usize as *const i64), ((777i64) << 1) | 1);
+
+            cinch_drop(cell);
+        }
+
+        assert_eq!(
+            crate::heap::live_blocks(),
+            before,
+            "zero blocks leaked after depth-0 memo forcing inside depth-1 bump heap"
+        );
+    }
+
+    #[test]
+    fn sole_owned_mt_drop_demotes_with_zero_atomic_rmw_and_handles_rc_debug() {
+        crate::block::install_test_layouts();
+        for rc_debug in [false, true] {
+            crate::heap::FORCE_RC_DEBUG.with(|d| d.set(rc_debug));
+            let leaf = ctor(NIL, &[]);
+            let w = ctor(CONS_O, &[leaf, immortal_nil()]);
+            unsafe { cinch_mark_mt(w) };
+            assert_eq!((rc_of(w), rc_of(leaf)), (-1, -1));
+
+            reset_thread_atomic_rc_count();
+            let freed = freed_by(|| unsafe { cinch_drop(w) });
+            assert_eq!(freed, vec![leaf as usize, w as usize]);
+            assert_eq!(thread_atomic_rc_count(), 0);
+            if rc_debug {
+                assert_eq!(block::kind(unsafe { read_header(w as usize as *const u8) }), block::KIND_FREED);
+                assert_eq!(block::kind(unsafe { read_header(leaf as usize as *const u8) }), block::KIND_FREED);
+            }
+
+            // Same through `cinch_drop_mt` directly.
+            let w2 = ctor(NIL, &[]);
+            unsafe { cinch_mark_mt(w2) };
+            assert_eq!(rc_of(w2), -1);
+            reset_thread_atomic_rc_count();
+            let freed2 = freed_by(|| unsafe { cinch_drop_mt(w2) });
+            assert_eq!(freed2, vec![w2 as usize]);
+            assert_eq!(thread_atomic_rc_count(), 0);
+        }
+        crate::heap::FORCE_RC_DEBUG.with(|d| d.set(false));
+    }
+
+    #[test]
+    fn mark_mt_move_skips_unique_leaf_but_marks_aliased_leaf_and_containers() {
+        crate::block::install_test_layouts();
+
+        // 1. Unique leaf (`rc == +1`, `n_ptrs == 0`): stays `+1` (O(1) zero-write move).
+        let bytes = unsafe { crate::abi::cinch_bytes_new(16) };
+        let scalar_ctor = ctor(NIL, &[]);
+        unsafe {
+            cinch_mark_mt_move(bytes);
+            cinch_mark_mt_move(scalar_ctor);
+        }
+        assert_eq!(rc_of(bytes), 1, "unique Bytes leaf must remain ST (+1) on exclusive move");
+        assert_eq!(rc_of(scalar_ctor), 1, "unique scalar ctor leaf must remain ST (+1) on exclusive move");
+
+        // 2. Aliased leaf (`rc == +2`, `n_ptrs == 0`): MUST be marked MT (`-2`)!
+        let aliased_leaf = unsafe { crate::abi::cinch_bytes_new(16) };
+        unsafe {
+            cinch_dup(aliased_leaf);
+            assert_eq!(rc_of(aliased_leaf), 2);
+            cinch_mark_mt_move(aliased_leaf);
+        }
+        assert_eq!(rc_of(aliased_leaf), -2, "aliased leaf must be marked MT (-2)");
+
+        // 3. Unique container (`rc == +1`, `n_ptrs > 0`) holding an aliased child (`rc == +2`):
+        //    MUST walk and mark BOTH container and aliased child!
+        let shared_child = ctor(NIL, &[]);
+        unsafe { cinch_dup(shared_child) }; // sender keeps one ref -> rc = 2
+        let container = ctor(CONS_O, &[shared_child, immortal_nil()]);
+        assert_eq!((rc_of(container), rc_of(shared_child)), (1, 2));
+        unsafe { cinch_mark_mt_move(container) };
+        assert_eq!(rc_of(container), -1, "non-leaf container must be marked MT (-1)");
+        assert_eq!(
+            rc_of(shared_child),
+            -2,
+            "aliased child inside rc == +1 container MUST be marked MT (-2)"
+        );
+
+        // Clean up all allocations.
+        unsafe {
+            cinch_drop(bytes);
+            cinch_drop(scalar_ctor);
+            cinch_drop(aliased_leaf);
+            cinch_drop(aliased_leaf);
+            cinch_drop(container);
+            cinch_drop(shared_child);
+        }
+    }
+
+    #[test]
+    fn concurrent_borrowed_child_dup_and_sole_ownership_demotion_stress() {
+        // Exercises BOTH:
+        // 1. Concurrent borrowed `cinch_dup(child)` while `parent` is `-N` and `child`
+        //    starts at `-1` (proving `cinch_dup` stays race-free and never demotes `-1 -> +2`).
+        // 2. Full join back to sole owner, where `cinch_is_unique` lazily demotes
+        //    `parent` `-1 -> +1` and then `take_field` / `cinch_is_unique` lazily heals
+        //    `child` `-1 -> +1`, followed by clean debug-verified disposal.
+        const THREADS: usize = 8;
+        const ROUNDS: usize = 25_000;
+        let child = ctor(NIL, &[]);
+        let parent = ctor(CONS_O, &[child, immortal_nil()]);
+        unsafe { cinch_mark_mt(parent) };
+        assert_eq!((rc_of(parent), rc_of(child)), (-1, -1));
+
+        for _ in 0..THREADS {
+            unsafe { cinch_dup(parent) };
+        }
+        assert_eq!((rc_of(parent), rc_of(child)), (-(THREADS as i64 + 1), -1));
+
+        let barrier = std::sync::Arc::new(std::sync::Barrier::new(THREADS));
+        let handles: Vec<_> = (0..THREADS)
+            .map(|_| {
+                let barrier = std::sync::Arc::clone(&barrier);
+                std::thread::spawn(move || {
+                    crate::heap::FORCE_RC_DEBUG.with(|d| d.set(true));
+                    barrier.wait();
+                    for _ in 0..ROUNDS {
+                        // Borrow `child` from shared MT `parent` and dup/drop it concurrently
+                        // while `rc(child)` repeatedly crosses `-1 <-> -2..`.
+                        let c = unsafe { (parent as usize as *const i64).read() };
+                        unsafe {
+                            cinch_dup(c);
+                            cinch_drop(c);
+                        }
+                    }
+                    unsafe { cinch_drop(parent) };
+                    crate::heap::FORCE_RC_DEBUG.with(|d| d.set(false));
+                })
+            })
+            .collect();
+
+        for h in handles {
+            h.join().expect("worker thread");
+        }
+
+        // All worker threads have joined; main thread is now sole owner of `parent` (`-1`),
+        // and `child` is still `-1` (`MT`).
+        assert_eq!((rc_of(parent), rc_of(child)), (-1, -1));
+        assert_eq!(unsafe { cinch_is_unique(parent) }, 1);
+        assert_eq!((rc_of(parent), rc_of(child)), (1, -1));
+
+        // Take `child` out of `parent` (freeing `parent`) and lazily heal `child` `-1 -> +1`.
+        crate::heap::FORCE_RC_DEBUG.with(|d| d.set(true));
+        let extracted = unsafe { take_field(parent, 0) };
+        assert_eq!(extracted, child);
+        assert_eq!(rc_of(child), -1);
+        assert_eq!(unsafe { cinch_is_unique(child) }, 1);
+        assert_eq!(rc_of(child), 1);
+        assert_eq!(freed_by(|| unsafe { cinch_drop(child) }), vec![child as usize]);
+        crate::heap::FORCE_RC_DEBUG.with(|d| d.set(false));
+    }
+
+    #[test]
+    fn release_debug_slot_zero_park_restores_mortal_rc() {
+        // Regression test (#148): under `CINCH_RC_DEBUG=1` (tail-free disabled),
+        // descending into a non-leaf dying child at slot `0` parks the parent
+        // with `with_rc(h, 0)` (`0 == RC_IMMORTAL`). On return from slot `0`,
+        // `release` must restore a mortal count (`RC_FRESH`) before freeing a
+        // shaped block allocated outside `small` (e.g. `#[global-heap]` or
+        // `heap/system`), otherwise `block::payload_bytes` sees `RC_IMMORTAL`
+        // and panics.
+        unsafe extern "C" fn body_apply(self_clo: i64, _argc: i64, _argv: *mut i64) -> i64 {
+            let nil = immortal_nil();
+            let leaf = ctor(CONS_T, &[((1i64) << 1) | 1, nil]);
+            let child = ctor(CONS_O, &[leaf, nil]);
+            let parent = ctor(CONS_O, &[child, nil]);
+            let p = parent as usize as *mut u8;
+            let h = unsafe { read_header(p) };
+            // Verify `parent` is a non-`small` shaped block (same free path as `#[global-heap]`).
+            assert!(!crate::small::owns(unsafe { p.sub(block::HEADER_BYTES) }));
+            unsafe { release(p, h, true) };
+            unsafe { cinch_drop(self_clo) };
+            ((0i64) << 1) | 1
+        }
+
+        unsafe {
+            let clo = block::allocate_shaped(3 * 8, KIND_CLOSURE, block::shape_field(0, 0), false)
+                .cast::<i64>();
+            clo.add(0).write(body_apply as *const () as usize as i64);
+            clo.add(1).write(1);
+            clo.add(2).write(0);
+            let sys = crate::allocator::cinch_heap_spec_system();
+            let r = crate::allocator::cinch_heap_with(
+                sys,
+                block::SCAN_RAW as i64,
+                clo as usize as i64,
+            );
+            assert_eq!(r, ((0i64) << 1) | 1);
+            cinch_drop(clo as usize as i64);
+            cinch_drop(sys);
         }
     }
 }

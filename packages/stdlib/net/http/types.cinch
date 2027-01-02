@@ -17,6 +17,7 @@ import data/string hiding (
   compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
   load-u128-at, sb-len, sb-new
 )
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- HTTP Methods (auto-niched single-word enum + U8 wire codes)

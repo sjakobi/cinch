@@ -11,7 +11,7 @@ import cinch/core/ops (
 import cinch/core/syntax (
   CAlternative, CApply, CApplyEff, CDischarge, CErasedApply, CHandler, CInt, CLambda, CLet, CMethod,
   CPAs, CPConstructor, CPErasedValue, CPField, CPProof, CPTuple, CPVar, CPrimitive, CQualIntro,
-  CQualifiedUse, CRecursiveBinding, CRecursiveFunctions, CRecursiveValues, CString, CTuple, CUse,
+  CQualifiedUse, CRecursiveBinding, CRecursiveFunctions, CRecursiveValues, CBytes, CString, CTuple, CUse,
   CorePattern, CoreTerm, core-type, runtime-term-children
 )
 import cinch/soa/index (u64-to-nat-clamped)
@@ -478,6 +478,7 @@ source-operation-key term = case term of
   CPrimitive span ty operation arguments -> u64-to-nat-clamped (span-start span)
   CInt span ty text -> u64-to-nat-clamped (span-start span)
   CString span ty text -> u64-to-nat-clamped (span-start span)
+  CBytes span ty text -> u64-to-nat-clamped (span-start span)
   CQualIntro span ty givens body -> u64-to-nat-clamped (span-start span)
   CHandler span ty returned operations -> u64-to-nat-clamped (span-start span)
   CApply span ty function argument -> u64-to-nat-clamped (span-start span)
@@ -530,14 +531,12 @@ inventory-lines ir bytes workers start backwards =
           None -> backwards
           Some symbol -> ActualSourceFunction symbol (not (inventory-internal bytes start end || inventory-private bytes start end)) (inventory-worker symbol workers) : backwards in
     inventory-lines ir bytes workers (end + 1) more
-#[diverges]
 inventory-line-end: Bytes -> Nat -> Nat
 inventory-line-end bytes index = if index >= len bytes || get bytes index == 10 then index else inventory-line-end bytes (index + 1)
 inventory-define-prefix: Bytes -> Nat -> Bool
 inventory-define-prefix bytes start =
   if start + 6 >= len bytes then False else
     get bytes start == 100 && get bytes (start + 1) == 101 && get bytes (start + 2) == 102 && get bytes (start + 3) == 105 && get bytes (start + 4) == 110 && get bytes (start + 5) == 101 && get bytes (start + 6) == 32
-#[diverges]
 inventory-internal: Bytes -> Nat -> Nat -> Bool
 inventory-internal bytes index end =
   if index + 10 >= end || index + 9 >= len bytes then False
@@ -740,7 +739,6 @@ source-emission-representations bounds rigids trace = case trace of
       let worker = ActualSourceWorker symbol entry kind public original residual parent parent-context mode operation captures parameters bounds rigids scopes in
       ActualSourceEmissionTrace definition classes counts ownership
         (SourceTransport (transport.closures) (transport.captures) (transport.constants) (transport.request) (Some worker) (transport.expressions) (transport.workers) (transport.calls) (transport.invocations) (transport.unpackings) (transport.results))
-#[diverges]
 inventory-private: Bytes -> Nat -> Nat -> Bool
 inventory-private bytes index end =
   if index + 8 >= end || index + 8 >= len bytes then False

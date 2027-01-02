@@ -1,0 +1,49 @@
+-- expect: run 42
+data Choice
+  | Yes: Int -> Choice
+  | No: Int -> Choice
+
+#[inline(never)]
+input: Int -> Int
+input x = x + 1
+
+#[inline(never)]
+choose: Int -> Choice
+choose x = if x < 0 then No x else Yes x
+
+#[inline(never)]
+pair: Int -> Choice
+pair x = if x < 0 then choose (x + 1) else choose (x - 1)
+
+#[inline(never)]
+step: Int -> Choice
+step x = pair (x + 1)
+
+#[inline(never)]
+more: Int -> Choice
+more x = step (x + 1)
+
+#[inline(never)]
+last: Int -> Choice
+last x = more (x + 1)
+
+#[inline(never)]
+mixed: Int -> Choice
+mixed x = if x < 0 then pair x else last x
+
+#[inline(never)]
+fallback: Int -> Choice -> Choice
+fallback x other = if x < 0 then other else pair x
+
+main: Int
+main =
+  let a = case last (input 9) of
+        Yes x -> x
+        No x -> 0 in
+  let b = case mixed (input 9) of
+        Yes x -> x
+        No x -> 0 in
+  let c = case fallback (input (0 - 4)) (choose (input 17)) of
+        Yes x -> x
+        No x -> 0 in
+  a + b + c

@@ -1,0 +1,11 @@
+-- expect: refuse "decreases"
+import data/nat as nat
+
+#[decreases(n)]
+count: Nat -> Bool -> Nat
+count n done = case n of
+  0 | done -> 0
+  k -> count (nat/saturating-sub k 1) done
+
+main: Int
+main = 0

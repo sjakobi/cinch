@@ -10,6 +10,7 @@ import net/tls/fast (
   record-ok, record-addr, record-len, tls-fast-record-type, Conn, conn-from-keys, fast-conn-destroy,
   fast-conn-is-valid, fast-conn-seal-in-place, fast-conn-open-in-place)
 import prim/atomic
+import mem/heap (no-alloc)
 
 #[no-alloc]
 write-payload: I64 -> U32 -> U32 -> U8 -> [MVar] Unit

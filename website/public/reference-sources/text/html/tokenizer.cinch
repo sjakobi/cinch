@@ -2,21 +2,26 @@
 -- Ordinary text remains a source interval. The tree builder supplies the
 -- text mode and foreign-data-content state before requesting the next token.
 
-import data/bytes as bytes
 import data/bool as bool
 import data/bytes hiding (len)
-import data/bytes/utf8 (replace-invalid)
+import data/bytes as bytes
 import data/bytes-builder (
-  BytesBuilder, with-capacity, push-u8, push-u16-le, push-bytes, push-bytes-slice, finish)
+  BytesBuilder, finish, push-bytes, push-bytes-slice, push-u16-le, push-u8, with-capacity
+)
+import data/bytes/utf8 (replace-invalid)
 import data/list
 import data/machine
 import data/nat
-import data/option hiding (from-list, map, from)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/option hiding (from, from-list, map)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import data/wide
-import text/html (Reference, token-reference-packed, reference-bytes)
+import text/html (Reference, reference-bytes, token-reference-packed)
 
-export Token, StartTag, EndTag, Characters, SourceText, Null, CommentToken, DocumentType, Ignored, End
+export Token, StartTag, EndTag, Characters, SourceText, Null, CommentToken, DocumentType, Ignored,
+  End
 export Mode, Data, Foreign, RawText, Rcdata, Plaintext
 export token, stream-script-token, text-span, slice, ascii-lower, space
 

@@ -80,7 +80,6 @@ data AckMap = {
   ack-has-any: U8,
   ack-pad0: U8,
   ack-pad1: U16,
-
 }
 -- | Combined result of `ack-map-on-recv-checked` avoiding tuple boxing.
 -- `ack-res-accepted` is `1` if the packet was newly recorded and `0` if it
@@ -92,7 +91,6 @@ data RecvResult = {
   ack-res-pad0: U8,
   ack-res-pad1: U16,
   ack-res-pad2: U32,
-
 }
 -- | Create an empty `AckMap` with no packets received.
 #[inline(always)]

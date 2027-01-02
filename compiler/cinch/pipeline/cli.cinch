@@ -4,8 +4,9 @@ import cinch/ast (
   module-name-index, strip-test-declarations
 )
 import cinch/check (
-  check-and-retain, check-and-retain-with-interfaces-tuned, prepare-admitted-check-cached,
-  prepare-admitted-check-dynamic
+  PendingCheck, check-and-retain, check-and-retain-with-interfaces-tuned, finish-pending-check,
+  pending-check-ready, pending-speculative-inputs, prepare-admitted-check-cached,
+  prepare-admitted-check-dynamic, prepare-admitted-check-split-cached
 )
 import cinch/contracts (interface-fixity-headers, interface-headers)
 import cinch/core-body (dense-claims-verified)
@@ -15,9 +16,9 @@ import cinch/partial-eval/worker-proof (proof-document, replay-document)
 import cinch/driver (link-and-report, link-only-and-report)
 import cinch/elaboration (
   elaboration-class-context, elaboration-core, elaboration-instances, elaboration-proof-todos,
-  elaboration-redundant-diverges, elaboration-redundant-patterns, elaboration-repr-sites
+  elaboration-redundant-patterns, elaboration-repr-sites
 )
-import cinch/elaboration (CheckedProgram, with-generated)
+import cinch/elaboration (CheckedProgram, SpeculativeLowerInputs, with-generated)
 import cinch/epoch (compiler-epoch)
 import cinch/export (
   attach-specialization-sites, build-generated-manifest-hashed, checked-primitive-rows,
@@ -44,7 +45,8 @@ import cinch/load (
 )
 import cinch/lowering-scope (LoweringScope, lowering-scope-name)
 import cinch/meta/driver (
-  collect-snapshot-paths, has-meta-work, run-meta-program, run-resolution-lints
+  collect-snapshot-paths, has-meta-work, run-meta-program, run-meta-program-with-interfaces,
+  run-resolution-lints
 )
 import cinch/mutate (
   CompileFailCase, check-program-mutations, extract-compile-fail-program,
@@ -75,6 +77,7 @@ import cinch/resolve (
   prepare-admitted-resolution-with, resolve-overlay-with, resolve-program, resolve-program-with,
   unshadowed-interfaces
 )
+import cinch/resolve/iface-attr (extract-interface-typed-attrs)
 import cinch/runtime-ir (
   program-worker-journal, LssStats, emit-runtime-program-for-profile-cached, emit-runtime-program-for-profile-tuned,
   emit-runtime-program-for-profile-tuned-with-stats, lss-stats-summary
@@ -120,8 +123,9 @@ export after-check-artifacts-tuned, after-check-tuned, after-emit, after-object-
 export after-object-client-tuned, after-parse-tuned, after-parse-with-tuned, after-resolve-tuned
 export arena-first-chunk, arena-leave, arena-new, build-manifest-path, capability-array,
   check-expanded-source
-export prepare-object-client-cached, prepare-object-client, check-expanded-source-raw,
-  check-object-client-tuned, check-object-client-using, check-object-source
+export PendingObjectCheck, finish-pending-object-check, pending-object-speculative-inputs,
+  prepare-object-client-cached, prepare-object-client-split-cached, prepare-object-client,
+  check-expanded-source-raw, check-object-client-tuned, check-object-client-using, check-object-source
 export check-source-phase, check-source-phase-tuned, check-source-using,
   checked-admitted-source-tuned
 export checked-object-bytes, checked-overlay-source, checked-source
@@ -138,7 +142,7 @@ export compile-source-with-object, compile-source-with-object-interfaces,
 export declares-signature, dense-bodies-document, effective-inlining, emit-admitted-object-client
 export emit-admitted-object-client-tuned, emit-object-client, emit-object-client-tuned
 export emit-object-client-using, emit-object-client-using-tuned, emit-proof-todo-warnings,
-  emit-redundant-diverges-warnings, emit-redundant-pattern-warnings
+  emit-redundant-pattern-warnings
 export emit-source-interfaces-tuned, emit-target-program-tuned, failure-output, finish-check
 export four-words, has-signature-overlay, ignore-artifact-outcome, incremental-target-key
 export interface-output-conflict, interface-output-path, invalidate-interface-package,
@@ -840,24 +844,30 @@ load-manifest-into-snaps source acc =
       Some bytes -> hash-map/insert "__cinch_package_toml__" bytes acc
       None -> acc
 
-expand-meta-io: String -> Program -> [IO] Result (list/List Diagnostic) Program
-expand-meta-io source prog =
+expand-meta-io-with: list/List LoadedInterface -> String -> Program -> [IO] Result (list/List Diagnostic) Program
+expand-meta-io-with interfaces source prog =
   if bool/not (has-meta-work prog) then Ok prog
   else do
     snaps0 <- load-manifest-into-snaps source empty
     snaps <- load-snapshot-files source (collect-snapshot-paths prog) snaps0
-    case run-meta-program prog snaps of
+    case run-meta-program-with-interfaces (extract-interface-typed-attrs interfaces) prog snaps of
       (updated, notes, errors) -> case emit-meta-notes notes of
         _ -> case errors of
           [] -> Ok updated
           _ -> Err errors
 
-target-and-meta-view-io: String -> TargetProfile -> Bytes -> Program -> [IO] Result String Program
-target-and-meta-view-io source profile src program = case target-view-program profile program of
+expand-meta-io: String -> Program -> [IO] Result (list/List Diagnostic) Program
+expand-meta-io source prog = expand-meta-io-with [] source prog
+
+target-and-meta-view-io-with: list/List LoadedInterface -> String -> TargetProfile -> Bytes -> Program -> [IO] Result String Program
+target-and-meta-view-io-with interfaces source profile src program = case target-view-program profile program of
   Err message -> Err message
-  Ok raw-view -> case expand-meta-io source raw-view of
+  Ok raw-view -> case expand-meta-io-with interfaces source raw-view of
     Err errors -> Err (render-source-diagnostics src errors)
     Ok view -> Ok view
+
+target-and-meta-view-io: String -> TargetProfile -> Bytes -> Program -> [IO] Result String Program
+target-and-meta-view-io source profile src program = target-and-meta-view-io-with [] source profile src program
 
 emit-object-client-using-tuned: CompileTuning -> Bool -> Bool -> Bool -> TargetProfile -> PipelineMode -> Bool -> list/List LoadedInterface -> RuntimeObject -> (String -> Bytes -> Outcome Program) -> (Bytes -> Program -> Result String CheckedProgram) -> String -> Path -> [IO] Int
 emit-object-client-using-tuned tuning inlining debug reclaim profile mode save-build interfaces provider parse check source ir =
@@ -868,7 +878,7 @@ emit-object-client-using-bytes-tuned: CompileTuning -> Bool -> Bool -> Bool -> T
 emit-object-client-using-bytes-tuned tuning inlining debug reclaim profile mode save-build interfaces provider parse check source src ir =
   case parse source src of
     Failed bundle -> write-failure ir (render-bundle bundle) pipeline-parse-failed
-    Parsed program [] -> case target-and-meta-view-io source profile src program of
+    Parsed program [] -> case target-and-meta-view-io-with interfaces source profile src program of
       Err message -> write-failure ir message pipeline-check-refused
       Ok view -> case check src view of
         Err message -> write-failure ir message pipeline-check-refused
@@ -909,8 +919,7 @@ after-object-client-hashed-tuned tuning profile inlining debug reclaim publish a
 after-object-client-hashed-tuned-with-view: CompileTuning -> TargetProfile -> Bool -> Bool -> Bool -> Bool -> Bool -> list/List LoadedInterface -> RuntimeObject -> Program -> (Program -> Result String CheckedProgram) -> CheckedProgram -> String -> Result String (list/List (String, String, Json)) -> Path -> [IO] Int
 after-object-client-hashed-tuned-with-view tuning profile inlining debug reclaim publish save-build admitted provider view recheck checked entry exported ir =
   let emit-ir = \c -> emit-target-program-tuned tuning profile inlining debug reclaim c (Some provider) in
-  case emit-redundant-diverges-warnings (elaboration-redundant-diverges (checked.elaboration)) of
-    _ -> case emit-redundant-pattern-warnings (elaboration-redundant-patterns (checked.elaboration)) of
+  case emit-redundant-pattern-warnings (elaboration-redundant-patterns (checked.elaboration)) of
       _ ->
         (case write-proof-cache-entries profile (checked-proof-cache-entries checked) of
         _ ->
@@ -1145,6 +1154,50 @@ check-object-client-using profile interfaces check source program = case object-
   None -> case check-object-source profile interfaces check source program of
     Err errors -> Err (render-source-diagnostics source errors)
     Ok result -> Ok result
+data PendingObjectCheck
+  | PendingObjectReady: Result String CheckedProgram -> PendingObjectCheck
+  | PendingObjectStage2: TargetProfile -> Program -> Program -> list/List (String, list/List String) -> PendingCheck -> PendingObjectCheck
+pending-object-speculative-inputs: PendingObjectCheck -> Option SpeculativeLowerInputs
+pending-object-speculative-inputs pending = case pending of
+  PendingObjectReady _ -> None
+  PendingObjectStage2 _ _ _ _ check -> pending-speculative-inputs check
+finish-pending-object-check: PendingObjectCheck -> Result (list/List Diagnostic) (Result String CheckedProgram)
+finish-pending-object-check pending = case pending of
+  PendingObjectReady res -> Ok res
+  PendingObjectStage2 profile program expanded generated check ->
+    let res = case finish-pending-check check of
+          Err errs -> Err errs
+          Ok checked -> case target-literal-errors (profile.word-size) (checked.elaboration) of
+            [] -> check-runtime-entry checked
+            errs -> Err errs in
+    case res of
+      Err errs -> Err (explain-expansion-errors expanded errs)
+      Ok checked -> case run-resolution-lints program (elaboration-core (checked.elaboration)) of
+        [] -> Ok (Ok (with-generated generated checked))
+        errs -> Err errs
+prepare-object-client-split-cached: ResolutionCache -> ContractCache -> CompileTuning -> TargetProfile -> ValidatedInterfaces -> (Bytes -> Program -> Result String CheckedProgram, Bytes -> Program -> PendingObjectCheck)
+prepare-object-client-split-cached scopes cache tuning profile checked =
+  let ptuning = profile-tuning profile tuning
+      interfaces = checked.interfaces-members
+      admitted = canonical-interface-validation checked
+      resolve = prepare-admitted-resolution-with scopes admitted
+      (full-check, stage1-check) = case admitted of
+        Ok canonical -> prepare-admitted-check-split-cached cache canonical
+        Err _ -> let fb = \t _ p -> check-and-retain-with-interfaces-tuned t interfaces p in (fb, \t _ p -> pending-check-ready (fb t False p))
+      full-src = \overlays program ->
+        let stage-resolve = \input -> case resolve input overlays of (resolved, errors, _) -> (resolved, errors) in
+        check-expanded-source interfaces stage-resolve (\expanded -> case resolve expanded overlays of (resolved, errors, retained) -> retain-resolved-source profile (full-check ptuning retained) (resolved, errors)) program
+      recheck = \source program -> check-object-client-using profile interfaces full-src source program
+      start = \source program -> case object-source-conflict (program.modules) interfaces of
+        Some name -> PendingObjectReady (Err ("bootstrap.object: module " <> name <> " is already supplied by the library object; rebuild the library to change it"))
+        None -> if has-signature-overlay (program.modules) || has-any-compile-fail-or-mutation-attr program then PendingObjectReady (recheck source program)
+          else let stage-resolve = \input -> case resolve input [] of (resolved, errors, _) -> (resolved, errors) in
+            case expand-stages-with-report check-and-retain stage-resolve (\_ -> interface-headers interfaces) program of
+              Err errs -> PendingObjectReady (Err (render-source-diagnostics source errs))
+              Ok (expanded, generated) -> case resolve expanded [] of
+                (resolved, [], retained) -> PendingObjectStage2 profile program expanded generated (stage1-check ptuning retained resolved)
+                (_, errs, _) -> PendingObjectReady (Err (render-source-diagnostics source (explain-expansion-errors expanded errs)))
+  in (recheck, start)
 
 compile-source-interfaces-tuned: CompileTuning -> TargetProfile -> list/List LoadedInterface -> String -> Path -> [IO] Int
 compile-source-interfaces-tuned tuning profile interfaces source prefix =
@@ -1254,7 +1307,7 @@ lazy-parse-needs-reload maybe-pd admitted outcome = case (maybe-pd, outcome) of
 after-parse-with-tuned: CompileTuning -> Bool -> Bool -> TargetProfile -> PipelineMode -> ValidatedInterfaces -> String -> Bytes -> Outcome Program -> Path -> Path -> Path -> [IO] Int
 after-parse-with-tuned tuning inlining reclaim profile mode admitted name src outcome ir exe report = case outcome of
   Failed bundle -> write-failure ir (render-bundle bundle) pipeline-parse-failed
-  Parsed prog [] -> let interfaces = admitted.interfaces-members in case target-and-meta-view-io name profile src prog of
+  Parsed prog [] -> let interfaces = admitted.interfaces-members in case target-and-meta-view-io-with interfaces name profile src prog of
     Err message -> write-failure ir message pipeline-check-refused
     Ok view -> (if checks-only mode then case recheck-source-overlays profile src view interfaces interfaces [] of
         Err message -> write-failure ir (source-overlay-error profile src view interfaces message) pipeline-check-refused
@@ -1366,12 +1419,6 @@ emit-proof-todo-warnings items = case items of
   [] -> ()
   (_, entry) : rest -> case ioWrite (to-bytes ("warning: unfinished proof (`by todo`): " <> entry <> " (assumed, not proved)\n")) of
     _ -> emit-proof-todo-warnings rest
-
-emit-redundant-diverges-warnings: list/List (String, String) -> [IO] Unit
-emit-redundant-diverges-warnings items = case items of
-  [] -> ()
-  (_, entry) : rest -> case ioWrite (to-bytes ("warning: " <> entry <> "\n")) of
-    _ -> emit-redundant-diverges-warnings rest
 
 emit-redundant-pattern-warnings: list/List (String, String) -> [IO] Unit
 emit-redundant-pattern-warnings items = case items of
@@ -1501,8 +1548,7 @@ emit-core-summary stage profile src prog =
 after-check-tuned: CompileTuning -> TargetProfile -> Bool -> Bool -> PipelineMode -> Bytes -> Result (list/List Diagnostic) CheckedProgram -> Path -> Path -> Path -> [IO] Int
 after-check-tuned tuning profile inlining reclaim mode src result ir exe report = case result of
   Ok prog ->
-    case emit-redundant-diverges-warnings (elaboration-redundant-diverges (prog.elaboration)) of
-      _ -> case emit-redundant-pattern-warnings (elaboration-redundant-patterns (prog.elaboration)) of
+    case emit-redundant-pattern-warnings (elaboration-redundant-patterns (prog.elaboration)) of
         _ ->
           (case mode of
           TypesOnly -> finish-check ir
@@ -1600,13 +1646,12 @@ compile-project-object-ir-tuned tuning inlining reclaim selection manifest objec
                 Ok (src, program) -> case target-view-program profile program of
                   Err msg -> write-failure ir msg pipeline-check-refused
                   Ok raw-view ->
-                    let (view, _, meta-errs) = if has-meta-work raw-view then run-meta-program raw-view empty else (raw-view, [], [])
+                    let (view, _, meta-errs) = if has-meta-work raw-view then run-meta-program-with-interfaces (extract-interface-typed-attrs interfaces) raw-view empty else (raw-view, [], [])
                     in case meta-errs of
                       _ : _ -> write-failure ir (render-source-diagnostics src meta-errs) pipeline-check-refused
                       [] -> case check-object-client-tuned tuning profile src view checked of
                         Err msg -> write-failure ir msg pipeline-check-refused
                         Ok prog -> do
-                          _ <- emit-redundant-diverges-warnings (elaboration-redundant-diverges (prog.elaboration))
                           _ <- emit-redundant-pattern-warnings (elaboration-redundant-patterns (prog.elaboration))
                           write-runtime-module ir (emit-target-program-tuned tuning profile (effective-inlining tuning inlining) False reclaim prog (Some provider))
       _ <- arena-leave arena
@@ -1630,7 +1675,6 @@ compile-object-lss-stats-tuned tuning inlining debug reclaim selection mode mani
             in case checked-object-bytes profile (\name bytes -> parse-for-tuning tuning name bytes headers) (\bytes program -> check-object-client-tuned tuning profile bytes program checked) source src of
               Err (message, code) -> write-failure ir message code
               Ok (view, prog) -> do
-                _ <- emit-redundant-diverges-warnings (elaboration-redundant-diverges (prog.elaboration))
                 _ <- emit-redundant-pattern-warnings (elaboration-redundant-patterns (prog.elaboration))
                 write-runtime-module-with-stats ir (emit-specialized-client tuning (Some provider) view (\next-view -> check-object-client-tuned tuning profile src next-view checked) (\c -> emit-runtime-program-for-profile-tuned-with-stats tuning profile (effective-inlining tuning inlining) debug reclaim c (Some provider)) prog)
       _ <- arena-leave arena

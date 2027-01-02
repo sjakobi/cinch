@@ -1,0 +1,20 @@
+-- expect: refuse "bv_decide" "counterexample"
+import data/bool
+import data/machine
+import effect/io/uring-slot/kernel (buf-retained, gen-of, pack, phase-of, slot-detached, slot-in-flight)
+
+-- Deliberate mutation: release buffer while slot is still DETACHED.
+bad-detach: U64 -> U64
+bad-detach s =
+  if eq-u64 (phase-of s) slot-in-flight
+  then pack slot-detached 0 0 (gen-of s)
+  else s
+
+proof bad-detach-retains:
+  (s: U64) ->
+  (h: Eq (phase-of s) slot-in-flight) ->
+  Eq (buf-retained (bad-detach s)) 1
+bad-detach-retains s h = by bv_decide
+
+main: Int
+main = 0

@@ -1,0 +1,10 @@
+-- expect: refuse "MkTable"
+import data/array as array
+import data/table as table
+import data/table (Closed, Table)
+
+forged: Table Closed Int
+forged = table/MkTable array/empty []
+
+main: Int
+main = 0

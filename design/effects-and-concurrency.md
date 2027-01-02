@@ -4,6 +4,10 @@ This document covers Cinch's effect system, lexical capabilities, sequencing mod
 
 Normative specifications live in [`specifications/runtime-capabilities-effects-and-sequencing.md`](../specifications/runtime-capabilities-effects-and-sequencing.md) and [`specifications/concurrency-specification.md`](../specifications/concurrency-specification.md). User guides live in [`reference/09-effects-and-capabilities.md`](../reference/09-effects-and-capabilities.md) and [`reference/13-concurrency-and-runtime.md`](../reference/13-concurrency-and-runtime.md).
 
+See [Effect refinements](effect-refinements.md) for a proposal to infer
+when callbacks run and when a task finishes after cancellation. It keeps
+the current row syntax and treats shutdown as a separate proof obligation.
+
 ---
 
 ## 1. Effects, handlers, capabilities, and sequencing

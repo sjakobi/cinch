@@ -16,6 +16,7 @@ import net/http/v1/conn
 import net/http/v3/conn as v3-conn
 import net/http/web-socket/frame
 import net/quic/conn as quic-conn
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-client-tier1-hot: Client -> H2Conn -> v3-conn/Conn -> quic-conn/Conn

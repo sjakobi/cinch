@@ -81,7 +81,6 @@ export Signal, SigNone, SigHup, SigInt, SigKill, SigTerm
 export Error, NotDelivered, InvalidNumber
 export number, send, probe
 
-
 -- A signal this module will send. The set is the portable core: the
 -- four signals whose numbers agree on Darwin and Linux plus
 -- `SigNone`, the zero signal (the existence and permission probe the

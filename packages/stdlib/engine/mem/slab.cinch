@@ -30,6 +30,7 @@ import data/mutable/var as var
 import data/nat
 import data/option
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- Raw DMA-backed POD generational slab

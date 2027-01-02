@@ -1,3 +1,4 @@
+import cinch/binary as binary
 import cinch/lambda-set/selector (record-selector)
 import cinch/lambda-set/predicate (opposite-literals)
 import algebra/semigroup
@@ -12,7 +13,7 @@ import cinch/core/syntax (
 )
 import cinch/core/syntax (
   CPWild, CPrimitive, CProved, CRecursiveBinding, CRecursiveFunctions, CRecursiveValues, CRefine,
-  CRequire, CSpawn, CString, CSymbol, CTuple
+  CRequire, CSpawn, CBytes, CString, CSymbol, CTuple
 )
 import cinch/core/syntax (
   CUnit, CUse, CWith, CoreConstructor, CoreData, CorePattern, CoreTerm, DataLayout, MkCoreData,
@@ -132,15 +133,17 @@ data LssWebGraph = {
   wg-env-stats: HashMap String (list/List LssEnvSlotStat),
   wg-env-dup: HashMap String (list/List (Option Nat)),
   wg-tainted-sites: HashMap Nat Nat,
+  wg-applied-returns: HashMap String (list/List Nat),
   wg-ranks: HashMap String Nat,
 }
 lss-wg-empty: LssWebGraph
-lss-wg-empty = LssWebGraph [] empty empty empty empty empty empty empty empty empty
+lss-wg-empty = LssWebGraph [] empty empty empty empty empty empty empty empty empty empty
 
 lss-same-const-term: CoreTerm -> CoreTerm -> Bool
 lss-same-const-term a b = case (a, b) of
   (CInt _ t1 s1, CInt _ t2 s2) -> s1 == s2 && pe-type-tag t1 == pe-type-tag t2
   (CString _ _ s1, CString _ _ s2) -> s1 == s2
+  (CBytes _ _ a, CBytes _ _ b) -> binary/equal a b
   (CSymbol _ _ s1, CSymbol _ _ s2) -> s1 == s2
   (CChar _ _ s1, CChar _ _ s2) -> s1 == s2
   (CUnit _ _, CUnit _ _) -> True
@@ -156,6 +159,7 @@ lss-classify-slot: LssCtx -> CoreTerm -> LssEnvSlotStat
 lss-classify-slot ctx arg = case arg of
   CInt _ _ _ -> LssSlotConst arg
   CString _ _ _ -> LssSlotConst arg
+  CBytes _ _ _ -> LssSlotConst arg
   CSymbol _ _ _ -> LssSlotConst arg
   CChar _ _ _ -> LssSlotConst arg
   CUnit _ _ -> LssSlotConst arg
@@ -236,6 +240,10 @@ lss-wg-union a b wg =
 lss-wg-mark-taint: String -> LssWebGraph -> LssWebGraph
 lss-wg-mark-taint k wg =
   LssWebGraph { ..wg, wg-tainted = hash-map/insert k True (wg.wg-tainted) }
+
+lss-wg-taint-lam: LssLam -> LssWebGraph -> LssWebGraph
+lss-wg-taint-lam lam wg = case lss-wg-intern lam wg of
+  (k, next) -> lss-wg-mark-taint k next
 
 lss-wg-mark-create: String -> LssWebGraph -> LssWebGraph
 lss-wg-mark-create k wg =
@@ -630,7 +638,7 @@ lss-scan-web-term ctx st caller env gdicts in-tail skip-env term wg =
                 let cv = case hash-map/lookup cid env of Some v -> v; None -> lss-bot in
                 let w0 = lss-wg-taint-val st cv wg1 in
                 (case elen-opt of
-                  Some elen -> lss-wg-mark-taint (lss-tkey fname elen) (case lss-wg-intern (LssLam fname elen) w0 of (_, wx) -> wx)
+                  Some elen -> lss-wg-taint-lam (LssLam fname elen) w0
                   None -> w0)
               None -> wg1 in
         lss-scan-web-term ctx st caller env gdicts False skip-env args w1
@@ -676,19 +684,33 @@ lss-scan-web-term ctx st caller env gdicts in-tail skip-env term wg =
 lss-wg-consume-lams: list/List LssLam -> LssWebGraph -> LssWebGraph
 lss-wg-consume-lams lams wg = foldl (\acc lam -> case lss-wg-intern lam acc of (k, w1) -> lss-wg-mark-consume k w1) wg lams
 
--- Generic over-application invokes the returned closure through its stub.
--- A closed use elsewhere cannot change that value to an untagged payload.
+-- Different paths can reach the same returned function with the same
+-- arguments left to apply. Follow each such return only once.
+#[diverges]
+lss-taint-applied-return: LssCtx -> LssState -> String -> Nat -> LssWebGraph -> LssWebGraph
+lss-taint-applied-return ctx st name argc wg = case hash-map/lookup name (st.fn-ret) of
+  None -> wg
+  Some result ->
+    let seen = case hash-map/lookup name (wg.wg-applied-returns) of Some ns -> ns; None -> [] in
+    if elem argc seen then wg else
+      let visits = hash-map/insert name (argc : seen) (wg.wg-applied-returns) in
+      lss-taint-indirect ctx st result argc (LssWebGraph { ..wg, wg-applied-returns = visits })
+
+-- Generic apply builds a closure on under-application and calls the returned
+-- closure on over-application. Both must keep their runtime representation.
+#[diverges]
 lss-taint-indirect: LssCtx -> LssState -> LssVal -> Nat -> LssWebGraph -> LssWebGraph
 lss-taint-indirect ctx st hv argc wg =
   let targets = case hv.lams of LssLamKnown ts -> ts; LssLamOpen ts -> ts; other -> []
-  in foldl (\acc lam -> case lam of
-    LssLam name filled ->
-      (case hash-map/lookup name (ctx.defs-info) of
-        Some info | filled + argc > info.arity ->
-          (case hash-map/lookup name (st.fn-ret) of
-            Some result -> lss-wg-taint-val st result acc
-            None -> acc)
-        other -> acc)) (lss-wg-taint-val st hv wg) targets
+  in foldl (\acc lam -> case hash-map/lookup (lam.fn-name) (ctx.defs-info) of
+    None -> acc
+    Some info ->
+      let total = lam.env-len + argc
+          ar = info.arity
+      in if total == ar then acc
+         else if total < ar then lss-wg-taint-lam (LssLam { ..lam, env-len = total }) acc
+         else lss-taint-applied-return ctx st (lam.fn-name) (total - ar) acc)
+    (lss-wg-taint-val st hv wg) targets
 
 lss-scan-web-app: LssCtx -> LssState -> String -> HashMap Nat LssVal -> HashMap String LssDictSet -> Bool -> Option Nat -> CoreTerm -> LssWebGraph -> LssWebGraph
 lss-scan-web-app ctx st caller env gdicts in-tail skip-env term wg = case pe-spine term [] of
@@ -724,8 +746,8 @@ lss-scan-web-app ctx st caller env gdicts in-tail skip-env term wg = case pe-spi
                   let pvals = case hash-map/lookup gname (st.fn-params) of Some vs -> vs; None -> [] in
                   lss-scan-param-mismatches ctx st env gdicts pvals args wg
                 ) else (
-                  let rv = case hash-map/lookup gname (st.fn-ret) of Some v -> v; None -> lss-bot in
-                  lss-taint-args-list ctx st env gdicts args (lss-wg-taint-val st rv wg)
+                  let next = lss-taint-applied-return ctx st gname (n - ar) wg in
+                  lss-taint-args-list ctx st env gdicts args next
                 )) in
       lss-scan-web-list ctx st caller env gdicts skip-env args w1
     CMethod _ _ _ _ slot _ [ev] ->
@@ -912,6 +934,7 @@ lss-const-slot-allowed ctx lit fty =
       CChar _ _ _ -> pe-named fty "Char"
       CUnit _ _ -> pe-named fty "Unit"
       CString _ _ _ -> pe-named fty "String" || pe-named fty "data/string.String"
+      CBytes _ _ _ -> pe-named fty "Bytes"
       CSymbol _ _ _ -> True
       CUse _ _ (GlobalSymbol cname) "constructor" [] -> pe-is-true lit || pe-is-false lit || pe-in-string-set cname (ctx.nullary-ctors)
       other -> False)
@@ -1419,7 +1442,6 @@ lss-collect-all-state-vals st defs sid limit acc =
     let acc1 = case hash-map/lookup sid (st.ctor-fields) of Some fvals -> fvals <> acc; None -> acc in
     lss-collect-all-state-vals st defs (sid + 1) limit acc1
 
-#[diverges]
 lss-init-sid-dnames: LssState -> HashMap String LssCtorOwner -> Nat -> Nat -> HashMap Nat Nat -> HashMap Nat String -> Option (HashMap Nat String)
 lss-init-sid-dnames st ctor-owners idx limit sids acc =
   if idx >= limit then Some acc

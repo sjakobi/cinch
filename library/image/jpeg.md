@@ -39,7 +39,7 @@ column pass with rounding quantization, colour conversion and chroma averaging r
 # Types
 
 <article class="doc-entry" id="t-ChromaRatio">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ChromaRatio</strong></code><span class="doc-sig-links"><a href="#t-ChromaRatio" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L72" title="View source at line 72">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ChromaRatio</strong></code><span class="doc-sig-links"><a href="#t-ChromaRatio" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L83" title="View source at line 83">Source</a></span></div>
 <div class="doc-body">
 
 How chroma planes are subsampled against the luma plane (horizontal then vertical factors).
@@ -49,7 +49,7 @@ How chroma planes are subsampled against the luma plane (horizontal then vertica
 </article>
 
 <article class="doc-entry" id="t-CmykImage">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CmykImage</strong></code><span class="doc-sig-links"><a href="#t-CmykImage" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L232" title="View source at line 232">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CmykImage</strong></code><span class="doc-sig-links"><a href="#t-CmykImage" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L243" title="View source at line 243">Source</a></span></div>
 <div class="doc-body">
 
 CMYK samples: width, height and four bytes per pixel (cyan, magenta, yellow, black), rows packed.
@@ -59,7 +59,7 @@ CMYK samples: width, height and four bytes per pixel (cyan, magenta, yellow, bla
 </article>
 
 <article class="doc-entry" id="t-ColorModel">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ColorModel</strong></code><span class="doc-sig-links"><a href="#t-ColorModel" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L289" title="View source at line 289">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ColorModel</strong></code><span class="doc-sig-links"><a href="#t-ColorModel" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L300" title="View source at line 300">Source</a></span></div>
 <div class="doc-body">
 
 The colour model a JPEG decodes to.
@@ -69,7 +69,7 @@ The colour model a JPEG decodes to.
 </article>
 
 <article class="doc-entry" id="t-Config">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Config</strong></code><span class="doc-sig-links"><a href="#t-Config" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L300" title="View source at line 300">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Config</strong></code><span class="doc-sig-links"><a href="#t-Config" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L311" title="View source at line 311">Source</a></span></div>
 <div class="doc-body">
 
 Header facts: colour model, width and height.
@@ -79,7 +79,7 @@ Header facts: colour model, width and height.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L53" title="View source at line 53">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L64" title="View source at line 64">Source</a></span></div>
 <div class="doc-body">
 
 Why a JPEG could not be decoded or encoded.
@@ -89,7 +89,7 @@ Why a JPEG could not be decoded or encoded.
 </article>
 
 <article class="doc-entry" id="t-Image">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Image</strong></code><span class="doc-sig-links"><a href="#t-Image" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L270" title="View source at line 270">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Image</strong></code><span class="doc-sig-links"><a href="#t-Image" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L281" title="View source at line 281">Source</a></span></div>
 <div class="doc-body">
 
 A decoded image in its coded colour space.
@@ -99,7 +99,7 @@ A decoded image in its coded colour space.
 </article>
 
 <article class="doc-entry" id="t-YcbcrImage">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">YcbcrImage</strong></code><span class="doc-sig-links"><a href="#t-YcbcrImage" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L116" title="View source at line 116">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">YcbcrImage</strong></code><span class="doc-sig-links"><a href="#t-YcbcrImage" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L127" title="View source at line 127">Source</a></span></div>
 <div class="doc-body">
 
 A YCbCr image as planes: ratio, width, height, luma stride, chroma stride, then the Y, Cb and Cr planes.
@@ -112,7 +112,7 @@ Sample (x, y) has luma at ycbcr-y-offset and chroma at ycbcr-c-offset.
 # Values
 
 <article class="doc-entry" id="v-chroma-height">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">chroma-height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ChromaRatio" title="image/jpeg.ChromaRatio">ChromaRatio</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-chroma-height" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L111" title="View source at line 111">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">chroma-height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ChromaRatio" title="image/jpeg.ChromaRatio">ChromaRatio</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-chroma-height" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L122" title="View source at line 122">Source</a></span></div>
 <div class="doc-body">
 
 The height of a chroma plane for a luma height (rounded up).
@@ -121,7 +121,7 @@ The height of a chroma plane for a luma height (rounded up).
 </article>
 
 <article class="doc-entry" id="v-chroma-width">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">chroma-width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ChromaRatio" title="image/jpeg.ChromaRatio">ChromaRatio</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-chroma-width" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L107" title="View source at line 107">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">chroma-width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ChromaRatio" title="image/jpeg.ChromaRatio">ChromaRatio</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-chroma-width" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L118" title="View source at line 118">Source</a></span></div>
 <div class="doc-body">
 
 The width of a chroma plane for a luma width (rounded up).
@@ -130,7 +130,7 @@ The width of a chroma plane for a luma width (rounded up).
 </article>
 
 <article class="doc-entry" id="v-cmyk-height">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmyk-height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-CmykImage" title="image/jpeg.CmykImage">CmykImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-cmyk-height" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L245" title="View source at line 245">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmyk-height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-CmykImage" title="image/jpeg.CmykImage">CmykImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-cmyk-height" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L256" title="View source at line 256">Source</a></span></div>
 <div class="doc-body">
 
 The height in pixels.
@@ -139,7 +139,7 @@ The height in pixels.
 </article>
 
 <article class="doc-entry" id="v-cmyk-image">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmyk-image</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-CmykImage" title="image/jpeg.CmykImage">CmykImage</a></code><span class="doc-sig-links"><a href="#v-cmyk-image" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L237" title="View source at line 237">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmyk-image</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-CmykImage" title="image/jpeg.CmykImage">CmykImage</a></code><span class="doc-sig-links"><a href="#v-cmyk-image" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L248" title="View source at line 248">Source</a></span></div>
 <div class="doc-body">
 
 A CMYK image over existing samples; None when they are too short.
@@ -148,7 +148,7 @@ A CMYK image over existing samples; None when they are too short.
 </article>
 
 <article class="doc-entry" id="v-cmyk-pixels">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmyk-pixels</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-CmykImage" title="image/jpeg.CmykImage">CmykImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-cmyk-pixels" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L249" title="View source at line 249">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmyk-pixels</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-CmykImage" title="image/jpeg.CmykImage">CmykImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-cmyk-pixels" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L260" title="View source at line 260">Source</a></span></div>
 <div class="doc-body">
 
 The samples, four bytes per pixel.
@@ -157,7 +157,7 @@ The samples, four bytes per pixel.
 </article>
 
 <article class="doc-entry" id="v-cmyk-to-raster">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmyk-to-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-CmykImage" title="image/jpeg.CmykImage">CmykImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-cmyk-to-raster" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L253" title="View source at line 253">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmyk-to-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-CmykImage" title="image/jpeg.CmykImage">CmykImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-cmyk-to-raster" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L264" title="View source at line 264">Source</a></span></div>
 <div class="doc-body">
 
 Convert to an Rgb8 raster: each channel is (65535 - 257c) * (65535 - 257k) / 65535, high byte.
@@ -166,7 +166,7 @@ Convert to an Rgb8 raster: each channel is (65535 - 257c) * (65535 - 257k) / 655
 </article>
 
 <article class="doc-entry" id="v-cmyk-width">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmyk-width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-CmykImage" title="image/jpeg.CmykImage">CmykImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-cmyk-width" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L241" title="View source at line 241">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmyk-width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-CmykImage" title="image/jpeg.CmykImage">CmykImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-cmyk-width" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L252" title="View source at line 252">Source</a></span></div>
 <div class="doc-body">
 
 The width in pixels.
@@ -175,7 +175,7 @@ The width in pixels.
 </article>
 
 <article class="doc-entry" id="v-config-height">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Config" title="image/jpeg.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-config-height" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L313" title="View source at line 313">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Config" title="image/jpeg.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-config-height" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L324" title="View source at line 324">Source</a></span></div>
 <div class="doc-body">
 
 The height in pixels.
@@ -184,7 +184,7 @@ The height in pixels.
 </article>
 
 <article class="doc-entry" id="v-config-model">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-model</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Config" title="image/jpeg.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ColorModel" title="image/jpeg.ColorModel">ColorModel</a></code><span class="doc-sig-links"><a href="#v-config-model" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L305" title="View source at line 305">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-model</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Config" title="image/jpeg.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ColorModel" title="image/jpeg.ColorModel">ColorModel</a></code><span class="doc-sig-links"><a href="#v-config-model" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L316" title="View source at line 316">Source</a></span></div>
 <div class="doc-body">
 
 The colour model.
@@ -193,7 +193,7 @@ The colour model.
 </article>
 
 <article class="doc-entry" id="v-config-width">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Config" title="image/jpeg.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-config-width" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L309" title="View source at line 309">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Config" title="image/jpeg.Config">Config</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-config-width" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L320" title="View source at line 320">Source</a></span></div>
 <div class="doc-body">
 
 The width in pixels.
@@ -202,7 +202,7 @@ The width in pixels.
 </article>
 
 <article class="doc-entry" id="v-decode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Error" title="image/jpeg.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Image" title="image/jpeg.Image">Image</a></code><span class="doc-sig-links"><a href="#v-decode" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L468" title="View source at line 468">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Error" title="image/jpeg.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Image" title="image/jpeg.Image">Image</a></code><span class="doc-sig-links"><a href="#v-decode" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L479" title="View source at line 479">Source</a></span></div>
 <div class="doc-body">
 
 Decode a whole image.
@@ -211,7 +211,7 @@ Decode a whole image.
 </article>
 
 <article class="doc-entry" id="v-decode-config">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-config</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Error" title="image/jpeg.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Config" title="image/jpeg.Config">Config</a></code><span class="doc-sig-links"><a href="#v-decode-config" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L479" title="View source at line 479">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-config</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Error" title="image/jpeg.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Config" title="image/jpeg.Config">Config</a></code><span class="doc-sig-links"><a href="#v-decode-config" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L490" title="View source at line 490">Source</a></span></div>
 <div class="doc-body">
 
 Read the colour model and size: stops at the frame header after a JFIF marker, otherwise at the first scan.
@@ -220,7 +220,7 @@ Read the colour model and size: stops at the frame header after a JFIF marker, o
 </article>
 
 <article class="doc-entry" id="v-default-quality">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">default-quality</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-default-quality" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L1716" title="View source at line 1716">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">default-quality</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-default-quality" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L1727" title="View source at line 1727">Source</a></span></div>
 <div class="doc-body">
 
 The quality used when none is chosen.
@@ -229,7 +229,7 @@ The quality used when none is chosen.
 </article>
 
 <article class="doc-entry" id="v-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Error" title="image/jpeg.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L1721" title="View source at line 1721">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Error" title="image/jpeg.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L1732" title="View source at line 1732">Source</a></span></div>
 <div class="doc-body">
 
 Encode a raster at a quality (clamped to 1..100): Gray8 as one component, every other format as YCbCr
@@ -239,7 +239,7 @@ Encode a raster at a quality (clamped to 1..100): Gray8 as one component, every 
 </article>
 
 <article class="doc-entry" id="v-encode-ycbcr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-ycbcr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Error" title="image/jpeg.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-ycbcr" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L1732" title="View source at line 1732">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-ycbcr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Error" title="image/jpeg.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-ycbcr" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L1743" title="View source at line 1743">Source</a></span></div>
 <div class="doc-body">
 
 Encode YCbCr planes at a quality as YCbCr 4:2:0; each pixel takes the chroma sample covering it, and
@@ -249,7 +249,7 @@ each 2x2 neighbourhood is averaged.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Error" title="image/jpeg.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L64" title="View source at line 64">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Error" title="image/jpeg.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L75" title="View source at line 75">Source</a></span></div>
 <div class="doc-body">
 
 A readable description of an error.
@@ -258,7 +258,7 @@ A readable description of an error.
 </article>
 
 <article class="doc-entry" id="v-to-raster">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Image" title="image/jpeg.Image">Image</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-to-raster" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L281" title="View source at line 281">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-Image" title="image/jpeg.Image">Image</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-to-raster" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L292" title="View source at line 292">Source</a></span></div>
 <div class="doc-body">
 
 The image as a raster: Gray8 for grayscale, Rgb8 otherwise.
@@ -267,7 +267,7 @@ The image as a raster: Gray8 for grayscale, Rgb8 otherwise.
 </article>
 
 <article class="doc-entry" id="v-ycbcr-c-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-c-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-c-offset" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L173" title="View source at line 173">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-c-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-c-offset" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L184" title="View source at line 184">Source</a></span></div>
 <div class="doc-body">
 
 The chroma offset of pixel (x, y).
@@ -276,7 +276,7 @@ The chroma offset of pixel (x, y).
 </article>
 
 <article class="doc-entry" id="v-ycbcr-c-stride">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-c-stride</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-c-stride" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L153" title="View source at line 153">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-c-stride</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-c-stride" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L164" title="View source at line 164">Source</a></span></div>
 <div class="doc-body">
 
 Bytes between vertically adjacent chroma samples.
@@ -285,7 +285,7 @@ Bytes between vertically adjacent chroma samples.
 </article>
 
 <article class="doc-entry" id="v-ycbcr-cb">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-cb</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-ycbcr-cb" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L161" title="View source at line 161">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-cb</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-ycbcr-cb" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L172" title="View source at line 172">Source</a></span></div>
 <div class="doc-body">
 
 The blue-difference chroma plane.
@@ -294,7 +294,7 @@ The blue-difference chroma plane.
 </article>
 
 <article class="doc-entry" id="v-ycbcr-cr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-cr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-ycbcr-cr" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L165" title="View source at line 165">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-cr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-ycbcr-cr" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L176" title="View source at line 176">Source</a></span></div>
 <div class="doc-body">
 
 The red-difference chroma plane.
@@ -303,7 +303,7 @@ The red-difference chroma plane.
 </article>
 
 <article class="doc-entry" id="v-ycbcr-from-planes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-from-planes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ChromaRatio" title="image/jpeg.ChromaRatio">ChromaRatio</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a></code><span class="doc-sig-links"><a href="#v-ycbcr-from-planes" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L128" title="View source at line 128">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-from-planes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ChromaRatio" title="image/jpeg.ChromaRatio">ChromaRatio</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a></code><span class="doc-sig-links"><a href="#v-ycbcr-from-planes" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L139" title="View source at line 139">Source</a></span></div>
 <div class="doc-body">
 
 A YCbCr image over existing planes; None when a stride is narrower than its plane or a plane is too short.
@@ -312,7 +312,7 @@ A YCbCr image over existing planes; None when a stride is narrower than its plan
 </article>
 
 <article class="doc-entry" id="v-ycbcr-height">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-height" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L145" title="View source at line 145">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-height" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L156" title="View source at line 156">Source</a></span></div>
 <div class="doc-body">
 
 The height in pixels.
@@ -321,7 +321,7 @@ The height in pixels.
 </article>
 
 <article class="doc-entry" id="v-ycbcr-image">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-image</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ChromaRatio" title="image/jpeg.ChromaRatio">ChromaRatio</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a></code><span class="doc-sig-links"><a href="#v-ycbcr-image" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L121" title="View source at line 121">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-image</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ChromaRatio" title="image/jpeg.ChromaRatio">ChromaRatio</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a></code><span class="doc-sig-links"><a href="#v-ycbcr-image" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L132" title="View source at line 132">Source</a></span></div>
 <div class="doc-body">
 
 A zeroed YCbCr image with tight strides.
@@ -330,7 +330,7 @@ A zeroed YCbCr image with tight strides.
 </article>
 
 <article class="doc-entry" id="v-ycbcr-ratio">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-ratio</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ChromaRatio" title="image/jpeg.ChromaRatio">ChromaRatio</a></code><span class="doc-sig-links"><a href="#v-ycbcr-ratio" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L137" title="View source at line 137">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-ratio</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-ChromaRatio" title="image/jpeg.ChromaRatio">ChromaRatio</a></code><span class="doc-sig-links"><a href="#v-ycbcr-ratio" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L148" title="View source at line 148">Source</a></span></div>
 <div class="doc-body">
 
 The chroma ratio.
@@ -339,7 +339,7 @@ The chroma ratio.
 </article>
 
 <article class="doc-entry" id="v-ycbcr-to-raster">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-to-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-ycbcr-to-raster" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L178" title="View source at line 178">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-to-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-ycbcr-to-raster" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L189" title="View source at line 189">Source</a></span></div>
 <div class="doc-body">
 
 Convert to an Rgb8 raster with the 8-bit YCbCr to RGB conversion, taking each pixel's chroma from the
@@ -349,7 +349,7 @@ sample covering it; four pixels per kernel step.
 </article>
 
 <article class="doc-entry" id="v-ycbcr-width">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-width" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L141" title="View source at line 141">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-width" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L152" title="View source at line 152">Source</a></span></div>
 <div class="doc-body">
 
 The width in pixels.
@@ -358,7 +358,7 @@ The width in pixels.
 </article>
 
 <article class="doc-entry" id="v-ycbcr-y">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-y</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-ycbcr-y" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L157" title="View source at line 157">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-y</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-ycbcr-y" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L168" title="View source at line 168">Source</a></span></div>
 <div class="doc-body">
 
 The luma plane.
@@ -367,7 +367,7 @@ The luma plane.
 </article>
 
 <article class="doc-entry" id="v-ycbcr-y-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-y-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-y-offset" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L169" title="View source at line 169">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-y-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-y-offset" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L180" title="View source at line 180">Source</a></span></div>
 <div class="doc-body">
 
 The luma offset of pixel (x, y).
@@ -376,7 +376,7 @@ The luma offset of pixel (x, y).
 </article>
 
 <article class="doc-entry" id="v-ycbcr-y-stride">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-y-stride</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-y-stride" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L149" title="View source at line 149">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ycbcr-y-stride</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/jpeg/#t-YcbcrImage" title="image/jpeg.YcbcrImage">YcbcrImage</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-ycbcr-y-stride" title="Permalink">#</a><a href="/packages/stdlib/image/jpeg/source/#L160" title="View source at line 160">Source</a></span></div>
 <div class="doc-body">
 
 Bytes between vertically adjacent luma samples.

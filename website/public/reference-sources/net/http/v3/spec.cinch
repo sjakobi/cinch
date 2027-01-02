@@ -102,18 +102,17 @@ data ModelState = {
   conn-phase: MPhase,
   r1: ReqState,
   r2: ReqState,
-  peer-ctrl-count: Nat,            -- 0 or 1; invariant: <= 1
-  ctrl-settings-seen: Bool,        -- True once peer SETTINGS received on Control stream
-  non-settings-ctrl-seen: Bool,    -- True if non-SETTINGS control frame processed (must require ctrl-settings-seen)
-  ctrl-stream-closed: Bool,        -- True if critical Control stream closed (must force H3MError/H3MClosed)
-  max-table-cap: Nat,              -- QPACK_MAX_TABLE_CAPACITY (0 = zero-HOL default)
-  blocked-streams: Nat,            -- QPACK blocked streams (invariant: max-table-cap == 0 => blocked-streams == 0)
-  max-req-sid: Nat,                -- monotonic accepted request counter (0..2)
-  goaway-entered: Bool,            -- ghost monitor: True once GOAWAY entered
+  peer-ctrl-count: Nat, -- 0 or 1; invariant: <= 1
+  ctrl-settings-seen: Bool, -- True once peer SETTINGS received on Control stream
+  non-settings-ctrl-seen: Bool, -- True if non-SETTINGS control frame processed (must require ctrl-settings-seen)
+  ctrl-stream-closed: Bool, -- True if critical Control stream closed (must force H3MError/H3MClosed)
+  max-table-cap: Nat, -- QPACK_MAX_TABLE_CAPACITY (0 = zero-HOL default)
+  blocked-streams: Nat, -- QPACK blocked streams (invariant: max-table-cap == 0 => blocked-streams == 0)
+  max-req-sid: Nat, -- monotonic accepted request counter (0..2)
+  goaway-entered: Bool, -- ghost monitor: True once GOAWAY entered
   req-accepted-after-goaway: Bool, -- safety ghost: must remain False
-  error-entered: Bool,             -- ghost monitor: True once H3MError entered
-  closed-entered: Bool,            -- ghost monitor: True once H3MClosed entered
-
+  error-entered: Bool, -- ghost monitor: True once H3MError entered
+  closed-entered: Bool, -- ghost monitor: True once H3MClosed entered
 }
 model-init: ModelState
 model-init = ModelState {
@@ -541,7 +540,6 @@ data AbsH3State = {
   abs-conn: AbsH3Phase,
   abs-r1: AbsH3Req,
   abs-r2: AbsH3Req,
-
 }
 abs-h3-init: AbsH3State
 abs-h3-init = AbsH3State {

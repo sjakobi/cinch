@@ -29,7 +29,7 @@ export encode-val-class
 export llvm-object-symbol
 export object-variant, object-dictionary, object-family, object-conditional-unit,
   object-closed-method-unit, object-specialized-method-unit
-export object-string-layout, object-constructor-layout, llvm-data-bytes, object-has-unit-symbol
+export object-string-layout, object-constructor-layout, llvm-bytes, llvm-data-bytes, object-has-unit-symbol
 
 -- Cross-object borrowed-parameter ABI contract published by a library object
 -- (Ullrich & de Moura, "Counting Immutable Beans", IFL 2019; Reinking et al.,
@@ -93,6 +93,7 @@ data RuntimeObject = {
   unique-fns: HashMap String Bool,
   lss-summaries: HashMap String LssUnitSummary,
   exported-unit-list: list/List RuntimeUnit,
+  requires-shared-rc: Bool,
 }
 object-lent-fns: RuntimeObject -> HashMap String (list/List Bool)
 object-lent-fns value = value.lent-fns
@@ -530,7 +531,6 @@ data LentAccum = {
   allowed: list/List Bool,
   seen: list/List Bool,
 }
-#[diverges]
 find-at-byte: Bytes -> Nat -> Option Nat
 find-at-byte bs index =
   if index < len bs then
@@ -557,7 +557,6 @@ unit-mode-at lent-opt idx = case lent-opt of
 is-counted-class: Nat -> Bool
 is-counted-class code = code == 1 || code == 2
 
-#[diverges]
 repeat-false: Nat -> list/List Bool
 repeat-false n = if n == 0 then [] else False : (repeat-false (n - 1))
 
@@ -772,7 +771,7 @@ finish-inventory (UnitInventory functions borrowed non-escaping unique-units sum
       let methods = collect-lent-methods dicts-doc functions (base.instances) (base.families) ([], hash-map/empty) in
       Ok (RuntimeObject functions (base.exports) (base.instances) (base.dictionaries) (base.families) (base.constructors)
         (finish-mask borrowed (base.lent-fns)) (finish-mask methods (base.lent-methods))
-        (finish-mask non-escaping (base.non-escape-fns)) (finish-unique-table unique-units (base.unique-fns)) lss public-units)
+        (finish-mask non-escaping (base.non-escape-fns)) (finish-unique-table unique-units (base.unique-fns)) lss public-units (base.requires-shared-rc))
 -- The first row for a key wins, as in an ordered metadata lookup.
 index-dictionaries: Json -> HashMap String Json
 index-dictionaries rows = merge-dictionaries rows hash-map/empty
@@ -809,8 +808,13 @@ extend-runtime-object base iface delta =
             (Ok (base.lss-summaries)) (base.exported-unit-list) of
     Err message -> Err message
     Ok inventory ->
-      let updated = RuntimeObject { ..base, exports = exports1, instances = instances1,
-            dictionaries = dicts1, families = families1, constructors = ctors1 } in
+      -- Old module layers predate the flag. They may publish caller-owned
+      -- values to other threads even if their public signatures are pure.
+      let shared = case field "requires_shared_rc" delta of
+            JBool False -> base.requires-shared-rc
+            _ -> True
+          updated = RuntimeObject { ..base, exports = exports1, instances = instances1,
+            dictionaries = dicts1, families = families1, constructors = ctors1, requires-shared-rc = shared } in
       finish-inventory inventory dicts-doc updated
 
 exported-symbols: list/List LoadedInterface -> HashMap String () -> HashMap String ()
@@ -841,8 +845,11 @@ runtime-inventory interfaces doc matched =
       if matches then
         let instances = exported-instances interfaces hash-map/empty
             families = index-families (field "method_families" doc)
+            -- The pinned base predates layer facts. Its concurrent APIs
+            -- are covered by the existing interface and foreign-call checks.
+            shared = case field "requires_shared_rc" doc of JBool True -> True; _ -> False
             base = RuntimeObject hash-map/empty exports instances (index-dictionaries dicts-doc) families (field "constructors" doc)
-              hash-map/empty hash-map/empty hash-map/empty hash-map/empty hash-map/empty []
+              hash-map/empty hash-map/empty hash-map/empty hash-map/empty hash-map/empty [] shared
         in finish-inventory inventory dicts-doc base
       else Err "runtime object checked interface identity mismatch"
     (Err message, other-files) -> Err message
@@ -850,14 +857,12 @@ runtime-inventory interfaces doc matched =
 
 byte-at: Bytes -> Nat -> Nat
 byte-at src i = if i < len src then get src i else 256
-#[diverges]
 
 -- Encode every UTF-8 byte, so source operators and non-ASCII names cannot
 -- become LLVM syntax. No platform-specific alias spellings are assumed.
 hex-digit: Nat -> InRange 0 255 Nat
 hex-digit n = if n < 10 then 48 + n else if n < 16 then 55 + n else 48
 
-#[diverges]
 write-llvm-bytes: Bytes -> Nat -> Bytes -> Nat -> Unit
 write-llvm-bytes input index output pos =
   if index < len input && pos + 2 < len output then
@@ -878,7 +883,6 @@ llvm-object-symbol name = "@\"" <> llvm-bytes (to-bytes name) <> "\""
 llvm-data-bytes: String -> String
 llvm-data-bytes text = let bytes = to-bytes text in
   if plain-llvm-bytes bytes 0 then text else llvm-bytes bytes
-#[diverges]
 plain-llvm-bytes: Bytes -> Nat -> Bool
 plain-llvm-bytes bytes offset = if offset < len bytes then
   let byte = get bytes offset in

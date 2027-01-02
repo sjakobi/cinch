@@ -1,0 +1,587 @@
+-- | cinch/meta/quote: quotation and splice instantiation (`$quote-block` and
+-- expression/slot rendering) for Stage 3 compile-time metaprogramming.
+
+import algebra/semigroup ((<>))
+import cinch/ast (
+  EAlt, EAnn, EApp, EBin, EBinding, ECase, ECon, EIf, ELam, ELet, ELetScope, EList, ELitChar,
+  ELitFloat, ELitInt, ELitStr, ELitSym, ELocalGroup, ELocalMemo, ELocalStrict, ENeg, EProject,
+  EQuote, ERecord, ERecordField, ERecordInit, ESplice, ETuple, EUnit, EVar, Expr, PArg, PAs, PCon,
+  PCons, PList, PLitChar, PLitInt, PLitStr, PTuple, PVar, PWild, Pat, exprs-of
+)
+import cinch/meta/types (
+  MVBool, MVDeclAst, MVExprAst, MVInstanceDeclAst, MVInt, MVList, MVModulePath, MVNat, MVRecord,
+  MVString, MVSymbol, MVTypeDeclAst, MVTypeExpr, MVValueDeclAst, MetaVal, meta-val-render
+)
+import data/bool (not)
+import data/char as char
+import data/int hiding (neg)
+import data/list (List, lookup, map, reverse)
+import data/machine (wrapping-add-u64)
+import data/nat (from-int, saturating-sub, to-int)
+import data/option (None, Option, Some)
+import data/string (concat-all, pack, unpack)
+import text/scan (
+  join, string-contains, string-drop, string-index-of, string-split-on, string-starts-with,
+  string-strip
+)
+import text/show (int-to-string, nat-to-string)
+
+export eval-quote-with
+
+safe-int-nat: Int -> Nat
+safe-int-nat i = if i >= 0 then from-int i else 0
+
+parse-int-literal: String -> Option Int
+parse-int-literal s = parse-int-chars (unpack (string-strip s)) False 0
+
+parse-int-chars: List Char -> Bool -> Int -> Option Int
+parse-int-chars cs is-neg acc = case cs of
+  [] -> None
+  c : rest ->
+    if char/code c == 45 && acc == 0 && not is-neg then parse-int-digits rest True 0 False
+    else parse-int-digits cs is-neg 0 False
+
+parse-int-digits: List Char -> Bool -> Int -> Bool -> Option Int
+parse-int-digits cs is-neg acc saw = case cs of
+  [] -> if saw then Some (if is-neg then 0 - acc else acc) else None
+  c : rest ->
+    let code = char/code c in
+    if code >= 48 && code <= 57 then
+      let d = saturating-sub code 48 in
+      parse-int-digits rest is-neg (acc * 10 + to-int d) True
+    else None
+
+last-str: List String -> String -> String
+last-str xs fb = case xs of
+  [] -> fb
+  [x] -> x
+  _ : rest -> last-str rest fb
+
+#[diverges]
+eval-quote-with:
+  forall s.
+  (Nat -> s -> List (String, MetaVal) -> Expr -> (MetaVal, s)) ->
+  (s -> String) ->
+  Nat ->
+  s ->
+  List (String, MetaVal) ->
+  Expr ->
+  (MetaVal, s)
+eval-quote-with eval-fn site-mod-of fuel st env payload = case payload of
+  ECon _ "$quote-block" args -> case exprs-of args of
+    ELitStr _ kind : ELitInt _ col-s : items ->
+      let base-col = case parse-int-literal col-s of Some c -> safe-int-nat c; None -> 0 in
+      let (chunks, s1) = render-quote-items eval-fn fuel st env items [] "" in
+      let raw-text = concat-all chunks
+          text = dedent-quote-text base-col raw-text
+      in (classify-quote-result (site-mod-of st) kind base-col text, s1)
+    _ -> (MVExprAst "", st)
+  _ ->
+    let (rendered, s1) = render-quoted-expr eval-fn site-mod-of fuel st env payload in
+    (MVExprAst rendered, s1)
+
+pat-args-of: Pat -> List Pat
+pat-args-of p = case p of
+  PArg _ a rest -> a : pat-args-of rest
+  _ -> []
+
+#[diverges]
+render-quoted-pat: Pat -> String
+render-quoted-pat p = case p of
+  PVar _ n -> n
+  PWild _ -> "_"
+  PLitInt _ s -> s
+  PLitStr _ s -> "\"" <> escape-quoted-str s <> "\""
+  PLitChar _ s -> "'" <> s <> "'"
+  PCon _ n args ->
+    let xs = pat-args-of args in
+    case xs of
+      [] -> n
+      _ -> "(" <> n <> " " <> join " " (map render-quoted-pat xs) <> ")"
+  PTuple _ args -> "(" <> join ", " (map render-quoted-pat (pat-args-of args)) <> ")"
+  PList _ args -> "[" <> join ", " (map render-quoted-pat (pat-args-of args)) <> "]"
+  PCons _ a b -> "(" <> render-quoted-pat a <> " : " <> render-quoted-pat b <> ")"
+  PAs _ n inner -> "(" <> n <> "@" <> render-quoted-pat inner <> ")"
+  _ -> "_"
+
+escape-quoted-str: String -> String
+escape-quoted-str s = pack (escape-quoted-chars (unpack s))
+
+escape-quoted-chars: List Char -> List Char
+escape-quoted-chars cs = case cs of
+  [] -> []
+  c : rest ->
+    let tail = escape-quoted-chars rest
+        code = char/code c
+    in if code == 92 then '\\' : '\\' : tail
+    else if code == 34 then '\\' : '"' : tail
+    else if code == 10 then '\\' : 'n' : tail
+    else if code == 13 then '\\' : 'r' : tail
+    else if code == 9 then '\\' : 't' : tail
+    else c : tail
+
+#[diverges]
+render-quoted-expr-list:
+  forall s.
+  (Nat -> s -> List (String, MetaVal) -> Expr -> (MetaVal, s)) ->
+  (s -> String) ->
+  Nat ->
+  s ->
+  List (String, MetaVal) ->
+  List Expr ->
+  List String ->
+  (List String, s)
+render-quoted-expr-list eval-fn site-mod-of fuel st env es acc = case es of
+  [] -> (reverse acc, st)
+  e : rest ->
+    let (str, s1) = render-quoted-expr eval-fn site-mod-of fuel st env e in
+    render-quoted-expr-list eval-fn site-mod-of fuel s1 env rest (str : acc)
+
+#[diverges]
+render-quoted-expr:
+  forall s.
+  (Nat -> s -> List (String, MetaVal) -> Expr -> (MetaVal, s)) ->
+  (s -> String) ->
+  Nat ->
+  s ->
+  List (String, MetaVal) ->
+  Expr ->
+  (String, s)
+render-quoted-expr eval-fn site-mod-of fuel st env expr =
+  if fuel == 0 then
+    let (_, final) = eval-fn 0 st env expr in ("", final)
+  else let f = saturating-sub fuel 1 in case expr of
+    EUnit _ -> ("()", st)
+    ELitInt _ s -> (s, st)
+    ELitFloat _ s -> (s, st)
+    ELitStr _ s -> ("\"" <> escape-quoted-str s <> "\"", st)
+    ELitChar _ s -> ("'" <> s <> "'", st)
+    ELitSym _ s -> ("'" <> s, st)
+    EVar _ n -> (n, st)
+    ENeg _ inner ->
+      let (s, s1) = render-quoted-expr eval-fn site-mod-of f st env inner in
+      ("(-" <> s <> ")", s1)
+    EAnn _ inner _ -> render-quoted-expr eval-fn site-mod-of f st env inner
+    EProject _ base field ->
+      let (s, s1) = render-quoted-expr eval-fn site-mod-of f st env base in
+      ("(" <> s <> "." <> field <> ")", s1)
+    ESplice _ inner ->
+      let (v, s1) = eval-fn f st env inner in
+      (render-expr-splice v, s1)
+    EQuote _ inner -> eval-quoted-block-str eval-fn site-mod-of f st env inner
+    ECon _ n args ->
+      let (xs, s1) = render-quoted-expr-list eval-fn site-mod-of f st env (exprs-of args) [] in
+      case xs of
+        [] -> (n, s1)
+        _ -> ("(" <> n <> " " <> join " " xs <> ")", s1)
+    EApp _ fn arg ->
+      let (sf, s1) = render-quoted-expr eval-fn site-mod-of f st env fn in
+      let (sa, s2) = render-quoted-expr eval-fn site-mod-of f s1 env arg in
+      ("(" <> sf <> " " <> sa <> ")", s2)
+    EBin _ op lhs rhs ->
+      let (sl, s1) = render-quoted-expr eval-fn site-mod-of f st env lhs in
+      let (sr, s2) = render-quoted-expr eval-fn site-mod-of f s1 env rhs in
+      ("(" <> sl <> " " <> op <> " " <> sr <> ")", s2)
+    ETuple _ items ->
+      let (xs, s1) = render-quoted-expr-list eval-fn site-mod-of f st env (exprs-of items) [] in
+      ("(" <> join ", " xs <> ")", s1)
+    EList _ items ->
+      let (xs, s1) = render-quoted-expr-list eval-fn site-mod-of f st env (exprs-of items) [] in
+      ("[" <> join ", " xs <> "]", s1)
+    EIf _ cond yes no ->
+      let (sc, s1) = render-quoted-expr eval-fn site-mod-of f st env cond in
+      let (sy, s2) = render-quoted-expr eval-fn site-mod-of f s1 env yes in
+      let (sn, s3) = render-quoted-expr eval-fn site-mod-of f s2 env no in
+      ("(if " <> sc <> " then " <> sy <> " else " <> sn <> ")", s3)
+    ECase _ scrut alts ->
+      let (ss, s1) = render-quoted-expr eval-fn site-mod-of f st env scrut in
+      let (alts-s, s2) = render-quoted-alts eval-fn site-mod-of f s1 env alts [] in
+      ("(case " <> ss <> " of { " <> join "; " alts-s <> " })", s2)
+    ELam _ pats body ->
+      let ps = join " " (map render-quoted-pat pats) in
+      let (sb, s1) = render-quoted-expr eval-fn site-mod-of f st env body in
+      ("(\\" <> ps <> " -> " <> sb <> ")", s1)
+    ELet _ bindings body ->
+      let (bs, s1) = render-quoted-bindings eval-fn site-mod-of f st env bindings [] in
+      let (sb, s2) = render-quoted-expr eval-fn site-mod-of f s1 env body in
+      ("(let { " <> join "; " bs <> " } in " <> sb <> ")", s2)
+    ELetScope _ inner -> render-quoted-expr eval-fn site-mod-of f st env inner
+    ELocalGroup _ bindings body ->
+      let (bs, s1) = render-quoted-bindings eval-fn site-mod-of f st env bindings [] in
+      let (sb, s2) = render-quoted-expr eval-fn site-mod-of f s1 env body in
+      ("(let { " <> join "; " bs <> " } in " <> sb <> ")", s2)
+    ERecord _ rname fields ->
+      let (fs, s1) = render-quoted-rec-fields eval-fn site-mod-of f st env fields [] in
+      (rname <> " { " <> join ", " fs <> " }", s1)
+    _ -> ("()", st)
+
+#[diverges]
+eval-quoted-block-str:
+  forall s.
+  (Nat -> s -> List (String, MetaVal) -> Expr -> (MetaVal, s)) ->
+  (s -> String) ->
+  Nat ->
+  s ->
+  List (String, MetaVal) ->
+  Expr ->
+  (String, s)
+eval-quoted-block-str eval-fn site-mod-of fuel st env inner =
+  let (v, s1) = eval-quote-with eval-fn site-mod-of fuel st env inner in
+  (render-expr-splice v, s1)
+
+#[diverges]
+render-quoted-alts:
+  forall s.
+  (Nat -> s -> List (String, MetaVal) -> Expr -> (MetaVal, s)) ->
+  (s -> String) ->
+  Nat ->
+  s ->
+  List (String, MetaVal) ->
+  Expr ->
+  List String ->
+  (List String, s)
+render-quoted-alts eval-fn site-mod-of fuel st env alts acc = case alts of
+  EAlt _ pat body rest ->
+    let (sb, s1) = render-quoted-expr eval-fn site-mod-of fuel st env body in
+    render-quoted-alts eval-fn site-mod-of fuel s1 env rest ((render-quoted-pat pat <> " -> " <> sb) : acc)
+  _ -> (reverse acc, st)
+
+#[diverges]
+render-quoted-bindings:
+  forall s.
+  (Nat -> s -> List (String, MetaVal) -> Expr -> (MetaVal, s)) ->
+  (s -> String) ->
+  Nat ->
+  s ->
+  List (String, MetaVal) ->
+  Expr ->
+  List String ->
+  (List String, s)
+render-quoted-bindings eval-fn site-mod-of fuel st env bs acc = case bs of
+  EBinding _ name rhs rest ->
+    let (sr, s1) = render-quoted-expr eval-fn site-mod-of fuel st env rhs in
+    render-quoted-bindings eval-fn site-mod-of fuel s1 env rest ((name <> " = " <> sr) : acc)
+  ELocalStrict _ pat rhs rest ->
+    let (sr, s1) = render-quoted-expr eval-fn site-mod-of fuel st env rhs in
+    render-quoted-bindings eval-fn site-mod-of fuel s1 env rest ((render-quoted-pat pat <> " = " <> sr) : acc)
+  ELocalMemo _ name rhs rest ->
+    let (sr, s1) = render-quoted-expr eval-fn site-mod-of fuel st env rhs in
+    render-quoted-bindings eval-fn site-mod-of fuel s1 env rest (("~" <> name <> " = " <> sr) : acc)
+  _ -> (reverse acc, st)
+
+#[diverges]
+render-quoted-rec-fields:
+  forall s.
+  (Nat -> s -> List (String, MetaVal) -> Expr -> (MetaVal, s)) ->
+  (s -> String) ->
+  Nat ->
+  s ->
+  List (String, MetaVal) ->
+  Expr ->
+  List String ->
+  (List String, s)
+render-quoted-rec-fields eval-fn site-mod-of fuel st env fs acc = case fs of
+  ERecordField _ name rhs rest ->
+    let (sr, s1) = render-quoted-expr eval-fn site-mod-of fuel st env rhs in
+    render-quoted-rec-fields eval-fn site-mod-of fuel s1 env rest ((name <> " = " <> sr) : acc)
+  ERecordInit _ [name] (Some rhs) rest ->
+    let (sr, s1) = render-quoted-expr eval-fn site-mod-of fuel st env rhs in
+    render-quoted-rec-fields eval-fn site-mod-of fuel s1 env rest ((name <> " = " <> sr) : acc)
+  _ -> (reverse acc, st)
+
+classify-quote-result: String -> String -> Nat -> String -> MetaVal
+classify-quote-result origin kind base-col text =
+  let trimmed = string-strip text in
+  if kind == "quote-type" then
+    if base-col == 0 && not (string-starts-with "data " trimmed) then MVTypeExpr trimmed
+    else MVTypeDeclAst origin trimmed
+  else if kind == "quote-value" then
+    if base-col == 0
+      || string-starts-with "case " trimmed
+      || string-starts-with "if " trimmed
+      || string-starts-with "let " trimmed
+      || string-starts-with "do " trimmed
+    then MVExprAst trimmed
+    else MVValueDeclAst origin trimmed
+  else if kind == "quote-instance" then MVInstanceDeclAst origin trimmed
+  else MVDeclAst origin trimmed
+
+strip-leading-spaces: String -> String
+strip-leading-spaces s = pack (drop-all-spaces (unpack s))
+
+drop-all-spaces: List Char -> List Char
+drop-all-spaces cs = case cs of
+  [] -> []
+  c : rest -> if char/code c == 32 then drop-all-spaces rest else cs
+
+strip-leading-fat-arrow: List Expr -> List Expr
+strip-leading-fat-arrow rest = case rest of
+  ELitStr sp frag : more ->
+    let trimmed = strip-leading-spaces frag in
+    if string-starts-with "=>" trimmed then
+      let after = strip-leading-spaces (string-drop 2 trimmed) in
+      ELitStr sp after : more
+    else rest
+  _ -> rest
+
+#[diverges]
+render-quote-items:
+  forall s.
+  (Nat -> s -> List (String, MetaVal) -> Expr -> (MetaVal, s)) ->
+  Nat ->
+  s ->
+  List (String, MetaVal) ->
+  List Expr ->
+  List String ->
+  String ->
+  (List String, s)
+render-quote-items eval-fn fuel st env items acc cur-indent = case items of
+  [] -> (reverse acc, st)
+  item : rest -> case item of
+    ELitStr _ frag ->
+      let next-ind = last-line-indent frag cur-indent in
+      render-quote-items eval-fn fuel st env rest (frag : acc) next-ind
+    ESplice _ inner ->
+      let (v, s1) = eval-fn fuel st env inner in
+      let rendered = indent-splice-rest cur-indent (render-expr-splice v) in
+      render-quote-items eval-fn fuel s1 env rest (rendered : acc) cur-indent
+    EApp _ (EVar _ slot-var) (ESplice _ inner) ->
+      let slot = if string-starts-with "#" slot-var then string-drop 1 slot-var else slot-var in
+      let (v, s1) = eval-fn fuel st env inner in
+      let rendered = render-slot-splice slot cur-indent v in
+      if slot == "constraints" && rendered == "" then
+        render-quote-items eval-fn fuel s1 env (strip-leading-fat-arrow rest) acc cur-indent
+      else render-quote-items eval-fn fuel s1 env rest (rendered : acc) cur-indent
+    _ -> render-quote-items eval-fn fuel st env rest acc cur-indent
+
+last-line-indent: String -> String -> String
+last-line-indent frag prev =
+  let lines = string-split-on "\n" frag in
+  case lines of
+    [_] -> prev
+    _ -> leading-spaces (last-str lines "")
+
+indent-splice-rest: String -> String -> String
+indent-splice-rest indent s =
+  if indent == "" then s
+  else case string-split-on "\n" s of
+    [] -> ""
+    first : rest -> case rest of
+      [] -> first
+      _ -> join ("\n" <> indent) (first : rest)
+
+leading-spaces: String -> String
+leading-spaces s = pack (take-space-chars (unpack s))
+
+take-space-chars: List Char -> List Char
+take-space-chars cs = case cs of
+  [] -> []
+  c : rest -> if char/code c == 32 then c : take-space-chars rest else []
+
+paren-closes-at-end: List Char -> Nat -> Bool
+paren-closes-at-end cs depth = case cs of
+  [] -> False
+  c : rest ->
+    let code = char/code c in
+    if code == 40 then paren-closes-at-end rest (depth + 1)
+    else if code == 41 then
+      if depth == 1 then (case rest of [] -> True; _ -> False)
+      else paren-closes-at-end rest (saturating-sub depth 1)
+    else paren-closes-at-end rest depth
+
+is-outer-parens: String -> Bool
+is-outer-parens s = case unpack s of
+  c : rest | char/code c == 40 -> paren-closes-at-end rest 1
+  _ -> False
+
+wrap-compound-type: String -> String
+wrap-compound-type raw =
+  let t = string-strip raw in
+  case string-index-of " " t of
+    None -> t
+    Some _ -> if is-outer-parens t then t else "(" <> t <> ")"
+
+has-expr-separator: String -> Bool
+has-expr-separator s =
+  string-contains " " s || string-contains "\n" s || string-contains "\t" s
+
+bracket-closes-at-end: List Char -> Nat -> Bool
+bracket-closes-at-end cs depth = case cs of
+  [] -> False
+  c : rest ->
+    let code = char/code c in
+    if code == 91 then bracket-closes-at-end rest (depth + 1)
+    else if code == 93 then
+      if depth == 1 then (case rest of [] -> True; _ -> False)
+      else bracket-closes-at-end rest (saturating-sub depth 1)
+    else bracket-closes-at-end rest depth
+
+is-outer-brackets: String -> Bool
+is-outer-brackets s = case unpack s of
+  c : rest | char/code c == 91 -> bracket-closes-at-end rest 1
+  _ -> False
+
+wrap-compound-expr: String -> String
+wrap-compound-expr raw =
+  let t = string-strip raw in
+  if t == "" || not (has-expr-separator t) || is-outer-parens t || is-outer-brackets t then t
+  else "(" <> t <> ")"
+
+#[diverges]
+render-expr-splice: MetaVal -> String
+render-expr-splice v = case v of
+  MVExprAst s -> wrap-compound-expr s
+  _ -> render-scalar-splice v
+
+#[diverges]
+render-scalar-splice: MetaVal -> String
+render-scalar-splice v = case v of
+  MVSymbol s -> s
+  MVString s -> s
+  MVModulePath m -> m
+  MVInt n -> int-to-string n
+  MVNat n -> nat-to-string n
+  MVBool b -> if b then "True" else "False"
+  MVTypeExpr s -> wrap-compound-type s
+  MVExprAst s -> s
+  MVTypeDeclAst _ s -> s
+  MVValueDeclAst _ s -> s
+  MVInstanceDeclAst _ s -> s
+  MVDeclAst _ s -> s
+  MVList xs -> "[" <> join ", " (map render-scalar-splice xs) <> "]"
+  _ -> meta-val-render v
+
+render-constraint-item: MetaVal -> String
+render-constraint-item v = case v of
+  MVRecord fs -> case lookup "constraint" fs of
+    Some (MVString s) -> s
+    Some other -> render-scalar-splice other
+    None -> render-scalar-splice v
+  _ -> render-scalar-splice v
+
+filter-nonempty-strs: List String -> List String
+filter-nonempty-strs xs = case xs of
+  [] -> []
+  s : rest ->
+    let t = string-strip s in
+    if t == "" then filter-nonempty-strs rest else t : filter-nonempty-strs rest
+
+render-alt-block: String -> MetaVal -> String
+render-alt-block indent v =
+  let body = extract-alt-body v in
+  join ("\n" <> indent) (string-split-on "\n" body)
+
+render-slot-splice: String -> String -> MetaVal -> String
+render-slot-splice slot indent v =
+  let xs = case v of MVList rs -> rs; _ -> [v] in
+  if slot == "ctors" then
+    join ("\n" <> indent <> "| ") (map extract-ctor-body xs)
+  else if slot == "fields" then
+    join (",\n" <> indent) (map extract-field-body xs)
+  else if slot == "alts" then
+    join ("\n" <> indent) (map (\x -> render-alt-block indent x) xs)
+  else if slot == "args" then
+    join " " (map render-atom-splice xs)
+  else if slot == "constraints" then
+    let cs = filter-nonempty-strs (map render-constraint-item xs) in
+    case cs of
+      [] -> ""
+      [single] -> single
+      _ -> "(" <> join ", " cs <> ")"
+  else if slot == "stmts" then
+    join ("\n" <> indent) (map render-scalar-splice xs)
+  else render-scalar-splice v
+
+render-atom-splice: MetaVal -> String
+render-atom-splice v =
+  let s = string-strip (render-scalar-splice v) in
+  case string-index-of " " s of
+    Some _ -> "(" <> s <> ")"
+    None -> s
+
+extract-ctor-body: MetaVal -> String
+extract-ctor-body v =
+  let raw = string-strip (render-scalar-splice v) in
+  case string-index-of "| " raw of
+    Some idx -> string-strip (string-drop (wrapping-add-u64 idx 2) raw)
+    None -> raw
+
+extract-field-body: MetaVal -> String
+extract-field-body v =
+  let raw = string-strip (render-scalar-splice v) in
+  case string-index-of "{" raw of
+    Some i ->
+      let after = string-drop (wrapping-add-u64 i 1) raw
+          rev-cs = reverse (unpack after)
+          dropped = drop-until-rbrace rev-cs
+      in string-strip (pack (reverse dropped))
+    None -> raw
+
+drop-until-rbrace: List Char -> List Char
+drop-until-rbrace cs = case cs of
+  [] -> []
+  c : rest -> if char/code c == 125 then rest else drop-until-rbrace rest
+
+find-of-body-start: String -> Option U64
+find-of-body-start raw = case (string-index-of "of\n" raw, string-index-of "of " raw) of
+  (Some a, Some b) -> Some (if a <= b then a else b)
+  (Some a, None) -> Some a
+  (None, Some b) -> Some b
+  (None, None) -> None
+
+drop-leading-blank-lines: List String -> List String
+drop-leading-blank-lines ls = case ls of
+  [] -> []
+  l : rest -> if string-strip l == "" then drop-leading-blank-lines rest else ls
+
+trim-blank-lines: List String -> List String
+trim-blank-lines ls = reverse (drop-leading-blank-lines (reverse (drop-leading-blank-lines ls)))
+
+count-lead-spaces: List Char -> Nat
+count-lead-spaces cs = case cs of
+  [] -> 0
+  c : rest -> if char/code c == 32 then 1 + count-lead-spaces rest else 0
+
+min-nonempty-indent: List String -> Option Nat -> Nat
+min-nonempty-indent ls best = case ls of
+  [] -> (case best of Some n -> n; None -> 0)
+  l : rest ->
+    if string-strip l == "" then min-nonempty-indent rest best
+    else
+      let c = count-lead-spaces (unpack l) in
+      let next = case best of Some prev -> if c < prev then Some c else Some prev; None -> Some c in
+      min-nonempty-indent rest next
+
+dedent-block-lines: String -> String
+dedent-block-lines txt =
+  let ls = trim-blank-lines (string-split-on "\n" txt)
+      min-ind = min-nonempty-indent ls None
+  in join "\n" (map (strip-up-to-spaces min-ind) ls)
+
+extract-alt-body: MetaVal -> String
+extract-alt-body v =
+  let raw = string-strip (render-scalar-splice v) in
+  case find-of-body-start raw of
+    Some i -> dedent-block-lines (string-drop (wrapping-add-u64 i 3) raw)
+    None -> raw
+
+dedent-quote-text: Nat -> String -> String
+dedent-quote-text base-col raw =
+  if base-col <= 1 then string-strip raw
+  else
+    let drop-n = saturating-sub base-col 1 in
+    case trim-blank-lines (string-split-on "\n" raw) of
+      [] -> ""
+      first : rest ->
+        let tail = map (strip-up-to-spaces drop-n) rest in
+        join "\n" (first : tail)
+
+strip-up-to-spaces: Nat -> String -> String
+strip-up-to-spaces n line = pack (drop-space-n n (unpack line))
+
+drop-space-n: Nat -> List Char -> List Char
+drop-space-n n cs =
+  if n == 0 then cs
+  else case cs of
+    c : rest | char/code c == 32 -> drop-space-n (saturating-sub n 1) rest
+    _ -> cs

@@ -1,8 +1,10 @@
+-- expect: refuse "in-place"
 import data/array (set)
 import data/array/edit as edit
 import data/option
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 bad-double-set: Array Int -> Option (Array Int)
 bad-double-set a =
   let first = set a 0 1 in

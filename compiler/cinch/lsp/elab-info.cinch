@@ -11,15 +11,16 @@ import cinch/proof-goals (
   StepSucceeded, TacticStepOutcome, range-json
 )
 import cinch/soa/index (nat-to-u64-clamped)
+import data/array as array
 import data/bool (not)
 import data/hash-map (HashMap)
 import data/hash-map as hash-map
-import data/list (List, filter, length-nat, map, nth, reverse, take)
+import data/list (List, filter, length-nat, map, reverse, take)
 import data/nat (saturating-sub, to-int)
 import data/option (None, Option, Some)
 import data/string (length)
 import text/scan (
-  join, string-contains, string-drop, string-lines, string-split-on, string-starts-with,
+  join, string-contains, string-drop, string-split-on, string-starts-with,
   string-strip
 )
 import text/show (nat-to-string)
@@ -45,28 +46,19 @@ data RuleStepInfo = {
   rsi-samples: List String,
 }
 
-nth-str: List String -> Nat -> String
-nth-str lines idx = case nth idx lines of
-  Some s -> s
-  None -> ""
-
-find-rule-header-up: List String -> Nat -> Nat -> Option (Nat, String)
-find-rule-header-up lines target cur = find-rule-header-go lines target cur None
-
-find-rule-header-go: List String -> Nat -> Nat -> Option (Nat, String) -> Option (Nat, String)
-find-rule-header-go ls target idx best = case ls of
-  [] -> best
-  raw : rest ->
-    if idx > target then best
-    else
-      let t = string-strip raw in
-      if string-starts-with "meta rule " t then
-        let after = string-drop 10 t
-            nm = case string-split-on " " after of n : _ -> string-strip n; _ -> ""
-        in find-rule-header-go rest target (idx + 1) (Some (idx, nm))
-      else if idx > 0 && not (string-starts-with " " raw) && not (string-starts-with "\t" raw) && t /= "" then
-        find-rule-header-go rest target (idx + 1) None
-      else find-rule-header-go rest target (idx + 1) best
+-- Stop at the enclosing top-level declaration. Only a rule body needs
+-- the full list of lines to simulate its bindings against the fact tables.
+find-rule-header-up: Array String -> Nat -> Option (Nat, String)
+find-rule-header-up lines idx = case array/get lines idx of
+  None -> None
+  Some raw ->
+    let t = string-strip raw in
+    if string-starts-with "meta rule " t then
+      let after = string-drop 10 t
+          nm = case string-split-on " " after of n : _ -> string-strip n; _ -> ""
+      in Some (idx, nm)
+    else if idx == 0 || (not (string-starts-with " " raw) && not (string-starts-with "\t" raw) && t /= "") then None
+    else find-rule-header-up lines (idx - 1)
 
 collect-table-facts: List String -> String -> List String
 collect-table-facts all-lines tbl =
@@ -142,27 +134,27 @@ drop-lines n xs = case xs of
   [] -> []
   _ : rest -> if n == 0 then xs else drop-lines (saturating-sub n 1) rest
 
-evaluate-rule-step-at: String -> Nat -> Option RuleStepInfo
-evaluate-rule-step-at text line0 =
-  let lines = string-lines text
-      cur-raw = nth-str lines line0
+evaluate-rule-step-at: Array String -> Nat -> Option RuleStepInfo
+evaluate-rule-step-at lines line0 =
+  let cur-raw = case array/get lines line0 of Some raw -> raw; None -> ""
       cur-t = string-strip cur-raw
   in if cur-t == "" || string-starts-with "--" cur-t then None
-     else case find-rule-header-up lines line0 0 of
+     else case find-rule-header-up lines line0 of
        None -> None
        Some (hdr-ln, rule-name) ->
          if line0 == hdr-ln then None
          else
-           let body-lines = drop-lines (hdr-ln + 1) lines
+           let all-lines = array/to-list lines
+               body-lines = drop-lines (hdr-ln + 1) all-lines
                -- On `guard`, report rows entering the guard (`stop = line0`),
                -- matching `lsp_meta` ("2 rows before guard"); on a bind or
                -- `insert`, include the bind line itself (`stop = line0 + 1`).
                stop = if string-starts-with "guard " cur-t then line0 else line0 + 1
-               flowing = simulate-rule-lines lines body-lines (hdr-ln + 1) stop []
+               flowing = simulate-rule-lines all-lines body-lines (hdr-ln + 1) stop []
            in Some (RuleStepInfo rule-name cur-t (length-nat flowing) (take 3 flowing))
 
-rule-step-hover-md: String -> Nat -> Option String
-rule-step-hover-md text line0 = case evaluate-rule-step-at text line0 of
+rule-step-hover-md: Array String -> Nat -> Option String
+rule-step-hover-md lines line0 = case evaluate-rule-step-at lines line0 of
   None -> None
   Some info ->
     let hdr = if string-starts-with "guard " info.rsi-step then
@@ -236,21 +228,19 @@ goal-elab-json g =
     , ("steps", jarr-of (map (step-elab-json before after) snap.goal-steps))
     ]
 
-elab-info-json: List LocatedGoal -> Option String -> Option String -> List SymDef -> HashMap String String -> String -> Nat -> Json
-elab-info-json matched-goals text-opt ident-opt defs schemes file line0 =
+elab-info-json: List LocatedGoal -> Array String -> Option String -> List SymDef -> HashMap String String -> String -> Nat -> Json
+elab-info-json matched-goals lines ident-opt defs schemes file line0 =
   case matched-goals of
     g : _ -> goal-elab-json g
-    [] -> case text-opt of
-      Some text -> case evaluate-rule-step-at text line0 of
-        Some info ->
-          jobj-of
-            [("kind", JStr "metaRuleStep")
-            , ("rule", JStr info.rsi-rule)
-            , ("step", JStr info.rsi-step)
-            , ("rowCount", JNum (to-int info.rsi-count))
-            , ("sampleRows", jarr-of (map JStr info.rsi-samples))
-            ]
-        None -> symbol-elab-json ident-opt defs schemes file
+    [] -> case evaluate-rule-step-at lines line0 of
+      Some info ->
+        jobj-of
+          [("kind", JStr "metaRuleStep")
+          , ("rule", JStr info.rsi-rule)
+          , ("step", JStr info.rsi-step)
+          , ("rowCount", JNum (to-int info.rsi-count))
+          , ("sampleRows", jarr-of (map JStr info.rsi-samples))
+          ]
       None -> symbol-elab-json ident-opt defs schemes file
 
 symbol-elab-json: Option String -> List SymDef -> HashMap String String -> String -> Json

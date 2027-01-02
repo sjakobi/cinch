@@ -6,27 +6,41 @@
 
 import prim/machine
 
-export ArmAes, ArmPmull, ArmCrc32, ArmSha2, ArmSha3, ArmDotProd, ArmI8mm, ArmSve, ArmSve2, ArmSme, ArmSme2, ArmSmeFa64
-export ArmSha512, ArmSm3, ArmSm4, ArmLse, ArmLse2, ArmRcpc, ArmRcpc2, ArmRcpc3, ArmFp16, ArmFhm, ArmBf16, ArmFcma, ArmJscvt, ArmFrintts
-export ArmFlagm, ArmFlagm2, ArmRdm, ArmDit, ArmSb, ArmRand, ArmBti, ArmPaca, ArmMte, ArmMops, ArmCssc, ArmDgh
-export ArmSve2Aes, ArmSve2Pmull, ArmSve2BitPerm, ArmSve2Sha3, ArmSve2Sm4, ArmSmeI16i64, ArmSmeF64f64, ArmSme2p1, ArmSve2p1
-export Sse3, Ssse3, Sse41, Sse42, Popcnt, AesNi, Clmul, Avx, Avx2, Fma, F16c, Bmi1, Bmi2, Lzcnt, Movbe, Adx, Rdrand, Rdseed, Fsgsbase
+export ArmAes, ArmPmull, ArmCrc32, ArmSha2, ArmSha3, ArmDotProd, ArmI8mm, ArmSve, ArmSve2, ArmSme,
+  ArmSme2, ArmSmeFa64
+export ArmSha512, ArmSm3, ArmSm4, ArmLse, ArmLse2, ArmRcpc, ArmRcpc2, ArmRcpc3, ArmFp16, ArmFhm,
+  ArmBf16, ArmFcma, ArmJscvt, ArmFrintts
+export ArmFlagm, ArmFlagm2, ArmRdm, ArmDit, ArmSb, ArmRand, ArmBti, ArmPaca, ArmMte, ArmMops,
+  ArmCssc, ArmDgh
+export ArmSve2Aes, ArmSve2Pmull, ArmSve2BitPerm, ArmSve2Sha3, ArmSve2Sm4, ArmSmeI16i64,
+  ArmSmeF64f64, ArmSme2p1, ArmSve2p1
+export Sse3, Ssse3, Sse41, Sse42, Popcnt, AesNi, Clmul, Avx, Avx2, Fma, F16c, Bmi1, Bmi2, Lzcnt,
+  Movbe, Adx, Rdrand, Rdseed, Fsgsbase
 export ShaNi, Gfni, Vaes, Vpclmulqdq, Avx512F, Avx512Dq, Avx512Ifma, Avx512Cd, Avx512Bw, Avx512Vl
 export Avx512Vbmi, Avx512Vbmi2, Avx512Vnni, Avx512Bitalg, Avx512Vpopcntdq, Avx512Bf16, Avx512Fp16
-export AvxVnni, AvxIfma, AvxNeConvert, AvxVnniInt8, AvxVnniInt16, Sha512Ni, Sm3Ni, Sm4Ni, AmxTile, AmxInt8, AmxBf16, Avx10_1
+export AvxVnni, AvxIfma, AvxNeConvert, AvxVnniInt8, AvxVnniInt16, Sha512Ni, Sm3Ni, Sm4Ni, AmxTile,
+  AmxInt8, AmxBf16, Avx10_1
 export bit-and-u128
 export simd-bitselect, simd-eor3-u128, simd-xar-u64x2
-export simd-u8x16-splat, simd-u8x16-add, simd-u8x16-sub, simd-u8x16-cmpeq, simd-u8x16-cmplt, simd-u8x16-cmpgt, simd-u8x16-movemask
-export simd-u16x8-splat, simd-u16x8-add, simd-u16x8-sub, simd-u16x8-mul, simd-u16x8-shl, simd-u16x8-shr, simd-i16x8-ashr, simd-u16x8-cmpeq, simd-u16x8-cmplt, simd-i16x8-cmplt, simd-i16x8-smin, simd-i16x8-smax
-export simd-u32x4-splat, simd-u32x4-add, simd-u32x4-sub, simd-u32x4-mul, simd-u32x4-shl, simd-u32x4-shr, simd-i32x4-ashr, simd-u32x4-rotl, simd-u32x4-rotr, simd-i32x4-smin, simd-i32x4-smax, simd-u32x4-cmpeq, simd-u32x4-cmplt, simd-u32x4-pack
-export simd-u64x2-splat, simd-u64x2-add, simd-u64x2-sub, simd-u64x2-shl, simd-u64x2-shr, simd-u64x2-rotl, simd-u64x2-rotr, simd-u64x2-pack
+export simd-u8x16-splat, simd-u8x16-add, simd-u8x16-sub, simd-u8x16-cmpeq, simd-u8x16-cmplt,
+  simd-u8x16-cmpgt, simd-u8x16-movemask
+export simd-u16x8-splat, simd-u16x8-add, simd-u16x8-sub, simd-u16x8-mul, simd-u16x8-shl,
+  simd-u16x8-shr, simd-i16x8-ashr, simd-u16x8-cmpeq, simd-u16x8-cmplt, simd-i16x8-cmplt,
+  simd-i16x8-smin, simd-i16x8-smax
+export simd-u32x4-splat, simd-u32x4-add, simd-u32x4-sub, simd-u32x4-mul, simd-u32x4-shl,
+  simd-u32x4-shr, simd-i32x4-ashr, simd-u32x4-rotl, simd-u32x4-rotr, simd-i32x4-smin,
+  simd-i32x4-smax, simd-u32x4-cmpeq, simd-u32x4-cmplt, simd-u32x4-pack
+export simd-u64x2-splat, simd-u64x2-add, simd-u64x2-sub, simd-u64x2-shl, simd-u64x2-shr,
+  simd-u64x2-rotl, simd-u64x2-rotr, simd-u64x2-pack
 export aes-enc-round, aes-enc-last, aes-dec-round, aes-dec-last
 export clmul-u64, clmul-u64-hi, clmul-u64-lo-hi
 export sha256-h-u128, sha256-h2-u128, sha256-su0-u128, sha256-su1-u128, sha256-rnds2-u128
 export sha512-h-u128, sha512-h2-u128, sha512-su0-u128, sha512-su1-u128
-export cpu-has-aes, cpu-has-clmul, cpu-has-sha2, cpu-has-sha3, cpu-has-sha512, cpu-has-sve, cpu-has-sve2, cpu-has-sme, cpu-has-sme2, cpu-has-sme-fa64
+export cpu-has-aes, cpu-has-clmul, cpu-has-sha2, cpu-has-sha3, cpu-has-sha512, cpu-has-sve,
+  cpu-has-sve2, cpu-has-sme, cpu-has-sme2, cpu-has-sme-fa64
 export cpu-has-avx2, cpu-has-avx512, cpu-has-vaes, cpu-has-vpclmul, cpu-has-shani
-export wide-xor-mask-dma, wide-find-byte-dma, wide-chacha20-xor-blocks-dma, wide-vaes4x-round, wide-vpclmul4x
+export wide-xor-mask-dma, wide-find-byte-dma, wide-chacha20-xor-blocks-dma, wide-vaes4x-round,
+  wide-vpclmul4x
 
 -- | Target-profile evidence that the ARMv8 AES instructions may execute.
 -- Only profiles that guarantee the cryptography extension should name this capability.

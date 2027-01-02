@@ -9,7 +9,6 @@
 -- a dot that starts a line is doubled, and the body is closed with CR LF "." CR LF. Commands refuse
 -- arguments that contain CR or LF, so no argument can inject a second command.
 
-import data/string as string
 import data/bool as bool
 import data/bytes
 import data/bytes/build as build
@@ -17,7 +16,11 @@ import data/list
 import data/machine
 import data/nat
 import data/result hiding (map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
 import text/base64 (decode)
 import text/hex as hex
 import text/md5 as md5

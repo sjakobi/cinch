@@ -9,30 +9,33 @@
 -- (e / s) * G + (r / s) * Q matches r. Signatures are 64 (P-256) or 96 (P-384)
 -- fixed-length bytes (r || s) or a DER SEQUENCE of two INTEGERs, parsed strictly.
 
-import crypto/p256 as p256
-import crypto/hmac as hmac
-import crypto/p384 as p384
-import data/bool as bool
-import data/result as result
-import data/bytes as bytes
 import algebra/arithmetic
 import algebra/bits
 import crypto/hmac (Sha256, tag)
-import crypto/p256 (base-mult-for, p256-base-mult, p256-point-mult, p256-point-add)
+import crypto/hmac as hmac
+import crypto/p256 (base-mult-for, p256-base-mult, p256-point-add, p256-point-mult)
+import crypto/p256 as p256
 import crypto/p384 (base-mult-x-scalar, p384-shamir-mult, point-x-equals-scalar)
+import crypto/p384 as p384
+import data/bool as bool
 import data/bytes hiding (set)
+import data/bytes as bytes
 import data/bytes/build as build
 import data/list
 import data/machine
 import data/nat hiding (add)
 import data/result hiding (map)
-import data/string hiding (sb-clear, sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice)
+import data/result as result
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-clear, sb-is-empty, sb-len, sb-new, slice
+)
 import text/sha512 (sha384-sum)
 
 export Error, InvalidSignature, error-message
 export sign, sign-hedged, verify, sign-der, sign-der-hedged, verify-der, rfc6979-nonce
-export p384-sign, p384-sign-hedged, p384-verify, p384-sign-der, p384-sign-der-hedged, p384-verify-der, p384-rfc6979-nonce
-
+export p384-sign, p384-sign-hedged, p384-verify, p384-sign-der, p384-sign-der-hedged,
+  p384-verify-der, p384-rfc6979-nonce
 
 -- | A signature that cannot be produced or parsed.
 data Error

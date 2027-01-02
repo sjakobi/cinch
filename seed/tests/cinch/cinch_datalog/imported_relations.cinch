@@ -1,0 +1,59 @@
+-- expect: run 0
+module left
+  import data/query as query
+  import data/table (Open, Table, open)
+  export entries, labels
+  entries: Table Open Int
+  entries = open
+  meta insert entries [11]
+  query labels: Int -> query/Query Int
+  labels n = pure (10 + n)
+
+module right
+  import data/query as query
+  import data/table (Open, Table, open)
+  export entries, labels
+  entries: Table Open Int
+  entries = open
+  meta insert entries [22]
+  query labels: Int -> query/Query Int
+  labels n = pure (20 + n)
+
+module third
+  import data/table (Open, Table, open)
+  export entries
+  entries: Table Open Int
+  entries = open
+
+module app
+  import third as c
+  import left as a
+  import right as b
+  import data/query as query
+  import data/table (Open, Table, open)
+  export main
+  observed: Table Open (Int, Int)
+  observed = open
+  meta insert observed $ do
+    x <- a/entries
+    y <- b/entries
+    pure (x, y)
+  calls: Table Open (Int, Int)
+  calls = open
+  meta insert calls $ do
+    x <- a/labels 1
+    y <- b/labels 2
+    pure (x, y)
+  -- No row has ever been inserted into c/entries. A failed qualified
+  -- lookup must not borrow a row from either populated namesake.
+  absent: Table Open Int
+  absent = open
+  meta insert absent $ do
+    x <- c/entries
+    pure x
+  main: Int
+  main =
+    if query/sort-by (\v -> v) observed /= [(11, 22)] then 1
+    else if query/sort-by (\v -> v) calls /= [(11, 22)] then 2
+    else if query/count absent /= 0 then 3
+    else 0

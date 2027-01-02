@@ -18,9 +18,9 @@
 --   * Non-negative `I64` (or mapped address for `sys-mmap`): success value.
 --   * Negative `I64` in `[-4095, -1]`: negated Linux `errno` (`-EAGAIN`, etc.).
 
-import data/bytes as bytes
 import algebra/arithmetic
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/machine
 import data/nat
 
@@ -84,7 +84,6 @@ data SqringOffsets = {
   array: U32,
   resv1: U32,
   user-addr: U64,
-
 }
 -- | Linux `struct io_cqring_offsets` (40 bytes, align 8).
 #[repr(C)]
@@ -98,7 +97,6 @@ data CqringOffsets = {
   flags: U32,
   resv1: U32,
   user-addr: U64,
-
 }
 -- | Linux `struct io_uring_params` (120 bytes, align 8).
 #[repr(C)]
@@ -115,7 +113,6 @@ data UringParams = {
   resv2: U32,
   sq-off: SqringOffsets,
   cq-off: CqringOffsets,
-
 }
 -- | Linux `struct io_uring_sqe` (64 bytes, align 8).
 #[repr(C)]
@@ -134,7 +131,6 @@ data UringSqe = {
   splice-fd-in: I32,
   addr3: U64,
   pad2: U64,
-
 }
 -- | Linux `struct io_uring_cqe` (16 bytes, align 8).
 #[repr(C)]
@@ -142,14 +138,12 @@ data UringCqe = {
   user-data: U64,
   res: I32,
   flags: U32,
-
 }
 -- | POSIX / Linux `struct iovec` (16 bytes, align 8).
 #[repr(C)]
 data Iovec = {
   base: U64,
   len: U64,
-
 }
 -- | Linux `struct sockaddr_in` (16 bytes, align 4).
 #[repr(C)]
@@ -159,14 +153,12 @@ data SockAddrIn = {
   sin-addr: U32,
   sin-zero-lo: U32,
   sin-zero-hi: U32,
-
 }
 -- | POSIX / Linux `struct timespec` (16 bytes, align 8).
 #[repr(C)]
 data Timespec = {
   tv-sec: I64,
   tv-nsec: I64,
-
 }
 -- ------------------------------------------------------------------
 -- Linux ABI constants

@@ -39,7 +39,7 @@ and the rule plans the matching arm.
 # Types
 
 <article class="doc-entry" id="t-DerivedConstraint">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DerivedConstraint</strong></code><span class="doc-sig-links"><a href="#t-DerivedConstraint" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/source/#L45" title="View source at line 45">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DerivedConstraint</strong></code><span class="doc-sig-links"><a href="#t-DerivedConstraint" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/source/#L44" title="View source at line 44">Source</a></span></div>
 <div class="doc-body">
 
 One constraint of a derived instance's context: the signature, and
@@ -57,7 +57,7 @@ application), with the constraint as written (`ToJson a`,
 # Values
 
 <article class="doc-entry" id="v-derived-instance-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">derived-instance-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/symbol/" title="Symbol">Symbol</a></code><span class="doc-sig-links"><a href="#v-derived-instance-name" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/source/#L142" title="View source at line 142">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">derived-instance-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/symbol/" title="Symbol">Symbol</a></code><span class="doc-sig-links"><a href="#v-derived-instance-name" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/source/#L139" title="View source at line 139">Source</a></span></div>
 <div class="doc-body">
 
 The name of the instance of `class` derived for the type named `ty`:
@@ -69,7 +69,7 @@ one written `_`.
 </article>
 
 <article class="doc-entry" id="v-erased-field-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">erased-field-error</strong>: <span class="tok-constructor">CompilerDeriveRequest</span> <span class="tok-operator">-&gt;</span> <span class="tok-constructor">MetaFields</span> <span class="tok-operator">-&gt;</span> <span class="tok-constructor">CompilerDiagnostic</span></code><span class="doc-sig-links"><a href="#v-erased-field-error" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/source/#L189" title="View source at line 189">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">erased-field-error</strong>: <span class="tok-constructor">CompilerDeriveRequest</span> <span class="tok-operator">-&gt;</span> <span class="tok-constructor">MetaFields</span> <span class="tok-operator">-&gt;</span> <span class="tok-constructor">CompilerDiagnostic</span></code><span class="doc-sig-links"><a href="#v-erased-field-error" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/source/#L185" title="View source at line 185">Source</a></span></div>
 <div class="doc-body">
 
 The error refusing the deriving request `req` over the erased field
@@ -79,7 +79,7 @@ The error refusing the deriving request `req` over the erased field
 </article>
 
 <article class="doc-entry" id="v-unqualified-type-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unqualified-type-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-TypeExpr" title="data/reflect.TypeExpr">TypeExpr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-unqualified-type-text" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/source/#L161" title="View source at line 161">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unqualified-type-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/reflect/#t-TypeExpr" title="data/reflect.TypeExpr">TypeExpr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-unqualified-type-text" title="Permalink">#</a><a href="/packages/stdlib/meta/derive/source/#L158" title="View source at line 158">Source</a></span></div>
 <div class="doc-body">
 
 The text of a type with every name unqualified, as a source module

@@ -46,13 +46,16 @@
 --     convention), which excludes both `None` cases of the checked
 --     operations.
 
+import algebra/arithmetic
+import data/bytes hiding (from-list, len)
 import data/bytes as bytes
 import data/machine
 import data/nat
 import data/option
-import data/bytes hiding (from-list, len)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
-import algebra/arithmetic
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
 import relation/eq
 import relation/ord
 

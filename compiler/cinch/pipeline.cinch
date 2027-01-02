@@ -1,6 +1,6 @@
 import algebra/semigroup
 import cinch/ast (
-  DFun, DTestAttr, Decl, Module, Program, TestCaseKind, TestSpec, decl-spine, module-decls,
+  DFun, DTestAttr, Decl, Module, Program, TestCaseKind, TestSpec, module-decls,
   module-name-index
 )
 import cinch/bench-runner (BenchCliConfig, list-benchmarks-output, run-benchmark-suite)
@@ -19,7 +19,9 @@ import cinch/inputs (
   InterfaceInputs, embedded-library-home, interface-package-file, read-interface-inputs,
   read-validated-interfaces
 )
-import cinch/instantiate (emit-with-on-demand-instantiation, library-roots-requested)
+import cinch/instantiate (
+  emit-with-on-demand-instantiation, extract-absent-variant-symbols, library-roots-requested
+)
 import cinch/interface (fnv-source-hash, sha256-hex)
 import cinch/load (LoadedInterface, ValidatedInterfaces, canonical-interface-validation)
 import cinch/mutate (
@@ -93,6 +95,7 @@ import cinch/runtime-ir (
   emit-runtime-library-artifact-for-profile-tuned, emit-runtime-test-harness-for-profile-tuned
 )
 import cinch/runtime-ir (
+  SpeculativeLibraryPrep, emit-runtime-library-artifact-for-profile-tuned-with-prep,
   emit-runtime-library-artifact-for-profile-tuned-with-source, library-partial-facts
 )
 import cinch/runtime-ir (runtime-library-unit-roots)
@@ -131,6 +134,7 @@ import text/parse (Bundle, Failed, Outcome, Parsed, render-bundle)
 import text/scan (string-contains, string-drop, string-starts-with)
 import text/show (nat-to-string)
 
+export emit-served-library-object-with-prep
 export add-object-interfaces, after-check, after-check-artifacts, after-object-client, after-parse
 export after-parse-with, after-resolve, apply-mutation-results, assemble-library-object
 export bench-source-standalone-tuned, bench-source-with-object-tuned, cached-native-ir,
@@ -303,7 +307,18 @@ finish-native-build-tuned: CompileTuning -> Path -> String -> String -> String -
 finish-native-build-tuned tuning ir executable object-copy runtime triple code clang run =
   case refresh-resident-file (from-string object-copy) code code of
     Err error -> pipeline-write-failed
-    Ok written -> link-object-client-tuned tuning ir executable object-copy runtime triple clang run
+    Ok written -> link-object-client-with-lto tuning ir executable object-copy runtime triple (is-archive-bytes code) clang run
+
+is-archive-bytes: Bytes -> Bool
+is-archive-bytes bs =
+  len bs >= 8 && compare (bytes-slice bs 0 8) (to-bytes "!<arch>\n") == 0
+
+thinlto-link-flags: String -> String -> Bool -> list/List String
+thinlto-link-flags opt-flag triple has-archive =
+  if (opt-flag == "-O2" || opt-flag == "-O3")
+      && (string-contains "-linux" triple || string-contains "-darwin" triple || string-contains "-apple" triple)
+  then ["-flto=thin"]
+  else []
 
 dead-strip-flags: CompileTuning -> String -> list/List String
 dead-strip-flags tuning triple =
@@ -317,8 +332,11 @@ link-object-client ir executable object-copy runtime triple clang run =
   link-object-client-tuned default-tuning ir executable object-copy runtime triple clang run
 link-object-client-tuned: CompileTuning -> Path -> String -> String -> String -> String -> String -> Option (list/List String) -> [IO] Int
 link-object-client-tuned tuning ir executable object-copy runtime triple clang run =
+  link-object-client-with-lto tuning ir executable object-copy runtime triple False clang run
+link-object-client-with-lto: CompileTuning -> Path -> String -> String -> String -> String -> Bool -> String -> Option (list/List String) -> [IO] Int
+link-object-client-with-lto tuning ir executable object-copy runtime triple has-archive clang run =
   let opt-flag = if tuning-is-latency tuning then "-O0" else "-O2"
-      arguments = [opt-flag, "-Wno-override-module"] <> dead-strip-flags tuning triple <> [to-string ir, object-copy, runtime, "-o", executable]
+      arguments = [opt-flag, "-Wno-override-module"] <> thinlto-link-flags opt-flag triple has-archive <> dead-strip-flags tuning triple <> [to-string ir, object-copy, runtime, "-o", executable]
       system-libs = if string-contains "-linux" triple then ["-ldl", "-lpthread", "-lm"] else []
   in case process/run (command (from-string clang) (arguments <> system-libs)) "" of
     Ok (0, output) -> (case run of
@@ -553,11 +571,12 @@ object-manifest provider interfaces units facts ir code =
   let actual = (object-set "method_families" (object-merge-families (object-field "method_families" facts) (object-field "method_families" provider))
     (object-set "constructors" (object-merge-fields (object-field "constructors" facts) (object-field "constructors" provider))
       (object-set "self_describing" (JBool True) (object-delete "interfaces" provider)))) in
-  object-set "interface_refs" interfaces
+  object-set "requires_shared_rc" (object-field "requires_shared_rc" facts)
+    (object-set "interface_refs" interfaces
     (object-set "dictionaries" (object-merge-fields (object-field "dictionaries" facts) (object-field "dictionaries" provider))
     (object-set "units" (object-append (object-field "units" provider) units)
       (object-set "ir_content_hash" (JStr (fnv-source-hash (to-bytes ir)))
-        (object-set "object_content_hash" (JStr (fnv-source-hash code)) actual))))
+        (object-set "object_content_hash" (JStr (fnv-source-hash code)) actual)))))
 compile-source-library-object: Bool -> String -> String -> String -> Path -> Path -> Path -> [IO] Int
 compile-source-library-object inlining manifest configuration source ir object abi =
   compile-source-library-object-at inlining host-profile manifest configuration source ir object abi
@@ -630,6 +649,67 @@ announce-interface path exported = case prepare-package (map object-package-row 
         Err message -> Err message
         Ok _ -> case ioWrite (to-bytes "{\"preview\":true}\n") of _ -> Ok package
 
+data ServedExportResult
+  | ServedExportFailed: Int -> String -> ServedExportResult
+  | ServedExportOk: list/List (String, Json) -> PreparedPackage -> ServedExportResult
+
+export-and-prepare-served: CheckedProgram -> list/List LoadedInterface -> HashMap String LoadedInterface -> Bytes -> ServedExportResult
+export-and-prepare-served checked interfaces indexed source =
+  case export-object-interfaces checked interfaces source of
+    Err message -> ServedExportFailed pipeline-emit-refused ("bootstrap.export: " <> message)
+    Ok exported -> case check-served-export-collisions exported indexed of
+      Err message -> ServedExportFailed pipeline-emit-refused ("bootstrap.object: " <> message)
+      Ok _ -> case prepare-package (map object-package-row exported) of
+        Err message -> ServedExportFailed pipeline-write-failed message
+        Ok package -> ServedExportOk exported package
+
+finish-served-library-object: list/List (String, Json) -> PreparedPackage -> RuntimeObject -> String -> Json -> Json -> Path -> Path -> [IO] Int
+finish-served-library-object exported package provider text units facts ir abi =
+  if (case object-field "unpublished_dictionaries" facts of JBool True -> True; other -> False) then
+    write-failure ir "bootstrap.object: reached source dictionaries require physical factory and method metadata" pipeline-emit-refused
+  else case index-object-output-units units provider empty of
+    None -> write-failure ir "bootstrap.object: source and provider symbols collide" pipeline-emit-refused
+    Some indexed -> case object-conditional-methods exported indexed JObjEnd of
+      Err message -> write-failure ir ("bootstrap.object: " <> message) pipeline-emit-refused
+      Ok rows -> case write ir (to-bytes text) of
+        Err _ -> pipeline-write-failed
+        Ok _ -> publish-encoded-package (finish-package package (Some (JObj "facts" (object-set "dictionaries" (object-merge-fields rows (object-field "dictionaries" facts)) facts) (JObj "units" units JObjEnd)))) ir abi
+
+handle-served-emit-result: CompileTuning -> TargetProfile -> Bool -> CheckedProgram -> RuntimeObject -> list/List (String, list/List Nat, String) -> list/List (String, Json) -> PreparedPackage -> Result (list/List Diagnostic) (String, Json, Json) -> Path -> Path -> [IO] Int
+handle-served-emit-result tuning profile inlining checked provider roots exported package result ir abi =
+  case result of
+    Err errors -> if library-roots-requested errors
+      then publish-with-root-requests tuning profile inlining checked provider roots exported errors ir abi
+      else write-failure ir (render-diagnostics errors) pipeline-emit-refused
+    Ok (text, units, facts) ->
+      finish-served-library-object exported package provider text units facts ir abi
+
+emit-served-library-object-with-prep: CompileTuning -> TargetProfile -> Bool -> list/List (String, list/List Nat) ->
+  Program -> (Program -> Result String CheckedProgram) -> CheckedProgram ->
+  ValidatedInterfaces -> String -> RuntimeObject -> SpeculativeLibraryPrep -> Path -> Path -> [IO] Int
+emit-served-library-object-with-prep tuning profile inlining requested view recheck checked admitted source-text provider prep ir abi =
+  let interfaces = admitted.interfaces-members
+      admitted-indexed = admitted.indexed
+  in case runtime-library-unit-roots checked requested of
+    Err message -> write-failure ir ("bootstrap.object: " <> message) pipeline-emit-refused
+    Ok roots ->
+      let (emit-result, export-result) = parBoth
+            (\() -> emit-runtime-library-artifact-for-profile-tuned-with-prep (Some prep) tuning profile False inlining checked (Some provider) roots)
+            (\() -> export-and-prepare-served checked interfaces admitted-indexed (to-bytes source-text))
+      in case export-result of
+        ServedExportFailed code message -> write-failure ir message code
+        ServedExportOk exported package -> case emit-result of
+          Ok (text, units, facts) ->
+            finish-served-library-object exported package provider text units facts ir abi
+          Err errors -> case extract-absent-variant-symbols errors of
+            _ : _ ->
+              let retried = emit-with-on-demand-instantiation view recheck (\c -> emit-runtime-library-artifact-for-profile-tuned tuning profile False inlining c (Some provider) roots) checked
+              in handle-served-emit-result tuning profile inlining checked provider roots exported package retried ir abi
+            [] ->
+              if library-roots-requested errors then
+                publish-with-root-requests tuning profile inlining checked provider roots exported errors ir abi
+              else write-failure ir (render-diagnostics errors) pipeline-emit-refused
+
 -- Fast in-memory path for `--serve-object` (`object == "-"`): checks exported
 -- interfaces directly against `admitted.indexed` and skips rebuilding the
 -- provider manifest closure, emitting identical `unit.ll` and `layer.cpk`.
@@ -637,29 +717,60 @@ emit-served-library-object-tuned: CompileTuning -> TargetProfile -> Bool -> list
   Program -> (Program -> Result String CheckedProgram) -> CheckedProgram ->
   ValidatedInterfaces -> Bytes -> RuntimeObject -> Path -> Path -> Option String -> [IO] Int
 emit-served-library-object-tuned tuning profile inlining requested view recheck checked admitted source provider ir abi preview =
-  let interfaces = admitted.interfaces-members in
-  case runtime-library-unit-roots checked requested of
+  let interfaces = admitted.interfaces-members
+      admitted-indexed = admitted.indexed
+  in case runtime-library-unit-roots checked requested of
     Err message -> write-failure ir ("bootstrap.object: " <> message) pipeline-emit-refused
-    Ok roots -> case export-object-interfaces checked interfaces source of
-      Err message -> write-failure ir ("bootstrap.export: " <> message) pipeline-emit-refused
-      Ok exported -> case check-served-export-collisions exported (admitted.indexed) of
-        Err message -> write-failure ir ("bootstrap.object: " <> message) pipeline-emit-refused
-        Ok _ -> case announce-interface preview exported of
-          Err message -> write-failure ir message pipeline-write-failed
-          Ok package -> case emit-with-on-demand-instantiation view recheck (\c -> emit-runtime-library-artifact-for-profile-tuned tuning profile False inlining c (Some provider) roots) checked of
-            Err errors -> if library-roots-requested errors
-              then publish-with-root-requests tuning profile inlining checked provider roots exported errors ir abi
-              else write-failure ir (render-diagnostics errors) pipeline-emit-refused
-            Ok (text, units, facts) ->
-              if (case object-field "unpublished_dictionaries" facts of JBool True -> True; other -> False) then
-                write-failure ir "bootstrap.object: reached source dictionaries require physical factory and method metadata" pipeline-emit-refused
-              else case index-object-output-units units provider empty of
-                None -> write-failure ir "bootstrap.object: source and provider symbols collide" pipeline-emit-refused
-                Some indexed -> case object-conditional-methods exported indexed JObjEnd of
-                  Err message -> write-failure ir ("bootstrap.object: " <> message) pipeline-emit-refused
-                  Ok rows -> case write ir (to-bytes text) of
-                    Err _ -> pipeline-write-failed
-                    Ok _ -> publish-encoded-package (finish-package package (Some (JObj "facts" (object-set "dictionaries" (object-merge-fields rows (object-field "dictionaries" facts)) facts) (JObj "units" units JObjEnd)))) ir abi
+    Ok roots ->
+      if tuning.workers == 1 then
+        case export-object-interfaces checked interfaces source of
+          Err message -> write-failure ir ("bootstrap.export: " <> message) pipeline-emit-refused
+          Ok exported -> case check-served-export-collisions exported admitted-indexed of
+            Err message -> write-failure ir ("bootstrap.object: " <> message) pipeline-emit-refused
+            Ok _ -> case announce-interface preview exported of
+              Err message -> write-failure ir message pipeline-write-failed
+              Ok package ->
+                let result = emit-with-on-demand-instantiation view recheck (\c -> emit-runtime-library-artifact-for-profile-tuned tuning profile False inlining c (Some provider) roots) checked
+                in handle-served-emit-result tuning profile inlining checked provider roots exported package result ir abi
+      else case preview of
+        Some _ ->
+          case export-object-interfaces checked interfaces source of
+            Err message -> write-failure ir ("bootstrap.export: " <> message) pipeline-emit-refused
+            Ok exported -> case check-served-export-collisions exported admitted-indexed of
+              Err message -> write-failure ir ("bootstrap.object: " <> message) pipeline-emit-refused
+              Ok _ -> case announce-interface preview exported of
+                Err message -> write-failure ir message pipeline-write-failed
+                Ok package ->
+                  let result = emit-with-on-demand-instantiation view recheck (\c -> emit-runtime-library-artifact-for-profile-tuned tuning profile False inlining c (Some provider) roots) checked
+                  in handle-served-emit-result tuning profile inlining checked provider roots exported package result ir abi
+        None -> case from-bytes source of
+          None ->
+            case export-object-interfaces checked interfaces source of
+              Err message -> write-failure ir ("bootstrap.export: " <> message) pipeline-emit-refused
+              Ok exported -> case check-served-export-collisions exported admitted-indexed of
+                Err message -> write-failure ir ("bootstrap.object: " <> message) pipeline-emit-refused
+                Ok _ -> case announce-interface preview exported of
+                  Err message -> write-failure ir message pipeline-write-failed
+                  Ok package ->
+                    let result = emit-with-on-demand-instantiation view recheck (\c -> emit-runtime-library-artifact-for-profile-tuned tuning profile False inlining c (Some provider) roots) checked
+                    in handle-served-emit-result tuning profile inlining checked provider roots exported package result ir abi
+          Some source-text ->
+            let (emit-result, export-result) = parBoth
+                  (\() -> emit-runtime-library-artifact-for-profile-tuned tuning profile False inlining checked (Some provider) roots)
+                  (\() -> export-and-prepare-served checked interfaces admitted-indexed (to-bytes source-text))
+            in case export-result of
+              ServedExportFailed code message -> write-failure ir message code
+              ServedExportOk exported package -> case emit-result of
+                Ok (text, units, facts) ->
+                  finish-served-library-object exported package provider text units facts ir abi
+                Err errors -> case extract-absent-variant-symbols errors of
+                  _ : _ ->
+                    let retried = emit-with-on-demand-instantiation view recheck (\c -> emit-runtime-library-artifact-for-profile-tuned tuning profile False inlining c (Some provider) roots) checked
+                    in handle-served-emit-result tuning profile inlining checked provider roots exported package retried ir abi
+                  [] ->
+                    if library-roots-requested errors then
+                      publish-with-root-requests tuning profile inlining checked provider roots exported errors ir abi
+                    else write-failure ir (render-diagnostics errors) pipeline-emit-refused
 
 prepare-library-object: TargetProfile -> Bool -> list/List (String, list/List Nat) -> CheckedProgram -> list/List LoadedInterface -> Bytes -> RuntimeObject -> Json -> Bytes -> Path -> Path -> Path -> [IO] Int
 prepare-library-object profile inlining requested checked interfaces source provider document provider-code ir object abi =
@@ -788,12 +899,12 @@ run-checked-test-harness tuning cfg inlining debug reclaim profile provider obje
                         case refresh-resident-file (from-string object-copy) code code of
                           Err _ -> Err "bootstrap.test: cannot stage runtime library object"
                           Ok _ ->
-                            let args = [opt-flag, "-Wno-override-module"] <> dead-strip-flags tuning triple <> [to-string ir, object-copy, runtime, "-o", executable] <> system-libs in
+                            let args = [opt-flag, "-Wno-override-module"] <> thinlto-link-flags opt-flag triple (is-archive-bytes code) <> dead-strip-flags tuning triple <> [to-string ir, object-copy, runtime, "-o", executable] <> system-libs in
                             case process/run (command (from-string clang) args) "" of
                               Ok (0, _) -> Ok ()
                               other -> Err "bootstrap.test: clang failed to link test harness binary"
                       None ->
-                        let args = [opt-flag, "-Wno-override-module"] <> dead-strip-flags tuning triple <> [to-string ir, runtime, "-o", executable] <> system-libs in
+                        let args = [opt-flag, "-Wno-override-module"] <> thinlto-link-flags opt-flag triple False <> dead-strip-flags tuning triple <> [to-string ir, runtime, "-o", executable] <> system-libs in
                         case process/run (command (from-string clang) args) "" of
                           Ok (0, _) -> Ok ()
                           other -> Err "bootstrap.test: clang failed to link standalone test harness binary") of
@@ -964,12 +1075,12 @@ run-checked-bench-harness tuning cfg inlining debug reclaim profile provider obj
                         case refresh-resident-file (from-string object-copy) code code of
                           Err _ -> Err "bootstrap.bench: cannot stage runtime library object"
                           Ok _ ->
-                            let args = [opt-flag, "-Wno-override-module"] <> dead-strip-flags tuning triple <> [to-string ir, object-copy, runtime, "-o", executable] <> system-libs in
+                            let args = [opt-flag, "-Wno-override-module"] <> thinlto-link-flags opt-flag triple (is-archive-bytes code) <> dead-strip-flags tuning triple <> [to-string ir, object-copy, runtime, "-o", executable] <> system-libs in
                             case process/run (command (from-string clang) args) "" of
                               Ok (0, _) -> Ok ()
                               other -> Err "bootstrap.bench: clang failed to link benchmark harness binary"
                       None ->
-                        let args = [opt-flag, "-Wno-override-module"] <> dead-strip-flags tuning triple <> [to-string ir, runtime, "-o", executable] <> system-libs in
+                        let args = [opt-flag, "-Wno-override-module"] <> thinlto-link-flags opt-flag triple False <> dead-strip-flags tuning triple <> [to-string ir, runtime, "-o", executable] <> system-libs in
                         case process/run (command (from-string clang) args) "" of
                           Ok (0, _) -> Ok ()
                           other -> Err "bootstrap.bench: clang failed to link standalone benchmark harness binary") of
@@ -1237,7 +1348,7 @@ mutation-main-test decls = map (\decl -> case decl of
   other -> other) decls
 
 mutation-test-modules: list/List Module -> list/List Module
-mutation-test-modules modules = map (\unit -> Module (unit: Module).span unit.name (decl-spine unit.span (mutation-main-test (module-decls unit)))) modules
+mutation-test-modules modules = map (\unit -> Module (unit: Module).span unit.name (mutation-main-test (module-decls unit))) modules
 
 ensure-mutation-tests: Program -> Program
 ensure-mutation-tests program =

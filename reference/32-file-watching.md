@@ -84,4 +84,4 @@ Key exports of `effect/watch`:
 | **VCS deferral** | `watch/state-enter`, `watch/state-leave` |
 | **Filter builders** | `watch/filter-all`, `watch/filter-suffix`, `watch/filter-glob`, `watch/filter-dir` (or structured JSON specs such as `{"suffix":["cinch"],"glob":"src/**/*.cinch","files_only":true,"exclude":["**/gen/**"]}`) |
 
-See [`examples/watch/WatchDemo.cinch`](../examples/watch/WatchDemo.cinch) for a complete runnable program.
+See [`examples/watch/watch-demo.cinch`](../examples/watch/watch-demo.cinch) for a complete runnable program.

@@ -30,7 +30,7 @@ it for frames whose palettes match it apart from the transparent entry.
 # Types
 
 <article class="doc-entry" id="t-Disposal">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Disposal</strong></code><span class="doc-sig-links"><a href="#t-Disposal" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L56" title="View source at line 56">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Disposal</strong></code><span class="doc-sig-links"><a href="#t-Disposal" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L67" title="View source at line 67">Source</a></span></div>
 <div class="doc-body">
 
 What happens to a frame's area before the next frame is drawn.
@@ -40,7 +40,7 @@ What happens to a frame's area before the next frame is drawn.
 </article>
 
 <article class="doc-entry" id="t-EncodeOptions">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">EncodeOptions</strong></code><span class="doc-sig-links"><a href="#t-EncodeOptions" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L697" title="View source at line 697">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">EncodeOptions</strong></code><span class="doc-sig-links"><a href="#t-EncodeOptions" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L708" title="View source at line 708">Source</a></span></div>
 <div class="doc-body">
 
 Options for encoding arbitrary (non-indexed) rasters as GIF: max palette size (2..256),
@@ -51,7 +51,7 @@ whether to apply Floyd-Steinberg error-diffusion dithering, and an optional cust
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L131" title="View source at line 131">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L142" title="View source at line 142">Source</a></span></div>
 <div class="doc-body">
 
 Why decoding or encoding failed.
@@ -61,7 +61,7 @@ Why decoding or encoding failed.
 </article>
 
 <article class="doc-entry" id="t-Frame">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Frame</strong></code><span class="doc-sig-links"><a href="#t-Frame" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L69" title="View source at line 69">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Frame</strong></code><span class="doc-sig-links"><a href="#t-Frame" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L80" title="View source at line 80">Source</a></span></div>
 <div class="doc-body">
 
 One frame: an indexed raster, its left and top offsets on the screen, its delay and its disposal.
@@ -71,7 +71,7 @@ One frame: an indexed raster, its left and top offsets on the screen, its delay 
 </article>
 
 <article class="doc-entry" id="t-Gif">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Gif</strong></code><span class="doc-sig-links"><a href="#t-Gif" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L74" title="View source at line 74">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Gif</strong></code><span class="doc-sig-links"><a href="#t-Gif" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L85" title="View source at line 85">Source</a></span></div>
 <div class="doc-body">
 
 A GIF: screen width and height, frames, looping, background index and global palette (RGBA quadruples, possibly empty).
@@ -81,7 +81,7 @@ A GIF: screen width and height, frames, looping, background index and global pal
 </article>
 
 <article class="doc-entry" id="t-Loop">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Loop</strong></code><span class="doc-sig-links"><a href="#t-Loop" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L47" title="View source at line 47">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Loop</strong></code><span class="doc-sig-links"><a href="#t-Loop" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L58" title="View source at line 58">Source</a></span></div>
 <div class="doc-body">
 
 How many times an animation plays.
@@ -93,7 +93,7 @@ How many times an animation plays.
 # Values
 
 <article class="doc-entry" id="v-background-index">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">background-index</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-background-index" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L103" title="View source at line 103">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">background-index</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-background-index" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L114" title="View source at line 114">Source</a></span></div>
 <div class="doc-body">
 
 Background palette index.
@@ -102,7 +102,7 @@ Background palette index.
 </article>
 
 <article class="doc-entry" id="v-config">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-config" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L220" title="View source at line 220">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-config" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L231" title="View source at line 231">Source</a></span></div>
 <div class="doc-body">
 
 The screen width, height and global palette, from the header alone.
@@ -111,7 +111,7 @@ The screen width, height and global palette, from the header alone.
 </article>
 
 <article class="doc-entry" id="v-decode-all">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a></code><span class="doc-sig-links"><a href="#v-decode-all" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L210" title="View source at line 210">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a></code><span class="doc-sig-links"><a href="#v-decode-all" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L221" title="View source at line 221">Source</a></span></div>
 <div class="doc-body">
 
 Decode every frame of a file.
@@ -120,7 +120,7 @@ Decode every frame of a file.
 </article>
 
 <article class="doc-entry" id="v-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L494" title="View source at line 494">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L505" title="View source at line 505">Source</a></span></div>
 <div class="doc-body">
 
 Encode one indexed raster as a single-frame GIF whose global palette is the raster's.
@@ -129,7 +129,7 @@ Encode one indexed raster as a single-frame GIF whose global palette is the rast
 </article>
 
 <article class="doc-entry" id="v-encode-all">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-all" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L498" title="View source at line 498">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-all" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L509" title="View source at line 509">Source</a></span></div>
 <div class="doc-body">
 
 Encode an animation.
@@ -138,7 +138,7 @@ Encode an animation.
 </article>
 
 <article class="doc-entry" id="v-encode-options">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-EncodeOptions" title="image/gif.EncodeOptions">EncodeOptions</a></code><span class="doc-sig-links"><a href="#v-encode-options" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L702" title="View source at line 702">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-EncodeOptions" title="image/gif.EncodeOptions">EncodeOptions</a></code><span class="doc-sig-links"><a href="#v-encode-options" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L713" title="View source at line 713">Source</a></span></div>
 <div class="doc-body">
 
 Default GIF encoding options with the requested color count (clamped to 2..256) and dithering flag.
@@ -147,7 +147,7 @@ Default GIF encoding options with the requested color count (clamped to 2..256) 
 </article>
 
 <article class="doc-entry" id="v-encode-options-with-palette">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-options-with-palette</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-EncodeOptions" title="image/gif.EncodeOptions">EncodeOptions</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-EncodeOptions" title="image/gif.EncodeOptions">EncodeOptions</a></code><span class="doc-sig-links"><a href="#v-encode-options-with-palette" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L706" title="View source at line 706">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-options-with-palette</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-EncodeOptions" title="image/gif.EncodeOptions">EncodeOptions</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-EncodeOptions" title="image/gif.EncodeOptions">EncodeOptions</a></code><span class="doc-sig-links"><a href="#v-encode-options-with-palette" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L717" title="View source at line 717">Source</a></span></div>
 <div class="doc-body">
 
 Supply an explicit RGBA palette (up to 256 entries) to `GifEncodeOptions`.
@@ -156,7 +156,7 @@ Supply an explicit RGBA palette (up to 256 entries) to `GifEncodeOptions`.
 </article>
 
 <article class="doc-entry" id="v-encode-raster">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-EncodeOptions" title="image/gif.EncodeOptions">EncodeOptions</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-raster" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L879" title="View source at line 879">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-EncodeOptions" title="image/gif.EncodeOptions">EncodeOptions</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-raster" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L890" title="View source at line 890">Source</a></span></div>
 <div class="doc-body">
 
 Encode any `Raster` (indexed or non-indexed) as a single-frame GIF using `GifEncodeOptions`.
@@ -165,7 +165,7 @@ Encode any `Raster` (indexed or non-indexed) as a single-frame GIF using `GifEnc
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L172" title="View source at line 172">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L183" title="View source at line 183">Source</a></span></div>
 <div class="doc-body">
 
 Render an error.
@@ -174,7 +174,7 @@ Render an error.
 </article>
 
 <article class="doc-entry" id="v-frame">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Disposal" title="image/gif.Disposal">Disposal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a></code><span class="doc-sig-links"><a href="#v-frame" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L83" title="View source at line 83">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Disposal" title="image/gif.Disposal">Disposal</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a></code><span class="doc-sig-links"><a href="#v-frame" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L94" title="View source at line 94">Source</a></span></div>
 <div class="doc-body">
 
 Make a frame from an indexed raster, its offsets, delay (hundredths of a second) and disposal.
@@ -183,7 +183,7 @@ Make a frame from an indexed raster, its offsets, delay (hundredths of a second)
 </article>
 
 <article class="doc-entry" id="v-frame-delay">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-delay</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-frame-delay" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L123" title="View source at line 123">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-delay</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-frame-delay" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L134" title="View source at line 134">Source</a></span></div>
 <div class="doc-body">
 
 A frame's delay in hundredths of a second.
@@ -192,7 +192,7 @@ A frame's delay in hundredths of a second.
 </article>
 
 <article class="doc-entry" id="v-frame-disposal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-disposal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Disposal" title="image/gif.Disposal">Disposal</a></code><span class="doc-sig-links"><a href="#v-frame-disposal" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L127" title="View source at line 127">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-disposal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Disposal" title="image/gif.Disposal">Disposal</a></code><span class="doc-sig-links"><a href="#v-frame-disposal" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L138" title="View source at line 138">Source</a></span></div>
 <div class="doc-body">
 
 A frame's disposal method.
@@ -201,7 +201,7 @@ A frame's disposal method.
 </article>
 
 <article class="doc-entry" id="v-frame-left">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-left</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-frame-left" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L115" title="View source at line 115">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-left</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-frame-left" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L126" title="View source at line 126">Source</a></span></div>
 <div class="doc-body">
 
 A frame's left offset.
@@ -210,7 +210,7 @@ A frame's left offset.
 </article>
 
 <article class="doc-entry" id="v-frame-raster">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-frame-raster" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L111" title="View source at line 111">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-frame-raster" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L122" title="View source at line 122">Source</a></span></div>
 <div class="doc-body">
 
 A frame's indexed raster (its palette is the frame's effective palette).
@@ -219,7 +219,7 @@ A frame's indexed raster (its palette is the frame's effective palette).
 </article>
 
 <article class="doc-entry" id="v-frame-top">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-top</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-frame-top" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L119" title="View source at line 119">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frame-top</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-frame-top" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L130" title="View source at line 130">Source</a></span></div>
 <div class="doc-body">
 
 A frame's top offset.
@@ -228,7 +228,7 @@ A frame's top offset.
 </article>
 
 <article class="doc-entry" id="v-frames">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frames</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a></code><span class="doc-sig-links"><a href="#v-frames" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L95" title="View source at line 95">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frames</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a></code><span class="doc-sig-links"><a href="#v-frames" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L106" title="View source at line 106">Source</a></span></div>
 <div class="doc-body">
 
 Frames in order.
@@ -237,7 +237,7 @@ Frames in order.
 </article>
 
 <article class="doc-entry" id="v-gif">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gif</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Loop" title="image/gif.Loop">Loop</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a></code><span class="doc-sig-links"><a href="#v-gif" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L79" title="View source at line 79">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gif</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Frame" title="image/gif.Frame">Frame</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Loop" title="image/gif.Loop">Loop</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a></code><span class="doc-sig-links"><a href="#v-gif" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L90" title="View source at line 90">Source</a></span></div>
 <div class="doc-body">
 
 Make a GIF from its parts.
@@ -246,7 +246,7 @@ Make a GIF from its parts.
 </article>
 
 <article class="doc-entry" id="v-gif-decode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gif-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-gif-decode" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L214" title="View source at line 214">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gif-decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-gif-decode" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L225" title="View source at line 225">Source</a></span></div>
 <div class="doc-body">
 
 Decode the first frame's raster, ignoring the rest of the file.
@@ -255,7 +255,7 @@ Decode the first frame's raster, ignoring the rest of the file.
 </article>
 
 <article class="doc-entry" id="v-height">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-height" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L91" title="View source at line 91">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">height</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-height" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L102" title="View source at line 102">Source</a></span></div>
 <div class="doc-body">
 
 Screen height.
@@ -264,7 +264,7 @@ Screen height.
 </article>
 
 <article class="doc-entry" id="v-loop">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">loop</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Loop" title="image/gif.Loop">Loop</a></code><span class="doc-sig-links"><a href="#v-loop" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L99" title="View source at line 99">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">loop</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Loop" title="image/gif.Loop">Loop</a></code><span class="doc-sig-links"><a href="#v-loop" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L110" title="View source at line 110">Source</a></span></div>
 <div class="doc-body">
 
 Looping.
@@ -273,7 +273,7 @@ Looping.
 </article>
 
 <article class="doc-entry" id="v-palette">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">palette</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-palette" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L107" title="View source at line 107">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">palette</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-palette" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L118" title="View source at line 118">Source</a></span></div>
 <div class="doc-body">
 
 Global palette as RGBA quadruples, empty when there is none.
@@ -282,7 +282,7 @@ Global palette as RGBA quadruples, empty when there is none.
 </article>
 
 <article class="doc-entry" id="v-quantize-raster">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quantize-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-EncodeOptions" title="image/gif.EncodeOptions">EncodeOptions</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-quantize-raster" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L859" title="View source at line 859">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">quantize-raster</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-EncodeOptions" title="image/gif.EncodeOptions">EncodeOptions</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Error" title="image/gif.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-quantize-raster" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L870" title="View source at line 870">Source</a></span></div>
 <div class="doc-body">
 
 Quantize any `Raster` to an `Indexed` raster using the given options (already-indexed rasters pass through when no custom palette is forced).
@@ -291,7 +291,7 @@ Quantize any `Raster` to an `Indexed` raster using the given options (already-in
 </article>
 
 <article class="doc-entry" id="v-width">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-width" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L87" title="View source at line 87">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">width</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/gif/#t-Gif" title="image/gif.Gif">Gif</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-width" title="Permalink">#</a><a href="/packages/stdlib/image/gif/source/#L98" title="View source at line 98">Source</a></span></div>
 <div class="doc-body">
 
 Screen width.

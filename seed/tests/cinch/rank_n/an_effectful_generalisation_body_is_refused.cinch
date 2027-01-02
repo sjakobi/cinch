@@ -1,9 +1,6 @@
+-- expect: refuse "a polymorphic value must be pure to build"
 import data/int as int
 run: (forall a. a -> a) -> I64
 run f = f 1
-loud: forall r. [IO r] (I64 -> I64)
-loud = do
-  written <- ioWrite (to-bytes "built")
-  pure (\x -> x)
 main: [IO r] Int
-main = int/from-i64 (run (let g = loud in \x -> x))
+main = int/from-i64 (run (do { _ <- ioWrite (to-bytes "built"); pure (\x -> x) }))

@@ -1,0 +1,61 @@
+-- Two roles, one producer and one consumer. Retry immediately on full or
+-- empty. Validate every sequence number before finishing the window.
+import data/machine
+import lock-free/spsc
+
+foreign import ccall "window_enter" enter: I64 -> [IO] I64
+foreign import ccall "window_leave" leave: I64 -> I64 -> [IO] I64
+foreign import ccall "window_report" report: I64 -> [IO] I64
+foreign import ccall "word_config" config: I64 -> [IO] I64
+
+#[diverges]
+send-loop: Producer -> U64 -> U64 -> [MVar] Unit
+send-loop p i n = if i == n then () else do
+  ok <- offer p i
+  send-loop p (if ok then wrapping-add-u64 i 1 else i) n
+
+#[diverges]
+read-loop: Consumer -> U64 -> U64 -> Bool -> [MVar] Bool
+read-loop c i n valid = if i == n then valid else do
+  item <- poll c
+  case item of
+    None -> read-loop c i n valid
+    Some x -> read-loop c (wrapping-add-u64 i 1) n (valid && x == i)
+
+#[diverges]
+produce: Producer -> U64 -> [IO, MVar] I64
+produce p n = do
+  _ <- enter 2
+  _ <- send-loop p 0 n
+  leave 2 0
+
+#[diverges]
+consume: Consumer -> U64 -> [IO, MVar] I64
+consume c n = do
+  _ <- enter 2
+  valid <- read-loop c 0 n True
+  leave 2 (if valid then 0 else 1)
+
+#[diverges]
+transfer: forall r. Producer -> Consumer -> U64 -> [Async r, Cancel r, IO, MVar] Result LoadError (I64, I64)
+transfer p c n = withScope $ \s -> do
+  a <- spawn s (\() -> Ok (produce p n))
+  b <- spawn s (\() -> Ok (consume c n))
+  joinAllOrCancel s a b
+
+#[diverges]
+main: [Async r, Cancel r, IO, MVar] Int
+main = do
+  size <- config 0
+  count <- config 2
+  endpoints <- ring (wrapping-i64-to-u32 size)
+  case endpoints of
+    None -> 1
+    Some (p, c) -> do
+      result <- transfer p c (wrapping-i64-to-u64 count)
+      rest <- poll c
+      case (result, rest) of
+        (Ok _, None) -> do
+          status <- report 0
+          if status == 0 then 0 else 2
+        _ -> 3

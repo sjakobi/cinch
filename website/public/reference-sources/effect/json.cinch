@@ -2,7 +2,6 @@
 -- (`ByteReader` and `ByteWriter`), providing incremental
 -- `NewDecoder` / `NewEncoder` semantics for concatenated JSON values and NDJSON.
 
-import text/json/value as value
 import data/bool
 import data/bytes
 import data/list
@@ -10,9 +9,13 @@ import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice-bytes)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice-bytes
+)
 import effect/stream hiding (EncodingError, reader, writer)
 import text/json/value hiding (EncodingError, bool, indent)
+import text/json/value as value
 
 export StreamError, StreamIo, StreamSyntax, stream-error-message
 export StreamDecoder (..), stream-decoder, stream-decoder-chunk-size

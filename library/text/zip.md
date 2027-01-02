@@ -28,7 +28,7 @@ UTC; names and comments are raw bytes.
 # Types
 
 <article class="doc-entry" id="t-Archive">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Archive</strong></code><span class="doc-sig-links"><a href="#t-Archive" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L79" title="View source at line 79">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Archive</strong></code><span class="doc-sig-links"><a href="#t-Archive" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L90" title="View source at line 90">Source</a></span></div>
 <div class="doc-body">
 
 A parsed archive: its entries in directory order and its comment.
@@ -38,7 +38,7 @@ A parsed archive: its entries in directory order and its comment.
 </article>
 
 <article class="doc-entry" id="t-Entry">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Entry</strong></code><span class="doc-sig-links"><a href="#t-Entry" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L74" title="View source at line 74">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Entry</strong></code><span class="doc-sig-links"><a href="#t-Entry" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L85" title="View source at line 85">Source</a></span></div>
 <div class="doc-body">
 
 A central directory entry: name, comment, extra fields, creator version, flags, method, MS-DOS time
@@ -50,7 +50,7 @@ the modification time in Unix seconds.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L44" title="View source at line 44">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L55" title="View source at line 55">Source</a></span></div>
 <div class="doc-body">
 
 A malformed archive, an unsupported entry or corrupted data.
@@ -60,7 +60,7 @@ A malformed archive, an unsupported entry or corrupted data.
 </article>
 
 <article class="doc-entry" id="t-File">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">File</strong></code><span class="doc-sig-links"><a href="#t-File" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L337" title="View source at line 337">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">File</strong></code><span class="doc-sig-links"><a href="#t-File" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L348" title="View source at line 348">Source</a></span></div>
 <div class="doc-body">
 
 A file to write: name, comment, method, compression level, Unix mode (zero for none), modification time and data.
@@ -72,7 +72,7 @@ A file to write: name, comment, method, compression level, Unix mode (zero for n
 # Values
 
 <article class="doc-entry" id="v-comment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Archive" title="text/zip.Archive">Archive</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-comment" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L140" title="View source at line 140">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Archive" title="text/zip.Archive">Archive</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-comment" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L151" title="View source at line 151">Source</a></span></div>
 <div class="doc-body">
 
 Archive comment.
@@ -81,7 +81,7 @@ Archive comment.
 </article>
 
 <article class="doc-entry" id="v-decompress-payload">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decompress-payload</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decompress-payload" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L552" title="View source at line 552">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decompress-payload</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decompress-payload" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L563" title="View source at line 563">Source</a></span></div>
 <div class="doc-body">
 
 Decompress and verify a single entry's raw compressed payload against `method`, `expected-crc`, and `expected-size`.
@@ -90,7 +90,7 @@ Decompress and verify a single entry's raw compressed payload against `method`, 
 </article>
 
 <article class="doc-entry" id="v-deflate">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">deflate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-deflate" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L40" title="View source at line 40">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">deflate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-deflate" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L51" title="View source at line 51">Source</a></span></div>
 <div class="doc-body">
 
 Method code for DEFLATE data.
@@ -99,7 +99,7 @@ Method code for DEFLATE data.
 </article>
 
 <article class="doc-entry" id="v-encode-end-record">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-end-record</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-end-record" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L544" title="View source at line 544">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-end-record</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-end-record" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L555" title="View source at line 555">Source</a></span></div>
 <div class="doc-body">
 
 Encode the EOCD (and Zip64 EOCD/locator when needed) for `count` entries, `dir-size`, `dir-offset`, and `comment`.
@@ -108,7 +108,7 @@ Encode the EOCD (and Zip64 EOCD/locator when needed) for `count` entries, `dir-s
 </article>
 
 <article class="doc-entry" id="v-encode-entry">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-entry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-encode-entry" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L540" title="View source at line 540">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-entry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-encode-entry" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L551" title="View source at line 551">Source</a></span></div>
 <div class="doc-body">
 
 Encode one `ZipFile` at `offset`, returning `(local-record-bytes, central-directory-record-bytes)`.
@@ -117,7 +117,7 @@ Encode one `ZipFile` at `offset`, returning `(local-record-bytes, central-direct
 </article>
 
 <article class="doc-entry" id="v-entries">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Archive" title="text/zip.Archive">Archive</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a></code><span class="doc-sig-links"><a href="#v-entries" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L136" title="View source at line 136">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Archive" title="text/zip.Archive">Archive</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a></code><span class="doc-sig-links"><a href="#v-entries" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L147" title="View source at line 147">Source</a></span></div>
 <div class="doc-body">
 
 Entries in central directory order.
@@ -126,7 +126,7 @@ Entries in central directory order.
 </article>
 
 <article class="doc-entry" id="v-entry-comment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-entry-comment" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L88" title="View source at line 88">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-entry-comment" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L99" title="View source at line 99">Source</a></span></div>
 <div class="doc-body">
 
 Entry comment.
@@ -135,7 +135,7 @@ Entry comment.
 </article>
 
 <article class="doc-entry" id="v-entry-compressed-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-compressed-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-compressed-size" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L112" title="View source at line 112">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-compressed-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-compressed-size" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L123" title="View source at line 123">Source</a></span></div>
 <div class="doc-body">
 
 Compressed size in bytes.
@@ -144,7 +144,7 @@ Compressed size in bytes.
 </article>
 
 <article class="doc-entry" id="v-entry-crc32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-crc32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-entry-crc32" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L108" title="View source at line 108">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-crc32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-entry-crc32" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L119" title="View source at line 119">Source</a></span></div>
 <div class="doc-body">
 
 Recorded CRC-32 of the uncompressed data.
@@ -153,7 +153,7 @@ Recorded CRC-32 of the uncompressed data.
 </article>
 
 <article class="doc-entry" id="v-entry-creator">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-creator</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-creator" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L96" title="View source at line 96">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-creator</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-creator" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L107" title="View source at line 107">Source</a></span></div>
 <div class="doc-body">
 
 Version made by: the high byte names the creating system (3 is Unix).
@@ -162,7 +162,7 @@ Version made by: the high byte names the creating system (3 is Unix).
 </article>
 
 <article class="doc-entry" id="v-entry-external-attrs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-external-attrs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-external-attrs" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L120" title="View source at line 120">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-external-attrs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-external-attrs" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L131" title="View source at line 131">Source</a></span></div>
 <div class="doc-body">
 
 External attributes; for Unix creators the high sixteen bits hold the mode.
@@ -171,7 +171,7 @@ External attributes; for Unix creators the high sixteen bits hold the mode.
 </article>
 
 <article class="doc-entry" id="v-entry-extra">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-extra</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-entry-extra" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L92" title="View source at line 92">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-extra</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-entry-extra" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L103" title="View source at line 103">Source</a></span></div>
 <div class="doc-body">
 
 Raw central directory extra fields.
@@ -180,7 +180,7 @@ Raw central directory extra fields.
 </article>
 
 <article class="doc-entry" id="v-entry-flags">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-flags" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L100" title="View source at line 100">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-flags</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-flags" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L111" title="View source at line 111">Source</a></span></div>
 <div class="doc-body">
 
 General-purpose flags (bit 3: data descriptor, bit 11: UTF-8 name).
@@ -189,7 +189,7 @@ General-purpose flags (bit 3: data descriptor, bit 11: UTF-8 name).
 </article>
 
 <article class="doc-entry" id="v-entry-is-directory">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-is-directory</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-entry-is-directory" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L132" title="View source at line 132">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-is-directory</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-entry-is-directory" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L143" title="View source at line 143">Source</a></span></div>
 <div class="doc-body">
 
 Whether the entry names a directory (its name ends with a slash).
@@ -198,7 +198,7 @@ Whether the entry names a directory (its name ends with a slash).
 </article>
 
 <article class="doc-entry" id="v-entry-local-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-local-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-local-offset" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L536" title="View source at line 536">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-local-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-local-offset" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L547" title="View source at line 547">Source</a></span></div>
 <div class="doc-body">
 
 Byte offset of an entry's local file header in the archive.
@@ -207,7 +207,7 @@ Byte offset of an entry's local file header in the archive.
 </article>
 
 <article class="doc-entry" id="v-entry-method">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-method</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-method" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L104" title="View source at line 104">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-method</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-method" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L115" title="View source at line 115">Source</a></span></div>
 <div class="doc-body">
 
 Compression method.
@@ -216,7 +216,7 @@ Compression method.
 </article>
 
 <article class="doc-entry" id="v-entry-mode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-mode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-mode" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L128" title="View source at line 128">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-mode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-mode" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L139" title="View source at line 139">Source</a></span></div>
 <div class="doc-body">
 
 Unix permission and type bits for Unix creators, otherwise zero.
@@ -225,7 +225,7 @@ Unix permission and type bits for Unix creators, otherwise zero.
 </article>
 
 <article class="doc-entry" id="v-entry-modified">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-modified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-entry-modified" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L124" title="View source at line 124">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-modified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-entry-modified" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L135" title="View source at line 135">Source</a></span></div>
 <div class="doc-body">
 
 Modification time in Unix seconds: the extended timestamp when present, otherwise the MS-DOS fields as UTC.
@@ -234,7 +234,7 @@ Modification time in Unix seconds: the extended timestamp when present, otherwis
 </article>
 
 <article class="doc-entry" id="v-entry-name">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-entry-name" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L84" title="View source at line 84">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-name</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-entry-name" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L95" title="View source at line 95">Source</a></span></div>
 <div class="doc-body">
 
 Entry name.
@@ -243,7 +243,7 @@ Entry name.
 </article>
 
 <article class="doc-entry" id="v-entry-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-size" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L116" title="View source at line 116">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">entry-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-entry-size" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L127" title="View source at line 127">Source</a></span></div>
 <div class="doc-body">
 
 Uncompressed size in bytes.
@@ -252,7 +252,7 @@ Uncompressed size in bytes.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L61" title="View source at line 61">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L72" title="View source at line 72">Source</a></span></div>
 <div class="doc-body">
 
 Render a zip error.
@@ -261,7 +261,7 @@ Render a zip error.
 </article>
 
 <article class="doc-entry" id="v-file">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a></code><span class="doc-sig-links"><a href="#v-file" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L343" title="View source at line 343">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a></code><span class="doc-sig-links"><a href="#v-file" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L354" title="View source at line 354">Source</a></span></div>
 <div class="doc-body">
 
 A file with the given name, method and data, no mode, no comment and no modification time.
@@ -271,7 +271,7 @@ Names ending in a slash are written as directories, always stored and without da
 </article>
 
 <article class="doc-entry" id="v-file-with-comment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-with-comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a></code><span class="doc-sig-links"><a href="#v-file-with-comment" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L360" title="View source at line 360">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-with-comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a></code><span class="doc-sig-links"><a href="#v-file-with-comment" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L371" title="View source at line 371">Source</a></span></div>
 <div class="doc-body">
 
 Attach a per-file comment.
@@ -280,7 +280,7 @@ Attach a per-file comment.
 </article>
 
 <article class="doc-entry" id="v-file-with-level">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-with-level</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/flate/#t-Compression" title="text/flate.Compression">Compression</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a></code><span class="doc-sig-links"><a href="#v-file-with-level" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L348" title="View source at line 348">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-with-level</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/flate/#t-Compression" title="text/flate.Compression">Compression</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a></code><span class="doc-sig-links"><a href="#v-file-with-level" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L359" title="View source at line 359">Source</a></span></div>
 <div class="doc-body">
 
 A deflated file with the given name, compression level and data, no mode, no comment and no modification time.
@@ -290,7 +290,7 @@ Names ending in a slash are written as directories, always stored and without da
 </article>
 
 <article class="doc-entry" id="v-file-with-mode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-with-mode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a></code><span class="doc-sig-links"><a href="#v-file-with-mode" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L352" title="View source at line 352">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-with-mode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a></code><span class="doc-sig-links"><a href="#v-file-with-mode" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L363" title="View source at line 363">Source</a></span></div>
 <div class="doc-body">
 
 Record Unix permission and type bits (for example 0o100644 for a regular file or 0o40755 for a directory).
@@ -299,7 +299,7 @@ Record Unix permission and type bits (for example 0o100644 for a regular file or
 </article>
 
 <article class="doc-entry" id="v-file-with-modified">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-with-modified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a></code><span class="doc-sig-links"><a href="#v-file-with-modified" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L356" title="View source at line 356">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">file-with-modified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a></code><span class="doc-sig-links"><a href="#v-file-with-modified" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L367" title="View source at line 367">Source</a></span></div>
 <div class="doc-body">
 
 Record a modification time in Unix seconds (UTC).
@@ -308,7 +308,7 @@ Record a modification time in Unix seconds (UTC).
 </article>
 
 <article class="doc-entry" id="v-open">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-open" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L304" title="View source at line 304">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">open</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-open" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L315" title="View source at line 315">Source</a></span></div>
 <div class="doc-body">
 
 Read and verify an entry's data: stored bytes are copied, DEFLATE data is inflated, and the CRC-32
@@ -318,7 +318,7 @@ and uncompressed size must match the directory.
 </article>
 
 <article class="doc-entry" id="v-parse-directory">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-directory</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a>)</code><span class="doc-sig-links"><a href="#v-parse-directory" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L548" title="View source at line 548">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-directory</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Entry" title="text/zip.Entry">Entry</a>)</code><span class="doc-sig-links"><a href="#v-parse-directory" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L559" title="View source at line 559">Source</a></span></div>
 <div class="doc-body">
 
 Parse `count` central directory entries starting at byte 0 of `dir-bytes`.
@@ -327,7 +327,7 @@ Parse `count` central directory entries starting at byte 0 of `dir-bytes`.
 </article>
 
 <article class="doc-entry" id="v-read">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Archive" title="text/zip.Archive">Archive</a></code><span class="doc-sig-links"><a href="#v-read" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L184" title="View source at line 184">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Archive" title="text/zip.Archive">Archive</a></code><span class="doc-sig-links"><a href="#v-read" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L195" title="View source at line 195">Source</a></span></div>
 <div class="doc-body">
 
 Parse the central directory of a complete archive.
@@ -336,7 +336,7 @@ Parse the central directory of a complete archive.
 </article>
 
 <article class="doc-entry" id="v-store">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">store</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-store" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L36" title="View source at line 36">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">store</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-store" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L47" title="View source at line 47">Source</a></span></div>
 <div class="doc-body">
 
 Method code for uncompressed data.
@@ -345,7 +345,7 @@ Method code for uncompressed data.
 </article>
 
 <article class="doc-entry" id="v-write">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-write" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L364" title="View source at line 364">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-File" title="text/zip.File">File</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/zip/#t-Error" title="text/zip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-write" title="Permalink">#</a><a href="/packages/stdlib/text/zip/source/#L375" title="View source at line 375">Source</a></span></div>
 <div class="doc-body">
 
 Write files and an archive comment as a complete archive.

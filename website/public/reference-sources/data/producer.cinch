@@ -8,8 +8,8 @@
 -- scalar model (platform proofs and SIMD specification section 5):
 -- the sum modulo 2^32 over the borrowed vector.
 
-export Step, Done, Skip, Yield, Producer (..), TakeSt (..), prod-map, prod-take-step, prod-take, prod-fold-go, prod-fold, vec-stream, scalar-sum-wrap32
-
+export Step, Done, Skip, Yield, Producer (..), TakeSt (..), prod-map, prod-take-step, prod-take,
+  prod-fold-go, prod-fold, vec-stream, scalar-sum-wrap32
 
 -- The vector step form (modules section 6): `Done`, `Skip(state)` and
 -- `Yield(value, state)`. Producer pipelines lower to state machines.

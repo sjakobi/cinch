@@ -21,7 +21,9 @@ infixl 6 &
 infixl 5 ^
 infixl 4 |
 
-export Bits, and, or, xor, not, shift-left, shift-right, rotate-left, rotate-right, test-bit, set-bit, clear-bit, complement-bit, count-ones, leading-zeros, trailing-zeros, (&), (|), (^), (<<), (>>)
+export Bits, and, or, xor, not, shift-left, shift-right, rotate-left, rotate-right, test-bit,
+  set-bit, clear-bit, complement-bit, count-ones, leading-zeros, trailing-zeros, (&), (|), (^),
+  (<<), (>>)
 
 
 -- ---------------------------------------------------------------------------

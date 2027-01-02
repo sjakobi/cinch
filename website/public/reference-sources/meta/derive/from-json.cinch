@@ -23,25 +23,34 @@
 -- instance context asks `FromJSON` of each parameter a field needs it of
 -- (`derived-constraints`).
 
-import data/list as list
-import data/string as string
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
+import data/reflect hiding (List, module-path, module-path-name)
 import data/result hiding (map)
-import data/string hiding (sb-is-empty, length, concat)
+import data/string hiding (concat, length, sb-is-empty)
+import data/string as string
 import data/symbol
-import data/reflect hiding (List, module-path-name, module-path)
-import relation/eq ((==))
-import text/json/types (FromJSON, parse-json, MkParser, run-parser, parser-pure, parser-bind, parser-alt, parser-fail, with-object, with-array, with-text, explicit-parse-field, explicit-parse-field-maybe, ArrCons, ArrNil, VString)
-import text/json/generic (check-unknown-keys, single-field, expect-empty-array, str-eq)
-import meta/compiler (decl, package)
-import meta/derive (DerivedConstraint, ctors-of, fields-of, source-instance, derived-constraints, derived-instance-name, erased-fields, erased-field-error)
-import meta/attr/json (Options, options, field-label, constructor-tag, SumMode, TaggedObject, Untagged, ObjectWithSingleField, TwoElemArray)
-import meta/derive/json-layout (Layout, Unwrapped, StringTags, Tagged, Plain, layout, is-optional)
 import meta/ast as ast
+import meta/attr/json (
+  ObjectWithSingleField, Options, SumMode, TaggedObject, TwoElemArray, Untagged, constructor-tag,
+  field-label, options
+)
+import meta/compiler (decl, package)
+import meta/derive (
+  DerivedConstraint, ctors-of, derived-constraints, derived-instance-name, erased-field-error,
+  erased-fields, fields-of, source-instance
+)
+import meta/derive/json-layout (Layout, Plain, StringTags, Tagged, Unwrapped, is-optional, layout)
+import relation/eq ((==))
+import text/json/generic (check-unknown-keys, expect-empty-array, single-field, str-eq)
+import text/json/types (
+  ArrCons, ArrNil, FromJSON, MkParser, VString, explicit-parse-field, explicit-parse-field-maybe,
+  parse-json, parser-alt, parser-bind, parser-fail, parser-pure, run-parser, with-array,
+  with-object, with-text
+)
 
 export from-json-instance
-
 
 scoped meta rule derive-from-json = do
   req <- compiler/DeriveRequest
@@ -54,7 +63,6 @@ scoped meta rule derive-from-json = do
   fields <- sort-by (.index) (fields-of package ty.symbol)
   ctx <- derived-constraints req.signature ty.symbol
   insert compiler/InstanceDecl (decl/in req.target_module req.span (from-json-instance opts ty ctors fields ctx))
-
 scoped meta rule refuse-erased-from-json = do
   req <- compiler/DeriveRequest
   guard (req.signature == 'text/json/types/FromJSON)
@@ -68,7 +76,7 @@ meta from-json-instance: Options -> MetaTypes -> list/List MetaCtors -> list/Lis
 meta from-json-instance opts ty ctors fields ctx =
   let shape = Shape { opts = opts, name = ty.name, fields = fields } in
   quote-instance
-    instance $(derived-instance-name "FromJSON" ty.name): $(#constraints ctx) => FromJSON $(ty.applied_type)
+    instance $(derived-instance-name "FromJSON" ty.name): $(# constraints ctx) => FromJSON $(ty.applied_type)
       parse-json $(v) = $(parser-of shape (layout opts ty ctors) ctors)
 
 -- What every parser reads: the options, the type's name and its record
@@ -242,7 +250,7 @@ meta step p pat rest =
 meta case-of: ExprAst -> list/List AltAst -> ExprAst
 meta case-of scrut alts = quote-value
   case $(scrut) of
-    $(#alts alts)
+    $(# alts alts)
 
 meta bind: ExprAst -> ExprAst -> ExprAst -> ExprAst
 meta bind p pat rest = quote-value { parser-bind $(p) $(ast/lam pat rest) }

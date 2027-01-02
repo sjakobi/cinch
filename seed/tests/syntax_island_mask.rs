@@ -20,3 +20,8 @@ fn nested_holes_keep_their_source_offsets() {
 fn comment_and_quote_cursors_keep_real_openers_at_their_byte_offsets() {
     run("offsets");
 }
+
+#[test]
+fn sigil_names_before_unicode_rewrites_and_real_openers() {
+    run("sigils");
+}

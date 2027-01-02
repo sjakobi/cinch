@@ -1,0 +1,3 @@
+#[decreases(fuel)]
+step{{index}}: Nat -> Nat
+step{{index}} fuel = if fuel == 0 then 0 else step{{next}} (fuel - {{drop}})

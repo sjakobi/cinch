@@ -405,7 +405,7 @@ pub fn walk_term(term: &Term, visit: &mut impl FnMut(&Term) -> Result<()>) -> Re
         | Term::Con(_)
         | Term::Int(..)
         | Term::Float(..)
-        | Term::Str(..)
+        | Term::Str(..) | Term::Bytes(..)
         | Term::Char(..)
         | Term::Sym(..)
         | Term::Unit(_)
@@ -681,6 +681,10 @@ fn walk_decl(decl: &Decl, visit: &mut impl FnMut(&Term) -> Result<()>) -> Result
                 if let Some(s) = source {
                     walk_term(s, visit)?;
                 }
+            }
+            ast::MetaDecl::Insert { table, rows, .. } => {
+                walk_term(table, visit)?;
+                walk_term(rows, visit)?;
             }
             ast::MetaDecl::Lattice { .. }
             | ast::MetaDecl::Attr { .. }

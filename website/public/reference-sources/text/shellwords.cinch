@@ -56,14 +56,14 @@
 -- from String/Bytes; splitting a command line into words and escaping
 -- words back is that conversion family, so the home is Text.
 
-import data/string as string
 import data/bool
 import data/char
 import data/list
 import data/nat
 import data/option hiding (map)
 import data/result hiding (from, map)
-import data/string hiding (join, sb-is-empty, from-int, length, from-i64, concat, sb-finish)
+import data/string hiding (concat, from-i64, from-int, join, length, sb-finish, sb-is-empty)
+import data/string as string
 import text/scan (join as scan-string-join)
 
 export Error, UnterminatedSingleQuote, UnterminatedDoubleQuote

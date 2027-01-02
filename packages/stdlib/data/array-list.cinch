@@ -99,6 +99,7 @@ foreign import ccall "cinch.runtime.runMut" prim-run-mut: forall (r: Region) a. 
 -- Representation
 -- ------------------------------------------------------------------
 
+#[role(representational)]
 data ArrayList a
   | MkArrayList: Array a -> U64 -> U64 -> U64 -> ArrayList a
 

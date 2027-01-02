@@ -430,7 +430,6 @@ is-quadratic-list-nub? nis arity name =
   else if name == "nub" then not nis.nis-bare-is-distinct && arity <= 1
   else False
 
-#[diverges]
 find-quadratic-nubs: NubImportScope -> Nat -> Expr -> List Span -> List Span
 find-quadratic-nubs nis arity expr acc = case expr of
   EVar sp name ->

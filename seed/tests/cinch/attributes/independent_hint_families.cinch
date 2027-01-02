@@ -1,0 +1,13 @@
+-- expect: run 42
+
+#[noinline]
+f: Int -> Int
+#[inline(never)]
+g: Int -> Int
+g x = x
+
+#[cold]
+f x = g x
+
+main: Int
+main = f 42

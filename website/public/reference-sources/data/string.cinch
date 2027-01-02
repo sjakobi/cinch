@@ -21,48 +21,64 @@
 -- Module scheme (design/base-library.md): the type's home carries its
 -- instance family (the parked-instance deviation of D159 is over).
 
-import data/bytes-builder as bytes-builder
-import data/bytes as bytes
-import data/nat as nat
 import algebra/arithmetic
-import data/nat hiding (from-int, from-i64)
-import data/int hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
-import data/option hiding (map)
-import data/list hiding (concat, is-empty, length)
-import data/bytes hiding (from-list, compare, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, len, new)
+import algebra/monoid
+import algebra/semigroup
+import data/bytes hiding (
+  compare, find-byte-from, find-substring-from, from-list, get-u8-at, len, load-le64-at,
+  load-u128-at, new
+)
+import data/bytes as bytes
 import data/bytes-builder (
-  BytesBuilder, u64-dec-len, write-u64-dec-padded, format-u64-hex-bytes, new, with-capacity,
-  with-headroom, is-empty, reserve, clear, push-u8, push-bytes, prepend-bytes, push-repeat,
-  push-i64-dec, push-u64-dec, push-hex-u64, push-utf8-char, push-builder, finish, flush-span, sink-new,
-  sink-span-new, sink-flush, sink-finish, sink-push-u8, sink-push-bytes, sink-push-i64-dec,
-  sink-push-u64-dec, sink-push-hex-u64, sink-push-utf8-char)
-import prim/machine (
-  wrapping-add-i64, wrapping-sub-i64, wrapping-mul-i64, eq-i64, ge-i64, lt-i64,
-  bit-and-u8, ne-u8, eq-u64, bit-and-u64, bit-or-u64, bit-not-u64, wrapping-shl-u64,
-  count-ones-u64, count-ones-u32, u32-to-i64, wrapping-u32-to-u8, lt-u32, wrapping-i64-to-u8,
-  wrapping-i64-to-u32, wrapping-i64-to-u64, u8-to-u64, u32-to-u64, wrapping-shr-u64,
-  raw-div-u64, wrapping-mul-u64, wrapping-sub-u64, wrapping-u64-to-u32, wrapping-u64-to-u8,
-  lt-u64, ge-u64, wrapping-add-u64, eq-u32, target-big-endian, bit-and-u32, bit-or-u32, wrapping-shr-u32,
-  bit-xor-u64, trailing-zeros-u64, mask-i64)
-import prim/wide
-import prim/simd-ext (simd-u8x16-shuffle, simd-u8x16-xor, simd-u8x16-or)
+  BytesBuilder, clear, finish, flush-span, format-u64-hex-bytes, is-empty, new, prepend-bytes,
+  push-builder, push-bytes, push-hex-u64, push-i64-dec, push-repeat, push-u64-dec, push-u8,
+  push-utf8-char, reserve, sink-finish, sink-flush, sink-new, sink-push-bytes, sink-push-hex-u64,
+  sink-push-i64-dec, sink-push-u64-dec, sink-push-u8, sink-push-utf8-char, sink-span-new,
+  u64-dec-len, with-capacity, with-headroom, write-u64-dec-padded
+)
+import data/bytes-builder as bytes-builder
 import data/char
 import data/hash
-import algebra/semigroup
-import algebra/monoid
+import data/int hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/list hiding (concat, is-empty, length)
+import data/nat hiding (from-i64, from-int)
+import data/nat as nat
+import data/option hiding (map)
+import prim/machine (
+  bit-and-u32, bit-and-u64, bit-and-u8, bit-not-u64, bit-or-u32, bit-or-u64, bit-xor-u64,
+  count-ones-u32, count-ones-u64, eq-i64, eq-u32, eq-u64, ge-i64, ge-u64, lt-i64, lt-u32, lt-u64,
+  mask-i64, ne-u8, raw-div-u64, target-big-endian, trailing-zeros-u64, u32-to-i64, u32-to-u64,
+  u8-to-u64, wrapping-add-i64, wrapping-add-u64, wrapping-i64-to-u32, wrapping-i64-to-u64,
+  wrapping-i64-to-u8, wrapping-mul-i64, wrapping-mul-u64, wrapping-shl-u64, wrapping-shr-u32,
+  wrapping-shr-u64, wrapping-sub-i64, wrapping-sub-u64, wrapping-u32-to-u8, wrapping-u64-to-u32,
+  wrapping-u64-to-u8
+)
+import prim/simd-ext (simd-u8x16-or, simd-u8x16-shuffle, simd-u8x16-xor)
+import prim/wide
 
-export String, compare-bytes-from, copy-bytes-into, empty, pack, byte-index-from, byte-length, byte-length-i64, char-at, char-at-from, clone, compare, concat, concat-all, from-bytes, from-bytes-range, from-i64, from-u64, from-hex-u64, get-u8-at, join, length, length-from, load-le64-at, repeat, slice, to-bytes, utf8-first, utf8-last, unpack, utf8-at, utf8-scalar-at, utf8-char, utf8-cont, utf8-encode-into, utf8-encode-width, utf8-lead-payload, utf8-min, utf8-valid-from, utf8-width
+export String, compare-bytes-from, copy-bytes-into, empty, pack, byte-index-from, byte-length,
+  byte-length-i64, char-at, char-at-from, clone, compare, concat, concat-all, from-bytes,
+  from-bytes-range, from-i64, from-u64, from-hex-u64, get-u8-at, join, length, length-from,
+  load-le64-at, repeat, slice, to-bytes, utf8-first, utf8-last, unpack, utf8-at, utf8-scalar-at,
+  utf8-char, utf8-cont, utf8-encode-into, utf8-encode-width, utf8-lead-payload, utf8-min,
+  utf8-valid-from, utf8-width
 export from-nat, from-int, from-symbol
 export substring-index, has-substring, scalar-index, has-prefix, has-suffix
 export load-u128-at, char-at-width, slice-bytes, find-byte-from, find-substring-from
 export Builder, Sink
 export sb-new, sb-with-capacity, sb-with-headroom, sb-len, sb-is-empty, sb-reserve, sb-clear
 export sb-push-str, sb-push-line, sb-push-strs, sb-push-line-strs, sb-push-char, sb-push-ascii
-export sb-push-i64, sb-push-u64, sb-push-hex-u64, sb-push-repeat-ascii, sb-prepend-str, sb-push-builder
+export sb-push-i64, sb-push-u64, sb-push-hex-u64, sb-push-repeat-ascii, sb-prepend-str,
+  sb-push-builder
 export sb-finish, sb-finish-bytes, sb-flush-span, with-string-builder
 export sb-sink-new, sb-sink-span-new, sb-sink-flush, sb-sink-finish
 export sb-sink-push-str, sb-sink-push-line, sb-sink-push-strs, sb-sink-push-line-strs
-export sb-sink-push-char, sb-sink-push-ascii, sb-sink-push-i64, sb-sink-push-u64, sb-sink-push-hex-u64
+export sb-sink-push-char, sb-sink-push-ascii, sb-sink-push-i64, sb-sink-push-u64,
+  sb-sink-push-hex-u64
 export with-string-sink, with-string-span-sink
 
 

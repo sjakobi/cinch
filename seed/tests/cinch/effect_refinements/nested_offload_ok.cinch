@@ -1,0 +1,2 @@
+worker: Nat -> [Blocking] Int
+worker n = 0

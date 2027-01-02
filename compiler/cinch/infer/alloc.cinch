@@ -17,7 +17,7 @@ import cinch/core/syntax (
 )
 import cinch/document
 import cinch/elaboration (
-  BindingTable, CheckedBinding, ConstructorFamilies, EnvCache, MkBodyContext, MkCheckedBodies,
+  CheckedBinding, ConstructorFamilies, EnvCache, MkBodyContext, MkCheckedBodies,
   MkErasedBinding, MkLocalBinding, MkProofBinding, MkRefinedLocal, binding-table-extend,
   binding-table-slots
 )
@@ -28,7 +28,7 @@ import cinch/elaboration (MkIntrinsicBinding, MkMethodBinding, MkOverloadBinding
 import cinch/elaboration (MkRegistrationLookup)
 import cinch/elaboration (MkSyntaxBinding, MkValueBinding)
 import cinch/elaboration (SourceMethod)
-import cinch/elaboration (binding-table-empty, binding-table-from-list, binding-table-push)
+import cinch/elaboration (SealedBinding, binding-table-empty, registration-push)
 import cinch/elaboration (checked-name)
 import cinch/elaboration (checked-scheme)
 import cinch/elaboration (core-value-identity)
@@ -61,7 +61,7 @@ import cinch/target (TargetProfile)
 import cinch/total
 import cinch/type (
   MkScheme, Requirement, Scheme, arrow-shape, map-scheme-types, mono, qualified, scheme-arity,
-  scheme-body, scheme-params, scheme-requirements, scheme-runtime-arity
+  scheme-body, scheme-params, scheme-requirements, scheme-runtime-arity, store-clear-errors
 )
 import cinch/type/pretty (empty-store)
 import cinch/type/subst (
@@ -77,7 +77,7 @@ import data/bool as bool
 import data/bytes as bytes
 import data/hash-map (HashMap)
 import data/hash-map as hash-map
-import data/list (any, concat-map, elem, filter-map, foldl, map, sort-by)
+import data/list (any, concat-map, elem, filter-map, foldl, length-nat, map, reverse, sort-by)
 import data/list as list
 import data/nat (from-int, to-int)
 import data/string (slice)
@@ -125,7 +125,7 @@ import cinch/infer/promoted (
 import cinch/infer/proof (
   array-import-binding, array-or-ad-canonical, array-quantifiers-match, check-mvar-kernel-scheme,
   class-signature-types, context-add-byte-observation, context-mvar-observation, imported-kinds,
-  imported-observation-scheme, kernel-canonical-type, kind-arrow, pattern-vars-to-quants,
+  imported-observation-scheme, kernel-canonical-type, kernel-canonical-type-in, kind-arrow, pattern-vars-to-quants,
   register-imported-array, register-imported-mvar, structural-type-names, type-names,
   unsupported-decl, unsupported-import
 )
@@ -136,13 +136,14 @@ import cinch/infer/type-conv (
 )
 
 export DataGraph (..), add-families, bind-value-parameters, cache-body-context,
-  check-native-binding-contracts, checked-data, checked-data-declaration,
+  check-native-binding-contracts, checked-data, checked-data-declaration, checked-data-parallel,
   checked-export-declarations, checked-member-annotation, class-member-names,
   closed-conditional-scheme, collect-source-classes, conditional-precondition, data-graph,
   env-body-bindings, expand-default-clauses, extend-external-families, families-of,
   find-core-definition, imported-families, index-foreign-declarations, inherited-default-clauses,
   instance-member-errors, is-multishot-op, law-assumption-identity, member-annotation, register,
-  register-with-verify, registration-index, scalar-interface-contract-matches, source-class-kinds,
+  register-with-verify, register-with-verify-parallel, registration-index,
+  scalar-interface-contract-matches, source-class-kinds,
   source-default-definitions, wrapped-interface-present
 
 register-external: Nat -> Span -> String -> String -> TypeExpr -> Json -> ImportedClasses -> list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
@@ -202,7 +203,7 @@ register-external word-bits sp name category ty metadata rows classes kinds env 
       (sc, ss) ->
         let declared = check-imported-contract kinds sp name category sc metadata ss
             checked = if category == "value" then check-imported-foreign-scheme sp sc metadata classes kinds declared else declared
-        in if category == "value" && (case context-mvar-observation name kinds of Some row -> True; None -> False) then register-imported-mvar sp name sc classes kinds env checked
+        in if category == "value" && (case context-mvar-observation name kinds of Some row -> True; None -> False) then register-imported-mvar sp name (Some sc) classes kinds env checked
         else if category == "value" && array-import-binding name kinds then register-imported-array sp name sc classes kinds env checked
         else if category == "value" && byte-length-binding name kinds then
           (if bool/not (imported-observation-scheme name metadata kinds) then (env, add-error sp "imported byte observation foreign/value schemes disagree" checked) else case (case (scheme-params sc, scheme-requirements sc, scheme-body sc) of
@@ -564,12 +565,139 @@ register-operations classes kinds ps ops env st = case ops of
 register: DataGraph -> ImportedClasses -> list/List (String, Kind) -> TypeContext -> list/List Decl -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
 register all rows classes kinds ds env st = register-with-verify (None, 64, False, "default", [], [], False) all rows classes kinds ds env st
 
+data PreElabScheme
+  | PreNone: PreElabScheme
+  | PreSig: Scheme -> PreElabScheme
+  | PreImportedMethod: Scheme -> PreElabScheme
+  | PreImportedValue: Scheme -> PreElabScheme
+
+pre-elab-store-clean: Nat -> Nat -> Nat -> Nat -> Store -> Bool
+pre-elab-store-clean base-next base-prom-len base-num-len base-orig-len st =
+  st.next == base-next
+    && store-error-count st == 0
+    && length-nat (st.promoted) == base-prom-len
+    && length-nat (st.numbers) == base-num-len
+    && length-nat (st.intrinsic-origins) == base-orig-len
+
+chunk-decl-items: forall a. Nat -> Nat -> list/List a -> list/List a -> list/List (list/List a) -> list/List (list/List a)
+chunk-decl-items width remaining items group acc = case items of
+  [] -> case group of
+    [] -> reverse acc
+    _ -> reverse (reverse group : acc)
+  first : rest ->
+    if remaining <= 1 then chunk-decl-items width width rest [] (reverse (first : group) : acc)
+    else chunk-decl-items width (remaining - 1) rest (first : group) acc
+
+prepend-pre-rev: forall a. list/List a -> list/List a -> list/List a
+prepend-pre-rev items acc = case items of
+  [] -> acc
+  first : rest -> prepend-pre-rev rest (first : acc)
+
+flatten-pre-chunks: forall a. list/List (list/List a) -> list/List a -> list/List a
+flatten-pre-chunks chunks acc = case chunks of
+  [] -> reverse acc
+  first : rest -> flatten-pre-chunks rest (prepend-pre-rev first acc)
+
+pre-elab-decl: list/List (String, Kind) -> TypeContext -> Store -> Nat -> Nat -> Nat -> Nat -> Decl -> PreElabScheme
+pre-elab-decl classes kinds base-st base-next base-prom-len base-num-len base-orig-len d = case d of
+  DSig _ _ ty ->
+    case make-scheme False classes kinds [] ty base-st of
+      (sc, s1) ->
+        if pre-elab-store-clean base-next base-prom-len base-num-len base-orig-len s1 then PreSig sc
+        else PreNone
+  DExternal sp name category (Some ty) metadata ->
+    if category == "method" then
+      case (field "class" metadata, field "slot" metadata) of
+        (JStr _, JNum slot) | slot >= 0 ->
+          case imported-scheme sp classes kinds ty metadata base-st of
+            (sc, s1) ->
+              if pre-elab-store-clean base-next base-prom-len base-num-len base-orig-len s1 then PreImportedMethod sc
+              else PreNone
+        _ -> PreNone
+    else if (category == "value" && bool/not (core-value-identity name) && bool/not (imported-foreign-value metadata kinds))
+      || (category == "constructor" && (case resolved-text metadata of Some _ -> True; _ -> False)) then
+      case imported-scheme sp classes kinds ty metadata base-st of
+        (sc, s1) ->
+          let declared = check-imported-contract kinds sp name category sc metadata s1
+              checked = if category == "value" then check-imported-foreign-scheme sp sc metadata classes kinds declared else declared
+          in if pre-elab-store-clean base-next base-prom-len base-num-len base-orig-len checked then PreImportedValue sc
+             else PreNone
+    else PreNone
+  _ -> PreNone
+
+register-external-value-pre: Span -> String -> String -> Json -> Scheme -> list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
+register-external-value-pre sp name category metadata sc classes kinds env checked =
+  if category == "value" && (case context-mvar-observation name kinds of Some row -> True; None -> False) then register-imported-mvar sp name (Some sc) classes kinds env checked
+  else if category == "value" && array-import-binding name kinds then register-imported-array sp name sc classes kinds env checked
+  else if category == "value" && byte-length-binding name kinds then
+    (if bool/not (imported-observation-scheme name metadata kinds) then (env, add-error sp "imported byte observation foreign/value schemes disagree" checked) else case (case (scheme-params sc, scheme-requirements sc, scheme-body sc) of
+      ([], [], UFun domain result) -> Some (domain, result)
+      ([], [], UPi id binder domain (URow UEnd) result) -> Some (domain, result)
+      other -> None) of
+      Some (domain, result) ->
+        let carrier = predicate-base-carrier result
+            byte-sym = if same-type carrier (primitive-type "I64") then Some "cinch.runtime.bytesLenI64" else if same-type carrier (primitive-type "Nat") then Some "cinch.runtime.bytesLen" else None
+        in (case byte-sym of
+          Some sym | same-type domain (primitive-type "Bytes") ->
+            (case lookup-binding name env of
+              None -> ((MkIntrinsicBinding name sc sym) : env, checked)
+              Some (MkIntrinsicBinding prior-name prior-scheme prior-symbol) ->
+                if prior-name == name && prior-symbol == sym && scheme-equivalent prior-scheme sc then (env, checked)
+                else (env, add-error sp "duplicate imported observation binding" checked)
+              Some (MkBodyBinding prior) -> if binding-matches name "external" sc prior && byte-length-body prior then
+                ((MkIntrinsicBinding name sc sym) : env, checked)
+                else (env, add-error sp "imported byte observation body disagrees with its primitive" checked)
+              Some prior -> (env, add-error sp "duplicate imported observation binding" checked))
+          other -> (env, add-error sp "imported byte observation disagrees with its checked value scheme" checked))
+      None -> (env, add-error sp "imported byte observation requires its monomorphic pure unary scheme" checked))
+  else if category == "constructor" then add-binding sp name sc "constructor" env checked
+  else if category == "value" && context-imported-operation name (context-aliases kinds) then add-binding sp name sc "operation" env checked
+  else register-total-value sp name sc kinds env checked
+
+register-declaration-pre: (Option TargetProfile, Nat, Bool, String, list/List SpecDef, list/List (String, String), Bool) -> DataGraph -> ImportedClasses -> list/List (String, Kind) -> TypeContext -> Nat -> Nat -> Nat -> Nat -> Decl -> PreElabScheme -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
+register-declaration-pre vcfg all rows classes kinds base-next base-prom-len base-num-len base-orig-len d pre env st =
+  let store-ok = length-nat (st.promoted) == base-prom-len
+  in if bool/not store-ok then register-declaration vcfg all rows classes kinds d env st
+     else case (d, pre) of
+       (DSig s name ty, PreSig sc) -> register-source-value s name sc kinds env st
+       (DExternal sp name category (Some ty) metadata, PreImportedMethod sc) ->
+         (case (field "class" metadata, field "slot" metadata) of
+           (JStr identity, JNum slot) ->
+             if slot < 0 then (env, add-error sp "negative method dictionary slot" st)
+             else
+               let owner = interface-global identity
+                   checked = if method-slot-valid owner name (from-int slot) rows && self-requirement owner sc then st
+                             else add-error sp "method projection disagrees with its defining signature contract" st
+               in case lookup-binding name env of
+                 Some prior -> (env, add-error sp "duplicate imported method" checked)
+                 None -> ((MkMethodBinding name sc owner (from-int slot)) : env, checked)
+           _ -> register-declaration vcfg all rows classes kinds d env st)
+       (DExternal sp name category (Some ty) metadata, PreImportedValue sc) ->
+         register-external-value-pre sp name category metadata sc classes kinds env st
+       _ -> register-declaration vcfg all rows classes kinds d env st
+
 register-with-verify: (Option TargetProfile, Nat, Bool, String, list/List SpecDef, list/List (String, String), Bool) -> DataGraph -> ImportedClasses -> list/List (String, Kind) -> TypeContext -> list/List Decl -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
-register-with-verify vcfg all rows classes kinds ds env st =
-  -- Small scopes cost less to scan than to index. Limit the size probe to
-  -- the cutoff so a wide declaration list is not traversed twice.
-  if registration-wide ds 512 then register-indexed vcfg all rows classes kinds ds env (binding-table-from-list env) st
+register-with-verify = register-with-verify-parallel False
+
+register-with-verify-parallel: Bool -> (Option TargetProfile, Nat, Bool, String, list/List SpecDef, list/List (String, String), Bool) -> DataGraph -> ImportedClasses -> list/List (String, Kind) -> TypeContext -> list/List Decl -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
+register-with-verify-parallel parallel vcfg all rows classes kinds ds env st =
+  if parallel && registration-wide ds 48 then
+    let base-st = store-clear-errors st
+        base-next = st.next
+        base-prom-len = length-nat (st.promoted)
+        base-num-len = length-nat (st.numbers)
+        base-orig-len = length-nat (st.intrinsic-origins)
+        chunks = chunk-decl-items 16 16 ds [] []
+        parts = parMap (\batch -> map (pre-elab-decl classes kinds base-st base-next base-prom-len base-num-len base-orig-len) batch) chunks
+        pre = flatten-pre-chunks parts []
+    in if registration-wide ds 512 then
+         register-indexed-pre vcfg all rows classes kinds base-next base-prom-len base-num-len base-orig-len ds pre env (foldr registration-push hash-map/empty env) st
+       else
+         register-linear-pre vcfg all rows classes kinds base-next base-prom-len base-num-len base-orig-len ds pre env st
+  else if registration-wide ds 512 then
+    register-indexed vcfg all rows classes kinds ds env (foldr registration-push hash-map/empty env) st
   else register-linear vcfg all rows classes kinds ds env st
+
 registration-wide: list/List Decl -> Nat -> Bool
 registration-wide ds remaining = if remaining == 0 then True else case ds of
   [] -> False
@@ -580,19 +708,27 @@ register-linear vcfg all rows classes kinds ds env st = case ds of
   d : rest -> case register-declaration vcfg all rows classes kinds d env st of
     (more, checked) -> register-linear vcfg all rows classes kinds rest more checked
 
+register-linear-pre: (Option TargetProfile, Nat, Bool, String, list/List SpecDef, list/List (String, String), Bool) -> DataGraph -> ImportedClasses -> list/List (String, Kind) -> TypeContext -> Nat -> Nat -> Nat -> Nat -> list/List Decl -> list/List PreElabScheme -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
+register-linear-pre vcfg all rows classes kinds base-next base-prom-len base-num-len base-orig-len ds pres env st = case (ds, pres) of
+  ([], _) -> (env, st)
+  (d : rest, pre : more-pres) ->
+    case register-declaration-pre vcfg all rows classes kinds base-next base-prom-len base-num-len base-orig-len d pre env st of
+      (more, checked) -> register-linear-pre vcfg all rows classes kinds base-next base-prom-len base-num-len base-orig-len rest more-pres more checked
+  (d : rest, []) -> register-linear vcfg all rows classes kinds ds env st
+
 registration-index: list/List CheckedBinding -> HashMap String CheckedBinding
 registration-index = index-by checked-name
 
--- The registration routines prepend their new bindings. Move only this
--- prefix into the flat SoA `BindingTable` and return the list in its original order.
-index-new-bindings: list/List CheckedBinding -> BindingTable -> (list/List CheckedBinding, BindingTable)
+-- Index only the prefix added by this declaration, oldest first so
+-- the frontmost binding shadows the others. Drop the lookup boundary.
+index-new-bindings: list/List CheckedBinding -> HashMap String SealedBinding -> (list/List CheckedBinding, HashMap String SealedBinding)
 index-new-bindings env table = case env of
-  [] -> ([], binding-table-empty)
+  [] -> ([], hash-map/empty)
   (MkRegistrationLookup _) : rest -> (rest, table)
   binding : rest -> case index-new-bindings rest table of
-    (more, previous) -> (binding : more, binding-table-push binding previous)
+    (more, previous) -> (binding : more, registration-push binding previous)
 
-register-indexed: (Option TargetProfile, Nat, Bool, String, list/List SpecDef, list/List (String, String), Bool) -> DataGraph -> ImportedClasses -> list/List (String, Kind) -> TypeContext -> list/List Decl -> list/List CheckedBinding -> BindingTable -> Store -> (list/List CheckedBinding, Store)
+register-indexed: (Option TargetProfile, Nat, Bool, String, list/List SpecDef, list/List (String, String), Bool) -> DataGraph -> ImportedClasses -> list/List (String, Kind) -> TypeContext -> list/List Decl -> list/List CheckedBinding -> HashMap String SealedBinding -> Store -> (list/List CheckedBinding, Store)
 register-indexed vcfg all rows classes kinds ds env table st = case ds of
   [] -> (env, st)
   (DFun sp name clauses) : rest -> register-indexed vcfg all rows classes kinds rest env table st
@@ -600,10 +736,24 @@ register-indexed vcfg all rows classes kinds ds env table st = case ds of
     -- Defining methods may replace kernel placeholders anywhere in the
     -- environment, so give this operation the actual list and reindex it.
     (case register-declaration vcfg all rows classes kinds (DClass sp name parameters members) env st of
-      (more, checked) -> register-indexed vcfg all rows classes kinds rest more (binding-table-from-list more) checked)
+      (more, checked) -> register-indexed vcfg all rows classes kinds rest more (foldr registration-push hash-map/empty more) checked)
   d : rest -> case register-declaration vcfg all rows classes kinds d ((MkRegistrationLookup table) : env) st of
     (added, checked) -> case index-new-bindings added table of
       (more, updated) -> register-indexed vcfg all rows classes kinds rest more updated checked
+
+register-indexed-pre: (Option TargetProfile, Nat, Bool, String, list/List SpecDef, list/List (String, String), Bool) -> DataGraph -> ImportedClasses -> list/List (String, Kind) -> TypeContext -> Nat -> Nat -> Nat -> Nat -> list/List Decl -> list/List PreElabScheme -> list/List CheckedBinding -> HashMap String SealedBinding -> Store -> (list/List CheckedBinding, Store)
+register-indexed-pre vcfg all rows classes kinds base-next base-prom-len base-num-len base-orig-len ds pres env table st = case (ds, pres) of
+  ([], _) -> (env, st)
+  ((DFun sp name clauses) : rest, _ : more-pres) ->
+    register-indexed-pre vcfg all rows classes kinds base-next base-prom-len base-num-len base-orig-len rest more-pres env table st
+  ((DClass sp name parameters members) : rest, _ : more-pres) ->
+    (case register-declaration vcfg all rows classes kinds (DClass sp name parameters members) env st of
+      (more, checked) -> register-indexed-pre vcfg all rows classes kinds base-next base-prom-len base-num-len base-orig-len rest more-pres more (foldr registration-push hash-map/empty more) checked)
+  (d : rest, pre : more-pres) ->
+    case register-declaration-pre vcfg all rows classes kinds base-next base-prom-len base-num-len base-orig-len d pre ((MkRegistrationLookup table) : env) st of
+      (added, checked) -> case index-new-bindings added table of
+        (more, updated) -> register-indexed-pre vcfg all rows classes kinds base-next base-prom-len base-num-len base-orig-len rest more-pres more updated checked
+  (d : rest, []) -> register-indexed vcfg all rows classes kinds ds env table st
 
 -- A default is checked even if every use explicitly overrides it.
 check-slot-defaults: TypeContext -> list/List TypeParam -> list/List TypeParam -> TypeExpr -> Store -> Store
@@ -669,6 +819,7 @@ register-declaration vcfg all rows classes kinds d env st =
         (None, Err error) -> (env, add-error s error checked-uses)
         (None, Ok plan) -> ((MkForeignBinding name actual plan) : env, checked-uses))
   DModuleProfile s prof -> (env, st)
+  DExternal s name "native-cell" None JNull -> register-imported-mvar s name None classes kinds env st
   DExternal s name category (Some ty) metadata -> register-external word-bits s name category ty metadata rows classes kinds env st
   DExternal s name category None metadata -> if category == "native-contract" || category == "native-deferred" then (env, st)
     else if category == "builtin" then register-kernel s name metadata classes kinds env st
@@ -722,7 +873,6 @@ elaborate-prim-body-uses classes kinds bodies st = case bodies of
     case elaborate-prim-uses classes kinds uses st of
       (checked-one, s1) -> case elaborate-prim-body-uses classes kinds rest s1 of
         (more, s2) -> (checked-one : more, s2)
-#[diverges]
 storage-observation-body: Nat -> UType -> Option UType
 storage-observation-body remaining ty = if remaining == 0 then Some ty else
   (case ty of
@@ -765,7 +915,7 @@ register-intrinsic word-bits is-jpl decls sp direction abi symbol name syntax cl
   else case mvar-plan symbol of
     Some (operation, expected) -> register-mvar-intrinsic sp name symbol syntax expected classes kinds env st
     None -> case array-or-ad-canonical symbol of
-      Some expected -> register-array-intrinsic sp name symbol syntax expected classes kinds env st
+      Some expected -> register-polymorphic-intrinsic sp name symbol syntax expected classes kinds env st
       None -> register-monomorphic-intrinsic word-bits is-jpl decls sp symbol name syntax classes kinds env st
 register-monomorphic-intrinsic: Nat -> Bool -> list/List Decl -> Span -> String -> String -> TypeExpr -> list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
 register-monomorphic-intrinsic word-bits is-jpl decls sp symbol name syntax classes kinds env st = case scalar-intrinsic symbol of
@@ -785,13 +935,17 @@ register-monomorphic-intrinsic word-bits is-jpl decls sp symbol name syntax clas
 register-other-monomorphic-intrinsic: Nat -> Bool -> list/List Decl -> Span -> String -> String -> TypeExpr -> list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
 register-other-monomorphic-intrinsic word-bits is-jpl decls sp symbol name syntax classes kinds env st = case intrinsic-contract symbol of
     None -> register-foreign word-bits is-jpl decls sp symbol name syntax classes kinds env st
-    Some (text, external) -> case make-scheme False classes kinds [] syntax st of
-      (sc, checked) -> case (scheme-params sc, scheme-requirements sc) of
-        ([], []) -> case parse-scheme symbol (to-bytes text) of
-          Parsed expected [] ->
-            let canonical-kinds = context-add-byte-observation (interface-global "data/bytes.len") None kinds in
-            case make-scheme False classes canonical-kinds [] (kernel-canonical-type expected) checked of
-              (expected-sc, prepared) ->
+    Some (text, external) -> if symbol == "cinch.runtime.queryExhausted" then
+      register-polymorphic-intrinsic sp name symbol syntax text classes kinds env st else case make-scheme False classes kinds [] syntax st of
+      (sc, checked) -> case parse-scheme symbol (to-bytes text) of
+        Parsed expected [] ->
+          let canonical-kinds = context-add-byte-observation (interface-global "data/bytes.len") None kinds in
+          case make-scheme False classes canonical-kinds [] (kernel-canonical-type-in canonical-kinds expected) checked of
+            (expected-sc, prepared) ->
+              if length-nat (scheme-requirements sc) /= 0
+                || bool/not (array-quantifiers-match (scheme-params sc) (scheme-params expected-sc)) then
+                (env, add-error sp "runtime intrinsic cannot be polymorphic or constrained" prepared)
+              else
                 let ty = scheme-body expected-sc in
                 case lookup-binding name env of
                   Some prior -> (env, add-error sp "duplicate intrinsic binding" prepared)
@@ -805,8 +959,7 @@ register-other-monomorphic-intrinsic word-bits is-jpl decls sp symbol name synta
                       Some operation -> if checked-runtime-builtin-scheme sp operation sc then prepared
                         else add-error sp "runtime intrinsic has a noncanonical signature or an unproved result refinement" prepared
                       None -> unify sp (erase-intrinsic-param-guards (scheme-body sc)) ty prepared)
-          other -> (env, add-error sp "invalid kernel intrinsic contract" checked)
-        other -> (env, add-error sp "runtime intrinsic cannot be polymorphic or constrained" checked)
+        other -> (env, add-error sp "invalid kernel intrinsic contract" checked)
 index-imported-foreign: String -> Json -> HashMap String (list/List Json) -> HashMap String (list/List Json)
 index-imported-foreign owner rows indexed = case rows of
   JArr row rest -> let prior = index-imported-foreign owner rest indexed in
@@ -994,10 +1147,10 @@ checked-export-declarations word-bits datas all-decls declarations classes kinds
       other -> ([], add-error site "a foreign export wraps a defined function" st))
   other : rest -> checked-export-declarations word-bits datas all-decls rest classes kinds core st
 
-register-array-intrinsic: Span -> String -> String -> TypeExpr -> String -> list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
-register-array-intrinsic sp name symbol syntax canonical classes kinds env st = case make-scheme False classes kinds [] syntax st of
+register-polymorphic-intrinsic: Span -> String -> String -> TypeExpr -> String -> list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
+register-polymorphic-intrinsic sp name symbol syntax canonical classes kinds env st = case make-scheme False classes kinds [] syntax st of
   (actual, checked) -> case parse-scheme symbol (to-bytes canonical) of
-    Parsed expected [] -> (case make-scheme False classes kinds [] (kernel-canonical-type expected) checked of
+    Parsed expected [] -> (case make-scheme False classes kinds [] (kernel-canonical-type-in kinds expected) checked of
       (wanted, ready) -> if bool/not (array-quantifiers-match (scheme-params actual) (scheme-params wanted)) || length-nat (scheme-requirements actual) /= 0 then
         (env, add-error sp "array intrinsic requires its exact polymorphic kernel scheme" ready)
         else case lookup-binding name env of
@@ -1011,7 +1164,7 @@ register-array-intrinsic sp name symbol syntax canonical classes kinds env st = 
 register-mvar-intrinsic: Span -> String -> String -> TypeExpr -> String -> list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> Store -> (list/List CheckedBinding, Store)
 register-mvar-intrinsic sp name symbol syntax canonical classes kinds env st = case make-scheme False classes kinds [] syntax st of
   (actual, checked) -> case parse-scheme symbol (to-bytes canonical) of
-    Parsed expected [] -> (case make-scheme False classes kinds [] (kernel-canonical-type expected) checked of
+    Parsed expected [] -> (case make-scheme False classes kinds [] (kernel-canonical-type-in kinds expected) checked of
       (wanted, ready) -> let matched = check-mvar-kernel-scheme sp actual wanted ready in
         if store-error-count matched > store-error-count ready then (env, matched)
         else case lookup-binding name env of
@@ -1088,7 +1241,7 @@ check-kernel-cache sp name category syntax classes kinds st = if category == "bu
   else case builtin-syntax-metadata name of
     Some metadata -> (case field "scheme" metadata of
       JStr text -> (case parse-scheme name (to-bytes text) of
-        Parsed ty [] -> (case make-scheme False classes kinds [] (kernel-canonical-type ty) st of
+        Parsed ty [] -> (case make-scheme False classes kinds [] (kernel-canonical-type-in kinds ty) st of
           (expected, prepared) -> checked-kernel-cache sp syntax expected classes kinds prepared)
         other -> add-error sp "invalid owned kernel syntax type" st)
       other -> add-error sp "missing owned kernel syntax type" st)
@@ -1100,7 +1253,7 @@ register-kernel sp name metadata classes kinds env st =
     Some trusted -> if same-kernel-fields ["name", "symbol", "operation", "arity", "runtime_abi", "fresh_region", "scheme"] metadata trusted then
       (case field "scheme" trusted of
         JStr text -> case parse-scheme name (to-bytes text) of
-          Parsed ty [] -> case make-scheme False classes kinds [] (kernel-canonical-type ty) st of
+          Parsed ty [] -> case make-scheme False classes kinds [] (kernel-canonical-type-in kinds ty) st of
             (sc, checked) -> add-binding sp name sc "builtin" env checked
           other -> (env, add-error sp "invalid kernel scheme" st)
         other -> (env, add-error sp "missing kernel scheme" st))
@@ -1115,45 +1268,34 @@ type-names-list: list/List TypeExpr -> list/List String
 type-names-list elems = concat-map type-names elems
 data DataGraph = {
   graph-declarations: list/List Decl,
-  candidates: list/List String,
-  out: HashMap String (list/List String),
-  into: HashMap String (list/List String),
+  roots: HashMap String String,
+  groups: HashMap String (list/List String),
 }
-data-neighbors: String -> HashMap String (list/List String) -> list/List String
-data-neighbors name edges = case hash-map/lookup name edges of Some found -> found; None -> []
--- Every name a chain of edges leads to from the pending ones, the pending
--- ones included.
-#[diverges]
-data-reached: HashMap String (list/List String) -> list/List String -> HashMap String Bool -> HashMap String Bool
-data-reached edges pending seen = case pending of
-  [] -> seen
-  first : rest -> (case hash-map/lookup first seen of
-    Some found -> data-reached edges rest seen
-    None -> data-reached edges (data-push (data-neighbors first edges) rest) (hash-map/insert first True seen))
-data-push: list/List String -> list/List String -> list/List String
-data-push names pending = foldl (\acc name -> name : acc) pending names
--- The group a name belongs to, by mutual reachability: `b` is reachable
--- from `a` when a chain of constructor field types leads from `a` to `b`,
--- and two names lie in one strongly connected component exactly when each
--- reaches the other. That is two searches from the name, one along the
--- out edges and one along the in edges, and a candidate is in the group
--- when both found it. A name on no cycle is its own group, which keeps
--- its diagnostic exactly what the single-declaration rule gave. The
--- members keep declaration order with the name itself last, the order
--- the per-candidate definition produced.
+
+-- Only nontrivial components need an entry. Constructor result types
+-- usually give each owner a self edge, which is still a singleton.
+index-mutual-group: Nat -> String -> list/List String -> HashMap String String -> HashMap String String
+index-mutual-group _ root members roots = case members of
+  _ : _ : _ -> foldl (\acc name -> hash-map/insert name root acc) roots members
+  _ -> roots
+
+-- DFS order is not diagnostic order. Walk declarations backwards and
+-- consume each name once, keeping its last occurrence. Records can be
+-- present both as a record and as the data declaration it lowers to.
+order-data-groups: list/List String -> HashMap String String -> HashMap String (list/List String) -> HashMap String (list/List String)
+order-data-groups names pending groups = case names of
+  [] -> groups
+  name : rest -> case hash-map/lookup name pending of
+    None -> order-data-groups rest pending groups
+    Some root ->
+      let members = name : graph-neighbors groups root in
+      order-data-groups rest (hash-map/delete name pending) (hash-map/insert root members groups)
+
+-- Keep the owner last, as in the original mutual reachability check.
 data-group: DataGraph -> String -> list/List String
-data-group graph name = case graph of
-  DataGraph all candidates out into ->
-    data-group-members name (data-reached out [name] hash-map/empty) (data-reached into [name] hash-map/empty) candidates
-data-group-members: String -> HashMap String Bool -> HashMap String Bool -> list/List String -> list/List String
-data-group-members name below above candidates = case candidates of
-  [] -> [name]
-  first : rest ->
-    let more = data-group-members name below above rest in
-    if elem first more then more
-    else (case (hash-map/lookup first below, hash-map/lookup first above) of
-      (Some down, Some up) -> first : more
-      other -> more)
+data-group graph name = case hash-map/lookup name (graph.roots) of
+  None -> [name]
+  Some root -> foldr (\member acc -> if member == name then acc else member : acc) [name] (graph-neighbors (graph.groups) root)
 
 structural-type-names-list: list/List TypeExpr -> list/List String
 structural-type-names-list elems = concat-map structural-type-names elems
@@ -1164,24 +1306,18 @@ structural-type-names-list elems = concat-map structural-type-names elems
 -- dependent binder's carrier are structural occurrences too.
 ctor-data-references: list/List (String, TypeExpr) -> list/List String
 ctor-data-references cs = concat-map (\pair -> case pair of (name, ty) -> structural-type-names ty) cs
--- The reference graph of a module's data declarations, built once.
---
--- A declaration's group is a question about the whole module, and
--- `register` asks it for every data declaration. Answered from the
--- declaration list each time, one group costs a reachability search per
--- candidate whose every step scans every declaration, which is cubic in
--- the module and was most of a self-compile (design/compilation-speed.md
--- section 2.22). The graph holds what those scans computed: the data and
--- record names in declaration order, each name's out edges, and each
--- name's in edges. A record contributes through both of its forms (the
--- single-constructor data it lowers to and its own field list), so a name
--- can be declared twice and its edges are the union. The declarations
--- ride along for the one other question `register` asks of the module.
+-- Compute mutual reachability once for the module. All declarations of
+-- a name, including extensions, contribute edges to the same vertex.
 data-graph: list/List Decl -> DataGraph
 data-graph ds = data-graph-from ds ds [] hash-map/empty hash-map/empty
 data-graph-from: list/List Decl -> list/List Decl -> list/List String -> HashMap String (list/List String) -> HashMap String (list/List String) -> DataGraph
 data-graph-from all ds names out into = case ds of
-  [] -> DataGraph all (reverse names) out into
+  [] ->
+    let roots = fold-graph-components out into names index-mutual-group hash-map/empty in
+    if hash-map/is-empty roots then DataGraph all roots hash-map/empty
+    else
+      let groups = order-data-groups names roots hash-map/empty in
+      DataGraph all roots groups
   d : rest -> (case d of
     DExtend s name cs -> data-graph-declared all name (ctor-data-references cs) rest names out into
     DData s name ps cs -> data-graph-declared all name (ctor-data-references cs) rest names out into
@@ -1189,11 +1325,8 @@ data-graph-from all ds names out into = case ds of
     other -> data-graph-from all rest names out into)
 data-graph-declared: list/List Decl -> String -> list/List String -> list/List Decl -> list/List String -> HashMap String (list/List String) -> HashMap String (list/List String) -> DataGraph
 data-graph-declared all name references rest names out into =
-  data-graph-from all rest (name : names) (hash-map/insert name (references <> data-neighbors name out) out) (data-graph-into name references into)
-data-graph-into: String -> list/List String -> HashMap String (list/List String) -> HashMap String (list/List String)
-data-graph-into from references into = case references of
-  [] -> into
-  referenced : rest -> data-graph-into from rest (hash-map/insert referenced (from : data-neighbors referenced into) into)
+  data-graph-from all rest (name : names) (hash-map/insert name (references <> graph-neighbors out name) out) (reverse-graph-edges name references into)
+
 checked-prefix-body-context: list/List CheckedBinding -> Option BodyBindings
 checked-prefix-body-context env = case env of
   [] -> Some empty-body-bindings
@@ -1408,8 +1541,51 @@ checked-data-declaration classes kinds env all d st = case d of
           else (Some (MkCoreData s name (kind-arrow qs) qs []), checked))
     else (None, st)
   other -> (None, st)
+is-checked-data-decl: Decl -> Bool
+is-checked-data-decl d = case d of
+  DData _ _ _ _ -> True
+  DDataFamily _ _ _ -> True
+  DExternal _ _ category _ metadata ->
+    category == "type" && (case field "kind" metadata of JStr variety -> variety == "data" || variety == "record" || variety == "codata"; _ -> False)
+  _ -> False
+
+pre-check-data-decl: list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> list/List Decl -> Store -> Nat -> Nat -> Nat -> Nat -> Decl -> Option (Option CoreData)
+pre-check-data-decl classes kinds env all base-st base-next base-prom-len base-num-len base-orig-len d =
+  case checked-data-declaration classes kinds env all d base-st of
+    (found, s1) ->
+      if pre-elab-store-clean base-next base-prom-len base-num-len base-orig-len s1 then Some found
+      else None
+
+checked-data-pre: list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> list/List Decl -> Nat -> list/List Decl -> list/List (Option (Option CoreData)) -> list/List CoreData -> Store -> (list/List CoreData, Store)
+checked-data-pre classes kinds env all base-prom-len ds pres backwards st = case (ds, pres) of
+  ([], _) -> append-data-instance-ctors all env (reverse backwards) st
+  (d : rest, Some found : more-pres) | length-nat (st.promoted) == base-prom-len ->
+    checked-data-pre classes kinds env all base-prom-len rest more-pres (case found of None -> backwards; Some typed -> typed : backwards) st
+  (d : rest, _ : more-pres) ->
+    case checked-data-declaration classes kinds env all d st of
+      (found, ss) -> checked-data-pre classes kinds env all base-prom-len rest more-pres (case found of None -> backwards; Some typed -> typed : backwards) ss
+  (d : rest, []) -> checked-data-all classes kinds env all ds backwards st
+
+checked-data-parallel: Bool -> list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> list/List Decl -> list/List CoreData -> Store -> (list/List CoreData, Store)
+checked-data-parallel parallel classes kinds env ds backwards st =
+  if parallel then
+    let data-decls = list/filter is-checked-data-decl ds in
+    if length-nat data-decls < 12 then
+      checked-data-all classes kinds env ds ds backwards st
+    else
+      let base-st = store-clear-errors st
+          base-next = st.next
+          base-prom-len = length-nat (st.promoted)
+          base-num-len = length-nat (st.numbers)
+          base-orig-len = length-nat (st.intrinsic-origins)
+          chunks = chunk-decl-items 6 6 data-decls [] []
+          parts = parMap (\batch -> map (pre-check-data-decl classes kinds env ds base-st base-next base-prom-len base-num-len base-orig-len) batch) chunks
+          pre = flatten-pre-chunks parts []
+      in checked-data-pre classes kinds env ds base-prom-len data-decls pre backwards st
+  else checked-data-all classes kinds env ds ds backwards st
+
 checked-data: list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> list/List Decl -> list/List CoreData -> Store -> (list/List CoreData, Store)
-checked-data classes kinds env ds backwards st = checked-data-all classes kinds env ds ds backwards st
+checked-data = checked-data-parallel False
 checked-data-all: list/List (String, Kind) -> TypeContext -> list/List CheckedBinding -> list/List Decl -> list/List Decl -> list/List CoreData -> Store -> (list/List CoreData, Store)
 checked-data-all classes kinds env all ds backwards st = case ds of
   [] -> append-data-instance-ctors all env (reverse backwards) st
@@ -1424,6 +1600,7 @@ instance-member-errors members wanted signatures st = case members of
   d : rest -> case d of
     DFun sp name clauses -> if elem name wanted then instance-member-errors rest wanted signatures st else instance-member-errors rest wanted signatures (add-error sp "instance defines a method outside its declaring class" st)
     DSig sp name ty -> if elem name wanted && bool/not (elem name signatures) then instance-member-errors rest wanted (name : signatures) st else instance-member-errors rest wanted signatures (add-error sp "instance has an extra or duplicate method signature" st)
+    DInlineHint sp name (Ok _) | elem name wanted -> instance-member-errors rest wanted signatures st
     other -> instance-member-errors rest wanted signatures (add-error (decl-span d) "unsupported instance member declaration" st)
 class-member-names: list/List CoreClassMethod -> list/List String
 class-member-names members = map class-method-name members

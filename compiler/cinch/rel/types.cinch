@@ -1,0 +1,208 @@
+-- | cinch/rel/types: pure L2 data contracts for relational stratification,
+-- query planning, compile-time `meta insert` / `Table` / `TotalTable` / `Table Equiv`
+-- convergence, semi-naive derivation provenance, zero-keyword typed attributes
+-- (`meta/attr`), `.rodata` `XIDT` CSR hash-index emission, and LSP inspection.
+
+import cinch/ast (Expr, Pat, TypeExpr)
+import cinch/rel/ir as ir
+import data/bytes
+import data/list (List)
+import data/option (Option)
+import text/lex/token (Span)
+
+export EdgePolarity (..), RelEdge (..), RelScc (..)
+export QuerySummaryKind (..), QueryDefInfo (..)
+export TableKind (..), TableDefInfo (..), MetaInsertInfo (..)
+export TypedAttrDef (..), TypedAttrAttachment (..)
+export CsrKeyScalar (..), CsrIndexEntry (..), DenseKeyShape (..), IndexedTableSpec (..)
+export ProbeKind (..), RelTableSummary (..), RelCsrProbeSite (..), RelInspectionReport (..)
+export Demand (..), IndexProbe (..), Access (..)
+
+-- Dependency polarity in the relational precedence graph:
+-- `EdgePos` for monotone operations (`<-`, `each`, `by`, `<>`, `any?`, `min`, `max`, `fold`);
+-- `EdgeNeg` for stratified non-monotone barriers (`none?`, `one`, `count`, `group-by`, `sort-by`, `to-list`, `to-set`).
+data EdgePolarity
+  | EdgePos: EdgePolarity
+  | EdgeNeg: EdgePolarity
+
+data RelEdge = {
+  edge-from: String,
+  edge-dest: String,
+  edge-pol: EdgePolarity,
+  edge-op: String,
+  edge-span: Span,
+}
+
+data RelScc = {
+  scc-idx: Nat,
+  scc-nodes: List String,
+  scc-is-rec: Bool,
+}
+
+-- Monotone summary mode recognized on a `query` definition's body.
+data QuerySummaryKind
+  | SummaryRel: QuerySummaryKind
+  | SummaryMin: Expr -> QuerySummaryKind
+  | SummaryMax: Expr -> QuerySummaryKind
+  | SummaryFold: Expr -> QuerySummaryKind
+  | SummaryFoldWiden: Expr -> Expr -> Expr -> QuerySummaryKind
+
+data QueryDefInfo = {
+  qd-mod: String,
+  qd-name: String,
+  qd-key: String,
+  qd-span: Span,
+  qd-sig: Option TypeExpr,
+  qd-pats: List Pat,
+  qd-program: ir/Program,
+  qd-summary: QuerySummaryKind,
+}
+
+-- Top-level `Table` / `TotalTable` constructor forms recognized by the relational engine.
+data TableKind
+  | TblOpen: TableKind
+  | TblOpenKeyed: Expr -> TableKind
+  | TblOpenEquiv: TableKind
+  | TblEquivFromPairs: Expr -> TableKind
+  | TblClose: Expr -> TableKind
+  | TblCloseTotal: Expr -> Expr -> TableKind
+  | TblFromJson: String -> TableKind
+  | TblFromList: Expr -> TableKind
+  | TblAttr: List String -> TableKind
+  | TblAttrDefaults: Expr -> List String -> TableKind
+
+data TableDefInfo = {
+  td-mod: String,
+  td-name: String,
+  td-key: String,
+  td-span: Span,
+  td-sig: Option TypeExpr,
+  td-is-open: Bool,
+  td-key-ty: Option TypeExpr,
+  td-row-ty: Option TypeExpr,
+  td-mode-str: String,
+  td-kind: TableKind,
+}
+
+data MetaInsertInfo = {
+  mi-mod: String,
+  mi-span: Span,
+  mi-scoped: Bool,
+  mi-tbl-expr: Expr,
+  mi-tbl-key: Option String,
+  mi-rows-expr: Expr,
+}
+
+data TypedAttrDef = {
+  tad-mod: String,
+  tad-name: String,
+  tad-key: String,
+  tad-span: Span,
+  tad-payload-ty: Option TypeExpr,
+  tad-is-unit: Bool,
+  tad-defaults: Option Expr,
+  tad-targets: List String,
+}
+
+data TypedAttrAttachment = {
+  taa-attr-key: String,
+  taa-use-mod: String,
+  taa-span: Span,
+  taa-sym: String,
+  taa-member: Option String,
+  taa-site-kind: String,
+  taa-payload-expr: Expr,
+}
+
+-- Scalar/enum key domain eligible for zero-allocation `.rodata` `XIDT` CSR hashing.
+data CsrKeyScalar
+  | CsrKeyString: CsrKeyScalar
+  | CsrKeyInt: CsrKeyScalar
+  | CsrKeyNat: CsrKeyScalar
+  | CsrKeyBool: CsrKeyScalar
+  | CsrKeyChar: CsrKeyScalar
+  | CsrKeySymbol: CsrKeyScalar
+  | CsrKeyBytes: CsrKeyScalar
+  | CsrKeyI64: CsrKeyScalar
+  | CsrKeyU64: CsrKeyScalar
+  | CsrKeyEnum: List String -> CsrKeyScalar
+
+-- The runtime reserves an empty label for membership. Planning keeps the key shape.
+data CsrIndexEntry
+  | CsrWholeRow: CsrKeyScalar -> CsrIndexEntry
+  | CsrSingleCol: String -> CsrKeyScalar -> CsrIndexEntry
+  | CsrPairCols: String -> String -> CsrKeyScalar -> CsrKeyScalar -> CsrIndexEntry
+
+-- Finite domain dense ordinal tag descriptor for zero-allocation `lookup-total-dense`.
+data DenseKeyShape
+  | DenseUnit: DenseKeyShape
+  | DenseBool: DenseKeyShape
+  | DenseEnum: List String -> DenseKeyShape
+  | DenseOption: DenseKeyShape -> Nat -> DenseKeyShape
+  | DensePair: DenseKeyShape -> DenseKeyShape -> Nat -> DenseKeyShape
+
+data IndexedTableSpec = {
+  its-tbl-key: String,
+  its-is-total: Bool,
+  its-is-equiv: Bool,
+  its-dense-key: Option DenseKeyShape,
+  its-equiv-scalar: Option CsrKeyScalar,
+  its-cols: List CsrIndexEntry,
+}
+
+-- Converged compile-time table summary for LSP hover / CodeLens / elaboration info.
+data RelTableSummary = {
+  rts-mod: String,
+  rts-name: String,
+  rts-key: String,
+  rts-span: Span,
+  rts-kind-label: String,
+  rts-row-count: Nat,
+  rts-insert-sites: Nat,
+  rts-csr-cols: List String,
+  rts-sample-rows: List String,
+}
+
+-- Source site and the access decision used by lowering and inspection.
+data ProbeKind
+  | CsrIndex: ProbeKind
+  | StaticLookup: ProbeKind
+  | Fallback: ProbeKind
+
+data RelCsrProbeSite = {
+  rcp-mod: String,
+  rcp-span: Span,
+  rcp-tbl-key: String,
+  rcp-tbl-name: String,
+  rcp-col-label: String,
+  rcp-fused-one: Bool,
+  rcp-reason: String,
+  rcp-kind: ProbeKind,
+}
+
+data RelInspectionReport = {
+  rir-tables: List RelTableSummary,
+  rir-csr-probes: List RelCsrProbeSite,
+}
+
+-- A whole-row key never aliases a record label. The empty string is its
+-- encoding only at the XIDT boundary, where field names are nonempty.
+data Demand
+  | AllMatches: Demand
+  | FirstMatch: Expr -> Demand
+  | Membership: Demand
+
+data IndexProbe = {
+  ip-span: Span,
+  ip-table-key: String,
+  ip-column: ir/Key,
+  ip-demand: Demand,
+  ip-project: Expr,
+  ip-want: Expr,
+  ip-source: Expr,
+}
+
+data Access
+  | Scan: String -> Access
+  | Indexed: IndexProbe -> CsrIndexEntry -> Expr -> Access
+  | Direct: Span -> String -> String -> Expr -> Access

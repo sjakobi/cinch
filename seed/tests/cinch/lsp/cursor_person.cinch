@@ -1,0 +1,4 @@
+shape Person = { person: Int }
+shape Pet = { pet: Int }
+read-name: Person -> Int
+read-name receiver = receiver.person

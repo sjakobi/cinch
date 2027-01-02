@@ -1,7 +1,8 @@
 import data/array (set)
 import data/option
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 bad-double-set: Array Int -> Option (Array Int)
 bad-double-set a =
   let kept = a in

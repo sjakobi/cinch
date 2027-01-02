@@ -1,0 +1,20 @@
+import data/list as list
+#[diverges]
+spin: Nat -> Nat -> Nat
+spin a x = spin a x
+
+plus: Nat -> Nat -> Nat
+plus a x = a + x
+
+ignore: (Nat -> Nat -> Nat) -> Nat -> Nat
+ignore f x = x
+
+forward: (Nat -> Nat -> Nat) -> List Nat -> Nat
+forward f xs = list/foldl f 0 xs
+
+#[deny(undeclared-diverges)]
+test: List Nat -> Nat
+test xs = {{body}}
+
+main: Int
+main = 0

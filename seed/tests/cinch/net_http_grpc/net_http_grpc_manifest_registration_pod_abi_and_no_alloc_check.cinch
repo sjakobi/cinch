@@ -5,6 +5,7 @@ import engine/types
 import engine/mem/dma-pool (Slice)
 import net/http/v2/conn (Conn)
 import net/http/grpc (
+import mem/heap (no-alloc)
   code-ok, code-unimplemented, to-grpc-status-code, status-from-rst-error, default-max-message-size,
   frame-encode-raw, frame-encode-headroom-raw, frame-encode-headroom, frame-decode-raw, assembler-init,
   frame-decode-incremental, parse-timeout-dma, format-timeout-dma, message-encode-dma,

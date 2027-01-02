@@ -3,7 +3,6 @@
 -- progress, lookahead EOF/error bundling, simulated timeouts, fixed errors,
 -- truncated writes, and effectful read/write logging without global state.
 
-import effect/stream as stream
 import data/bool
 import data/bytes
 import data/list
@@ -11,11 +10,17 @@ import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice-bytes)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice-bytes
+)
 import effect/stream (
-  ByteReader, ByteWriter, StreamError, InvalidCount, EncodingError, writer, read, write, write-all)
+  ByteReader, ByteWriter, EncodingError, InvalidCount, StreamError, read, write, write-all, writer
+)
+import effect/stream as stream
 
-export TestError, TestStreamError, TestContentMismatch, TestShortRead, TestExtraData, TestZeroReadNonEmpty
+export TestError, TestStreamError, TestContentMismatch, TestShortRead, TestExtraData,
+  TestZeroReadNonEmpty
 export error-message
 export err-timeout, is-timeout-error
 export one-byte-reader, half-reader, data-err-reader, timeout-reader, err-reader

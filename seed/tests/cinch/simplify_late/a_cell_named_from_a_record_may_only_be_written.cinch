@@ -1,0 +1,17 @@
+-- expect: run 9
+-- The name `c` is used once, to write the cell, and its value is a field read.
+import data/core
+import data/nat (to-int)
+
+data Hold (r: Region) = { cell: Mut r Nat, tag: Nat }
+
+put: forall (r: Region). Nat -> Hold r -> Unit
+put n h = let c = h.cell in if n == 0 then refSet c 9 else put (n - 1) h
+
+prog: forall (r: Region). Mut r Nat -> Nat
+prog m = do
+  _ <- put (copyOut m) (Hold m 1)
+  copyOut m
+
+main: Int
+main = to-int (prog (mutBorrow 3))

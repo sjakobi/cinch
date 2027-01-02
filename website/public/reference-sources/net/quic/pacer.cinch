@@ -104,7 +104,6 @@ data State = {
   pacer-max-ahead: U64,
   pacer-mtu-val: U32,
   pacer-max-burst: U32,
-
 }
 -- | Initialize a pacer with `mtu` (bytes), default burst `10 * mtu` for
 -- `UDP_GSO`, and default `SO_TXTIME` ahead clamp of `10 ms` at `now-ns`.

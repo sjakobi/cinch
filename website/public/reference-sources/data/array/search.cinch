@@ -12,7 +12,7 @@ import data/nat
 import data/option hiding (from-list, map)
 import data/ordering
 import data/search as search
-import data/wide (wrapping-u128-to-i64, wrapping-shr-u128)
+import data/wide (wrapping-shr-u128, wrapping-u128-to-i64)
 import relation/eq
 
 export index, index-by, contains, contains-by

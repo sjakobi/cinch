@@ -1,7 +1,8 @@
 import data/list
 import data/int
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 #[noinline]
 walk: List Int -> List Int
 walk xs = case xs of
@@ -9,7 +10,6 @@ walk xs = case xs of
   Cons x rest -> Cons (x + 1) (walk rest)
 
 -- The constructor let must release the input before calling walk.
-#[alloc("bounded(2)")]
 #[noinline]
 test: Bool -> List Int
 test flag =

@@ -1,0 +1,76 @@
+-- | A fixed-capacity concurrent map. Keys never move or disappear.
+-- One atomic word publishes both key and value, so a stopped inserter
+-- cannot leave a slot reserved or expose an uninitialized value.
+import data/array as array
+import data/machine
+import effect/concurrent/atomic (
+  Acquire, AcqRel, AtomicU64, Relaxed, Release, u64-cas, u64-load, u64-swap)
+import lock-free/word (zeroed-cells)
+
+export Map, Write, Added, Replaced, Full, InvalidKey
+export empty, lookup, insert
+
+data Map | Table U32 (Array AtomicU64)
+data Write | Added | Replaced U32 | Full | InvalidKey
+
+-- | A zero-capacity table is always full.
+empty: U32 -> [MVar] Map
+empty capacity = Table capacity (zeroed-cells (u32-to-nat capacity))
+
+-- Encode key + 1 in the high half. Zero is the only empty word.
+tag: U32 -> U64
+tag key = wrapping-shl-u64 (wrapping-add-u64 (u32-to-u64 key) 1) 32
+
+data Probe | Found AtomicU64 U32 | Installed | Absent
+
+-- With no deletion, a failed strong CAS on zero means another insertion
+-- completed here. Inspect its key before advancing, or two racing writers
+-- could install the same key in consecutive slots.
+#[decreases(left)]
+probe: Array AtomicU64 -> U32 -> U64 -> Option U64 -> U32 -> Nat -> [MVar] Probe
+probe cells size wanted pending index left =
+  if left == 0 then Absent else
+    case array/get cells (u32-to-nat index) of
+      None -> Absent
+      Some cell -> do
+        observed <- u64-load cell Acquire
+        won <- case pending of
+          Some word | observed == 0 -> u64-cas cell 0 word Release Relaxed
+          _ -> False
+        if won then Installed else do
+          current <- case pending of
+            Some _ | observed == 0 -> u64-load cell Acquire
+            _ -> observed
+          let next = wrapping-add-u32 index 1
+          case current of
+            0 -> Absent
+            _ | bit-and-u64 current (wrapping-shl-u64 (bit-not-u64 0) 32) == wanted ->
+              Found cell (wrapping-u64-to-u32 current)
+            _ -> probe cells size wanted pending (if next == size then 0 else next) (left - 1)
+
+find: Map -> U32 -> Option U64 -> [MVar] Probe
+find (Table size cells) key pending =
+  case checked-rem-u32 key size of
+    None -> Absent
+    Some start -> probe cells size (tag key) pending start (u32-to-nat size)
+
+-- | Acquire the value at the matching slot. The reserved key always misses.
+lookup: Map -> U32 -> [MVar] (Option U32)
+lookup table key = if key == bit-not-u32 0 then None else do
+  result <- find table key None
+  case result of
+    Found _ value -> Some value
+    _ -> None
+
+-- | Accept every U32 value and every key except the maximum U32. Return
+-- the value displaced at the exchange, even when other writers intervened.
+insert: Map -> U32 -> U32 -> [MVar] Write
+insert table key value = if key == bit-not-u32 0 then InvalidKey else do
+  let word = bit-or-u64 (tag key) (u32-to-u64 value)
+  result <- find table key (Some word)
+  case result of
+    Installed -> Added
+    Absent -> Full
+    Found cell _ -> do
+      old <- u64-swap cell word AcqRel
+      Replaced (wrapping-u64-to-u32 old)

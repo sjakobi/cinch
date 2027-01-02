@@ -1,0 +1,43 @@
+-- Template. Both modules export exactly the same spellings.
+module east
+  import data/query as q
+  import data/table (Open, Table, open)
+  export entries, label
+
+  entries: Table Open Int
+  entries = open
+  meta insert entries [11]
+
+  query label: Int -> q/Query Int
+  label n = pure (n + 1)
+
+module west
+  import data/query as q
+  import data/table (Open, Table, open)
+  export entries, label
+
+  entries: Table Open Int
+  entries = open
+  meta insert entries [31]
+
+  query label: Int -> q/Query Int
+  label n = pure (n + 2)
+
+module app
+  import {{left}} as {{a}}
+  import {{right}} as {{b}}
+  import data/query as q
+  import data/table (Open, Table, open)
+  export main
+
+  answers: Table Open Int
+  answers = open
+  meta insert answers $ do
+    n <- {{rows}}/entries
+    result <- {{fn}}/label n
+    pure result
+
+  main: Int
+  main = case q/one answers of
+    Some value -> if q/count answers == 1 then value else 2
+    None -> 1

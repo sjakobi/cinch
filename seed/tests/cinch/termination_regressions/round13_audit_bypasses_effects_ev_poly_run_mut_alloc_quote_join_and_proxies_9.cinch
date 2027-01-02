@@ -1,5 +1,5 @@
 {{_n_common_preamble}}
 main: [IO r] Int
 main = with-background (
-  let f = with-bump-allocator (\_ -> \() -> spin ()) in
+  let f = with-heap heap/bump (\() -> spin ()) in
   f ()) 0

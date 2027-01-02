@@ -22,6 +22,7 @@ import data/core
 import data/machine
 import data/wide
 import engine/types
+import mem/heap (no-alloc)
 import net/http/hpack/huffman
 import net/http/hpack/static-table
 import net/http/types (

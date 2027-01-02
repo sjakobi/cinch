@@ -19,6 +19,7 @@ import net/http/v1/conn (
   ev-request-head, is-keep-alive, on-response-sent, can-close, h1-store-dma, h1-load-dma, h1-slot-init,
   h1-step-dma, serialize-response-dma, serialize-response-head-dma, iovec-set, build-response-iovec)
 import prim/atomic
+import mem/heap (no-alloc)
 
 copy-str-to-dma: String -> I64 -> [MVar] U32
 copy-str-to-dma s dst =

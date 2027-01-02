@@ -28,12 +28,13 @@ import cinch/type (
 import cinch/type/subst (borrow-type-parts, kind-equal)
 import cinch/type/syntax (
   KRegion, KType, Quant, UApp, UBound, UCon, UForall, UFun, UFunEff, UMeta, UPi, UProofFun, UQual,
-  URigid, UType, UUsageArrow, UsageAffine, UsageOne, quants-list
+  URigid, UType, UUsageArrow, UsageAffine, UsageOne, quants-list, type-free-bound
 )
 import cinch/typing/context (TypingContext, context-type-is-restricted, has, with-copy-givens)
+import cinch/typing/match-rows (guard-row, guarded-row, passes, same-values, useful)
 import data/hash-map (HashMap, empty)
 import data/hash-map as hash-map
-import data/list (all, any, concat-map, elem, filter, foldl, lookup, map, reverse, take)
+import data/list (all, any, concat-map, elem, filter, filter-map, foldl, lookup, map, reverse, take)
 import data/list as list
 import data/nat hiding (div, rem)
 import text/lex/token (Span)
@@ -121,7 +122,6 @@ region-key-of ty = case ty of
   UBound id _ KRegion -> Some ("#b:" <> nat-to-string id)
   _ -> None
 
-#[diverges]
 collect-utype-regions: UType -> list/List String -> list/List String
 collect-utype-regions ty acc = case region-key-of ty of
   Some k -> add-str k acc
@@ -416,58 +416,29 @@ callee-diverges context head n-args ret-ty =
           Some g -> scheme-returns-fresh-unconstrained (global-scheme g) n-args
           None -> False
 
-#[diverges]
 peel-scheme-arrows: Nat -> UType -> list/List UType -> Option (list/List UType, UType)
-peel-scheme-arrows rem ty doms =
-  if rem == 0 then Some (doms, ty)
+peel-scheme-arrows rem ty inputs =
+  if rem == 0 then Some (inputs, ty)
   else case ty of
-    UFun a b -> peel-scheme-arrows (rem - 1) b (a : doms)
-    UFunEff a _ b -> peel-scheme-arrows (rem - 1) b (a : doms)
-    UPi _ _ a _ b -> peel-scheme-arrows (rem - 1) b (a : doms)
-    UProofFun _ _ b -> peel-scheme-arrows rem b doms
-    UUsageArrow _ inner -> peel-scheme-arrows rem inner doms
+    UFun a b -> peel-scheme-arrows (rem - 1) b (a : inputs)
+    UFunEff a row b -> peel-scheme-arrows (rem - 1) b (a : row : inputs)
+    UPi _ _ a row b -> peel-scheme-arrows (rem - 1) b (a : row : inputs)
+    UProofFun a row b -> peel-scheme-arrows rem b (a : row : inputs)
+    UUsageArrow _ inner -> peel-scheme-arrows rem inner inputs
     _ -> None
 
+-- A handler can supply the result of a call like forall a. Unit -> [Ask a] a.
+-- Only a result variable absent from every input and effect row implies
+-- that a polymorphic function cannot return to its caller.
 scheme-returns-fresh-unconstrained: Scheme -> Nat -> Bool
 scheme-returns-fresh-unconstrained sc n-args =
   case scheme-requirements sc of
     _ : _ -> False
     [] -> case peel-scheme-arrows n-args (scheme-body sc) [] of
-      Some (doms, ret) ->
-        any (\q -> kind-equal (q.kind) KType && same-bound-id (q.id) ret && not (any (bound-occurs (q.id)) doms)) (scheme-params sc)
-      None -> False
-
-same-bound-id: Nat -> UType -> Bool
-same-bound-id target ty =
-  case substitute-bound [(target, UCon "#diverges-probe" KType)] ty of
-    UCon "#diverges-probe" KType -> True
-    _ -> False
-
-bound-occurs: Nat -> UType -> Bool
-bound-occurs target ty = not (same-probe-unchanged target ty)
-
-#[diverges]
-same-probe-unchanged: Nat -> UType -> Bool
-same-probe-unchanged target ty =
-  case substitute-bound [(target, UCon "#diverges-probe" KType)] ty of
-    UCon "#diverges-probe" KType -> False
-    UApp a b -> not (contains-probe a) && not (contains-probe b)
-    UFun a b -> not (contains-probe a) && not (contains-probe b)
-    UFunEff a _ b -> not (contains-probe a) && not (contains-probe b)
-    UPi _ _ a _ b -> not (contains-probe a) && not (contains-probe b)
-    UUsageArrow _ inner -> not (contains-probe inner)
-    _ -> True
-
-#[diverges]
-contains-probe: UType -> Bool
-contains-probe ty = case ty of
-  UCon "#diverges-probe" KType -> True
-  UApp a b -> contains-probe a || contains-probe b
-  UFun a b -> contains-probe a || contains-probe b
-  UFunEff a _ b -> contains-probe a || contains-probe b
-  UPi _ _ a _ b -> contains-probe a || contains-probe b
-  UUsageArrow _ inner -> contains-probe inner
-  _ -> False
+      Some (inputs, UBound id _ KType) ->
+        any (\q -> q.id == id) (scheme-params sc)
+        && not (any (\input -> elem id (type-free-bound input)) inputs)
+      _ -> False
 
 flatten-app-spine: CoreTerm -> list/List CoreTerm -> (CoreTerm, list/List CoreTerm)
 flatten-app-spine term acc = case term of
@@ -586,12 +557,7 @@ extract-term-loans-acc context metas term rev-acc = case extract-record-field-pl
     CLet _ _ lid _ _ rhs body ->
       case extract-term-loans-acc context metas rhs rev-acc of
         Err e -> Err e
-        Ok acc1 ->
-          let acc2 = case acc1 of
-                (LNCall _ _ _ (_ : _) _ _) : _ ->
-                  (case acc1 of (LNCall _ _ _ regs _ _) : _ -> LNBindRetained lid regs : acc1; _ -> acc1)
-                _ -> acc1
-          in extract-term-loans-acc context metas body acc2
+        Ok acc1 -> extract-term-loans-acc context metas body (bind-retained lid acc1)
     CIf _ _ cond yes no ->
       case extract-term-loans-acc context metas cond rev-acc of
         Err e -> Err e
@@ -603,7 +569,7 @@ extract-term-loans-acc context metas term rev-acc = case extract-record-field-pl
     CCase _ _ scrut alts ->
       case extract-term-loans-acc context metas scrut rev-acc of
         Err e -> Err e
-        Ok acc1 -> case extract-alts-loans context metas alts [] of
+        Ok acc1 -> case extract-alts-loans context metas alts (History [] []) [] of
           Err e -> Err e
           Ok [] -> Ok acc1
           Ok [single] -> Ok (foldl (\a n -> n : a) acc1 single)
@@ -709,14 +675,143 @@ extract-application-loans-acc context metas sp ret-ty term rev-acc =
               div = callee-diverges context head (length-nat args) ret-ty
           in Ok (LNCall head-ns arg-nss direct-accs retained div sp : rev-acc)
 
+-- A successful row runs its whole body. A failed guard runs just the
+-- bindings leading up to the guard and the guard itself. Keep those
+-- nodes for later rows, alongside patterns that cannot fall through.
+data GuardedRow
+  | GuardedRow: Span -> CorePattern -> list/List LoanNode -> GuardedRow
+
+data History
+  | History: list/List CorePattern -> list/List GuardedRow -> History
+
+data MatchScope
+  | CaseArms
+  | Equations: MetaMap -> MatchScope
+
+bind-retained: Nat -> list/List LoanNode -> list/List LoanNode
+bind-retained lid nodes = case nodes of
+  (LNCall _ _ _ regs _ _) : _ -> (case regs of [] -> nodes; _ -> LNBindRetained lid regs : nodes)
+  _ -> nodes
+
 #[diverges]
-extract-alts-loans: TypingContext -> MetaMap -> CoreTerm -> list/List (list/List LoanNode) -> Result (Span, String) (list/List (list/List LoanNode))
-extract-alts-loans context metas alts rev-acc = case alts of
-  CAlternative _ _ body rest ->
-    case extract-term-loans context metas body of
+extract-prefix: TypingContext -> MetaMap -> list/List (Option Nat, CoreTerm) -> list/List LoanNode -> Result (Span, String) (list/List LoanNode)
+extract-prefix context metas prefix acc = case prefix of
+  [] -> Ok acc
+  (binder, term) : rest -> case extract-term-loans-acc context metas term acc of
+    Err e -> Err e
+    Ok nodes -> extract-prefix context metas rest (case binder of Some id -> bind-retained id nodes; None -> nodes)
+
+#[diverges]
+extract-row-loans: TypingContext -> MetaMap -> MatchScope -> History -> Span -> CorePattern -> CoreTerm -> Result (Span, String) (History, list/List LoanNode)
+extract-row-loans context metas scope (History taken guarded) sp pattern body =
+  let incoming = arrival-nodes context metas scope pattern taken guarded
+  in case guarded-row body of
+    None -> case extract-term-loans context metas body of
       Err e -> Err e
-      Ok bn -> extract-alts-loans context metas rest (bn : rev-acc)
+      Ok nodes -> Ok (History (pattern : taken) guarded, incoming <> nodes)
+    Some (prefix, success) -> case extract-prefix context metas prefix [] of
+      Err e -> Err e
+      Ok rev-prefix -> case extract-term-loans-acc context metas success rev-prefix of
+        Err e -> Err e
+        Ok rev-nodes ->
+          let row = GuardedRow sp pattern (reverse rev-prefix)
+          in Ok (History taken (row : guarded), incoming <> reverse rev-nodes)
+
+#[diverges]
+extract-alts-loans: TypingContext -> MetaMap -> CoreTerm -> History -> list/List (list/List LoanNode) -> Result (Span, String) (list/List (list/List LoanNode))
+extract-alts-loans context metas alts history rev-acc = case alts of
+  CAlternative sp pattern body rest -> case extract-row-loans context metas CaseArms history sp pattern body of
+    Err e -> Err e
+    Ok (next, arm) -> extract-alts-loans context metas rest next (arm : rev-acc)
   _ -> Ok (reverse rev-acc)
+
+rebind-access: (Nat -> Option Nat) -> DirectAccess -> Option DirectAccess
+rebind-access carry acc = case carry (acc.da-local) of
+  Some id -> Some (DirectAccess id (acc.da-name) (acc.da-path) (acc.da-kind) (acc.da-span))
+  None -> None
+
+#[diverges]
+rebind-nodes: (Nat -> Option Nat) -> list/List LoanNode -> list/List LoanNode
+rebind-nodes carry = filter-map (\node -> case node of
+  LNUse lid name path sp -> (case carry lid of Some id -> Some (LNUse id name path sp); None -> None)
+  LNBorrow lid name path is-mut reg esc sp -> (case carry lid of Some id -> Some (LNBorrow id name path is-mut reg esc sp); None -> None)
+  LNCall head args accs retained div sp ->
+    Some (LNCall (rebind-nodes carry head) (map (rebind-nodes carry) args)
+      (filter-map (rebind-access carry) accs) retained div sp)
+  LNBindRetained lid regs -> (case carry lid of Some id -> Some (LNBindRetained id regs); None -> None)
+  LNBranch arms -> Some (LNBranch (map (rebind-nodes carry) arms)))
+
+-- Rebind earlier accesses to the names in the current row. Opening a
+-- constructor consumes the whole value if a later pattern names it.
+-- Case arms share outer locals. Across equations, only arguments and
+-- the definition's opening values survive. Other ids are clause-local.
+shared-local: MatchScope -> Nat -> Option Nat
+shared-local scope id = case scope of
+  CaseArms -> Some id
+  Equations openings -> (case hash-map/lookup id openings of Some _ -> Some id; None -> None)
+
+entered-nodes: MatchScope -> CorePattern -> GuardedRow -> list/List LoanNode
+entered-nodes scope query (GuardedRow sp prior nodes) = case same-values prior query of
+  (shared, opened) ->
+    let accesses = case (scope, shared) of
+          (CaseArms, []) -> nodes
+          _ -> rebind-nodes (\id -> case lookup id shared of
+            Some target -> Some target
+            None -> shared-local scope id) nodes
+    in map (\id -> LNUse id "" [] sp) opened <> accesses
+
+-- A guard can read a shared local or borrow briefly without changing
+-- the state carried to the next row. Check the renamed nodes, including
+-- any move from opening a constructor. A diverging call has no normal
+-- successor, so its arm cannot stand in for an empty arm.
+#[diverges]
+preserves-loans: MetaMap -> LoanNode -> Bool
+preserves-loans metas node = case node of
+  LNUse id _ _ _ -> not (local-is-restricted id metas)
+  LNBorrow _ _ _ _ _ escapes _ -> not escapes
+  LNCall head args _ retained diverges _ -> case retained of
+    [] -> not diverges && all (preserves-loans metas) head && all (all (preserves-loans metas)) args
+    _ -> False
+  LNBindRetained _ _ -> False
+  LNBranch _ -> False
+
+-- Calls and their arguments run in sequence. A split stops only if
+-- every arm stops. This is independent of which names the next row uses.
+#[diverges]
+node-diverges: LoanNode -> Bool
+node-diverges node = case node of
+  LNCall head args _ _ diverges _ -> diverges || any node-diverges head || any (any node-diverges) args
+  LNBranch arms -> all (any node-diverges) arms
+  _ -> False
+
+-- A conflict between two prefixes is checked at the later guard. At
+-- this row we need the union of possible moves and live loans. Joining
+-- the prefixes separately avoids sequencing disjoint guards. Replay
+-- even read-only prefixes here: this row can keep an outer borrow live.
+-- A bypass path contributes the unchanged state to the join.
+arrival-nodes: TypingContext -> MetaMap -> MatchScope -> CorePattern -> list/List CorePattern -> list/List GuardedRow -> list/List LoanNode
+arrival-nodes context metas scope query taken guarded = case guarded of
+  [] -> []
+  _ ->
+    let datas = context.data-map
+        entered = reverse (filter (\(GuardedRow _ prior _) -> passes datas taken query prior) guarded)
+        arms = map (entered-nodes scope query) entered
+        joined = case arms of [] -> []; [only] -> only; _ -> [LNBranch arms]
+    in if all (all (preserves-loans metas)) arms then joined
+       else
+         let covered = map (\p -> [p]) taken
+             matches = map (\(GuardedRow _ prior _) -> [prior]) entered
+         in if useful datas (covered <> matches) [query] then [LNBranch ([] : arms)]
+           else case arms of
+             [only] -> only
+             _ ->
+               -- A returning guard cannot restore a path that must also
+               -- enter a diverging guard. An empty split has no successor.
+               let blocked = filter-map (\(GuardedRow _ prior prefix) ->
+                     if any node-diverges prefix then Some [prior] else None) entered
+               in case blocked of
+                 [] -> joined
+                 _ -> if useful datas (covered <> blocked) [query] then joined else [LNBranch arms, LNBranch []]
 
 #[diverges]
 extract-term-list-loans-acc: TypingContext -> MetaMap -> list/List CoreTerm -> list/List LoanNode -> Result (Span, String) (list/List LoanNode)
@@ -756,7 +851,6 @@ local-all-regions id metas extra =
       ext-regs = case hash-map/lookup id extra of Some rs -> rs; None -> []
   in union-strs ext-regs base-regs
 
-#[diverges]
 used-by-other-in-seq: Nat -> String -> list/List LoanNode -> MetaMap -> HashMap Nat (list/List String) -> Bool
 used-by-other-in-seq root reg nodes metas extra = case nodes of
   [] -> False
@@ -874,7 +968,6 @@ find-direct-conflict a bs metas = case bs of
                    "conflicting arguments in call: cannot borrow `" <> place <> "` exclusively (`Mut`) and as `Ref` in the same call"
            in Some (b.da-span, msg)
 
-#[diverges]
 walk-loan-seq: list/List LoanNode -> list/List (list/List LoanNode) -> list/List String -> list/List String -> MetaMap -> HashMap Nat (list/List String) -> list/List (Nat, LiveState) -> list/List ActiveLoan -> Result (Span, String) (Bool, list/List (Nat, LiveState), list/List ActiveLoan)
 walk-loan-seq nodes cont-stack exit-regs pinned-regs metas extra states loans = case nodes of
   [] -> Ok (False, states, loans)
@@ -888,7 +981,6 @@ walk-loan-seq nodes cont-stack exit-regs pinned-regs metas extra states loans = 
           Err e -> Err e
           Ok (rest-div, states2, loans2) -> Ok (step-div || rest-div, states2, loans2)
 
-#[diverges]
 step-loan-node: LoanNode -> list/List LoanNode -> list/List (list/List LoanNode) -> list/List String -> list/List String -> MetaMap -> HashMap Nat (list/List String) -> list/List (Nat, LiveState) -> list/List ActiveLoan -> Result (Span, String) (Bool, list/List (Nat, LiveState), list/List ActiveLoan)
 step-loan-node node rest cont-stack exit-regs pinned-regs metas extra states loans = case node of
   LNUse lid lname path sp ->
@@ -946,7 +1038,6 @@ step-loan-node node rest cont-stack exit-regs pinned-regs metas extra states loa
             joined-ln = dedup-active-loans (concat-map (\x -> x) cont-loans) []
         in Ok (False, joined-st, joined-ln)
 
-#[diverges]
 walk-call-arg-seqs: list/List (list/List LoanNode) -> list/List (list/List LoanNode) -> list/List String -> list/List String -> MetaMap -> HashMap Nat (list/List String) -> list/List (Nat, LiveState) -> list/List ActiveLoan -> Result (Span, String) (Bool, list/List (Nat, LiveState), list/List ActiveLoan)
 walk-call-arg-seqs arg-nss tail-stack exit-regs pinned-regs metas extra states loans = case arg-nss of
   [] -> Ok (False, states, loans)
@@ -959,7 +1050,6 @@ walk-call-arg-seqs arg-nss tail-stack exit-regs pinned-regs metas extra states l
           Err e -> Err e
           Ok (d2, st2, ln2) -> Ok (d1 || d2, st2, ln2)
 
-#[diverges]
 walk-branch-arms: list/List (list/List LoanNode) -> list/List (list/List LoanNode) -> list/List String -> list/List String -> MetaMap -> HashMap Nat (list/List String) -> list/List (Nat, LiveState) -> list/List ActiveLoan -> list/List (list/List (Nat, LiveState)) -> list/List (list/List ActiveLoan) -> Result (Span, String) (list/List (list/List (Nat, LiveState)), list/List (list/List ActiveLoan))
 walk-branch-arms arms branch-stack exit-regs pinned-regs metas extra states loans acc-st acc-ln = case arms of
   [] -> Ok (acc-st, acc-ln)
@@ -1026,32 +1116,24 @@ opening-exit-regions pairs acc = case pairs of
   [] -> acc
   (_, ty) : rest -> opening-exit-regions rest (collect-utype-regions ty acc)
 
-clause-loan-error: TypingContext -> Bool -> UType -> list/List (Nat, UType) -> list/List String -> CoreClause -> Option (Span, String)
-clause-loan-error context sig-relevant opened-ty openings exit-regs clause = case clause of
-  CoreClause _ patterns body ->
-    if not sig-relevant && not (any (pattern-needs-loan-check context) patterns) && not (term-needs-loan-check context body) then
-      None
-    else
-      let m0 = opening-metas context openings empty
-          m1 = clause-param-metas context opened-ty patterns m0
-          metas = collect-term-metas context body m1
-      in case extract-term-loans context metas body of
-        Err err -> Some err
-        Ok root-nodes ->
-          case root-nodes of
-            [] -> None
-            _ ->
-              let extra = extend-bound-retained root-nodes empty in
-              case walk-loan-seq root-nodes [] exit-regs [] metas extra [] [] of
-                Err err -> Some err
-                Ok _ -> None
+clause-needs-loan-check: TypingContext -> CoreClause -> Bool
+clause-needs-loan-check context (CoreClause _ patterns body) =
+  any (pattern-needs-loan-check context) patterns || term-needs-loan-check context body
 
-clauses-loan-error: TypingContext -> Bool -> UType -> list/List (Nat, UType) -> list/List String -> list/List CoreClause -> Option (Span, String)
-clauses-loan-error context sig-relevant opened-ty openings exit-regs clauses = case clauses of
+clauses-loan-error: TypingContext -> UType -> MetaMap -> list/List String -> History -> list/List CoreClause -> Option (Span, String)
+clauses-loan-error context opened-ty openings exit-regs history clauses = case clauses of
   [] -> None
-  c : rest -> case clause-loan-error context sig-relevant opened-ty openings exit-regs c of
-    Some err -> Some err
-    None -> clauses-loan-error context sig-relevant opened-ty openings exit-regs rest
+  (CoreClause sp patterns body) : rest ->
+    let params = clause-param-metas context opened-ty patterns openings
+        metas = collect-term-metas context body params
+        pattern = guard-row sp patterns
+    in case extract-row-loans context metas (Equations openings) history sp pattern body of
+      Err err -> Some err
+      Ok (next, nodes) ->
+        let extra = extend-bound-retained nodes empty
+        in case walk-loan-seq nodes [] exit-regs [] metas extra [] [] of
+          Err err -> Some err
+          Ok _ -> clauses-loan-error context opened-ty openings exit-regs next rest
 
 loans-definition-error: TypingContext -> CoreDefinition -> Option (Span, String)
 loans-definition-error raw-context d =
@@ -1059,5 +1141,8 @@ loans-definition-error raw-context d =
       declared = scheme-body (d.scheme)
       opened = substitute-bound (d.openings) declared
       sig-relevant = utype-needs-loan-check context opened || any (\p -> case p of (_, t) -> utype-needs-loan-check context t) (d.openings)
-      exit-regs = collect-utype-regions opened (opening-exit-regions (d.openings) [])
-  in clauses-loan-error context sig-relevant opened (d.openings) exit-regs (d.clauses)
+  in if sig-relevant || any (clause-needs-loan-check context) (d.clauses) then
+       let exit-regs = collect-utype-regions opened (opening-exit-regions (d.openings) [])
+           openings = opening-metas context (d.openings) empty
+       in clauses-loan-error context opened openings exit-regs (History [] []) (d.clauses)
+     else None

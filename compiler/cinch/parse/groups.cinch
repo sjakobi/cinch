@@ -1,0 +1,252 @@
+-- Large, single-file blocks can be wider than all other modules combined.
+-- Scan leading header declarations once, then partition the body only at
+-- real top-level declaration separators in the layout flag column (never
+-- between an attribute and its subject, and never inside nested blocks).
+-- Every worker gets a disjoint token slice; block-wide constructs, recovery,
+-- and cross-chunk hint collisions fall back verbatim to the ordinary path.
+import algebra/semigroup
+import cinch/ast (
+  DBenchAttr, DCapability, DCompileFailAttr, DData, DDataFamily, DDataInstance, DExport, DFixity,
+  DForeign, DFun, DImport, DInlineHint, DInstance, DMutateAttr, DPrim, DRecord, DRefine, DSig,
+  DTestAttr, DTypeFamily, DTypeInstance, DTypeSlots, DUnrollHint, DWrapperLayout, Decl
+)
+import cinch/parse/decl (parse-block)
+import cinch/parse/temporal-attribute (is-contract-attribute)
+import cinch/parse/token (Fix)
+import cinch/parse/token-soa (TokenTable, declaration-end, token-at, tokens-before)
+import cinch/parse/type (POk, is-punct-t)
+import cinch/soa/index (u64-to-nat-clamped)
+import data/bool
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
+import data/list (all, length-nat, reverse, split-at)
+import data/list as list
+import data/nat (checked-div, saturating-sub)
+import data/result (Ok)
+import data/string (from-bytes, to-bytes)
+import text/lex (LToken, TAttr, TEOF, TPunct, TVar, TWord, lt-token, lt-virtual)
+import text/scan (string-starts-with)
+
+export parse-simple-groups
+
+is-header-word: String -> Bool
+is-header-word w =
+  w == "import" || w == "export" || w == "infix" || w == "infixl" || w == "infixr"
+
+is-safe-body-word: String -> Bool
+is-safe-body-word w =
+  w == "data" || w == "instance" || w == "type" || w == "foreign" || w == "prim" || is-header-word w
+
+-- Contextual keywords with block-wide semantics or earlier-declaration
+-- lookback (`query`, `when`, `machine`, `refines`) stay on the ordinary path.
+is-safe-var-head: String -> Bool
+is-safe-var-head name =
+  name /= "query" && name /= "when" && name /= "machine" && name /= "refines"
+
+-- Advance past leading header declarations (`import`, `export`, `infix*`)
+-- and their separators. Returns the index where the body begins, or `None`
+-- on malformed structure (no progress or early block closer).
+#[decreases(end - i)]
+scan-header: TokenTable -> Nat -> Nat -> Option Nat
+scan-header table i end =
+  if i >= end then Some end
+  else case lt-token (token-at table i) of
+    TPunct ";" -> scan-header table (i + 1) end
+    TWord w | is-header-word w ->
+      let next = declaration-end table i end in
+      if next <= i || next > end then None
+      else if next == end then Some end
+      else if is-punct-t (lt-token (token-at table next)) ";" then scan-header table (next + 1) end
+      else None
+    _ -> Some i
+
+-- Exclusive end of one safe non-attribute top-level declaration at `i`.
+scan-subject-end: TokenTable -> Nat -> Nat -> Option Nat
+scan-subject-end table i end = case lt-token (token-at table i) of
+  TVar name | is-safe-var-head name ->
+    let next = declaration-end table i end in
+    if next <= i || next > end then None else Some next
+  TWord w | is-safe-body-word w ->
+    let next = declaration-end table i end in
+    if next <= i || next > end then None else Some next
+  _ -> None
+
+-- After a `TAttr`, consume virtual `;` layout separators and any stacked
+-- local `TAttr`s together with their subject declaration as one atomic unit.
+#[decreases(end - i)]
+scan-attr-tail: TokenTable -> Nat -> Nat -> Option Nat
+scan-attr-tail table i end =
+  if i >= end then None
+  else
+    let t = token-at table i in
+    case lt-token t of
+      TPunct ";" | lt-virtual t -> scan-attr-tail table (i + 1) end
+      TAttr text ->
+        if is-contract-attribute text then None
+        else scan-attr-tail table (i + 1) end
+      _ -> scan-subject-end table i end
+
+scan-body-decl-end: TokenTable -> Nat -> Nat -> Option Nat
+scan-body-decl-end table i end = case lt-token (token-at table i) of
+  TAttr text ->
+    if is-contract-attribute text then None
+    else scan-attr-tail table (i + 1) end
+  _ -> scan-subject-end table i end
+
+-- Preserve the actual separator at the end of each non-final group.
+-- That token, not the synthetic block closer, determines its last span.
+#[decreases(end - i)]
+partition-body: TokenTable -> Nat -> Nat -> Nat -> Nat -> list/List (list/List LToken) -> Option (list/List (list/List LToken))
+partition-body table i end start width acc =
+  if i >= end then
+    if start < end then
+      let final = token-at table 0 : tokens-before table start end [token-at table end]
+      in Some (reverse (final : acc))
+    else Some (reverse acc)
+  else case lt-token (token-at table i) of
+    TPunct ";" -> partition-body table (i + 1) end start width acc
+    _ -> case scan-body-decl-end table i end of
+      None -> None
+      Some next ->
+        if next <= i || next > end then None
+        else if next == end then partition-body table next end start width acc
+        else if not (is-punct-t (lt-token (token-at table next)) ";") then None
+        else if saturating-sub next start < width then partition-body table (next + 1) end start width acc
+        else
+          let group = token-at table 0 : tokens-before table start (next + 1) [token-at table end]
+          in partition-body table (next + 1) end (next + 1) width (group : acc)
+
+-- Only declarations whose block-local parse and `finish-declarations`
+-- behavior are independent of sibling chunks stay on the parallel path.
+-- Any recovered `DUnmodeled`, error hint, `recurrence:`, or block-wide
+-- construct fails here and falls back verbatim to `ordinary ()`.
+safe-decl: Decl -> Bool
+safe-decl d = case d of
+  DFun _ _ _ -> True
+  DSig _ _ _ -> True
+  DData _ _ _ _ -> True
+  DRecord _ _ _ _ -> True
+  DDataFamily _ _ _ -> True
+  DDataInstance _ _ _ _ -> True
+  DTypeFamily _ _ _ _ _ _ -> True
+  DTypeInstance _ _ _ _ -> True
+  DRefine _ _ _ _ _ -> True
+  DTypeSlots _ _ _ _ -> True
+  DInstance _ _ _ _ _ _ -> True
+  DImport _ _ _ _ _ _ _ -> True
+  DExport _ _ _ -> True
+  DFixity _ _ _ _ -> True
+  DForeign _ _ _ _ _ _ -> True
+  DPrim _ _ _ _ _ -> True
+  DWrapperLayout _ _ _ _ -> True
+  DCapability _ _ -> True
+  DInlineHint _ name (Ok value) -> name /= "" && not (string-starts-with "recurrence:" value)
+  DUnrollHint _ name (Ok _) -> name /= ""
+  DTestAttr _ _ (Ok _) -> True
+  DBenchAttr _ _ (Ok _) -> True
+  DCompileFailAttr _ _ (Ok _) -> True
+  DMutateAttr _ _ (Ok _) -> True
+  _ -> False
+
+hint-owner-name: Decl -> Option String
+hint-owner-name d = case d of
+  DInlineHint _ name _ -> Some name
+  DUnrollHint _ name _ -> Some name
+  _ -> None
+
+-- `function-hint-decl` checks duplicate hints against earlier hints for the
+-- same owner in the block's `History`. Requiring pairwise-disjoint hint
+-- owners across chunks guarantees identical duplicate-hint diagnostics.
+check-chunk-hints: list/List Decl -> HashMap String Bool -> HashMap String Bool -> Option (HashMap String Bool)
+check-chunk-hints ds seen local = case ds of
+  [] -> Some seen
+  d : rest -> case hint-owner-name d of
+    None -> check-chunk-hints rest seen local
+    Some name ->
+      if name == "" then None
+      else case hash-map/lookup name local of
+        Some _ -> check-chunk-hints rest seen local
+        None -> case hash-map/lookup name seen of
+          Some _ -> None
+          None -> check-chunk-hints rest (hash-map/insert name True seen) (hash-map/insert name True local)
+
+disjoint-hint-owners: list/List (list/List Decl) -> HashMap String Bool -> Bool
+disjoint-hint-owners chunks seen = case chunks of
+  [] -> True
+  ds : rest -> case check-chunk-hints ds seen hash-map/empty of
+    Some next -> disjoint-hint-owners rest next
+    None -> False
+
+push-rev: list/List Decl -> list/List Decl -> list/List Decl
+push-rev ds acc = case ds of
+  [] -> acc
+  d : rest -> push-rev rest (d : acc)
+
+flatten-chunks-rev: list/List (list/List Decl) -> list/List Decl -> list/List Decl
+flatten-chunks-rev chunks acc = case chunks of
+  [] -> reverse acc
+  ds : rest -> flatten-chunks-rev rest (push-rev ds acc)
+
+parse-one-group: Bytes -> list/List (String, Fix) -> list/List LToken -> Option (list/List Decl)
+parse-one-group src fix group = case parse-block group src fix of
+  POk ds [] | all safe-decl ds -> Some ds
+  _ -> None
+
+parse-header-prefix: TokenTable -> Nat -> Nat -> Bytes -> list/List (String, Fix) -> Option (list/List Decl)
+parse-header-prefix table header-end end src fix =
+  if header-end <= 1 then Some []
+  else
+    let header-group = token-at table 0 : tokens-before table 1 header-end [token-at table end]
+    in parse-one-group src fix header-group
+
+#[diverges]
+parse-pair: String -> list/List (String, Fix) -> Nat -> list/List (list/List LToken) %1 -> list/List (list/List LToken) %1 -> Option (list/List (list/List Decl))
+parse-pair text fix count left right =
+  case parBoth (\() -> parse-groups text fix (count / 2) left)
+               (\() -> parse-groups text fix (saturating-sub count (count / 2)) right) of
+    (Some a, Some b) -> Some (a <> b)
+    _ -> None
+
+#[diverges]
+parse-groups: String -> list/List (String, Fix) -> Nat -> list/List (list/List LToken) -> Option (list/List (list/List Decl))
+parse-groups text fix count groups = case groups of
+  [] -> None
+  group : [] -> case parse-one-group (to-bytes text) fix group of
+    Some ds -> Some [ds]
+    None -> None
+  _ -> case split-at (count / 2) groups of
+    (left, right) -> parse-pair text fix count left right
+
+parse-simple-groups: TokenTable -> Bytes -> Nat -> list/List (String, Fix) -> Option (list/List Decl, LToken)
+parse-simple-groups table src workers fix =
+  let count = u64-to-nat-clamped table.count in
+  if count < 4096 || workers == 1 then None
+  else
+    let end = count - 2
+        eof = token-at table (count - 1)
+    in case lt-token eof of
+      TEOF | is-punct-t (lt-token (token-at table 0)) "{" && is-punct-t (lt-token (token-at table end)) "}" ->
+        (case scan-header table 1 end of
+          Some body-start ->
+            let body-count = saturating-sub end body-start
+                budget = if workers == 0 then 16 else 2 * workers
+                raw-width = case checked-div body-count budget of Some n -> n; None -> body-count
+                width = if raw-width < 1024 then 1024 else raw-width
+            in if body-count < 2048 then None
+               else case partition-body table body-start end body-start width [] of
+                 Some groups -> case groups of
+                   _ : _ : _ -> case parse-header-prefix table body-start end src fix of
+                     Some header-ds -> case from-bytes src of
+                       Some text -> case parse-groups text fix (length-nat groups) groups of
+                         Some body-chunks ->
+                           let all-chunks = if body-start <= 1 then body-chunks else header-ds : body-chunks
+                           in if disjoint-hint-owners all-chunks hash-map/empty then
+                                Some (flatten-chunks-rev all-chunks [], eof)
+                              else None
+                         None -> None
+                       None -> None
+                     None -> None
+                   _ -> None
+                 None -> None
+          None -> None)
+      _ -> None

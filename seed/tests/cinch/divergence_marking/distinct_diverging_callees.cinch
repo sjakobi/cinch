@@ -1,0 +1,19 @@
+#[diverges]
+zeta: Nat -> Nat
+zeta n = zeta n
+
+#[diverges]
+alpha: Nat -> Nat
+alpha n = alpha n
+
+#[diverges]
+middle: Nat -> Nat
+middle n = middle n
+
+#[deny(undeclared-diverges)]
+dispatch: Nat -> Nat
+dispatch n = zeta (zeta (alpha (middle (alpha (zeta n)))))
+
+main: Int
+main = 0
+-- expect: refuse "may diverge through"

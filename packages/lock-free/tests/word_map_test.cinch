@@ -1,0 +1,49 @@
+import data/machine
+import lock-free/word-map
+
+export main
+
+-- Both writers target the last bucket. Exactly one must insert, and
+-- the other must return that value and leave its own value visible.
+race: forall r. Map -> [Async r, Cancel r, IO, MVar] Result LoadError (Write, Write)
+race table = withScope $ \s -> do
+  a <- spawn s (\() -> Ok (insert table 2 0))
+  b <- spawn s (\() -> Ok (insert table 2 (bit-not-u32 0)))
+  joinAllOrCancel s a b
+
+winner: Result LoadError (Write, Write) -> Option U32 -> Bool
+winner result value = case (result, value) of
+  (Ok (Added, Replaced old), Some last) -> old == 0 && last == bit-not-u32 0
+  (Ok (Replaced old, Added), Some last) -> old == bit-not-u32 0 && last == 0
+  _ -> False
+
+-- Insert two more colliding keys and check wraparound. A full table
+-- must still allow replacement, and an unsuccessful probe must terminate.
+collisions: Map -> [MVar] Bool
+collisions table = do
+  a <- insert table 5 17
+  b <- insert table 8 18
+  c <- insert table 11 19
+  d <- insert table 8 20
+  x <- lookup table 5
+  y <- lookup table 8
+  z <- lookup table 11
+  case (a, b, c, d, x, y, z) of
+    (Added, Added, Full, Replaced old, Some i, Some j, None) ->
+      old == 18 && i == 17 && j == 20
+    _ -> False
+
+main: [Async r, Cancel r, IO, MVar] Int
+main = do
+  zero <- empty 0
+  full <- insert zero 0 1
+  table <- empty 3
+  bad <- insert table (bit-not-u32 0) 7
+  missing <- lookup table (bit-not-u32 0)
+  first <- lookup table 2
+  result <- race table
+  ok <- collisions table
+  last <- lookup table 2
+  case (full, bad, missing, first) of
+    (Full, InvalidKey, None, None) -> if winner result last && ok then 0 else 1
+    _ -> 2

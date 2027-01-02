@@ -1,0 +1,33 @@
+-- expect: check
+-- On Stage 3, checking this took time exponential in the number of `let`s.
+append: List Int -> List Int -> List Int
+append xs ys = case xs of
+  Nil -> ys
+  Cons x rest -> Cons x (append rest ys)
+
+chain: List Int -> List Int -> List Int
+chain xs0 ys =
+  let xs1 = append xs0 ys in
+  let xs2 = append xs1 ys in
+  let xs3 = append xs2 ys in
+  let xs4 = append xs3 ys in
+  let xs5 = append xs4 ys in
+  let xs6 = append xs5 ys in
+  let xs7 = append xs6 ys in
+  let xs8 = append xs7 ys in
+  let xs9 = append xs8 ys in
+  let xs10 = append xs9 ys in
+  let xs11 = append xs10 ys in
+  let xs12 = append xs11 ys in
+  let xs13 = append xs12 ys in
+  let xs14 = append xs13 ys in
+  let xs15 = append xs14 ys in
+  let xs16 = append xs15 ys in
+  let xs17 = append xs16 ys in
+  let xs18 = append xs17 ys in
+  let xs19 = append xs18 ys in
+  let xs20 = append xs19 ys in
+  xs20
+
+main: Int
+main = 0

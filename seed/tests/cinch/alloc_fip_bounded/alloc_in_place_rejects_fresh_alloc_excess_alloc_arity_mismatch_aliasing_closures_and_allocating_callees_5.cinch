@@ -1,5 +1,6 @@
 -- expect: refuse "in-place"
-#[alloc("in-place")]
+import mem/heap (in-place)
+#[in-place]
 mkLam: Int -> Int
 mkLam x = let f = \y -> y + 1 in f x
 

@@ -53,15 +53,36 @@ pub(crate) fn yield_now() {}
 /// The thread's stack is guarded like the program's, so overflowing it
 /// is the `Exhausted` exit, and a refused thread is one too.
 pub(crate) fn spawn(task: Arc<TaskState>, body: Box<dyn FnOnce() + Send>) {
+    crate::waker::cinch_runtime_activate();
     crate::small::disable_fast_sole();
+    let parent_rt = crate::waker::current_active();
+    let inherited_rt = crate::waker::ActiveRuntime {
+        backend: parent_rt.backend,
+        custom_sched_word: parent_rt.custom_sched_word,
+        custom_driver_id: parent_rt.custom_driver_id,
+        active_waker_ptr: 0,
+    };
     std::thread::Builder::new()
         .stack_size(crate::task::TASK_STACK_BYTES)
         .spawn(move || {
+            crate::waker::swap_active(inherited_rt);
             task.set_parker(crate::park::Parker::of(current()));
             crate::task::swap_current(Some(task));
             crate::stack::guarded(body)
         })
         .unwrap_or_else(|e| crate::stack::spawn_refused(&e));
+}
+
+pub(crate) fn is_fiber_context() -> bool {
+    false
+}
+
+pub(crate) fn has_spawned_fibers() -> bool {
+    false
+}
+
+pub(crate) fn is_scheduler_thread() -> bool {
+    false
 }
 
 /// A blocking call already blocks only its own thread.

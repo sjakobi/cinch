@@ -19,6 +19,7 @@ import data/bool
 import data/core
 import data/machine
 import engine/types
+import mem/heap (no-alloc)
 import net/http/proxy/maglev (Table, backend-set-health, empty-slot, hash1, hash2, table-valid)
 import net/http/proxy/maglev as maglev
 import prim/atomic

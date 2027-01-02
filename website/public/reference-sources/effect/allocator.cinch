@@ -15,12 +15,13 @@
 -- evacuated into the enclosing allocator before teardown; cross-allocator
 -- transfer inside a scope is performed explicitly via `evacuate` and
 -- `evacuate-global`.
-import data/core (Result, Ok, Err)
+import data/core (Err, Ok, Result)
 import data/machine (checked-u64-to-i64, u32-to-nat, wrapping-shr-u64, wrapping-u64-to-u32)
-import data/nat (from-i64, add, mul)
-import data/option (Option, Some, None)
+import data/nat (add, from-i64, mul)
+import data/option (None, Option, Some)
 import effect/arena (BudgetError, Exhausted)
 import relation/ord
+
 export Allocator, BudgetError, Exhausted
 export with-global-allocator, with-bump-allocator, with-fixed-buffer-allocator
 export with-pool-allocator, with-budget-allocator, with-custom-allocator

@@ -6,29 +6,36 @@
 -- `Effect.Http.Server` can mount their handlers directly on `Net.Http.Server`
 -- while performance-critical hot routes stay on the Tier-1 `#[no-alloc]` path.
 
-import net/http/server as http-server
-import data/bytes as bytes
-import data/list as list
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import effect/http/server (Handler, run-handler)
 import effect/io
 import engine/timer
 import engine/types
 import net/http/server (
-  ct-kind-plain, ct-kind-custom, t1w-flag-none, Tier1Request, Tier1Response, Server, clock)
-import net/http/types (HeaderPair, status-of, method-from-u8, method-name, hdr-host)
+  Server, Tier1Request, Tier1Response, clock, ct-kind-custom, ct-kind-plain, t1w-flag-none
+)
+import net/http/server as http-server
+import net/http/types (HeaderPair, hdr-host, method-from-u8, method-name, status-of)
 import net/http/v1/conn
 import net/http/v1/parser
 import net/http/v3/frame
 import prim/atomic
-import text/http (WireRequest, WireResponse, new-request, req-add-header, req-with-host, resp-status, resp-headers, resp-header, resp-body, header-to-pairs)
+import text/http (
+  WireRequest, WireResponse, header-to-pairs, new-request, req-add-header, req-with-host, resp-body,
+  resp-header, resp-headers, resp-status
+)
 
 -- DMA <-> Text.Http request/response conversion
 export request-from-dma, request-from-tier1
@@ -155,15 +162,15 @@ write-compat-alt-svc tx-base pos cap alt-port max-age =
     if lt-u32 rem 40 then wrapping-add-u32 cap 1
     else do
       let p = wrapping-add-i64 tx-base (u32-to-i64 pos)
-      raw-store-u8 p 65                              -- 'A'
-      raw-store-u8 (wrapping-add-i64 p 1) 108        -- 'l'
-      raw-store-u8 (wrapping-add-i64 p 2) 116        -- 't'
-      raw-store-u8 (wrapping-add-i64 p 3) 45         -- '-'
-      raw-store-u8 (wrapping-add-i64 p 4) 83         -- 'S'
-      raw-store-u8 (wrapping-add-i64 p 5) 118        -- 'v'
-      raw-store-u8 (wrapping-add-i64 p 6) 99         -- 'c'
-      raw-store-u8 (wrapping-add-i64 p 7) 58         -- ':'
-      raw-store-u8 (wrapping-add-i64 p 8) 32         -- ' '
+      raw-store-u8 p 65 -- 'A'
+      raw-store-u8 (wrapping-add-i64 p 1) 108 -- 'l'
+      raw-store-u8 (wrapping-add-i64 p 2) 116 -- 't'
+      raw-store-u8 (wrapping-add-i64 p 3) 45 -- '-'
+      raw-store-u8 (wrapping-add-i64 p 4) 83 -- 'S'
+      raw-store-u8 (wrapping-add-i64 p 5) 118 -- 'v'
+      raw-store-u8 (wrapping-add-i64 p 6) 99 -- 'c'
+      raw-store-u8 (wrapping-add-i64 p 7) 58 -- ':'
+      raw-store-u8 (wrapping-add-i64 p 8) 32 -- ' '
       let
         voff = wrapping-add-u32 pos 9
         ma = if eq-u32 max-age 0 then (86400: U32) else max-age

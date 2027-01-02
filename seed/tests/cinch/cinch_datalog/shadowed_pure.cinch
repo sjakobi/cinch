@@ -1,0 +1,15 @@
+-- expect: run 0
+import data/query as q
+import data/table (Closed, Table, from-list)
+
+data Entry = { code: Int } deriving (Eq)
+entries: Table Closed Entry
+entries = from-list [Entry { code = 7 }]
+
+project: (Int -> q/Query Int) -> Int -> Option Int
+project pure key = q/one $ do
+  row <- q/by (.code) key entries
+  pure row.code
+
+main: Int
+main = if project (\n -> q/singleton (n + 1)) 7 == Some 8 then 0 else 1

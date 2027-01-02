@@ -25,7 +25,7 @@ Checked bulk copies write percent triplets and ordinary runs.
 # Types
 
 <article class="doc-entry" id="t-Encoding">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoding</strong></code><span class="doc-sig-links"><a href="#t-Encoding" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L24" title="View source at line 24">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Encoding</strong></code><span class="doc-sig-links"><a href="#t-Encoding" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L27" title="View source at line 27">Source</a></span></div>
 <div class="doc-body">
 
 The independent byte grammar of one URL component.
@@ -37,7 +37,7 @@ The independent byte grammar of one URL component.
 # Values
 
 <article class="doc-entry" id="v-escape">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/codec/#t-Encoding" title="text/url/codec.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-escape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L275" title="View source at line 275">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/codec/#t-Encoding" title="text/url/codec.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-escape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L278" title="View source at line 278">Source</a></span></div>
 <div class="doc-body">
 
 Encode one complete component into fresh bytes, preserving no caller aliases.
@@ -46,7 +46,7 @@ Encode one complete component into fresh bytes, preserving no caller aliases.
 </article>
 
 <article class="doc-entry" id="v-escaped-length">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">escaped-length</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/codec/#t-Encoding" title="text/url/codec.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-escaped-length" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L186" title="View source at line 186">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">escaped-length</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/codec/#t-Encoding" title="text/url/codec.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-escaped-length" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L189" title="View source at line 189">Source</a></span></div>
 <div class="doc-body">
 
 Exact percent-encoded byte count; query-space substitution does not change length.
@@ -55,7 +55,7 @@ Exact percent-encoded byte count; query-space substitution does not change lengt
 </article>
 
 <article class="doc-entry" id="v-path-escape">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">path-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-path-escape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L477" title="View source at line 477">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">path-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-path-escape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L480" title="View source at line 480">Source</a></span></div>
 <div class="doc-body">
 
 Escape one arbitrary-byte path segment, including every slash inside the segment.
@@ -64,7 +64,7 @@ Escape one arbitrary-byte path segment, including every slash inside the segment
 </article>
 
 <article class="doc-entry" id="v-path-escape-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">path-escape-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-path-escape-text" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L493" title="View source at line 493">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">path-escape-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-path-escape-text" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L496" title="View source at line 496">Source</a></span></div>
 <div class="doc-body">
 
 Escape UTF-8 text as an ASCII path segment; decoding remains byte based.
@@ -73,7 +73,7 @@ Escape UTF-8 text as an ASCII path segment; decoding remains byte based.
 </article>
 
 <article class="doc-entry" id="v-path-unescape">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">path-unescape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-path-unescape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L481" title="View source at line 481">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">path-unescape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-path-unescape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L484" title="View source at line 484">Source</a></span></div>
 <div class="doc-body">
 
 Percent-decode a path component without treating plus as a space.
@@ -82,7 +82,7 @@ Percent-decode a path component without treating plus as a space.
 </article>
 
 <article class="doc-entry" id="v-query-escape">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">query-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-query-escape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L485" title="View source at line 485">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">query-escape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-query-escape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L488" title="View source at line 488">Source</a></span></div>
 <div class="doc-body">
 
 Escape one arbitrary-byte query key or value, using plus for space.
@@ -91,7 +91,7 @@ Escape one arbitrary-byte query key or value, using plus for space.
 </article>
 
 <article class="doc-entry" id="v-query-escape-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">query-escape-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-query-escape-text" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L497" title="View source at line 497">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">query-escape-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-query-escape-text" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L500" title="View source at line 500">Source</a></span></div>
 <div class="doc-body">
 
 Escape UTF-8 text as an ASCII query component; decoding remains byte based.
@@ -100,7 +100,7 @@ Escape UTF-8 text as an ASCII query component; decoding remains byte based.
 </article>
 
 <article class="doc-entry" id="v-query-unescape">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">query-unescape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-query-unescape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L489" title="View source at line 489">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">query-unescape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-query-unescape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L492" title="View source at line 492">Source</a></span></div>
 <div class="doc-body">
 
 Decode a query key or value, mapping plus to space and retaining arbitrary decoded bytes.
@@ -109,7 +109,7 @@ Decode a query key or value, mapping plus to space and retaining arbitrary decod
 </article>
 
 <article class="doc-entry" id="v-unescape">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unescape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/codec/#t-Encoding" title="text/url/codec.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-unescape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L412" title="View source at line 412">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unescape</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/codec/#t-Encoding" title="text/url/codec.Encoding">Encoding</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-unescape" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L415" title="View source at line 415">Source</a></span></div>
 <div class="doc-body">
 
 Decode a complete component to fresh arbitrary bytes, or return a precise failure without partial output.
@@ -118,7 +118,7 @@ Decode a complete component to fresh arbitrary bytes, or return a precise failur
 </article>
 
 <article class="doc-entry" id="v-unescape-fragment-hint">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unescape-fragment-hint</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-unescape-fragment-hint" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L473" title="View source at line 473">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unescape-fragment-hint</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-unescape-fragment-hint" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L476" title="View source at line 476">Source</a></span></div>
 <div class="doc-body">
 
 Decode a raw fragment hint only when its pchar spellings and percent triplets are valid.
@@ -127,7 +127,7 @@ Decode a raw fragment hint only when its pchar spellings and percent triplets ar
 </article>
 
 <article class="doc-entry" id="v-unescape-path-hint">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unescape-path-hint</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-unescape-path-hint" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L469" title="View source at line 469">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">unescape-path-hint</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/url/error/#t-Failure" title="text/url/error.Failure">Failure</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-unescape-path-hint" title="Permalink">#</a><a href="/packages/stdlib/text/url/codec/source/#L472" title="View source at line 472">Source</a></span></div>
 <div class="doc-body">
 
 Decode a raw path hint only when its pchar spellings and percent triplets are valid.

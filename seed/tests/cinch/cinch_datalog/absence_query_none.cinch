@@ -1,0 +1,8 @@
+-- expect: refuse "E-QUERY-STRATIFY"
+import data/query as q
+
+query cycle: Int -> q/Query Int
+cycle n = if q/none? (cycle n) then pure n else q/empty
+
+main: Int
+main = 0

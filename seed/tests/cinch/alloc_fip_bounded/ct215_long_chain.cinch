@@ -2,86 +2,87 @@
 -- when source order requires more than sixteen propagation passes.
 import data/list
 import data/int
+import mem/heap (in-place)
 
-#[alloc("in-place")]
+#[in-place]
 walk: List Int -> List Int
 walk xs = case xs of
   Nil -> Nil
   Cons x rest -> Cons (x + 1) (walk rest)
 
-#[alloc("in-place")]
+#[in-place]
 link0: List Int -> List Int
 link0 xs = link1 xs
 
-#[alloc("in-place")]
+#[in-place]
 link1: List Int -> List Int
 link1 xs = link2 xs
 
-#[alloc("in-place")]
+#[in-place]
 link2: List Int -> List Int
 link2 xs = link3 xs
 
-#[alloc("in-place")]
+#[in-place]
 link3: List Int -> List Int
 link3 xs = link4 xs
 
-#[alloc("in-place")]
+#[in-place]
 link4: List Int -> List Int
 link4 xs = link5 xs
 
-#[alloc("in-place")]
+#[in-place]
 link5: List Int -> List Int
 link5 xs = link6 xs
 
-#[alloc("in-place")]
+#[in-place]
 link6: List Int -> List Int
 link6 xs = link7 xs
 
-#[alloc("in-place")]
+#[in-place]
 link7: List Int -> List Int
 link7 xs = link8 xs
 
-#[alloc("in-place")]
+#[in-place]
 link8: List Int -> List Int
 link8 xs = link9 xs
 
-#[alloc("in-place")]
+#[in-place]
 link9: List Int -> List Int
 link9 xs = link10 xs
 
-#[alloc("in-place")]
+#[in-place]
 link10: List Int -> List Int
 link10 xs = link11 xs
 
-#[alloc("in-place")]
+#[in-place]
 link11: List Int -> List Int
 link11 xs = link12 xs
 
-#[alloc("in-place")]
+#[in-place]
 link12: List Int -> List Int
 link12 xs = link13 xs
 
-#[alloc("in-place")]
+#[in-place]
 link13: List Int -> List Int
 link13 xs = link14 xs
 
-#[alloc("in-place")]
+#[in-place]
 link14: List Int -> List Int
 link14 xs = link15 xs
 
-#[alloc("in-place")]
+#[in-place]
 link15: List Int -> List Int
 link15 xs = link16 xs
 
-#[alloc("in-place")]
+#[in-place]
 link16: List Int -> List Int
 link16 xs = link17 xs
 
-#[alloc("in-place")]
+#[in-place]
 link17: List Int -> List Int
 link17 xs = walk xs
 
-#[alloc("in-place")]
+#[in-place]
 via: List Int -> List Int
 via xs = link0 xs
 

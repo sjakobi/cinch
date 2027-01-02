@@ -20,11 +20,13 @@
 import data/bool as bool
 import data/bytes
 import data/hash
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-len,
+  sb-new
+)
 import text/show
 
 export intern, sym-name
-
 
 -- The runtime cells (`seed/runtime/src/sym.rs`): the intrinsic
 -- layer speaks `Bytes` and the raw -1/0/1 comparison immediate (the

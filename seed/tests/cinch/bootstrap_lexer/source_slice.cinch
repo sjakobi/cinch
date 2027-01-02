@@ -1,0 +1,55 @@
+-- expect: run 0
+-- A bundled file starts at byte 5. Both real and layout tokens
+-- must agree with the standalone file, including the end-of-input span.
+import data/bool
+import data/bytes (len-i64)
+import data/list (List, Nil, Cons)
+import data/machine (eq-u64, max-bound-u64, saturating-sub-u64, wrapping-add-u64, wrapping-i64-to-u64)
+import data/string (String, concat, to-bytes)
+import relation/eq ((==))
+import text/lex (Fail, LToken, Span, Tokens, error-message, lt-span, lt-token, lt-virtual,
+  source, source-slice, span-col, span-end, span-line, span-start)
+import text/lex as lex
+
+shifted: U64 -> Span -> Span -> Bool
+shifted delta a b =
+  eq-u64 (wrapping-add-u64 (span-start a) 5) (span-start b)
+    && eq-u64 (wrapping-add-u64 (span-end a) 5) (span-end b)
+    && eq-u64 (wrapping-add-u64 (span-line a) delta) (span-line b)
+    && eq-u64 (span-col a) (span-col b)
+
+same: U64 -> List LToken -> List LToken -> Bool
+same delta xs ys = case xs of
+  [] -> case ys of [] -> True; _ -> False
+  a : rest -> case ys of
+    [] -> False
+    b : more ->
+      shifted delta (lt-span a) (lt-span b) && lt-virtual a == lt-virtual b
+        && lex/eq (lt-token a) (lt-token b) && same delta rest more
+
+check-at: U64 -> Bool -> String -> Bool
+check-at line valid text =
+  let src = to-bytes text
+      bundle = to-bytes (concat "junk\n" (concat text "\n)"))
+      delta = saturating-sub-u64 line 1
+      end = wrapping-add-u64 5 (wrapping-i64-to-u64 (len-i64 src))
+  in case (source src, source-slice bundle 5 end line) of
+    (Tokens xs, Tokens ys) -> valid && same delta xs ys
+    (Fail a x, Fail b y) -> not valid && shifted delta a b && error-message x == error-message y
+    _ -> False
+
+-- A zero start line saturates to line one. At the opposite extreme,
+-- wrapping the reported lines must not affect layout decisions.
+check-slice: Bool -> String -> Bool
+check-slice valid text =
+  check-at 73 valid text && check-at 0 valid text && check-at max-bound-u64 valid text
+
+main: Int
+main =
+  if check-slice True ""
+    && check-slice True "\n-- comment\nf x = let\n  a = 1\n  b = 2\n in a + b\ng = \"λ\"\n"
+    && check-slice True "{ a = 1; b = 2 }"
+    && check-slice True "f = -123\r\ng = A.b\r\nh = 0xff\r\n"
+    && check-slice False "x = \"unfinished"
+    && check-slice False "x = )"
+  then 0 else 1

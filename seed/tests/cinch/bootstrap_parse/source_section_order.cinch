@@ -1,9 +1,9 @@
 -- source: src/first.cinch
 start: Int
-start = 1
+start = 1 -- Keep the quoted opener " and tag!{ ≤ inside this long line comment.
 -- source: src/parent.cinch
 outer: Int
-outer = 2
+outer = 2 {- tag` ≤ {- nested -} -}
 module inner
   nested: Int
   nested = 3

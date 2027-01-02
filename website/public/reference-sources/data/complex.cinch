@@ -17,13 +17,13 @@
 -- is componentwise IEEE equality via `feq-f64` and `Complex` deliberately has
 -- no `Ord` or `Div` instance.
 
-import data/bool as bool
 import algebra/arithmetic
-import relation/eq
-import data/machine
-import data/wide
-import data/string
+import data/bool as bool
 import data/float
+import data/machine
+import data/string
+import data/wide
+import relation/eq
 
 export Complex, complex, real-part, imag-part, from-real
 export add, sub, mul, div, neg, eq, to-string

@@ -1,5 +1,6 @@
 
 import engine/mem/dma-pool
+import mem/heap (no-alloc)
 
 #[no-alloc]
 #[inline(never)]

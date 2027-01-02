@@ -32,12 +32,11 @@
 //!
 //! # Publication
 //!
-//! Work is published only when it can be taken at once: when more
-//! participants are idle than jobs are queued ([`wants_work`]). Otherwise
-//! `parBoth` runs `f ()` then `g ()` inline, and a range runs its next
-//! index inline. A range splits off its upper half only when, in
-//! addition, the splitting participant's deque is empty (lazy binary
-//! splitting). A full deque also runs inline.
+//! `parBoth` and the first split of a range require more idle participants
+//! than queued jobs ([`wants_work`]). Ranges also wait for an empty local
+//! deque. Large ranges keep these checks on every split. Once a short
+//! range has split, each participant exposes its remaining siblings before
+//! entering a potentially long callback. A full deque always runs inline.
 //!
 //! Before a job becomes stealable, the publishing thread marks the
 //! callback closure (and `parMap`'s input array) with
@@ -82,7 +81,7 @@ use std::cell::{Cell, UnsafeCell};
 use std::mem::MaybeUninit;
 use std::ptr::null_mut;
 use std::sync::atomic::Ordering::{AcqRel, Acquire, Relaxed, Release, SeqCst};
-use std::sync::atomic::{fence, AtomicBool, AtomicIsize, AtomicPtr, AtomicU64, AtomicU8, AtomicUsize};
+use std::sync::atomic::{fence, AtomicBool, AtomicIsize, AtomicPtr, AtomicU32, AtomicU64, AtomicU8, AtomicUsize};
 use std::sync::{Condvar, Mutex, MutexGuard};
 
 use crate::{arrays, rc, task::apply_closure};
@@ -94,19 +93,65 @@ const UNIT_WORD: i64 = 0;
 /// [`cinch_par_set_workers`] are clamped to it.
 pub const MAX_PARTICIPANTS: usize = 256;
 
+/// Participants in `0..FAST_SLEEPER_SLOTS` park via lock-free atomic bitmask
+/// and private Linux futex (no mutex on wake/sleep hot path).
+const FAST_SLEEPER_SLOTS: usize = 64;
+
 /// Jobs one deque holds; a power of two. A participant whose deque is
-/// full runs the work inline. Publication needs an idle participant per
-/// queued job, so a deque rarely holds more than the budget.
+/// full runs the work inline.
 const DEQUE_CAP: usize = 1024;
 const DEQUE_MASK: usize = DEQUE_CAP - 1;
 
 /// The most splits one range frame makes: each halves what remains.
 const MAX_SPLITS: usize = 64;
 
-/// Search rounds an idle participant makes before it sleeps.
-const SPIN_ROUNDS: u32 = 128;
-/// `spin_loop` hints per early search round.
-const SPIN_HINTS: u32 = 64;
+/// Search rounds after waking with no work found before re-parking.
+const SEARCH_ROUNDS: u32 = 16;
+/// `spin_loop` hints between searches in cold mode.
+const SPIN_HINTS: u32 = 16;
+/// Adaptive search rounds after finishing a job so workers stay hot across
+/// consecutive tight `parMap` waves without burning CPU across concurrent builds.
+const HOT_SEARCH_ROUNDS: u32 = 32;
+/// `spin_loop` hints between searches in hot mode.
+const HOT_SPIN_HINTS: u32 = 32;
+/// A joiner waits on a specific latch, checking for work on every hint.
+const JOIN_SPINS: u32 = 8192;
+
+#[cfg(all(
+    target_os = "linux",
+    any(
+        target_arch = "x86_64",
+        target_arch = "aarch64",
+        target_arch = "riscv64",
+        target_arch = "loongarch64",
+        target_arch = "x86"
+    )
+))]
+const HAS_FUTEX: bool = true;
+#[cfg(not(all(
+    target_os = "linux",
+    any(
+        target_arch = "x86_64",
+        target_arch = "aarch64",
+        target_arch = "riscv64",
+        target_arch = "loongarch64",
+        target_arch = "x86"
+    )
+)))]
+const HAS_FUTEX: bool = false;
+
+const PARK_AWAKE: u32 = 0;
+const PARK_SLEEPING: u32 = 1;
+const PARK_NOTIFIED: u32 = 2;
+
+/// Cache-line-aligned bitmask of sleeping participants with `slot < 64`.
+#[repr(align(128))]
+struct SleepingMask(AtomicU64);
+
+static SLEEPING_MASK: SleepingMask = SleepingMask(AtomicU64::new(0));
+static FAST_SLOTS: [AtomicPtr<Participant>; FAST_SLEEPER_SLOTS] =
+    [const { AtomicPtr::new(null_mut()) }; FAST_SLEEPER_SLOTS];
+static NEXT_SLOT: AtomicUsize = AtomicUsize::new(0);
 
 // ---------------------------------------------------------------------------
 // The budget
@@ -260,32 +305,97 @@ impl Deque {
 // Participants
 // ---------------------------------------------------------------------------
 
+/// Cache-line padded wrapper isolating hot contended atomics on their own
+/// 64-byte line.
+#[repr(align(64))]
+struct CachePadded<T>(T);
+
+impl<T> std::ops::Deref for CachePadded<T> {
+    type Target = T;
+    #[inline(always)]
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+
 /// One participant: a deque and the means to put its thread to sleep.
 /// Participants are never freed: a thread that exits releases its
 /// participant (empty) for the next thread to adopt, so there are never
 /// more than the peak number of threads that called an entry at once.
 pub(crate) struct Participant {
     deque: Deque,
+    /// Stable slot index; `< FAST_SLEEPER_SLOTS` uses lock-free `SLEEPING_MASK` + futex.
+    slot: usize,
     /// The registry link, written once before the participant is listed.
     next: AtomicPtr<Participant>,
     /// Whether a live thread owns this participant.
     owned: AtomicBool,
-    /// Set by [`Participant::signal`], consumed by [`Participant::sleep`].
+    /// Futex parking word (`PARK_AWAKE`, `PARK_SLEEPING`, `PARK_NOTIFIED`),
+    /// isolated on its own cache line from read-mostly `slot`/`next`.
+    park_state: CachePadded<AtomicU32>,
+    /// Fallback signal state when `!HAS_FUTEX || slot >= FAST_SLEEPER_SLOTS`.
     signaled: Mutex<bool>,
     wake: Condvar,
 }
 
 impl Participant {
+    #[inline]
+    fn uses_futex(&self) -> bool {
+        HAS_FUTEX && self.slot < FAST_SLEEPER_SLOTS
+    }
+
     /// Wake this participant's thread, or make its next sleep return at
     /// once. A stale signal only costs one extra loop, because every
     /// sleep rechecks why it slept.
     fn signal(&self) {
+        if self.uses_futex() {
+            #[cfg(all(
+                target_os = "linux",
+                any(
+                    target_arch = "x86_64",
+                    target_arch = "aarch64",
+                    target_arch = "riscv64",
+                    target_arch = "loongarch64",
+                    target_arch = "x86"
+                )
+            ))]
+            {
+                if self.park_state.0.swap(PARK_NOTIFIED, Release) == PARK_SLEEPING {
+                    crate::sys::futex_wake(&self.park_state.0, 1);
+                }
+                return;
+            }
+        }
         *lock(&self.signaled) = true;
         self.wake.notify_one();
     }
 
     /// Sleep until signaled.
     fn sleep(&self) {
+        if self.uses_futex() {
+            #[cfg(all(
+                target_os = "linux",
+                any(
+                    target_arch = "x86_64",
+                    target_arch = "aarch64",
+                    target_arch = "riscv64",
+                    target_arch = "loongarch64",
+                    target_arch = "x86"
+                )
+            ))]
+            {
+                loop {
+                    if self.park_state.0.compare_exchange(PARK_NOTIFIED, PARK_AWAKE, AcqRel, Acquire).is_ok() {
+                        return;
+                    }
+                    if self.park_state.0.compare_exchange(PARK_AWAKE, PARK_SLEEPING, AcqRel, Acquire).is_ok() {
+                        crate::sys::futex_wait(&self.park_state.0, PARK_SLEEPING);
+                    }
+                    // If woken or notified, loop to consume `PARK_NOTIFIED`.
+                    let _ = self.park_state.0.compare_exchange(PARK_SLEEPING, PARK_AWAKE, AcqRel, Acquire);
+                }
+            }
+        }
         let mut s = lock(&self.signaled);
         while !*s {
             s = self.wake.wait(s).unwrap_or_else(|e| e.into_inner());
@@ -317,13 +427,19 @@ fn adopt() -> &'static Participant {
         }
         p = r.next.load(Relaxed);
     }
+    let slot = NEXT_SLOT.fetch_add(1, Relaxed);
     let new = Box::into_raw(Box::new(Participant {
         deque: Deque::new(),
+        slot,
         next: AtomicPtr::new(null_mut()),
         owned: AtomicBool::new(true),
+        park_state: CachePadded(AtomicU32::new(PARK_AWAKE)),
         signaled: Mutex::new(false),
         wake: Condvar::new(),
     }));
+    if slot < FAST_SLEEPER_SLOTS {
+        FAST_SLOTS[slot].store(new, Release);
+    }
     let mut head = REGISTRY.load(Relaxed);
     loop {
         unsafe { (*new).next.store(head, Relaxed) };
@@ -421,34 +537,34 @@ struct Pool {
     spawn: Mutex<()>,
     /// Participants looking for work: active workers between jobs and
     /// joiners that may help. Publication compares it with `queued`.
-    idle: AtomicUsize,
+    idle: CachePadded<AtomicUsize>,
     /// Jobs published and not yet taken. Incremented before the push and
     /// decremented after the take, so it never undercounts the deques.
-    queued: AtomicUsize,
+    queued: CachePadded<AtomicUsize>,
     /// How many participants [`Pool::sleepers`] lists.
-    sleeping: AtomicUsize,
+    sleeping: CachePadded<AtomicUsize>,
     /// Participants asleep that a publication should wake. The lock also
     /// guards retirement waits.
     sleepers: Mutex<Vec<&'static Participant>>,
     retired: Condvar,
-    published: AtomicU64,
-    stolen: AtomicU64,
-    helped: AtomicU64,
-    slept: AtomicU64,
+    published: CachePadded<AtomicU64>,
+    stolen: CachePadded<AtomicU64>,
+    helped: CachePadded<AtomicU64>,
+    slept: CachePadded<AtomicU64>,
 }
 
 static POOL: Pool = Pool {
     started: AtomicUsize::new(0),
     spawn: Mutex::new(()),
-    idle: AtomicUsize::new(0),
-    queued: AtomicUsize::new(0),
-    sleeping: AtomicUsize::new(0),
+    idle: CachePadded(AtomicUsize::new(0)),
+    queued: CachePadded(AtomicUsize::new(0)),
+    sleeping: CachePadded(AtomicUsize::new(0)),
     sleepers: Mutex::new(Vec::new()),
     retired: Condvar::new(),
-    published: AtomicU64::new(0),
-    stolen: AtomicU64::new(0),
-    helped: AtomicU64::new(0),
-    slept: AtomicU64::new(0),
+    published: CachePadded(AtomicU64::new(0)),
+    stolen: CachePadded(AtomicU64::new(0)),
+    helped: CachePadded(AtomicU64::new(0)),
+    slept: CachePadded(AtomicU64::new(0)),
 };
 
 /// Process-wide pool counters, for tests and diagnostics.
@@ -482,14 +598,24 @@ pub fn stats() -> Stats {
 
 /// Whether a published job would be taken at once: more participants
 /// look for work than jobs wait.
+///
+/// Always returns `false` while an [`crate::escape::EscapeFrame`] prompt is
+/// active (`try-with-heap` / arena escape) so an OOM `longjmp` never orphans
+/// parallel worker threads or frees bump chunks out from under them.
 #[inline]
 fn wants_work() -> bool {
+    if crate::escape::escape_frame_active() {
+        return false;
+    }
     POOL.idle.load(Relaxed) > POOL.queued.load(Relaxed)
 }
 
 /// The calling thread's participant when the budget allows parallel work,
 /// with the workers started; `None` means run sequentially.
 fn parallel_participant() -> Option<&'static Participant> {
+    if crate::escape::escape_frame_active() {
+        return None;
+    }
     let n = budget();
     if n <= 1 {
         return None;
@@ -533,6 +659,7 @@ fn worker(index: usize) {
     };
     // The starter counted this worker idle.
     let mut counted = true;
+    let mut just_worked = true;
     loop {
         if index + 1 >= budget() {
             if counted {
@@ -547,54 +674,83 @@ fn worker(index: usize) {
             while index + 1 >= budget() {
                 g = POOL.retired.wait(g).unwrap_or_else(|e| e.into_inner());
             }
+            just_worked = true;
             continue;
         }
         if !counted {
             POOL.idle.fetch_add(1, SeqCst);
             counted = true;
         }
-        if let Some(job) = search(me, index) {
+        if let Some(job) = search(me, index, just_worked) {
             POOL.idle.fetch_sub(1, SeqCst);
             unsafe { run(me, job) };
             POOL.idle.fetch_add(1, SeqCst);
+            just_worked = true;
             continue;
         }
-        if enter_sleepers(me) {
+        if enter_sleepers(me, Some(index)) {
             POOL.slept.fetch_add(1, Relaxed);
             me.sleep();
-            leave_sleepers(me);
+            just_worked = leave_sleepers(me);
+        } else {
+            just_worked = false;
         }
     }
 }
 
-/// An idle worker's search: steal, spinning then yielding between
-/// attempts, for a bounded number of rounds.
-fn search(me: &'static Participant, index: usize) -> Option<*const JobHeader> {
-    for round in 0..SPIN_ROUNDS {
-        if let Some(job) = steal_any(me, std::ptr::null()) {
-            return Some(job);
+/// Search adaptively before sleeping. After finishing a job, stay hot in L1
+/// longer so consecutive tight `parMap` waves avoid futex sleep/wake latency.
+fn search(me: &'static Participant, index: usize, just_worked: bool) -> Option<*const JobHeader> {
+    let (rounds, hints) = if just_worked {
+        (HOT_SEARCH_ROUNDS, HOT_SPIN_HINTS)
+    } else {
+        (SEARCH_ROUNDS, SPIN_HINTS)
+    };
+    for _ in 0..rounds {
+        if POOL.queued.load(Relaxed) > 0 {
+            if let Some(job) = steal_any(me, std::ptr::null()) {
+                return Some(job);
+            }
         }
         if index + 1 >= budget() {
             return None;
         }
-        if round < SPIN_ROUNDS / 2 {
-            for _ in 0..SPIN_HINTS {
-                std::hint::spin_loop();
-            }
-        } else {
-            std::thread::yield_now();
+        for _ in 0..hints {
+            std::hint::spin_loop();
         }
     }
     None
 }
 
 /// List `me` as asleep, unless a job is queued. The sequentially
-/// consistent increment of `sleeping` and load of `queued` here, against
-/// the publisher's increment of `queued` and load of `sleeping` in
-/// [`publish`] and [`wake_one`], guarantee that either this sleeper sees
-/// the job or the publisher sees the sleeper.
-fn enter_sleepers(me: &'static Participant) -> bool {
+/// consistent updates of `SLEEPING_MASK`/`sleeping` and load of `queued`
+/// against the publisher's increment of `queued` and load of `SLEEPING_MASK`
+/// guarantee that either this sleeper sees the job or the publisher sees it.
+fn enter_sleepers(me: &'static Participant, worker: Option<usize>) -> bool {
+    if me.uses_futex() {
+        // Retire check without taking the sleepers mutex when not retiring;
+        // `cinch_par_set_workers` wakes all sleepers in `SLEEPING_MASK` too.
+        if worker.is_some_and(|index| index + 1 >= budget()) {
+            return false;
+        }
+        let bit = 1u64 << me.slot;
+        let prev = SLEEPING_MASK.0.fetch_or(bit, SeqCst);
+        debug_assert!(prev & bit == 0);
+        if prev & bit == 0 {
+            POOL.sleeping.fetch_add(1, SeqCst);
+        }
+        if POOL.queued.load(SeqCst) > 0 || worker.is_some_and(|index| index + 1 >= budget()) {
+            if (SLEEPING_MASK.0.fetch_and(!bit, SeqCst) & bit) != 0 {
+                POOL.sleeping.fetch_sub(1, SeqCst);
+            }
+            return false;
+        }
+        return true;
+    }
     let mut list = lock(&POOL.sleepers);
+    if worker.is_some_and(|index| index + 1 >= budget()) {
+        return false;
+    }
     POOL.sleeping.fetch_add(1, SeqCst);
     if POOL.queued.load(SeqCst) > 0 {
         POOL.sleeping.fetch_sub(1, SeqCst);
@@ -604,9 +760,17 @@ fn enter_sleepers(me: &'static Participant) -> bool {
     true
 }
 
-/// Take `me` off the sleeper list after a wake. Answers whether a
+/// Take `me` off the sleeper set after a wake. Answers whether a
 /// publication took it off instead (the wake was meant for a job).
 fn leave_sleepers(me: &'static Participant) -> bool {
+    if me.uses_futex() {
+        let bit = 1u64 << me.slot;
+        if (SLEEPING_MASK.0.fetch_and(!bit, SeqCst) & bit) != 0 {
+            POOL.sleeping.fetch_sub(1, SeqCst);
+            return false;
+        }
+        return true;
+    }
     let mut list = lock(&POOL.sleepers);
     match list.iter().position(|p| std::ptr::eq(*p, me)) {
         Some(i) => {
@@ -618,26 +782,74 @@ fn leave_sleepers(me: &'static Participant) -> bool {
     }
 }
 
-/// Wake one sleeping participant, if any sleeps.
-fn wake_one() {
-    if POOL.sleeping.load(SeqCst) == 0 {
+/// Wake up to `count` sleeping participants without locking on Linux.
+fn wake_many(mut count: usize) {
+    if count == 0 || POOL.sleeping.load(SeqCst) == 0 {
+        return;
+    }
+    if HAS_FUTEX {
+        while count > 0 {
+            let mask = SLEEPING_MASK.0.load(SeqCst);
+            if mask == 0 {
+                break;
+            }
+            let slot = mask.trailing_zeros() as usize;
+            let bit = 1u64 << slot;
+            if (SLEEPING_MASK.0.fetch_and(!bit, SeqCst) & bit) != 0 {
+                POOL.sleeping.fetch_sub(1, SeqCst);
+                let ptr = FAST_SLOTS[slot].load(Acquire);
+                if let Some(p) = unsafe { ptr.as_ref() } {
+                    p.signal();
+                    count -= 1;
+                }
+            }
+        }
+    }
+    if count == 0 || POOL.sleeping.load(Relaxed) == 0 {
         return;
     }
     let mut list = lock(&POOL.sleepers);
-    if let Some(p) = list.pop() {
+    let mut woken = Vec::new();
+    while count > 0 {
+        let Some(p) = list.pop() else { break };
         POOL.sleeping.fetch_sub(1, SeqCst);
-        drop(list);
+        woken.push(p);
+        count -= 1;
+    }
+    drop(list);
+    for p in woken {
         p.signal();
+    }
+}
+
+/// Wake one sleeping participant, if any sleeps.
+#[inline]
+fn wake_one() {
+    wake_many(1);
+}
+
+/// Proactively wake up to `n` sleeping workers before marking/splitting so
+/// their OS wakeups overlap with `ctx.mark()` and eager chunk splitting.
+#[inline]
+fn proactive_wake(n: usize) {
+    wake_many(n);
+}
+
+/// Make `job` stealable from the caller's deque, which has room, and wake
+/// a sleeper unless `notify` is false (caller batches wakes via `wake_many`).
+fn publish_opt(me: &'static Participant, job: &JobHeader, notify: bool) {
+    POOL.queued.fetch_add(1, SeqCst);
+    me.deque.push(job);
+    POOL.published.fetch_add(1, Relaxed);
+    if notify {
+        wake_one();
     }
 }
 
 /// Make `job` stealable from the caller's deque, which has room, and wake
 /// a sleeper. Marking, when needed, happened before.
 fn publish(me: &'static Participant, job: &JobHeader) {
-    POOL.queued.fetch_add(1, SeqCst);
-    me.deque.push(job);
-    POOL.published.fetch_add(1, Relaxed);
-    wake_one();
+    publish_opt(me, job, true);
 }
 
 /// Take back the caller's own job `job`, which it published last among
@@ -790,7 +1002,7 @@ fn wait_for(me: &'static Participant, job: &JobHeader) {
             }
         }
         let mut busy = false;
-        for _ in 0..SPIN_ROUNDS * SPIN_HINTS {
+        for _ in 0..JOIN_SPINS {
             if job.done() || help && POOL.queued.load(Relaxed) > 0 {
                 busy = true;
                 break;
@@ -800,7 +1012,7 @@ fn wait_for(me: &'static Participant, job: &JobHeader) {
         if busy {
             continue;
         }
-        if help && !enter_sleepers(me) {
+        if help && !enter_sleepers(me, None) {
             continue;
         }
         // Completion signals this participant from now on (or already
@@ -844,13 +1056,16 @@ unsafe fn call(f: i64, arg: i64) -> i64 {
 struct BothJob {
     header: JobHeader,
     closure: i64,
+    parent_arena: *mut crate::arena::Arena,
     result: UnsafeCell<i64>,
 }
 
 unsafe fn exec_both(job: *const JobHeader, _me: &'static Participant) {
     let both = job.cast::<BothJob>();
     unsafe {
+        let _arena_guard = crate::arena::enter_worker_guard((*both).parent_arena);
         let r = call((*both).closure, UNIT_WORD);
+        drop(_arena_guard);
         (*both).result.get().write(r);
         complete(job);
     }
@@ -923,6 +1138,9 @@ struct RangeCtx {
     input: i64,
     input_format: i64,
     out: i64,
+    /// Active non-escape parent arena so stolen jobs allocate from worker
+    /// sub-arenas whose chunks live until the parent arena exits.
+    parent_arena: *mut crate::arena::Arena,
     /// Set once the first split marked `f` and `input`. The first split
     /// happens on the calling thread before any job of this call is
     /// stealable, and a thief reads the flag after acquiring its job, so
@@ -976,6 +1194,7 @@ impl RangeCtx {
                 rc::cinch_mark_mt(self.f);
                 rc::mark_mt_array(self.input);
                 crate::arena::mark_mt_all_active();
+                crate::allocator::mark_mt_all_active();
             }
             self.marked.store(true, Relaxed);
         }
@@ -994,14 +1213,16 @@ struct RangeJob {
 unsafe fn exec_range(job: *const JobHeader, me: &'static Participant) {
     let range = job.cast::<RangeJob>();
     unsafe {
-        run_range(me, &*(*range).ctx, (*range).lo, (*range).hi);
+        let ctx = &*(*range).ctx;
+        let _arena_guard = crate::arena::enter_worker_guard(ctx.parent_arena);
+        run_range(me, ctx, (*range).lo, (*range).hi);
+        drop(_arena_guard);
         complete(job);
     }
 }
 
-/// Invoke `ctx` at every index of `lo..hi`, splitting the upper half off
-/// as a job whenever some participant is idle and the caller's deque is
-/// empty (lazy binary splitting), and join the splits before returning.
+/// Invoke `ctx` at every index of `lo..hi`, eagerly fanning out balanced
+/// chunks on top-level entry and waking sleeping workers in one batch.
 ///
 /// # Safety
 ///
@@ -1011,6 +1232,44 @@ unsafe fn run_range(me: &'static Participant, ctx: &RangeCtx, lo: usize, hi: usi
     let mut splits: [MaybeUninit<RangeJob>; MAX_SPLITS] = [const { MaybeUninit::uninit() }; MAX_SPLITS];
     let mut made = 0;
     let (mut i, mut end) = (lo, hi);
+    let len = unsafe { arrays::cinch_array_len(ctx.out) } as usize;
+    let workers = budget().max(1);
+    let short = len <= 2 * workers;
+    // Eager balanced top-level fan-out: publish chunks for all other workers
+    // before running item `0`, then wake them simultaneously via `wake_many`.
+    if !crate::escape::escape_frame_active() && lo == 0 && hi - lo >= 2 && workers > 1 {
+        let total = hi - lo;
+        let target_chunks = if total >= 2 * workers {
+            (2 * workers).min(MAX_SPLITS + 1)
+        } else {
+            total.min(workers).min(MAX_SPLITS + 1)
+        };
+        if target_chunks >= 2 && me.deque.has_room() {
+            ctx.mark();
+            // Partition `lo..hi` into `target_chunks` balanced contiguous slices.
+            // Push upper slices in reverse order so the owner runs slice 0 (`lo..slice0_end`)
+            // and `splits` pops in LIFO order matching `me.deque`.
+            let mut cur_hi = hi;
+            for c in (1..target_chunks).rev() {
+                let slice_lo = lo + (total * c) / target_chunks;
+                if slice_lo < cur_hi && made < MAX_SPLITS && me.deque.has_room() {
+                    let job = splits[made].write(RangeJob {
+                        header: JobHeader::new(exec_range, me),
+                        ctx,
+                        lo: slice_lo,
+                        hi: cur_hi,
+                    });
+                    publish_opt(me, &job.header, false);
+                    made += 1;
+                    cur_hi = slice_lo;
+                }
+            }
+            end = cur_hi;
+            if made > 0 {
+                wake_many(made);
+            }
+        }
+    }
     // Build the stack-local immortal closure shadow once per range so repeated
     // invocations never write to `ctx.f`'s header cache line.
     let mut local = if rc::reclaiming() {
@@ -1019,12 +1278,16 @@ unsafe fn run_range(me: &'static Participant, ctx: &RangeCtx, lo: usize, hi: usi
         LocalClosure { buf: [0; 2 + LOCAL_CLOSURE_MAX_WORDS], active: false }
     };
     while i < end {
-        if end - i >= 2 && made < MAX_SPLITS && me.deque.is_empty() && wants_work() && me.deque.has_room() {
+        if !crate::escape::escape_frame_active()
+            && end - i >= 2
+            && made < MAX_SPLITS
+            && ((short && (lo != 0 || made != 0))
+                || SLEEPING_MASK.0.load(Relaxed) != 0
+                || (me.deque.is_empty() && wants_work()))
+            && me.deque.has_room()
+        {
             let mid = i + (end - i) / 2;
             ctx.mark();
-            // If `ctx.mark()` promoted captures, refresh the local shadow so
-            // any saved fields stay aligned (headers live on the targets, not
-            // in `saved[]`, so words are identical, and `mark()` already ran).
             let job = splits[made].write(RangeJob {
                 header: JobHeader::new(exec_range, me),
                 ctx,
@@ -1100,13 +1363,27 @@ unsafe fn tabulate_ctx(n: i64, f: i64, class: i64) -> RangeCtx {
     if n < 0 {
         crate::abi::raise(crate::error::Error::CorruptValue);
     }
-    RangeCtx { f, input: 0, input_format: 0, out: unsafe { arrays::array(n, class) }, marked: AtomicBool::new(false) }
+    RangeCtx {
+        f,
+        input: 0,
+        input_format: 0,
+        out: unsafe { arrays::array(n, class) },
+        parent_arena: crate::arena::shareable_parent(),
+        marked: AtomicBool::new(false),
+    }
 }
 
 unsafe fn map_ctx(f: i64, arr: i64, class: i64) -> RangeCtx {
     let n = unsafe { arrays::cinch_array_len(arr) };
     let input_format = unsafe { arrays::format(arr) };
-    RangeCtx { f, input: arr, input_format, out: unsafe { arrays::array(n, class) }, marked: AtomicBool::new(false) }
+    RangeCtx {
+        f,
+        input: arr,
+        input_format,
+        out: unsafe { arrays::array(n, class) },
+        parent_arena: crate::arena::shareable_parent(),
+        marked: AtomicBool::new(false),
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1126,13 +1403,21 @@ unsafe fn map_ctx(f: i64, arr: i64, class: i64) -> RangeCtx {
 pub unsafe extern "C" fn cinch_par_both(f: i64, g: i64, out: i64) -> i64 {
     if let Some(me) = parallel_participant() {
         if wants_work() && me.deque.has_room() {
+            proactive_wake(1);
+            let parent_arena = crate::arena::shareable_parent();
             if rc::reclaiming() {
                 unsafe {
                     rc::cinch_mark_mt(g);
                     crate::arena::mark_mt_all_active();
+                    crate::allocator::mark_mt_all_active();
                 }
             }
-            let job = BothJob { header: JobHeader::new(exec_both, me), closure: g, result: UnsafeCell::new(0) };
+            let job = BothJob {
+                header: JobHeader::new(exec_both, me),
+                closure: g,
+                parent_arena,
+                result: UnsafeCell::new(0),
+            };
             publish(me, &job.header);
             let a = unsafe { call(f, UNIT_WORD) };
             let b = if pop_own(me, &job.header) {
@@ -1167,6 +1452,7 @@ pub unsafe extern "C" fn cinch_par_both(f: i64, g: i64, out: i64) -> i64 {
 pub unsafe extern "C" fn cinch_par_tabulate(n: i64, f: i64, class: i64) -> i64 {
     if n >= 2 {
         if let Some(me) = parallel_participant() {
+            proactive_wake((n as usize - 1).min(budget().saturating_sub(1)));
             let ctx = unsafe { tabulate_ctx(n, f, class) };
             unsafe { run_range(me, &ctx, 0, n as usize) };
             return ctx.out;
@@ -1186,11 +1472,12 @@ pub unsafe extern "C" fn cinch_par_tabulate(n: i64, f: i64, class: i64) -> i64 {
 /// (borrowed); `f`'s stub takes one element word.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_par_map_array(f: i64, arr: i64, class: i64) -> i64 {
-    if unsafe { arrays::cinch_array_len(arr) } >= 2 {
+    let n = unsafe { arrays::cinch_array_len(arr) };
+    if n >= 2 {
         if let Some(me) = parallel_participant() {
+            proactive_wake((n as usize - 1).min(budget().saturating_sub(1)));
             let ctx = unsafe { map_ctx(f, arr, class) };
-            let n = unsafe { arrays::cinch_array_len(arr) } as usize;
-            unsafe { run_range(me, &ctx, 0, n) };
+            unsafe { run_range(me, &ctx, 0, n as usize) };
             return ctx.out;
         }
     }
@@ -1210,7 +1497,10 @@ pub extern "C" fn cinch_par_set_workers(n: i64) -> i64 {
     }
     let n = if n == 0 { default_budget() } else { (n as usize).min(MAX_PARTICIPANTS) };
     BUDGET.store(n, Relaxed);
-    // Wake every sleeper and retired worker to re-read the budget.
+    // Wake every futex sleeper, fallback sleeper, and retired worker to re-read the budget.
+    if HAS_FUTEX {
+        wake_many(FAST_SLEEPER_SLOTS);
+    }
     let mut list = lock(&POOL.sleepers);
     let woken: Vec<&'static Participant> = list.drain(..).collect();
     POOL.sleeping.fetch_sub(woken.len(), SeqCst);
@@ -1220,4 +1510,127 @@ pub extern "C" fn cinch_par_set_workers(n: i64) -> i64 {
         p.signal();
     }
     0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::block::{allocate_shaped, shape_field, CLOSURE_PREFIX_WORDS, KIND_CLOSURE};
+    use crate::escape::{self, EscapeFrame, STATUS_ABORT, STATUS_OK};
+
+    thread_local! {
+        static RECORDED_TID_MATCHES: Cell<usize> = const { Cell::new(0) };
+        static EXPECTED_TID: Cell<Option<std::thread::ThreadId>> = const { Cell::new(None) };
+    }
+
+    unsafe extern "C" fn add_one_and_check_tid(self_clo: i64, _argc: i64, argv: *mut i64) -> i64 {
+        let x = unsafe { *argv };
+        if EXPECTED_TID.with(|t| t.get()) == Some(std::thread::current().id()) {
+            RECORDED_TID_MATCHES.with(|c| c.set(c.get() + 1));
+        }
+        if rc::reclaiming() {
+            unsafe { rc::cinch_drop(self_clo) };
+        }
+        x + 1
+    }
+
+    unsafe extern "C" fn abort_at_five(self_clo: i64, _argc: i64, argv: *mut i64) -> i64 {
+        let x = unsafe { *argv };
+        let frame_word = unsafe { *(self_clo as usize as *const i64).add(3) };
+        if rc::reclaiming() {
+            unsafe { rc::cinch_drop(self_clo) };
+        }
+        if x == 5 {
+            unsafe { escape::cinch_escape_jump(frame_word as usize as *mut EscapeFrame, STATUS_ABORT, 555) };
+        }
+        x * 2
+    }
+
+    unsafe fn make_closure(stub: unsafe extern "C" fn(i64, i64, *mut i64) -> i64, saved: &[i64]) -> i64 {
+        let words = CLOSURE_PREFIX_WORDS as usize + saved.len();
+        let p = unsafe { allocate_shaped(words * 8, KIND_CLOSURE, shape_field(0, 0), false) }.cast::<i64>();
+        unsafe {
+            p.add(0).write(stub as *const () as usize as i64);
+            p.add(1).write(1);
+            p.add(2).write(saved.len() as i64);
+            for (i, &w) in saved.iter().enumerate() {
+                p.add(3 + i).write(w);
+            }
+        }
+        p as usize as i64
+    }
+
+    unsafe extern "C" fn run_par_map_in_escape(_frame: *mut EscapeFrame, ctx_ptr: i64) -> i64 {
+        assert!(escape::escape_frame_active());
+        assert!(!wants_work(), "wants_work() must be false while EscapeFrame is active");
+        let (f, arr) = unsafe { *(ctx_ptr as usize as *const (i64, i64)) };
+        unsafe { cinch_par_map_array(f, arr, crate::block::SCAN_RAW as i64) }
+    }
+
+    unsafe extern "C" fn run_par_map_abort_in_escape(frame: *mut EscapeFrame, arr: i64) -> i64 {
+        assert!(escape::escape_frame_active());
+        assert!(!wants_work());
+        let f = unsafe { make_closure(abort_at_five, &[frame as usize as i64]) };
+        let out = unsafe { cinch_par_map_array(f, arr, crate::block::SCAN_RAW as i64) };
+        unsafe { rc::cinch_drop(f) };
+        out
+    }
+
+    #[test]
+    fn par_map_under_escape_frame_runs_sequentially_without_orphaning_workers() {
+        let _heavy = crate::heap::TEST_HEAVY.lock().unwrap_or_else(|e| e.into_inner());
+        let prev_workers = budget();
+        cinch_par_set_workers(4);
+        // Ensure workers are spawned and idle so `wants_work()` would be true outside EscapeFrame.
+        let _ = parallel_participant();
+
+        const N: i64 = 64;
+        let arr = unsafe { arrays::array(N, crate::block::SCAN_RAW as i64) };
+        for i in 0..N {
+            unsafe { arrays::write(arr, i, i) };
+        }
+        let f = unsafe { make_closure(add_one_and_check_tid, &[]) };
+
+        EXPECTED_TID.with(|t| t.set(Some(std::thread::current().id())));
+        RECORDED_TID_MATCHES.with(|c| c.set(0));
+        let published_before = stats().published;
+
+        let ctx = (f, arr);
+        let mut frame = EscapeFrame::zeroed();
+        let status = unsafe {
+            escape::cinch_escape_call(&raw mut frame, run_par_map_in_escape, (&raw const ctx) as usize as i64)
+        };
+        assert_eq!(status, STATUS_OK);
+        assert!(!escape::escape_frame_active());
+        assert_eq!(
+            stats().published,
+            published_before,
+            "parMap inside EscapeFrame must publish zero parallel jobs"
+        );
+        assert_eq!(
+            RECORDED_TID_MATCHES.with(|c| c.get()),
+            N as usize,
+            "every parMap element inside EscapeFrame must execute on the calling thread"
+        );
+        let out = frame.payload;
+        for i in 0..N {
+            assert_eq!(unsafe { arrays::read(out, i) }, i + 1);
+        }
+        unsafe {
+            rc::cinch_drop(out);
+            rc::cinch_drop(f);
+        }
+
+        // Also verify an OOM/abort escape jump during parMap returns cleanly with no orphaned workers.
+        let mut abort_frame = EscapeFrame::zeroed();
+        let abort_status = unsafe {
+            escape::cinch_escape_call(&raw mut abort_frame, run_par_map_abort_in_escape, arr)
+        };
+        assert_eq!(abort_status, STATUS_ABORT);
+        assert_eq!(abort_frame.payload, 555);
+        assert!(!escape::escape_frame_active());
+
+        unsafe { rc::cinch_drop(arr) };
+        cinch_par_set_workers(prev_workers as i64);
+    }
 }

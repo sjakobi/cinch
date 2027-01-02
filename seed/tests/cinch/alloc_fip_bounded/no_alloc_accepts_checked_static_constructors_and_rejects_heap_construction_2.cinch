@@ -1,4 +1,5 @@
 -- expect: refuse "no-allocation" "Payload"
+import mem/heap (no-alloc)
 data Payload
   | Payload: Int -> Payload
 #[no-alloc]

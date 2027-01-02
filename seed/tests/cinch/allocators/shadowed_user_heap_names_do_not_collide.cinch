@@ -1,0 +1,33 @@
+-- expect: run 42
+-- Regression test: user-defined types and functions named `Handle`, `Heap`,
+-- `place`, `bump`, and `with-heap` must NEVER be misidentified as `mem/heap.*`
+-- (neither treated as destination-typed `place` nor triggering `W-BUMP-DIVERGES`).
+
+data Handle
+  | MyHandle: Int -> Handle
+
+data Heap
+  | MyHeap: Int -> Heap
+
+bump: Heap
+bump = MyHeap 10
+
+place: Handle -> Int -> Int
+place h x = case h of
+  MyHandle n -> n + x
+
+with-heap: Heap -> Int -> Int
+with-heap h body = case h of
+  MyHeap tag -> tag + body
+
+#[diverges]
+spin-user: Int -> Int -> Int
+spin-user n acc =
+  if n == 0 then acc
+  else spin-user (n - 1) (acc + 2)
+
+main: Int
+main =
+  let a = place (MyHandle 20) 6 in
+  let b = with-heap bump (spin-user 3 0) in
+  a + b

@@ -76,8 +76,6 @@ accepted!(
     rank3,
     // A polymorphic argument forwarded unchanged to another rank-2 callee.
     pass_through,
-    // A nested quantifier over an effect row.
-    eff_row,
     // A function whose result is a polytype, applied past it.
     ret,
     // A recursive (never inlined) callee projecting a dictionary it cannot
@@ -88,6 +86,11 @@ accepted!(
     // Polytypes stored in a data structure and used at three classes.
     stored,
 );
+
+#[test]
+fn eff_row() {
+    run_leak_checked("rank-n-eff_row", common::cinch_corpus::source("rank_n", "eff_row"));
+}
 
 #[test]
 fn escape_through_an_outer_metavariable_is_refused() {
@@ -162,18 +165,19 @@ fn shadowing_an_outer_type_variable_is_refused() {
 
 #[test]
 fn a_rank_n_signature_renders_back_to_source() {
-    // The interface text of a rank-N export is the source spelling, so a
-    // separately compiled consumer parses back the same polytype.
-    let dir = common::project(
-        "rank-n-interface",
-        &[(
-            "Main.cinch",
-            common::cinch_corpus::source("rank_n", "a_rank_n_signature_renders_back_to_source"),
-        )],
+    use common::cinch_corpus::{fill, source};
+
+    let producer = source("rank_n", "a_rank_n_signature_renders_back_to_source");
+    let dir = common::project("rank-n-interface", &[("producer.cinch", producer)]);
+    let interfaces = common::check_interfaces(&dir, "producer.cinch").expect("check producer");
+    let interface = interfaces.iter().find(|i| i.module == "producer").expect("producer interface");
+    let both = interface.exports.values.iter().find(|v| v.name == "both").expect("both exported");
+
+    let consumer = fill(
+        source("rank_n", "a_rank_n_signature_renders_back_to_source_2"),
+        &[("scheme", &both.scheme)],
     );
-    let ifaces = common::check_interfaces(&dir, "Main.cinch").expect("check");
-    let main = ifaces.iter().find(|i| i.module == "Main").expect("Main interface");
-    let both = main.exports.values.iter().find(|v| v.name == "both").expect("both exported");
-    assert_eq!(both.scheme, "((forall a. (a -> a)) -> ((I64, Bool) -> (I64, Bool)))");
+    std::fs::write(dir.join("Main.cinch"), consumer).expect("write consumer");
+    common::check(&dir, "Main.cinch").expect("use the published scheme as a source annotation");
     common::cleanup(&dir);
 }

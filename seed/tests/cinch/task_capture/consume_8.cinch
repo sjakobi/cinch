@@ -1,6 +1,5 @@
 {{_n_CONSUME}}fork: forall r s x a e. Concurrent e => Scope r s -> ( [..e] Result x a) %1 -> [Async r, ..e] Task s x a
 fork scope body = spawn scope body
-#[diverges]
 work: forall r. Bytes %1 -> [Async r, IO r, Cancel r] Result Int Nat
 work x = withScope $ \s -> do
   h <- fork s (Ok (consume x))

@@ -1,0 +1,64 @@
+-- expect: refuse "invariant"
+-- Negative mutation #2: demonstrates the borrowed-projection counterexample!
+-- Mutates `dup(child)` on `rc == -1` to demote `-1 -> +2` (ST) while MT-shared
+-- `parent` (`rc == -2`) still points to `child`. Immediately violates the
+-- asymmetric closure invariant (`MT -> ST` forbidden)!
+
+import data/bool
+import data/machine
+import data/option
+
+mode-st: U8
+mode-st = 1
+
+mode-mt: U8
+mode-mt = 2
+
+data MutDupState = {
+  p-mode: U8,
+  p-cnt: U8,
+  p-own0: U8,
+  p-own1: U8,
+  p-has-child: Bool,
+  c-mode: U8,
+  c-cnt: U8,
+  c-own0: U8,
+}
+
+mut-dup-init: MutDupState
+mut-dup-init = MutDupState {
+  p-mode = mode-mt,
+  p-cnt = 2,
+  p-own0 = 1,
+  p-own1 = 1,
+  p-has-child = True,
+  c-mode = mode-mt,
+  c-cnt = 1,
+  c-own0 = 0,
+}
+
+-- BUG: T0 projects `child` from shared MT `parent` (`rc = -2`) and demotes
+-- `child` from `-1` (MT) to `+2` (ST) inside `dup`!
+act-buggy-dup-demote: MutDupState -> Option MutDupState
+act-buggy-dup-demote s =
+  if eq-u8 s.p-own0 1 && s.p-has-child && eq-u8 s.c-mode mode-mt && eq-u8 s.c-cnt 1 then
+    Some (MutDupState {
+      ..s,
+      c-mode = mode-st,
+      c-cnt = 2,
+      c-own0 = 1,
+    })
+  else None
+
+machine MutUnsoundDupDemoteMachine
+  state = MutDupState
+  init = mut-dup-init
+  actions = [act-buggy-dup-demote]
+  max_states = 64
+
+#[invariant(MutUnsoundDupDemoteMachine)]
+asymmetricClosureHolds: MutDupState -> Bool
+asymmetricClosureHolds = (\s -> not (eq-u8 s.p-mode mode-mt && s.p-has-child && eq-u8 s.c-mode mode-st))
+
+main: Int
+main = 0

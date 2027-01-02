@@ -1,0 +1,10 @@
+-- expect: refuse "terminat"
+outer: List Nat -> Nat
+outer xs =
+  letrec go ys = case ys of
+            Nil -> outer xs
+            Cons x rest -> go rest
+  in go xs
+
+main: Int
+main = 0

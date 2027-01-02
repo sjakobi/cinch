@@ -10,6 +10,15 @@
 -- per provider class keeps `do` selection order-independent (decision
 -- D22; the classes live in Effect.Sequencing).
 
+import algebra/monoid
+import algebra/semigroup
+import category/alternative
+import category/applicative
+import category/filterable (Filterable)
+import category/foldable hiding (fold-map, to-list)
+import category/functor hiding (map)
+import category/monad
+import category/traversable
 -- `Data.Option` reaches `List`, `Nil` and `Cons` through `Data.Core`
 -- (which declares them), so it does not import `Data.List` too: a name
 -- imported from two homes is an ambiguity error, and the types live in
@@ -18,14 +27,6 @@ import data/core
 import effect/sequencing (OptionSequencing)
 import relation/eq
 import relation/ord
-import algebra/semigroup
-import algebra/monoid
-import category/functor hiding (map)
-import category/applicative
-import category/monad
-import category/alternative
-import category/foldable hiding (to-list, fold-map)
-import category/traversable
 
 export Option (..)
 export maybe, from, is-some, is-none, cat-options, map, to-list, from-list, or-else
@@ -211,6 +212,17 @@ instance Traversable_Option: Traversable Option
     None -> pure None
     Some a -> (<*>) (pure (\b -> Some b)) (f a)
   sequence o = traverse (\x -> x) o
+
+instance Filterable_Option: Filterable Option
+  filter-map f o = case o of
+    None -> None
+    Some x -> f x
+  filter p o = case o of
+    None -> None
+    Some x -> if p x then Some x else None
+  traverse-filter f o = case o of
+    None -> pure None
+    Some x -> f x
 
 instance Eq_Option a: (ea: Eq a) => Eq (Option a)
   (==) x y = case x of

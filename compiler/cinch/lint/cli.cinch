@@ -3,7 +3,7 @@
 
 import algebra/semigroup ((<>))
 import cinch/ast (
-  DGeneratedGroup, DInlineHint, DModuleProfile, Decl, Module, Program, decl-spine, decls-of,
+  DGeneratedGroup, DInlineHint, DModuleProfile, Decl, Module, Program, decls-of,
   module-decls
 )
 import cinch/lint/arch (check-arch-pack)
@@ -257,7 +257,7 @@ load-units roots files acc = case files of
                   m : _ ->
                     let mname = if has-explicit-mod && (m: Module).name /= "" && (m: Module).name /= "Main" then (m: Module).name else infer-mod-name disp
                     in Module (m: Module).span mname (m: Module).decls
-                  _ -> Module (Span 0 0 1 1) (infer-mod-name disp) (decl-spine (Span 0 0 1 1) [])
+                  _ -> Module (Span 0 0 1 1) (infer-mod-name disp) []
                 dpath = dirname (from-string disp)
                 dir-s = if dpath == "" then "." else dpath
                 lcount = list/length-nat (string-lines txt)

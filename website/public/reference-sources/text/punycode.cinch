@@ -8,12 +8,15 @@
 -- IDNA mapping steps are not applied.
 
 import data/bool as bool
-import data/string as string
 import data/bytes
 import data/list
 import data/nat
 import data/result hiding (map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
 
 export Error, Overflow, BadDigit, BadInput, error-message
 export encode, decode, to-ascii

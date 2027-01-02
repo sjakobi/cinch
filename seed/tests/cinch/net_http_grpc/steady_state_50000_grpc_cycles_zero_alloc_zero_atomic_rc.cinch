@@ -13,6 +13,7 @@ import net/http/grpc (
   code-ok, default-max-message-size, decode-ok, frame-encode-raw, frame-decode-raw, parse-timeout-dma,
   format-timeout-dma, send-response-headers, send-message, send-trailers)
 import prim/atomic
+import mem/heap (no-alloc)
 
 copy-str: String -> I64 -> [MVar] U32
 copy-str s dst =

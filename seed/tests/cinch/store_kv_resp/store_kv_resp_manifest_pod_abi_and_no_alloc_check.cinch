@@ -4,6 +4,7 @@ import data/machine
 import engine/types
 import prim/atomic
 import store/kv/resp
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-no-alloc-hot-path: I64 -> I64 -> I64 -> I64 -> I64 -> [MVar] U32

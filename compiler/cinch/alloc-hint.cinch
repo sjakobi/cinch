@@ -1,38 +1,48 @@
--- | Syntax shared by attribute parsing and allocation checking. Keep the
--- structural bound distinct from constant caps used for static pool sizes.
+-- | Syntax helpers shared by attribute parsing, resolution, and allocation/lint
+-- checking (`#[allow(alloc)]`, `#[warn(heap-promote)]`, `#[deny(heap-promote)]`,
+-- and `W-BUMP-DIVERGES`).
 import algebra/semigroup
-import data/char (code)
-import data/list
-import data/nat
-import data/option (Option, None, Some)
-import data/string (unpack)
-import text/scan (string-drop, string-starts-with)
-import text/show (nat-to-string)
+import data/list (List, any)
+import data/string (length, pack, unpack)
+import text/scan (string-drop, string-ends-with, string-split-on, string-starts-with, string-strip)
 
-export potential-pair, potential-hint
+export attr-allows-alloc, is-bump-diverges-code, is-heap-promote-code, lint-code-in-raw,
+  strip-lint-item
 
--- Consume at least one decimal digit before the requested delimiter.
-decimal: Char -> List Char -> Nat -> Option (Nat, List Char)
-decimal delim cs n = case cs of
-  [] -> None
-  c : rest -> let d = code c in
-    if d < 48 || d > 57 then None
-    else let value = n * 10 + (d - 48) in
-      case rest of
-        next : tail | next == delim -> Some (value, tail)
-        _ -> decimal delim rest value
+take-prefix-chars: Nat -> List Char -> List Char
+take-prefix-chars n cs = case cs of
+  [] -> []
+  c : rest -> if n == 0 then [] else c : take-prefix-chars (n - 1) rest
 
--- | The arguments are two nonempty decimal naturals with a single comma.
-potential-pair: String -> Option (Nat, Nat)
-potential-pair text =
-  if string-starts-with "potential(" text then
-    case decimal ',' (unpack (string-drop 10 text)) 0 of
-      Some (rate, rest) -> case decimal ')' rest 0 of
-        Some (base, []) -> Some (rate, base)
-        _ -> None
-      None -> None
-  else None
+strip-lint-item: String -> String
+strip-lint-item raw =
+  let s = string-strip raw
+      n = length s
+  in if 2 <= n && string-starts-with "\"" s && string-ends-with "\"" s then
+    string-drop 1 (pack (take-prefix-chars (n - 2) (unpack s)))
+  else s
 
--- | Strip leading zeroes for stable interface facts.
-potential-hint: Nat -> Nat -> String
-potential-hint rate base = "alloc=potential(" <> nat-to-string rate <> "," <> nat-to-string base <> ")"
+-- | Check whether `target` appears in a comma-separated lint argument list.
+lint-code-in-raw: String -> String -> Bool
+lint-code-in-raw target raw =
+  any (\part -> strip-lint-item part == target) (string-split-on "," raw)
+
+-- | Whether a normalized expression/declaration attribute string (e.g. `"allow:alloc"`
+-- or `"allow:alloc, heap-promote"`) grants scoped `allow(alloc)`.
+attr-allows-alloc: String -> Bool
+attr-allows-alloc attr =
+  string-starts-with "allow:" attr && lint-code-in-raw "alloc" (string-drop 6 attr)
+
+-- | Canonical and snake_case aliases for `heap-promote`.
+is-heap-promote-code: String -> Bool
+is-heap-promote-code raw =
+  lint-code-in-raw "heap-promote" raw
+    || lint-code-in-raw "heap_promote" raw
+    || lint-code-in-raw "W-HEAP-PROMOTE" raw
+
+-- | Canonical and snake_case aliases for `W-BUMP-DIVERGES`.
+is-bump-diverges-code: String -> Bool
+is-bump-diverges-code raw =
+  lint-code-in-raw "bump-diverges" raw
+    || lint-code-in-raw "bump_diverges" raw
+    || lint-code-in-raw "W-BUMP-DIVERGES" raw

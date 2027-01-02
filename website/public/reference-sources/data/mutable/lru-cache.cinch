@@ -21,13 +21,13 @@
 -- The trusted core is the private `cinch.runtime.slots*` imports (the
 -- compiler's `slots.rs`); none of them leaves the module.
 
-import data/mutable/hash-table as hash-table
+import data/hash
 import data/list as list
 import data/machine
-import data/option
-import data/hash
-import relation/eq
 import data/mutable/hash-table (HashTable, with-capacity)
+import data/mutable/hash-table as hash-table
+import data/option
+import relation/eq
 
 export LruCache, new, size, capacity, get, peek, member, put
 export delete, to-list, clear

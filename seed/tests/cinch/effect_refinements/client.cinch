@@ -1,0 +1,15 @@
+module Bridge
+  import Api (forward, relay, ignore)
+  export relay, forward, ignore
+module Client
+  import Bridge as a
+  #[diverges]
+  spin: Nat -> Nat -> Nat
+  spin a b = spin a b
+
+  #[deny(undeclared-diverges)]
+  check: List Nat -> Nat
+  check xs = a/ignore spin (a/forward spin Nil + a/relay spin Nil)
+module main
+  main: Int
+  main = 0

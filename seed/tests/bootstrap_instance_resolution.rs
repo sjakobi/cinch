@@ -15,8 +15,11 @@ fn instance_factories_preserve_scope_coherence_and_actual_method_semantics() {
     let provider = cinch::driver::parse_source(common::cinch_corpus::source("bootstrap_instance_resolution", "instance_factories_preserve_scope_coherence_and_actual_method_semantics"), "proof-provider.cinch", &family.base, &family.exported_fixities).unwrap();
     let mut context = cinch::driver::StagingCx::default(); context.fixities = family.fixities; context.fixities.extend(provider.fixities);
     let (_, interfaces, _) = cinch::check::check_program_multi(&family.modules, &provider.modules, &std::collections::HashMap::new(), &context).unwrap();
-    let rows = interfaces.iter().map(|interface| {
-        let path = dir.join(format!("{}.cinchif", interface.module)); std::fs::write(&path, interface.to_json()).unwrap();
+    // Module identities contain slashes. The manifest carries the identity,
+    // so the temporary filename can be independent of the module path.
+    let rows = interfaces.iter().enumerate().map(|(index, interface)| {
+        let path = dir.join(format!("{index}.cinchif"));
+        std::fs::write(&path, interface.to_json()).unwrap();
         cinch::json_util::Json::Arr(vec![cinch::json_util::Json::Str(interface.module.clone()), cinch::json_util::Json::Str(interface.iface_hash()), cinch::json_util::Json::Str(path.display().to_string())])
     }).collect();
     std::fs::write(dir.join("interfaces.json"), cinch::json_util::Json::obj(vec![("schema", cinch::json_util::Json::Num(1.0)), ("interfaces", cinch::json_util::Json::Arr(rows))]).to_text()).unwrap();

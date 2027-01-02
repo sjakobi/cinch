@@ -1,0 +1,8 @@
+
+walk: List Nat -> Nat
+walk xs = case xs of
+  Nil -> 0
+  Cons x rest -> 1 + walk rest
+
+main: Int
+main = if walk [1, 2, 3] == 3 then 0 else 1

@@ -59,7 +59,7 @@ import cinch/pipeline/cli (
 import cinch/pipeline/cli (
   ServeIr, ServeObject, ServeStream, compile-object-lss-stats-tuned,
   compile-object-profile-mode-tuned, compile-project-object-ir-tuned,
-  compile-source-lss-stats-tuned, report-target-refusal
+  compile-source-lss-stats-tuned, profile-tuning, report-target-refusal
 )
 import cinch/pipeline/serve-daemon (run-serve-daemon-cli)
 import cinch/pipeline/serve-object (serve-object-worker-tuned)
@@ -204,6 +204,7 @@ pipeline-specs =
   , FlagSpec "shared"
   , ValueSpec "native-object"
   , ValueSpec "runtime-archive"
+  , ValueSpec "lowering-scope"
   ]
 
 -- A caller can check conditional source against an explicit platform and
@@ -418,6 +419,7 @@ split-cli ws acc check-plat = case ws of
     "--target" -> take-value w rest acc check-plat
     "--require-capability" -> take-value w rest acc check-plat
     "--target-feature" -> take-value w rest acc check-plat
+    "--lowering-scope" -> take-value w rest acc check-plat
     _ ->
       if string-starts-with "--prim-verify=" w then
         split-cli rest ((string-drop 14 w) : "--prim-verify" : acc) check-plat
@@ -616,6 +618,26 @@ apply-option opt opts = case opt-name opt of
       , required = opts.required, features = opts.features, strategy = opts.strategy
       , workers = opts.workers, rc-debug = opts.rc-debug, reclaim = opts.reclaim, inlining = opts.inlining
       , prim-verify = mode-word, jpl = opts.jpl, proof-cache = opts.proof-cache, replay-only = opts.replay-only, deny-todo = opts.deny-todo })
+    _ -> None
+  "lowering-scope" -> case opt-value opt of
+    Some "local" -> Some (CliOptions
+      { roots = opts.roots, mode = opts.mode, mode-selected = opts.mode-selected, manifest = opts.manifest
+      , object-config = opts.object-config, platform = opts.platform, portable = opts.portable
+      , required = opts.required, features = opts.features, strategy = Some Latency
+      , workers = opts.workers, rc-debug = opts.rc-debug, reclaim = opts.reclaim, inlining = opts.inlining
+      , prim-verify = opts.prim-verify, jpl = opts.jpl, proof-cache = opts.proof-cache, replay-only = opts.replay-only, deny-todo = opts.deny-todo })
+    Some "module" -> Some (CliOptions
+      { roots = opts.roots, mode = opts.mode, mode-selected = opts.mode-selected, manifest = opts.manifest
+      , object-config = opts.object-config, platform = opts.platform, portable = opts.portable
+      , required = opts.required, features = opts.features, strategy = Some Throughput
+      , workers = opts.workers, rc-debug = opts.rc-debug, reclaim = opts.reclaim, inlining = opts.inlining
+      , prim-verify = opts.prim-verify, jpl = opts.jpl, proof-cache = opts.proof-cache, replay-only = opts.replay-only, deny-todo = opts.deny-todo })
+    Some "whole" -> Some (CliOptions
+      { roots = opts.roots, mode = opts.mode, mode-selected = opts.mode-selected, manifest = opts.manifest
+      , object-config = opts.object-config, platform = opts.platform, portable = opts.portable
+      , required = opts.required, features = opts.features, strategy = Some Release
+      , workers = opts.workers, rc-debug = opts.rc-debug, reclaim = opts.reclaim, inlining = opts.inlining
+      , prim-verify = opts.prim-verify, jpl = opts.jpl, proof-cache = opts.proof-cache, replay-only = opts.replay-only, deny-todo = opts.deny-todo })
     _ -> None
   "lint" -> Some opts
   "warn-lint" -> Some opts
@@ -827,10 +849,12 @@ run-ready-words norm-ws = case norm-ws of
                     verify-codegen-words tuning wanted opts.manifest opts.object-config rest
                   SubMutate rest ->
                     mutate-words tuning wanted opts.manifest opts.object-config rest
-                  SubLsp rest ->
-                    run-lsp opts.manifest rest
-                  SubProofState rest ->
-                    run-proof-state-cli opts.manifest rest
+                  SubLsp rest -> case wanted of
+                    Err message -> bad-args-with (message <> "\n")
+                    Ok profile -> run-lsp (profile-tuning profile tuning) opts.manifest rest
+                  SubProofState rest -> case wanted of
+                    Err message -> bad-args-with (message <> "\n")
+                    Ok profile -> run-proof-state-cli (profile-tuning profile tuning) opts.manifest rest
                   SubModel rest ->
                     run-model-cli opts.manifest rest
                   SubStage4 rest -> do

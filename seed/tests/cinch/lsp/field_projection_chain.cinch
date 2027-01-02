@@ -1,0 +1,4 @@
+-- expect: refuse "nmae"
+data Person = { name: String }
+bad: Person -> Int
+bad p = p.nmae.tls.port

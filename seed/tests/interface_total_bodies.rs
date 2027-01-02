@@ -38,7 +38,7 @@ fn exported_bodies_are_closed_versioned_contracts_for_the_defining_value() {
     let actual = string.exports.values.iter().find(|v| v.name == "utf8-encode-width").unwrap();
     assert!(actual.total_body.as_ref().unwrap().get("data/string.utf8-encode-width").is_some(),
         "the actual remaining header's measure carries checked semantics");
-    let into = string.exports.values.iter().find(|v| v.name == "encode-into").unwrap();
+    let into = string.exports.values.iter().find(|v| v.name == "utf8-encode-into").unwrap();
     let resolved = into.resolved.as_ref().expect("actual remaining dependent measure header is portable");
     assert_eq!(resolved.measures.len(), 1);
     assert_eq!(resolved.measures[0].identity, "data/string.utf8-encode-width");
@@ -46,7 +46,7 @@ fn exported_bodies_are_closed_versioned_contracts_for_the_defining_value() {
     assert!(resolved.measures[0].resolved.measures.is_empty());
     let decoded = Iface::from_json(&string.to_json()).unwrap();
     assert_eq!(decoded.to_json(), string.to_json(), "canonical interface roundtrip");
-    assert_eq!(decoded.exports.values.iter().find(|v| v.name == "encode-into").unwrap().resolved.as_ref(), Some(resolved));
+    assert_eq!(decoded.exports.values.iter().find(|v| v.name == "utf8-encode-into").unwrap().resolved.as_ref(), Some(resolved));
 
 
     let mut missing = a.clone();

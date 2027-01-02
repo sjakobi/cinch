@@ -175,6 +175,7 @@ expr-children e = case e of
   ELitInt s t -> []
   ELitFloat s t -> []
   ELitStr s t -> []
+  ELitBytes _ _ -> []
   ELitChar s t -> []
   ELitSym s t -> []
   EUnit s -> []
@@ -230,6 +231,7 @@ expr-children e = case e of
   EArgumentScope s body -> [body]
   EMacroCall s n toks -> []
   EForget s t body -> [body]
+  EAttr s _ body -> [body]
   EUnmodeled s t -> []
 
 exprs-of-arg: Expr -> List Expr
@@ -251,6 +253,7 @@ expr-kind e = case e of
   ELitInt _ _ -> "expr-lit-int"
   ELitFloat _ _ -> "expr-lit-float"
   ELitStr _ _ -> "expr-lit-str"
+  ELitBytes _ _ -> "expr-lit-bytes"
   ELitChar _ _ -> "expr-lit-char"
   ELitSym _ _ -> "expr-lit-symbol"
   EUnit _ -> "expr-unit"
@@ -306,6 +309,7 @@ expr-kind e = case e of
   EArgumentScope _ _ -> "expr-arg-scope"
   EMacroCall _ _ _ -> "expr-macro-call"
   EForget _ _ _ -> "expr-forget"
+  EAttr _ _ _ -> "expr-attr"
   EUnmodeled _ _ -> "expr-unmodeled"
 
 expr-name: Expr -> String
@@ -392,6 +396,7 @@ meta-name md = case md of
   MetaFact s sc table payload -> table
   MetaUse s path args alias -> path
   MetaSnapshot s n opts table src -> n
+  MetaInsert s sc tbl-expr rows-expr -> ""
 
 decl-children: Nat -> String -> Nat -> Decl -> Bytes -> (List NodeEntry, Nat)
 decl-children next mod-name parent d src = case d of

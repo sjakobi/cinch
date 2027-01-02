@@ -1,0 +1,27 @@
+-- expect: run 42
+-- modules: cross/helper.cinch
+-- Structural test (LoweringWhole): imported Bits/Eq/Ord instances on unboxed
+-- newtypes, imported algebra/bits operators, imported constrained wrappers, and
+-- stdlib Eq_Tuple2/Eq_Option must inline without dicts or allocations.
+
+import cross/helper
+import algebra/bits ((&), (|), (^), (<<), (>>))
+import data/option (None, Option, Some)
+import relation/eq (Eq, (==), (/=))
+import relation/ord (Ord, (<), (<=), (>), (>=))
+
+#[noinline]
+dict-kernel: U64 -> U32 -> U32 -> Int
+dict-kernel raw-flags i j =
+  let f0 = Flags raw-flags
+      m = Flags (240: U64)
+      t = Flags ((raw-flags >> 4 << 4) & (240: U64))
+      ok-flags = mask-eq (f0 | Flags (3: U64)) m t && ((f0 ^ f0) == Flags (0: U64))
+      ok-u32 = (((i << 2) >> 1) & (255: U32)) == (((i << 2) >> 1) & (255: U32))
+      ok-idx = Idx i < Idx j && Idx i <= Idx j && Idx j > Idx i && Idx j >= Idx i && Idx i /= Idx j
+      ok-pair = (Idx i, f0) == (Idx i, f0)
+      ok-opt = Some (Idx i) == Some (Idx i) && None /= Some (Idx j)
+  in if ok-flags && ok-u32 && ok-idx && ok-pair && ok-opt then 42 else 1
+
+main: Int
+main = dict-kernel (165: U64) (3: U32) (7: U32)

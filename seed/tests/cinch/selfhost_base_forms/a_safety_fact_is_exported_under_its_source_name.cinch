@@ -1,4 +1,5 @@
 import facts/lib
+import mem/heap (no-alloc)
 
 #[no-alloc]
 twice-the-sum: Int -> Int -> Int

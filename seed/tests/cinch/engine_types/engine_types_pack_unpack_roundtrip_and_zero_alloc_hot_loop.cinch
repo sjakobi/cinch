@@ -1,6 +1,7 @@
 
 import data/bool as bool
 import engine/types
+import mem/heap (no-alloc)
 
 #[no-alloc]
 both: Bool -> Bool -> Bool

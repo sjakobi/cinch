@@ -27,6 +27,7 @@ import cinch/runtime-ir/array (
   trmc-borrow-loop-safe, trmc-worker-eligible, typed-call-fastcc, value-param-llvms,
   value-sret-info, worker-open-isa, worker-uses-arena
 )
+import cinch/runtime-ir/atomic (emit-access)
 import cinch/runtime-ir/cache
 import cinch/runtime-ir/discovery
 import cinch/runtime-ir/ev (arena-helper-worker, ev-catch-dispatch-worker, ev-dispatch-worker)
@@ -50,7 +51,7 @@ import cinch/runtime-ir/plan (
   writer-program
 )
 import cinch/runtime-ir/prim (
-  array-worker, builtin-borrow-worker, builtin-worker, foreign-worker, mvar-worker,
+  array-worker, builtin-borrow-worker, builtin-worker, writable-bytes-worker, foreign-worker, mvar-worker,
   primitive-intrinsic-worker
 )
 import cinch/runtime-ir/tail (
@@ -62,7 +63,6 @@ import cinch/source-emission
 import cinch/type (scheme-body, scheme-params)
 import cinch/type/syntax (UType)
 import data/array as data-array
-import data/array-list (arraylist-empty, arraylist-pop)
 import data/hash-map as hash-map
 import text/lex/token (Span)
 import text/show (nat-to-string)
@@ -339,6 +339,7 @@ dispatch-demand-with-source definitions demand claimed = case demand of
   ApplyShapeDemand key classes ret-class -> apply-shape key classes ret-class claimed
   DictionaryDemand name classes -> dictionary-worker definitions name classes claimed
   ArrayDemand name classes -> array-worker name classes claimed
+  AtomicAccessDemand name operation -> emit-access claimed name operation
   MVarDemand name classes -> mvar-worker name classes claimed
   BuiltinDemand name -> builtin-worker name claimed
   SymbolEquality -> global claimed "define internal i64 @\"cinch.runtime.symEq\"(i64 %a, i64 %b) alwaysinline {\n  %same = icmp eq i64 %a, %b\n  %result = zext i1 %same to i64\n  ret i64 %result\n}"
@@ -357,6 +358,7 @@ dispatch-demand-with-source definitions demand claimed = case demand of
   WwDemand name classes -> ww-worker definitions name classes claimed
   BorrowDemand name classes -> borrow-worker definitions name classes claimed
   BuiltinBorrowDemand name -> builtin-borrow-worker name claimed
+  WritableBytesDemand name borrowed -> writable-bytes-worker name borrowed claimed
   EvDemand name classes actuals -> ev-worker definitions name classes actuals claimed
   EvDispatchDemand name bounds rigids label out-ty operations -> ev-dispatch-worker label name bounds rigids out-ty operations claimed
   EvCatchDispatchDemand name err-code ok-code -> ev-catch-dispatch-worker name err-code ok-code claimed
@@ -367,10 +369,10 @@ dispatch-demand-with-source definitions demand claimed = case demand of
 #[diverges]
 workers: list/List CoreDefinition -> Writer -> Writer
 workers definitions w = case w of
-  Writer next globals code errors layouts (RuntimeContext datas bounds rigids (WorkerQueue pending keys dictionaries scope serial unit-mode _) inlining) blk ptrs ibounds -> case arraylist-pop pending of
+  Writer next globals code errors layouts (RuntimeContext datas bounds rigids (WorkerQueue pending keys dictionaries scope serial unit-mode _) inlining) blk ptrs ibounds -> case pending of
     -- Between units nothing is in scope, so a later name is the module's.
-    None -> Writer next globals code errors layouts (RuntimeContext datas bounds rigids (WorkerQueue arraylist-empty keys dictionaries "" serial unit-mode (0, "", [])) inlining) blk ptrs ibounds
-    Some (rest, demand) ->
+    [] -> Writer next globals code errors layouts (RuntimeContext datas bounds rigids (WorkerQueue [] keys dictionaries "" serial unit-mode (0, "", [])) inlining) blk ptrs ibounds
+    demand : rest ->
       let emitted-dictionary = dictionaries || (case plain-demand demand of DictionaryDemand name classes -> is-source-dict-name name && bool/not (is-published-monomorphic-dict datas name classes); other -> False) in
       -- A unit starts its own numbering and names what it lifts by its
       -- demand key, which is what makes the unit unique in the queue.

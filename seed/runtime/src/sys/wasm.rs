@@ -84,6 +84,10 @@ pub(super) fn tcp_wait(_fd: i64, _write: bool, _timeout_ns: i64) -> (i64, i64) {
     unsupported()
 }
 
+pub(super) fn poll_wait_interruptible(_fd: i64, _write: bool, _cancel_fd: i64, _timeout_ns: i64) -> (i64, i64) {
+    unsupported()
+}
+
 pub(super) fn tcp_error(_fd: i64) -> (i64, i64) {
     unsupported()
 }

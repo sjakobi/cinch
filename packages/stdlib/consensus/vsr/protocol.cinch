@@ -19,6 +19,7 @@ import data/core
 import data/machine
 import engine/simd/crc32c (finish, update-dma)
 import engine/simd/crc32c as crc32c
+import mem/heap (no-alloc)
 import prim/atomic
 import prim/simd-ext
 

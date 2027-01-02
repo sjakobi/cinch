@@ -1,0 +1,44 @@
+-- expect: run 42
+import algebra/semigroup
+import data/bytes as bytes
+import data/bytes-builder as bb
+import data/mutable (run-mut)
+import data/mutable/vec as vec
+import data/option (None, Some)
+import data/string (String, length)
+import mem/heap (with-heap)
+import mem/heap as heap
+
+-- Outer `Vec` written with inner `heap/bump` strings (tests inline `slotsWrite`
+-- horizon barrier + `slotsGrow` birth-heap affinity), plus `%1`-linear
+-- `BytesBuilder` append/prepend growth (`bytesGrow`) inside nested `with-heap`.
+build-strings: Int -> Int
+build-strings count = run-mut (do
+  v <- vec/new
+  fill-vec v count
+  n <- vec/length v
+  first <- vec/get v 0
+  case first of
+    Some s -> if n == 24 && length s == 9 then 20 else 0
+    None -> 0)
+
+fill-vec: forall (r: Region). vec/Vec r String -> Int -> [Mut r] Unit
+fill-vec v n =
+  if n <= 0 then ()
+  else do
+    let s = with-heap heap/bump ("item-" <> "bump")
+    vec/push v s
+    fill-vec v (n - 1)
+
+test-builder: Int
+test-builder =
+  let b = bb/with-bytes-builder 16 (\b0 ->
+    let b1 = bb/push-bytes b0 (bytes/from-u8s [65, 66, 67, 68]) in
+    let b2 = with-heap heap/bump (
+      let b2a = bb/push-bytes b1 (bytes/from-u8s [69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84]) in
+      bb/prepend-bytes b2a (bytes/from-u8s [48, 49])) in
+    b2) in
+  if bytes/len b == 22 then 22 else 0
+
+main: Int
+main = build-strings 24 + test-builder

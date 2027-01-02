@@ -41,6 +41,43 @@ unsafe fn keep(word: i64, format: i64) -> i64 {
     word
 }
 
+/// Low 32-bit mask of `KIND_ARRAY` payload word 0 holding the element format;
+/// bits 32..48 carry the mutable cell's `horizon: u16` (0 at depth 0).
+pub(crate) const ARRAY_FORMAT_MASK: u64 = 0xFFFF_FFFF;
+const ARRAY_HORIZON_SHIFT: u32 = 32;
+const ARRAY_HORIZON_MASK: u64 = 0xFFFF;
+
+#[inline(always)]
+pub(crate) const fn pack_format_horizon(format: i64, horizon: u16) -> i64 {
+    ((format as u64 & ARRAY_FORMAT_MASK) | ((horizon as u64) << ARRAY_HORIZON_SHIFT)) as i64
+}
+
+#[inline(always)]
+pub(crate) const fn unpack_format(word0: i64) -> i64 {
+    (word0 as u64 & ARRAY_FORMAT_MASK) as i64
+}
+
+#[inline(always)]
+pub(crate) const fn unpack_horizon(word0: i64) -> u16 {
+    ((word0 as u64 >> ARRAY_HORIZON_SHIFT) & ARRAY_HORIZON_MASK) as u16
+}
+
+/// Read the packed lexical depth `horizon` of a `KIND_ARRAY` / `Slots` block.
+#[inline(always)]
+pub(crate) unsafe fn array_horizon(a: i64) -> u16 {
+    let base = unsafe { payload(a, block::KIND_ARRAY) };
+    unpack_horizon(unsafe { base.read() })
+}
+
+/// Update the packed lexical depth `horizon` of a `KIND_ARRAY` / `Slots` block
+/// (preserving its low 32-bit element format).
+#[inline(always)]
+pub(crate) unsafe fn set_array_horizon(a: i64, horizon: u16) {
+    let base = unsafe { payload(a, block::KIND_ARRAY) };
+    let fmt = unpack_format(unsafe { base.read() });
+    unsafe { base.write(pack_format_horizon(fmt, horizon)) };
+}
+
 pub(crate) unsafe fn array(len: i64, format: i64) -> i64 {
     unsafe { array_alloc(len, format, true) }
 }
@@ -50,20 +87,50 @@ unsafe fn array_uninit(len: i64, format: i64) -> i64 {
 }
 
 unsafe fn array_alloc(len: i64, format: i64, zeroed: bool) -> i64 {
+    let horizon = crate::allocator::current_depth().min(u16::MAX as u32) as u16;
+    unsafe { array_alloc_in(None, len, format, horizon, zeroed, false) }
+}
+
+/// Allocate a `KIND_ARRAY` block in `target` (`None` = ambient, `Some(null)` =
+/// root depth 0, `Some(alloc)` = specific scoped allocator) with explicit
+/// `horizon` packed into word 0. When `fallible` is true, returns `0` on OOM.
+pub(crate) unsafe fn array_alloc_in(
+    target: Option<*mut crate::allocator::ScopedAllocator>,
+    len: i64,
+    format: i64,
+    horizon: u16,
+    zeroed: bool,
+    fallible: bool,
+) -> i64 {
+    let format = unpack_format(format);
     if len < 0
         || !(0..=2).contains(&format)
             && !(format & 0x100 != 0 && matches!(width(format), 1 | 2 | 4 | 8))
     {
         corrupt();
     }
-    let bytes = (len as usize)
+    let Some(bytes) = (len as usize)
         .checked_mul(width(format))
         .and_then(|n| n.checked_add(16))
-        .unwrap_or_else(|| crate::heap::request_too_large(usize::MAX));
-    let p =
-        unsafe { block::allocate(bytes, block::KIND_ARRAY, block::RC_FRESH, zeroed) }.cast::<i64>();
+    else {
+        if fallible {
+            return 0;
+        }
+        crate::heap::request_too_large(usize::MAX);
+    };
+    let raw_p = if fallible {
+        unsafe { block::try_allocate_aligned_in(target, bytes, 8, block::KIND_ARRAY, block::RC_FRESH, zeroed) }
+    } else if target.is_some() {
+        unsafe { block::allocate_aligned_in(target, bytes, 8, block::KIND_ARRAY, block::RC_FRESH, zeroed) }
+    } else {
+        unsafe { block::allocate(bytes, block::KIND_ARRAY, block::RC_FRESH, zeroed) }
+    };
+    if raw_p.is_null() {
+        return 0;
+    }
+    let p = raw_p.cast::<i64>();
     unsafe {
-        p.write(format);
+        p.write(pack_format_horizon(format, horizon));
         p.add(1).write(len);
     }
     #[cfg(test)]
@@ -72,7 +139,7 @@ unsafe fn array_alloc(len: i64, format: i64, zeroed: bool) -> i64 {
 }
 
 pub(crate) fn elem_width(format: i64) -> usize {
-    width(format)
+    width(unpack_format(format))
 }
 
 pub(crate) unsafe fn data_ptr(a: i64) -> *mut u8 {
@@ -93,7 +160,7 @@ pub(crate) unsafe fn alloc_uninit_packed(len: i64, format: i64) -> i64 {
 }
 
 pub(crate) unsafe fn format(a: i64) -> i64 {
-    unsafe { field(a, block::KIND_ARRAY, 0) }
+    unpack_format(unsafe { field(a, block::KIND_ARRAY, 0) })
 }
 
 #[unsafe(no_mangle)]
@@ -103,7 +170,7 @@ pub unsafe extern "C" fn cinch_array_len(a: i64) -> i64 {
 
 pub(crate) unsafe fn read(a: i64, i: i64) -> i64 {
     let base = unsafe { payload(a, block::KIND_ARRAY) };
-    unsafe { read_raw(base, base.read(), i as usize) }
+    unsafe { read_raw(base, unpack_format(base.read()), i as usize) }
 }
 
 // The destination owns this word. Only unpublished fresh arrays are
@@ -111,7 +178,7 @@ pub(crate) unsafe fn read(a: i64, i: i64) -> i64 {
 // from several participants before their join publishes it.
 pub(crate) unsafe fn write(a: i64, i: i64, value: i64) {
     let base = unsafe { payload(a, block::KIND_ARRAY) };
-    unsafe { write_raw(base, base.read(), i as usize, value) }
+    unsafe { write_raw(base, unpack_format(base.read()), i as usize, value) }
 }
 
 #[unsafe(no_mangle)]
@@ -222,7 +289,7 @@ pub unsafe extern "C" fn cinch_array_get(a: i64, i: i64) -> i64 {
     if i < 0 || i >= n {
         corrupt();
     }
-    let f = unsafe { base.read() };
+    let f = unpack_format(unsafe { base.read() });
     unsafe { keep(read_raw(base, f, i as usize), f) }
 }
 
@@ -233,7 +300,7 @@ pub unsafe extern "C" fn cinch_array_slice(a: i64, start: i64, n: i64) -> i64 {
     if start < 0 || n < 0 || start.checked_add(n).is_none_or(|end| end > len) {
         return 0;
     }
-    let f = unsafe { src_base.read() };
+    let f = unpack_format(unsafe { src_base.read() });
     let out = unsafe { array_uninit(n, f) };
     let dst_base = out as usize as *mut i64;
     unsafe {
@@ -249,7 +316,7 @@ pub unsafe extern "C" fn cinch_array_set(a: i64, i: i64, value: i64) -> i64 {
     if i < 0 || i >= n {
         return 0;
     }
-    let f = unsafe { src_base.read() };
+    let f = unpack_format(unsafe { src_base.read() });
     let out = unsafe { array_uninit(n, f) };
     let dst_base = out as usize as *mut i64;
     let idx = i as usize;
@@ -301,7 +368,9 @@ unsafe fn exclusive(word: i64) -> bool {
 /// In place: the slot takes its own reference to `value` (`keep`) before the
 /// displaced element's reference is released, so writing a value the slot
 /// already holds cannot free it before it is stored, and the result's
-/// reference is taken with `cinch_dup`.
+/// reference is taken with `cinch_dup`. When scoped heaps are active, storing
+/// a counted `value` deeper than `a`'s horizon promotes `value` first so an
+/// outer array never acquires a dangling inner pointer.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cinch_array_set_inplace(a: i64, i: i64, value: i64) -> i64 {
     let base = unsafe { payload(a, block::KIND_ARRAY) };
@@ -309,11 +378,17 @@ pub unsafe extern "C" fn cinch_array_set_inplace(a: i64, i: i64, value: i64) -> 
     if i < 0 || i >= n {
         return 0;
     }
-    let f = unsafe { base.read() };
+    let f = unpack_format(unsafe { base.read() });
     let idx = i as usize;
-    if exclusive(a) {
+    if unsafe { exclusive(a) } {
         let old = unsafe { read_raw(base, f, idx) };
-        unsafe { write_raw(base, f, idx, keep(value, f)) };
+        let stored = if counted(f) {
+            let owned = unsafe { keep(value, f) };
+            unsafe { crate::allocator::promote_for_array_store(a, owned, f) }
+        } else {
+            value
+        };
+        unsafe { write_raw(base, f, idx, stored) };
         if counted(f) {
             unsafe { rc::cinch_drop(old) };
         }
@@ -345,7 +420,13 @@ pub unsafe extern "C" fn cinch_array_set_cow(a: i64, i: i64, value: i64) -> i64 
     let f = unsafe { format(a) };
     if unsafe { exclusive(a) } {
         let old = unsafe { read(a, i) };
-        unsafe { write(a, i, keep(value, f)) };
+        let stored = if counted(f) {
+            let owned = unsafe { keep(value, f) };
+            unsafe { crate::allocator::promote_for_array_store(a, owned, f) }
+        } else {
+            value
+        };
+        unsafe { write(a, i, stored) };
         if counted(f) {
             unsafe { rc::cinch_drop(old) };
         }
@@ -414,8 +495,8 @@ pub unsafe extern "C" fn cinch_array_append(a: i64, b: i64) -> i64 {
     let bn = unsafe { b_base.add(1).read() };
     // A word representation is a common, lossless format, including when
     // either input uses packed scalar storage.
-    let af = unsafe { a_base.read() };
-    let bf = unsafe { b_base.read() };
+    let af = unpack_format(unsafe { a_base.read() });
+    let bf = unpack_format(unsafe { b_base.read() });
     if counted(af) != counted(bf) || counted(af) && af != bf {
         corrupt();
     }
@@ -800,7 +881,7 @@ mod tests {
         unsafe {
             let values: Vec<i64> = (0..8).map(|i| abi::cinch_nat_from_i64(i)).collect();
             let a = cinch_array_replicate(8, values[0], 2);
-            let before = heap::stats().0;
+            let before = heap::local_blocks_allocated();
             for (i, value) in values.iter().enumerate() {
                 let written = cinch_array_set_inplace(a, i as i64, *value);
                 assert_eq!(written, a, "an exclusive array is written in place");
@@ -809,7 +890,7 @@ mod tests {
                 rc::cinch_drop(written);
                 assert_eq!(block::rc(block::read_header(a as usize as *const u8)), 1);
             }
-            assert_eq!(heap::stats().0 - before, 0, "in-place writes allocate nothing");
+            assert_eq!(heap::local_blocks_allocated(), before, "in-place writes allocate nothing");
             for (i, value) in values.iter().enumerate() {
                 assert_eq!(cinch_array_get(a, i as i64), *value);
             }

@@ -1,0 +1,30 @@
+-- expect: run 42
+-- Deliberately reverse the class slots and give two implementations
+-- opposite defaults. Each attribute applies to the whole method.
+signature Score a
+  bonus: a -> Int
+  points: a -> Int
+
+#[repr(transparent)]
+data Count = { raw-count: Int }
+
+#[inline(never)]
+instance Score_Count: Score Count
+  #[inline(always)]
+  points count = count.raw-count
+  bonus count = count.raw-count + 1
+
+data Entry | EntryOf Int
+
+#[inline(always)]
+instance Score Entry
+  #[noinline]
+  points (EntryOf x) = x
+  bonus (EntryOf x) = x + 1
+
+#[noinline]
+total: Count -> Entry -> Int
+total a b = bonus a + points a + bonus b + points b
+
+main: Int
+main = total (Count { raw-count = 9 }) (EntryOf 11)

@@ -1,3 +1,4 @@
+import mem/heap (no-alloc)
 data Count
   | Mk-Count: Int -> Count
 bump-count: Count -> Count

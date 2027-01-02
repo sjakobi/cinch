@@ -136,8 +136,8 @@ meta-symbol md = case md of
   MetaFact s sc table payload -> []
   MetaUse s path args alias -> []
   MetaSnapshot s n opts table source -> [SymbolView "value" n ""]
+  MetaInsert s sc tbl-expr rows-expr -> []
 
-#[diverges]
 collect-member-symbols: String -> Decl -> List SymbolView
 collect-member-symbols owner members = case members of
   DDecl s first rest -> decl-symbols first <> collect-member-symbols owner rest
@@ -149,13 +149,11 @@ module-symbols parsed = case parsed.parse-result-program of
   Program span mods -> collect-module-symbols mods
   other -> []
 
-#[diverges]
 collect-module-symbols: List Module -> List SymbolView
 collect-module-symbols mods = case mods of
   [] -> []
   m : rest -> collect-decl-symbols (module-decls m) <> collect-module-symbols rest
 
-#[diverges]
 collect-decl-symbols: List Decl -> List SymbolView
 collect-decl-symbols ds = case ds of
   [] -> []
@@ -246,7 +244,6 @@ exported-symbols parsed = case parsed.parse-result-program of
   Program span mods -> collect-exported-modules mods
   other -> []
 
-#[diverges]
 collect-exported-modules: List Module -> List SymbolView
 collect-exported-modules mods = case mods of
   [] -> []
@@ -299,7 +296,6 @@ export-spans parsed = case parsed.parse-result-program of
   Program span mods -> collect-export-spans mods
   other -> []
 
-#[diverges]
 collect-export-spans: List Module -> List Span
 collect-export-spans mods = case mods of
   [] -> []
@@ -310,7 +306,6 @@ module-export-items parsed = case parsed.parse-result-program of
   Program span mods -> collect-module-export-items mods
   other -> []
 
-#[diverges]
 collect-module-export-items: List Module -> List ExportItemView
 collect-module-export-items mods = case mods of
   [] -> []

@@ -41,10 +41,10 @@
 --     `checked-rem-i64`, so the private `rem7` matches its `None` arm
 --     although the divisor is the literal 7 (never zero, never -1).
 
+import algebra/arithmetic
 import data/machine
 import data/option
 import data/ordering
-import algebra/arithmetic
 import relation/eq
 import relation/ord
 
@@ -54,7 +54,6 @@ export from-monday-one, from-monday-zero, from-sunday-zero
 export from-monday-one-checked, from-monday-zero-checked, from-sunday-zero-checked
 export next, previous, add-days, days-until, days-since
 export is-weekend, cmp
-
 
 data Weekday
   | Monday: Weekday

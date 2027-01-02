@@ -1,3 +1,35 @@
+import data/bool
+import data/bytes hiding (find-byte-from, len)
+import data/bytes as bytes
+import data/bytes-builder (
+  format-u64-dec-bytes, format-u64-hex-bytes, u64-dec-len, write-u64-dec-end
+)
+import data/char
+import data/float
+import data/int hiding (cmp, neg, rem)
+import data/list
+import data/machine
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/nat as nat
+import data/option hiding (from-list, map)
+import data/result hiding (from, map)
+import data/string hiding (
+  Builder, compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at,
+  length, load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import data/unicode/kernel (is-graphic-code, is-print-code)
+import data/unicode/kernel as kernel
+import data/wide (
+  bit-or-u128, leading-zeros-u128, u64-to-u128, wrapping-add-u128, wrapping-mul-u128,
+  wrapping-shl-u128, wrapping-shr-u128, wrapping-u128-to-u64
+)
+import relation/eq
+import text/builder (Builder, add-bytes, add-nat, add-string, bytes, run)
 -- | Conversions between strings, byte buffers, and basic scalar values:
 -- booleans, signed and unsigned machine integers in bases 2 through 36 (plus
 -- base-0 prefix and underscore syntax), binary32 and binary64 floating-point
@@ -11,26 +43,6 @@
 -- Byte-appending functions return fresh buffers without mutating caller
 -- prefixes.
 import text/builder as builder
-import data/unicode/kernel as kernel
-import data/bytes as bytes
-import data/string as string
-import data/nat as nat
-import data/bool
-import data/bytes hiding (find-byte-from, len)
-import data/bytes-builder (u64-dec-len, write-u64-dec-end, format-u64-dec-bytes, format-u64-hex-bytes)
-import data/char
-import data/float
-import data/int hiding (neg, cmp, rem)
-import data/list
-import data/machine
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
-import data/option hiding (from-list, map)
-import data/result hiding (from, map)
-import data/string hiding (Builder, sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import data/unicode/kernel (is-graphic-code, is-print-code)
-import data/wide (u64-to-u128, wrapping-u128-to-u64, wrapping-mul-u128, wrapping-add-u128, wrapping-shl-u128, wrapping-shr-u128, bit-or-u128, leading-zeros-u128)
-import relation/eq
-import text/builder (Builder, add-string, add-bytes, add-nat, run, bytes)
 import text/show
 
 export int-size
@@ -42,7 +54,8 @@ export parse-float64, parse-float64-with-clamp, parse-float32, parse-float32-wit
 export format-float64, format-float32, append-float64, append-float32, dragonbox-f64, dragonbox-f32
 export parse-complex128, parse-complex128-with-clamp, parse-complex64, parse-complex64-with-clamp
 export format-complex128, format-complex64
-export quote, quote-to-ascii, quote-to-graphic, quote-bytes, quote-bytes-to-ascii, quote-bytes-to-graphic
+export quote, quote-to-ascii, quote-to-graphic, quote-bytes, quote-bytes-to-ascii,
+  quote-bytes-to-graphic
 export append-quote, append-quote-to-ascii, append-quote-to-graphic
 export quote-rune, quote-rune-to-ascii, quote-rune-to-graphic
 export append-quote-rune, append-quote-rune-to-ascii, append-quote-rune-to-graphic

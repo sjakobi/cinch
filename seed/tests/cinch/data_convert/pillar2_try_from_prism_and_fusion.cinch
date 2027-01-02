@@ -1,0 +1,60 @@
+-- expect: run 0
+import data/convert (
+  From, OutOfRange, TryFrom, into, try-from, try-into, try-into-err
+)
+import data/core (Err, Ok, Result)
+import relation/eq (Eq, (==))
+
+data AppErr
+  | RangeFailed
+  | OtherFailed
+
+instance Eq_AppErr: Eq AppErr
+  (==) a b = case (a, b) of
+    (RangeFailed, RangeFailed) -> True
+    (OtherFailed, OtherFailed) -> True
+    _ -> False
+  (/=) a b = if a == b then False else True
+
+instance From_OutOfRange_AppErr: From OutOfRange AppErr
+  from _ = RangeFailed
+
+roundtrip-byte: U8 -> Result OutOfRange U8
+roundtrip-byte b = try-from ((into b): U64)
+
+main: Int
+main =
+  let
+    u8-ok0 = ((try-into (0: U64)): Result OutOfRange U8)
+    u8-ok255 = ((try-into (255: U64)): Result OutOfRange U8)
+    u8-bad256 = ((try-into (256: U64)): Result OutOfRange U8)
+    i8-ok127 = ((try-into (127: I32)): Result OutOfRange I8)
+    i8-ok-min = ((try-into (-128: I32)): Result OutOfRange I8)
+    i8-bad128 = ((try-into (128: I32)): Result OutOfRange I8)
+    i8-bad-low = ((try-into (-129: I32)): Result OutOfRange I8)
+    mix-ok = ((try-into (200: I32)): Result OutOfRange U8)
+    mix-neg = ((try-into (-1: I32)): Result OutOfRange U8)
+    i64-u64-ok = ((try-into (0: I64)): Result OutOfRange U64)
+    i64-u64-neg = ((try-into (-1: I64)): Result OutOfRange U64)
+    u64-i64-max = ((try-into (9223372036854775807: U64)): Result OutOfRange I64)
+    u64-i64-over = ((try-into (9223372036854775808: U64)): Result OutOfRange I64)
+    mapped-err = ((try-into-err (999: U64)): Result AppErr U8)
+    mapped-ok = ((try-into-err (77: U64)): Result AppErr U8)
+    ok =
+      u8-ok0 == Ok 0
+        && u8-ok255 == Ok 255
+        && u8-bad256 == Err OutOfRange
+        && i8-ok127 == Ok 127
+        && i8-ok-min == Ok -128
+        && i8-bad128 == Err OutOfRange
+        && i8-bad-low == Err OutOfRange
+        && mix-ok == Ok 200
+        && mix-neg == Err OutOfRange
+        && i64-u64-ok == Ok 0
+        && i64-u64-neg == Err OutOfRange
+        && u64-i64-max == Ok 9223372036854775807
+        && u64-i64-over == Err OutOfRange
+        && mapped-err == Err RangeFailed
+        && mapped-ok == Ok 77
+        && roundtrip-byte 213 == Ok 213
+  in if ok then 0 else 1

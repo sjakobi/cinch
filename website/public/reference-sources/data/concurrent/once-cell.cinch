@@ -7,12 +7,14 @@
 -- `once-empty` to `once-computing`, evaluates the initializer, and publishes
 -- the value into the backing `MVar` (waking every parked waiter via `park.rs`).
 
-import effect/concurrent/mvar as mvar
 import data/bool
-import data/option
 import data/concurrent/once-cell/kernel
-import effect/concurrent/atomic (AtomicU64, MemoryOrder, Acquire, Release, AcqRel, u64-new, u64-load, u64-store, u64-cas)
+import data/option
+import effect/concurrent/atomic (
+  AcqRel, Acquire, AtomicU64, MemoryOrder, Release, u64-cas, u64-load, u64-new, u64-store
+)
 import effect/concurrent/mvar (MVar, new-empty, put, read, try-read)
+import effect/concurrent/mvar as mvar
 
 export OnceCell
 export new, new-full
@@ -62,7 +64,7 @@ set (MkOnceCell st slot) value = do
 -- | Return the initialized value, computing `init ()` at most once across all
 -- concurrent callers. Racing callers park via `MVar` until initialization
 -- completes and receive the same shared value.
-get-or-init: forall a. (Nonempty a) => OnceCell a -> ( [MVar] a) -> [MVar] a
+get-or-init: forall a. (Nonempty a) => OnceCell a -> ([MVar] a) -> [MVar] a
 get-or-init (MkOnceCell st slot) init = do
   cur <- u64-load st Acquire
   if once-is-ready cur then read slot

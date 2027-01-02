@@ -6,15 +6,16 @@
 -- replacement syntax. The codemod host supplies `CodemodNode` values from the
 -- concrete AST tree and applies the returned edits through exactprint.
 
-import data/list as list
 import data/list (nth)
+import data/list as list
 import data/option (Option)
 import data/reflect (Span)
 
 export Node (..), Edit (..)
 export node-id, node-module, node-kind, node-name, node-parent, node-span, node-text
 export node-child, node-children
-export rename-node, replace-expr, replace-type, replace-decls, insert-before, insert-after, delete-node
+export rename-node, replace-expr, replace-type, replace-decls, insert-before, insert-after,
+  delete-node
 export edit-capability
 
 data Node = {

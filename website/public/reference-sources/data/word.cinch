@@ -14,7 +14,8 @@ export DivisionError, DivideByZero, QuotientOverflow
 export bits
 export bit-length-u8, bit-length-u16, bit-length-u32, bit-length-u64, bit-length-usize
 export reverse-bytes-u16, reverse-bytes-u32, reverse-bytes-u64, reverse-bytes-usize
-export rotate-signed-u8, rotate-signed-u16, rotate-signed-u32, rotate-signed-u64, rotate-signed-usize
+export rotate-signed-u8, rotate-signed-u16, rotate-signed-u32, rotate-signed-u64,
+  rotate-signed-usize
 export add-carry-u32, add-carry-u64, add-carry-usize
 export sub-borrow-u32, sub-borrow-u64, sub-borrow-usize
 export mul-wide-u32, mul-wide-u64, mul-wide-usize
@@ -37,7 +38,6 @@ bits = leading-zeros-usize 0
 bit-length-u8: U8 -> U32
 bit-length-u8 value = wrapping-sub-u32 8 (leading-zeros-u8 value)
 
-
 -- | Rotate a U8 left by a signed count; negative counts rotate right and counts wrap by the width.
 rotate-signed-u8: U8 -> I64 -> U8
 rotate-signed-u8 value count = rotate-left-u8 value (wrapping-i64-to-u32 count)
@@ -45,7 +45,6 @@ rotate-signed-u8 value count = rotate-left-u8 value (wrapping-i64-to-u32 count)
 -- | The significant bit count of a U16; zero has length zero.
 bit-length-u16: U16 -> U32
 bit-length-u16 value = wrapping-sub-u32 16 (leading-zeros-u16 value)
-
 
 -- | Reverse byte order within a U16; bit order within each byte is preserved.
 reverse-bytes-u16: U16 -> U16
@@ -59,7 +58,6 @@ rotate-signed-u16 value count = rotate-left-u16 value (wrapping-i64-to-u32 count
 bit-length-u32: U32 -> U32
 bit-length-u32 value = wrapping-sub-u32 32 (leading-zeros-u32 value)
 
-
 -- | Reverse byte order within a U32; bit order within each byte is preserved.
 reverse-bytes-u32: U32 -> U32
 reverse-bytes-u32 value = swap-bytes-u32 value
@@ -72,7 +70,6 @@ rotate-signed-u32 value count = rotate-left-u32 value (wrapping-i64-to-u32 count
 bit-length-u64: U64 -> U32
 bit-length-u64 value = wrapping-sub-u32 64 (leading-zeros-u64 value)
 
-
 -- | Reverse byte order within a U64; bit order within each byte is preserved.
 reverse-bytes-u64: U64 -> U64
 reverse-bytes-u64 value = swap-bytes-u64 value
@@ -84,7 +81,6 @@ rotate-signed-u64 value count = rotate-left-u64 value (wrapping-i64-to-u32 count
 -- | The significant bit count of a Usize; zero has length zero.
 bit-length-usize: Usize -> U32
 bit-length-usize value = wrapping-sub-u32 bits (leading-zeros-usize value)
-
 
 -- | Reverse byte order within a Usize; bit order within each byte is preserved.
 reverse-bytes-usize: Usize -> Usize

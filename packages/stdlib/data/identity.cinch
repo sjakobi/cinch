@@ -32,6 +32,7 @@ import category/applicative
 import category/functor
 import category/monad
 
+#[role(representational)]
 data Identity a
   | Identity: a -> Identity a
 

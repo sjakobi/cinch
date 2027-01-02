@@ -34,6 +34,7 @@ import data/nat hiding (rem)
 import data/wide
 import engine/simd/scan
 import engine/types
+import mem/heap (no-alloc)
 import net/http/types (
   HeaderPair, RequestHead, hdr-accept, hdr-accept-encoding, hdr-cache-control, hdr-connection,
   hdr-content-encoding, hdr-content-length, hdr-content-type, hdr-cookie, hdr-date, hdr-etag,

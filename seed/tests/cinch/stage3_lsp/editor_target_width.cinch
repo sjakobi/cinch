@@ -1,0 +1,11 @@
+-- expect: refuse "bv_decide"
+import prim/machine (word-size32)
+
+is-narrow: U32 -> Bool
+is-narrow x = word-size32 x
+
+proof narrow: (x: U32) -> Eq (is-narrow x) True
+narrow x = by bv_decide
+
+main: Int
+main = 0

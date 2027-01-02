@@ -1,0 +1,7 @@
+-- expect: run 42
+fetch: forall a. { value: a } -> a
+fetch cfg = cfg.value
+read: { value: Int } -> [IO] Int
+read cfg = cfg.value
+main: [IO] Int
+main = read { value = fetch { value = 42 } }

@@ -33,7 +33,7 @@ ABI layout and is audited with 0 violations by
 # Types
 
 <article class="doc-entry" id="t-CoreMesh">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CoreMesh</strong></code><span class="doc-sig-links"><a href="#t-CoreMesh" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L550" title="View source at line 550">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">CoreMesh</strong></code><span class="doc-sig-links"><a href="#t-CoreMesh" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L547" title="View source at line 547">Source</a></span></div>
 <div class="doc-body">
 
 Share-nothing `C x (C - 1)` matrix of directed SPSC rings packed into
@@ -45,7 +45,7 @@ one contiguous 4 KiB-aligned DMA slab (`ring-stride` is a multiple of 128B).
 </article>
 
 <article class="doc-entry" id="t-PopEnvelope">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PopEnvelope</strong></code><span class="doc-sig-links"><a href="#t-PopEnvelope" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L153" title="View source at line 153">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">PopEnvelope</strong></code><span class="doc-sig-links"><a href="#t-PopEnvelope" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L151" title="View source at line 151">Source</a></span></div>
 <div class="doc-body">
 
 Flat unboxed POD pop result avoiding heap-boxing `Option MsgEnvelope`
@@ -57,7 +57,7 @@ in zero-allocation hot loops (`pop-ok == 1` iff envelope fields are valid).
 </article>
 
 <article class="doc-entry" id="t-Ring">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Ring</strong></code><span class="doc-sig-links"><a href="#t-Ring" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L120" title="View source at line 120">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Ring</strong></code><span class="doc-sig-links"><a href="#t-Ring" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L119" title="View source at line 119">Source</a></span></div>
 <div class="doc-body">
 
 Cache-line-aligned 128-byte handle to a DMA-backed SPSC ring.
@@ -84,7 +84,7 @@ cache lines, followed by read-only metadata at offset 256.
 # Values
 
 <article class="doc-entry" id="v-base-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">base-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-base-addr" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L147" title="View source at line 147">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">base-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-base-addr" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L145" title="View source at line 145">Source</a></span></div>
 <div class="doc-body">
 
 Raw DMA slab base address of `ring` (for passing to pinned workers).
@@ -93,7 +93,7 @@ Raw DMA slab base address of `ring` (for passing to pinned workers).
 </article>
 
 <article class="doc-entry" id="v-capacity">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">capacity</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-capacity" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L358" title="View source at line 358">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">capacity</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-capacity" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L355" title="View source at line 355">Source</a></span></div>
 <div class="doc-body">
 
 Return the ring capacity in `MsgEnvelope` slots.
@@ -102,7 +102,7 @@ Return the ring capacity in `MsgEnvelope` slots.
 </article>
 
 <article class="doc-entry" id="v-copy-msg-envelope-raw">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">copy-msg-envelope-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-copy-msg-envelope-raw" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L286" title="View source at line 286">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">copy-msg-envelope-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-copy-msg-envelope-raw" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L283" title="View source at line 283">Source</a></span></div>
 <div class="doc-body">
 
 Copy one 64-byte `MsgEnvelope` directly between two raw addresses.
@@ -111,7 +111,7 @@ Copy one 64-byte `MsgEnvelope` directly between two raw addresses.
 </article>
 
 <article class="doc-entry" id="v-core-mesh-destroy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-IoError" title="engine/types.IoError">IoError</a></code><span class="doc-sig-links"><a href="#v-core-mesh-destroy" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L590" title="View source at line 590">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-IoError" title="engine/types.IoError">IoError</a></code><span class="doc-sig-links"><a href="#v-core-mesh-destroy" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L586" title="View source at line 586">Source</a></span></div>
 <div class="doc-body">
 
 Unmap the entire DMA slab owned by `mesh`.
@@ -120,7 +120,7 @@ Unmap the entire DMA slab owned by `mesh`.
 </article>
 
 <article class="doc-entry" id="v-core-mesh-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a></code><span class="doc-sig-links"><a href="#v-core-mesh-new" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L570" title="View source at line 570">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a></code><span class="doc-sig-links"><a href="#v-core-mesh-new" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L566" title="View source at line 566">Source</a></span></div>
 <div class="doc-body">
 
 Allocate a `cores x (cores - 1)` CoreMesh where each directed pair
@@ -130,7 +130,7 @@ Allocate a `cores x (cores - 1)` CoreMesh where each directed pair
 </article>
 
 <article class="doc-entry" id="v-core-mesh-recv">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-recv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a></code><span class="doc-sig-links"><a href="#v-core-mesh-recv" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L693" title="View source at line 693">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-recv</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a></code><span class="doc-sig-links"><a href="#v-core-mesh-recv" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L689" title="View source at line 689">Source</a></span></div>
 <div class="doc-body">
 
 Non-blocking receive on core `dst` from core `src`.
@@ -139,7 +139,7 @@ Non-blocking receive on core `dst` from core `src`.
 </article>
 
 <article class="doc-entry" id="v-core-mesh-recv-unboxed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-recv-unboxed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-PopEnvelope" title="engine/ring/spsc.PopEnvelope">PopEnvelope</a></code><span class="doc-sig-links"><a href="#v-core-mesh-recv-unboxed" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L657" title="View source at line 657">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-recv-unboxed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-PopEnvelope" title="engine/ring/spsc.PopEnvelope">PopEnvelope</a></code><span class="doc-sig-links"><a href="#v-core-mesh-recv-unboxed" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L653" title="View source at line 653">Source</a></span></div>
 <div class="doc-body">
 
 Non-blocking receive on core `dst` from core `src` (unboxed, zero heap allocation).
@@ -148,7 +148,7 @@ Non-blocking receive on core `dst` from core `src` (unboxed, zero heap allocatio
 </article>
 
 <article class="doc-entry" id="v-core-mesh-ring-for">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-ring-for</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a></code><span class="doc-sig-links"><a href="#v-core-mesh-ring-for" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L620" title="View source at line 620">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-ring-for</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a></code><span class="doc-sig-links"><a href="#v-core-mesh-ring-for" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L616" title="View source at line 616">Source</a></span></div>
 <div class="doc-body">
 
 Look up the dedicated directed `SpscRing` from core `src` to core `dst`.
@@ -158,7 +158,7 @@ Returns `None` when `src == dst` or either core ID is out of range.
 </article>
 
 <article class="doc-entry" id="v-core-mesh-send">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-send</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-core-mesh-send" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L627" title="View source at line 627">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">core-mesh-send</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-CoreMesh" title="engine/ring/spsc.CoreMesh">CoreMesh</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-CoreId" title="engine/types.CoreId">CoreId</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-core-mesh-send" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L623" title="View source at line 623">Source</a></span></div>
 <div class="doc-body">
 
 Non-blocking send from core `src` to core `dst`. Zero heap allocation.
@@ -167,7 +167,7 @@ Non-blocking send from core `src` to core `dst`. Zero heap allocation.
 </article>
 
 <article class="doc-entry" id="v-destroy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-IoError" title="engine/types.IoError">IoError</a></code><span class="doc-sig-links"><a href="#v-destroy" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L351" title="View source at line 351">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">destroy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-IoError" title="engine/types.IoError">IoError</a></code><span class="doc-sig-links"><a href="#v-destroy" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L348" title="View source at line 348">Source</a></span></div>
 <div class="doc-body">
 
 Unmap the DMA slab owned by `ring`.
@@ -176,7 +176,7 @@ Unmap the DMA slab owned by `ring`.
 </article>
 
 <article class="doc-entry" id="v-from-raw">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a></code><span class="doc-sig-links"><a href="#v-from-raw" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L343" title="View source at line 343">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-raw</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a></code><span class="doc-sig-links"><a href="#v-from-raw" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L340" title="View source at line 340">Source</a></span></div>
 <div class="doc-body">
 
 Reconstruct an unboxed `SpscRing` handle from an initialized DMA slab
@@ -187,7 +187,7 @@ Zero heap allocation.
 </article>
 
 <article class="doc-entry" id="v-is-empty">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-empty</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-empty" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L537" title="View source at line 537">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-empty</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-empty" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L534" title="View source at line 534">Source</a></span></div>
 <div class="doc-body">
 
 True when the ring currently contains no unread items.
@@ -196,7 +196,7 @@ True when the ring currently contains no unread items.
 </article>
 
 <article class="doc-entry" id="v-is-full">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-full</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-full" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L541" title="View source at line 541">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-full</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-full" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L538" title="View source at line 538">Source</a></span></div>
 <div class="doc-body">
 
 True when the ring currently holds `cap` unread items.
@@ -205,7 +205,7 @@ True when the ring currently holds `cap` unread items.
 </article>
 
 <article class="doc-entry" id="v-is-power-of-two-u64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-power-of-two-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-power-of-two-u64" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L229" title="View source at line 229">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-power-of-two-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-power-of-two-u64" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L226" title="View source at line 226">Source</a></span></div>
 <div class="doc-body">
 
 True when `n >= 2` and `n` is a power of two.
@@ -214,7 +214,7 @@ True when `n >= 2` and `n` is a power of two.
 </article>
 
 <article class="doc-entry" id="v-len">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-len" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L528" title="View source at line 528">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-len" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L525" title="View source at line 525">Source</a></span></div>
 <div class="doc-body">
 
 Current approximate number of unread items in the ring.
@@ -223,7 +223,7 @@ Current approximate number of unread items in the ring.
 </article>
 
 <article class="doc-entry" id="v-load-msg-envelope">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">load-msg-envelope</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a></code><span class="doc-sig-links"><a href="#v-load-msg-envelope" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L269" title="View source at line 269">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">load-msg-envelope</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a></code><span class="doc-sig-links"><a href="#v-load-msg-envelope" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L266" title="View source at line 266">Source</a></span></div>
 <div class="doc-body">
 
 Load a 64-byte `MsgEnvelope` from an 8-byte-aligned raw slot address
@@ -233,7 +233,7 @@ using 8 raw 64-bit loads (zero heap allocation).
 </article>
 
 <article class="doc-entry" id="v-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L324" title="View source at line 324">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a></code><span class="doc-sig-links"><a href="#v-new" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L321" title="View source at line 321">Source</a></span></div>
 <div class="doc-body">
 
 Allocate a new DMA-backed power-of-two SPSC ring holding `cap` 64-byte
@@ -244,51 +244,51 @@ or DMA allocation fails.
 </article>
 
 <article class="doc-entry" id="v-off-cached-head">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-cached-head</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-cached-head" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L200" title="View source at line 200">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-cached-head</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-cached-head" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L197" title="View source at line 197">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-off-cached-tail">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-cached-tail</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-cached-tail" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L192" title="View source at line 192">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-cached-tail</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-cached-tail" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L189" title="View source at line 189">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-off-cap">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-cap</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-cap" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L208" title="View source at line 208">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-cap</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-cap" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L205" title="View source at line 205">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-off-head">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-head</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-head" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L188" title="View source at line 188">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-head</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-head" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L185" title="View source at line 185">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-off-mask">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-mask</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-mask" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L204" title="View source at line 204">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-mask</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-mask" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L201" title="View source at line 201">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-off-slots">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-slots</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-slots" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L216" title="View source at line 216">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-slots</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-slots" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L213" title="View source at line 213">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-off-stride">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-stride</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-stride" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L212" title="View source at line 212">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-stride</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-stride" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L209" title="View source at line 209">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-off-tail">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-tail</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-tail" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L196" title="View source at line 196">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">off-tail</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-off-tail" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L193" title="View source at line 193">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-pop-envelope-empty">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pop-envelope-empty</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-PopEnvelope" title="engine/ring/spsc.PopEnvelope">PopEnvelope</a></code><span class="doc-sig-links"><a href="#v-pop-envelope-empty" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L169" title="View source at line 169">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pop-envelope-empty</strong>: <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-PopEnvelope" title="engine/ring/spsc.PopEnvelope">PopEnvelope</a></code><span class="doc-sig-links"><a href="#v-pop-envelope-empty" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L166" title="View source at line 166">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-pop-envelope-is-some">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pop-envelope-is-some</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-PopEnvelope" title="engine/ring/spsc.PopEnvelope">PopEnvelope</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-pop-envelope-is-some" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L174" title="View source at line 174">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pop-envelope-is-some</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-PopEnvelope" title="engine/ring/spsc.PopEnvelope">PopEnvelope</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-pop-envelope-is-some" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L171" title="View source at line 171">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-pop-envelope-msg">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pop-envelope-msg</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-PopEnvelope" title="engine/ring/spsc.PopEnvelope">PopEnvelope</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a></code><span class="doc-sig-links"><a href="#v-pop-envelope-msg" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L179" title="View source at line 179">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pop-envelope-msg</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-PopEnvelope" title="engine/ring/spsc.PopEnvelope">PopEnvelope</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a></code><span class="doc-sig-links"><a href="#v-pop-envelope-msg" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L176" title="View source at line 176">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-required-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">required-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-required-bytes" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L237" title="View source at line 237">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">required-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-required-bytes" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L234" title="View source at line 234">Source</a></span></div>
 <div class="doc-body">
 
 Total byte footprint of an SPSC ring slab with `cap` 64-byte slots
@@ -299,11 +299,11 @@ of two.
 </article>
 
 <article class="doc-entry" id="v-slot-stride">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">slot-stride</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-slot-stride" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L220" title="View source at line 220">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">slot-stride</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-slot-stride" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L217" title="View source at line 217">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-store-msg-envelope">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">store-msg-envelope</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-store-msg-envelope" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L254" title="View source at line 254">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">store-msg-envelope</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-store-msg-envelope" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L251" title="View source at line 251">Source</a></span></div>
 <div class="doc-body">
 
 Store a 64-byte `MsgEnvelope` to an 8-byte-aligned raw slot address
@@ -313,7 +313,7 @@ using 8 raw 64-bit stores (zero heap allocation).
 </article>
 
 <article class="doc-entry" id="v-try-pop">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-pop</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a></code><span class="doc-sig-links"><a href="#v-try-pop" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L441" title="View source at line 441">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-pop</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a></code><span class="doc-sig-links"><a href="#v-try-pop" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L438" title="View source at line 438">Source</a></span></div>
 <div class="doc-body">
 
 Lock-free consumer single-item pop returning `Option MsgEnvelope`.
@@ -322,7 +322,7 @@ Lock-free consumer single-item pop returning `Option MsgEnvelope`.
 </article>
 
 <article class="doc-entry" id="v-try-pop-batch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-pop-batch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-try-pop-batch" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L501" title="View source at line 501">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-pop-batch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-try-pop-batch" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L498" title="View source at line 498">Source</a></span></div>
 <div class="doc-body">
 
 Lock-free batched consumer pop: drains up to `max-count` contiguous
@@ -335,7 +335,7 @@ Zero heap allocation.
 </article>
 
 <article class="doc-entry" id="v-try-pop-into">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-pop-into</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-try-pop-into" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L389" title="View source at line 389">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-pop-into</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-try-pop-into" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L386" title="View source at line 386">Source</a></span></div>
 <div class="doc-body">
 
 Lock-free consumer single-item pop into caller-provided raw 64-byte
@@ -345,7 +345,7 @@ address `dst-addr`. Zero heap allocation.
 </article>
 
 <article class="doc-entry" id="v-try-pop-unboxed">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-pop-unboxed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-PopEnvelope" title="engine/ring/spsc.PopEnvelope">PopEnvelope</a></code><span class="doc-sig-links"><a href="#v-try-pop-unboxed" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L412" title="View source at line 412">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-pop-unboxed</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-PopEnvelope" title="engine/ring/spsc.PopEnvelope">PopEnvelope</a></code><span class="doc-sig-links"><a href="#v-try-pop-unboxed" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L409" title="View source at line 409">Source</a></span></div>
 <div class="doc-body">
 
 Lock-free consumer single-item pop returning an unboxed `PopEnvelope`
@@ -355,7 +355,7 @@ Lock-free consumer single-item pop returning an unboxed `PopEnvelope`
 </article>
 
 <article class="doc-entry" id="v-try-push">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-push</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-try-push" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L365" title="View source at line 365">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-push</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/types/#t-MsgEnvelope" title="engine/types.MsgEnvelope">MsgEnvelope</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-try-push" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L362" title="View source at line 362">Source</a></span></div>
 <div class="doc-body">
 
 Lock-free producer single-item push. Uses the producer-local cached tail
@@ -367,7 +367,7 @@ then refreshes `tail` with `acquire` ordering and publishes `head + 1` with
 </article>
 
 <article class="doc-entry" id="v-try-push-batch">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-push-batch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-try-push-batch" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L460" title="View source at line 460">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">try-push-batch</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/ring/spsc/#t-Ring" title="engine/ring/spsc.Ring">Ring</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/concurrent/mvar/" title="MVar">MVar</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-try-push-batch" title="Permalink">#</a><a href="/packages/stdlib/engine/ring/spsc/source/#L457" title="View source at line 457">Source</a></span></div>
 <div class="doc-body">
 
 Lock-free batched producer push: copies up to `count` contiguous 64-byte

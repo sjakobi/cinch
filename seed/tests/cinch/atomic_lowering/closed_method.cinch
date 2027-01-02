@@ -1,0 +1,29 @@
+-- expect: run 42
+import data/machine
+
+foreign import ccall "cinch.runtime.atomicNew" new: I64 -> [MVar] AtomicCell
+foreign import ccall "cinch.runtime.atomicFetchAdd" increment: AtomicCell -> I64 -> I64 -> [MVar] I64
+foreign import ccall "cinch.runtime.atomicLoad" observe: AtomicCell -> I64 -> [MVar] I64
+
+data Counter a | CounterCell AtomicCell
+
+signature Step a
+  step: Counter a -> a -> [MVar] I64
+
+instance Step_I64: Step I64
+  step (CounterCell cell) delta = increment cell delta 0
+
+#[decreases(n)]
+loop: forall a. Step a => Counter a -> a -> I64 -> [MVar] I64
+loop cell delta n =
+  if n < 1 then 0
+  else do
+    _ <- step cell delta
+    loop cell delta (wrapping-sub-i64 n 1)
+
+main: [MVar] Int
+main = do
+  cell <- new 0
+  _ <- loop (CounterCell cell) (2: I64) 21
+  result <- observe cell 0
+  if result == 42 then 42 else 1

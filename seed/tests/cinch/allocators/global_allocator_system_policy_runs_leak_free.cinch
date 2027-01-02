@@ -1,9 +1,13 @@
-#![global-allocator("system")]
+-- expect: run 42
+import algebra/semigroup
 import data/list as list
 import data/string (String, length)
-import algebra/semigroup
+import mem/heap (Heap, global-heap)
+import mem/heap as heap
 
-foreign import ccall "cinch_global_allocator_mode" alloc-mode: [IO] I64
+#[global-heap]
+root-heap: Heap
+root-heap = heap/system
 
 build: Int -> list/List Int
 build n =
@@ -15,9 +19,8 @@ sum-list xs = case xs of
   list/Nil -> 0
   list/Cons h t -> h + sum-list t
 
-main: [IO] Int
-main = do
-  mode <- alloc-mode
-  let xs = build 40
-  let s = "hello-" <> "system"
-  if mode == 1 && sum-list xs == 820 && length s == 12 then 42 else 1
+main: Int
+main =
+  let xs = build 40 in
+  let s = "hello-" <> "system" in
+  if sum-list xs == 820 && length s == 12 then 42 else 1

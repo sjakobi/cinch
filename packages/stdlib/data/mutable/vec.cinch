@@ -33,16 +33,18 @@
 -- The trusted core is the private `cinch.runtime.slots*` imports (the
 -- compiler's `slots.rs`); none of them leaves the module.
 
+import data/core (Err, Ok, Result)
 import data/list as list
 import data/machine
 import data/mutable/internal/vec
 import data/option
 import data/ordering
+import mem/exhausted (Exhausted)
 import relation/ord
 
 export Vec, new, with-capacity, length, capacity, is-empty
-export push, pop, get, set, last, swap, modify
-export insert, remove, swap-remove, clear, truncate, reserve
+export push, try-push, pop, get, set, last, swap, modify
+export insert, remove, swap-remove, clear, truncate, reserve, try-reserve
 export from-list, to-list, push-all, fold, for-each, map-in-place
 export reverse, sort, sort-by, freeze, from-array
 
@@ -57,6 +59,8 @@ foreign import ccall "cinch.runtime.slotsWrite" slots-write: forall a. Array a -
 foreign import ccall "cinch.runtime.slotsTake" slots-take: forall a. Array a -> U64 -> a
 foreign import ccall "cinch.runtime.slotsMove" slots-move: forall a. Array a -> U64 -> Array a -> U64 -> U64 -> Unit
 foreign import ccall "cinch.runtime.slotsClear" slots-clear: forall a. Array a -> U64 -> U64 -> Unit
+foreign import ccall "cinch.runtime.slotsGrow" slots-grow: forall a. Array a -> Usize -> Array a
+foreign import ccall "cinch.runtime.slotsTryGrow" slots-try-grow: forall a. Array a -> Usize -> Option (Array a)
 
 -- ------------------------------------------------------------------
 -- Words
@@ -97,23 +101,43 @@ set-len: forall r a. Vec r a -> U64 -> [Mut r] Unit
 set-len v n = case v of
   MkVec m c -> slots-write m 0 n
 
--- Move the live prefix into fresh storage of `cap` slots and install
--- it; the old storage is left all empty and dies with its last word.
-relocate: forall r a. Vec r a -> Array a -> U64 -> U64 -> [Mut r] Array a
-relocate v s n cap = case v of
+-- Grow the backing storage to `cap` slots via `slots-grow`, inheriting birth
+-- `owner` + `horizon` and resizing in place at the tip when uniquely owned.
+relocate: forall r a. Vec r a -> U64 -> [Mut r] Array a
+relocate v cap = case v of
   MkVec m c ->
-    let fresh = slots-new (clamp-alloc cap) in
-    let moved = slots-move fresh 0 s 0 n in
-    let installed = slots-write c 0 fresh in
+    let old = slots-take c 0 in
+    let fresh = slots-grow old (saturating-u64-to-usize (clamp-alloc cap)) in
+    let _ = slots-write c 0 fresh in
     fresh
 
 -- Storage with room for `need` elements (the current one when it has
--- room).
+-- room). Notice `s` is dead before `relocate`, so `slots-take c 0` sees
+-- unique ownership (`rc == 1`) and enables in-place tip growth.
 room-for: forall r a. Vec r a -> U64 -> [Mut r] Array a
 room-for v need =
   let s = store-of v in
   let cap = slots-len s in
-  if lt-u64 cap need then relocate v s (len-of v) (grown cap need) else s
+  if lt-u64 cap need then relocate v (grown cap need) else s
+
+-- Fallible growth preserving the vector unchanged on OOM.
+try-relocate: forall r a. Vec r a -> Array a -> U64 -> [Mut r] Result Exhausted (Array a)
+try-relocate v s cap = case v of
+  MkVec m c ->
+    case checked-u64-to-usize (clamp-alloc cap) of
+      None -> Err Exhausted
+      Some new-cap ->
+        case slots-try-grow s new-cap of
+          None -> Err Exhausted
+          Some fresh ->
+            let _ = slots-write c 0 fresh in
+            Ok fresh
+
+try-room-for: forall r a. Vec r a -> U64 -> [Mut r] Result Exhausted (Array a)
+try-room-for v need =
+  let s = store-of v in
+  let cap = slots-len s in
+  if lt-u64 cap need then try-relocate v s (grown cap need) else Ok s
 
 -- ------------------------------------------------------------------
 -- Construction and size
@@ -153,6 +177,22 @@ reserve v extra =
     _ <- room-for v need
     ()
 
+-- | Fallibly reserve room for `extra` additional elements, returning
+-- `Err Exhausted` without modifying the vector on OOM or overflow.
+try-reserve: forall r a. Vec r a -> Usize -> [Mut r] Result Exhausted Unit
+try-reserve v extra =
+  let extra-u64 = usize-to-u64 extra in
+  if eq-u64 extra-u64 0 then Ok ()
+  else case checked-add-u64 (len-of v) extra-u64 of
+    None -> Err Exhausted
+    Some need ->
+      if gt-u64 need max-i64-u64 then Err Exhausted
+      else do
+        res <- try-room-for v need
+        case res of
+          Err e -> Err e
+          Ok _ -> Ok ()
+
 -- ------------------------------------------------------------------
 -- The ends
 -- ------------------------------------------------------------------
@@ -163,6 +203,24 @@ push v x = do
   s <- room-for v (inc n)
   let _ = slots-write s n x
   set-len v (inc n)
+
+-- | Fallibly append `x`, returning `Err Exhausted` without modifying the
+-- vector on OOM or capacity overflow.
+try-push: forall r a. Vec r a -> a -> [Mut r] Result Exhausted Unit
+try-push v x = do
+  let n = len-of v
+  case checked-add-u64 n 1 of
+    None -> Err Exhausted
+    Some next ->
+      if gt-u64 next max-i64-u64 then Err Exhausted
+      else do
+        res <- try-room-for v next
+        case res of
+          Err e -> Err e
+          Ok s -> do
+            let _ = slots-write s n x
+            set-len v next
+            Ok ()
 
 pop: forall r a. Vec r a -> [Mut r] Option a
 pop v =

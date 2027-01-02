@@ -18,6 +18,9 @@ use std::sync::atomic::{fence, AtomicI64, Ordering};
 
 use crate::{abi, block};
 
+// The native backend addresses the AtomicI64 directly at the payload pointer.
+// The block allocator guarantees eight-byte alignment. Keep the header separate.
+#[repr(transparent)]
 pub(crate) struct AtomicCell {
     value: AtomicI64,
 }

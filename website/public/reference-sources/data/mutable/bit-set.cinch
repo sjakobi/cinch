@@ -33,7 +33,7 @@ foreign import ccall "cinch.runtime.slotsMove" slots-move: forall a. Array a -> 
 foreign import ccall "cinch.runtime.slotsClear" slots-clear: forall a. Array a -> U64 -> U64 -> Unit
 
 -- One cell holding the current words.
-data BitSet r
+data BitSet (r: Region)
   | MkBitSet: Array (Array U64) -> BitSet r
 
 inc: U64 -> U64

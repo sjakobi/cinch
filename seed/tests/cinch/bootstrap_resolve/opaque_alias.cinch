@@ -1,0 +1,4 @@
+import Secrets (Second as Alias, read-token)
+
+main: Int
+main = read-token (Alias 42)

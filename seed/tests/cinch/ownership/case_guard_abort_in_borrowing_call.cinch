@@ -1,0 +1,32 @@
+-- expect: check
+import effect/throw
+
+data %aff Coin
+  | Coin: Bool -> Coin
+
+spend: Coin %aff -> Bool
+spend (Coin b) = b
+
+peek: Ref Coin -> Bool
+peek _ = True
+
+data Never
+
+coerce: forall a. a -> Bool
+coerce _ = False
+
+abort: Bool -> [Throw Int] Never
+abort _ = throw 1
+
+both: Bool -> Bool -> Bool
+both a b = if a then b else False
+
+test: Bool -> Coin %aff -> [Throw Int] Bool
+test c x = both (if c then case c of { _ | coerce (abort (peek x)) -> False; _ -> spend x } else True) (peek x)
+
+-- A returning earlier guard cannot bypass the mandatory abort.
+after-peek: Bool -> Coin %aff -> [Throw Int] Bool
+after-peek c x = both (if c then case c of { _ | peek x -> True; _ | coerce (abort (peek x)) -> False; _ -> spend x } else True) (peek x)
+
+main: Int
+main = 0

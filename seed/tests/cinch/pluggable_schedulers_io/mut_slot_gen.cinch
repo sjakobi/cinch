@@ -1,0 +1,18 @@
+-- expect: refuse "bv_decide" "counterexample"
+import data/bool
+import data/machine
+import effect/scheduler/kernel (gen-mask, slot-edge-should-wake, slot-gen, slot-pack, tag-ready, tag-waiting)
+
+-- Deliberate mutation: drop generation check on edge arrival.
+bad-slot-on-edge: U64 -> U64 -> U64
+bad-slot-on-edge slot _event-gen =
+  slot-pack (slot-gen slot) tag-ready 0
+
+proof bad-stale-isolated:
+  (slot: U64) -> (event-gen: U64) ->
+  (h: Eq (ne-u64 (slot-gen slot) (bit-and-u64 event-gen gen-mask)) True) ->
+  Eq (bad-slot-on-edge slot event-gen) slot
+bad-stale-isolated slot event-gen h = by bv_decide
+
+main: Int
+main = 0

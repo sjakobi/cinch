@@ -1,0 +1,23 @@
+-- expect: run 0
+-- Exercise the closure limit in the actual worklist. Edges from 0 to
+-- 4..n have no compositions. The path 1 -> 2 -> 3 adds exactly one.
+import cinch/core/sct (SizeGraph, SctClosureLimit, SctNonTerminating, SctOk, sct-verify-witness)
+import data/list as list
+
+fan: Nat -> List SizeGraph
+fan n = if n == 0 then Nil else Cons (SizeGraph 0 (n + 3) 1 1 Nil) (fan (n - 1))
+
+main: Int
+main =
+  let arities = list/replicate 517 1
+      start = SizeGraph 1 2 1 1 Nil
+      finish = SizeGraph 2 3 1 1 Nil
+      back = SizeGraph 3 1 1 1 Nil
+      check = sct-verify-witness arities
+      exact = check (Cons start (Cons finish (fan 509)))
+      repeated = check (Cons (SizeGraph 0 4 1 1 Nil) (fan 512))
+      overflow = check (Cons start (Cons finish (fan 510)))
+      cycle = check [start, finish, back]
+  in case (exact, repeated, overflow, cycle) of
+    (SctOk, SctOk, SctClosureLimit, SctNonTerminating _) -> 0
+    _ -> 1

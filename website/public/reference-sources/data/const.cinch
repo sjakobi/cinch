@@ -30,11 +30,12 @@
 -- per-module fixity declarations), so no per-type operator stand-in is
 -- defined here.
 
-import category/functor
-import category/applicative
-import algebra/semigroup
 import algebra/monoid
+import algebra/semigroup
+import category/applicative
+import category/functor
 
+#[role(representational, phantom)]
 data Const a b
   | Const: a -> Const a b
 

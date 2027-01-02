@@ -1,0 +1,19 @@
+-- expect: refuse "terminat"
+prefix: forall a. (a -> Bool) -> List a -> (List a, List a)
+prefix p xs = case xs of
+  Nil -> (Nil, Nil)
+  Cons y ys -> case p y of
+    True -> case prefix p ys of
+      (a, b) -> (Cons y a, b)
+    False -> (Nil, xs)
+
+groups: forall a. (a -> a -> Bool) -> List a -> List (List a)
+groups same xs = case xs of
+  Nil -> Nil
+  Cons y ys ->
+    let pair = prefix (same y) xs
+    in case pair of
+      (run, rest) -> Cons (Cons y run) (groups same rest)
+
+main: Int
+main = 0

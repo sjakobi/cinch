@@ -1,0 +1,3 @@
+query: Int -> Int
+{{groups}}
+query x = x

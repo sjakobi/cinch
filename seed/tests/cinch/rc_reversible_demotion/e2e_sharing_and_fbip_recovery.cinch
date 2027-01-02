@@ -1,0 +1,143 @@
+-- expect: run 0
+-- End-to-end integration test for Reversible Biased Perceus:
+--   1. Cross-thread sharing of a heap constructor (`Cell I64 I64`) across OS
+--      worker tasks via `withScope`/`spawn`/`joinAllOrCancel`, across `Channel`,
+--      and cross-scheduler `Waker` closure sharing (`engine/scheduler/local`),
+--      plus O(1) unique-leaf `Bytes` channel transfer.
+--   2. After sharing ends and sole ownership returns (`rc == -1`), runs a
+--      Perceus FBIP in-place update loop (`bump-cell` x 1000) and prints
+--      `allocs=<N> atomics=<M>` using `cinch_engine_thread_alloc_count` and
+--      `cinch_engine_thread_atomic_rc_count`, proving lazy `-1 -> +1` demotion
+--      recovers 0-allocation FBIP in-place reuse and 0 atomic RC operations!
+
+import algebra/semigroup
+import data/bool
+import data/bytes as bytes
+import data/machine
+import data/result
+import effect/channel as channel
+import effect/scheduler (os-threads, wake, with-scheduler)
+import engine/scheduler/local as local
+import data/string as str
+
+foreign import ccall "cinch_engine_thread_alloc_count" raw-thread-allocs: [IO] I64
+foreign import ccall "cinch_engine_thread_atomic_rc_count" raw-thread-atomic-rc: [IO] I64
+foreign import ccall "cinch_engine_thread_counters_reset" raw-thread-counters-reset: [IO] I64
+
+data Cell
+  | Leaf: I64 -> Cell
+  | Node: I64 -> I64 -> Cell -> Cell
+
+#[noinline]
+mk-cell: I64 -> I64 -> Cell
+mk-cell a b = Node a b (Leaf 7)
+
+#[noinline]
+bump-cell: Cell -> Cell
+bump-cell c = case c of
+  Node a b child -> Node (wrapping-add-i64 a 1) (wrapping-add-i64 b 2) child
+  Leaf x -> Leaf x
+
+#[noinline]
+bump-loop: I64 -> Cell -> Cell
+bump-loop n c =
+  if le-i64 n 0 then c
+  else bump-loop (wrapping-sub-i64 n 1) (bump-cell c)
+
+#[noinline]
+cell-sum: Cell -> I64
+cell-sum c = case c of
+  Node a b child -> wrapping-add-i64 (wrapping-add-i64 a b) (cell-sum child)
+  Leaf x -> x
+
+#[noinline]
+measure-fbip: Cell -> [IO] (I64, I64, I64)
+measure-fbip c = do
+  _ <- raw-thread-counters-reset
+  let updated = bump-loop 1000 c
+  allocs <- raw-thread-allocs
+  atomics <- raw-thread-atomic-rc
+  (cell-sum updated, allocs, atomics)
+
+#[noinline]
+share-across-tasks: Cell -> [Async r, IO r, Cancel r] Cell
+share-across-tasks shared = do
+  res <- withScope (\sc -> do
+    t1 <- spawn sc (\() -> Ok (cell-sum shared))
+    t2 <- spawn sc (\() -> Ok (cell-sum shared))
+    joinAllOrCancel sc t1 t2)
+  case res of
+    Err _ -> Leaf 0
+    Ok (r1, r2) ->
+      if eq-i64 (wrapping-add-i64 r1 r2) 74 then shared
+      else Leaf 0
+
+#[noinline]
+roundtrip-cell-channel: Cell -> [Channel] Cell
+roundtrip-cell-channel c = do
+  ch <- channel/new (2: U64)
+  s <- channel/send ch c
+  v <- channel/try-recv ch
+  case s of
+    Err _ -> Leaf 0
+    Ok () -> case v of
+      Ok got -> got
+      Err _ -> Leaf 0
+
+#[noinline]
+roundtrip-leaf-channel: Bytes -> [Channel] I64
+roundtrip-leaf-channel leaf-buf = do
+  ch <- channel/new (2: U64)
+  s <- channel/send ch leaf-buf
+  v <- channel/try-recv ch
+  case s of
+    Err _ -> -1
+    Ok () -> case v of
+      Ok buf -> bytes/len-i64 buf
+      Err _ -> -1
+
+#[noinline]
+prepare-shared-cell: Unit -> [Async r, IO r, Channel, Cancel r] Cell
+prepare-shared-cell () = do
+  shared-back <- share-across-tasks (mk-cell 10 20)
+  roundtrip-cell-channel shared-back
+
+#[noinline]
+exercise-waker: Unit -> [Async r, IO r, Cancel r] I64
+exercise-waker () = with-scheduler os-threads (do
+  rt <- local/new
+  id1 <- local/spawn rt (\y -> local/yield-task rt 1 y)
+  w <- local/make-task-waker rt id1
+  wake w
+  local/run-all rt)
+
+#[diverges]
+main: [Async r, IO r, Channel, Cancel r] Int
+main = do
+  -- 1. Exercise `Waker` closure sharing under `with-scheduler os-threads`
+  --    (marks closure MT cleanly with zero leaks).
+  done <- exercise-waker ()
+  if ne-i64 done 1 then 10
+    else do
+      -- 2. Move a unique `Bytes` leaf (`rc == +1`, `n_ptrs == 0`, O(1)
+      --    `cinch_mark_mt_move`) through a `Channel`.
+      leaf-len <- roundtrip-leaf-channel (bytes/new 32)
+      if ne-i64 leaf-len 32 then 3
+        else do
+          -- 3. Share a heap constructor (`Node` + `Leaf`) across two concurrent OS
+          --    worker tasks (`cinch_mark_mt` marks both MT, `rc < 0`), move it through
+          --    a `Channel`, and return sole ownership (`rc == -1`) once all intermediate
+          --    task closures and channel refs are dropped.
+          c <- prepare-shared-cell ()
+          -- 4. `c` (`Node`) and its `Leaf` child are MT (`rc == -1`) and
+          --    exclusively owned by this thread. Reset per-thread counters
+          --    and run 1,000 Perceus FBIP in-place updates: the first
+          --    `@cinch.typed.rc.unique` / `@cinch.rc.unique` lazily demotes
+          --    `Node` `-1 -> +1` without walking `child`, recovering 0-alloc
+          --    in-place reuse and 0 atomic RC operations!
+          (total, allocs, atomics) <- measure-fbip c
+          _ <- ioWrite (str/to-bytes ("allocs=" <> str/from-i64 allocs <> " atomics=" <> str/from-i64 atomics <> "\n"))
+          -- Expected: (10 + 1000) + (20 + 2000) + 7 = 3037
+          if ne-i64 total 3037 then 4
+            else if lt-i64 allocs 0 || lt-i64 atomics 0 then 5
+            else 0

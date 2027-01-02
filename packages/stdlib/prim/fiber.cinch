@@ -1,0 +1,158 @@
+-- | Unscheduled `%1` linear stackful fibers (`prim/fiber`).
+--
+-- Exposes the raw stack-switching and `Locals`-swapping mechanism with NO
+-- scheduler queues, timers, or worker threads attached:
+--
+--   * `Fiber a`: strictly thread-local (`!Share` enforced by embedding a
+--     `LocalManaged` guard). Never marks captured closures atomic, so Perceus
+--     reference counts stay non-atomic (`rc > 0`).
+--   * `SharedFiber a`: migratable (`Share`). Marks the entry closure atomic
+--     once on creation so callers may move the `%1` handle across OS threads
+--     between `resume-shared` calls.
+--
+-- Both handles are `%1` linear resources with explicit unwind helpers
+-- (`cancel-unwind` / `cancel-unwind-shared`) usable with `using ... with`
+-- so suspended frames release resources cleanly.
+
+import data/bool
+import data/machine
+import data/nat
+import foreign/managed (local-new, new)
+
+export Yielder (..), Step (..)
+export Fiber, SharedFiber
+export make, make-shared, make-stepper, yield
+export step, step-shared
+export cancel-unwind, cancel-unwind-shared
+
+-- | Cooperative yield capability passed to a fiber body.
+data Yielder
+  | MkYielder: I64 -> Yielder
+
+-- | Outcome of stepping an unscheduled fiber once.
+data %1 Step h a
+  | Done: a -> Step h a
+  | Yielded: h -> Step h a
+
+foreign import ccall "cinch.runtime.stmCellNew" fiber-cell-new: forall a. a -> TVar a
+foreign import ccall "cinch.runtime.stmCellAddr" fiber-cell-addr: forall a. TVar a -> I64
+foreign import ccall "cinch.runtime.slotsNew" fiber-slots-new: forall a. U64 -> Array a
+foreign import ccall "cinch.runtime.slotsRead" fiber-slots-read: forall a. Array a -> U64 -> a
+foreign import ccall "cinch.runtime.slotsWrite" fiber-slots-write: forall a. Array a -> U64 -> a -> Unit
+foreign import ccall "cinch.runtime.slotsTake" fiber-slots-take: forall a. Array a -> U64 -> a
+foreign import ccall "cinch.runtime.keepAlive" fiber-keep-alive: forall a. a -> Unit
+
+foreign import ccall "cinch_fiber_make" raw-fiber-make: I64 -> I64 -> [IO] I64
+foreign import ccall "cinch_fiber_resume" raw-fiber-resume: I64 -> [IO] I64
+foreign import ccall "cinch_fiber_yield" raw-fiber-yield: I64 -> [IO] I64
+prim raw-fiber-cancel-unwind: I64 -> I64
+  unsafe llvm {
+    %r = call i64 @cinch_fiber_cancel_unwind(i64 %0)
+    ret i64 %r
+  } uses (cinch_fiber_cancel_unwind: I64 -> I64)
+
+-- | Thread-local unscheduled linear fiber (`!Share` via `LocalManaged`).
+data %1 Fiber a
+  | MkFiber: LocalManaged I64 -> I64 -> (Unit -> a) -> Fiber a
+
+-- | Cross-thread migratable unscheduled linear fiber (`Share`).
+data %1 SharedFiber a
+  | MkSharedFiber: Managed I64 -> I64 -> (Unit -> a) -> SharedFiber a
+
+-- | Create a thread-local fiber without marking captured closures atomic.
+make: forall a. (Yielder -> [IO] a) -> [IO] Fiber a
+make body = do
+  let slot = fiber-slots-new 1
+  let entry = \_ -> do
+        res <- body (MkYielder 0)
+        fiber-slots-write slot 0 res
+  let cell = fiber-cell-new entry
+  h <- raw-fiber-make (fiber-cell-addr cell) 0
+  let _ = fiber-keep-alive cell
+  let guard = local-new (0: I64) (\_ -> ())
+  let take-res = \_ -> fiber-slots-take slot 0
+  MkFiber guard h take-res
+
+-- | Create a migratable fiber (`cinch_mark_mt` applied once to entry closure).
+make-shared: forall a. (Share a) => (Yielder -> [IO] a) -> [IO] SharedFiber a
+make-shared body = do
+  let slot = fiber-slots-new 1
+  let entry = \_ -> do
+        res <- body (MkYielder 0)
+        fiber-slots-write slot 0 res
+  let cell = fiber-cell-new entry
+  h <- raw-fiber-make (fiber-cell-addr cell) 1
+  let _ = fiber-keep-alive cell
+  let guard = new (0: I64) (\_ -> ())
+  let take-res = \_ -> fiber-slots-take slot 0
+  MkSharedFiber guard h take-res
+
+-- | Create a thread-local (`!Share`) repeatable stepper closure for a
+-- `Unit`-returning fiber without storing `%1` `Fiber` inside a `%many` cell.
+-- Returns `True` once the fiber finishes (`Done`) and `False` when it yields.
+-- Dropping an unfinished stepper cooperatively unwinds and frees the fiber.
+make-stepper: (Yielder -> [IO] Unit) -> [IO] (Unit -> [IO] Bool)
+make-stepper body = do
+  let entry = \_ -> body (MkYielder 0)
+  let cell = fiber-cell-new entry
+  h <- raw-fiber-make (fiber-cell-addr cell) 0
+  let _ = fiber-keep-alive cell
+  let state = fiber-slots-new 1
+  let _ = fiber-slots-write state 0 h
+  let guard = local-new state (\st ->
+        let rem = fiber-slots-read st 0 in
+        case eq-i64 rem 0 of
+          True -> ()
+          False ->
+            let _ = fiber-slots-write st 0 0 in
+            case raw-fiber-cancel-unwind rem of _ -> ())
+  \_ -> do
+    let cur = fiber-slots-read state 0
+    case eq-i64 cur 0 of
+      True ->
+        let _ = fiber-keep-alive guard in True
+      False -> do
+        st <- raw-fiber-resume cur
+        case st of
+          0 ->
+            let _ = fiber-keep-alive guard in False
+          _ ->
+            let _ = fiber-slots-write state 0 0 in
+            let _ = raw-fiber-cancel-unwind cur in
+            let _ = fiber-keep-alive guard in True
+
+-- | Suspend the currently running fiber back to its `step` caller.
+yield: Yielder -> [IO] Unit
+yield (MkYielder token) = do
+  _ <- raw-fiber-yield token
+  ()
+
+-- | Advance a thread-local fiber once.
+step: forall a. Fiber a %1 -> [IO] Step (Fiber a) a
+step (MkFiber guard h take-res) = do
+  st <- raw-fiber-resume h
+  case st of
+    0 -> Yielded (MkFiber guard h take-res)
+    _ ->
+      let _ = raw-fiber-cancel-unwind h in
+      Done (take-res ())
+
+-- | Advance a migratable fiber once.
+step-shared: forall a. SharedFiber a %1 -> [IO] Step (SharedFiber a) a
+step-shared (MkSharedFiber guard h take-res) = do
+  st <- raw-fiber-resume h
+  case st of
+    0 -> Yielded (MkSharedFiber guard h take-res)
+    _ ->
+      let _ = raw-fiber-cancel-unwind h in
+      Done (take-res ())
+
+-- | Cooperatively unwind a suspended thread-local fiber and release its stack.
+cancel-unwind: forall a. Fiber a %1 -> [IO] Unit
+cancel-unwind (MkFiber _ h _) =
+  case raw-fiber-cancel-unwind h of _ -> ()
+
+-- | Cooperatively unwind a suspended migratable fiber and release its stack.
+cancel-unwind-shared: forall a. SharedFiber a %1 -> [IO] Unit
+cancel-unwind-shared (MkSharedFiber _ h _) =
+  case raw-fiber-cancel-unwind h of _ -> ()

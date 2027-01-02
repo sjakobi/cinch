@@ -1,0 +1,9 @@
+-- expect: refuse "multiplicity %aff"
+test: Bool -> Bool -> Bool %aff -> Bool
+test a b x = case (a, b) of
+  (True, True) | x -> True
+  (_, False) -> False
+  (_, True) -> x
+
+main: Int
+main = 0

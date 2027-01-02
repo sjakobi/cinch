@@ -1,14 +1,14 @@
 -- expect: run 0
 import data/list
 import data/int
+import mem/heap (in-place, no-alloc)
 
-#[alloc("in-place")]
+#[in-place]
 walk: List Int -> List Int
 walk xs = case xs of
   Nil -> Nil
   Cons x rest -> Cons (x + 1) (walk rest)
 
-#[diverges]
 build: Int -> List Int
 build n = if n <= 0 then Nil else Cons n (build (n - 1))
 

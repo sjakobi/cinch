@@ -1,0 +1,42 @@
+-- expect: run 0
+module a
+  import data/table (Closed, Table)
+  import meta/attr (Attached, OnFunction, attr)
+  export tag
+
+  tag: Table Closed (Attached Int)
+  tag = attr [OnFunction]
+
+module b
+  import data/table (Closed, Table)
+  import meta/attr (Attached, OnFunction, attr)
+  export tag
+
+  tag: Table Closed (Attached String)
+  tag = attr [OnFunction]
+
+module app
+  import a as a
+  import b as b
+  import data/query as query
+
+  #[a.tag(42)]
+  #[b.tag("hello")]
+  handler-fn: Int -> Int
+  handler-fn x = x + 1
+
+  export main
+
+  main: Int
+  main =
+    let a-ok = query/any? $ do
+          r <- a/tag
+          query/guard (r.value == 42)
+          pure r.value
+        b-ok = query/any? $ do
+          r <- b/tag
+          query/guard (r.value == "hello")
+          pure r.value
+    in if a-ok && b-ok && handler-fn 9 == 10
+       then 0
+       else 1

@@ -19,7 +19,7 @@ Generate native Cinch data declarations and typed XML codecs from XSD.
 # Values
 
 <article class="doc-entry" id="v-cinch-literal">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cinch-literal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-cinch-literal" title="Permalink">#</a><a href="/packages/stdlib/text/xml/code-gen/source/#L266" title="View source at line 266">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cinch-literal</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-cinch-literal" title="Permalink">#</a><a href="/packages/stdlib/text/xml/code-gen/source/#L267" title="View source at line 267">Source</a></span></div>
 <div class="doc-body">
 
 Escape a string for native Cinch source generation.
@@ -28,7 +28,7 @@ Escape a string for native Cinch source generation.
 </article>
 
 <article class="doc-entry" id="v-generate-types">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">generate-types</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/schema/#t-XmlSchema" title="text/xml/schema.XmlSchema">XmlSchema</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-generate-types" title="Permalink">#</a><a href="/packages/stdlib/text/xml/code-gen/source/#L20" title="View source at line 20">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">generate-types</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xml/schema/#t-XmlSchema" title="text/xml/schema.XmlSchema">XmlSchema</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-generate-types" title="Permalink">#</a><a href="/packages/stdlib/text/xml/code-gen/source/#L21" title="View source at line 21">Source</a></span></div>
 <div class="doc-body">
 
 Emit a source module suitable for a normal Cinch build.

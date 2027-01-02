@@ -170,6 +170,13 @@ use std::time::Duration;
 
 use crate::task::TaskState;
 
+#[cfg(not(target_family = "wasm"))]
+pub(crate) mod reactor;
+#[cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))]
+pub(crate) mod uring;
+#[cfg(not(target_family = "wasm"))]
+pub(crate) mod fs_pool;
+
 // The one place a backend is chosen. `--cfg cinch_thread_tasks` picks
 // the thread backend on a target that has fibers, so the path every
 // other target takes can be built and tested on this one.
@@ -179,14 +186,14 @@ use crate::task::TaskState;
     not(cinch_thread_tasks)
 ))]
 #[path = "sched/fiber.rs"]
-mod backend;
+pub(crate) mod backend;
 #[cfg(not(all(
     not(target_family = "wasm"),
     any(target_arch = "aarch64", target_arch = "x86_64"),
     not(cinch_thread_tasks)
 )))]
 #[path = "sched/thread.rs"]
-mod backend;
+pub(crate) mod backend;
 
 pub(crate) use backend::Context;
 
@@ -304,4 +311,44 @@ pub(crate) fn program_thread<R>(body: impl FnOnce() -> R) -> R {
 /// of its stack still remains; `None` for a thread.
 pub(crate) fn help_floor() -> Option<usize> {
     backend::help_floor()
+}
+
+/// True iff the calling context is a scheduled M:N fiber.
+pub(crate) fn is_fiber_context() -> bool {
+    backend::is_fiber_context()
+}
+
+/// True iff any M:N fiber has been spawned on this process.
+pub(crate) fn has_spawned_fibers() -> bool {
+    backend::has_spawned_fibers()
+}
+
+/// True iff the calling thread participates in the M:N scheduler.
+pub(crate) fn is_scheduler_thread() -> bool {
+    backend::is_scheduler_thread()
+}
+
+/// Spawn `body` on a dedicated 1:1 OS thread with `ActiveRuntime` inherited
+/// (used by `scheduler/os-threads`).
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn spawn_os_thread(task: Arc<TaskState>, body: Box<dyn FnOnce() + Send>) {
+    crate::waker::cinch_runtime_activate();
+    crate::small::disable_fast_sole();
+    let parent_rt = crate::waker::current_active();
+    let inherited_rt = crate::waker::ActiveRuntime {
+        backend: crate::waker::BACKEND_OS_THREADS,
+        custom_sched_word: parent_rt.custom_sched_word,
+        custom_driver_id: parent_rt.custom_driver_id,
+        active_waker_ptr: 0,
+    };
+    std::thread::Builder::new()
+        .name("cinch-os-task".into())
+        .stack_size(crate::task::TASK_STACK_BYTES)
+        .spawn(move || {
+            crate::waker::swap_active(inherited_rt);
+            task.set_parker(crate::park::Parker::of(Context::Thread(std::thread::current())));
+            crate::task::swap_current(Some(task));
+            crate::stack::guarded(body);
+        })
+        .unwrap_or_else(|e| crate::stack::spawn_refused(&e));
 }

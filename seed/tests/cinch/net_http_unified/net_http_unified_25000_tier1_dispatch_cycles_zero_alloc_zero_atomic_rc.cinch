@@ -26,6 +26,7 @@ import net/http/v2/frame (
 import net/http/v2/stream as stream
 import net/http/v3/conn (encode-request-raw)
 import prim/atomic
+import mem/heap (no-alloc)
 
 copy-str-dma: String -> I64 -> [MVar] U32
 copy-str-dma s dst = do

@@ -1,5 +1,6 @@
 
 import data/list as list
+import mem/heap (no-alloc)
 foreign import ccall "cinch_engine_spawn_pinned" spawnPinned: I64 -> I64 -> I64 -> [IO] I64
 foreign import ccall "cinch_engine_join" joinPinned: I64 -> [IO] I64
 foreign import ccall "cinch_engine_thread_alloc_count" threadAllocCount: [IO] I64

@@ -6,21 +6,25 @@
 
 import algebra/semigroup ((<>))
 import cinch/ast (
-  DFun, DGeneratedGroup, DInlineHint, DModuleProfile, DMeta, Decl, EAlt, EAnn, EApp, EArg, EBin, EBind, EBinding, ECase, EDo,
-  EDoLet, EIf, ELam, ELet, ELetScope, EList, ELocalGroup, ELocalMemo, ELocalStrict, ENeg, EProject,
-  EQuote, ERecord, ERecordField, ERecordInit, ERecordSpread, ETuple, EVar, Expr, MetaDecl, Module,
-  Pat, Program, TApp, TArg, TArgsEnd, TFun, TFunEff, TIndex, TList, TName, TStrLit, TTuple,
-  TypeExpr, decls-of, module-decls, type-args-of
+  DDecl, DFun, DGeneratedGroup, DImport, DInlineHint, DMeta, DModuleProfile, Decl, EAlt, EAnn, EApp,
+  EArg, EAttr, EBin, EBind, EBinding, ECase, EDo, EDoLet, EGuarded, EHandle, EIf, ELam, ELet,
+  ELetRec, ELetScope, EList, ELocalGroup, ELocalMemo, ELocalStrict, ENeg, EProject, EQuote,
+  ERecord, ERecordField, ERecordInit, ERecordSpread, ETemplateScope, ETuple, EVar, EWith, Expr,
+  MetaDecl, Module, Pat, Program, TApp, TArg, TArgsEnd, TFun, TFunEff, TIndex, TIndexLambda,
+  TInfix, TList, TName, TNegate, TProj, TRefined, TStrLit, TTuple, TypeExpr, decls-of,
+  module-decls, type-args-of
 )
 import cinch/ast as ast
 import cinch/report (Diagnostic)
 import data/bool (not)
 import data/char (code)
 import data/char as char
+import data/hash (hash)
+import data/nat as nat
 import data/hash-map (HashMap, empty, to-list)
 import data/hash-map as hash-map
 import data/int
-import data/list (Cons, List, Nil, any, find, foldl, last, length-nat, lookup, map, reverse)
+import data/list (Cons, List, Nil, any, elem, filter, foldl, last, length-nat, lookup, map, reverse, sort-by)
 import data/nat hiding (
   add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
   mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
@@ -43,7 +47,9 @@ export MVModulePath, MVSpan, MVOption, MVList, MVTuple, MVRecord, MVCon
 export MVTypeExpr, MVExprAst, MVTypeDeclAst, MVValueDeclAst, MVInstanceDeclAst
 export MVDeclAst, MVLam, MVClo, MVBuiltin, Eq_MetaVal
 export MetaTableStore (..), MetaSiteCtx (..), MetaDiagnosticRow (..), MetaRunOutput (..)
-export empty-table-store, table-rows, table-insert-row, table-insert-rows, table-replace-rows
+export empty-table-store, table-has-key, table-rows, table-vals, table-insert-row, table-insert-val, table-insert-rows, table-replace-rows
+export insert-val-if-new, meta-val-bucket
+export row-to-meta-val, meta-val-to-row
 export table-total-rows, normalize-table-name
 export meta-val-eq, meta-val-cmp, meta-val-render
 export render-type-expr, render-type-list, has-meta-work
@@ -79,7 +85,7 @@ data MetaVal
 -- bucket narrows the candidates, never decides equality or table order.
 data MetaRows = {
   newest: List (List (String, MetaVal)),
-  buckets: HashMap String (List (List (String, MetaVal))),
+  buckets: HashMap Nat (List (List (String, MetaVal))),
   row-count: Nat,
 }
 
@@ -111,49 +117,161 @@ data MetaRunOutput = {
 empty-table-store: MetaTableStore
 empty-table-store = MetaTableStore empty
 
--- | Normalize `meta.fields`, `local/PgTypeFact`, etc. into canonical table names.
+-- | Normalize `meta.fields`, `meta/tables/diagnostics`, `local/PgTypeFact`, etc. into canonical table names.
 normalize-table-name: String -> String
 normalize-table-name raw =
-  let slashed = join "/" (string-split-on "." raw) in
-  if string-starts-with "local/" slashed then string-drop 6 slashed
-  else if string-starts-with "package/" slashed then string-drop 8 slashed
-  else if string-starts-with "world/" slashed then string-drop 6 slashed
-  else slashed
+  let slashed = join "/" (string-split-on "." raw)
+      stripped =
+        if string-starts-with "local/" slashed then string-drop 6 slashed
+        else if string-starts-with "package/" slashed then string-drop 8 slashed
+        else if string-starts-with "world/" slashed then string-drop 6 slashed
+        else slashed
+  in normalize-meta-tables-alias stripped
+
+normalize-meta-tables-alias: String -> String
+normalize-meta-tables-alias s =
+  let rest =
+        if string-starts-with "meta/tables/" s then Some (string-drop 12 s)
+        else if string-starts-with "tables/" s then Some (string-drop 7 s)
+        else if s == "compiler/diagnostics" then Some "diagnostics"
+        else None
+  in case rest of
+    None -> s
+    Some k ->
+      if k == "modules" then "meta/modules"
+      else if k == "types" then "meta/types"
+      else if k == "fields" then "meta/fields"
+      else if k == "ctors" then "meta/ctors"
+      else if k == "functions" then "meta/functions"
+      else if k == "instances" then "meta/instances"
+      else if k == "source-instances" then "meta/source-instances"
+      else if k == "resolved-instances" then "meta/resolved-instances"
+      else if k == "calls" then "meta/calls"
+      else if k == "derive-requests" then "compiler/DeriveRequest"
+      else if k == "diagnostics" then "compiler/Diagnostic"
+      else if k == "type-decls" then "compiler/TypeDecl"
+      else if k == "instance-decls" then "compiler/InstanceDecl"
+      else if k == "value-decls" then "compiler/ValueDecl"
+      else if k == "hide-symbols" then "compiler/HideSymbol"
+      else if k == "allow-lints" then "compiler/AllowLint"
+      else if k == "deny-lints" then "compiler/DenyLint"
+      else if k == "tests" then "compiler/Test"
+      else if k == "artifacts" then "compiler/Artifact"
+      else if k == "open-variants" then "compiler/OpenVariant"
+      else s
+
+-- Convert between internal `List (String, MetaVal)` rows and arbitrary `MetaVal` values
+-- (supporting tuples, constructors, scalars, and records seamlessly in `Table mode a`).
+row-to-meta-val: List (String, MetaVal) -> MetaVal
+row-to-meta-val row = case row of
+  [("#val", v)] -> v
+  [("#origin_module", _), ("#val", v)] -> v
+  fs -> MVRecord (strip-internal-row-fields fs)
+
+strip-internal-row-fields: List (String, MetaVal) -> List (String, MetaVal)
+strip-internal-row-fields fs = case fs of
+  [] -> []
+  (k, v) : rest ->
+    if k == "#origin_module" then strip-internal-row-fields rest
+    else (k, v) : strip-internal-row-fields rest
+
+meta-val-to-row: MetaVal -> List (String, MetaVal)
+meta-val-to-row v = case v of
+  MVRecord fs -> fs
+  other -> [("#val", other)]
+
+table-has-key: String -> MetaTableStore -> Bool
+table-has-key name (MetaTableStore tbl) = case hash-map/lookup (normalize-table-name name) tbl of
+  Some _ -> True
+  None -> False
 
 table-rows: String -> MetaTableStore -> List (List (String, MetaVal))
-table-rows name (MetaTableStore tbl) = case hash-map/lookup (normalize-table-name name) tbl of
-  Some rows -> reverse rows.newest
-  None ->
-    -- Also check unqualified short name (last `/`-segment) for user tables.
-    let short = last-seg (string-split-on "/" (normalize-table-name name)) in
-    case find-short-table short (to-list tbl) of
-      Some rows -> rows
-      None -> []
+table-rows name (MetaTableStore tbl) =
+  let key = normalize-table-name name in
+  case hash-map/lookup key tbl of
+    Some rows -> reverse rows.newest
+    None -> case string-split-on "/" key of
+      -- Legacy unqualified reads may resolve only an unambiguous name.
+      -- A missing qualified table is empty, even if a namesake has rows.
+      [short] -> case filter (\(k, _) -> last (string-split-on "/" k) == Some short) (to-list tbl) of
+        [(_, rows)] -> reverse rows.newest
+        _ -> []
+      _ -> []
 
--- | Last `/`-segment of a split path, or "" when empty.
-last-seg: List String -> String
-last-seg xs = from "" (last xs)
+table-vals: String -> MetaTableStore -> List MetaVal
+table-vals name store = map row-to-meta-val (table-rows name store)
 
-find-short-table: String -> List (String, MetaRows) -> Option (List (List (String, MetaVal)))
-find-short-table short entries = case find (\(k, _) -> last-seg (string-split-on "/" k) == short) entries of
-  Some (_, rows) -> Some (reverse rows.newest)
-  None -> None
+-- Field order is presentation. Keep the original row for reading and use
+-- the same field order for indexing, equality and comparison.
+canonical-fields: List (String, MetaVal) -> List (String, MetaVal)
+canonical-fields fields = sort-by (\(a, _) (b, _) -> cmp-str a b) fields
+
+-- Shared discriminator for table rows, demand arguments and derivations.
+-- A digest selects candidates only. Compare the original values on a hit.
+-- Keep arithmetic bounded even for long sequences and arbitrary integers.
+mix: Nat -> Nat -> Nat
+mix seed value = nat/rem (seed * 65599 + value) 2147483647
+
+#[diverges]
+field-bucket: List (String, MetaVal) -> Nat
+field-bucket fields =
+  foldl (\acc (k, v) -> mix (mix acc (hash k)) (meta-val-bucket v)) 12 fields
+
+#[diverges]
+meta-val-bucket: MetaVal -> Nat
+meta-val-bucket v =
+  let combine = \acc x -> mix acc (meta-val-bucket x) in
+  case v of
+    -- Int and Nat compare by mathematical value.
+    MVInt i -> hash i
+    MVNat n -> hash (to-int n)
+    MVBool b -> if b then 1 else 0
+    MVChar c -> char/code c
+    MVString s -> hash s
+    MVSymbol s -> hash s
+    MVModulePath s -> hash s
+    MVSpan l c -> mix l c
+    MVList xs -> foldl combine 10 xs
+    MVTuple xs -> foldl combine 11 xs
+    MVRecord fs -> field-bucket (canonical-fields fs)
+    MVCon name xs -> foldl combine (hash name) xs
+    MVOption (Some x) -> combine 9 x
+    MVTypeExpr text -> hash text
+    MVExprAst text -> hash text
+    MVTypeDeclAst _ text -> hash text
+    MVValueDeclAst _ text -> hash text
+    MVInstanceDeclAst _ text -> hash text
+    MVDeclAst _ text -> hash text
+    _ -> meta-tag v
+
+insert-row-if-new: String -> List (String, MetaVal) -> MetaTableStore -> (MetaTableStore, Bool)
+insert-row-if-new name row (MetaTableStore tbl) =
+  let key = normalize-table-name name
+      current = case hash-map/lookup key tbl of
+        Some rs -> rs
+        None -> MetaRows [] empty 0
+      clean-row = canonical-fields (strip-internal-row-fields row)
+      index = field-bucket clean-row
+      candidates = from [] (hash-map/lookup index current.buckets)
+  in if any (meta-row-eq clean-row) candidates then (MetaTableStore tbl, False)
+  else
+    let updated = hash-map/insert index (clean-row : candidates) current.buckets
+        rows = MetaRows (row : current.newest) updated (current.row-count + 1)
+    in (MetaTableStore (hash-map/insert key rows tbl), True)
 
 table-insert-row: String -> List (String, MetaVal) -> MetaTableStore -> MetaTableStore
-table-insert-row name row (MetaTableStore tbl) =
-  let key = normalize-table-name name in
-  let current = case hash-map/lookup key tbl of
-        Some rs -> rs
-        None -> MetaRows [] empty 0 in
-  -- Int and Nat with the same value compare equal and render alike.
-  -- Delimiter collisions and opaque fields are resolved by meta-row-eq.
-  let index = join "/" (map (\(_, v) -> meta-val-render v) row) in
-  let candidates = from [] (hash-map/lookup index current.buckets) in
-  if any (meta-row-eq row) candidates then MetaTableStore tbl
-  else
-    let updated = hash-map/insert index (row : candidates) current.buckets
-        rows = MetaRows (row : current.newest) updated (current.row-count + 1)
-    in MetaTableStore (hash-map/insert key rows tbl)
+table-insert-row name row store = case insert-row-if-new name row store of
+  (next, _) -> next
+
+insert-val-if-new: String -> String -> MetaVal -> MetaTableStore -> (MetaTableStore, Bool)
+insert-val-if-new origin-mod name val store =
+  let base-row = meta-val-to-row val
+      stamped = if origin-mod == "" then base-row else ("#origin_module", MVString origin-mod) : base-row
+  in insert-row-if-new name stamped store
+
+table-insert-val: String -> String -> MetaVal -> MetaTableStore -> MetaTableStore
+table-insert-val origin-mod name val store = case insert-val-if-new origin-mod name val store of
+  (next, _) -> next
 
 table-insert-rows: String -> List (List (String, MetaVal)) -> MetaTableStore -> MetaTableStore
 table-insert-rows name rows store = foldl (\acc r -> table-insert-row name r acc) store rows
@@ -199,7 +317,7 @@ meta-val-eq a b = case (a, b) of
   (MVOption (Some x), MVOption (Some y)) -> meta-val-eq x y
   (MVList xs, MVList ys) -> meta-list-eq xs ys
   (MVTuple xs, MVTuple ys) -> meta-list-eq xs ys
-  (MVRecord fa, MVRecord fb) -> meta-row-eq fa fb
+  (MVRecord fa, MVRecord fb) -> meta-row-eq (canonical-fields fa) (canonical-fields fb)
   (MVCon ca xa, MVCon cb xb) -> ca == cb && meta-list-eq xa xb
   (MVTypeExpr x, MVTypeExpr y) -> x == y
   (MVExprAst x, MVExprAst y) -> x == y
@@ -299,7 +417,7 @@ meta-val-cmp a b = case (a, b) of
     (MVOption (Some x), MVOption (Some y)) -> meta-val-cmp x y
     (MVList xs, MVList ys) -> cmp-list xs ys
     (MVTuple xs, MVTuple ys) -> cmp-list xs ys
-    (MVRecord fa, MVRecord fb) -> cmp-fields fa fb
+    (MVRecord fa, MVRecord fb) -> cmp-fields (canonical-fields fa) (canonical-fields fb)
     (MVCon ca xa, MVCon cb xb) -> case cmp-str ca cb of
       EQ -> cmp-list xa xb
       ord -> ord
@@ -311,7 +429,6 @@ meta-val-cmp a b = case (a, b) of
     (MVDeclAst _ x, MVDeclAst _ y) -> cmp-str x y
     _ -> EQ
 
-#[diverges]
 meta-val-render: MetaVal -> String
 meta-val-render v = case v of
   MVUnit -> "()"
@@ -344,6 +461,12 @@ render-type-expr ty = case ty of
   TName _ n -> n
   TIndex _ d -> d
   TStrLit _ s -> "\"" <> s <> "\""
+  TNegate _ x -> "-" <> render-type-atom x
+  TProj _ b f -> render-type-atom b <> "." <> f
+  TInfix _ op a b -> "(" <> render-type-expr a <> " " <> op <> " " <> render-type-expr b <> ")"
+  TIndexLambda _ v b -> "(\\" <> v <> " -> " <> render-type-expr b <> ")"
+  TRefined _ (TIndexLambda _ v p) c -> "{ " <> v <> ": " <> render-type-expr c <> " | " <> render-type-expr p <> " }"
+  TRefined _ p c -> "{ x: " <> render-type-expr c <> " | " <> render-type-expr p <> " }"
   TList _ el -> "[" <> render-type-expr el <> "]"
   TTuple _ args -> "(" <> join ", " (map render-type-expr (type-args-of args)) <> ")"
   TFun _ a b -> render-type-atom a <> " -> " <> render-type-expr b
@@ -366,28 +489,40 @@ render-type-atom ty = case ty of
 render-type-list: List TypeExpr -> String
 render-type-list ts = join " " (map render-type-atom ts)
 
--- | Fast O(decls) check: skip all meta work when no `DMeta` exists in `Program`.
+is-rel-stdlib-foundation: String -> Bool
+is-rel-stdlib-foundation mname =
+  mname == "data/table" || mname == "data/query" || mname == "meta/attr" || mname == "meta/tables"
+
+-- | Fast O(decls) check: skip all meta/relational work when no `DMeta`, `query`, or `Table`/`Query` surface exists.
 has-meta-work: Program -> Bool
-has-meta-work prog = any (\m -> (m: Module).name == "meta/compiler" || any-decl-meta (module-decls m)) (prog.modules)
+has-meta-work prog = any (\m ->
+  let mn = (m: Module).name
+  in mn == "meta/compiler" || (not (is-rel-stdlib-foundation mn) && any-decl-meta (module-decls m))) (prog.modules)
 
 #[diverges]
 any-decl-meta: List Decl -> Bool
 any-decl-meta ds = case ds of
   [] -> False
   DMeta _ _ : _ -> True
-  DInlineHint _ _ (Ok hint) : _ | string-starts-with "allow:" hint -> True
+  DInlineHint _ _ (Ok "query") : _ -> True
+  DInlineHint _ _ (Ok hint) : _ | string-starts-with "allow:" hint || string-starts-with "typed-attr:" hint -> True
   DModuleProfile _ profile : _ | string-starts-with "mod-allow:" profile -> True
+  DImport _ path _ _ _ _ _ : rest ->
+    is-rel-stdlib-foundation path || path == "mem/heap" || any-decl-meta rest
+  DDecl _ a b : rest -> any-decl-meta (a : b : rest)
   DGeneratedGroup _ owner _ inner : rest ->
-    owner == "__cinch_derive_req__" || owner == "__cinch_attr__" || owner == "__cinch_mod_attr__" || any-decl-meta (decls-of inner <> rest)
+    owner == "__cinch_derive_req__" || owner == "__cinch_attr__" || owner == "__cinch_mod_attr__" || owner == "__cinch_meta_attr__" || any-decl-meta (decls-of inner <> rest)
   DFun _ _ clauses : rest -> clauses-have-eval-quote clauses || any-decl-meta rest
   _ : rest -> any-decl-meta rest
 
 clauses-have-eval-quote: List (List Pat, Expr) -> Bool
 clauses-have-eval-quote cs = any (\(_, body) -> expr-has-eval-quote body) cs
 
-#[diverges]
 expr-has-eval-quote: Expr -> Bool
 expr-has-eval-quote e = case e of
+  EAttr _ _ _ -> True
+  ETemplateScope _ "__cinch_query__" _ -> True
+  ETemplateScope _ _ inner -> expr-has-eval-quote inner
   EApp _ (EVar _ fn) (EQuote _ _) -> fn == "eval"
   EApp _ f a -> expr-has-eval-quote f || expr-has-eval-quote a
   EBin _ _ a b -> expr-has-eval-quote a || expr-has-eval-quote b
@@ -396,9 +531,11 @@ expr-has-eval-quote e = case e of
   EProject _ x _ -> expr-has-eval-quote x
   ELam _ _ b -> expr-has-eval-quote b
   EIf _ c y n -> expr-has-eval-quote c || expr-has-eval-quote y || expr-has-eval-quote n
+  EGuarded _ g b -> expr-has-eval-quote g || expr-has-eval-quote b
   ECase _ s alts -> expr-has-eval-quote s || expr-has-eval-quote alts
   EAlt _ _ b rest -> expr-has-eval-quote b || expr-has-eval-quote rest
   ELet _ bs b -> expr-has-eval-quote bs || expr-has-eval-quote b
+  ELetRec _ bs b -> expr-has-eval-quote bs || expr-has-eval-quote b
   ELetScope _ x -> expr-has-eval-quote x
   ELocalGroup _ bs b -> expr-has-eval-quote bs || expr-has-eval-quote b
   EBinding _ _ v rest -> expr-has-eval-quote v || expr-has-eval-quote rest
@@ -407,6 +544,8 @@ expr-has-eval-quote e = case e of
   EDo _ stmts -> expr-has-eval-quote stmts
   EBind _ _ v -> expr-has-eval-quote v
   EDoLet _ _ bs -> expr-has-eval-quote bs
+  EHandle _ b h -> expr-has-eval-quote b || expr-has-eval-quote h
+  EWith _ bs b -> expr-has-eval-quote bs || expr-has-eval-quote b
   ETuple _ xs -> expr-has-eval-quote xs
   EList _ xs -> expr-has-eval-quote xs
   EArg _ x rest -> expr-has-eval-quote x || expr-has-eval-quote rest

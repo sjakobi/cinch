@@ -27,6 +27,7 @@ import data/machine
 import data/option
 import engine/mem/dma-pool (Slice, slice-empty)
 import engine/types
+import mem/heap (no-alloc)
 import net/http/hpack/codec (
   Decoder, Encoder, decode-block, decoder-destroy, decoder-new-with-huff, decoder-valid,
   dyn-protocol-max-size, encode-header, encode-header-with-mode, encode-indexed, encoder-destroy,

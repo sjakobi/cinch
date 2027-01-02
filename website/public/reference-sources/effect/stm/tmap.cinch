@@ -6,15 +6,15 @@
 -- keys/maps, wait for a key via `tmap-await-key` (`retry`), or combine lookups
 -- with `or-else` and `TQueue`/`TMVar` operations without deadlocks.
 
-import effect/stm as stm
-import data/hash-map as hash-map
 import data/bool
 import data/hash (Hash, hash)
 import data/hash-map (HashMap, empty)
-import data/list (List, Nil, Cons, reverse)
+import data/hash-map as hash-map
+import data/list (Cons, List, Nil, reverse)
 import data/nat (rem)
-import data/option (Option, Some, None)
-import effect/stm (STM, retry, stm-pure, stm-bind, tvar-new, tvar-read, tvar-write, tvar-new-io)
+import data/option (None, Option, Some)
+import effect/stm (STM, retry, stm-bind, stm-pure, tvar-new, tvar-new-io, tvar-read, tvar-write)
+import effect/stm as stm
 import relation/eq (Eq)
 
 export TMap

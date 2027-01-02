@@ -1,8 +1,12 @@
-
+-- expect: check
 import data/list as list
-#[alloc("once")]
-wrap: list/List Nat -> list/List Nat
-wrap xs = list/Cons 1 xs
+import mem/heap (allow-alloc, no-alloc)
+
+#[no-alloc]
+checked-wrap: Bool -> list/List Nat -> list/List Nat
+checked-wrap cold xs =
+  if cold then #[allow-alloc] (list/Cons 1 xs)
+  else xs
 
 main: Int
 main = 0

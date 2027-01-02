@@ -1,0 +1,7 @@
+-- expect: check
+import data/int as int
+reduce: Int -> Int
+reduce x = if x == 0 then 0 else reduce (int/div x 10)
+
+main: Int
+main = 0

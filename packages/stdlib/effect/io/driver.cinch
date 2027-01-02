@@ -1,0 +1,247 @@
+-- | Operation-level pluggable I/O drivers (`effect/io/driver`).
+--
+-- Decouples sockets, files, clocks, and sleeps from any single OS backend:
+--
+--   * `direct`: zero-overhead sequential syscalls (startup default).
+--   * `kernel-blocking`: blocking calls with `eventfd`/`pipe` cancellation.
+--   * `reactor`: built-in lazy `EPOLLET`/`kqueue` + `io_uring`/pool async FS.
+--   * `make-custom`: register typed pure-Cinch hook closures (e.g.
+--     `engine/sim/runtime`) so unmodified `effect/fs`, `effect/file`,
+--     `effect/net`, and `effect/clock` code runs transparently against virtual
+--     or custom I/O backends.
+
+import data/bool
+import data/bytes hiding (len, new)
+import data/bytes as bytes
+import data/machine
+import data/nat
+import data/option (None, Option, Some)
+import data/string (from-bytes, to-bytes)
+import effect/scheduler (Scheduler, backend-code)
+import foreign/managed (new, with-alive)
+
+export Direction (..), Deadline (..), OpenFlags (..)
+export Driver (..), DriverHooks (..), empty-hooks
+export direct, kernel-blocking, reactor, make-custom
+export with-driver, with-runtime
+export slot-clock-mono-ns, slot-fs-read, slot-fs-write
+export slot-file-open, slot-file-read, slot-file-write, slot-file-flush, slot-file-close
+export slot-tcp-connect, slot-tcp-listen, slot-tcp-accept
+export slot-net-read, slot-net-write, slot-net-close, slot-net-listener-close, slot-sleep-ns
+export decode-bytes, decode-string, encode-bytes, driver-arg
+
+-- | Descriptor readiness direction.
+data Direction
+  | Readable: Direction
+  | Writable: Direction
+
+-- | Absolute monotonic nanosecond deadline.
+data Deadline
+  | Unbounded: Deadline
+  | AtNs: I64 -> Deadline
+
+-- | Structured file open mode.
+data OpenFlags
+  | ReadOnly: OpenFlags
+  | WriteCreateTrunc: OpenFlags
+  | WriteAppend: OpenFlags
+  | ReadWriteCreate: OpenFlags
+
+-- Hook slot indices matching `seed/runtime/src/waker.rs`.
+slot-clock-mono-ns: I64
+slot-clock-mono-ns = 0
+slot-fs-read: I64
+slot-fs-read = 1
+slot-fs-write: I64
+slot-fs-write = 2
+slot-file-open: I64
+slot-file-open = 3
+slot-file-read: I64
+slot-file-read = 4
+slot-file-write: I64
+slot-file-write = 5
+slot-file-flush: I64
+slot-file-flush = 6
+slot-file-close: I64
+slot-file-close = 7
+slot-tcp-connect: I64
+slot-tcp-connect = 8
+slot-tcp-listen: I64
+slot-tcp-listen = 9
+slot-tcp-accept: I64
+slot-tcp-accept = 10
+slot-net-read: I64
+slot-net-read = 11
+slot-net-write: I64
+slot-net-write = 12
+slot-net-close: I64
+slot-net-close = 13
+slot-net-listener-close: I64
+slot-net-listener-close = 14
+slot-sleep-ns: I64
+slot-sleep-ns = 15
+
+foreign import ccall "cinch.runtime.stmCellNew" drv-cell-new: forall a. a -> TVar a
+foreign import ccall "cinch.runtime.stmCellAddr" drv-cell-addr: forall a. TVar a -> I64
+
+foreign import ccall "cinch_driver_table_new" raw-table-new: [IO] I64
+foreign import ccall "cinch_driver_table_set" raw-table-set: I64 -> I64 -> I64 -> [IO] I64
+prim raw-table-drop: I64 -> I64
+  unsafe llvm {
+    %r = call i64 @cinch_driver_table_drop(i64 %0)
+    ret i64 %r
+  } uses (cinch_driver_table_drop: I64 -> I64)
+foreign import ccall "cinch_driver_arg" raw-driver-arg: I64 -> [IO] I64
+foreign import ccall "cinch_driver_word_of_cell" raw-word-of-cell: I64 -> [IO] I64
+foreign import ccall "cinch_driver_bytes_len" raw-bytes-len: I64 -> [IO] I64
+foreign import ccall "cinch_driver_bytes_copy_out" raw-bytes-copy-out: I64 -> I64 -> I64 -> I64 -> [IO] I64
+
+foreign import ccall "cinch_runtime_push_custom" raw-push-custom: I64 -> I64 -> I64 -> [IO] I64
+foreign import ccall "cinch_runtime_pop_custom" raw-pop-custom: I64 -> [IO] I64
+foreign import ccall "cinch_runtime_sched_word" raw-sched-word: [IO] I64
+foreign import ccall "cinch_runtime_get_backend" raw-get-backend: [IO] I64
+
+-- | Read extra scalar/word argument (`0..4`) passed to the active custom hook.
+driver-arg: I64 -> [IO] I64
+driver-arg idx = raw-driver-arg idx
+
+-- | Borrow a boxed `Bytes` word passed to a custom hook into an owned `Bytes`.
+decode-bytes: I64 -> [IO] Bytes
+decode-bytes word = do
+  n <- raw-bytes-len word
+  case 0 <= n of
+    True -> do
+      let out = bytes/new (from-i64 n)
+      _ <- with-alive out (raw-bytes-copy-out word (bytes-data out) n 0)
+      out
+    False -> bytes/new 0
+
+-- | Borrow a boxed `Bytes` word as a UTF-8 `String` (empty on invalid UTF-8).
+decode-string: I64 -> [IO] String
+decode-string word = do
+  bs <- decode-bytes word
+  case from-bytes bs of
+    Some s -> s
+    None -> ""
+
+-- | Box an owned `Bytes` value into a `+1` retained ABI word for returning
+-- from a custom hook (`fs-read`, `file-read`, `net-read`).
+encode-bytes: Bytes -> [IO] I64
+encode-bytes bs = do
+  let cell = drv-cell-new bs
+  with-alive cell (raw-word-of-cell (drv-cell-addr cell))
+
+-- | Optional arity-1 hook closures installed in a custom `Driver` table.
+data DriverHooks = {
+  on-clock-mono-ns: Option (I64 -> [IO] I64),
+  on-fs-read: Option (I64 -> [IO] I64),
+  on-fs-write: Option (I64 -> [IO] I64),
+  on-file-open: Option (I64 -> [IO] I64),
+  on-file-read: Option (I64 -> [IO] I64),
+  on-file-write: Option (I64 -> [IO] I64),
+  on-file-flush: Option (I64 -> [IO] I64),
+  on-file-close: Option (I64 -> [IO] I64),
+  on-tcp-connect: Option (I64 -> [IO] I64),
+  on-tcp-listen: Option (I64 -> [IO] I64),
+  on-tcp-accept: Option (I64 -> [IO] I64),
+  on-net-read: Option (I64 -> [IO] I64),
+  on-net-write: Option (I64 -> [IO] I64),
+  on-net-close: Option (I64 -> [IO] I64),
+  on-net-listener-close: Option (I64 -> [IO] I64),
+  on-sleep-ns: Option (I64 -> [IO] I64),
+}
+
+empty-hooks: DriverHooks
+empty-hooks = DriverHooks {
+  on-clock-mono-ns = None,
+  on-fs-read = None,
+  on-fs-write = None,
+  on-file-open = None,
+  on-file-read = None,
+  on-file-write = None,
+  on-file-flush = None,
+  on-file-close = None,
+  on-tcp-connect = None,
+  on-tcp-listen = None,
+  on-tcp-accept = None,
+  on-net-read = None,
+  on-net-write = None,
+  on-net-close = None,
+  on-net-listener-close = None,
+  on-sleep-ns = None,
+}
+
+-- | Shared pluggable I/O driver capability (`table-id == 0` for built-ins).
+#[capability]
+data Driver
+  | MkDriver: String -> Managed I64 -> I64 -> Driver
+
+direct: Driver
+direct = MkDriver "direct" (new (0: I64) (\_ -> ())) 0
+
+kernel-blocking: Driver
+kernel-blocking = MkDriver "kernel-blocking" (new (0: I64) (\_ -> ())) 0
+
+reactor: Driver
+reactor = MkDriver "reactor" (new (0: I64) (\_ -> ())) 0
+
+install-opt: I64 -> I64 -> Option (I64 -> [IO] I64) -> [IO] Unit
+install-opt table-id slot opt = case opt of
+  None -> ()
+  Some fn -> do
+    let cell = drv-cell-new fn
+    _ <- with-alive cell (raw-table-set table-id slot (drv-cell-addr cell))
+    ()
+
+-- | Construct a custom `Driver` backed by a managed runtime hook table.
+make-custom: String -> DriverHooks -> [IO] Driver
+make-custom label hooks = do
+  tid <- raw-table-new
+  _ <- install-opt tid slot-clock-mono-ns hooks.on-clock-mono-ns
+  _ <- install-opt tid slot-fs-read hooks.on-fs-read
+  _ <- install-opt tid slot-fs-write hooks.on-fs-write
+  _ <- install-opt tid slot-file-open hooks.on-file-open
+  _ <- install-opt tid slot-file-read hooks.on-file-read
+  _ <- install-opt tid slot-file-write hooks.on-file-write
+  _ <- install-opt tid slot-file-flush hooks.on-file-flush
+  _ <- install-opt tid slot-file-close hooks.on-file-close
+  _ <- install-opt tid slot-tcp-connect hooks.on-tcp-connect
+  _ <- install-opt tid slot-tcp-listen hooks.on-tcp-listen
+  _ <- install-opt tid slot-tcp-accept hooks.on-tcp-accept
+  _ <- install-opt tid slot-net-read hooks.on-net-read
+  _ <- install-opt tid slot-net-write hooks.on-net-write
+  _ <- install-opt tid slot-net-close hooks.on-net-close
+  _ <- install-opt tid slot-net-listener-close hooks.on-net-listener-close
+  _ <- install-opt tid slot-sleep-ns hooks.on-sleep-ns
+  MkDriver label (new tid (\id -> case raw-table-drop id of _ -> ())) tid
+
+data %1 DriverScopeGuard
+  | MkDriverScopeGuard: I64 -> DriverScopeGuard
+
+release-driver-guard: forall (r: Region). DriverScopeGuard %1 -> [IO r] Unit
+release-driver-guard (MkDriverScopeGuard tok) = do
+  _ <- raw-pop-custom tok
+  ()
+
+-- | Run `body` with both `sched` and `drv` installed for its dynamic extent.
+with-runtime: forall (r: Region) (e: Row) a. Scheduler -> Driver -> ([IO r, ..e] a) -> [IO r, ..e] a
+with-runtime sched drv body = case drv of
+  MkDriver _ dm tid -> do
+    let scode = backend-code sched.backend
+    let scell = drv-cell-new sched
+    tok <- with-alive dm (with-alive scell (raw-push-custom scode (drv-cell-addr scell) tid))
+    using guard <- MkDriverScopeGuard tok with release-driver-guard
+    res <- body
+    release-driver-guard guard
+    with-alive dm (with-alive scell res)
+
+-- | Run `body` with `drv` installed while keeping the current scheduler backend.
+with-driver: forall (r: Region) (e: Row) a. Driver -> ([IO r, ..e] a) -> [IO r, ..e] a
+with-driver drv body = case drv of
+  MkDriver _ dm tid -> do
+    scode <- raw-get-backend
+    tok <- with-alive dm (raw-push-custom scode 0 tid)
+    using guard <- MkDriverScopeGuard tok with release-driver-guard
+    res <- body
+    release-driver-guard guard
+    with-alive dm res

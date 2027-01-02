@@ -18,18 +18,20 @@
 -- This module has no seed or replay state. Deterministic generators belong
 -- to separate APIs; draws use the operating-system provider.
 
-import data/bytes as bytes
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/machine
 import data/nat
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
 
 export Error, EmptyBound, EmptyRange
 export bytes, u64, u64-below, u64-in-range
 export hex-of-bytes, hex
-
 
 -- | Invalid bounds and intervals for otherwise well-formed random draws.
 data Error

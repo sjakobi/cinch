@@ -1,14 +1,15 @@
-
+-- expect: check
 import data/list as list
-export makeTwo, incList
+import mem/heap (in-place, no-alloc)
+export sumTwo, incList
 
-#[alloc("bounded(2)")]
-makeTwo: Bool -> Int -> list/List Int
-makeTwo flag x =
-  if flag then list/Cons x (list/Cons (x + 1) list/Nil)
-  else list/Cons x list/Nil
+#[no-alloc]
+sumTwo: Bool -> Int -> Int
+sumTwo flag x =
+  if flag then x + 1
+  else x
 
-#[alloc("in-place")]
+#[in-place]
 incList: list/List Int -> list/List Int
 incList xs = case xs of
   list/Nil -> list/Nil

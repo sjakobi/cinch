@@ -11,28 +11,34 @@
 -- offered to the local machine; over `SmtpTlsClient` (via `smtp-dial-tls` or `smtp-starttls`) PLAIN
 -- authentication is allowed to remote hosts over the encrypted TLS 1.3 link.
 
-import text/smtp as smtp
-import effect/net as net
+import crypto/tls (config-server-name, config-with-server-name)
 import crypto/tls as crypto-tls
-import effect/tls as effect-tls
 import data/bool as bool
-import data/string as string
-import crypto/tls (config-with-server-name, config-server-name)
 import data/bytes
 import data/bytes/build as build
 import data/list
 import data/machine (max-bound-u64, wrapping-i64-to-u64)
 import data/nat
-import data/result hiding (map, from)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice)
-import effect/net (NotFound, PermissionDenied, InvalidArgument, TimedOut, Cancelled, Socket, connect)
-import effect/tls (io-error-message, Conn, client)
-import text/base64 (encode, decode)
+import data/result hiding (from, map)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
+import effect/net (
+  Cancelled, InvalidArgument, NotFound, PermissionDenied, Socket, TimedOut, connect
+)
+import effect/net as net
+import effect/tls (Conn, client, io-error-message)
+import effect/tls as effect-tls
+import text/base64 (decode, encode)
 import text/smtp (
-  SmtpReplyError, SmtpProtocolError, SmtpEof, SmtpNetError, SmtpHelloTooLate, SmtpNoAuth,
-  SmtpBadChallenge, SmtpClosed, Reply, reply-code, reply-message, ReplyReader, NeedLine, reply-reader,
-  reply-line, validate-line, strip-line, dot-encode, extension-lookup, auth-mechanisms, Auth,
-  auth-start, auth-next)
+  Auth, NeedLine, Reply, ReplyReader, SmtpBadChallenge, SmtpClosed, SmtpEof, SmtpHelloTooLate,
+  SmtpNetError, SmtpNoAuth, SmtpProtocolError, SmtpReplyError, auth-mechanisms, auth-next,
+  auth-start, dot-encode, extension-lookup, reply-code, reply-line, reply-message, reply-reader,
+  strip-line, validate-line
+)
+import text/smtp as smtp
 
 export Client (..), dial, hello, extension, auth, mail, rcpt, smtp-data
 export verify, reset, noop, quit, close, send-mail, auth-offered

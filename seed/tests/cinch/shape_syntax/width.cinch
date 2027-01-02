@@ -1,5 +1,6 @@
 -- expect: run 42
 import data/list as list
+
 data User = { name: String, ident: Int }
 get-id: { ident: a } -> a
 get-id u = u.ident

@@ -35,6 +35,7 @@ import algebra/semigroup
 import category/applicative
 import category/functor
 
+#[role(representational, phantom)]
 data Const a b
   | Const: a -> Const a b
 

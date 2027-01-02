@@ -52,29 +52,50 @@ use std::time::Duration;
 /// One execution context that can be resumed.
 #[derive(Clone)]
 pub struct Parker {
-    context: crate::sched::Context,
+    inner: ParkerInner,
+}
+
+#[derive(Clone)]
+enum ParkerInner {
+    Sched(crate::sched::Context),
+    Custom(std::sync::Arc<crate::waker::CustomWaker>),
 }
 
 impl Parker {
     /// The parker of `context`.
     pub(crate) fn of(context: crate::sched::Context) -> Parker {
-        Parker { context }
+        Parker { inner: ParkerInner::Sched(context) }
+    }
+
+    /// The parker wrapping a cross-scheduler [`crate::waker::CustomWaker`].
+    pub(crate) fn of_waker(waker: std::sync::Arc<crate::waker::CustomWaker>) -> Parker {
+        Parker { inner: ParkerInner::Custom(waker) }
     }
 
     /// Resume the context, or leave it one token if it is not parked.
     pub fn unpark(&self) {
-        self.context.unpark();
+        match &self.inner {
+            ParkerInner::Sched(ctx) => ctx.unpark(),
+            ParkerInner::Custom(w) => w.wake(),
+        }
     }
 
     /// Whether `other` names the same context.
     pub fn is(&self, other: &Parker) -> bool {
-        self.context.is(&other.context)
+        match (&self.inner, &other.inner) {
+            (ParkerInner::Sched(a), ParkerInner::Sched(b)) => a.is(b),
+            (ParkerInner::Custom(a), ParkerInner::Custom(b)) => std::sync::Arc::ptr_eq(a, b),
+            _ => false,
+        }
     }
 }
 
 /// The calling context.
 pub fn current() -> Parker {
-    Parker { context: crate::sched::current() }
+    if let Some(w) = crate::waker::active_waker_override() {
+        return Parker::of_waker(w);
+    }
+    Parker::of(crate::sched::current())
 }
 
 /// Suspend the calling context until its token arrives. May return
@@ -95,6 +116,56 @@ pub fn park_timeout(timeout: Duration) {
 
 pub(crate) fn park_timeout_for(reason: &'static str, timeout: Duration) {
     crate::sched::park_timeout(reason, timeout);
+}
+
+/// Accumulator of [`Parker`]s collected while holding a lock, to be resumed
+/// once the lock is released.
+///
+/// Dropping a non-empty `WakeBatch` without calling [`WakeBatch::wake_all`]
+/// panics in debug builds (unless already unwinding) and defensively unparks
+/// all remaining waiters in release builds (and during unwind) so wakeups can
+/// never be silently lost.
+#[must_use = "call wake_all() on WakeBatch so queued parkers are not silently dropped"]
+pub(crate) struct WakeBatch(Vec<Parker>);
+
+impl WakeBatch {
+    pub(crate) fn new() -> Self {
+        Self(Vec::new())
+    }
+
+    pub(crate) fn push(&mut self, p: Parker) {
+        self.0.push(p);
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    pub(crate) fn wake_all(mut self) {
+        for p in self.0.drain(..) {
+            p.unpark();
+        }
+    }
+}
+
+impl Drop for WakeBatch {
+    fn drop(&mut self) {
+        if self.0.is_empty() {
+            return;
+        }
+        for p in self.0.drain(..) {
+            p.unpark();
+        }
+        #[cfg(debug_assertions)]
+        if !std::thread::panicking() {
+            panic!("WakeBatch dropped with pending Parker(s); call wake_all()");
+        }
+    }
 }
 
 #[cfg(test)]
@@ -126,6 +197,67 @@ mod tests {
         let parker = recv.recv().unwrap();
         ready.store(true, Ordering::SeqCst);
         parker.unpark();
+        waiter.join().unwrap();
+    }
+
+    #[test]
+    fn wake_batch_wake_all_unparks_waiters() {
+        let ready = Arc::new(AtomicBool::new(false));
+        let (send, recv) = std::sync::mpsc::channel();
+        let waiter = {
+            let ready = Arc::clone(&ready);
+            std::thread::spawn(move || {
+                send.send(current()).unwrap();
+                while !ready.load(Ordering::SeqCst) {
+                    park();
+                }
+            })
+        };
+        let mut batch = WakeBatch::new();
+        assert!(batch.is_empty());
+        assert_eq!(batch.len(), 0);
+        batch.push(recv.recv().unwrap());
+        assert!(!batch.is_empty());
+        assert_eq!(batch.len(), 1);
+        ready.store(true, Ordering::SeqCst);
+        batch.wake_all();
+        waiter.join().unwrap();
+    }
+
+    #[test]
+    fn wake_batch_drop_empty_is_allowed() {
+        let batch = WakeBatch::new();
+        assert!(batch.is_empty());
+        drop(batch);
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    #[should_panic(expected = "WakeBatch dropped with pending Parker(s); call wake_all()")]
+    fn wake_batch_drop_non_empty_panics_in_debug() {
+        let mut batch = WakeBatch::new();
+        batch.push(current());
+        drop(batch);
+    }
+
+    #[cfg(not(debug_assertions))]
+    #[test]
+    fn wake_batch_drop_non_empty_unparks_in_release() {
+        let ready = Arc::new(AtomicBool::new(false));
+        let (send, recv) = std::sync::mpsc::channel();
+        let waiter = {
+            let ready = Arc::clone(&ready);
+            std::thread::spawn(move || {
+                send.send(current()).unwrap();
+                while !ready.load(Ordering::SeqCst) {
+                    park();
+                }
+            })
+        };
+        let mut batch = WakeBatch::new();
+        batch.push(recv.recv().unwrap());
+        ready.store(true, Ordering::SeqCst);
+        drop(batch);
         waiter.join().unwrap();
     }
 }

@@ -48,7 +48,7 @@ const FRAME_BYTES: usize = 64;
 /// [`crate::sched`]).
 #[cfg(target_arch = "aarch64")]
 #[unsafe(naked)]
-pub(super) unsafe extern "C" fn switch(save: *mut usize, to: usize) {
+pub(crate) unsafe extern "C" fn switch(save: *mut usize, to: usize) {
     core::arch::naked_asm!(
         "sub sp, sp, #160",
         "stp x19, x20, [sp, #0]",
@@ -96,7 +96,7 @@ unsafe extern "C" fn start() {
 /// See the aarch64 definition: the same contract, for System V x86_64.
 #[cfg(target_arch = "x86_64")]
 #[unsafe(naked)]
-pub(super) unsafe extern "C" fn switch(save: *mut usize, to: usize) {
+pub(crate) unsafe extern "C" fn switch(save: *mut usize, to: usize) {
     core::arch::naked_asm!(
         "push rbp",
         "push rbx",
@@ -150,7 +150,7 @@ const FP_CONTROL: usize = 0x1F80 | (0x037F << 32);
 /// # Safety
 ///
 /// At least [`FRAME_BYTES`] plus 16 writable bytes lie below `top`.
-pub(super) unsafe fn prepare(top: usize, entry: extern "C" fn(usize) -> !, arg: usize) -> usize {
+pub(crate) unsafe fn prepare(top: usize, entry: extern "C" fn(usize) -> !, arg: usize) -> usize {
     // Sixteen spare bytes above the frame keep the first real frame off
     // the mapping's last word.
     let sp = top - 16 - FRAME_BYTES;

@@ -1,7 +1,6 @@
 import algebra/semigroup
 import cinch/document (JArr, JArrEnd, JNum, JStr, Json, canonical-json)
 import data/bool (not)
-import data/bytes (sha256-bytes)
 import data/hash-map (HashMap, empty)
 -- Width-indexed modular words, bitblasted into a reduced ordered Boolean DAG.
 -- Keys are opaque, exact lexical AND carrier identities supplied by checked Core.
@@ -14,6 +13,7 @@ import data/machine (lt-i64)
 import data/nat (from-int, saturating-sub, to-int)
 import data/string (compare, concat-all, length, to-bytes)
 import text/json (digest-hex)
+import text/sha256 as sha256
 import text/show (nat-to-string)
 
 export BvExpr, BvVariable, BvConstant, BvNot, BvBinary, BvShift
@@ -215,7 +215,7 @@ share-expression expression = case expression of
   BvPoison width -> expression
   BvShared key inner cost value -> expression
   other -> case collect shared-size-budget [] expression of
-    Some (width, variables, remaining) -> BvShared (digest-hex (sha256-bytes (to-bytes (expression-key expression)))) variables (least 1099511627776 (saturating-sub shared-size-budget remaining)) expression
+    Some (width, variables, remaining) -> BvShared (digest-hex (sha256/sum (to-bytes (expression-key expression)))) variables (least 1099511627776 (saturating-sub shared-size-budget remaining)) expression
     None -> expression
 collect-pack: Nat -> list/List (String, Nat) -> Nat -> list/List BvExpr -> Option (Nat, list/List (String, Nat), Nat)
 collect-pack fuel variables lane values = case values of
@@ -644,20 +644,480 @@ derive-diagram fuel left right = derive-sized fuel fuel left right
 -- so only a caller that asks for this budget sees past the duplication.
 least: Nat -> Nat -> Nat
 least a b = if a < b then a else b
+greatest: Nat -> Nat -> Nat
+greatest a b = if a > b then a else b
 shared-size-budget: Nat
 shared-size-budget = 4611686018427387904
+
+-- Algebraic and constant-folding normalization over validated `BvExpr` DAGs.
+-- Runs after structural/width validation (`collect`) and before alignment and
+-- ROBDD construction so constant shift amounts, masked shifts, resizes, and
+-- bitmask identities fold cleanly without blowing up BDD size or losing
+-- shift-alignment offsets. Every rule is width-preserving and non-duplicating.
+bv-bits-to-int: list/List Bool -> Int
+bv-bits-to-int bs = to-int (bv-bits-to-nat bs 1 0)
+
+bv-const-canon: Nat -> Int -> Int
+bv-const-canon width value = bv-bits-to-int (bv-const-bool width value)
+
+bv-bits-all-true: list/List Bool -> Bool
+bv-bits-all-true bs = case bs of
+  [] -> True
+  b : rest -> b && bv-bits-all-true rest
+
+bv-bits-any-true: list/List Bool -> Bool
+bv-bits-any-true bs = case bs of
+  [] -> False
+  b : rest -> b || bv-bits-any-true rest
+
+bv-is-all-ones: Nat -> Int -> Bool
+bv-is-all-ones width value = width > 0 && bv-bits-all-true (bv-const-bool width value)
+
+bv-low-bits-all-ones: Nat -> Int -> Bool
+bv-low-bits-all-ones count value = bv-bits-all-true (bv-const-bool count value)
+
+bv-bits-active-len: Nat -> Nat -> list/List Bool -> Nat
+bv-bits-active-len index best bs = case bs of
+  [] -> best
+  b : rest -> bv-bits-active-len (index + 1) (if b then index + 1 else best) rest
+
+-- Upper bound `k <= expression-width expr` such that all bits at index >= k
+-- are guaranteed 0. Bounded by `depth` for O(1) cost across `BvShared` DAGs.
+bv-active-bits: Nat -> BvExpr -> Nat
+bv-active-bits depth expr =
+  let full = expression-width expr in
+  if depth == 0 then full
+  else
+    let next = saturating-sub depth 1 in
+    case expr of
+      BvConstant width value -> bv-bits-active-len 0 0 (bv-const-bool width value)
+      BvResize width signed inner ->
+        if signed && width > expression-width inner then
+          let inner-bits = bv-active-bits next inner in
+          if inner-bits < expression-width inner then inner-bits else width
+        else least width (bv-active-bits next inner)
+      BvBinary width op left right -> case op of
+        BvAnd -> least (bv-active-bits next left) (bv-active-bits next right)
+        BvOr -> greatest (bv-active-bits next left) (bv-active-bits next right)
+        BvXor -> greatest (bv-active-bits next left) (bv-active-bits next right)
+        _ -> width
+      BvShift width op value amount -> case (op, amount) of
+        (BvLshr, BvLiteral n) -> saturating-sub (bv-active-bits next value) n
+        (BvShl, BvLiteral n) ->
+          let inner-bits = bv-active-bits next value in
+          if inner-bits == 0 then 0 else least width (inner-bits + n)
+        _ -> width
+      BvComparison _ _ _ -> 1
+      BvSelect width _ yes no -> greatest (bv-active-bits next yes) (bv-active-bits next no)
+      BvShared _ _ _ inner -> bv-active-bits next inner
+      _ -> full
+
+bv-same-atom: BvExpr -> BvExpr -> Bool
+bv-same-atom a b = case (a, b) of
+  (BvVariable wa ka, BvVariable wb kb) -> wa == wb && ka == kb
+  (BvConstant wa va, BvConstant wb vb) -> wa == wb && va == vb
+  (BvShared ka _ _ _, BvShared kb _ _ _) -> ka == kb
+  _ -> False
+
+eval-const-binary: Nat -> BvBinaryOp -> Int -> Int -> Int
+eval-const-binary width op a b =
+  let ab = bv-const-bool width a
+      bb = bv-const-bool width b
+  in bv-bits-to-int (case op of
+    BvAnd -> bv-zip-bool (\x y -> x && y) ab bb
+    BvOr -> bv-zip-bool (\x y -> x || y) ab bb
+    BvXor -> bv-zip-bool (\x y -> x /= y) ab bb
+    BvAdd -> bv-add-bool False ab bb
+    BvSub -> bv-add-bool True ab (bv-map-not bb)
+    BvMul -> bv-mul-step ab bb (bv-zeros-bool width))
+
+norm-not: Nat -> BvExpr -> BvExpr
+norm-not width v = case v of
+  BvConstant _ bits -> BvConstant width (bv-bits-to-int (bv-map-not (bv-const-bool width bits)))
+  BvNot _ inner -> if expression-width inner == width then inner else BvNot width v
+  _ -> BvNot width v
+
+norm-and-flat: Nat -> BvExpr -> Int -> BvExpr
+norm-and-flat width x c =
+  if c == 0 then BvConstant width 0
+  else if bv-low-bits-all-ones (bv-active-bits 8 x) c then x
+  else BvBinary width BvAnd x (BvConstant width c)
+
+norm-and-const: Nat -> BvExpr -> Int -> BvExpr
+norm-and-const width x c =
+  if c == 0 then BvConstant width 0
+  else if bv-low-bits-all-ones (bv-active-bits 8 x) c then x
+  else case x of
+    BvBinary _ BvAnd inner (BvConstant _ c1) ->
+      norm-and-flat width inner (eval-const-binary width BvAnd c1 c)
+    _ -> BvBinary width BvAnd x (BvConstant width c)
+
+norm-and: Nat -> BvExpr -> BvExpr -> BvExpr
+norm-and width l r = case (l, r) of
+  (BvConstant _ a, BvConstant _ b) -> BvConstant width (eval-const-binary width BvAnd a b)
+  (BvConstant _ a, _) -> norm-and-const width r a
+  (_, BvConstant _ b) -> norm-and-const width l b
+  _ -> if bv-same-atom l r then l else BvBinary width BvAnd l r
+
+norm-or-flat: Nat -> BvExpr -> Int -> BvExpr
+norm-or-flat width x c =
+  if c == 0 then x
+  else if bv-is-all-ones width c then BvConstant width c
+  else BvBinary width BvOr x (BvConstant width c)
+
+norm-or-const: Nat -> BvExpr -> Int -> BvExpr
+norm-or-const width x c =
+  if c == 0 then x
+  else if bv-is-all-ones width c then BvConstant width c
+  else case x of
+    BvBinary _ BvOr inner (BvConstant _ c1) ->
+      norm-or-flat width inner (eval-const-binary width BvOr c1 c)
+    _ -> BvBinary width BvOr x (BvConstant width c)
+
+norm-or: Nat -> BvExpr -> BvExpr -> BvExpr
+norm-or width l r = case (l, r) of
+  (BvConstant _ a, BvConstant _ b) -> BvConstant width (eval-const-binary width BvOr a b)
+  (BvConstant _ a, _) -> norm-or-const width r a
+  (_, BvConstant _ b) -> norm-or-const width l b
+  _ -> if bv-same-atom l r then l else BvBinary width BvOr l r
+
+norm-xor-flat: Nat -> BvExpr -> Int -> BvExpr
+norm-xor-flat width x c =
+  if c == 0 then x
+  else if bv-is-all-ones width c then norm-not width x
+  else BvBinary width BvXor x (BvConstant width c)
+
+norm-xor-const: Nat -> BvExpr -> Int -> BvExpr
+norm-xor-const width x c =
+  if c == 0 then x
+  else if bv-is-all-ones width c then norm-not width x
+  else case x of
+    BvBinary _ BvXor inner (BvConstant _ c1) ->
+      norm-xor-flat width inner (eval-const-binary width BvXor c1 c)
+    _ -> BvBinary width BvXor x (BvConstant width c)
+
+norm-xor: Nat -> BvExpr -> BvExpr -> BvExpr
+norm-xor width l r = case (l, r) of
+  (BvConstant _ a, BvConstant _ b) -> BvConstant width (eval-const-binary width BvXor a b)
+  (BvConstant _ a, _) -> norm-xor-const width r a
+  (_, BvConstant _ b) -> norm-xor-const width l b
+  _ -> if bv-same-atom l r then BvConstant width 0 else BvBinary width BvXor l r
+
+norm-add-const: Nat -> BvExpr -> Int -> BvExpr
+norm-add-const width x c =
+  if c == 0 then x
+  else case x of
+    BvBinary _ BvAdd inner (BvConstant _ c1) ->
+      let combined = eval-const-binary width BvAdd c1 c in
+      if combined == 0 then inner else BvBinary width BvAdd inner (BvConstant width combined)
+    BvBinary _ BvSub inner (BvConstant _ c1) ->
+      let combined = eval-const-binary width BvSub c c1 in
+      if combined == 0 then inner else BvBinary width BvAdd inner (BvConstant width combined)
+    _ -> BvBinary width BvAdd x (BvConstant width c)
+
+norm-add: Nat -> BvExpr -> BvExpr -> BvExpr
+norm-add width l r = case (l, r) of
+  (BvConstant _ a, BvConstant _ b) -> BvConstant width (eval-const-binary width BvAdd a b)
+  (BvConstant _ a, _) -> norm-add-const width r a
+  (_, BvConstant _ b) -> norm-add-const width l b
+  _ -> BvBinary width BvAdd l r
+
+norm-sub: Nat -> BvExpr -> BvExpr -> BvExpr
+norm-sub width l r = case (l, r) of
+  (BvConstant _ a, BvConstant _ b) -> BvConstant width (eval-const-binary width BvSub a b)
+  (_, BvConstant _ b) ->
+    if b == 0 then l
+    else case l of
+      BvBinary _ BvSub inner (BvConstant _ c1) ->
+        let combined = eval-const-binary width BvAdd c1 b in
+        if combined == 0 then inner else BvBinary width BvSub inner (BvConstant width combined)
+      BvBinary _ BvAdd inner (BvConstant _ c1) ->
+        let combined = eval-const-binary width BvSub c1 b in
+        if combined == 0 then inner else BvBinary width BvAdd inner (BvConstant width combined)
+      _ -> BvBinary width BvSub l (BvConstant width b)
+  _ -> if bv-same-atom l r then BvConstant width 0 else BvBinary width BvSub l r
+
+norm-mul-flat: Nat -> BvExpr -> Int -> BvExpr
+norm-mul-flat width x c =
+  if c == 0 then BvConstant width 0
+  else if c == 1 then x
+  else BvBinary width BvMul x (BvConstant width c)
+
+norm-mul-const: Nat -> BvExpr -> Int -> BvExpr
+norm-mul-const width x c =
+  if c == 0 then BvConstant width 0
+  else if c == 1 then x
+  else case x of
+    BvBinary _ BvMul inner (BvConstant _ c1) ->
+      norm-mul-flat width inner (eval-const-binary width BvMul c1 c)
+    _ -> BvBinary width BvMul x (BvConstant width c)
+
+norm-mul: Nat -> BvExpr -> BvExpr -> BvExpr
+norm-mul width l r = case (l, r) of
+  (BvConstant _ a, BvConstant _ b) -> BvConstant width (eval-const-binary width BvMul a b)
+  (BvConstant _ a, _) -> norm-mul-const width r a
+  (_, BvConstant _ b) -> norm-mul-const width l b
+  _ -> BvBinary width BvMul l r
+
+norm-binary: Nat -> BvBinaryOp -> BvExpr -> BvExpr -> BvExpr
+norm-binary width op l r = case op of
+  BvAnd -> norm-and width l r
+  BvOr -> norm-or width l r
+  BvXor -> norm-xor width l r
+  BvAdd -> norm-add width l r
+  BvSub -> norm-sub width l r
+  BvMul -> norm-mul width l r
+
+norm-limited-shrink: Nat -> BvExpr -> BvAmount
+norm-limited-shrink mask-bits source =
+  let active = bv-active-bits 8 source in
+  if active == 0 then BvLiteral 0
+  else if active < mask-bits then
+    case source of
+      BvBinary _ BvAnd inner (BvConstant _ mask) ->
+        if bv-low-bits-all-ones active mask then norm-limited active inner
+        else BvLimited active source
+      BvResize _ _ inner ->
+        if active <= expression-width inner then norm-limited active inner
+        else BvLimited active source
+      _ -> BvLimited active source
+  else BvLimited mask-bits source
+
+norm-limited: Nat -> BvExpr -> BvAmount
+norm-limited mask-bits source =
+  if mask-bits == 0 then BvLiteral 0
+  else case source of
+    BvConstant _ bits -> BvLiteral (bv-bits-to-nat (bv-const-bool mask-bits bits) 1 0)
+    BvResize _ _ inner ->
+      if mask-bits <= expression-width inner then norm-limited mask-bits inner
+      else norm-limited-shrink mask-bits source
+    BvBinary _ BvAnd inner (BvConstant _ mask) ->
+      if bv-low-bits-all-ones mask-bits mask then norm-limited mask-bits inner
+      else norm-limited-shrink mask-bits source
+    BvShared _ _ _ (BvConstant _ bits) -> BvLiteral (bv-bits-to-nat (bv-const-bool mask-bits bits) 1 0)
+    BvShared _ _ _ (BvResize _ _ inner) ->
+      if mask-bits <= expression-width inner then norm-limited mask-bits inner
+      else norm-limited-shrink mask-bits source
+    BvShared _ _ _ (BvBinary _ BvAnd inner (BvConstant _ mask)) ->
+      if bv-low-bits-all-ones mask-bits mask then norm-limited mask-bits inner
+      else norm-limited-shrink mask-bits source
+    _ -> norm-limited-shrink mask-bits source
+
+norm-shift-literal: Nat -> BvShiftOp -> BvExpr -> Nat -> BvExpr
+norm-shift-literal width op v n =
+  if n == 0 then v
+  else case v of
+    BvConstant _ bits ->
+      BvConstant width (bv-bits-to-int (bv-apply-shift op width n (bv-const-bool width bits)))
+    _ -> case op of
+      BvShl ->
+        if n >= width then BvConstant width 0
+        else case v of
+          BvShift _ BvShl inner (BvLiteral m) -> norm-shift-literal width BvShl inner (m + n)
+          BvBinary _ BvAnd inner (BvConstant _ mask) ->
+            if bv-low-bits-all-ones (saturating-sub width n) mask
+            then norm-shift-literal width BvShl inner n
+            else BvShift width BvShl v (BvLiteral n)
+          _ -> BvShift width BvShl v (BvLiteral n)
+      BvLshr ->
+        if n >= width || n >= bv-active-bits 8 v then BvConstant width 0
+        else case v of
+          BvShift _ BvLshr inner (BvLiteral m) -> norm-shift-literal width BvLshr inner (m + n)
+          _ -> BvShift width BvLshr v (BvLiteral n)
+      BvAshr -> case v of
+        BvShift _ BvAshr inner (BvLiteral m) ->
+          BvShift width BvAshr inner (BvLiteral (least width (m + n)))
+        _ -> BvShift width BvAshr v (BvLiteral (least width n))
+      BvRol -> case reduced-amount width n of
+        Some 0 -> v
+        Some k -> case v of
+          BvShift _ BvRol inner (BvLiteral m) -> norm-shift-literal width BvRol inner (m + k)
+          _ -> BvShift width BvRol v (BvLiteral k)
+        None -> BvShift width BvRol v (BvLiteral n)
+      BvRor -> case reduced-amount width n of
+        Some 0 -> v
+        Some k -> case v of
+          BvShift _ BvRor inner (BvLiteral m) -> norm-shift-literal width BvRor inner (m + k)
+          _ -> BvShift width BvRor v (BvLiteral k)
+        None -> BvShift width BvRor v (BvLiteral n)
+
+norm-shift: Nat -> BvShiftOp -> BvExpr -> BvAmount -> BvExpr
+norm-shift width op v amt = case amt of
+  BvLiteral 0 -> v
+  BvLiteral n -> norm-shift-literal width op v n
+  BvLimited _ _ -> case v of
+    BvConstant _ 0 -> BvConstant width 0
+    BvConstant _ bits ->
+      if bv-is-all-ones width bits && (case op of BvAshr -> True; BvRol -> True; BvRor -> True; _ -> False)
+      then BvConstant width bits
+      else BvShift width op v amt
+    _ -> BvShift width op v amt
+
+norm-resize-final: Nat -> Bool -> BvExpr -> Nat -> BvExpr
+norm-resize-final width signed v src-w =
+  if width < src-w then BvResize width False v
+  else if signed && bv-active-bits 8 v < src-w then BvResize width False v
+  else BvResize width signed v
+
+norm-resize: Nat -> Bool -> BvExpr -> BvExpr
+norm-resize width signed v =
+  let src-w = expression-width v in
+  if width == src-w then v
+  else case v of
+    BvConstant _ bits ->
+      BvConstant width (bv-bits-to-int (bv-resize-bool width signed (bv-const-bool src-w bits)))
+    BvResize mid-w inner-signed inner ->
+      let inner-w = expression-width inner in
+      if width <= mid-w && width <= inner-w then norm-resize width False inner
+      else if width < mid-w && inner-w < width then norm-resize width inner-signed inner
+      else if width > mid-w && mid-w > inner-w && (signed == inner-signed || not inner-signed) then
+        norm-resize width inner-signed inner
+      else norm-resize-final width signed v src-w
+    BvBinary _ BvAnd inner (BvConstant _ mask) ->
+      if width < src-w && bv-low-bits-all-ones width mask then norm-resize width False inner
+      else norm-resize-final width signed v src-w
+    _ -> norm-resize-final width signed v src-w
+
+norm-comparison: BvCompare -> BvExpr -> BvExpr -> BvExpr
+norm-comparison cmp l r = case (l, r) of
+  (BvConstant w a, BvConstant _ b) -> case cmp of
+    BvEqual -> BvConstant 1 (if a == b then 1 else 0)
+    BvUnsignedLess -> BvConstant 1 (if a < b then 1 else 0)
+    BvSignedLess ->
+      let ab = bv-const-bool w a
+          bb = bv-const-bool w b
+          sa = bv-last-bool ab False
+          sb = bv-last-bool bb False
+      in BvConstant 1 (if (if sa /= sb then sa else a < b) then 1 else 0)
+  _ ->
+    if bv-same-atom l r then
+      BvConstant 1 (case cmp of BvEqual -> 1; BvUnsignedLess -> 0; BvSignedLess -> 0)
+    else case cmp of
+      BvEqual -> case (l, r) of
+        (BvConstant w a, _) ->
+          let active = bv-active-bits 8 r in
+          if active < w && bv-bits-any-true (bv-drop-bool active (bv-const-bool w a))
+          then BvConstant 1 0
+          else BvComparison cmp l r
+        (_, BvConstant w b) ->
+          let active = bv-active-bits 8 l in
+          if active < w && bv-bits-any-true (bv-drop-bool active (bv-const-bool w b))
+          then BvConstant 1 0
+          else BvComparison cmp l r
+        _ -> BvComparison cmp l r
+      BvUnsignedLess -> case (l, r) of
+        (_, BvConstant _ 0) -> BvConstant 1 0
+        (BvConstant w a, _) ->
+          if bv-is-all-ones w a then BvConstant 1 0 else BvComparison cmp l r
+        (_, BvConstant w b) ->
+          let active = bv-active-bits 8 l in
+          if active < w && bv-bits-any-true (bv-drop-bool active (bv-const-bool w b))
+          then BvConstant 1 1
+          else BvComparison cmp l r
+        _ -> BvComparison cmp l r
+      BvSignedLess -> BvComparison cmp l r
+
+norm-select: Nat -> BvExpr -> BvExpr -> BvExpr -> BvExpr
+norm-select width c y n = case c of
+  BvConstant _ 1 -> y
+  BvConstant _ 0 -> n
+  BvNot _ inner ->
+    if expression-width inner == 1 then norm-select width inner n y
+    else if bv-same-atom y n then y
+    else BvSelect width c y n
+  _ -> if bv-same-atom y n then y else BvSelect width c y n
+
+pack-const-bits: Nat -> list/List BvExpr -> Option (list/List Bool)
+pack-const-bits lane vs = case vs of
+  [] -> Some []
+  BvConstant _ bits : rest -> case pack-const-bits lane rest of
+    Some tail -> Some (bv-const-bool lane bits <> tail)
+    None -> None
+  _ -> None
+
+norm-pack: Nat -> Nat -> list/List BvExpr -> BvExpr
+norm-pack width lane vs = case pack-const-bits lane vs of
+  Some bits -> BvConstant width (bv-bits-to-int bits)
+  None -> BvPack width lane vs
+
+normalize-bv-list-memo: HashMap String BvExpr -> list/List BvExpr -> (list/List BvExpr, HashMap String BvExpr)
+normalize-bv-list-memo memo xs = case xs of
+  [] -> ([], memo)
+  first : rest ->
+    let (norm-first, memo1) = normalize-bv-expr-memo memo first
+        (norm-rest, memo2) = normalize-bv-list-memo memo1 rest
+    in (norm-first : norm-rest, memo2)
+
+normalize-bv-expr-memo: HashMap String BvExpr -> BvExpr -> (BvExpr, HashMap String BvExpr)
+normalize-bv-expr-memo memo expr = case expr of
+  BvVariable width key -> (expr, memo)
+  BvConstant width bits -> (BvConstant width (bv-const-canon width bits), memo)
+  BvPoison width -> (expr, memo)
+  BvNot width value ->
+    let (v, memo1) = normalize-bv-expr-memo memo value in
+    (norm-not width v, memo1)
+  BvBinary width op left right ->
+    let (l, memo1) = normalize-bv-expr-memo memo left
+        (r, memo2) = normalize-bv-expr-memo memo1 right
+    in (norm-binary width op l r, memo2)
+  BvShift width op value amount ->
+    let (v, memo1) = normalize-bv-expr-memo memo value
+        (amt, memo2) = case amount of
+          BvLiteral n -> (BvLiteral n, memo1)
+          BvLimited mask-bits src ->
+            let (s, m) = normalize-bv-expr-memo memo1 src in
+            (norm-limited mask-bits s, m)
+    in (norm-shift width op v amt, memo2)
+  BvComparison cmp left right ->
+    let (l, memo1) = normalize-bv-expr-memo memo left
+        (r, memo2) = normalize-bv-expr-memo memo1 right
+    in (norm-comparison cmp l r, memo2)
+  BvResize width signed value ->
+    let (v, memo1) = normalize-bv-expr-memo memo value in
+    (norm-resize width signed v, memo1)
+  BvSelect width cond yes no ->
+    let (c, memo1) = normalize-bv-expr-memo memo cond
+        (y, memo2) = normalize-bv-expr-memo memo1 yes
+        (n, memo3) = normalize-bv-expr-memo memo2 no
+    in (norm-select width c y n, memo3)
+  BvPack width lane values ->
+    let (vs, memo1) = normalize-bv-list-memo memo values in
+    (norm-pack width lane vs, memo1)
+  BvShared key inner cost value -> case hash-map/lookup key memo of
+    Some cached -> (cached, memo)
+    None ->
+      let (v, memo1) = normalize-bv-expr-memo memo value
+          result = case v of
+            BvConstant _ _ -> v
+            BvVariable _ _ -> v
+            BvPoison _ -> v
+            BvShared _ _ _ _ -> v
+            _ -> BvShared key inner cost v
+      in (result, hash-map/insert key result memo1)
+
+normalize-bv-expr: BvExpr -> BvExpr
+normalize-bv-expr expr = case normalize-bv-expr-memo empty expr of
+  (norm, _) -> norm
+
 -- `budget` bounds the expressions as written; `fuel` bounds the diagram.
 derive-sized: Nat -> Nat -> BvExpr -> BvExpr -> Option BvCertificate
 derive-sized budget fuel left right = case collect budget [] left of
   None -> None
   Some (width, first, remaining) -> case collect remaining first right of
     None -> None
-    Some (actual, variables, spare) -> if actual /= width then None else
-      let more = least spare fuel in
-      case align-pair left right (AlignmentState empty []) of
-        (unused, AlignmentState memo places) -> case derive-ordered places more width variables left right of
+    Some (actual, orig-variables, spare) -> if actual /= width then None else
+      let more = least spare fuel
+          (norm-left, memo1) = normalize-bv-expr-memo empty left
+          (norm-right, _) = normalize-bv-expr-memo memo1 right
+          variables = case collect budget [] norm-left of
+            Some (_, nl-vars, rem-after-left) -> case collect rem-after-left nl-vars norm-right of
+              Some (_, norm-vars, _) -> norm-vars
+              None -> orig-variables
+            None -> orig-variables
+      in case align-pair norm-left norm-right (AlignmentState empty []) of
+        (unused, AlignmentState memo places) -> case derive-ordered places more width variables norm-left norm-right of
           Some certificate -> Some certificate
-          None -> if aligned places then derive-ordered [] more width variables left right else None
+          None -> if aligned places then derive-ordered [] more width variables norm-left norm-right else None
 -- One attempt in one variable order. The aligned order is tried first and
 -- the plain one after it, the same way in the proof and in its replay.
 derive-ordered: list/List (String, Nat, Int) -> Nat -> Nat -> list/List (String, Nat) -> BvExpr -> BvExpr -> Option BvCertificate
@@ -756,7 +1216,6 @@ one-bit-widened expression = case expression of
 -- first few literals the word itself mentions, since a comparison
 -- against a literal changes its answer there. Each shared value is
 -- visited once.
-#[diverges]
 probe-values: Nat -> list/List BvExpr -> HashMap String Bool -> list/List Int -> list/List Int
 probe-values fuel pending seen found = case pending of
   [] -> found
@@ -884,7 +1343,6 @@ build-bv-node-map nodes acc = case nodes of
   [] -> acc
   n @(BvNode id _ _ _) : rest -> build-bv-node-map rest (hash-map/insert id n acc)
 
-#[diverges]
 walk-bv-bdd-to-zero: Nat -> HashMap Nat BvDiagramNode -> Nat -> list/List (Nat, Bool) -> Option (list/List (Nat, Bool))
 walk-bv-bdd-to-zero fuel nodes id acc =
   if id == 0 then Some acc
@@ -1032,7 +1490,6 @@ bv-resize-bool width signed bits =
     let fill = if signed then bv-last-bool bits False else False in
     bits <> bv-repeat-bool (saturating-sub width (size bits)) fill
 
-#[diverges]
 eval-bv-expr: HashMap String (list/List Bool) -> list/List (String, Nat, list/List Bool) -> BvExpr -> Option (list/List Bool)
 eval-bv-expr shared env expr = case expr of
   BvVariable width key -> case lookup-var-bits key env of
@@ -1103,7 +1560,6 @@ shared-values env pending shared = case pending of
 bv-map-not: list/List Bool -> list/List Bool
 bv-map-not bs = case bs of [] -> []; b : r -> not b : bv-map-not r
 
-#[diverges]
 eval-bv-pack: HashMap String (list/List Bool) -> list/List (String, Nat, list/List Bool) -> list/List BvExpr -> Option (list/List Bool)
 eval-bv-pack shared env xs = case xs of
   [] -> Some []

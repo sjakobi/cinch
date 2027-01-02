@@ -21,7 +21,7 @@ text mode and foreign-data-content state before requesting the next token.
 # Types
 
 <article class="doc-entry" id="t-Mode">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Mode</strong></code><span class="doc-sig-links"><a href="#t-Mode" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L24" title="View source at line 24">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Mode</strong></code><span class="doc-sig-links"><a href="#t-Mode" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L29" title="View source at line 29">Source</a></span></div>
 <div class="doc-body">
 
 Tokenizer states driven by the current open element.
@@ -31,7 +31,7 @@ Tokenizer states driven by the current open element.
 </article>
 
 <article class="doc-entry" id="t-Token">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Token</strong></code><span class="doc-sig-links"><a href="#t-Token" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L37" title="View source at line 37">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Token</strong></code><span class="doc-sig-links"><a href="#t-Token" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L42" title="View source at line 42">Source</a></span></div>
 <div class="doc-body">
 
 The event returned by one tokenizer step.
@@ -43,7 +43,7 @@ The event returned by one tokenizer step.
 # Values
 
 <article class="doc-entry" id="v-ascii-lower">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ascii-lower</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ascii-lower" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ascii-lower</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-ascii-lower" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L123" title="View source at line 123">Source</a></span></div>
 <div class="doc-body">
 
 Fold ASCII capitals in a public name.
@@ -52,7 +52,7 @@ Fold ASCII capitals in a public name.
 </article>
 
 <article class="doc-entry" id="v-slice">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">slice</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-slice" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L83" title="View source at line 83">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">slice</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-slice" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L88" title="View source at line 88">Source</a></span></div>
 <div class="doc-body">
 
 Copy a source interval to fresh storage.
@@ -61,7 +61,7 @@ Copy a source interval to fresh storage.
 </article>
 
 <article class="doc-entry" id="v-space">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">space</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-space" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L69" title="View source at line 69">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">space</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-space" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L74" title="View source at line 74">Source</a></span></div>
 <div class="doc-body">
 
 HTML's five ASCII whitespace characters.
@@ -70,7 +70,7 @@ HTML's five ASCII whitespace characters.
 </article>
 
 <article class="doc-entry" id="v-stream-script-token">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-script-token</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/html/tokenizer/#t-Token" title="text/html/tokenizer.Token">Token</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a>)</code><span class="doc-sig-links"><a href="#v-stream-script-token" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L566" title="View source at line 566">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">stream-script-token</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/html/tokenizer/#t-Token" title="text/html/tokenizer.Token">Token</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a>)</code><span class="doc-sig-links"><a href="#v-stream-script-token" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L571" title="View source at line 571">Source</a></span></div>
 <div class="doc-body">
 
 Read a script token, preserving the escape state across stream chunks.
@@ -80,7 +80,7 @@ A bounded lookahead retains possible script delimiters plus their ending byte.
 </article>
 
 <article class="doc-entry" id="v-text-span">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">text-span</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-text-span" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L104" title="View source at line 104">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">text-span</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-text-span" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L109" title="View source at line 109">Source</a></span></div>
 <div class="doc-body">
 
 Materialize a source span as UTF-8 text.
@@ -89,7 +89,7 @@ Materialize a source span as UTF-8 text.
 </article>
 
 <article class="doc-entry" id="v-token">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">token</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/html/tokenizer/#t-Mode" title="text/html/tokenizer.Mode">Mode</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/html/tokenizer/#t-Token" title="text/html/tokenizer.Token">Token</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a>)</code><span class="doc-sig-links"><a href="#v-token" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L583" title="View source at line 583">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">token</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/html/tokenizer/#t-Mode" title="text/html/tokenizer.Mode">Mode</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/html/tokenizer/#t-Token" title="text/html/tokenizer.Token">Token</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a>)</code><span class="doc-sig-links"><a href="#v-token" title="Permalink">#</a><a href="/packages/stdlib/text/html/tokenizer/source/#L588" title="View source at line 588">Source</a></span></div>
 <div class="doc-body">
 
 Read one token and the next byte position.

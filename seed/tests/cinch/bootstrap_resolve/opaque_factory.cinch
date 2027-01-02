@@ -1,0 +1,6 @@
+-- expect: run 42
+-- modules: Secrets.cinch
+import Secrets (make as build, read-token)
+
+main: Int
+main = read-token (build 42)

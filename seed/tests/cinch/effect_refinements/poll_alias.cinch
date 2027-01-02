@@ -1,0 +1,3 @@
+do
+  seen <- {{poll}} ()
+  if seen then 0 else worker n

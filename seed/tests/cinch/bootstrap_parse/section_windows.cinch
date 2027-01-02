@@ -1,0 +1,10 @@
+preamble = "-- source: src/ignored.cinch"
+-- source: src/first.cinch
+dash-name = 2 -- " tag!{ ≤
+-- source: src/empty.cinch
+-- source: src/next.cinch
+next-name = 3 {- tag!{ {- nested -} -}
+text = "keep ≤ -- source: src/mid.cinch"
+window = 1 + 2 ≤ 4
+-- source: src/tail.cinch
+tail = tag!{ $1 }

@@ -86,7 +86,7 @@
   encoded-from stream at = if at >= bytes/len stream then 0 else case field stream at of
     (mode, a) -> case field stream a of
       (raw, b) -> case field stream b of
-        (expected, next) -> if encoded-case mode raw expected then encoded-from stream next else at + 1
+        (expected, next) -> if at < next && next <= bytes/len stream && encoded-case mode raw expected then encoded-from stream next else at + 1
 
   -- | Classify precise URL failures without requiring identical diagnostic wording.
   failure-code: error/Failure -> String
@@ -106,7 +106,7 @@
       (raw, b) -> case field stream b of
         (expected, c) -> case field stream c of
           (error-code, d) -> case field stream d of
-            (offset, next) -> if decoded-case mode raw expected error-code offset then decoded-from stream next else at + 1
+            (offset, next) -> if at < next && next <= bytes/len stream && decoded-case mode raw expected error-code offset then decoded-from stream next else at + 1
 
   -- | Select a deterministic corpus byte with explicit constant positive divisors.
   corpus-byte: Nat -> Nat -> Bytes -> Nat
@@ -217,9 +217,10 @@ __LONG_SELECT__
     else False
 
   -- | Execute all rows by default, or one named group for bounded poisoned-free quarantine.
-  main: [IO r] Int
-  main unit = with (io = newIO ()) in
-    let args = process/args () in
-    let name = case args of Ok values -> (case values of Nil -> "all"; Cons value rest -> value); Err error -> "invalid" in
-    if selected name then 0
-    else let printed = ioWrite (string/to-bytes (string/concat "URL codec group failed: " (string/concat name "\n"))) in 1
+  main: [IO] Int
+  main = case process/args of
+    args ->
+      let name = case args of Ok values -> (case values of Nil -> "all"; Cons value rest -> value); Err error -> "invalid" in
+      if selected name then 0
+      else case ioWrite (string/to-bytes (string/concat "URL codec group failed: " (string/concat name "\n"))) of
+        _ -> 1

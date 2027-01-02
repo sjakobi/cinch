@@ -33,7 +33,7 @@ and leading zeros in the prefix bit length.
 # Types
 
 <article class="doc-entry" id="t-Addr">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Addr</strong></code><span class="doc-sig-links"><a href="#t-Addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L103" title="View source at line 103">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Addr</strong></code><span class="doc-sig-links"><a href="#t-Addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L107" title="View source at line 107">Source</a></span></div>
 <div class="doc-body">
 
 An immutable IPv4 or IPv6 address (with optional IPv6 scoped addressing zone).
@@ -43,7 +43,7 @@ An immutable IPv4 or IPv6 address (with optional IPv6 scoped addressing zone).
 </article>
 
 <article class="doc-entry" id="t-AddrPort">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AddrPort</strong></code><span class="doc-sig-links"><a href="#t-AddrPort" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L110" title="View source at line 110">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">AddrPort</strong></code><span class="doc-sig-links"><a href="#t-AddrPort" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L114" title="View source at line 114">Source</a></span></div>
 <div class="doc-body">
 
 An immutable IP address paired with a 16-bit port number.
@@ -53,7 +53,7 @@ An immutable IP address paired with a 16-bit port number.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L62" title="View source at line 62">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L66" title="View source at line 66">Source</a></span></div>
 <div class="doc-body">
 
 Why parsing or constructing an address, address-port, or prefix failed.
@@ -64,7 +64,7 @@ Why parsing or constructing an address, address-port, or prefix failed.
 </article>
 
 <article class="doc-entry" id="t-Prefix">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Prefix</strong></code><span class="doc-sig-links"><a href="#t-Prefix" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L115" title="View source at line 115">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Prefix</strong></code><span class="doc-sig-links"><a href="#t-Prefix" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L119" title="View source at line 119">Source</a></span></div>
 <div class="doc-body">
 
 An immutable CIDR network prefix: an address (without zone) and a valid bit length.
@@ -76,7 +76,7 @@ An immutable CIDR network prefix: an address (without zone) and a valid bit leng
 # Values
 
 <article class="doc-entry" id="v-addr-as-slice">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-as-slice</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-addr-as-slice" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L590" title="View source at line 590">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-as-slice</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-addr-as-slice" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L594" title="View source at line 594">Source</a></span></div>
 <div class="doc-body">
 
 Return the 4-byte representation for IPv4 or 16-byte representation for IPv6 (without zone).
@@ -85,7 +85,7 @@ Return the 4-byte representation for IPv4 or 16-byte representation for IPv6 (wi
 </article>
 
 <article class="doc-entry" id="v-addr-as16">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-as16</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-addr-as16" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L581" title="View source at line 581">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-as16</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-addr-as16" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L585" title="View source at line 585">Source</a></span></div>
 <div class="doc-body">
 
 Return the 16-byte network-order representation of the address.
@@ -95,7 +95,7 @@ IPv4 addresses are represented as IPv4-mapped IPv6 bytes; IPv6 zones are omitted
 </article>
 
 <article class="doc-entry" id="v-addr-as4">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-as4</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-addr-as4" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L566" title="View source at line 566">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-as4</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-addr-as4" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L570" title="View source at line 570">Source</a></span></div>
 <div class="doc-body">
 
 Return the 4-byte network-order representation for IPv4 or IPv4-mapped IPv6 addresses.
@@ -105,7 +105,7 @@ Returns `None` for non-mapped IPv6 addresses.
 </article>
 
 <article class="doc-entry" id="v-addr-bit-len">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-bit-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-addr-bit-len" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L602" title="View source at line 602">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-bit-len</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-addr-bit-len" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L606" title="View source at line 606">Source</a></span></div>
 <div class="doc-body">
 
 Number of bits in the address: `32` for IPv4, `128` for IPv6 (including IPv4-mapped IPv6).
@@ -114,7 +114,7 @@ Number of bits in the address: `32` for IPv4, `128` for IPv6 (including IPv4-map
 </article>
 
 <article class="doc-entry" id="v-addr-compare">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-compare</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ordering/#t-Ordering" title="data/ordering.Ordering">Ordering</a></code><span class="doc-sig-links"><a href="#v-addr-compare" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L622" title="View source at line 622">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-compare</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ordering/#t-Ordering" title="data/ordering.Ordering">Ordering</a></code><span class="doc-sig-links"><a href="#v-addr-compare" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L626" title="View source at line 626">Source</a></span></div>
 <div class="doc-body">
 
 Total order on addresses: IPv4 sorts before IPv6, then by numeric address value,
@@ -124,7 +124,7 @@ then by IPv6 zone in byte-lexicographic order.
 </article>
 
 <article class="doc-entry" id="v-addr-from-ip-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from-ip-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ip-addr/#t-IpAddr" title="data/ip-addr.IpAddr">IpAddr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from-ip-addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L980" title="View source at line 980">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from-ip-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ip-addr/#t-IpAddr" title="data/ip-addr.IpAddr">IpAddr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from-ip-addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L984" title="View source at line 984">Source</a></span></div>
 <div class="doc-body">
 
 Convert a `Data.IpAddr.IpAddr` to a `Data.NetIp.Addr`.
@@ -133,7 +133,7 @@ Convert a `Data.IpAddr.IpAddr` to a `Data.NetIp.Addr`.
 </article>
 
 <article class="doc-entry" id="v-addr-from-slice">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from-slice</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from-slice" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L347" title="View source at line 347">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from-slice</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from-slice" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L351" title="View source at line 351">Source</a></span></div>
 <div class="doc-body">
 
 Construct an IPv4 address from 4 bytes or an IPv6 address from 16 bytes.
@@ -143,7 +143,7 @@ Returns `None` for any other buffer length.
 </article>
 
 <article class="doc-entry" id="v-addr-from-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from-u128" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L334" title="View source at line 334">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from-u128" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L338" title="View source at line 338">Source</a></span></div>
 <div class="doc-body">
 
 Construct an IPv6 address from a big-endian 128-bit unsigned integer (without zone).
@@ -152,7 +152,7 @@ Construct an IPv6 address from a big-endian 128-bit unsigned integer (without zo
 </article>
 
 <article class="doc-entry" id="v-addr-from-u32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from-u32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from-u32" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L330" title="View source at line 330">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from-u32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from-u32" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L334" title="View source at line 334">Source</a></span></div>
 <div class="doc-body">
 
 Construct an IPv4 address from a big-endian 32-bit unsigned integer.
@@ -161,7 +161,7 @@ Construct an IPv4 address from a big-endian 32-bit unsigned integer.
 </article>
 
 <article class="doc-entry" id="v-addr-from16">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from16</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from16" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L340" title="View source at line 340">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from16</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from16" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L344" title="View source at line 344">Source</a></span></div>
 <div class="doc-body">
 
 Construct an IPv6 address from a 16-byte buffer in network byte order.
@@ -172,7 +172,7 @@ sequence stays an IPv6 address; call `addr-unmap` to unwrap it.
 </article>
 
 <article class="doc-entry" id="v-addr-from4">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from4</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from4" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L326" title="View source at line 326">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-from4</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-from4" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L330" title="View source at line 330">Source</a></span></div>
 <div class="doc-body">
 
 Construct an IPv4 address from four octets in network byte order.
@@ -181,7 +181,7 @@ Construct an IPv4 address from four octets in network byte order.
 </article>
 
 <article class="doc-entry" id="v-addr-is-global-unicast">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-global-unicast</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-global-unicast" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L727" title="View source at line 727">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-global-unicast</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-global-unicast" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L731" title="View source at line 731">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the address is a global unicast address (unmapping 4-in-6; excludes
@@ -191,7 +191,7 @@ unspecified, IPv4 broadcast `255.255.255.255`, loopback, multicast, and link-loc
 </article>
 
 <article class="doc-entry" id="v-addr-is-interface-local-multicast">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-interface-local-multicast</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-interface-local-multicast" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L701" title="View source at line 701">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-interface-local-multicast</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-interface-local-multicast" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L705" title="View source at line 705">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the address is an IPv6 interface-local multicast address (`ff01::/16` family).
@@ -200,7 +200,7 @@ Report whether the address is an IPv6 interface-local multicast address (`ff01::
 </article>
 
 <article class="doc-entry" id="v-addr-is-link-local-multicast">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-link-local-multicast</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-link-local-multicast" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L709" title="View source at line 709">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-link-local-multicast</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-link-local-multicast" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L713" title="View source at line 713">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the address is a link-local multicast address (`224.0.0.0/24` or `ff02::/16` family, unmapping 4-in-6).
@@ -209,7 +209,7 @@ Report whether the address is a link-local multicast address (`224.0.0.0/24` or 
 </article>
 
 <article class="doc-entry" id="v-addr-is-link-local-unicast">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-link-local-unicast</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-link-local-unicast" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L718" title="View source at line 718">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-link-local-unicast</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-link-local-unicast" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L722" title="View source at line 722">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the address is a link-local unicast address (`169.254.0.0/16` or `fe80::/10`, unmapping 4-in-6).
@@ -218,7 +218,7 @@ Report whether the address is a link-local unicast address (`169.254.0.0/16` or 
 </article>
 
 <article class="doc-entry" id="v-addr-is-loopback">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-loopback</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-loopback" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L685" title="View source at line 685">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-loopback</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-loopback" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L689" title="View source at line 689">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the address is a loopback address (`127.0.0.0/8` or `::1`, unmapping 4-in-6).
@@ -227,7 +227,7 @@ Report whether the address is a loopback address (`127.0.0.0/8` or `::1`, unmapp
 </article>
 
 <article class="doc-entry" id="v-addr-is-multicast">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-multicast</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-multicast" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L693" title="View source at line 693">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-multicast</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-multicast" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L697" title="View source at line 697">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the address is a multicast address (`224.0.0.0/4` or `ff00::/8`, unmapping 4-in-6).
@@ -236,7 +236,7 @@ Report whether the address is a multicast address (`224.0.0.0/4` or `ff00::/8`, 
 </article>
 
 <article class="doc-entry" id="v-addr-is-private">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-private</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-private" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L741" title="View source at line 741">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-private</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-private" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L745" title="View source at line 745">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the address is in RFC 1918 IPv4 private space (`10.0.0.0/8`,
@@ -247,7 +247,7 @@ unmapping 4-in-6 addresses first.
 </article>
 
 <article class="doc-entry" id="v-addr-is-unspecified">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-unspecified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-unspecified" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L679" title="View source at line 679">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is-unspecified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is-unspecified" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L683" title="View source at line 683">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the address is `0.0.0.0` or `::` (without a zone).
@@ -256,7 +256,7 @@ Report whether the address is `0.0.0.0` or `::` (without a zone).
 </article>
 
 <article class="doc-entry" id="v-addr-is4">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is4</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is4" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L538" title="View source at line 538">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is4</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is4" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L542" title="View source at line 542">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the address is an IPv4 address (false for IPv4-mapped IPv6).
@@ -265,7 +265,7 @@ Report whether the address is an IPv4 address (false for IPv4-mapped IPv6).
 </article>
 
 <article class="doc-entry" id="v-addr-is4-in6">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is4-in6</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is4-in6" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L550" title="View source at line 550">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is4-in6</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is4-in6" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L554" title="View source at line 554">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the address is an IPv4-mapped IPv6 address (`::ffff:0:0/96`).
@@ -274,7 +274,7 @@ Report whether the address is an IPv4-mapped IPv6 address (`::ffff:0:0/96`).
 </article>
 
 <article class="doc-entry" id="v-addr-is6">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is6</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is6" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L544" title="View source at line 544">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-is6</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-is6" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L548" title="View source at line 548">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the address is an IPv6 address (including IPv4-mapped IPv6).
@@ -283,7 +283,7 @@ Report whether the address is an IPv6 address (including IPv4-mapped IPv6).
 </article>
 
 <article class="doc-entry" id="v-addr-less">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-less</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-less" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L638" title="View source at line 638">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-less</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-addr-less" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L642" title="View source at line 642">Source</a></span></div>
 <div class="doc-body">
 
 Report whether `a` sorts strictly before `b` under `addr-compare`.
@@ -292,7 +292,7 @@ Report whether `a` sorts strictly before `b` under `addr-compare`.
 </article>
 
 <article class="doc-entry" id="v-addr-marshal-binary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-marshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-addr-marshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L946" title="View source at line 946">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-marshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-addr-marshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L950" title="View source at line 950">Source</a></span></div>
 <div class="doc-body">
 
 Encode an address to binary: 4 big-endian bytes for IPv4, or 16 big-endian bytes
@@ -302,7 +302,7 @@ followed by the UTF-8 zone bytes for IPv6.
 </article>
 
 <article class="doc-entry" id="v-addr-next">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-next</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-next" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L645" title="View source at line 645">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-next</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-next" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L649" title="View source at line 649">Source</a></span></div>
 <div class="doc-body">
 
 Return the next address in numeric order (preserving any IPv6 zone),
@@ -312,7 +312,7 @@ or `None` when incrementing would overflow the address family.
 </article>
 
 <article class="doc-entry" id="v-addr-port-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-port-addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1091" title="View source at line 1091">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-port-addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1095" title="View source at line 1095">Source</a></span></div>
 <div class="doc-body">
 
 Extract the `Addr` component of an `AddrPort`.
@@ -321,7 +321,7 @@ Extract the `Addr` component of an `AddrPort`.
 </article>
 
 <article class="doc-entry" id="v-addr-port-compare">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-compare</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ordering/#t-Ordering" title="data/ordering.Ordering">Ordering</a></code><span class="doc-sig-links"><a href="#v-addr-port-compare" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1173" title="View source at line 1173">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-compare</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ordering/#t-Ordering" title="data/ordering.Ordering">Ordering</a></code><span class="doc-sig-links"><a href="#v-addr-port-compare" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1177" title="View source at line 1177">Source</a></span></div>
 <div class="doc-body">
 
 Total order on `AddrPort`: sorts by `Addr` first, then by port number.
@@ -330,7 +330,7 @@ Total order on `AddrPort`: sorts by `Addr` first, then by port number.
 </article>
 
 <article class="doc-entry" id="v-addr-port-from">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-from</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a></code><span class="doc-sig-links"><a href="#v-addr-port-from" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1087" title="View source at line 1087">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-from</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a></code><span class="doc-sig-links"><a href="#v-addr-port-from" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1091" title="View source at line 1091">Source</a></span></div>
 <div class="doc-body">
 
 Construct an `AddrPort` from an `Addr` and a 16-bit port number.
@@ -339,7 +339,7 @@ Construct an `AddrPort` from an `Addr` and a 16-bit port number.
 </article>
 
 <article class="doc-entry" id="v-addr-port-marshal-binary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-marshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-addr-port-marshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1186" title="View source at line 1186">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-marshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-addr-port-marshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1190" title="View source at line 1190">Source</a></span></div>
 <div class="doc-body">
 
 Encode an `AddrPort` to binary: `addr-marshal-binary` followed by the 16-bit port
@@ -349,7 +349,7 @@ in little-endian byte order.
 </article>
 
 <article class="doc-entry" id="v-addr-port-port">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-port</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-addr-port-port" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1095" title="View source at line 1095">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-port</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U16">U16</a></code><span class="doc-sig-links"><a href="#v-addr-port-port" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1099" title="View source at line 1099">Source</a></span></div>
 <div class="doc-body">
 
 Extract the 16-bit port component of an `AddrPort`.
@@ -358,7 +358,7 @@ Extract the 16-bit port component of an `AddrPort`.
 </article>
 
 <article class="doc-entry" id="v-addr-port-to-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-addr-port-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1163" title="View source at line 1163">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-addr-port-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1167" title="View source at line 1167">Source</a></span></div>
 <div class="doc-body">
 
 Format an `AddrPort` as `ip:port` for IPv4 or `[ip]:port` for IPv6.
@@ -367,7 +367,7 @@ Format an `AddrPort` as `ip:port` for IPv4 or `[ip]:port` for IPv6.
 </article>
 
 <article class="doc-entry" id="v-addr-port-unmarshal-binary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-unmarshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a></code><span class="doc-sig-links"><a href="#v-addr-port-unmarshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1204" title="View source at line 1204">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-port-unmarshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a></code><span class="doc-sig-links"><a href="#v-addr-port-unmarshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1208" title="View source at line 1208">Source</a></span></div>
 <div class="doc-body">
 
 Decode an `AddrPort` from the binary format produced by `addr-port-marshal-binary`.
@@ -376,7 +376,7 @@ Decode an `AddrPort` from the binary format produced by `addr-port-marshal-binar
 </article>
 
 <article class="doc-entry" id="v-addr-prefix">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a></code><span class="doc-sig-links"><a href="#v-addr-prefix" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L666" title="View source at line 666">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a></code><span class="doc-sig-links"><a href="#v-addr-prefix" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L670" title="View source at line 670">Source</a></span></div>
 <div class="doc-body">
 
 Mask the address to its top `bits` bits, stripping any IPv6 zone, to form a canonical `Prefix`.
@@ -385,7 +385,7 @@ Mask the address to its top `bits` bits, stripping any IPv6 zone, to form a cano
 </article>
 
 <article class="doc-entry" id="v-addr-prev">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-prev</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-prev" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L656" title="View source at line 656">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-prev</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-prev" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L660" title="View source at line 660">Source</a></span></div>
 <div class="doc-body">
 
 Return the previous address in numeric order (preserving any IPv6 zone),
@@ -395,7 +395,7 @@ or `None` when decrementing would underflow the address family.
 </article>
 
 <article class="doc-entry" id="v-addr-string-expanded">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-string-expanded</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-addr-string-expanded" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L920" title="View source at line 920">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-string-expanded</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-addr-string-expanded" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L924" title="View source at line 924">Source</a></span></div>
 <div class="doc-body">
 
 Render an address in expanded form: IPv4 renders normally, while IPv6 (including
@@ -405,7 +405,7 @@ IPv4-mapped IPv6) renders all 8 four-digit lowercase hex groups with no `::` com
 </article>
 
 <article class="doc-entry" id="v-addr-to-ip-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-to-ip-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ip-addr/#t-IpAddr" title="data/ip-addr.IpAddr">IpAddr</a></code><span class="doc-sig-links"><a href="#v-addr-to-ip-addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L991" title="View source at line 991">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-to-ip-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ip-addr/#t-IpAddr" title="data/ip-addr.IpAddr">IpAddr</a></code><span class="doc-sig-links"><a href="#v-addr-to-ip-addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L995" title="View source at line 995">Source</a></span></div>
 <div class="doc-body">
 
 Convert a zoneless `Addr` to a `Data.IpAddr.IpAddr`.
@@ -415,7 +415,7 @@ Returns `None` if the address carries an IPv6 scoped zone.
 </article>
 
 <article class="doc-entry" id="v-addr-to-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-addr-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L911" title="View source at line 911">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-addr-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L915" title="View source at line 915">Source</a></span></div>
 <div class="doc-body">
 
 Render an address in canonical text form (dotted decimal for IPv4,
@@ -425,7 +425,7 @@ Render an address in canonical text form (dotted decimal for IPv4,
 </article>
 
 <article class="doc-entry" id="v-addr-unmap">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-unmap</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-unmap" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L557" title="View source at line 557">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-unmap</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-unmap" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L561" title="View source at line 561">Source</a></span></div>
 <div class="doc-body">
 
 Unwrap an IPv4-mapped IPv6 address to its underlying IPv4 address (stripping any zone).
@@ -435,7 +435,7 @@ All other addresses are returned unchanged.
 </article>
 
 <article class="doc-entry" id="v-addr-unmarshal-binary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-unmarshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-unmarshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L963" title="View source at line 963">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-unmarshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-unmarshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L967" title="View source at line 967">Source</a></span></div>
 <div class="doc-body">
 
 Decode an address from the binary format produced by `addr-marshal-binary`.
@@ -444,7 +444,7 @@ Decode an address from the binary format produced by `addr-marshal-binary`.
 </article>
 
 <article class="doc-entry" id="v-addr-with-zone">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-with-zone</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-with-zone" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L615" title="View source at line 615">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-with-zone</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-addr-with-zone" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L619" title="View source at line 619">Source</a></span></div>
 <div class="doc-body">
 
 Return the address with the given IPv6 scoped addressing zone (empty removes the zone).
@@ -454,7 +454,7 @@ For IPv4 addresses this is a no-op.
 </article>
 
 <article class="doc-entry" id="v-addr-zone">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-zone</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-addr-zone" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L608" title="View source at line 608">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">addr-zone</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-addr-zone" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L612" title="View source at line 612">Source</a></span></div>
 <div class="doc-body">
 
 The IPv6 scoped addressing zone, or `""` for IPv4 and zoneless IPv6 addresses.
@@ -463,7 +463,7 @@ The IPv6 scoped addressing zone, or `""` for IPv4 and zoneless IPv6 addresses.
 </article>
 
 <article class="doc-entry" id="v-ipv4-unspecified">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ipv4-unspecified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-ipv4-unspecified" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L304" title="View source at line 304">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ipv4-unspecified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-ipv4-unspecified" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L308" title="View source at line 308">Source</a></span></div>
 <div class="doc-body">
 
 The IPv4 unspecified address `0.0.0.0`.
@@ -472,7 +472,7 @@ The IPv4 unspecified address `0.0.0.0`.
 </article>
 
 <article class="doc-entry" id="v-ipv6-link-local-all-nodes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ipv6-link-local-all-nodes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-ipv6-link-local-all-nodes" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L316" title="View source at line 316">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ipv6-link-local-all-nodes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-ipv6-link-local-all-nodes" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L320" title="View source at line 320">Source</a></span></div>
 <div class="doc-body">
 
 The IPv6 link-local all-nodes multicast address `ff02::1`.
@@ -481,7 +481,7 @@ The IPv6 link-local all-nodes multicast address `ff02::1`.
 </article>
 
 <article class="doc-entry" id="v-ipv6-link-local-all-routers">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ipv6-link-local-all-routers</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-ipv6-link-local-all-routers" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L321" title="View source at line 321">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ipv6-link-local-all-routers</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-ipv6-link-local-all-routers" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L325" title="View source at line 325">Source</a></span></div>
 <div class="doc-body">
 
 The IPv6 link-local all-routers multicast address `ff02::2`.
@@ -490,7 +490,7 @@ The IPv6 link-local all-routers multicast address `ff02::2`.
 </article>
 
 <article class="doc-entry" id="v-ipv6-loopback">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ipv6-loopback</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-ipv6-loopback" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L312" title="View source at line 312">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ipv6-loopback</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-ipv6-loopback" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L316" title="View source at line 316">Source</a></span></div>
 <div class="doc-body">
 
 The IPv6 loopback address `::1`.
@@ -499,7 +499,7 @@ The IPv6 loopback address `::1`.
 </article>
 
 <article class="doc-entry" id="v-ipv6-unspecified">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ipv6-unspecified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-ipv6-unspecified" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L308" title="View source at line 308">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ipv6-unspecified</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-ipv6-unspecified" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L312" title="View source at line 312">Source</a></span></div>
 <div class="doc-body">
 
 The IPv6 unspecified address `::`.
@@ -508,7 +508,7 @@ The IPv6 unspecified address `::`.
 </article>
 
 <article class="doc-entry" id="v-netip-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">netip-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-netip-error-message" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L75" title="View source at line 75">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">netip-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-netip-error-message" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L79" title="View source at line 79">Source</a></span></div>
 <div class="doc-body">
 
 Human-readable diagnostic message for a `NetIpError`.
@@ -517,7 +517,7 @@ Human-readable diagnostic message for a `NetIpError`.
 </article>
 
 <article class="doc-entry" id="v-parse-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-parse-addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L360" title="View source at line 360">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-parse-addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L364" title="View source at line 364">Source</a></span></div>
 <div class="doc-body">
 
 Parse an IPv4 or IPv6 address string (including IPv4-mapped IPv6 and
@@ -527,7 +527,7 @@ IPv6 scoped addressing zones such as `fe80::1%eth0`).
 </article>
 
 <article class="doc-entry" id="v-parse-addr-port">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-addr-port</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a></code><span class="doc-sig-links"><a href="#v-parse-addr-port" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1121" title="View source at line 1121">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-addr-port</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-AddrPort" title="data/net-ip.AddrPort">AddrPort</a></code><span class="doc-sig-links"><a href="#v-parse-addr-port" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1125" title="View source at line 1125">Source</a></span></div>
 <div class="doc-body">
 
 Parse an `ip:port` (IPv4) or `[ip]:port` (IPv6) string into an `AddrPort`.
@@ -537,7 +537,7 @@ Performs no name resolution: both address and port must be numeric.
 </article>
 
 <article class="doc-entry" id="v-parse-prefix">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a></code><span class="doc-sig-links"><a href="#v-parse-prefix" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1288" title="View source at line 1288">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">parse-prefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a></code><span class="doc-sig-links"><a href="#v-parse-prefix" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1292" title="View source at line 1292">Source</a></span></div>
 <div class="doc-body">
 
 Parse a CIDR prefix string such as `"192.168.1.0/24"` or `"2001:db8::/32"`.
@@ -548,7 +548,7 @@ leading zeros in the bit length are rejected.
 </article>
 
 <article class="doc-entry" id="v-prefix-addr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-prefix-addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1311" title="View source at line 1311">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-addr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a></code><span class="doc-sig-links"><a href="#v-prefix-addr" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1315" title="View source at line 1315">Source</a></span></div>
 <div class="doc-body">
 
 Extract the `Addr` stored in a `Prefix` (always zoneless).
@@ -557,7 +557,7 @@ Extract the `Addr` stored in a `Prefix` (always zoneless).
 </article>
 
 <article class="doc-entry" id="v-prefix-bits">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prefix-bits" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1315" title="View source at line 1315">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-prefix-bits" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1319" title="View source at line 1319">Source</a></span></div>
 <div class="doc-body">
 
 Extract the prefix bit length (`0..=32` for IPv4, `0..=128` for IPv6).
@@ -566,7 +566,7 @@ Extract the prefix bit length (`0..=32` for IPv4, `0..=128` for IPv6).
 </article>
 
 <article class="doc-entry" id="v-prefix-compare">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-compare</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ordering/#t-Ordering" title="data/ordering.Ordering">Ordering</a></code><span class="doc-sig-links"><a href="#v-prefix-compare" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1376" title="View source at line 1376">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-compare</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ordering/#t-Ordering" title="data/ordering.Ordering">Ordering</a></code><span class="doc-sig-links"><a href="#v-prefix-compare" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1380" title="View source at line 1380">Source</a></span></div>
 <div class="doc-body">
 
 Total order on `Prefix`: sorts by `Addr` first (IPv4 before IPv6, then numeric value),
@@ -576,7 +576,7 @@ then by prefix bit length.
 </article>
 
 <article class="doc-entry" id="v-prefix-contains">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-contains</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-prefix-contains" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1335" title="View source at line 1335">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-contains</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-prefix-contains" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1339" title="View source at line 1339">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the network prefix `p` contains `ip`.
@@ -587,7 +587,7 @@ Returns `False` if `ip` has an IPv6 zone or belongs to a different address famil
 </article>
 
 <article class="doc-entry" id="v-prefix-from">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-from</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a></code><span class="doc-sig-links"><a href="#v-prefix-from" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1253" title="View source at line 1253">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-from</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Addr" title="data/net-ip.Addr">Addr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a></code><span class="doc-sig-links"><a href="#v-prefix-from" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1257" title="View source at line 1257">Source</a></span></div>
 <div class="doc-body">
 
 Construct a `Prefix` from an `Addr` and bit length without masking host bits.
@@ -598,7 +598,7 @@ is outside `[0, addr-bit-len ip]`.
 </article>
 
 <article class="doc-entry" id="v-prefix-is-single-ip">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-is-single-ip</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-prefix-is-single-ip" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1319" title="View source at line 1319">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-is-single-ip</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-prefix-is-single-ip" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1323" title="View source at line 1323">Source</a></span></div>
 <div class="doc-body">
 
 Report whether the prefix matches exactly one address (`/32` for IPv4 or `/128` for IPv6).
@@ -607,7 +607,7 @@ Report whether the prefix matches exactly one address (`/32` for IPv4 or `/128` 
 </article>
 
 <article class="doc-entry" id="v-prefix-marshal-binary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-marshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-prefix-marshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1386" title="View source at line 1386">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-marshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-prefix-marshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1390" title="View source at line 1390">Source</a></span></div>
 <div class="doc-body">
 
 Encode a `Prefix` to binary: `addr-marshal-binary` of its zoneless address followed
@@ -617,7 +617,7 @@ by one byte carrying the prefix bit length.
 </article>
 
 <article class="doc-entry" id="v-prefix-masked">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-masked</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a></code><span class="doc-sig-links"><a href="#v-prefix-masked" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1324" title="View source at line 1324">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-masked</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a></code><span class="doc-sig-links"><a href="#v-prefix-masked" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1328" title="View source at line 1328">Source</a></span></div>
 <div class="doc-body">
 
 Return the prefix in canonical form with all host bits beyond `prefix-bits` zeroed.
@@ -626,7 +626,7 @@ Return the prefix in canonical form with all host bits beyond `prefix-bits` zero
 </article>
 
 <article class="doc-entry" id="v-prefix-overlaps">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-overlaps</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-prefix-overlaps" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1352" title="View source at line 1352">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-overlaps</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-prefix-overlaps" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1356" title="View source at line 1356">Source</a></span></div>
 <div class="doc-body">
 
 Report whether two prefixes share at least one IP address.
@@ -636,7 +636,7 @@ Returns `False` for prefixes of different address families.
 </article>
 
 <article class="doc-entry" id="v-prefix-to-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-prefix-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1370" title="View source at line 1370">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-prefix-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1374" title="View source at line 1374">Source</a></span></div>
 <div class="doc-body">
 
 Format a `Prefix` in CIDR notation (`"<ip>/<bits>"`).
@@ -645,7 +645,7 @@ Format a `Prefix` in CIDR notation (`"<ip>/<bits>"`).
 </article>
 
 <article class="doc-entry" id="v-prefix-unmarshal-binary">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-unmarshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a></code><span class="doc-sig-links"><a href="#v-prefix-unmarshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1399" title="View source at line 1399">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">prefix-unmarshal-binary</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Error" title="data/net-ip.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/net-ip/#t-Prefix" title="data/net-ip.Prefix">Prefix</a></code><span class="doc-sig-links"><a href="#v-prefix-unmarshal-binary" title="Permalink">#</a><a href="/packages/stdlib/data/net-ip/source/#L1403" title="View source at line 1403">Source</a></span></div>
 <div class="doc-body">
 
 Decode a `Prefix` from the binary format produced by `prefix-marshal-binary`.

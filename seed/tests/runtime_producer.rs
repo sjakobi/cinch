@@ -2,20 +2,81 @@ mod common;
 
 use std::{collections::BTreeMap, fs, io::Write, path::Path, process::Command};
 
-use cinch::{core::{PrimOp, TargetProfile}, prim_verify::{Policy, VerificationStatus, VerifierEngine},
-    runtime_abi::{RuntimeAbi, RuntimeForeignOperation, SelectedRuntimeArtifact}};
+use cinch::{
+    core::{GlobalId, PrimOp, TargetProfile},
+    driver::{CountedProgramView, DriverOptions, Mode, ProductionProofAttachment},
+    prim_verify::{
+        translate_val::{build_core_physical_assertion_obligation_with_production, CoreActivationContract},
+        Policy, VerificationStatus, VerifierEngine,
+    },
+    runtime_abi::{RuntimeAbi, RuntimeForeignOperation, SelectedRuntimeArtifact},
+};
 use cinch_bootstrap::{bootstrap, json::{self, Json}, runtime_build::{self, RuntimeBuildReceipt}};
 
-fn assert_verified(program: &cinch::source_carriers::CheckedSourceProgram, unit: &str, expected: bool) {
-    let context = program.context();
-    let obligation = cinch::prim_verify::translate_val::build_core_physical_assertion_obligation_with_context(&context, unit)
-        .unwrap_or_else(|error| panic!("{unit}: {error}"));
-    let status = VerifierEngine::default_engine(Policy::jpl_strict()).verify(&obligation).status;
-    if expected {
-        assert!(matches!(status, VerificationStatus::Verified { .. }), "{unit}: {status:?}");
-    } else {
-        assert!(matches!(status, VerificationStatus::Disproved { .. }), "{unit}: {status:?}");
+struct AllocatorProofProbe<'a> {
+    artifact: SelectedRuntimeArtifact,
+    checks: &'a [(&'static str, bool)],
+    observed: bool,
+}
+
+impl ProductionProofAttachment for AllocatorProofProbe<'_> {
+    fn runtime_artifact(&mut self, _source: &cinch::source_carriers::CheckedCoreAssertionContext<'_>)
+        -> cinch::Result<Option<SelectedRuntimeArtifact>> {
+        Ok(Some(self.artifact.clone()))
     }
+
+    fn after_count(&mut self, view: CountedProgramView<'_>) -> cinch::Result<()> {
+        self.observed = true;
+        for &(unit, expected) in self.checks {
+            let identity = GlobalId::from_interned(unit.into());
+            let mut copies = Vec::new();
+            for origin in view.origins().entries().iter().filter(|o| o.original() == &identity) {
+                copies.push(view.definition(origin.residual()).expect("retained assertion definition"));
+            }
+            assert!(!copies.is_empty(), "collector omitted checked assertion {unit}");
+            for actual in copies {
+                let obligation = build_core_physical_assertion_obligation_with_production(
+                    &view, &actual.id, None, CoreActivationContract::ExplicitNormalSourceCalls)
+                    .unwrap_or_else(|error| panic!("{unit} / {}: {error}", actual.id.symbol()));
+                let status = VerifierEngine::default_engine(Policy::jpl_strict()).verify(&obligation).status;
+                if expected {
+                    assert!(matches!(status, VerificationStatus::Verified { .. }), "{unit}: {status:?}");
+                } else {
+                    assert!(matches!(status, VerificationStatus::Disproved { .. }), "{unit}: {status:?}");
+                }
+            }
+        }
+        Err(cinch::Error::plain("runtime_producer physical observer completed"))
+    }
+}
+
+fn assert_verified_units(
+    source: &str,
+    profile: &TargetProfile,
+    artifact: SelectedRuntimeArtifact,
+    checks: &[(&'static str, bool)],
+) {
+    let dir = tempfile::tempdir().unwrap();
+    let entry = dir.path().join("Main.cinch");
+    fs::write(&entry, source).unwrap();
+    let options = DriverOptions {
+        core_only: true,
+        opt_level: Some(0),
+        emit_modules: vec!["Main".into()],
+        ..DriverOptions::default()
+    };
+    let mut probe = AllocatorProofProbe { artifact, checks, observed: false };
+    let result = common::drive_native_proof_component(
+        Mode::EmitObject,
+        cinch::check::StageMode::Refresh,
+        dir.path(),
+        "Main.cinch",
+        None,
+        profile,
+        &options,
+        &mut probe,
+    );
+    assert!(probe.observed, "post-count allocator proof observer did not run: {result:?}");
 }
 
 fn produce_native_runtime(profile: &TargetProfile, output_name: &str) -> (runtime_build::RuntimeArtifactAuthority,
@@ -48,8 +109,8 @@ fn actual_native_cabi_declaration_getter_and_consumer() {
         assert!(authority.matches_compiler_inputs(&compiler_inputs,
             cinch::interface::RUNTIME_ABI_VERSION, &cinch_bootstrap::sys::host_json()));
         let receipt = authority.receipt().to_json();
-        assert_eq!(receipt.get_str("implementation_sha256"), Some("36da92a751ecbfdf34cbcc43b824f18847387321a362e7b0bd38f5ba0a38d54b"));
-        assert_eq!(receipt.get_str("build_inputs_sha256"), Some("88dd1344e5cbdd7246b2b0a5d5de96e36165d5861c55e0f3d0aabe4a98bacba6"));
+        assert_eq!(receipt.get_str("implementation_sha256"), Some("c1cceae48d087352d930ef3de88edd5343fafdd4b6c742b6fc7aad9f2501f246"));
+        assert_eq!(receipt.get_str("build_inputs_sha256"), Some("0da833201ba081c893d06a606c02df5fbf4d86eeaf759b94a5c3723628b0b728"));
         fs::write(output.join("runtime-build-record.json"), receipt.to_canonical()).unwrap();
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
         let mut collector = bootstrap::BootstrapContext::from_env();
@@ -73,9 +134,7 @@ fn actual_native_cabi_declaration_getter_and_consumer() {
         let emitted = cinch::codegen::emit_for(&profile, &program).unwrap();
         // Borrow a real Source fixture; only an actual frame enables the
         // existing conditional native FrameRelease declaration.
-        let frame_source = include_str!("stack_allocation.rs")
-            .split("const LOCAL_TRIANGLE: &str = r#\"").nth(1).unwrap()
-            .split("\"#;").next().unwrap();
+        let frame_source = common::cinch_corpus::source("stack_allocation", "local_triangle");
         let frame_entry = output.join("actual-counted-frame.cinch");
         fs::write(&frame_entry, frame_source).unwrap();
         let frame_ir_path = output.join("actual-counted-frame.ll");
@@ -84,13 +143,14 @@ fn actual_native_cabi_declaration_getter_and_consumer() {
         let frame_emit = Command::new(&frame_compiler)
             .args(["emit-ir", "--no-inline", "--max-simplifier-iterations", "0"])
             .arg(&frame_entry).args(["-o"]).arg(&frame_ir_path)
+            .env("CINCH_BASE_ARTIFACT", "0")
             .env("CINCH_NO_PRUNE", "1").env("CINCH_NO_CPR", "1").output().unwrap();
         assert!(frame_emit.status.success(), "{}", String::from_utf8_lossy(&frame_emit.stderr));
         let frame_ir = fs::read_to_string(&frame_ir_path).unwrap();
         let mut in_local = false;
         let mut actual_frame_slots = 0;
         for line in frame_ir.lines() {
-            if line.trim_start().starts_with("define ") { in_local = line.contains("@\"Main.local\"("); }
+            if line.trim_start().starts_with("define ") { in_local = line.contains("@\"actual-counted-frame.local\"("); }
             if in_local && line.contains("alloca [4 x i64]") { actual_frame_slots += 1; }
         }
         assert!(actual_frame_slots > 0, "actual counted Source fixture lost its frame allocation");
@@ -114,12 +174,14 @@ fn actual_native_cabi_declaration_getter_and_consumer() {
         fs::write(&ir, emitted).unwrap();
         let caller = output.join("declaration-caller.c");
         fs::write(&caller, format!(
-            "#define HEADER_DISTANCE {}\n#define HEADER_WIDTH {}\n#define LENGTH_OFFSET {}\n#define DATA_OFFSET {}\n#define NEW_HEADER UINT64_C({})\n#define COPY_HEADER UINT64_C({})\n#define MAPPED_HEADER UINT64_C({})\n",
+            "#define HEADER_DISTANCE {}\n#define HEADER_WIDTH {}\n#define LENGTH_OFFSET {}\n#define DATA_OFFSET {}\n#define LAYOUT_SHIFT {}\n#define NEW_HEADER UINT64_C({})\n#define COPY_HEADER UINT64_C({})\n#define MAPPED_HEADER UINT64_C({})\n",
             shared::bytes_layout::header_bytes(), shared::bytes_layout::header_bytes(),
             shared::bytes_layout::length_offset(), shared::bytes_layout::data_offset(),
+            shared::bytes_layout::KIND_SHIFT + shared::bytes_layout::KIND_BITS,
             shared::RuntimeBytesProducerOperation::BytesNewZeroed.descriptor().fresh_header_word(),
             shared::RuntimeBytesProducerOperation::ConstBytesCopy.descriptor().fresh_header_word(),
             shared::RuntimeBytesProducerOperation::MapPackageReadonly.descriptor().fresh_header_word()) + concat!(
+            "#define INLINE_HEADER(base, len) ((base) + ((((uint64_t)(len) + (HEADER_WIDTH - 1)) / HEADER_WIDTH) << LAYOUT_SHIFT))\n",
             "#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n",
             "extern int64_t native_decl_probe(int64_t), native_bytes_probe(int64_t);\n",
             "extern int64_t cinch_bytes_new(int64_t), cinch_bytes_from_data(int64_t,int64_t);\n",
@@ -133,9 +195,9 @@ fn actual_native_cabi_declaration_getter_and_consumer() {
             "int main(int argc,char **argv) {\n",
             " cinch_reclaim_enable();\n",
             " if(native_decl_probe(0)!=0 || native_decl_probe(1)!=1 || native_decl_probe(-1)!=-1 || native_bytes_probe(3)!=3) return 1;\n",
-            " int64_t bytes=cinch_bytes_new(3); if(!birth(bytes,NEW_HEADER,3) || cinch_bytes_get(bytes,0)!=0 || cinch_bytes_get(bytes,2)!=0) return 2;\n",
+            " int64_t bytes=cinch_bytes_new(3); if(!birth(bytes,INLINE_HEADER(NEW_HEADER,3),3) || cinch_bytes_get(bytes,0)!=0 || cinch_bytes_get(bytes,2)!=0) return 2;\n",
             " cinch_bytes_set(bytes,1,73); if(cinch_bytes_get(bytes,1)!=73) return 3;\n",
-            " uint8_t original[2]={17,29}; int64_t copied=cinch_bytes_from_data((int64_t)(uintptr_t)original,2); if(!birth(copied,COPY_HEADER,2)) return 4;\n",
+            " uint8_t original[2]={17,29}; int64_t copied=cinch_bytes_from_data((int64_t)(uintptr_t)original,2); if(!birth(copied,INLINE_HEADER(COPY_HEADER,2),2)) return 4;\n",
             " original[0]=99; if(cinch_bytes_get(copied,0)!=17) return 5;\n",
             " FILE *file=tmpfile(); if(!file || fwrite(\"Z\",1,1,file)!=1 || fflush(file)!=0) return 6;\n",
             " int64_t mapped=cinch_map_package_bytes(fileno(file),1); if(mapped<=0 || !birth(mapped,MAPPED_HEADER,1) || cinch_bytes_get(mapped,0)!=90) return 7;\n",
@@ -167,8 +229,8 @@ fn actual_native_runtime_allocator_caller_and_fail_closed_authority() {
         assert_eq!(authority.origin(), runtime_build::RuntimeArtifactOrigin::FreshBuild);
         authority.verify_unchanged().unwrap();
         let receipt = authority.receipt().to_json();
-        assert_eq!(receipt.get_str("implementation_sha256"), Some("36da92a751ecbfdf34cbcc43b824f18847387321a362e7b0bd38f5ba0a38d54b"));
-        assert_eq!(receipt.get_str("build_inputs_sha256"), Some("88dd1344e5cbdd7246b2b0a5d5de96e36165d5861c55e0f3d0aabe4a98bacba6"));
+        assert_eq!(receipt.get_str("implementation_sha256"), Some("c1cceae48d087352d930ef3de88edd5343fafdd4b6c742b6fc7aad9f2501f246"));
+        assert_eq!(receipt.get_str("build_inputs_sha256"), Some("0da833201ba081c893d06a606c02df5fbf4d86eeaf759b94a5c3723628b0b728"));
         assert!(authority.matches_compiler_inputs(&compiler_inputs,
             cinch::interface::RUNTIME_ABI_VERSION, &cinch_bootstrap::sys::host_json()));
         fs::write(output.join("runtime-build-record.json"), receipt.to_canonical()).unwrap();
@@ -366,10 +428,12 @@ fn actual_checked_allocator_and_retained_foreign_abi() {
             let mut unrelated = plan.clone(); unrelated.symbol.push_str("_unknown");
             assert!(abi.foreign_operation(unit, &unrelated).unwrap().is_none());
         }
-        let checked = checked.with_runtime_artifact(artifact.clone()).unwrap();
-        assert_verified(&checked, "Main.roundtrip", true);
-        assert_verified(&checked, "Main.stale", false);
-        assert_verified(&checked, "Main.forged", false);
+        let _checked = checked.with_runtime_artifact(artifact.clone()).unwrap();
+        assert_verified_units(source, &profile, artifact, &[
+            ("Main.roundtrip", true),
+            ("Main.stale", false),
+            ("Main.forged", false),
+        ]);
 
         fs::write(output.join("allocator-proof-and-negative-controls.txt"),
             "source-only checked allocator roundtrip: Verified\nuse-after-free: Disproved\nforged pointer: Disproved\n14 retained foreign ABI mutations and unknown symbols: fail closed\nNot a full Server, counted-program or full MASK proof\n").unwrap();
@@ -407,13 +471,13 @@ fn canonical_builtin_registry_drives_native_registration_and_source_generation()
         (shared::RuntimeCAbiOperation::NatToLen, "declare noundef range(i64 0, -9223372036854775808) i64 @cinch_nat_to_len(i64) nounwind willreturn memory(read)"),
         (shared::RuntimeCAbiOperation::BytesFromData, "declare i64 @cinch_bytes_from_data(i64, i64) nounwind"),
         (shared::RuntimeCAbiOperation::MapPackageBytes, "declare i64 @cinch_map_package_bytes(i64, i64)"),
-        (shared::RuntimeCAbiOperation::Dup, "declare void @cinch_dup(i64)"),
-        (shared::RuntimeCAbiOperation::Drop, "declare void @cinch_drop(i64)"),
-        (shared::RuntimeCAbiOperation::DropSlow, "declare void @cinch_drop_slow(i64)"),
-        (shared::RuntimeCAbiOperation::FrameRelease, "declare void @cinch_frame_release(i64)"),
-        (shared::RuntimeCAbiOperation::DupMt, "declare void @cinch_dup_mt(i64)"),
-        (shared::RuntimeCAbiOperation::DropMt, "declare void @cinch_drop_mt(i64)"),
-        (shared::RuntimeCAbiOperation::Free, "declare void @cinch_free(i64)"),
+        (shared::RuntimeCAbiOperation::Dup, "declare void @cinch_dup(i64) nounwind"),
+        (shared::RuntimeCAbiOperation::Drop, "declare void @cinch_drop(i64) nounwind"),
+        (shared::RuntimeCAbiOperation::DropSlow, "declare void @cinch_drop_slow(i64) nounwind"),
+        (shared::RuntimeCAbiOperation::FrameRelease, "declare void @cinch_frame_release(i64) nounwind"),
+        (shared::RuntimeCAbiOperation::DupMt, "declare void @cinch_dup_mt(i64) nounwind"),
+        (shared::RuntimeCAbiOperation::DropMt, "declare void @cinch_drop_mt(i64) nounwind"),
+        (shared::RuntimeCAbiOperation::Free, "declare void @cinch_free(i64) nounwind"),
     ] {
         assert_eq!(operation.descriptor().llvm_declaration, exact_original);
     }

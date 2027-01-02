@@ -14,7 +14,7 @@ import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar,
   CENeeded, CError, CForget, CIf, CInt, CLambda, CLet, CLocal, CPProof, CPVar, CPWild, CPolyElim,
   CPolyIntro, CPrimitive, CProofComb, CProofRef, CProofRefl, CProofSearch, CProofTodo, CProved,
-  CQualElim, CQualIntro, CQualifiedUse, CRefineProof, CString, CSymbol, CTuple, CUnit, CUse,
+  CQualElim, CQualIntro, CQualifiedUse, CRefineProof, CBytes, CString, CSymbol, CTuple, CUnit, CUse,
   CoreEvidence, CoreGiven, CoreTerm, core-effects, core-type, term-children
 )
 import cinch/document
@@ -54,7 +54,7 @@ import cinch/type (
   MkScheme, Requirement, Scheme, arrow-shape, closure-arrow, qualified-closure, erased-value-arrow, fresh-for-types, mono, open-pi,
   open-scheme, pi-dependent, record-proof-goal, reduce-types, scheme-body, scheme-requirements,
   sing-type-parts, store-collect-goals, store-current-decl, substitute-bound, thunk-parts,
-  thunk-type, uquals-list, with-families-and-promoted, with-let-depth
+  thunk-type, uquals-list, with-let-depth, with-promoted
 )
 import cinch/type/pretty (display-type-text, fresh-id, strip-str-prefix, unwrap-app-spine)
 import cinch/type/subst (
@@ -65,8 +65,9 @@ import cinch/type/syntax (
   KEffect, KFun, KProp, KRegion, KRow, KType, KValue, Kind, Quant, Store, UApp, UArg, UBound,
   UCompare, UCon, UEnd, UError, UForall, UFun, UFunEff, UIndex, UIndexMath, UMeta, UPi, UProofFun,
   UQCons, UQEnd, UQual, UQuals, URefine, URequire, URigid, URow, URowJoin, USigma, UTuple, UType,
-  UUsageArrow, UVia, add-error, cell, index-of-type, mapped, promoted-cons-name, promoted-ctor-name,
-  promoted-nil-name, promoted-str-name, quants-list, store-error-count, strip-ctor-prefix, type-text
+  UUsageArrow, UVia, add-error, cell, escapes, find-cell, in-type-parts, index-of-type, mapped,
+  promoted-cons-name, promoted-ctor-name, promoted-nil-name, promoted-str-name, quants-list,
+  store-error-count, strip-ctor-prefix, type-text
 )
 import data/array as array
 import data/bool as bool
@@ -531,59 +532,110 @@ curried-closure expr expected = case expected of
     _ -> None)
   _ -> None
 
-subsume-term: Span -> CoreTerm -> UType -> Store -> (CoreTerm, Store)
-subsume-term sp term expected st = case refinement-view (normalize st expected) of
-  goal | qualified-closure goal ->
-    let actual = normalize st (core-type term)
-    in if same-type actual goal then (term, st)
-       else (CForget sp goal term, unify sp (closure-arrow actual) (closure-arrow goal) st)
-  URefine id name carrier predicate -> (term, unify sp (core-type term) expected st)
-  UTuple wanted -> (case normalize st (core-type term) of
-    UTuple actual -> (case project-tuple-fields wanted actual of
-      (fields, True) -> let result = UTuple fields in (CForget sp result term, unify sp result expected st)
-      other -> (term, unify sp (core-type term) expected st))
-    other -> let value = project-comparison sp term st in (value, unify sp (core-type value) expected st))
-  other -> case forget-function-result sp term expected st of
-    Some (value, opened) -> (value, unify sp (core-type value) expected opened)
-    None -> let value = project-comparison sp term st in (value, unify sp (core-type value) expected st)
--- An immutable tuple can forget an element's comparison bounds when a
--- consumer requests its underlying carrier. Keep all other element types
--- so ordinary unification still checks widths, identities and tuple arity.
+in-erases-to-expected: UType -> UType -> Store -> Bool
+in-erases-to-expected region expected st = case in-type-parts expected of
+  Some _ -> False
+  None -> True
+
 #[diverges]
-project-tuple-fields: UType -> UType -> (UType, Bool)
-project-tuple-fields wanted actual = case wanted of
+forget-in-term: Span -> CoreTerm -> UType -> Store -> CoreTerm
+forget-in-term sp term expected st =
+  let actual = normalize st (core-type term) in
+  case in-type-parts actual of
+    Some (region, carrier) | in-erases-to-expected region expected st ->
+      forget-in-term sp (CForget sp carrier term) expected st
+    other -> term
+
+subsume-term: Span -> CoreTerm -> UType -> Store -> (CoreTerm, Store)
+subsume-term sp raw-term expected st =
+  let norm-expected = normalize st expected
+      term = forget-in-term sp raw-term norm-expected st
+  in case refinement-view norm-expected of
+    goal | qualified-closure goal ->
+      let actual = normalize st (core-type term)
+      in if same-type actual goal then (term, st)
+         else (CForget sp goal term, unify sp (closure-arrow actual) (closure-arrow goal) st)
+    URefine id name carrier predicate -> (term, unify sp (core-type term) expected st)
+    UTuple wanted -> (case normalize st (core-type term) of
+      UTuple actual -> (case project-tuple-fields st wanted actual of
+        (fields, True) -> let result = UTuple fields in (CForget sp result term, unify sp result expected st)
+        other -> (term, unify sp (core-type term) expected st))
+      other -> let value = project-comparison sp term st in (value, unify sp (core-type value) expected st))
+    UMeta meta-id KType -> (case normalize st (core-type term) of
+      UTuple actual -> (case project-escaping-tuple-fields st actual of
+        (fields, True) -> let result = UTuple fields in (CForget sp result term, unify sp result expected st)
+        other -> (term, unify sp (core-type term) expected st))
+      other -> case forget-function-result sp term expected st of
+        Some (value, opened) -> (value, unify sp (core-type value) expected opened)
+        None -> let value = project-comparison sp term st in (value, unify sp (core-type value) expected st))
+    other -> case forget-function-result sp term expected st of
+      Some (value, opened) -> (value, unify sp (core-type value) expected opened)
+      None -> let value = project-comparison sp term st in (value, unify sp (core-type value) expected st)
+-- An immutable tuple can forget an element's comparison bounds or destination
+-- region `In r` when a consumer requests its underlying carrier. Keep all other
+-- element types so ordinary unification still checks widths, identities and tuple arity.
+#[diverges]
+project-tuple-field: Store -> UType -> UType -> (UType, Bool)
+project-tuple-field st requested field = case in-type-parts field of
+  Some (region, carrier) | in-erases-to-expected region requested st ->
+    case project-tuple-field st requested carrier of
+      (projected, _) -> (projected, True)
+  other -> case requested of
+    UTuple expected -> (case refinement-view field of
+      UTuple inputs -> (case project-tuple-fields st expected inputs of
+        (fields, nested) -> (UTuple fields, nested))
+      other -> (field, False))
+    UCon name kind -> (case refinement-view field of
+      URefine id binder base predicate | comparison-refinement field && same-type requested base -> (base, True)
+      other -> (field, False))
+    other -> (field, False)
+#[diverges]
+project-tuple-fields: Store -> UType -> UType -> (UType, Bool)
+project-tuple-fields st wanted actual = case wanted of
   UArg requested more -> (case actual of
-    UArg field rest -> (case project-tuple-fields more rest of
-      (tail, changed) -> case requested of
-        UTuple expected -> (case refinement-view field of
-          UTuple inputs -> (case project-tuple-fields expected inputs of
-            (fields, nested) -> (UArg (UTuple fields) tail, nested || changed))
-          other -> (UArg field tail, changed))
-        UCon name kind -> (case refinement-view field of
-          URefine id binder base predicate | comparison-refinement field && same-type requested base -> (UArg base tail, True)
-          other -> (UArg field tail, changed))
-        other -> (UArg field tail, changed))
+    UArg field rest -> (case project-tuple-fields st more rest of
+      (tail, changed) -> case project-tuple-field st requested field of
+        (projected, here) -> (UArg projected tail, here || changed))
     other -> (actual, False))
   other -> (actual, False)
+#[diverges]
+project-escaping-tuple-field: Store -> UType -> (UType, Bool)
+project-escaping-tuple-field st field = case in-type-parts field of
+  Some (region, carrier) ->
+    case project-escaping-tuple-field st carrier of
+      (projected, _) -> (projected, True)
+  other -> case field of
+    UTuple inputs -> case project-escaping-tuple-fields st inputs of
+      (fields, nested) -> (UTuple fields, nested)
+    other -> (field, False)
+#[diverges]
+project-escaping-tuple-fields: Store -> UType -> (UType, Bool)
+project-escaping-tuple-fields st actual = case actual of
+  UArg field rest -> case project-escaping-tuple-fields st rest of
+    (tail, changed) -> case project-escaping-tuple-field st field of
+      (projected, here) -> (UArg projected tail, here || changed)
+  other -> (actual, False)
 
--- A function value whose result is a comparison refinement flows into an
--- arrow expecting its plain numbers (a plain result or an unsolved one):
--- eta-expand once, applying the same value and forgetting the result's
--- refinement. Only value references expand, so no computation is
--- duplicated or reordered.
+-- A function value whose result is a comparison refinement or `In r` flows into
+-- an arrow expecting its plain result: eta-expand once, applying the same value
+-- and forgetting the result. Only value references expand, so no computation is
+-- duplicated or reordered. Function domains are never weakened.
 forget-function-result: Span -> CoreTerm -> UType -> Store -> Option (CoreTerm, Store)
 forget-function-result sp term expected st = if bool/not (function-value-reference term) then None else
   case normalize st (core-type term) of
     UFun domain result -> (case normalize st expected of
       UFun wanted-domain wanted -> forgotten-arrow sp term domain (URow UEnd) result wanted st
       UFunEff wanted-domain wanted-row wanted -> forgotten-arrow sp term domain (URow UEnd) result wanted st
+      UMeta meta-id KType -> forgotten-arrow sp term domain (URow UEnd) result (UMeta meta-id KType) st
       other -> None)
     UFunEff domain row result -> (case normalize st expected of
       UFunEff wanted-domain wanted-row wanted -> forgotten-arrow sp term domain row result wanted st
+      UMeta meta-id KType -> forgotten-arrow sp term domain row result (UMeta meta-id KType) st
       other -> None)
     UPi id name domain row result -> (case normalize st expected of
       UFun wanted-domain wanted -> forgotten-pi sp term id name domain row result wanted st
       UFunEff wanted-domain wanted-row wanted -> forgotten-pi sp term id name domain row result wanted st
+      UMeta meta-id KType -> forgotten-pi sp term id name domain row result (UMeta meta-id KType) st
       other -> None)
     other -> None
 function-value-reference: CoreTerm -> Bool
@@ -594,21 +646,28 @@ function-value-reference term = case term of
   other -> False
 forgotten-arrow: Span -> CoreTerm -> UType -> UType -> UType -> UType -> Store -> Option (CoreTerm, Store)
 forgotten-arrow sp term domain row result wanted st =
-  if bool/not (comparison-refinement result) || is-refined-type wanted then None
-  else case refinement-view result of
-    URefine id name carrier predicate -> (case fresh-id st of
+  case in-type-parts result of
+    Some (region, carrier) | in-erases-to-expected region wanted st -> (case fresh-id st of
       (local, fresh) ->
         let argument = CLocal sp domain local "#forget-argument" [] in
         let ty = case row of URow UEnd -> UFun domain carrier; other -> UFunEff domain row carrier in
         Some (CLambda sp ty (CPVar sp domain local "#forget-argument") (CForget sp carrier (applied-core sp result row term argument)), fresh))
-    other -> None
+    other ->
+      if bool/not (comparison-refinement result) || is-refined-type wanted then None
+      else case refinement-view result of
+        URefine id name carrier predicate -> (case fresh-id st of
+          (local, fresh) ->
+            let argument = CLocal sp domain local "#forget-argument" [] in
+            let ty = case row of URow UEnd -> UFun domain carrier; other -> UFunEff domain row carrier in
+            Some (CLambda sp ty (CPVar sp domain local "#forget-argument") (CForget sp carrier (applied-core sp result row term argument)), fresh))
+        other -> None
 -- Opening a dependent result gives its comparison predicate an actual
 -- argument before projection. The resulting plain arrow may not mention
 -- that local in either its carrier or its latent effects.
 forgotten-pi: Span -> CoreTerm -> Nat -> String -> UType -> UType -> UType -> UType -> Store -> Option (CoreTerm, Store)
 forgotten-pi sp term id name domain row result wanted st =
-  if bool/not (comparison-refinement result) || is-refined-type wanted then None else case refinement-view result of
-    URefine binder label carrier predicate -> if pi-dependent (UPi id name domain row carrier) then None else
+  case in-type-parts result of
+    Some (region, carrier) | in-erases-to-expected region wanted st && bool/not (pi-dependent (UPi id name domain row carrier)) ->
       (case fresh-id st of
         (local, fresh) -> let display = "#forget-argument" in
           let argument = CLocal sp domain local display []
@@ -616,7 +675,17 @@ forgotten-pi sp term id name domain row result wanted st =
           in case open-pi sp (core-type term) index fresh of
             (opened, effects, checked) -> Some (CLambda sp (function-type domain effects carrier) (CPVar sp domain local display)
               (CForget sp carrier (applied-core sp opened effects term argument)), checked))
-    other -> None
+    other ->
+      if bool/not (comparison-refinement result) || is-refined-type wanted then None else case refinement-view result of
+        URefine binder label carrier predicate -> if pi-dependent (UPi id name domain row carrier) then None else
+          (case fresh-id st of
+            (local, fresh) -> let display = "#forget-argument" in
+              let argument = CLocal sp domain local display []
+                  index = UIndex domain (IRigid local display (fresh.level))
+              in case open-pi sp (core-type term) index fresh of
+                (opened, effects, checked) -> Some (CLambda sp (function-type domain effects carrier) (CPVar sp domain local display)
+                  (CForget sp carrier (applied-core sp opened effects term argument)), checked))
+        other -> None
 is-refined-type: UType -> Bool
 is-refined-type ty = case refinement-view ty of URefine id name carrier predicate -> True; other -> False
 inferred-lambda-effects: Option UType -> Span -> UType -> UType -> Store -> Store
@@ -945,9 +1014,9 @@ certify-plan-lemmas at env expected plan candidates st = case candidates of
                 (body, done) -> (proof-with-citation at expected id name actual body, done)
 search-proof-extended: Span -> list/List CheckedBinding -> UType -> String -> Store -> (CoreTerm, Store)
 search-proof-extended at env expected plan st =
-  let raw = with-families-and-promoted (st.type-families) [] st in
+  let raw = with-promoted [] st in
   case search-proof-extended-raw at env expected plan raw of
-    (witness, checked) -> (witness, with-families-and-promoted (checked.type-families) (st.promoted) checked)
+    (witness, checked) -> (witness, with-promoted (st.promoted) checked)
 search-proof-extended-raw: Span -> list/List CheckedBinding -> UType -> String -> Store -> (CoreTerm, Store)
 search-proof-extended-raw at env expected plan st =
   let is-seq = string-contains ";" plan
@@ -1216,6 +1285,7 @@ stable-recursive-initializer: list/List RecursiveDefinition -> CoreTerm -> Bool
 stable-recursive-initializer group value = case value of
   CInt sp ty text -> True
   CString sp ty text -> True
+  CBytes sp ty text -> True
   CChar sp ty text -> True
   CSymbol sp ty text -> True
   CUnit sp ty -> True
@@ -1766,7 +1836,6 @@ concurrent-bound-row-ids reqs = case reqs of
       id : concurrent-bound-row-ids rest
     other -> concurrent-bound-row-ids rest
 
-#[diverges]
 type-mentions-bound-row: list/List Nat -> UType -> Bool
 type-mentions-bound-row row-ids ty = case ty of
   UBound id _ KRow -> elem id row-ids

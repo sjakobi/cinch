@@ -4,6 +4,7 @@ import prim/machine
 import data/nat
 import data/string (concat, to-bytes)
 import text/show (nat-to-string)
+import mem/heap (no-alloc)
 
 foreign import ccall "cinch_engine_dma_alloc" test-dma-alloc: U64 -> U64 -> [IO] U64
 foreign import ccall "cinch_engine_dma_free" test-dma-free: U64 -> U64 -> [IO] Unit

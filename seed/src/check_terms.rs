@@ -503,7 +503,7 @@ impl Checker {
                 if child_reaches || !child_unguarded.is_empty() {
                     return Err(Error::at(
                         args[1].span(),
-                        "spawned task may diverge without passing through a `Cancel r` checkpoint (`poll-cancel`, `sleep-or-cancel`, `recv-or-cancel`, or `run-blocking-with-cancel`)",
+                        "spawned task may diverge without passing through a `Cancel r` checkpoint before shutdown (`poll-cancel`, `sleep-or-cancel`, `recv-or-cancel`, or `run-blocking-with-cancel`)",
                     ));
                 }
                 if !(lam && Self::fresh_task_closure(&bcore)) {
@@ -623,7 +623,7 @@ impl Checker {
                     self.cancellable_scope_depth -= 1;
                     return Err(Error::at(
                         args[0].span(),
-                        "background task in `with-background` may diverge without passing through a `Cancel r` checkpoint",
+                        "background task in `with-background` may diverge without passing through a `Cancel r` checkpoint before shutdown",
                     ));
                 }
                 let fg_core = self.check(env, &args[1], &fg_ty);
@@ -704,7 +704,7 @@ impl Checker {
                 if child_reaches || !child_unguarded.is_empty() {
                     return Err(Error::at(
                         args[1].span(),
-                        "computation in `timeout` may diverge without passing through a `Cancel r` checkpoint",
+                        "computation in `timeout` may diverge without passing through a `Cancel r` checkpoint before shutdown",
                     ));
                 }
                 // The computation runs on a child task (concurrency
@@ -782,7 +782,7 @@ impl Checker {
                     if child_reaches || !child_unguarded.is_empty() {
                         return Err(Error::at(
                             arg.span(),
-                            "branch in `race` may diverge without passing through a `Cancel r` checkpoint",
+                            "branch in `race` may diverge without passing through a `Cancel r` checkpoint before shutdown",
                         ));
                     }
                     // Each branch runs on a child task (concurrency
@@ -1445,6 +1445,156 @@ impl Checker {
     /// is a `LitFold` boundary: the fold pass reifies stage-known
     /// elements to a constant value, and the marker lowers to the runtime
     /// class call otherwise.
+    /// Locate the runtime `Handle r` value in scope for destination region `r`.
+    /// `Global` resolves directly to constant handle `0` (`cinch_heap_global_handle`).
+    fn find_handle_for_region(&self, env: &Env, region: &crate::intern::Interned) -> Option<ECore> {
+        let target = self.uni.resolve_region(*region);
+        if target.as_str() == "Global" {
+            return Some(ECore::Int(0));
+        }
+        for (r, loc) in self.active_heap_handles.iter().rev() {
+            if self.uni.resolve_region(*r) == target {
+                return Some(ECore::Var(*loc));
+            }
+        }
+        for (_, loc, scheme) in env.locals.iter().rev() {
+            let zty = self.uni.zonk(&scheme.ty);
+            if let Some(hr) = zty.handle_region() {
+                if self.uni.resolve_region(*hr) == target {
+                    return Some(ECore::Var(*loc));
+                }
+            }
+        }
+        None
+    }
+
+    /// Rewrite a saturated heap constructor `App(Ctor(..), fields)` to direct
+    /// allocation into `handle` via `PrimOp::HeapCtorIn`. Nullary static
+    /// constructors and unboxed value records are left untouched.
+    fn direct_ctor_into_handle(core: ECore, handle: ECore) -> ECore {
+        match core {
+            ECore::App(head, fields)
+                if matches!(head.as_ref(), ECore::Ctor(..)) && !fields.is_empty() =>
+            {
+                let arity = fields.len();
+                let mut args = Vec::with_capacity(arity + 2);
+                args.push(handle);
+                args.push(*head);
+                args.extend(fields);
+                ECore::App(Box::new(ECore::Prim(PrimOp::HeapCtorIn { arity })), args)
+            }
+            ECore::Let(l, v, body) => {
+                ECore::Let(l, v, Box::new(Self::direct_ctor_into_handle(*body, handle)))
+            }
+            other => other,
+        }
+    }
+
+    /// Promote a non-scalar plain value `core : inner_ty` into `handle` via
+    /// `PrimOp::HeapPromoteIn`, recording the site for `#[warn/deny(heap-promote)]`.
+    /// Scalars and unboxed values incur zero runtime promotion.
+    fn wrap_heap_promote_in(
+        &mut self,
+        core: ECore,
+        inner_ty: &Ty,
+        handle: ECore,
+        span: ast::Span,
+    ) -> ECore {
+        let t = self.uni.zonk(inner_ty);
+        let mut missed = false;
+        let mut class = crate::repr::repr_of(&t, &self.cur_tparams, self, &mut |_| {
+            missed = true;
+        });
+        if missed {
+            class = Class::TObj;
+        }
+        if matches!(class, Class::Raw | Class::Wide | Class::Val { .. }) {
+            return core;
+        }
+        self.cur_heap_promotes.push((span, format!("{t}")));
+        ECore::App(
+            Box::new(ECore::Prim(PrimOp::HeapPromoteIn { class })),
+            vec![handle, core],
+        )
+    }
+
+    /// Whether a type contains a top-level, tuple-element, or arrow-return `In r`
+    /// wrapper that can erase via boundary `CForget` in `unify_arg`.
+    #[crate::grows_stack]
+    fn ty_forgettable_in(&self, ty: &Ty) -> bool {
+        let z = self.uni.zonk(ty);
+        if z.in_region_parts().is_some() {
+            return true;
+        }
+        match z {
+            Ty::Tuple(items) => items.iter().any(|t| self.ty_forgettable_in(t)),
+            Ty::Fun(_, _, _, c) | Ty::Pi { cod: c, .. } => self.ty_forgettable_in(&c),
+            _ => false,
+        }
+    }
+
+    /// Whether `f` resolves to `mem/heap.place`.
+    fn is_place_callee(&self, env: &Env, f: &ast::Term) -> bool {
+        let ast::Term::Var(p) = f else {
+            return false;
+        };
+        if p.quals.is_empty() && env.lookup_name(&p.name).is_some() {
+            return false;
+        }
+        self.resolve_var(p, p.span())
+            .ok()
+            .is_some_and(|v| v.module == "mem/heap" && v.name == "place")
+    }
+
+    /// Bidirectional elaboration of `place h expr` (`forall (r: Region) a. Handle r -> In r a -> In r a`):
+    /// binds `h` once, pushes `(r, h_local)` onto `active_heap_handles`, and steers
+    /// `expr` against `In r a` so constructors allocate directly into `h`.
+    #[crate::grows_stack]
+    fn elab_place_app(
+        &mut self,
+        env: &mut Env,
+        args: &[ast::Term],
+        expected: Option<&Ty>,
+        span: ast::Span,
+    ) -> Result<(ECore, Ty)> {
+        let (h_core, h_ty) = self.infer(env, &args[0])?;
+        let h_ty_z = self.uni.zonk(&h_ty);
+        let region = if let Some(r) = h_ty_z.handle_region() {
+            *r
+        } else {
+            let fresh_r_name = self.fresh_region();
+            self.uni.note_flex_region(&fresh_r_name);
+            let fresh_r: crate::intern::Interned = fresh_r_name.into();
+            let want_h = Ty::Adt("mem/heap.Handle".into(), vec![Ty::Region(fresh_r)]);
+            self.uni
+                .unify(&h_ty_z, &want_h)
+                .map_err(|m| Error::at(args[0].span(), m))?;
+            self.uni.resolve_region(fresh_r)
+        };
+        let inner_ty = match expected.map(|t| self.uni.zonk(t)) {
+            Some(ref exp) if exp.in_region_parts().is_some() => {
+                let (exp_r, exp_inner) = exp.in_region_parts().unwrap();
+                self.uni
+                    .unify_regions(region, *exp_r)
+                    .map_err(|m| Error::at(span, m))?;
+                exp_inner.clone()
+            }
+            Some(exp) if !matches!(exp, Ty::Meta(_)) => exp,
+            _ => self.uni.fresh(),
+        };
+        let h_local = self.fresh_local();
+        self.note_local_ty(h_local, &self.uni.zonk(&h_ty_z));
+        let resolved_r = self.uni.resolve_region(region);
+        self.active_heap_handles.push((resolved_r, h_local));
+        let body_res = self.check(env, &args[1], &Ty::in_region(resolved_r, inner_ty.clone()));
+        self.active_heap_handles.pop();
+        let body_core = body_res?;
+        Ok((
+            ECore::Let(h_local, Box::new(h_core), Box::new(body_core)),
+            Ty::in_region(resolved_r, self.uni.zonk(&inner_ty)),
+        ))
+    }
+
     #[crate::grows_stack]
     fn elab_collection(
         &mut self,
@@ -1454,6 +1604,18 @@ impl Checker {
         expected: Option<&Ty>,
         span: ast::Span,
     ) -> Result<(ECore, Ty)> {
+        // Unwrap destination `In r` before resolving `FromList` / `FromMap` so
+        // `[1, 2, 3]` / `{k => v}` resolve their container instance on the carrier
+        // type and steer `List` literal spines directly into `r`.
+        let (in_region, inner_expected_owned) = match expected.map(|t| self.uni.zonk(t)) {
+            Some(ref t) if t.in_region_parts().is_some() => {
+                let (r, inner) = t.in_region_parts().unwrap();
+                (Some(*r), Some(inner.clone()))
+            }
+            other => (None, other),
+        };
+        let inner_expected = inner_expected_owned.as_ref();
+        let handle = in_region.and_then(|r| self.find_handle_for_region(env, &r));
         let method = if map { "data/from-map.from-map" } else { "data/from-list.from-list" };
         let minfo = self
             .lookup_home_value(method)
@@ -1481,16 +1643,21 @@ impl Checker {
             // quotation there takes the syntax kind the context gives it
             // (`List ExprAst`); otherwise the element type is a fresh
             // variable the other elements and uses fix.
-            let e = match expected.map(|t| self.uni.zonk(t)) {
+            let e = match inner_expected.map(|t| self.uni.zonk(t)) {
                 Some(Ty::Adt(name, args))
-                    if (name == crate::known::LIST || name.ends_with(".List")) && args.len() == 1 =>
+                    if name == crate::known::LIST && args.len() == 1 =>
                 {
                     args[0].clone()
                 }
                 _ => self.uni.fresh(),
             };
             for it in items {
-                cores.push(self.check(env, it, &e)?);
+                let item_core = if let Some(r) = in_region {
+                    self.check(env, it, &Ty::in_region(r, e.clone()))?
+                } else {
+                    self.check(env, it, &e)?
+                };
+                cores.push(item_core);
             }
             e
         };
@@ -1513,9 +1680,18 @@ impl Checker {
             self.uni
                 .unify(&cons_ty, &want)
                 .map_err(|m| Error::at(span, m))?;
-            core = app_spine(cons_core, vec![ic, core]);
+            let step = app_spine(cons_core, vec![ic, core]);
+            core = if !map {
+                if let Some(ref h) = handle {
+                    Self::direct_ctor_into_handle(step, h.clone())
+                } else {
+                    step
+                }
+            } else {
+                step
+            };
         }
-        let result = match expected {
+        let result = match inner_expected {
             Some(t) => t.clone(),
             None => self.uni.fresh(),
         };
@@ -1523,6 +1699,25 @@ impl Checker {
         self.uni
             .unify(&mty, &want)
             .map_err(|m| Error::at(span, m))?;
+        let is_plain_list = !map
+            && matches!(
+                self.uni.zonk(&result),
+                Ty::Adt(ref name, _) if name == crate::known::LIST
+            );
+        if let Some(r) = in_region {
+            if is_plain_list {
+                // `List` literal spines were emitted directly into `h` via
+                // `HeapCtorIn`; return directly without `LitFold` constant-hoisting.
+                return Ok((core, Ty::in_region(r, result)));
+            }
+            let built = app_spine(mcore, vec![core]);
+            let placed = if let Some(h) = handle {
+                self.wrap_heap_promote_in(built, &result, h, span)
+            } else {
+                built
+            };
+            return Ok((placed, Ty::in_region(r, result)));
+        }
         let idx = self.literal_folds.len();
         self.literal_folds.push(LitFold {
             unit: String::new(),
@@ -2005,6 +2200,12 @@ impl Checker {
         field_span: ast::Span,
         span: ast::Span,
     ) -> Result<(ECore, Ty)> {
+        if let Some((r, inner)) = ty.in_region_parts() {
+            let r = *r;
+            let inner = inner.clone();
+            let (pcore, pty) = self.project_known_field(core, &inner, field, field_span, span)?;
+            return Ok((pcore, Ty::in_region(r, pty)));
+        }
         // In-place field read on `Ref r S` / `Mut r S` where `S` is a
         // `#[repr(value)]` record: loads the field directly from the place
         // pointer at its recorded byte offset without copying the struct.
@@ -2386,6 +2587,7 @@ impl Checker {
                 Ok((ECore::Lit(idx), ty))
             }
             ast::Term::Unit(_) => Ok((ECore::Unit, Ty::Unit)),
+            ast::Term::Bytes(buf, _) => Ok((ECore::ConstBytes(buf.clone()), Ty::Bytes)),
             ast::Term::Str(s, _span) => {
                 // A runtime `String` literal (D43's deferral closed):
                 // a shared read-only data-section constant over the D89
@@ -2615,6 +2817,9 @@ impl Checker {
                 if let Some(res) = self.try_infer_sing_lifted_app(env, f, args, *span) {
                     return res;
                 }
+                if args.len() == 2 && self.is_place_callee(env, f) {
+                    return self.elab_place_app(env, args, None, *span);
+                }
                 // Structured concurrency (concurrency specification,
                 // section 2): the one-shot body and scope confinement of
                 // `withScope`, `spawn` and `joinAllOrCancel`.
@@ -2744,6 +2949,7 @@ impl Checker {
                     if ty_has_ty_param_effect(&ty)
                         || matches!(exp, Ty::Prim(Scalar::F32 | Scalar::F64))
                         || quotation_expected
+                        || Self::is_convert_callee(&core)
                     {
                         let mut cur = &ty;
                         let mut ok = true;
@@ -2928,12 +3134,26 @@ impl Checker {
                                             });
                                         }
                                     }
-                                    self.check_call_argument(
+                                    let prev_conv_hint = if args.len() == 1 && Self::is_convert_callee(&core) {
+                                        let cod_z = self.uni.zonk(&cod);
+                                        if self.uni.free_metas(&cod_z).is_empty() {
+                                            Some(self.convert_target_hint.replace(cod_z))
+                                        } else {
+                                            None
+                                        }
+                                    } else {
+                                        None
+                                    };
+                                    let arg_res = self.check_call_argument(
                                         env, a, &dom,
                                         &|| Ty::Fun(dom.clone(), m, eff.clone(), cod.clone()), &mut core,
                                         &mut call_binds, &mut retained_method,
                                         !callee_obligs.is_empty() || Checker::has_positional_result(&cod),
-                                    )?
+                                    );
+                                    if let Some(prev) = prev_conv_hint {
+                                        self.convert_target_hint = prev;
+                                    }
+                                    arg_res?
                                 };
                                 let c = if logical {
                                     self.retain_native_call_proof(c, &mut core, &call_args, &mut call_binds, a.span())?
@@ -3152,6 +3372,9 @@ impl Checker {
                     // here or to an open scope goes with it.
                     if concurrent_here {
                         if let Some(callback) = &arg_core {
+                            // Capture the actual before evidence arguments or administrative
+                            // lets obscure the source application position.
+                            self.cur_forwarded_tasks.push(callback.clone());
                             if !(transferred && Self::fresh_task_closure(callback)) {
                                 self.note_spawned_closure(callback, &task_scope, &task_outer, a.span(), &env.dicts)?;
                             }
@@ -4006,7 +4229,14 @@ impl Checker {
             ast::Term::Record { con, spread, fields, span } => {
                 // The type `check` expects, which instantiates the record's
                 // parameters before its fields are checked.
-                let expected = self.app_expected.take();
+                let raw_expected = self.app_expected.take();
+                let (record_in_region, expected) = match raw_expected.map(|t| self.uni.zonk(&t)) {
+                    Some(ref t) if t.in_region_parts().is_some() => {
+                        let (r, inner) = t.in_region_parts().unwrap();
+                        (Some(*r), Some(inner.clone()))
+                    }
+                    other => (None, other),
+                };
                 if let Some(spread_expr) = spread {
                     return self.elab_record_update(env, con.as_ref(), spread_expr, fields, None, *span);
                 }
@@ -4213,7 +4443,12 @@ impl Checker {
                         let observation = ECore::Lam { params: vec![unit], body: Box::new(c) };
                         self.capture_ev_closure(observation, env, uses_start, unit)
                     } else {
-                        let field = self.check_next_field(env, t, &dom, pending)?;
+                        let field_want = if let Some(r) = record_in_region {
+                            Ty::in_region(r, dom.clone())
+                        } else {
+                            dom.clone()
+                        };
+                        let field = self.check_next_field(env, t, &field_want, pending)?;
                         pending |= self.type_mult(&dom) == Mult::One;
                         let dom_z = self.uni.zonk(&dom);
                         if matches!(dom_z, Ty::Prp(_)) {
@@ -4267,7 +4502,12 @@ impl Checker {
                 } else if arg_cores.is_empty() {
                     ctor_core
                 } else {
-                    app_spine(ctor_core, arg_cores)
+                    let built = app_spine(ctor_core, arg_cores);
+                    if let Some(handle) = record_in_region.and_then(|r| self.find_handle_for_region(env, &r)) {
+                        Self::direct_ctor_into_handle(built, handle)
+                    } else {
+                        built
+                    }
                 };
                 let core = wrap_lets(initializers, core);
                 let core = if carries_live_evidence {
@@ -4275,10 +4515,21 @@ impl Checker {
                 } else {
                     core
                 };
-                Ok((core, rest))
+                let res_ty = if let Some(r) = record_in_region {
+                    Ty::in_region(r, rest)
+                } else {
+                    rest
+                };
+                Ok((core, res_ty))
             }
             ast::Term::Do { provider, stmts, span } => {
-                let mode = self.resolve_do_mode(env, provider.as_ref(), *span)?;
+                let mut mode = self.resolve_do_mode(env, provider.as_ref(), *span)?;
+                if provider.is_none() && matches!(mode, DoMode::Plain) && self.do_looks_like_query(env, stmts) {
+                    mode = DoMode::Class(ClassApp {
+                        class: crate::known::QUERY_SEQUENCING.into(),
+                        args: Vec::new(),
+                    });
+                }
                 let shape = match &mode {
                     DoMode::Plain | DoMode::FlatResult | DoMode::FlatOption => self.uni.fresh(),
                     DoMode::Class(app) => self.result_shape_for(env, Some(app), *span)?,
@@ -4557,9 +4808,12 @@ impl Checker {
             .filter_map(|p| match bindings.types.get(p) { Some(Ty::Param(n)) => Some(n.to_string()), _ => None })
             .collect();
         let mut scope_skolems = skolems.clone();
+        let active_regions_before = self.active_regions.len();
         for r in &scheme.region_params {
             if let Some(sk) = bindings.regions.get(r) {
-                scope_skolems.push(sk.to_string());
+                let sk_str = sk.to_string();
+                scope_skolems.push(sk_str.clone());
+                self.active_regions.push(sk_str);
             }
         }
         for r in &scheme.row_params {
@@ -4583,6 +4837,7 @@ impl Checker {
         self.cur_def_saw_cancel_checkpoint = saved_def_cancel;
         let performed = self.exit_perf(saved);
         self.body_tparams.truncate(tparams_before);
+        self.active_regions.truncate(active_regions_before);
         self.uni.exit_skolems(mark);
         let body = checked?;
         if self.uni.unify_rows(&performed, &EffRow::pure()).is_err() {
@@ -4923,6 +5178,24 @@ impl Checker {
                     return res;
                 }
             }
+            // Static `.rodata` and immediate literals reside at root depth 0
+            // and never require promotion when checked against `In r T`.
+            if name == "In" && sargs.len() == 2
+                && matches!(
+                    term,
+                    ast::Term::Int(..)
+                        | ast::Term::Float(..)
+                        | ast::Term::Str(..)
+                        | ast::Term::Bytes(..)
+                        | ast::Term::Char(..)
+                        | ast::Term::Sym(..)
+                        | ast::Term::Unit(_)
+                        | ast::Term::Neg(..)
+                )
+            {
+                let inner = sargs[1].clone();
+                return self.check_inner(env, term, &inner);
+            }
         }
         // Constructor applications are type-directed: the expected type
         // solves the constructor's index parameters before its arguments
@@ -4982,7 +5255,16 @@ impl Checker {
                 self.check_inner(env, &desugared, expected)
             }
             ast::Term::Do { provider, stmts, span } => {
-                let mode = self.resolve_do_mode(env, provider.as_ref(), *span)?;
+                let mut mode = self.resolve_do_mode(env, provider.as_ref(), *span)?;
+                if provider.is_none()
+                    && matches!(mode, DoMode::Plain)
+                    && (self.is_query_carrier_ty(expected) || self.do_looks_like_query(env, stmts))
+                {
+                    mode = DoMode::Class(ClassApp {
+                        class: crate::known::QUERY_SEQUENCING.into(),
+                        args: Vec::new(),
+                    });
+                }
                 let shape = match &mode {
                     DoMode::Plain | DoMode::FlatResult | DoMode::FlatOption => expected.clone(),
                     DoMode::Class(app) => {
@@ -5250,6 +5532,12 @@ impl Checker {
                         return self.check_fixed_array_repeat(env, &args[0], *span, expected);
                     }
                 }
+                if args.len() == 2 && self.is_place_callee(env, f) {
+                    let (core, ty) = self.elab_place_app(env, args, Some(expected), *span)?;
+                    self.unify_arg(&ty, expected)
+                        .map_err(|m| Error::at(term.span(), m))?;
+                    return Ok(core);
+                }
                 // Structured concurrency (concurrency specification,
                 // section 2).
                 if let Some(v) = self.conc_builtin(env, f) {
@@ -5269,9 +5557,68 @@ impl Checker {
                 let res = self.infer(env, term);
                 self.app_expected = saved_exp;
                 let (core, ty) = res?;
+                let exp_z = self.uni.zonk(expected);
+                if let Some((region, inner)) = exp_z.in_region_parts().map(|(r, t)| (*r, t.clone())) {
+                    let ty_z = self.uni.zonk(&ty);
+                    if let Some((r2, inner2)) = ty_z.in_region_parts().map(|(r, t)| (*r, t.clone())) {
+                        self.uni
+                            .unify_regions(r2, region)
+                            .map_err(|m| Error::at(term.span(), m))?;
+                        return self.check_saved_numeric_result(env, term, core, &inner2, &inner, before_writes);
+                    }
+                    let checked = self.check_saved_numeric_result(env, term, core, &ty_z, &inner, before_writes)?;
+                    if let Some(handle) = self.find_handle_for_region(env, &region) {
+                        return Ok(self.wrap_heap_promote_in(checked, &inner, handle, term.span()));
+                    }
+                    return Ok(checked);
+                }
                 self.check_saved_numeric_result(env, term, core, &ty, expected, before_writes)
             }
             ast::Term::Tuple(items, span) => {
+                // Destination-typed tuple construction (`In r (a, b, ...)`):
+                // push `In r` into every component and allocate the tuple block directly in `r`.
+                if let Some((region, inner)) = self.uni.zonk(expected).in_region_parts().map(|(r, t)| (*r, t.clone())) {
+                    let inner_z = self.uni.zonk(&inner);
+                    let wanted = match inner_z {
+                        Ty::Tuple(w) if w.len() == items.len() => w,
+                        Ty::Meta(_) => {
+                            let fresh: Vec<Ty> = (0..items.len()).map(|_| self.uni.fresh()).collect();
+                            self.uni
+                                .unify(&inner_z, &Ty::Tuple(fresh.clone()))
+                                .map_err(|m| Error::at(*span, m))?;
+                            fresh
+                        }
+                        other => {
+                            return Err(Error::at(
+                                *span,
+                                crate::diagnostic!("type mismatch: expected {}, got a {}-tuple", other, items.len()),
+                            ));
+                        }
+                    };
+                    let gid = self.tuple_ctor(items.len(), *span)?;
+                    let mut cores = Vec::with_capacity(items.len());
+                    let mut field_heads = Vec::new();
+                    let mut pending = false;
+                    for (i, (it, want)) in items.iter().zip(wanted.iter()).enumerate() {
+                        let steered = Ty::in_region(region, want.clone());
+                        let c = self.check_next_field(env, it, &steered, pending)?;
+                        if i + 1 < items.len() {
+                            pending |= self.type_mult(want) == Mult::One;
+                        }
+                        if let Some(h) = self.recent_call_head.take().or_else(|| self.resolve_core_call_head(&c)) {
+                            field_heads.push((i, h));
+                        }
+                        cores.push(c);
+                    }
+                    self.recent_call_head = None;
+                    self.recent_field_call_heads = field_heads;
+                    let built = app_spine(ECore::Ctor(gid, wanted), cores);
+                    return Ok(if let Some(handle) = self.find_handle_for_region(env, &region) {
+                        Self::direct_ctor_into_handle(built, handle)
+                    } else {
+                        built
+                    });
+                }
                 // A dependent pair is a two-word product whose second
                 // component's type mentions the first (core specification
                 // section 1: `Sigma (n :: Nat). Vec n a` retains `n`).
@@ -5350,13 +5697,37 @@ impl Checker {
                         return Ok(bcore);
                     }
                 }
-                let (mut core, mut ty) = self.infer(env, term)?;
+                let saved_conv_hint = self.convert_target_hint.take();
+                let (mut core, mut ty) = match self.infer(env, term) {
+                    Ok(pair) => pair,
+                    Err(e) => {
+                        self.convert_target_hint = saved_conv_hint;
+                        return Err(e);
+                    }
+                };
+                self.convert_target_hint = saved_conv_hint;
                 let exp_z = self.uni.zonk(expected);
-                if !matches!(exp_z, Ty::Thunk { .. } | Ty::Meta(_)) {
+                let exp_check_thunk = exp_z.strip_in();
+                if !matches!(exp_check_thunk, Ty::Thunk { .. } | Ty::Meta(_)) {
                     if let Ty::Thunk { eff, inner } = self.uni.zonk(&ty) {
                         core = self.force_computation(env, core, &eff, &inner, term.span())?;
                         ty = *inner;
                     }
+                }
+                if let Some((region, inner)) = exp_z.in_region_parts().map(|(r, t)| (*r, t.clone())) {
+                    let ty_z = self.uni.zonk(&ty);
+                    if let Some((r2, inner2)) = ty_z.in_region_parts().map(|(r, t)| (*r, t.clone())) {
+                        self.uni
+                            .unify_regions(r2, region)
+                            .map_err(|m| Error::at(term.span(), m))?;
+                        self.check_subsume(env, term, &inner2, &inner)?;
+                        return Ok(core);
+                    }
+                    self.check_subsume(env, term, &ty_z, &inner)?;
+                    if let Some(handle) = self.find_handle_for_region(env, &region) {
+                        return Ok(self.wrap_heap_promote_in(core, &inner, handle, term.span()));
+                    }
+                    return Ok(core);
                 }
                 self.check_subsume(env, term, &ty, expected)?;
                 Ok(core)
@@ -5379,6 +5750,7 @@ impl Checker {
         let effects = self.enter_perf();
         let writes = self.ev_writes.len();
         let captures = self.task_captures.len();
+        let forwarded = self.cur_forwarded_tasks.len();
         self.ev_erased_depth += 1;
         let checked = self.isolate(|checker| {
             let core = checker.check(&mut env.clone(), argument, expected)?;
@@ -5406,6 +5778,7 @@ impl Checker {
         let wrote = self.ev_writes.len() != writes;
         self.ev_writes.truncate(writes);
         self.task_captures.truncate(captures);
+        self.cur_forwarded_tasks.truncate(forwarded);
         let (reading, uses) = checked?;
         if wrote || self.uni.unify_rows(&performed, &EffRow::pure()).is_err() {
             return Err(Error::at(
@@ -5529,6 +5902,7 @@ impl Checker {
             // Constructors, lambdas and proof terms retain bidirectional checking.
             // Preserve `check`'s expected carrier before a generic float
             // call discharges obligations for its literal arguments.
+            let saved_conv_hint = self.convert_target_hint.take();
             let inferred = if matches!(expected_z, Ty::Prim(Scalar::F32 | Scalar::F64)) {
                 let saved = self.app_expected.replace(expected.clone());
                 let result = self.infer(env, argument);
@@ -5537,6 +5911,7 @@ impl Checker {
             } else {
                 self.infer(env, argument)
             };
+            self.convert_target_hint = saved_conv_hint;
             let (checked, actual) = inferred?;
             self.check_subsume(env, argument, &actual, expected)?;
             let actual = self.uni.zonk(&actual);
@@ -5823,7 +6198,126 @@ impl Checker {
                 }
             }
         }
+        if self.current_check_fn == "data/convert.retype"
+            && self.repr_into_holds(&inf, &exp, &env.dicts, &self.uni.0.borrow(), 16)
+        {
+            return Ok(());
+        }
+        if let Some(target_ty) = self.convert_target_hint.take() {
+            if matches!(exp, Ty::Meta(_))
+                && !matches!(inf, Ty::Meta(_))
+                && self.refine_view(&inf).is_none()
+            {
+                if let Some(refined_src) =
+                    self.try_find_refined_convert_source(env, term, &inf, &target_ty)
+                {
+                    if self.uni.unify(&exp, &refined_src).is_ok() {
+                        return Ok(());
+                    }
+                }
+            }
+        }
         self.unify_arg(&inf, &exp).map_err(|m| Error::at(term.span(), m))
+    }
+
+    fn is_convert_callee(mut core: &ECore) -> bool {
+        loop {
+            match core {
+                ECore::At(_, inner) => core = inner,
+                ECore::App(head, _) => core = head,
+                ECore::Global(id, _) => {
+                    return matches!(id.as_str(), "data/convert.into" | "into");
+                }
+                ECore::DictProj(_, 0, Some((sig, _)), _) => {
+                    return matches!(
+                        sig.as_str(),
+                        "data/convert.As" | "data/convert.From" | "As" | "From"
+                    );
+                }
+                _ => return false,
+            }
+        }
+    }
+
+    fn try_find_refined_convert_source(
+        &mut self,
+        env: &Env,
+        term: &ast::Term,
+        val_ty: &Ty,
+        target_ty: &Ty,
+    ) -> Option<Ty> {
+        let mut refined_cands: Vec<(Ty, String, PTerm)> = Vec::new();
+        for cls in ["data/convert.From", "From"] {
+            let Some(idxs) = self.resolution_class_indices(cls) else {
+                continue;
+            };
+            let idxs = idxs.to_vec();
+            for i in idxs {
+                let inst = self.resolution_instances()[i].clone();
+                if !inst.implicit || inst.target.args.len() != 2 {
+                    continue;
+                }
+                let trial = self.uni.snapshot();
+                let mut fresh = HashMap::new();
+                for p in &inst.params {
+                    fresh.insert(p.clone(), self.uni.fresh());
+                }
+                for (p, _) in &inst.val_params {
+                    fresh.insert(p.clone(), self.uni.fresh_idx());
+                }
+                for p in &inst.prop_params {
+                    fresh.insert(p.clone(), self.uni.fresh_prop());
+                }
+                let target =
+                    Self::subst_full_class(&inst.target, &fresh, &HashMap::new(), &HashMap::new());
+                let dst_ok = self.uni.unify(&target.args[1], target_ty).is_ok();
+                if !dst_ok {
+                    self.uni.rollback_to(trial);
+                    continue;
+                }
+                let src_z = self.uni.zonk(&target.args[0]);
+                if let Some(RefineView {
+                    base: Some(base),
+                    pred,
+                    binder,
+                }) = self.refine_view(&src_z)
+                {
+                    if self.uni.unify(&base, val_ty).is_ok() {
+                        let resolved_src = self.uni.zonk(&src_z);
+                        let resolved_pred = self.uni.resolve_prop(&pred);
+                        self.uni.rollback_to(trial);
+                        if self.uni.free_metas(&resolved_src).is_empty() {
+                            refined_cands.push((resolved_src, binder, resolved_pred));
+                        }
+                        continue;
+                    }
+                } else if self.uni.unify(&src_z, val_ty).is_ok() {
+                    // An unrefined `From val_ty target_ty` exists; never upgrade automatically.
+                    self.uni.rollback_to(trial);
+                    return None;
+                }
+                self.uni.rollback_to(trial);
+            }
+        }
+        if refined_cands.is_empty() {
+            return None;
+        }
+        let it = self.required_term_index(term, env).ok()?;
+        let ev = self.evidence_in(env);
+        for (refined_src, binder, pred) in refined_cands {
+            let inst = pred.subst(&binder, &it);
+            let proved = match self.static_obligation(&inst) {
+                Ok(ObligStatus::Checked) => true,
+                Ok(ObligStatus::Disproved | ObligStatus::Timeout) | Err(_) => false,
+                Ok(ObligStatus::Unsupported | ObligStatus::Unresolved) => {
+                    self.discharge_conjuncts(&ev, &inst, term.span()).is_ok()
+                }
+            };
+            if proved {
+                return Some(refined_src);
+            }
+        }
+        None
     }
 
     /// A numeral inside an application (`Some (c, 1)`) is checked before
@@ -9524,6 +10018,11 @@ impl Checker {
         span: ast::Span,
         target: Option<LocalId>,
     ) -> Result<(ECore, Ty)> {
+        let (ctor_in_region, expected_owned) = match self.uni.zonk(expected).in_region_parts() {
+            Some((r, inner)) => (Some(*r), inner.clone()),
+            None => (None, expected.clone()),
+        };
+        let expected = &expected_owned;
         // A capitalized module parameter used bare (`Seq`) is the module
         // scope's binding, not a constructor (module parameters as module
         // arguments).
@@ -9533,7 +10032,8 @@ impl Checker {
                     .unify(&ty, expected)
                     .map_err(|m| Error::at(span, m))?;
                 self.record_constructor_allocation(path, None);
-                return Ok((ECore::Var(l), ty));
+                let res_ty = if let Some(r) = ctor_in_region { Ty::in_region(r, ty) } else { ty };
+                return Ok((ECore::Var(l), res_ty));
             }
         }
         let v = match self.resolve_ctor_for(path, Some(expected), span) {
@@ -9766,7 +10266,16 @@ impl Checker {
                 }
                 core
             } else {
-                let field = self.check_next_field(env, a, dom, pending)?;
+                let field_want = if let Some(r) = ctor_in_region {
+                    if !field_erased[i] {
+                        Ty::in_region(r, dom.clone())
+                    } else {
+                        dom.clone()
+                    }
+                } else {
+                    dom.clone()
+                };
+                let field = self.check_next_field(env, a, &field_want, pending)?;
                 let dom_z = self.uni.zonk(dom);
                 if !field_erased[i] && i + 1 < args.len() {
                     pending |= self.type_mult(&dom_z) == Mult::One;
@@ -9831,6 +10340,13 @@ impl Checker {
         self.recent_call_head = None;
         self.recent_field_call_heads = field_heads;
         debug_assert_eq!(kept.len(), runtime_arity);
+        let wrap_res_ty = |res: Ty| {
+            if let Some(r) = ctor_in_region {
+                Ty::in_region(r, res)
+            } else {
+                res
+            }
+        };
         if ctor_refine.is_some() {
             // The refinement's transparent constructor (refinement types
             // design: the runtime representation IS the container): the
@@ -9841,7 +10357,7 @@ impl Checker {
                 self.capture_ev_carrier_at_footprint(core, span, first_field_epoch, live_footprints)
             } else {
                 core
-            }, result));
+            }, wrap_res_ty(result)));
         }
         let core = if let Some(&lid) = self.value_records.get(&(v.module.clone(), v.name.clone())) {
             ECore::App(
@@ -9852,14 +10368,19 @@ impl Checker {
                 kept,
             )
         } else {
-            app_spine(ECore::Ctor(fn_id(&v.module, &v.name), ptys), kept)
+            let built = app_spine(ECore::Ctor(fn_id(&v.module, &v.name), ptys), kept);
+            if let Some(handle) = ctor_in_region.and_then(|r| self.find_handle_for_region(env, &r)) {
+                Self::direct_ctor_into_handle(built, handle)
+            } else {
+                built
+            }
         };
         let core = wrap_lets(proof_bindings, core);
         Ok((if carries_live_evidence {
             self.capture_ev_carrier_at_footprint(core, span, first_field_epoch, live_footprints)
         } else {
             core
-        }, result))
+        }, wrap_res_ty(result)))
     }
 
     /// A named definition referenced from index position: a total
@@ -15270,8 +15791,8 @@ impl Checker {
         }
     }
 
-    /// The named-helper reduction of one index term, bounded by fuel so
-    /// reduction terminates by construction.
+    /// The named-helper reduction of one index term, bounded by fuel and total
+    /// step count so multi-round DAGs (e.g. SipHash) terminate in bounded space.
     fn reduce_idx(&self, t: &ITerm) -> ITerm {
         self.reduce_idx_fuel(t, 64)
     }
@@ -15283,22 +15804,52 @@ impl Checker {
 
     #[crate::grows_stack]
     fn reduce_idx_fuel(&self, t: &ITerm, fuel: u32) -> ITerm {
+        std::thread_local! {
+            static REDUCE_IDX_STEPS: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) };
+        }
+        struct ResetSteps(Option<u32>, bool);
+        impl Drop for ResetSteps {
+            fn drop(&mut self) {
+                if self.1 {
+                    REDUCE_IDX_STEPS.with(|c| c.set(self.0));
+                }
+            }
+        }
+        let (rem, armed) = REDUCE_IDX_STEPS.with(|c| match c.get() {
+            Some(r) => (r, false),
+            None => {
+                c.set(Some(2048));
+                (2048, true)
+            }
+        });
+        let _guard = ResetSteps(None, armed);
+        if fuel == 0 || rem == 0 || t.node_count_bounded(1025) > 1024 {
+            return t.clone();
+        }
+        REDUCE_IDX_STEPS.with(|c| c.set(Some(rem - 1)));
         let t = self.uni.resolve_idx(t).normalize();
-        if fuel == 0 {
+        if t.node_count_bounded(1025) > 1024 {
             return t;
         }
         match t {
             ITerm::App(f, args) => {
                 let args: Vec<ITerm> =
                     args.iter().map(|a| self.reduce_idx_fuel(a, fuel - 1)).collect();
+                if REDUCE_IDX_STEPS.with(|c| c.get() == Some(0)) {
+                    return ITerm::App(f, args);
+                }
                 if let ITerm::Fn(k) = &*f {
                     if let Some(reduced) = self.reduce_checked_index_application(
                         &GlobalId::from_interned(k.to_string().into()), &[], &args, fuel - 1,
                     ) {
-                        return reduced;
+                        if reduced.node_count_bounded(1025) <= 1024 {
+                            return reduced;
+                        }
                     }
                     if let Some(r) = self.unfold_helper(k, &args, fuel - 1) {
-                        return r;
+                        if r.node_count_bounded(1025) <= 1024 {
+                            return r;
+                        }
                     }
                 } else if let ITerm::Inst(instantiation) = &*f {
                     if let IndexHead::Function(id) = &instantiation.head {
@@ -15318,11 +15869,15 @@ impl Checker {
                         if let Some(reduced) = self.reduce_checked_index_application(
                             &GlobalId::from_interned(id.clone().into()), &instantiation.types, &applied, fuel - 1,
                         ) {
-                            return reduced;
+                            if reduced.node_count_bounded(1025) <= 1024 {
+                                return reduced;
+                            }
                         }
                         if instantiation.dictionaries.is_empty() && instantiation.arguments.is_empty() {
                             if let Some(unfolded) = self.unfold_helper_with_head(id, Some(&f), &args, fuel - 1) {
-                                return self.reduce_idx_fuel(&unfolded, fuel - 1);
+                                if unfolded.node_count_bounded(1025) <= 1024 {
+                                    return self.reduce_idx_fuel(&unfolded, fuel - 1);
+                                }
                             }
                         }
                     }
@@ -15700,26 +16255,43 @@ impl Checker {
             ECore::ConstBig { digits, .. } if construct => Some(ITerm::Num(digits.clone().into())),
             ECore::App(head, arguments) if construct => {
                 let head = self.project_index_core_with_joins(head, locals, types, true, fuel - 1, joins)?;
-                let arguments: Option<Vec<_>> = arguments.iter().map(|argument|
-                    self.project_index_core_with_joins(argument, locals, types, true, fuel - 1, joins)).collect();
-                let arguments = arguments?;
+                let mut out_args = Vec::with_capacity(arguments.len());
+                for argument in arguments {
+                    let arg_it = self.project_index_core_with_joins(argument, locals, types, true, fuel - 1, joins)?;
+                    if arg_it.node_count_bounded(513) > 512 {
+                        return None;
+                    }
+                    out_args.push(arg_it);
+                }
+                let arguments = out_args;
                 if let ITerm::Inst(call) = &head {
                     if let IndexHead::Function(id) = &call.head {
                         if call.dictionaries.is_empty() && call.arguments.is_empty() {
                             if let Some(reduced) = self.reduce_checked_index_application(
                                 &GlobalId::from_interned(id.clone().into()), &call.types, &arguments, fuel - 1,
-                            ) { return Some(reduced); }
+                            ) {
+                                if reduced.node_count_bounded(513) <= 512 {
+                                    return Some(reduced);
+                                }
+                            }
                         }
                     }
                 } else if let ITerm::Fn(id) = &head {
                     if let Some(reduced) = self.reduce_checked_index_application(
                         &GlobalId::from_interned(id.to_string().into()), &[], &arguments, fuel - 1,
-                    ) { return Some(reduced); }
+                    ) {
+                        if reduced.node_count_bounded(513) <= 512 {
+                            return Some(reduced);
+                        }
+                    }
                 }
                 Some(ITerm::App(Box::new(head), arguments))
             }
             ECore::Let(local, value, body) => {
                 let value = self.project_index_core_with_joins(value, locals, types, construct, fuel - 1, joins)?;
+                if value.node_count_bounded(513) > 512 {
+                    return None;
+                }
                 let mut nested = locals.clone(); nested.insert(*local, value);
                 self.project_index_core_with_joins(body, &nested, types, construct, fuel - 1, joins)
             }
@@ -15863,10 +16435,16 @@ impl Checker {
                         ast::LocalDecl::Sig { .. } => {}
                         ast::LocalDecl::Bind { pat: ast::Pat::Var(n, _), body: b, .. } => {
                             let val = self.reduce_eq_body_ctx(b, &bind2, self_head, allow_exact_arith, fuel - 1)?;
+                            if val.node_count_bounded(513) > 512 {
+                                return None;
+                            }
                             bind2.insert(n.text.clone(), val);
                         }
                         ast::LocalDecl::Eq { name: n, pats, body: b, .. } if pats.is_empty() => {
                             let val = self.reduce_eq_body_ctx(b, &bind2, self_head, allow_exact_arith, fuel - 1)?;
+                            if val.node_count_bounded(513) > 512 {
+                                return None;
+                            }
                             bind2.insert(n.text.clone(), val);
                         }
                         _ => return None,
@@ -15918,11 +16496,17 @@ impl Checker {
                 let head = self.reduce_eq_body_ctx(f, bind, self_head, allow_exact_arith, fuel - 1)?;
                 let mut out = Vec::new();
                 for a in args {
-                    out.push(self.reduce_eq_body_ctx(a, bind, self_head, allow_exact_arith, fuel - 1)?);
+                    let arg_it = self.reduce_eq_body_ctx(a, bind, self_head, allow_exact_arith, fuel - 1)?;
+                    if arg_it.node_count_bounded(513) > 512 {
+                        return None;
+                    }
+                    out.push(arg_it);
                 }
                 if let ITerm::Fn(k) = &head {
                     if let Some(r) = self.unfold_helper(k, &out, fuel - 1) {
-                        return Some(r);
+                        if r.node_count_bounded(513) <= 512 {
+                            return Some(r);
+                        }
                     }
                 }
                 // Beta and iota fold into the reduct (a bound function
@@ -19152,7 +19736,11 @@ impl Checker {
             }
             ast::Pat::Tuple(items, span) => {
                 let n = items.len();
-                let zonked = self.uni.zonk(ty);
+                let zonked_raw = self.uni.zonk(ty);
+                let (in_reg, zonked) = match zonked_raw.in_region_parts() {
+                    Some((r, inner)) => (Some(*r), inner.clone()),
+                    None => (None, zonked_raw),
+                };
                 let comps = match &zonked {
                     Ty::Tuple(c) if c.len() == n => c.clone(),
                     Ty::Meta(_) => {
@@ -19170,15 +19758,20 @@ impl Checker {
                     }
                 };
                 for (i, item) in items.iter().enumerate() {
+                    let bound_ty = if let Some(r) = in_reg {
+                        Ty::in_region(r, comps[i].clone())
+                    } else {
+                        comps[i].clone()
+                    };
                     let fl = self.fresh_local();
-                    self.note_local_ty(fl, &comps[i]);
+                    self.note_local_ty(fl, &bound_ty);
                     let field =
                         ECore::Proj(Box::new(ECore::Var(l)), ProjField::slot(i, Class::Raw), comps[i].clone(), comps[..i].to_vec());
                     let fdef = def.as_ref().map(|d| ECore::Let(l, Box::new(d.clone()), Box::new(field.clone())));
                     self.note_ev_carrier(fl, &field);
                     self.note_value_alias(fl, &field);
                     out.push((fl, field));
-                    self.destructure_bind(env, item, fl, &comps[i], fdef, out)?;
+                    self.destructure_bind(env, item, fl, &bound_ty, fdef, out)?;
                 }
             }
             ast::Pat::Con(path, args, span) => {
@@ -19216,7 +19809,12 @@ impl Checker {
                         _ => break,
                     }
                 }
-                self.uni.unify(&rest, ty).map_err(|m| Error::at(*span, m))?;
+                let zonked_raw = self.uni.zonk(ty);
+                let (in_reg, inner_ty) = match zonked_raw.in_region_parts() {
+                    Some((r, inner)) => (Some(*r), inner.clone()),
+                    None => (None, zonked_raw),
+                };
+                self.uni.unify(&rest, &inner_ty).map_err(|m| Error::at(*span, m))?;
                 if args.len() != field_tys.len() {
                     return Err(Error::at(
                         *span,
@@ -19228,7 +19826,7 @@ impl Checker {
                         ),
                     ));
                 }
-                let zonked_ty = self.uni.zonk(ty);
+                let zonked_ty = self.uni.zonk(&inner_ty);
                 let mut runtime_idx = 0usize;
                 let mut before_tys: Vec<Ty> = Vec::new();
                 for (i, (arg_pat, fty)) in args.iter().zip(field_tys.iter()).enumerate() {
@@ -19267,13 +19865,18 @@ impl Checker {
                         &before_tys,
                         *span,
                     )?;
+                    let bound_fty = if let Some(r) = in_reg {
+                        Ty::in_region(r, fty.clone())
+                    } else {
+                        fty.clone()
+                    };
                     let fl = self.fresh_local();
-                    self.note_local_ty(fl, &fty);
+                    self.note_local_ty(fl, &bound_fty);
                     let fdef = def.as_ref().map(|d| ECore::Let(l, Box::new(d.clone()), Box::new(proj.clone())));
                     self.note_ev_carrier(fl, &proj);
                     self.note_value_alias(fl, &proj);
                     out.push((fl, proj));
-                    self.destructure_bind(env, arg_pat, fl, &fty, fdef, out)?;
+                    self.destructure_bind(env, arg_pat, fl, &bound_fty, fdef, out)?;
                     before_tys.push(fty);
                     runtime_idx += 1;
                 }
@@ -19296,7 +19899,7 @@ impl Checker {
         }
         let ast::Term::App(head, args, _) = body else { return false };
         if !matches!(&**head, ast::Term::Var(_))
-            || !args.iter().all(|a| is_syntactic_value(a) || matches!(a, ast::Term::Str(..)))
+            || !args.iter().all(|a| is_syntactic_value(a) || matches!(a, ast::Term::Str(..) | ast::Term::Bytes(..)))
         {
             return false;
         }
@@ -19687,6 +20290,9 @@ impl Checker {
             cur = cur.strip_via().clone();
             match cur {
                 Ty::Ref(_, inner) | Ty::Mut(_, inner) => cur = *inner,
+                Ty::Adt(ref name, ref args) if name.as_str() == "In" && args.len() == 2 => {
+                    cur = args[1].clone();
+                }
                 _ => {
                     if let Some(rv) = self.refine_view(&cur) {
                         if self.is_range_refinement(&rv) {
@@ -20164,7 +20770,12 @@ impl Checker {
         })?;
         let mut later = later.to_vec();
         let facts = Self::branch_facts(&reading, &BranchKey::Bool(false));
+        // The matrix has already split these columns on this path.
+        // Later rows share the same fields. Charge the split only once,
+        // while counting ordinary uses of the owner and fields as usual.
+        let opened = &row.consumed;
         for row in &mut later {
+            row.consumed.retain(|local| !opened.contains(local));
             self.bind_row_guard_facts(row, &facts, reading.end, guard_span)?;
             if guard_dirty {
                 if let RowBody::Fallthrough { effects_dirty, .. } = &mut row.body {
@@ -20310,9 +20921,19 @@ impl Checker {
         // borrowed column matches its referent's patterns and binds
         // references to the fields; the elaboration is the referent's
         // uniform word.
+        #[derive(Clone)]
+        enum PatWrap {
+            Ref(crate::intern::Interned),
+            Mut(crate::intern::Interned),
+            In(crate::intern::Interned),
+        }
         let (borrow, inner_ty) = match &ty0 {
-            Ty::Ref(r, inner) => (Some((r.clone(), false)), (**inner).clone()),
-            Ty::Mut(r, inner) => (Some((r.clone(), true)), (**inner).clone()),
+            Ty::Ref(r, inner) => (Some(PatWrap::Ref(r.clone())), (**inner).clone()),
+            Ty::Mut(r, inner) => (Some(PatWrap::Mut(r.clone())), (**inner).clone()),
+            other if other.in_region_parts().is_some() => {
+                let (r, inner) = other.in_region_parts().unwrap();
+                (Some(PatWrap::In(*r)), inner.clone())
+            }
             // A range-refined number matches as its number (literal
             // rows over `bytes-len b`); its range stays a fact of the
             // scrutinee.
@@ -20329,8 +20950,9 @@ impl Checker {
         };
         let wrap = |t: &Ty| -> Ty {
             match &borrow {
-                Some((r, true)) => Ty::Mut(r.clone(), Box::new(t.clone())),
-                Some((r, false)) => Ty::Ref(r.clone(), Box::new(t.clone())),
+                Some(PatWrap::Mut(r)) => Ty::Mut(r.clone(), Box::new(t.clone())),
+                Some(PatWrap::Ref(r)) => Ty::Ref(r.clone(), Box::new(t.clone())),
+                Some(PatWrap::In(r)) => Ty::in_region(*r, t.clone()),
                 None => t.clone(),
             }
         };
@@ -23498,7 +24120,7 @@ impl Checker {
                 ast::Term::Con(_)
                 | ast::Term::Int(_, _)
                 | ast::Term::Float(_, _)
-                | ast::Term::Str(_, _)
+                | ast::Term::Str(_, _) | ast::Term::Bytes(_, _)
                 | ast::Term::Char(_, _) | ast::Term::Sym(_, _)
                 | ast::Term::Unit(_)
                 | ast::Term::Hole(_)
@@ -23788,7 +24410,16 @@ impl Checker {
             ast::Term::Let(decls, body, span) => self.cps_let(env, decls, body, kv, *span),
             ast::Term::Letrec(decls, body, span) => self.cps_letrec(env, decls, body, kv, *span),
             ast::Term::Do { provider, stmts, span } => {
-                let mode = self.resolve_do_mode(env, provider.as_ref(), *span)?;
+                let mut mode = self.resolve_do_mode(env, provider.as_ref(), *span)?;
+                if provider.is_none() && matches!(mode, DoMode::Plain) {
+                    let kty = self.cont_resolved_ty(kv);
+                    if self.is_query_carrier_ty(&kty) || self.do_looks_like_query(env, stmts) {
+                        mode = DoMode::Class(ClassApp {
+                            class: crate::known::QUERY_SEQUENCING.into(),
+                            args: Vec::new(),
+                        });
+                    }
+                }
                 let shape = match &mode {
                     DoMode::Plain | DoMode::FlatResult | DoMode::FlatOption => self.cont_resolved_ty(kv),
                     DoMode::Class(app) => {
@@ -23905,7 +24536,7 @@ impl Checker {
             ast::Term::Con(_)
             | ast::Term::Int(_, _)
             | ast::Term::Float(_, _)
-            | ast::Term::Str(_, _)
+            | ast::Term::Str(_, _) | ast::Term::Bytes(_, _)
             | ast::Term::Char(_, _) | ast::Term::Sym(_, _)
             | ast::Term::Unit(_)
             | ast::Term::Hole(_)
@@ -24023,12 +24654,47 @@ impl Checker {
     /// and allocator identities never convert.
     #[crate::grows_stack]
     fn unify_arg(&mut self, inferred: &Ty, expected: &Ty) -> std::result::Result<(), String> {
+        let inf_z = self.uni.zonk(inferred);
+        let exp_z = self.uni.zonk(expected);
+        // Boundary `In r T ~> T` erasure: top-level `In r T` decays to `T`
+        // whenever `expected` is not itself `In _ _`. Because `self.uni.unify`
+        // stays strictly symmetric under type constructors and function domains,
+        // `Var s (In r a)` / `Vec s (In r a)` are automatically invariant and
+        // `(In r a -> b)` never coerces to `(a -> b)`.
+        if let Some((_, inner)) = inf_z.in_region_parts() {
+            if exp_z.in_region_parts().is_none() {
+                return self.unify_arg(inner, &exp_z);
+            }
+        }
+        // Boundary `In r T ~> T` erasure across tuple components.
+        if let Ty::Tuple(ref inf_items) = inf_z {
+            if inf_items.iter().any(|t| self.ty_forgettable_in(t)) {
+                match &exp_z {
+                    Ty::Tuple(exp_items) if exp_items.len() == inf_items.len() => {
+                        for (a, b) in inf_items.iter().zip(exp_items.iter()) {
+                            self.unify_arg(a, b)?;
+                        }
+                        return Ok(());
+                    }
+                    Ty::Meta(_) => {
+                        let fresh: Vec<Ty> = (0..inf_items.len()).map(|_| self.uni.fresh()).collect();
+                        self.uni.unify(&Ty::Tuple(fresh.clone()), &exp_z)?;
+                        for (a, b) in inf_items.iter().zip(fresh.iter()) {
+                            self.unify_arg(a, b)?;
+                        }
+                        return Ok(());
+                    }
+                    _ => {}
+                }
+            }
+        }
         // A function flows into a function expectation covariantly in its
-        // result, so a refined result weakens exactly as a refined value
-        // does (`map char-code cs`, `f :: Char -> Nat = char-code`). The
-        // parameter and the effects unify exactly.
-        if let Ty::Fun(d, m, e, c) = self.uni.zonk(inferred) {
-            if Self::final_result_refined(self, &c) && matches!(self.uni.zonk(expected), Ty::Fun(..) | Ty::Meta(_)) {
+        // result, so a refined or `In r` result weakens/erases cleanly while
+        // the parameter domain and effects unify symmetrically.
+        if let Ty::Fun(d, m, e, c) = inf_z {
+            if (Self::final_result_refined(self, &c) || self.ty_forgettable_in(&c))
+                && matches!(exp_z, Ty::Fun(..) | Ty::Meta(_))
+            {
                 let res = self.uni.fresh();
                 self.uni.unify(&Ty::Fun(d, m, e, Box::new(res.clone())), expected)?;
                 return self.unify_arg(&c, &res);
@@ -24935,6 +25601,20 @@ impl Checker {
                     args: Vec::new(),
                 }));
             }
+            if matches!(
+                parts.as_slice(),
+                ["Query"]
+                    | ["QuerySequencing"]
+                    | ["data", "query", "Query"]
+                    | ["data", "query", "QuerySequencing"]
+                    | ["Data", "Query", "Query"]
+                    | ["Data", "Query", "QuerySequencing"]
+            ) {
+                return Ok(DoMode::Class(ClassApp {
+                    class: crate::known::QUERY_SEQUENCING.into(),
+                    args: Vec::new(),
+                }));
+            }
             let sig = self.lookup_sig(path).map_err(|e| Error::at(span, e.message))?;
             if !sig.methods.iter().any(|(n, _)| n == "pure")
                 || !sig.methods.iter().any(|(n, _)| n == "bind")
@@ -24960,6 +25640,171 @@ impl Checker {
         } else {
             Ok(DoMode::Plain)
         }
+    }
+
+    fn is_query_carrier_ty(&self, ty: &Ty) -> bool {
+        if !self.class_sigs.contains_key(crate::known::QUERY_SEQUENCING) {
+            return false;
+        }
+        let z = self.uni.zonk(ty);
+        match &z {
+            Ty::Adt(id, _) => {
+                if id == crate::known::QUERY || id == "data/query.Query" {
+                    return true;
+                }
+                self.lookup_known_type(id).is_ok_and(|info| {
+                    (info.module == "data/query" || info.module == "prim/rel")
+                        && info.name == "Query"
+                })
+            }
+            _ => false,
+        }
+    }
+
+    fn is_query_or_table_ty(&self, ty: &Ty) -> bool {
+        let z = self.uni.zonk(ty);
+        match &z {
+            Ty::Adt(id, _) => {
+                if id == crate::known::QUERY
+                    || id == "data/query.Query"
+                    || id == "prim/rel.Table"
+                    || id == "prim/rel.TotalTable"
+                    || id == "data/table.Table"
+                    || id == "data/table.TotalTable"
+                {
+                    return true;
+                }
+                self.lookup_known_type(id).is_ok_and(|info| {
+                    ((info.module == "data/query" || info.module == "prim/rel")
+                        && info.name == "Query")
+                        || ((info.module == "data/table" || info.module == "prim/rel")
+                            && (info.name == "Table" || info.name == "TotalTable"))
+                })
+            }
+            _ => false,
+        }
+    }
+
+    fn term_head_var<'t>(mut t: &'t ast::Term) -> Option<&'t ast::VarPath> {
+        loop {
+            match t {
+                ast::Term::Var(vp) => return Some(vp),
+                ast::Term::App(f, _, _) | ast::Term::TypeApp(f, _, _) => t = f,
+                _ => return None,
+            }
+        }
+    }
+
+    fn do_looks_like_query(&self, env: &Env, stmts: &[ast::DoStmt]) -> bool {
+        if !self.class_sigs.contains_key(crate::known::QUERY_SEQUENCING) {
+            return false;
+        }
+        if stmts.iter().any(|s| {
+            matches!(
+                s,
+                ast::DoStmt::Bind { fallible: true, .. } | ast::DoStmt::Using { .. }
+            )
+        }) {
+            return false;
+        }
+        let ty_returns_query_or_table = |mut ty: Ty| -> bool {
+            loop {
+                let z = self.uni.zonk(&ty);
+                match z {
+                    Ty::Fun(_, _, _, cod) | Ty::Pi { cod, .. } => ty = *cod,
+                    other => return self.is_query_or_table_ty(&other),
+                }
+            }
+        };
+        for stmt in stmts {
+            let term = match stmt {
+                ast::DoStmt::Bind { term, .. } | ast::DoStmt::Expr { term, .. } => term,
+                _ => continue,
+            };
+            if let Some(vp) = Self::term_head_var(term) {
+                if vp.quals.is_empty() {
+                    if let Some(lb) = env.lookup_name(&vp.name) {
+                        if ty_returns_query_or_table(lb.1.ty.clone()) {
+                            return true;
+                        }
+                        continue;
+                    }
+                }
+                if let Ok(vinfo) = self.resolve_var(vp, vp.span()) {
+                    if (vinfo.module == "data/query" || vinfo.module == "prim/rel")
+                        && vinfo.name != "pure"
+                        && vinfo.name != "bind"
+                    {
+                        return true;
+                    }
+                    if matches!(stmt, ast::DoStmt::Bind { .. })
+                        && ty_returns_query_or_table(vinfo.scheme.ty.clone())
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
+    fn coerce_into_query(
+        &mut self,
+        env: &mut Env,
+        stmt: &ast::Term,
+        expected_query_ty: &Ty,
+        span: ast::Span,
+    ) -> Result<ECore> {
+        let Some(sig) = self
+            .class_sigs
+            .get(crate::known::INTO_QUERY)
+            .and_then(|sigs| sigs.first())
+            .cloned()
+        else {
+            return self.check(env, stmt, expected_query_ty);
+        };
+        let Some((idx, mscheme)) = sig
+            .methods
+            .iter()
+            .enumerate()
+            .find(|(_, (n, _))| n == "into-query")
+            .map(|(i, (_, s))| (i, s.clone()))
+        else {
+            return self.check(env, stmt, expected_query_ty);
+        };
+        let (mty, ctx, _, ptys) = self.instantiate_at(&mscheme);
+        let (gen_core, gen_ty) = self.infer(env, stmt)?;
+        let (src_ty, res_ty) = match self.uni.zonk(&mty) {
+            Ty::Fun(a, _, _, r) => (*a, *r),
+            _ => return self.check(env, stmt, expected_query_ty),
+        };
+        self.unify_arg(&res_ty, expected_query_ty)
+            .map_err(|m| Error::at(span, m))?;
+        self.unify_arg(&src_ty, &gen_ty)
+            .map_err(|m| Error::at(stmt.span(), m))?;
+        let mut holes = Vec::new();
+        for constraint in &ctx {
+            let id = self.new_context_want(constraint, span, env);
+            holes.push(ECore::Hole(id));
+        }
+        let dict = holes.remove(0);
+        let method_core = if holes.is_empty() {
+            ECore::DictProj(
+                Box::new(dict),
+                idx,
+                self.runtime_method_site(&sig.module, &mscheme, &ptys)?,
+                mty,
+            )
+        } else {
+            let slot = ECore::DictProj(
+                Box::new(dict),
+                idx,
+                self.runtime_method_site(&sig.module, &mscheme, &ptys)?,
+                Ty::fun(Ty::Unit, mty),
+            );
+            app_spine(slot, holes)
+        };
+        Ok(app_spine(method_core, vec![gen_core]))
     }
 
     fn classify_fallible_ty(&self, ty: &Ty) -> Option<bool> {
@@ -25524,11 +26369,13 @@ impl Checker {
         let kind = match class_key.as_str() {
             crate::known::DIRECT_SEQUENCING => ContKind::Once,
             // A transaction runs again whenever an attempt is abandoned,
-            // and its continuations with it.
-            crate::known::STM_SEQUENCING => ContKind::Many,
+            // and its continuations with it; a relational query iterates
+            // over 0, 1, or many rows.
+            crate::known::STM_SEQUENCING | crate::known::QUERY_SEQUENCING => ContKind::Many,
             // A short-circuiting provider may skip the continuation.
             _ => ContKind::AtMost,
         };
+        let is_query_seq = class_key == crate::known::QUERY_SEQUENCING;
         let risky = self.term_may_dispatch(stmt);
         let sp = span;
         // The `Result` must-use default (decision D114's rule 7): a
@@ -25537,7 +26384,11 @@ impl Checker {
         let stmt_ignored = is_ignore_discard(stmt);
         match kv {
             None => {
-                let stmt_core = self.check(env, stmt, &stmt_ty)?;
+                let stmt_core = if is_query_seq {
+                    self.coerce_into_query(env, stmt, &stmt_ty, sspan)?
+                } else {
+                    self.check(env, stmt, &stmt_ty)?
+                };
                 let l = self.fresh_local();
                 let mut env2 = env.clone();
                 match &bind_name {
@@ -27462,16 +28313,9 @@ impl Checker {
         if name.source_spelling() != "pure" || name.local_binding().is_some() || name.resolved_binding().is_some() {
             return false;
         }
-        if name.scoped_reference().is_none()
-            && env.lookup(&name.text).is_none()
-            && self.constraint_pure(env).is_none()
-            && self
-                .local_seq_mode
-                .as_ref()
-                .is_some_and(|(_, d)| *d == self.lam_depth)
-        {
-            return true;
-        }
+        // A do block selects its own sequencing method, even if a
+        // different class declares pure in this module. An ordinary
+        // function imported under that name still shadows the provider.
         let value = if let Some(scope) = name.scoped_reference() {
             self.scoped_values(scope).into_iter().next()
         } else {
@@ -27479,6 +28323,10 @@ impl Checker {
             self.lookup_value(None, &name.text).ok()
         };
         match value {
+            Some(v) if name.scoped_reference().is_none()
+                && self.local_seq_mode.as_ref().is_some_and(|(_, d)| *d == self.lam_depth)
+                && v.name == "pure"
+                && matches!(v.kind, ValueKind::Method { .. }) => true,
             Some(v) => match &v.kind {
                 ValueKind::Method { .. } => v
                     .scheme

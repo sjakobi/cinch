@@ -1,0 +1,16 @@
+-- expect: refuse "undeclared-diverges"
+import data/list
+import data/producer
+import stream/fold
+
+next: List Nat -> Step (List Nat) Nat
+next xs = Skip xs
+add: Nat -> Nat -> FoldStep Nat
+add acc x = More (acc + x)
+
+#[deny(undeclared-diverges)]
+sum-items: List Nat -> Nat
+sum-items xs = steps next add 0 xs
+
+main: Int
+main = 0

@@ -18,9 +18,8 @@
 -- `Sorted.preserve-<>`; asserted in seed/tests/refinements.rs,
 -- together with the deliberately non-preserving reverse-append).
 
-import data/list as list
 import algebra/semigroup
-
+import data/list as list
 
 type Sorted = { xs: list/List Nat | Ordered xs }
 

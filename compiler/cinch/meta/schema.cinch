@@ -16,11 +16,14 @@ import cinch/meta/types (
   normalize-table-name, render-type-expr, table-insert-row, table-replace-rows, table-rows
 )
 import cinch/parallel (parse-nat-word)
+import cinch/rel/engine (explain-rel-plan)
+import cinch/rel/stratify (stratify-graph)
+import cinch/rel/types (EdgePos, RelEdge, RelScc)
 import cinch/soa/index (u64-to-nat-clamped)
 import data/bool (not)
 import data/hash-map (HashMap, empty, to-list)
 import data/hash-map as hash-map
-import data/list (List, elem, find, foldl, lookup, map, reverse)
+import data/list (List, any, concat-map, elem, filter, find, foldl, lookup, map, reverse)
 import data/nat (to-int)
 import data/option (None, Option, Some)
 import data/ordering (EQ, GT, LT, Ordering)
@@ -232,11 +235,11 @@ scan-preceding-attrs all-lines decl-line =
   in collect-attrs-up above empty-raw-attrs
 
 take-lines-before: List String -> Nat -> Nat -> List String -> List String
-take-lines-before lines target cur acc = case lines of
+take-lines-before lines want-ln cur acc = case lines of
   [] -> acc
   ln : rest ->
-    if cur >= target then acc
-    else take-lines-before rest target (cur + 1) (ln : acc)
+    if cur >= want-ln then acc
+    else take-lines-before rest want-ln (cur + 1) (ln : acc)
 
 collect-attrs-up: List String -> RawDeclAttrs -> RawDeclAttrs
 collect-attrs-up rev-lines acc = case rev-lines of
@@ -444,7 +447,7 @@ seed-facts-in-mod fn-env smap mname ds store traces = case ds of
     _ -> seed-facts-in-mod fn-env smap mname rest store traces
 
 -- ---------------------------------------------------------------------------
--- Indexed provenance-recording fixpoint engine
+-- Indexed provenance-recording fixpoint engine (Bancilhon multi-premise semi-naive)
 -- ---------------------------------------------------------------------------
 
 data EngineState = {
@@ -482,7 +485,6 @@ init-engine-state schemas fn-env store traces =
     in foldl (\s r -> case add-row-to-state sch.ms-canonical r FactOrigin s of (_, s1) -> s1) es rows
   ) (EngineState empty empty traces empty fn-env store) schemas
 
--- Fast binary/unary rule firing with delta-driven lookup for recursive rules
 extract-insert-expr: Expr -> Option (String, Expr)
 extract-insert-expr body = case body of
   EDo _ stmts -> find-insert-in-stmts (exprs-of stmts)
@@ -581,17 +583,18 @@ matches-prem-filters env filters row = case filters of
     _ -> True
 
 #[diverges]
-fire-rule-prems:
+fire-rule-prems-at:
   String -> Nat -> Nat ->
   EngineState ->
   String -> Expr -> List Expr ->
   List RulePremise ->
-  Option (List (List (String, MetaVal))) ->
+  Nat ->
+  Option (Nat, List (List (String, MetaVal))) ->
   List (String, List (String, MetaVal)) ->
   List (String, String, List (String, MetaVal)) ->
   (EngineState, List (List (String, MetaVal))) ->
   (EngineState, List (List (String, MetaVal)))
-fire-rule-prems rname sidx iter es head-canon rec-fields guards prems first-delta env used (cur-es, new-rows) = case prems of
+fire-rule-prems-at rname sidx iter es head-canon rec-fields guards prems cur-pos delta-pin env used (cur-es, new-rows) = case prems of
   [] ->
     if not (all-guards-pass es.es-fn-env es.es-store env guards) then (cur-es, new-rows)
     else
@@ -600,8 +603,11 @@ fire-rule-prems rname sidx iter es head-canon rec-fields guards prems first-delt
           (added, next-es) = add-row-to-state head-canon out-row deriv cur-es
       in if added then (next-es, out-row : new-rows) else (next-es, new-rows)
   p : rest ->
-    let candidates = resolve-premise-rows es env p first-delta
-    in fire-rule-over-rows rname sidx iter es head-canon rec-fields guards p rest env used candidates (cur-es, new-rows)
+    let override = case delta-pin of
+          Some (want-pos, drows) | cur-pos == want-pos -> Some drows
+          _ -> None
+        candidates = resolve-premise-rows es env p override
+    in fire-rule-over-rows rname sidx iter es head-canon rec-fields guards p rest (cur-pos + 1) delta-pin env used candidates (cur-es, new-rows)
 
 #[diverges]
 fire-rule-over-rows:
@@ -609,46 +615,72 @@ fire-rule-over-rows:
   EngineState ->
   String -> Expr -> List Expr ->
   RulePremise -> List RulePremise ->
+  Nat ->
+  Option (Nat, List (List (String, MetaVal))) ->
   List (String, List (String, MetaVal)) ->
   List (String, String, List (String, MetaVal)) ->
   List (List (String, MetaVal)) ->
   (EngineState, List (List (String, MetaVal))) ->
   (EngineState, List (List (String, MetaVal)))
-fire-rule-over-rows rname sidx iter es head-canon rec-fields guards p rest env used rows state = case rows of
+fire-rule-over-rows rname sidx iter es head-canon rec-fields guards p rest next-pos delta-pin env used rows state = case rows of
   [] -> state
   r : more ->
     let env1 = (p.rp-binder, r) : env
         rk = row-key-string p.rp-canonical r
         used1 = (p.rp-canonical, rk, r) : used
-        state1 = fire-rule-prems rname sidx iter es head-canon rec-fields guards rest None env1 used1 state
-    in fire-rule-over-rows rname sidx iter es head-canon rec-fields guards p rest env used more state1
+        state1 = fire-rule-prems-at rname sidx iter es head-canon rec-fields guards rest next-pos delta-pin env1 used1 state
+    in fire-rule-over-rows rname sidx iter es head-canon rec-fields guards p rest next-pos delta-pin env used more state1
 
-is-rule-recursive: MetaRuleInfo -> Bool
-is-rule-recursive r = elem r.mr-head (map (\p -> p.rp-canonical) r.mr-premises)
+is-rule-in-stratum-rec: List String -> MetaRuleInfo -> Bool
+is-rule-in-stratum-rec stratum-tbls r =
+  any (\p -> elem p.rp-canonical stratum-tbls) r.mr-premises
 
-fire-one-rule: Nat -> Nat -> Bool -> List (List (String, MetaVal)) -> MetaRuleInfo -> EngineState -> EngineState -> (EngineState, List (List (String, MetaVal)), Bool)
-fire-one-rule sidx iter use-delta delta r es-read es-write = case extract-insert-expr r.mr-body of
+-- Collect `(premise-index, delta-rows)` for every premise in `stratum-tbls` with non-empty delta.
+collect-delta-pins: List String -> HashMap String (List (List (String, MetaVal))) -> List RulePremise -> Nat -> List (Nat, List (List (String, MetaVal)))
+collect-delta-pins stratum-tbls delta-map prems idx = case prems of
+  [] -> []
+  p : rest ->
+    let tail = collect-delta-pins stratum-tbls delta-map rest (idx + 1) in
+    if not (elem p.rp-canonical stratum-tbls) then tail
+    else case hash-map/lookup p.rp-canonical delta-map of
+      Some drows | (case drows of [] -> False; _ -> True) -> (idx, drows) : tail
+      _ -> tail
+
+-- Textbook Bancilhon multi-premise semi-naive rule firing: on `iter == 1`, scan base totals;
+-- on `iter > 1`, fire one delta variant per recursive premise `i` in the stratum SCC.
+fire-one-rule:
+  Nat -> Nat -> Bool ->
+  List String ->
+  HashMap String (List (List (String, MetaVal))) ->
+  MetaRuleInfo ->
+  EngineState -> EngineState ->
+  (EngineState, List (List (String, MetaVal)), Bool)
+fire-one-rule sidx iter use-delta stratum-tbls delta-map r es-read es-write = case extract-insert-expr r.mr-body of
   None -> (es-write, [], False)
   Some (_, rec-fields) ->
-    let first-d = if use-delta then Some delta else None
-        guards = extract-guard-exprs r.mr-body
-        (es1, added) = fire-rule-prems r.mr-name sidx iter es-read r.mr-head rec-fields guards r.mr-premises first-d [] [] (es-write, [])
-    in (es1, reverse added, case added of [] -> False; _ -> True)
+    let guards = extract-guard-exprs r.mr-body in
+    if not use-delta then
+      let (es1, added) = fire-rule-prems-at r.mr-name sidx iter es-read r.mr-head rec-fields guards r.mr-premises 0 None [] [] (es-write, [])
+      in (es1, reverse added, case added of [] -> False; _ -> True)
+    else
+      let pins = collect-delta-pins stratum-tbls delta-map r.mr-premises 0
+          (es1, added) = foldl (\st pin ->
+            fire-rule-prems-at r.mr-name sidx iter es-read r.mr-head rec-fields guards r.mr-premises 0 (Some pin) [] [] st) (es-write, []) pins
+      in (es1, reverse added, case added of [] -> False; _ -> True)
 
--- Group rules by their head table so recursive strata run semi-naively.
-group-strata: List MetaRuleInfo -> Nat -> List (String, List MetaRuleInfo) -> List (String, List MetaRuleInfo)
-group-strata rules _ acc = case rules of
-  [] -> reverse acc
-  r : rest ->
-    let updated = insert-stratum-rule r.mr-head r acc
-    in group-strata rest 0 updated
-
-insert-stratum-rule: String -> MetaRuleInfo -> List (String, List MetaRuleInfo) -> List (String, List MetaRuleInfo)
-insert-stratum-rule head r groups = case groups of
-  [] -> [(head, [r])]
-  (h, rs) : rest ->
-    if h == head then (h, rs <> [r]) : rest
-    else (h, rs) : insert-stratum-rule head r rest
+-- Stratify rules in bottom-up Tarjan SCC topological order across all head/premise tables.
+stratify-rule-groups: List MetaRuleInfo -> List (List String, Bool, List MetaRuleInfo)
+stratify-rule-groups rules =
+  let heads = foldl (\acc r -> if elem r.mr-head acc then acc else acc <> [r.mr-head]) [] rules
+      edges = concat-map (\r ->
+        map (\p -> RelEdge r.mr-head p.rp-canonical EdgePos r.mr-full (Span 0 0 1 1))
+          (filter (\p -> elem p.rp-canonical heads) r.mr-premises)) rules
+      sccs = stratify-graph heads edges
+  in filter-map (\scc ->
+       let rs = filter (\r -> elem r.mr-head scc.scc-nodes) rules
+       in case rs of
+            [] -> None
+            _ -> Some (scc.scc-nodes, scc.scc-is-rec, rs)) sccs
 
 max-limit-of: List MetaRuleInfo -> Nat
 max-limit-of rules = foldl (\best r -> if r.mr-limit > best then r.mr-limit else best) 64 rules
@@ -656,53 +688,52 @@ max-limit-of rules = foldl (\best r -> if r.mr-limit > best then r.mr-limit else
 #[diverges]
 run-stratum-loop:
   Nat -> Nat -> Nat ->
+  List String ->
   List MetaRuleInfo ->
-  List (List (String, MetaVal)) ->
+  HashMap String (List (List (String, MetaVal))) ->
   EngineState ->
   (EngineState, Nat, List MetaRuleInfo)
-run-stratum-loop sidx iter limit rules delta es =
-  if iter > limit then (es, iter - 1, rules)
+run-stratum-loop sidx iter limit stratum-tbls rules delta-map es =
+  if iter > limit then (es, limit, rules)
   else
     let use-delta = iter > 1
-        (es1, next-delta, any-new, stats1) = run-stratum-rules sidx iter use-delta delta rules es es [] False []
+        (es1, next-delta, any-new, stats1) = run-stratum-rules sidx iter use-delta stratum-tbls delta-map rules es es empty False []
     in if not any-new then (es1, iter, stats1)
-       else run-stratum-loop sidx (iter + 1) limit stats1 next-delta es1
+       else run-stratum-loop sidx (iter + 1) limit stratum-tbls stats1 next-delta es1
 
 run-stratum-rules:
-  Nat -> Nat -> Bool -> List (List (String, MetaVal)) ->
+  Nat -> Nat -> Bool ->
+  List String ->
+  HashMap String (List (List (String, MetaVal))) ->
   List MetaRuleInfo -> EngineState -> EngineState ->
-  List (List (String, MetaVal)) -> Bool ->
+  HashMap String (List (List (String, MetaVal))) -> Bool ->
   List MetaRuleInfo ->
-  (EngineState, List (List (String, MetaVal)), Bool, List MetaRuleInfo)
-run-stratum-rules sidx iter use-delta delta rules es-read es-write acc-delta changed stats-acc = case rules of
+  (EngineState, HashMap String (List (List (String, MetaVal))), Bool, List MetaRuleInfo)
+run-stratum-rules sidx iter use-delta stratum-tbls delta-map rules es-read es-write acc-delta changed stats-acc = case rules of
   [] -> (es-write, acc-delta, changed, reverse stats-acc)
   r : rest ->
-    let use-d = use-delta && is-rule-recursive r
-        (es1, added, did-change) =
-          if use-d && (case delta of [] -> True; _ -> False) then (es-write, [], False)
-          else fire-one-rule sidx iter use-d delta r es-read es-write
-        added-n = list-count added
-        r1 = MetaRuleInfo r.mr-name r.mr-module r.mr-full r.mr-dot r.mr-limit r.mr-head r.mr-premises r.mr-body r.mr-line (r.mr-iters + 1) (r.mr-derived + added-n)
-    in if use-delta && not (is-rule-recursive r) then
+    let is-rec = is-rule-in-stratum-rec stratum-tbls r in
+    if use-delta && not is-rec then
       -- Non-recursive base rule already ran on iter 1.
-      run-stratum-rules sidx iter use-delta delta rest es-read es-write acc-delta changed (r : stats-acc)
+      run-stratum-rules sidx iter use-delta stratum-tbls delta-map rest es-read es-write acc-delta changed (r : stats-acc)
     else
-      run-stratum-rules sidx iter use-delta delta rest es-read es1 (acc-delta <> added) (changed || did-change) (r1 : stats-acc)
+      let (es1, added, did-change) = fire-one-rule sidx iter use-delta stratum-tbls delta-map r es-read es-write
+          added-n = list-count added
+          r1 = MetaRuleInfo r.mr-name r.mr-module r.mr-full r.mr-dot r.mr-limit r.mr-head r.mr-premises r.mr-body r.mr-line (r.mr-iters + 1) (r.mr-derived + added-n)
+          prev-head-delta = case hash-map/lookup r.mr-head acc-delta of Some xs -> xs; None -> []
+          acc-delta1 = case added of
+            [] -> acc-delta
+            _ -> hash-map/insert r.mr-head (prev-head-delta <> added) acc-delta
+      in run-stratum-rules sidx iter use-delta stratum-tbls delta-map rest es-read es1 acc-delta1 (changed || did-change) (r1 : stats-acc)
 
-run-all-strata: List (String, List MetaRuleInfo) -> Nat -> EngineState -> List MetaStratum -> List MetaRuleInfo -> (EngineState, List MetaStratum, List MetaRuleInfo)
+run-all-strata: List (List String, Bool, List MetaRuleInfo) -> Nat -> EngineState -> List MetaStratum -> List MetaRuleInfo -> (EngineState, List MetaStratum, List MetaRuleInfo)
 run-all-strata groups sidx es st-acc r-acc = case groups of
   [] -> (es, reverse st-acc, r-acc)
-  (head-tbl, rs) : rest ->
-    let rec = any-recursive rs
-        limit = max-limit-of rs
-        (es1, iters, rs1) = run-stratum-loop sidx 1 limit rs [] es
-        st = MetaStratum sidx [head-tbl] (map (\r -> r.mr-full) rs) rec iters
+  (stratum-tbls, is-rec, rs) : rest ->
+    let limit = max-limit-of rs
+        (es1, iters, rs1) = run-stratum-loop sidx 1 limit stratum-tbls rs empty es
+        st = MetaStratum sidx stratum-tbls (map (\r -> r.mr-full) rs) is-rec iters
     in run-all-strata rest (sidx + 1) es1 (st : st-acc) (r-acc <> rs1)
-
-any-recursive: List MetaRuleInfo -> Bool
-any-recursive rs = case rs of
-  [] -> False
-  r : rest -> is-rule-recursive r || any-recursive rest
 
 -- ---------------------------------------------------------------------------
 -- Public entry point
@@ -722,6 +753,7 @@ builtin-reflection-schemas =
     , "meta/functions"
     , "meta/instances"
     , "meta/attrs"
+    , "meta/alloc-sites"
     ]
 
 #[diverges]
@@ -756,7 +788,7 @@ run-meta-engine prog src-text =
       refl-store = populate-reflection-tables prog empty-table-store
       (store0, traces0) = seed-all-facts fn-env smap prog.modules refl-store empty
       es0 = init-engine-state all-schemas fn-env store0 traces0
-      groups = group-strata rules0 0 []
+      groups = stratify-rule-groups rules0
       (es1, strata, rules1) = run-all-strata groups 0 es0 [] []
       final-store = foldl (\st (k, rs) -> table-replace-rows k (reverse rs) st) store0 (to-list es1.es-rows)
       sorted-rows = foldl (\m (k, rs) -> hash-map/insert k (sort-meta-rows rs) m) empty (to-list es1.es-rows)
@@ -891,7 +923,7 @@ render-stats-text insp =
 render-rule-plan: MetaInspection -> String -> Result String String
 render-rule-plan insp want =
   case find-rule-by-name want insp.mi-rules of
-    None -> Err ("unknown meta rule `" <> want <> "`")
+    None -> explain-rel-plan (build-fn-env insp.mi-program) insp.mi-program insp.mi-store want
     Some r ->
       let head-line = "rule " <> r.mr-dot <> " -> " <> r.mr-head
           prem-lines = map (\p ->

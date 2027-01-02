@@ -63,7 +63,7 @@ and the type's home carries its `Eq`/`Ord`/`Hash` instance family.
 # Types
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L78" title="View source at line 78">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L81" title="View source at line 81">Source</a></span></div>
 <div class="doc-body">
 
 Why a rational is not a value or is not invertible: both refusals
@@ -75,7 +75,7 @@ faulted.
 </article>
 
 <article class="doc-entry" id="t-Rational">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rational</strong></code><span class="doc-sig-links"><a href="#t-Rational" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L72" title="View source at line 72">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rational</strong></code><span class="doc-sig-links"><a href="#t-Rational" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L75" title="View source at line 75">Source</a></span></div>
 <div class="doc-body">
 
 The rational number: `Rat n d` is `n/d`, `d` strictly positive and
@@ -91,7 +91,7 @@ satisfies the invariant.
 # Values
 
 <article class="doc-entry" id="v-add">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-add" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L144" title="View source at line 144">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-add" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L145" title="View source at line 145">Source</a></span></div>
 <div class="doc-body">
 
 Exact arithmetic: one cross-product over the bignum, then one
@@ -102,7 +102,7 @@ resolves the sign the addition itself cannot introduce.
 </article>
 
 <article class="doc-entry" id="v-cmp">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ordering/#t-Ordering" title="data/ordering.Ordering">Ordering</a></code><span class="doc-sig-links"><a href="#v-cmp" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L172" title="View source at line 172">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cmp</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/ordering/#t-Ordering" title="data/ordering.Ordering">Ordering</a></code><span class="doc-sig-links"><a href="#v-cmp" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L173" title="View source at line 173">Source</a></span></div>
 <div class="doc-body">
 
 Order by cross multiplication: both denominators are positive, so
@@ -114,11 +114,11 @@ and the instance below derives the operators from it.
 </article>
 
 <article class="doc-entry" id="v-denominator">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">denominator</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-denominator" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L132" title="View source at line 132">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">denominator</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-denominator" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L133" title="View source at line 133">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-div">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">div</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Error" title="data/rational.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-div" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L163" title="View source at line 163">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">div</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Error" title="data/rational.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-div" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L164" title="View source at line 164">Source</a></span></div>
 <div class="doc-body">
 
 Division, the one partial operation: a zero divisor (a zero
@@ -129,7 +129,7 @@ product `n1*d2 / d1*n2` normalises.
 </article>
 
 <article class="doc-entry" id="v-from-int">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-from-int" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L138" title="View source at line 138">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">from-int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-from-int" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L139" title="View source at line 139">Source</a></span></div>
 <div class="doc-body">
 
 The integer embedding `x/1`, already normalised (1 is coprime to
@@ -139,15 +139,15 @@ every integer).
 </article>
 
 <article class="doc-entry" id="v-mul">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-mul" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L156" title="View source at line 156">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mul</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-mul" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L157" title="View source at line 157">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-numerator">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numerator</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-numerator" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L128" title="View source at line 128">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">numerator</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a></code><span class="doc-sig-links"><a href="#v-numerator" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L129" title="View source at line 129">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-rational">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rational</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Error" title="data/rational.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-rational" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L123" title="View source at line 123">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rational</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/int/" title="Int">Int</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Error" title="data/rational.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-rational" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L124" title="View source at line 124">Source</a></span></div>
 <div class="doc-body">
 
 The smart constructor and the only general route to a `Rational`:
@@ -158,15 +158,15 @@ normalises.
 </article>
 
 <article class="doc-entry" id="v-render-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Error" title="data/rational.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-error" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L208" title="View source at line 208">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">render-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Error" title="data/rational.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-render-error" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L209" title="View source at line 209">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-sub">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-sub" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L150" title="View source at line 150">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sub</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a></code><span class="doc-sig-links"><a href="#v-sub" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L151" title="View source at line 151">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-to-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-to-f64" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L181" title="View source at line 181">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-to-f64" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L182" title="View source at line 182">Source</a></span></div>
 <div class="doc-body">
 
 The value as a machine float (see the boundary note in the
@@ -176,7 +176,7 @@ header).
 </article>
 
 <article class="doc-entry" id="v-to-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L204" title="View source at line 204">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">to-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/rational/#t-Rational" title="data/rational.Rational">Rational</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-to-string" title="Permalink">#</a><a href="/packages/stdlib/data/rational/source/#L205" title="View source at line 205">Source</a></span></div>
 <div class="doc-body">
 
 The reduced rendering `n/d`: `1/2` for `Rational(1,2)`, `-1/2` for

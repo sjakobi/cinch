@@ -47,6 +47,7 @@ import data/string hiding (
 )
 import data/wide
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 import prim/simd-ext
 

@@ -24,11 +24,13 @@ import data/core
 import data/machine
 import data/option
 import engine/mem/slab (
-  RawSlab, raw-new, raw-slab-destroy, raw-slab-is-valid, raw-alloc, raw-free, raw-is-live,
-  raw-slab-slot-addr, raw-live-count)
+  RawSlab, raw-alloc, raw-free, raw-is-live, raw-live-count, raw-new, raw-slab-destroy,
+  raw-slab-is-valid, raw-slab-slot-addr
+)
 import engine/ring/spsc (
-  PopEnvelope, CoreMesh, pop-envelope-empty, pop-envelope-is-some, off-head, off-cached-tail, off-tail,
-  off-cached-head, off-slots)
+  CoreMesh, PopEnvelope, off-cached-head, off-cached-tail, off-head, off-slots, off-tail,
+  pop-envelope-empty, pop-envelope-is-some
+)
 import engine/types
 import net/http/web-socket/frame
 import prim/atomic
@@ -203,7 +205,6 @@ data Hub = {
   hub-mesh-base: I64,
   hub-mesh-cap: I64,
   hub-mesh-stride: I64,
-
 }
 -- | Unboxed POD summary returned by `ws-hub-publish`.
 #[repr(C, value)]
@@ -213,7 +214,6 @@ data PublishStats = {
   remote-dropped: U32,
   pad: U32,
   seq: U64,
-
 }
 -- | Unboxed POD summary returned by `ws-hub-drain-remote`.
 #[repr(C, value)]
@@ -223,7 +223,6 @@ data DrainStats = {
   drain-last-topic: U32,
   drain-pad: U32,
   drain-max-latency-ns: U64,
-
 }
 -- | Unboxed POD control-frame response action returned by `ws-hub-handle-control-dma`.
 #[repr(C, value)]
@@ -232,7 +231,6 @@ data CtrlAction = {
   ctrl-pad0: U8,
   ctrl-close-code: U16,
   ctrl-tx-len: U32,
-
 }
 -- | Unboxed POD snapshot of a subscriber connection's delivery telemetry.
 #[repr(C, value)]
@@ -245,7 +243,6 @@ data ConnStats = {
   cs-bytes-sent: U64,
   cs-last-seq: U64,
   cs-last-payload-addr: U64,
-
 }
 #[inline(always)]
 #[no-alloc]

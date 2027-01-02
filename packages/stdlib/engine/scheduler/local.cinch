@@ -1,0 +1,128 @@
+-- | Pure-Cinch single-threaded share-nothing cooperative scheduler built over
+-- `!Share` `prim/fiber.Fiber` and `effect/scheduler.Waker`
+-- (`engine/scheduler/local`).
+--
+-- Keeps every captured closure and fiber frame strictly thread-local (zero
+-- `cinch_mark_mt` calls, `atomic_rc_count == 0`). Tasks yield cooperatively
+-- via `Yielder` or suspend until a `Waker` fires and pushes their task ID back
+-- onto the local ready queue.
+
+import algebra/semigroup
+import data/bool
+import data/list (Cons, List, Nil, reverse)
+import data/machine
+import data/nat
+import data/option (None, Option, Some)
+import effect/scheduler (Waker, make-waker, wake)
+import prim/fiber (Yielder, make-stepper, yield)
+
+export LocalRuntime, new, spawn, make-task-waker, yield-task, run-all, pending-count
+
+foreign import ccall "cinch.runtime.slotsNew" cell-new-raw: forall a. U64 -> Array a
+foreign import ccall "cinch.runtime.slotsRead" cell-read-raw: forall a. Array a -> U64 -> a
+foreign import ccall "cinch.runtime.slotsWrite" cell-write-raw: forall a. Array a -> U64 -> a -> Unit
+foreign import ccall "cinch.runtime.slotsTake" cell-take-raw: forall a. Array a -> U64 -> a
+
+cell-new: forall a. a -> Array a
+cell-new x =
+  let c = cell-new-raw 1 in
+  case cell-write-raw c 0 x of
+    _ -> c
+
+cell-get: forall a. Array a -> a
+cell-get c = cell-read-raw c 0
+
+cell-set: forall a. Array a -> a -> Unit
+cell-set c x = cell-write-raw c 0 x
+
+-- | Stored entry in the local scheduler's runnable list. Each spawned `%1`
+-- `Fiber Unit` is held uniquely inside its `drive-step` closure so `LocalRuntime`
+-- stays `%many` (callable across `spawn`, `make-task-waker`, and `run-all`).
+data TaskSlot
+  | MkTaskSlot: I64 -> (Unit -> [IO] Bool) -> TaskSlot
+
+-- | Share-nothing cooperative local runtime.
+data LocalRuntime = {
+  next-id: Array I64,
+  ready: Array (List I64),
+  tasks: Array (List TaskSlot),
+  completed: Array I64,
+}
+
+new: [IO] LocalRuntime
+new = LocalRuntime {
+  next-id = cell-new 1,
+  ready = cell-new Nil,
+  tasks = cell-new Nil,
+  completed = cell-new 0,
+}
+
+enqueue-ready: LocalRuntime -> I64 -> [IO] Unit
+enqueue-ready rt id =
+  let q = cell-take-raw rt.ready 0 in
+  cell-set rt.ready (q <> Cons id Nil)
+
+dequeue-ready: LocalRuntime -> [IO] Option I64
+dequeue-ready rt =
+  let q = cell-take-raw rt.ready 0 in
+  case q of
+    Nil ->
+      let _ = cell-set rt.ready Nil in None
+    Cons id rest ->
+      let _ = cell-set rt.ready rest in Some id
+
+-- | Spawn a `!Share` local task returning `Unit` onto `rt`'s ready queue.
+spawn: LocalRuntime -> (Yielder -> [IO] Unit) -> [IO] I64
+spawn rt body = do
+  let id = cell-get rt.next-id
+  let _ = cell-set rt.next-id (wrapping-add-i64 id 1)
+  drive-step <- make-stepper body
+  let ts = cell-take-raw rt.tasks 0
+  let _ = cell-set rt.tasks (Cons (MkTaskSlot id drive-step) ts)
+  _ <- enqueue-ready rt id
+  id
+
+-- | Create a `Waker` that re-enqueues `task-id` on `rt` when fired.
+make-task-waker: LocalRuntime -> I64 -> [IO] Waker
+make-task-waker rt task-id =
+  make-waker (\_ -> enqueue-ready rt task-id)
+
+-- | Cooperatively yield the active local fiber back to `rt`.
+yield-task: LocalRuntime -> I64 -> Yielder -> [IO] Unit
+yield-task rt task-id y = do
+  _ <- enqueue-ready rt task-id
+  yield y
+
+find-task-step: List TaskSlot -> I64 -> Option (Unit -> [IO] Bool)
+find-task-step ts wanted = case ts of
+  Nil -> None
+  Cons (MkTaskSlot id fn) rest ->
+    if eq-i64 id wanted then Some fn else find-task-step rest wanted
+
+pending-count: LocalRuntime -> [IO] I64
+pending-count rt = count-list (cell-get rt.ready)
+
+count-list: List I64 -> I64
+count-list xs = case xs of
+  Nil -> 0
+  Cons _ rest -> wrapping-add-i64 1 (count-list rest)
+
+-- | Drive all ready `!Share` fibers until the ready queue is empty.
+-- Returns the number of fibers that ran to `Done`.
+#[diverges]
+run-all: LocalRuntime -> [IO] I64
+run-all rt = do
+  next <- dequeue-ready rt
+  case next of
+    None -> cell-get rt.completed
+    Some id ->
+      case find-task-step (cell-get rt.tasks) id of
+        None -> run-all rt
+        Some drive-step -> do
+          finished <- drive-step ()
+          case finished of
+            True -> do
+              let done = cell-get rt.completed
+              let _ = cell-set rt.completed (wrapping-add-i64 done 1)
+              run-all rt
+            False -> run-all rt

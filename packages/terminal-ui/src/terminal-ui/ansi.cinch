@@ -343,7 +343,6 @@ skip-esc-intermediate bs i =
 -- Stripping & ANSI-aware visible width
 -- ------------------------------------------------------------------
 
-#[diverges]
 strip-ansi-loop: Bytes -> Nat -> Nat -> Builder -> Builder
 strip-ansi-loop bs i len acc =
   if i >= len then acc

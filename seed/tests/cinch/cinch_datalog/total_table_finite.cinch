@@ -1,0 +1,98 @@
+-- expect: run 0
+import category/foldable (Halt, fold-until, foldl, foldr, to-list)
+import data/finite (Finite)
+import data/list as list
+import data/query as query
+import data/table (
+  Closed, Open, Table, TotalTable, close-total, lookup-total, open, total-size, total-to-table
+)
+
+data Role
+  | Guest
+  | Member
+  | Admin
+  deriving (Eq, Finite)
+
+data RolePolicy = {
+  role: Role,
+  quota: Int,
+  can-write: Bool,
+} deriving (Eq)
+
+data TierLimit = {
+  key: (Role, Bool),
+  limit: Int,
+} deriving (Eq)
+
+raw-policies: Table Open RolePolicy
+raw-policies = open
+
+meta insert raw-policies
+  [ RolePolicy { role = Admin, quota = 100, can-write = True }
+  , RolePolicy { role = Guest, quota = 5, can-write = False }
+  ]
+
+-- Distributed + idempotent duplicate insert for `Admin`.
+meta insert raw-policies
+  [ RolePolicy { role = Member, quota = 25, can-write = True }
+  , RolePolicy { role = Admin, quota = 100, can-write = True }
+  ]
+
+role-policies: TotalTable Role RolePolicy
+role-policies = close-total (.role) raw-policies
+
+raw-tiers: Table Open TierLimit
+raw-tiers = open
+
+meta insert raw-tiers $ do
+  p <- raw-policies
+  burst <- [False, True]
+  pure (TierLimit {
+    key = (p.role, burst),
+    limit = if burst then p.quota * 2 else p.quota,
+  })
+
+tier-limits: TotalTable (Role, Bool) TierLimit
+tier-limits = close-total (.key) raw-tiers
+
+closed-policies: Table Closed RolePolicy
+closed-policies = total-to-table role-policies
+
+quota-for: Role -> Int
+quota-for r = (lookup-total r role-policies).quota
+
+writable-quotas: query/Query Int
+writable-quotas = do
+  p <- role-policies
+  query/guard p.can-write
+  pure p.quota
+
+main: Int
+main =
+  let admin-p = lookup-total Admin role-policies
+      guest-p = lookup-total Guest role-policies
+      member-q = quota-for Member
+      burst-admin = (lookup-total (Admin, True) tier-limits).limit
+      steady-guest = (lookup-total (Guest, False) tier-limits).limit
+      folded-n = list/length-nat (to-list role-policies)
+      closed-sum = foldl (\n p -> n + p.quota) 0 closed-policies
+      total-sum = foldr (\p n -> p.quota + n) 0 role-policies
+      first-quota = fold-until (\_ p -> Halt p.quota) 0 role-policies
+      closed-writers = query/count (query/by (.can-write) True closed-policies)
+  in if admin-p.quota == 100
+        && admin-p.can-write
+        && guest-p.quota == 5
+        && not guest-p.can-write
+        && member-q == 25
+        && burst-admin == 200
+        && steady-guest == 5
+        && total-size role-policies == 3
+        && total-size tier-limits == 6
+        && folded-n == 3
+        && closed-sum == 130
+        && total-sum == closed-sum
+        && first-quota == 5
+        && query/count writable-quotas == 2
+        && closed-writers == 2
+     then 0
+     else 1

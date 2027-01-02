@@ -107,7 +107,6 @@
 -- Module scheme (design/base-library.md): `Effect.*` is the effect
 -- system's vocabulary.
 
-import data/string as string
 import algebra/arithmetic
 import data/bytes
 import data/list
@@ -116,9 +115,13 @@ import data/nat
 import data/option hiding (from-list, map)
 import data/path (Path, to-string)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import effect/throw (Throw)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import effect/dispose (Dispose)
+import effect/throw (Throw)
 import relation/eq
 
 export Error (..)
@@ -126,7 +129,6 @@ export Pty (..), pty-handle
 export Command (..), command, command-with-env
 export open, spawn, write, read, wait, close, resize
 export PtyEffect, Handle (..), open!, read!, write!, close!
-
 
 -- What went wrong before the child's own exit code could exist. The
 -- constructors correspond one for one to the platform layer's shared

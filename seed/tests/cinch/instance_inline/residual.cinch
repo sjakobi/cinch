@@ -1,0 +1,21 @@
+-- expect: run 42
+-- Multi-clause methods reach code generation even in a release build.
+data Flag | On | Off
+signature Value a
+  score: a -> Int
+  offset: a -> Int
+
+#[inline(always)]
+instance Value_Flag: Value Flag
+  #[inline]
+  offset On = 2
+  offset Off = 1
+  score On = 40
+  score Off = 0
+
+#[noinline]
+answer: Flag -> Int
+answer flag = score flag + offset flag
+
+main: Int
+main = answer On

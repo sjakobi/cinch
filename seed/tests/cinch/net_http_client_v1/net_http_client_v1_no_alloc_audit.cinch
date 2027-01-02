@@ -7,6 +7,7 @@ import net/http/v1/parser (
   resp-flag-keep-alive, response-view-has-header, response-view-has-flag, response-view-header-at,
   response-view-reason-span, parse-response-dma)
 import net/http/v1/conn
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-client-hot-path: I64 -> I64 -> I64 -> I64 -> I64 -> I64 -> [MVar] U32

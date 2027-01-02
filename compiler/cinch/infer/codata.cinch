@@ -4,7 +4,7 @@
 import algebra/semigroup
 import cinch/ast (
   DCorec, DDecl, DFun, DGeneratedGroup, DProof, DSig, Decl, EAlt, EAltsEnd, EAnn, EApp, EArg, EBin, EBind,
-  EBinding, ECase, ECon, EDo, EDoLet, EFamilyCon, EForall, EForget, EGuarded, EHandle, EHandler,
+  EAttr, EBinding, ECase, ECon, EDo, EDoLet, EFamilyCon, EForall, EForget, EGuarded, EHandle, EHandler,
   EHandlerClause, EIf, ELam, ELet, ELetRec, ELetScope, EList, ELocalGroup, ELocalMemo,
   ELocalSignature, ELocalStrict, EMap, ENeg, EProject, EQuote, ERange, ERecord, ERecordField,
   ESplice, ESupplied, ETuple, EUsing, EVar, EWith, Expr, Pat, TApp, TArg, TArgsEnd, TForall, TFun,
@@ -100,6 +100,7 @@ constructs-observations: String -> Expr -> Bool
 constructs-observations owner expression = case expression of
   ERecord _ name _ -> owner == name
   EForget _ _ body -> constructs-observations owner body
+  EAttr _ _ body -> constructs-observations owner body
   EAnn _ body _ -> constructs-observations owner body
   ELam _ _ body -> constructs-observations owner body
   EForall _ _ body -> constructs-observations owner body
@@ -195,6 +196,7 @@ guarded-recursive-reference records group productive diverges position flow expr
         (guarded-recursive-reference records group productive diverges position (if is-delayed-result flow then flow else NoGuardFlow) first)
         (guarded-recursive-reference records group productive diverges position NoGuardFlow second)
     EForget _ _ body -> guarded-recursive-reference records group productive diverges position flow body
+    EAttr _ _ body -> guarded-recursive-reference records group productive diverges position flow body
     EAnn _ body _ -> guarded-recursive-reference records group productive diverges position flow body
     EIf _ condition yes no ->
       first-guard-error

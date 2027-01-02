@@ -12,11 +12,11 @@
 --   * Rotating 2-generation DMA Bloom filter (`AntiReplayFilter`) rejecting
 --     duplicate 0-RTT ticket nonces in O(1) with zero heap allocations (`#[no-alloc]`).
 
-import crypto/tls as tls
 import crypto/aes
 import crypto/chacha20-poly1305
 import crypto/kdf as kdf
-import crypto/tls (CipherSuite, Aes128GcmSha256, Aes256GcmSha384, hkdf-expand-label)
+import crypto/tls (Aes128GcmSha256, Aes256GcmSha384, CipherSuite, hkdf-expand-label)
+import crypto/tls as tls
 import data/bool
 import data/bytes
 import data/bytes/build as build
@@ -25,7 +25,10 @@ import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, empty)
+import data/string hiding (
+  compare, concat, empty, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at,
+  length, load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import engine/types
 import prim/atomic
 
@@ -65,7 +68,6 @@ data PacketKeys = {
   key: Bytes,
   iv: Bytes,
   hp: Bytes,
-
 }
 expand-or-empty: CipherSuite -> Bytes -> String -> Nat -> Bytes
 expand-or-empty suite secret label out-len =
@@ -228,7 +230,6 @@ data TransportParams = {
   tp-max-ack-delay: U64,
   tp-active-connection-id-limit: U64,
   tp-max-datagram-frame-size: U64,
-
 }
 -- | RFC 9000 §18.2 default transport parameters (with RFC 9221 datagrams disabled = 0).
 transport-params-default: TransportParams
@@ -550,7 +551,6 @@ data AntiReplayFilter = {
   ar-window-ns: U64,
   ar-words-per-gen: U32,
   ar-word-mask: U32,
-
 }
 #[inline(always)]
 #[no-alloc]

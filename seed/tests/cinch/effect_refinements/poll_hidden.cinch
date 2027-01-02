@@ -1,0 +1,1 @@
+if {{poll}} () then 0 else letrec go u = go u in go ()

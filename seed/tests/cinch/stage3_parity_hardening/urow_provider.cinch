@@ -1,0 +1,41 @@
+import effect/dispose (Dispose)
+
+export RuntimeGuard (..), PureGuard (..), TagRow, row-tag
+export Dispose_RuntimeGuard, Dispose_PureGuard, TagRow_IO, TagRow_Pure, TagRow_Open
+
+data RuntimeGuard
+  | MkRuntimeGuard: Int -> RuntimeGuard
+
+data PureGuard
+  | MkPureGuard: Int -> PureGuard
+
+signature TagRow a (e: Row)
+  row-tag: a -> Int
+
+data IoTag
+  | MkIoTag
+
+data PureTag
+  | MkPureTag
+
+data OpenTag
+  | MkOpenTag
+
+export IoTag (..), PureTag (..), OpenTag (..)
+
+instance TagRow_IO: TagRow IoTag [IO]
+  row-tag _ = 17
+
+instance TagRow_Pure: TagRow PureTag []
+  row-tag _ = 15
+
+instance TagRow_Open: forall (e: Row). TagRow OpenTag [IO, ..e]
+  row-tag _ = 10
+
+instance Dispose_RuntimeGuard: Dispose RuntimeGuard [IO]
+  dispose g = case g of
+    MkRuntimeGuard _ -> ()
+
+instance Dispose_PureGuard: Dispose PureGuard []
+  dispose g = case g of
+    MkPureGuard _ -> ()

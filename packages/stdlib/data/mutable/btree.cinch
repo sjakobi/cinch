@@ -62,6 +62,7 @@ foreign import ccall "cinch.runtime.slotsWrite" slots-write: forall a. Array a -
 foreign import ccall "cinch.runtime.slotsTake" slots-take: forall a. Array a -> U64 -> a
 foreign import ccall "cinch.runtime.slotsMove" slots-move: forall a. Array a -> U64 -> Array a -> U64 -> U64 -> Unit
 foreign import ccall "cinch.runtime.slotsClear" slots-clear: forall a. Array a -> U64 -> U64 -> Unit
+foreign import ccall "cinch.runtime.slotsGrow" slots-grow: forall a. Array a -> Usize -> Array a
 
 -- The pool: node words, key slots, value slots.
 data Pool k v
@@ -159,6 +160,16 @@ fresh-pool cap =
   let zeroed = slots-clear ns 0 (slots-len ns) in
   Pool ns (slots-new (wrapping-mul-u64 cap most)) (slots-new (wrapping-mul-u64 cap most))
 
+-- Grow every backing array in the pool via `slots-grow`, preserving birth
+-- `owner` + `horizon` and enabling in-place tip growth when uniquely owned.
+grow-pool: forall k v. Pool k v -> U64 -> Pool k v
+grow-pool old newcap = case old of
+  Pool ns ks vs ->
+    let ns2 = slots-grow ns (saturating-u64-to-usize (wrapping-mul-u64 newcap stride)) in
+    let ks2 = slots-grow ks (saturating-u64-to-usize (wrapping-mul-u64 newcap most)) in
+    let vs2 = slots-grow vs (saturating-u64-to-usize (wrapping-mul-u64 newcap most)) in
+    Pool ns2 ks2 vs2
+
 -- Make sure `need` nodes can be allocated without the pool moving:
 -- every operation that allocates reserves first, so the arrays it holds
 -- stay the current ones for its whole run.
@@ -172,20 +183,11 @@ reserve-nodes t need = case t of
       let doubled = wrapping-add-u64 cap cap in
       let wanted = add hw need in
       let newcap = if lt-u64 doubled wanted then wanted else doubled in
-      let old = slots-read c 0 in
-      let fresh = fresh-pool newcap in
-      let moved = move-pool old fresh hw in
+      let old = slots-take c 0 in
+      let fresh = grow-pool old newcap in
       let installed = slots-write c 0 fresh in
       set-meta m 6 newcap
     else ()
-
-move-pool: forall k v. Pool k v -> Pool k v -> U64 -> Unit
-move-pool old fresh hw = case old of
-  Pool ns ks vs -> case fresh of
-    Pool ns2 ks2 vs2 ->
-      let a = slots-move ns2 0 ns 0 (wrapping-mul-u64 hw stride) in
-      let b = slots-move ks2 0 ks 0 (wrapping-mul-u64 hw most) in
-      slots-move vs2 0 vs 0 (wrapping-mul-u64 hw most)
 
 -- A node (empty, with the given leaf flag) from the free list or the
 -- high water mark. The caller reserved it.

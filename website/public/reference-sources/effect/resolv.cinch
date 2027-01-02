@@ -54,8 +54,6 @@
 --   no ordering guarantee: the answers are the resolver's own order,
 --     and nothing here sorts or deduplicates them.
 
-import effect/net as net
-import data/string as string
 import data/bool
 import data/bytes
 import data/ip-addr
@@ -63,14 +61,20 @@ import data/list
 import data/machine
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, concat, compare)
-import effect/net (TimedOut, Cancelled, net-resolve)
-import text/scan (string-index-of, string-starts-with, string-split-on, string-lines, string-split-at, string-drop)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import effect/net (Cancelled, TimedOut, net-resolve)
+import effect/net as net
+import text/scan (
+  string-drop, string-index-of, string-lines, string-split-at, string-split-on, string-starts-with
+)
 
 export Error, NotFound, PermissionDenied, InvalidArgument, IoError, MalformedAnswer
 export resolve, resolve-addresses
 export answer-addresses, answer-family-count, answer-has-family
-
 
 -- What went wrong, named. The four shared platform names are the
 -- boundary's own vocabulary (`Effect.Net`'s `NetError`, the codes

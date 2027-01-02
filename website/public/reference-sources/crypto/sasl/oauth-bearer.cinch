@@ -1,21 +1,24 @@
 -- | RFC 7628 SASL/OAUTHBEARER client encoder and server parser.
 
-import data/list as list
-import data/string as string
-import data/bytes as bytes
 import algebra/arithmetic
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
+import data/bytes-builder (BytesBuilder, finish, push-bytes, push-u8, with-capacity)
 import data/bytes/build as build
-import data/bytes-builder (BytesBuilder, with-capacity, push-u8, push-bytes, finish)
 import data/char
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice-bytes)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice-bytes
+)
+import data/string as string
 
 export oauthbearer-mechanism-name
 export Config (..), Parsed (..)
@@ -29,13 +32,11 @@ data Config = {
   token: String,
   authzid: Option String,
   extensions: list/List (String, String),
-
 }
 data Parsed = {
   authzid: Option String,
   token: String,
   extensions: list/List (String, String),
-
 }
 push-extensions: BytesBuilder %1 -> list/List (String, String) -> BytesBuilder
 push-extensions bb xs = case xs of

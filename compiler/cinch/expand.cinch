@@ -65,6 +65,7 @@ expr-hygiene-depth e = case e of
   ECase s scrut alts -> 2 + max-nat (expr-hygiene-depth scrut) (expr-hygiene-depth alts)
   EGuarded s guard body -> 1 + max-nat (expr-hygiene-depth guard) (expr-hygiene-depth body)
   EForget s atoms x -> 1 + expr-hygiene-depth x
+  EAttr s _ x -> 1 + expr-hygiene-depth x
   EAnn s x ty -> 1 + expr-hygiene-depth x
   EForall s vs body -> 1 + expr-hygiene-depth body
   EUsing s bounds body -> 1 + expr-hygiene-depth body
@@ -131,6 +132,7 @@ term-has-macro-call e = case e of
   ECase s scrut alts -> term-has-macro-call scrut || term-has-macro-call alts
   EGuarded s guard body -> term-has-macro-call guard || term-has-macro-call body
   EForget s atoms x -> term-has-macro-call x
+  EAttr s _ x -> term-has-macro-call x
   EAnn s x ty -> term-has-macro-call x
   EForall s vs body -> term-has-macro-call body
   EUsing s bounds body -> term-has-macro-call body
@@ -346,6 +348,7 @@ walk-children visit e state = case e of
   ELetScope s body -> walk-one visit (ELetScope s) body state
   ELocalSignature s name ty rest -> walk-one visit (ELocalSignature s name ty) rest state
   EForget s atoms x -> walk-one visit (\y -> EForget s atoms y) x state
+  EAttr s attr x -> walk-one visit (\y -> EAttr s attr y) x state
   EAnn s x ty -> walk-one visit (\y -> EAnn s y ty) x state
   EForall s vs body -> walk-one visit (EForall s vs) body state
   EUsing s bounds body -> walk-one visit (EUsing s bounds) body state
@@ -492,6 +495,7 @@ hygiene-spellings-walk term changes =
     ELetScope s body -> hygiene-spellings-walk body found
     ELocalSignature s name ty rest -> hygiene-spellings-walk rest found
     EForget s atoms x -> hygiene-spellings-walk x found
+    EAttr s _ x -> hygiene-spellings-walk x found
     EAnn s x ty -> hygiene-spellings-walk x found
     EForall s vs body -> hygiene-spellings-walk body found
     EUsing s bounds body -> hygiene-spellings-walk body found
@@ -823,6 +827,8 @@ hygiene-f fuel roles fix e renames serial =
         (renamed-body, after) -> (EGuarded s renamed-guard renamed-body, after)
     EForget s atoms x -> case hygiene-f (fuel - 1) roles fix x renames serial of
       (renamed, after) -> (EForget s (rename-type-references renames atoms) renamed, after)
+    EAttr s attr x -> case hygiene-f (fuel - 1) roles fix x renames serial of
+      (renamed, after) -> (EAttr s attr renamed, after)
     EAnn s x ty -> case hygiene-f (fuel - 1) roles fix x renames serial of
       (renamed, after) -> (EAnn s renamed (rename-type-references renames ty), after)
     EForall s vs body -> case hygiene-f (fuel - 1) roles fix body renames serial of
@@ -1063,6 +1069,9 @@ fill-splices-with-mode fuel mode e groups fix =
     EForget s atoms x -> case fill-splices-with-mode (fuel - 1) mode x groups fix of
       Err errors -> Err errors
       Ok filled -> Ok (EForget s atoms filled)
+    EAttr s attr x -> case fill-splices-with-mode (fuel - 1) mode x groups fix of
+      Err errors -> Err errors
+      Ok filled -> Ok (EAttr s attr filled)
     EAnn s x ty -> case fill-splices-with-mode (fuel - 1) mode x groups fix of
       Err errors -> Err errors
       Ok filled -> Ok (EAnn s filled ty)

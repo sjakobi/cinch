@@ -6,8 +6,8 @@
 -- Instances live with their type (Data.Map, Data.HashMap).
 
 import data/list hiding (map)
-export FromMap, from-map
 
+export FromMap, from-map
 
 signature FromMap m k v
   from-map: List (k, v) -> m

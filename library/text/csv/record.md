@@ -24,7 +24,7 @@ Open-prefix readers distinguish a complete row from input that may continue.
 # Types
 
 <article class="doc-entry" id="t-ByteRead">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ByteRead</strong></code><span class="doc-sig-links"><a href="#t-ByteRead" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L242" title="View source at line 242">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ByteRead</strong></code><span class="doc-sig-links"><a href="#t-ByteRead" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L247" title="View source at line 247">Source</a></span></div>
 <div class="doc-body">
 
 A lossless byte reader step retains completed arbitrary-byte fields and parse errors together.
@@ -34,7 +34,7 @@ A lossless byte reader step retains completed arbitrary-byte fields and parse er
 </article>
 
 <article class="doc-entry" id="t-ByteReader">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ByteReader</strong></code><span class="doc-sig-links"><a href="#t-ByteReader" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L256" title="View source at line 256">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ByteReader</strong></code><span class="doc-sig-links"><a href="#t-ByteReader" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L261" title="View source at line 261">Source</a></span></div>
 <div class="doc-body">
 
 An immutable lossless byte-input reader that cannot be mistaken for a validated text reader.
@@ -43,7 +43,7 @@ An immutable lossless byte-input reader that cannot be mistaken for a validated 
 </article>
 
 <article class="doc-entry" id="t-ByteRecord">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ByteRecord</strong></code><span class="doc-sig-links"><a href="#t-ByteRecord" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L113" title="View source at line 113">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ByteRecord</strong></code><span class="doc-sig-links"><a href="#t-ByteRecord" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L118" title="View source at line 118">Source</a></span></div>
 <div class="doc-body">
 
 Immutable arbitrary-byte fields with the same original source positions as text records.
@@ -53,7 +53,7 @@ Immutable arbitrary-byte fields with the same original source positions as text 
 </article>
 
 <article class="doc-entry" id="t-ConfigError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ConfigError</strong></code><span class="doc-sig-links"><a href="#t-ConfigError" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L54" title="View source at line 54">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">ConfigError</strong></code><span class="doc-sig-links"><a href="#t-ConfigError" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L59" title="View source at line 59">Source</a></span></div>
 <div class="doc-body">
 
 Invalid delimiter/comment configuration is rejected before reading or writing.
@@ -63,7 +63,7 @@ Invalid delimiter/comment configuration is rejected before reading or writing.
 </article>
 
 <article class="doc-entry" id="t-FieldPolicy">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FieldPolicy</strong></code><span class="doc-sig-links"><a href="#t-FieldPolicy" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L40" title="View source at line 40">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">FieldPolicy</strong></code><span class="doc-sig-links"><a href="#t-FieldPolicy" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L45" title="View source at line 45">Source</a></span></div>
 <div class="doc-body">
 
 A row's field-count rule, independent of text quoting and separators.
@@ -73,7 +73,7 @@ A row's field-count rule, independent of text quoting and separators.
 </article>
 
 <article class="doc-entry" id="t-Options">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Options</strong></code><span class="doc-sig-links"><a href="#t-Options" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L49" title="View source at line 49">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Options</strong></code><span class="doc-sig-links"><a href="#t-Options" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L54" title="View source at line 54">Source</a></span></div>
 <div class="doc-body">
 
 A validated immutable CSV dialect and parsing policy.
@@ -83,7 +83,7 @@ A validated immutable CSV dialect and parsing policy.
 </article>
 
 <article class="doc-entry" id="t-Read">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Read</strong></code><span class="doc-sig-links"><a href="#t-Read" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L233" title="View source at line 233">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Read</strong></code><span class="doc-sig-links"><a href="#t-Read" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L238" title="View source at line 238">Source</a></span></div>
 <div class="doc-body">
 
 One reader step distinguishes EOF, an unfinished open prefix and a row with optional error.
@@ -93,7 +93,7 @@ One reader step distinguishes EOF, an unfinished open prefix and a row with opti
 </article>
 
 <article class="doc-entry" id="t-Reader">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Reader</strong></code><span class="doc-sig-links"><a href="#t-Reader" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L251" title="View source at line 251">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Reader</strong></code><span class="doc-sig-links"><a href="#t-Reader" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L256" title="View source at line 256">Source</a></span></div>
 <div class="doc-body">
 
 Immutable in-memory reader with an original byte/line origin and explicit EOF policy.
@@ -103,7 +103,7 @@ Immutable in-memory reader with an original byte/line origin and explicit EOF po
 </article>
 
 <article class="doc-entry" id="t-Record">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Record</strong></code><span class="doc-sig-links"><a href="#t-Record" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L108" title="View source at line 108">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Record</strong></code><span class="doc-sig-links"><a href="#t-Record" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L113" title="View source at line 113">Source</a></span></div>
 <div class="doc-body">
 
 A row's immutable fields, original starting line and one-based byte positions.
@@ -113,7 +113,7 @@ A row's immutable fields, original starting line and one-based byte positions.
 </article>
 
 <article class="doc-entry" id="t-RecordError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RecordError</strong></code><span class="doc-sig-links"><a href="#t-RecordError" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L158" title="View source at line 158">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">RecordError</strong></code><span class="doc-sig-links"><a href="#t-RecordError" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L163" title="View source at line 163">Source</a></span></div>
 <div class="doc-body">
 
 CSV row errors retain original one-based physical lines and byte columns.
@@ -125,7 +125,7 @@ CSV row errors retain original one-based physical lines and byte columns.
 # Values
 
 <article class="doc-entry" id="v-byte-reader">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-byte-reader" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L261" title="View source at line 261">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-byte-reader" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L266" title="View source at line 266">Source</a></span></div>
 <div class="doc-body">
 
 Begin lossless reading of arbitrary CSV bytes, snapshotting the caller's mutable buffer.
@@ -134,7 +134,7 @@ Begin lossless reading of arbitrary CSV bytes, snapshotting the caller's mutable
 </article>
 
 <article class="doc-entry" id="v-byte-reader-at">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-at</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-byte-reader-at" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L265" title="View source at line 265">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-at</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-byte-reader-at" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L270" title="View source at line 270">Source</a></span></div>
 <div class="doc-body">
 
 Begin reading an arbitrary byte prefix with an original byte/line origin and explicit EOF status.
@@ -143,7 +143,7 @@ Begin reading an arbitrary byte prefix with an original byte/line origin and exp
 </article>
 
 <article class="doc-entry" id="v-byte-reader-configure">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-configure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-byte-reader-configure" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L308" title="View source at line 308">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-configure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-byte-reader-configure" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L313" title="View source at line 313">Source</a></span></div>
 <div class="doc-body">
 
 Reconfigure the next lossless byte record without discarding unread bytes or changing an earlier reader.
@@ -152,7 +152,7 @@ Reconfigure the next lossless byte record without discarding unread bytes or cha
 </article>
 
 <article class="doc-entry" id="v-byte-reader-input-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-input-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-byte-reader-input-offset" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L269" title="View source at line 269">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-input-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-byte-reader-input-offset" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L274" title="View source at line 274">Source</a></span></div>
 <div class="doc-body">
 
 Observe the original input offset after the last consumed raw physical line.
@@ -161,7 +161,7 @@ Observe the original input offset after the last consumed raw physical line.
 </article>
 
 <article class="doc-entry" id="v-byte-reader-next-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-next-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-byte-reader-next-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L273" title="View source at line 273">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-next-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-byte-reader-next-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L278" title="View source at line 278">Source</a></span></div>
 <div class="doc-body">
 
 Observe the next physical line in an immutable byte-reader continuation.
@@ -170,7 +170,7 @@ Observe the next physical line in an immutable byte-reader continuation.
 </article>
 
 <article class="doc-entry" id="v-byte-reader-options">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a></code><span class="doc-sig-links"><a href="#v-byte-reader-options" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L277" title="View source at line 277">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a></code><span class="doc-sig-links"><a href="#v-byte-reader-options" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L282" title="View source at line 282">Source</a></span></div>
 <div class="doc-body">
 
 Observe validated options and the field count inferred by prior byte records.
@@ -179,7 +179,7 @@ Observe validated options and the field count inferred by prior byte records.
 </article>
 
 <article class="doc-entry" id="v-byte-reader-read">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRead" title="text/csv/record.ByteRead">ByteRead</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a>)</code><span class="doc-sig-links"><a href="#v-byte-reader-read" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L639" title="View source at line 639">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRead" title="text/csv/record.ByteRead">ByteRead</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a>)</code><span class="doc-sig-links"><a href="#v-byte-reader-read" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L642" title="View source at line 642">Source</a></span></div>
 <div class="doc-body">
 
 Read the next lossless byte record, retaining complete fields beside later quote/count errors.
@@ -188,7 +188,7 @@ Read the next lossless byte record, retaining complete fields beside later quote
 </article>
 
 <article class="doc-entry" id="v-byte-reader-read-all">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-read-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRecord" title="text/csv/record.ByteRecord">ByteRecord</a>)</code><span class="doc-sig-links"><a href="#v-byte-reader-read-all" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L645" title="View source at line 645">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-reader-read-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteReader" title="text/csv/record.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRecord" title="text/csv/record.ByteRecord">ByteRecord</a>)</code><span class="doc-sig-links"><a href="#v-byte-reader-read-all" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L648" title="View source at line 648">Source</a></span></div>
 <div class="doc-body">
 
 Read all remaining byte records atomically, preserving arbitrary field bytes on success.
@@ -197,7 +197,7 @@ Read all remaining byte records atomically, preserving arbitrary field bytes on 
 </article>
 
 <article class="doc-entry" id="v-byte-record-field-position">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-record-field-position</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRecord" title="text/csv/record.ByteRecord">ByteRecord</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>)</code><span class="doc-sig-links"><a href="#v-byte-record-field-position" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L136" title="View source at line 136">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-record-field-position</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRecord" title="text/csv/record.ByteRecord">ByteRecord</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>)</code><span class="doc-sig-links"><a href="#v-byte-record-field-position" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L141" title="View source at line 141">Source</a></span></div>
 <div class="doc-body">
 
 Safely observe the one-based physical line and byte column of a zero-based raw field index.
@@ -206,7 +206,7 @@ Safely observe the one-based physical line and byte column of a zero-based raw f
 </article>
 
 <article class="doc-entry" id="v-byte-record-fields">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-record-fields</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRecord" title="text/csv/record.ByteRecord">ByteRecord</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-byte-record-fields" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-record-fields</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRecord" title="text/csv/record.ByteRecord">ByteRecord</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-byte-record-fields" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L123" title="View source at line 123">Source</a></span></div>
 <div class="doc-body">
 
 Return independent copies of every field, preserving invalid UTF-8 and embedded NUL bytes.
@@ -215,7 +215,7 @@ Return independent copies of every field, preserving invalid UTF-8 and embedded 
 </article>
 
 <article class="doc-entry" id="v-byte-record-start-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-record-start-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRecord" title="text/csv/record.ByteRecord">ByteRecord</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-byte-record-start-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L132" title="View source at line 132">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-record-start-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRecord" title="text/csv/record.ByteRecord">ByteRecord</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-byte-record-start-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L137" title="View source at line 137">Source</a></span></div>
 <div class="doc-body">
 
 Observe the starting physical line without decoding a field's bytes.
@@ -224,7 +224,7 @@ Observe the starting physical line without decoding a field's bytes.
 </article>
 
 <article class="doc-entry" id="v-byte-record-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-record-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRecord" title="text/csv/record.ByteRecord">ByteRecord</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Record" title="text/csv/record.Record">Record</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a>)</code><span class="doc-sig-links"><a href="#v-byte-record-text" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L208" title="View source at line 208">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">byte-record-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ByteRecord" title="text/csv/record.ByteRecord">ByteRecord</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Record" title="text/csv/record.Record">Record</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a>)</code><span class="doc-sig-links"><a href="#v-byte-record-text" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L213" title="View source at line 213">Source</a></span></div>
 <div class="doc-body">
 
 Convert raw fields to immutable text, preserving the valid field prefix on an encoding error.
@@ -234,7 +234,7 @@ A failed conversion points at the offending field's original start and leaves th
 </article>
 
 <article class="doc-entry" id="v-config-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ConfigError" title="text/csv/record.ConfigError">ConfigError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-config-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L63" title="View source at line 63">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ConfigError" title="text/csv/record.ConfigError">ConfigError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-config-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L68" title="View source at line 68">Source</a></span></div>
 <div class="doc-body">
 
 Render a configuration diagnostic without accessing input or output storage.
@@ -243,7 +243,7 @@ Render a configuration diagnostic without accessing input or output storage.
 </article>
 
 <article class="doc-entry" id="v-default-options">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">default-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a></code><span class="doc-sig-links"><a href="#v-default-options" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L84" title="View source at line 84">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">default-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a></code><span class="doc-sig-links"><a href="#v-default-options" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L89" title="View source at line 89">Source</a></span></div>
 <div class="doc-body">
 
 Comma-separated records with inferred field count, strict quotes and no space trimming or comments.
@@ -252,7 +252,7 @@ Comma-separated records with inferred field count, strict quotes and no space tr
 </article>
 
 <article class="doc-entry" id="v-error-column">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-column</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-error-column" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L189" title="View source at line 189">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-column</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-error-column" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L194" title="View source at line 194">Source</a></span></div>
 <div class="doc-body">
 
 One-based original byte column containing the error.
@@ -261,7 +261,7 @@ One-based original byte column containing the error.
 </article>
 
 <article class="doc-entry" id="v-error-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-error-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L180" title="View source at line 180">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-error-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L185" title="View source at line 185">Source</a></span></div>
 <div class="doc-body">
 
 Physical line containing the error, which can differ from its row's starting line.
@@ -270,7 +270,7 @@ Physical line containing the error, which can differ from its row's starting lin
 </article>
 
 <article class="doc-entry" id="v-options">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/char/" title="Char">Char</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/char/" title="Char">Char</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-FieldPolicy" title="text/csv/record.FieldPolicy">FieldPolicy</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ConfigError" title="text/csv/record.ConfigError">ConfigError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a></code><span class="doc-sig-links"><a href="#v-options" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L74" title="View source at line 74">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/char/" title="Char">Char</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/char/" title="Char">Char</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-FieldPolicy" title="text/csv/record.FieldPolicy">FieldPolicy</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-ConfigError" title="text/csv/record.ConfigError">ConfigError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a></code><span class="doc-sig-links"><a href="#v-options" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L79" title="View source at line 79">Source</a></span></div>
 <div class="doc-body">
 
 Validate delimiter/comment scalars and choose the row's field/quote policies.
@@ -279,7 +279,7 @@ Validate delimiter/comment scalars and choose the row's field/quote policies.
 </article>
 
 <article class="doc-entry" id="v-options-comment">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/char/" title="Char">Char</a></code><span class="doc-sig-links"><a href="#v-options-comment" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L96" title="View source at line 96">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-comment</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/char/" title="Char">Char</a></code><span class="doc-sig-links"><a href="#v-options-comment" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L101" title="View source at line 101">Source</a></span></div>
 <div class="doc-body">
 
 Observe the optional comment marker, which is recognized only at physical column one.
@@ -288,7 +288,7 @@ Observe the optional comment marker, which is recognized only at physical column
 </article>
 
 <article class="doc-entry" id="v-options-delimiter">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-delimiter</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/char/" title="Char">Char</a></code><span class="doc-sig-links"><a href="#v-options-delimiter" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L88" title="View source at line 88">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-delimiter</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/char/" title="Char">Char</a></code><span class="doc-sig-links"><a href="#v-options-delimiter" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L93" title="View source at line 93">Source</a></span></div>
 <div class="doc-body">
 
 Observe the validated delimiter scalar.
@@ -297,7 +297,7 @@ Observe the validated delimiter scalar.
 </article>
 
 <article class="doc-entry" id="v-options-field-policy">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-field-policy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-FieldPolicy" title="text/csv/record.FieldPolicy">FieldPolicy</a></code><span class="doc-sig-links"><a href="#v-options-field-policy" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L92" title="View source at line 92">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-field-policy</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-FieldPolicy" title="text/csv/record.FieldPolicy">FieldPolicy</a></code><span class="doc-sig-links"><a href="#v-options-field-policy" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L97" title="View source at line 97">Source</a></span></div>
 <div class="doc-body">
 
 Observe the current field-count rule, including an inferred count after reading.
@@ -306,7 +306,7 @@ Observe the current field-count rule, including an inferred count after reading.
 </article>
 
 <article class="doc-entry" id="v-options-lazy-quotes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-lazy-quotes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-options-lazy-quotes" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L100" title="View source at line 100">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-lazy-quotes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-options-lazy-quotes" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L105" title="View source at line 105">Source</a></span></div>
 <div class="doc-body">
 
 Whether quotation marks inside unquoted fields or non-escaped quoted fields are accepted literally.
@@ -315,7 +315,7 @@ Whether quotation marks inside unquoted fields or non-escaped quoted fields are 
 </article>
 
 <article class="doc-entry" id="v-options-trim-leading-space">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-trim-leading-space</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-options-trim-leading-space" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L104" title="View source at line 104">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-trim-leading-space</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-options-trim-leading-space" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L109" title="View source at line 109">Source</a></span></div>
 <div class="doc-body">
 
 Whether leading Unicode White_Space is removed before deciding each field's quoted form.
@@ -324,7 +324,7 @@ Whether leading Unicode White_Space is removed before deciding each field's quot
 </article>
 
 <article class="doc-entry" id="v-reader">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a></code><span class="doc-sig-links"><a href="#v-reader" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L281" title="View source at line 281">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a></code><span class="doc-sig-links"><a href="#v-reader" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L286" title="View source at line 286">Source</a></span></div>
 <div class="doc-body">
 
 Begin reading a complete immutable UTF-8 document at byte zero and physical line one.
@@ -333,7 +333,7 @@ Begin reading a complete immutable UTF-8 document at byte zero and physical line
 </article>
 
 <article class="doc-entry" id="v-reader-at">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-at</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a></code><span class="doc-sig-links"><a href="#v-reader-at" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L287" title="View source at line 287">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-at</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a></code><span class="doc-sig-links"><a href="#v-reader-at" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L292" title="View source at line 292">Source</a></span></div>
 <div class="doc-body">
 
 Read a UTF-8 prefix with an original byte origin and first physical line.
@@ -344,7 +344,7 @@ This permits stream adapters to retain one unfinished row rather than a whole so
 </article>
 
 <article class="doc-entry" id="v-reader-configure">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-configure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a></code><span class="doc-sig-links"><a href="#v-reader-configure" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L304" title="View source at line 304">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-configure</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a></code><span class="doc-sig-links"><a href="#v-reader-configure" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L309" title="View source at line 309">Source</a></span></div>
 <div class="doc-body">
 
 Select validated policies for the next record while preserving the input cursor and original positions.
@@ -354,7 +354,7 @@ Retaining the previous reader preserves its previous policies and continuation.
 </article>
 
 <article class="doc-entry" id="v-reader-input-offset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-input-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-reader-input-offset" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L291" title="View source at line 291">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-input-offset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-reader-input-offset" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L296" title="View source at line 296">Source</a></span></div>
 <div class="doc-body">
 
 Original input byte offset immediately after the last consumed physical line.
@@ -363,7 +363,7 @@ Original input byte offset immediately after the last consumed physical line.
 </article>
 
 <article class="doc-entry" id="v-reader-next-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-next-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-reader-next-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L295" title="View source at line 295">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-next-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-reader-next-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L300" title="View source at line 300">Source</a></span></div>
 <div class="doc-body">
 
 Physical line number that the next read will begin with.
@@ -372,7 +372,7 @@ Physical line number that the next read will begin with.
 </article>
 
 <article class="doc-entry" id="v-reader-options">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a></code><span class="doc-sig-links"><a href="#v-reader-options" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L299" title="View source at line 299">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Options" title="text/csv/record.Options">Options</a></code><span class="doc-sig-links"><a href="#v-reader-options" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L304" title="View source at line 304">Source</a></span></div>
 <div class="doc-body">
 
 Observe the current options, including any field count learned from a previous row.
@@ -381,7 +381,7 @@ Observe the current options, including any field count learned from a previous r
 </article>
 
 <article class="doc-entry" id="v-reader-read">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Read" title="text/csv/record.Read">Read</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a>)</code><span class="doc-sig-links"><a href="#v-reader-read" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L630" title="View source at line 630">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-read</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Read" title="text/csv/record.Read">Read</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a>)</code><span class="doc-sig-links"><a href="#v-reader-read" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L633" title="View source at line 633">Source</a></span></div>
 <div class="doc-body">
 
 Read the next validated text record with completed-field progress and an advanced reader.
@@ -391,7 +391,7 @@ Input originated as immutable UTF-8 text; byte fields are converted after common
 </article>
 
 <article class="doc-entry" id="v-reader-read-all">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-read-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Record" title="text/csv/record.Record">Record</a>)</code><span class="doc-sig-links"><a href="#v-reader-read-all" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L659" title="View source at line 659">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader-read-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Reader" title="text/csv/record.Reader">Reader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Record" title="text/csv/record.Record">Record</a>)</code><span class="doc-sig-links"><a href="#v-reader-read-all" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L662" title="View source at line 662">Source</a></span></div>
 <div class="doc-body">
 
 Read the remaining records atomically, returning the first parse error without a partial document.
@@ -401,7 +401,7 @@ An open unfinished prefix returns the same unfinished-quote error vocabulary at 
 </article>
 
 <article class="doc-entry" id="v-record-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-record-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L198" title="View source at line 198">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-record-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L203" title="View source at line 203">Source</a></span></div>
 <div class="doc-body">
 
 Render a stable semantic diagnostic; structured accessors retain the full source position.
@@ -410,7 +410,7 @@ Render a stable semantic diagnostic; structured accessors retain the full source
 </article>
 
 <article class="doc-entry" id="v-record-error-start-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-error-start-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-record-error-start-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L171" title="View source at line 171">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-error-start-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-RecordError" title="text/csv/record.RecordError">RecordError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-record-error-start-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L176" title="View source at line 176">Source</a></span></div>
 <div class="doc-body">
 
 Starting physical line of the row associated with an error.
@@ -419,7 +419,7 @@ Starting physical line of the row associated with an error.
 </article>
 
 <article class="doc-entry" id="v-record-field-position">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-field-position</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Record" title="text/csv/record.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>)</code><span class="doc-sig-links"><a href="#v-record-field-position" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L148" title="View source at line 148">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-field-position</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Record" title="text/csv/record.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>)</code><span class="doc-sig-links"><a href="#v-record-field-position" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L153" title="View source at line 153">Source</a></span></div>
 <div class="doc-body">
 
 Safely observe a field's one-based physical line and byte column by zero-based field index.
@@ -428,7 +428,7 @@ Safely observe a field's one-based physical line and byte column by zero-based f
 </article>
 
 <article class="doc-entry" id="v-record-fields">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-fields</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Record" title="text/csv/record.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-record-fields" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L140" title="View source at line 140">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-fields</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Record" title="text/csv/record.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-record-fields" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L145" title="View source at line 145">Source</a></span></div>
 <div class="doc-body">
 
 Observe all fields, including completed fields returned with a later parse error.
@@ -437,7 +437,7 @@ Observe all fields, including completed fields returned with a later parse error
 </article>
 
 <article class="doc-entry" id="v-record-start-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-start-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Record" title="text/csv/record.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-record-start-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L144" title="View source at line 144">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-start-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/csv/record/#t-Record" title="text/csv/record.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-record-start-line" title="Permalink">#</a><a href="/packages/stdlib/text/csv/record/source/#L149" title="View source at line 149">Source</a></span></div>
 <div class="doc-body">
 
 The one-based physical line where the row began, before any multiline quoted field.

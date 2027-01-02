@@ -1,11 +1,11 @@
+import data/bool as bool
+import data/bytes (bytes-data, len-i64, new)
 -- | A mutable doubly linked sequence with stable, independently retained element handles.
 -- Elements retain their values after removal or clearing. Navigation and structural
 -- changes take the owning list explicitly and reject foreign or stale handles.
 -- Links are machine-word arena indices, so the structure creates no ownership
 -- cycles and an element handle never retains the list or its other elements.
 import data/list as list
-import data/bool as bool
-import data/bytes (new, len-i64, bytes-data)
 import data/machine
 import data/option
 import data/result hiding (from, map)

@@ -41,7 +41,7 @@ from `src` to `dst`.
 </article>
 
 <article class="doc-entry" id="t-Rng">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rng</strong></code><span class="doc-sig-links"><a href="#t-Rng" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L219" title="View source at line 219">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Rng</strong></code><span class="doc-sig-links"><a href="#t-Rng" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L218" title="View source at line 218">Source</a></span></div>
 <div class="doc-body">
 
 Deterministic PRNG state backed by either `Data.Rand.Pcg` or
@@ -53,7 +53,7 @@ Deterministic PRNG state backed by either `Data.Rand.Pcg` or
 # Values
 
 <article class="doc-entry" id="v-chaos-disk">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">chaos-disk</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a></code><span class="doc-sig-links"><a href="#v-chaos-disk" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L112" title="View source at line 112">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">chaos-disk</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a></code><span class="doc-sig-links"><a href="#v-chaos-disk" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L111" title="View source at line 111">Source</a></span></div>
 <div class="doc-body">
 
 Heavy storage chaos preset: 500 us disk write latency, 50% torn-sector
@@ -64,7 +64,7 @@ TCP partial I/O splitting.
 </article>
 
 <article class="doc-entry" id="v-clean">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">clean</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a></code><span class="doc-sig-links"><a href="#v-clean" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L74" title="View source at line 74">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">clean</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a></code><span class="doc-sig-links"><a href="#v-clean" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L73" title="View source at line 73">Source</a></span></div>
 <div class="doc-body">
 
 Zero-fault baseline preset: zero packet loss, zero jitter, zero disk
@@ -74,7 +74,7 @@ corruption, and full network connectivity.
 </article>
 
 <article class="doc-entry" id="v-fault-with-partition">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fault-with-partition</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a></code><span class="doc-sig-links"><a href="#v-fault-with-partition" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L148" title="View source at line 148">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fault-with-partition</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a></code><span class="doc-sig-links"><a href="#v-fault-with-partition" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L147" title="View source at line 147">Source</a></span></div>
 <div class="doc-body">
 
 Return a copy of `cfg` with its `partition-mask` replaced by `mask`.
@@ -83,7 +83,7 @@ Return a copy of `cfg` with its `partition-mask` replaced by `mask`.
 </article>
 
 <article class="doc-entry" id="v-lossy-wan">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lossy-wan</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a></code><span class="doc-sig-links"><a href="#v-lossy-wan" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L93" title="View source at line 93">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lossy-wan</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a></code><span class="doc-sig-links"><a href="#v-lossy-wan" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L92" title="View source at line 92">Source</a></span></div>
 <div class="doc-body">
 
 Adversarial WAN preset: 5% UDP drop, 2% duplication, 15% reordering,
@@ -94,7 +94,7 @@ Adversarial WAN preset: 5% UDP drop, 2% duplication, 15% reordering,
 </article>
 
 <article class="doc-entry" id="v-mix-u64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mix-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-mix-u64" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L211" title="View source at line 211">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mix-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-mix-u64" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L210" title="View source at line 210">Source</a></span></div>
 <div class="doc-body">
 
 SplitMix64 avalanche mixer used for seed expansion and trace hashing.
@@ -103,7 +103,7 @@ SplitMix64 avalanche mixer used for seed expansion and trace hashing.
 </article>
 
 <article class="doc-entry" id="v-partition-bit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-bit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-bit" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L170" title="View source at line 170">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-bit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-bit" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L169" title="View source at line 169">Source</a></span></div>
 <div class="doc-body">
 
 Single-bit mask for the directed link `src -> dst` across node IDs `0..7`.
@@ -113,7 +113,7 @@ Returns `0` if either node ID is `>= 8`.
 </article>
 
 <article class="doc-entry" id="v-partition-block-link">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-block-link</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-block-link" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L185" title="View source at line 185">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-block-link</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-block-link" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L184" title="View source at line 184">Source</a></span></div>
 <div class="doc-body">
 
 Block the directed link `src -> dst` in `mask` (asymmetric partition).
@@ -122,7 +122,7 @@ Block the directed link `src -> dst` in `mask` (asymmetric partition).
 </article>
 
 <article class="doc-entry" id="v-partition-heal-all">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-heal-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-heal-all" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L203" title="View source at line 203">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-heal-all</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-heal-all" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L202" title="View source at line 202">Source</a></span></div>
 <div class="doc-body">
 
 Empty partition mask with full reachability across all nodes.
@@ -131,7 +131,7 @@ Empty partition mask with full reachability across all nodes.
 </article>
 
 <article class="doc-entry" id="v-partition-heal-link">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-heal-link</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-heal-link" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L189" title="View source at line 189">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-heal-link</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-heal-link" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L188" title="View source at line 188">Source</a></span></div>
 <div class="doc-body">
 
 Heal the directed link `src -> dst` in `mask`.
@@ -140,7 +140,7 @@ Heal the directed link `src -> dst` in `mask`.
 </article>
 
 <article class="doc-entry" id="v-partition-heal-pair">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-heal-pair</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-heal-pair" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L198" title="View source at line 198">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-heal-pair</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-heal-pair" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L197" title="View source at line 197">Source</a></span></div>
 <div class="doc-body">
 
 Heal both directions `a -> b` and `b -> a` in `mask`.
@@ -149,7 +149,7 @@ Heal both directions `a -> b` and `b -> a` in `mask`.
 </article>
 
 <article class="doc-entry" id="v-partition-is-blocked">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-is-blocked</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-partition-is-blocked" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L178" title="View source at line 178">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-is-blocked</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-partition-is-blocked" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L177" title="View source at line 177">Source</a></span></div>
 <div class="doc-body">
 
 Test whether traffic sent from `src` to `dst` is dropped by `mask`.
@@ -158,7 +158,7 @@ Test whether traffic sent from `src` to `dst` is dropped by `mask`.
 </article>
 
 <article class="doc-entry" id="v-partition-isolate-pair">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-isolate-pair</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-isolate-pair" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L193" title="View source at line 193">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">partition-isolate-pair</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U8">U8</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-partition-isolate-pair" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L192" title="View source at line 192">Source</a></span></div>
 <div class="doc-body">
 
 Block both directions `a -> b` and `b -> a` in `mask`.
@@ -167,7 +167,7 @@ Block both directions `a -> b` and `b -> a` in `mask`.
 </article>
 
 <article class="doc-entry" id="v-rng-chacha8">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-chacha8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a></code><span class="doc-sig-links"><a href="#v-rng-chacha8" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L233" title="View source at line 233">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-chacha8</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a></code><span class="doc-sig-links"><a href="#v-rng-chacha8" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L232" title="View source at line 232">Source</a></span></div>
 <div class="doc-body">
 
 Construct a deterministic ChaCha8-backed `SimRng` from a 64-bit seed.
@@ -176,7 +176,7 @@ Construct a deterministic ChaCha8-backed `SimRng` from a 64-bit seed.
 </article>
 
 <article class="doc-entry" id="v-rng-chance-ppm">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-chance-ppm</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a>)</code><span class="doc-sig-links"><a href="#v-rng-chance-ppm" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L290" title="View source at line 290">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-chance-ppm</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a>)</code><span class="doc-sig-links"><a href="#v-rng-chance-ppm" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L289" title="View source at line 289">Source</a></span></div>
 <div class="doc-body">
 
 Bernoulli trial with probability `ppm / 1_000_000`.
@@ -186,7 +186,7 @@ Short-circuits at `0` (always `False`) and `>= 1_000_000` (always `True`).
 </article>
 
 <article class="doc-entry" id="v-rng-fork">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-fork</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a></code><span class="doc-sig-links"><a href="#v-rng-fork" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L265" title="View source at line 265">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-fork</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a></code><span class="doc-sig-links"><a href="#v-rng-fork" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L264" title="View source at line 264">Source</a></span></div>
 <div class="doc-body">
 
 Derive an independent deterministic sub-stream from `rng` and `salt`.
@@ -195,7 +195,7 @@ Derive an independent deterministic sub-stream from `rng` and `salt`.
 </article>
 
 <article class="doc-entry" id="v-rng-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a></code><span class="doc-sig-links"><a href="#v-rng-new" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L226" title="View source at line 226">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a></code><span class="doc-sig-links"><a href="#v-rng-new" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L225" title="View source at line 225">Source</a></span></div>
 <div class="doc-body">
 
 Construct a deterministic PCG-backed `SimRng` from a 64-bit seed.
@@ -204,7 +204,7 @@ Construct a deterministic PCG-backed `SimRng` from a 64-bit seed.
 </article>
 
 <article class="doc-entry" id="v-rng-range">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a>)</code><span class="doc-sig-links"><a href="#v-rng-range" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L273" title="View source at line 273">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-range</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a>)</code><span class="doc-sig-links"><a href="#v-rng-range" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L272" title="View source at line 272">Source</a></span></div>
 <div class="doc-body">
 
 Draw a uniform 64-bit unsigned value in the half-open interval `[lo, hi)`
@@ -215,7 +215,7 @@ Returns `(lo, rng)` unchanged when `hi <= lo`.
 </article>
 
 <article class="doc-entry" id="v-rng-u32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-u32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a>)</code><span class="doc-sig-links"><a href="#v-rng-u32" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L259" title="View source at line 259">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-u32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a>)</code><span class="doc-sig-links"><a href="#v-rng-u32" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L258" title="View source at line 258">Source</a></span></div>
 <div class="doc-body">
 
 Draw the next uniform 32-bit unsigned value and updated generator state.
@@ -224,7 +224,7 @@ Draw the next uniform 32-bit unsigned value and updated generator state.
 </article>
 
 <article class="doc-entry" id="v-rng-u64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a>)</code><span class="doc-sig-links"><a href="#v-rng-u64" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L249" title="View source at line 249">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">rng-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-Rng" title="engine/sim/faults.Rng">Rng</a>)</code><span class="doc-sig-links"><a href="#v-rng-u64" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L248" title="View source at line 248">Source</a></span></div>
 <div class="doc-body">
 
 Draw the next uniform 64-bit unsigned value and updated generator state.
@@ -233,7 +233,7 @@ Draw the next uniform 64-bit unsigned value and updated generator state.
 </article>
 
 <article class="doc-entry" id="v-split-brain">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">split-brain</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a></code><span class="doc-sig-links"><a href="#v-split-brain" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L131" title="View source at line 131">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">split-brain</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/engine/sim/faults/#t-FaultConfig" title="engine/sim/faults.FaultConfig">FaultConfig</a></code><span class="doc-sig-links"><a href="#v-split-brain" title="Permalink">#</a><a href="/packages/stdlib/engine/sim/faults/source/#L130" title="View source at line 130">Source</a></span></div>
 <div class="doc-body">
 
 Split-brain cluster preset: isolates simulated nodes `0..3` from nodes

@@ -10,27 +10,32 @@
 -- Bounded operations use one absolute monotonic deadline for every TLS record,
 -- partial TCP operation, and automatic protocol reply; they never resolve DNS.
 
-import effect/net as net
-import crypto/tls as tls
-import data/bytes as bytes
 import crypto/tls (
-  error-message, config-with-server-name, config-with-now, config-server-name, config-now,
-  ConnectionState, out-state, out-wire, out-data, out-eof, Client, client-start, client-feed,
-  client-send, client-key-update, client-close, client-state, client-handshake-complete, Server,
-  server-new, server-feed, server-send, server-key-update, server-close, server-state,
-  server-handshake-complete)
+  Client, ConnectionState, Server, client-close, client-feed, client-handshake-complete,
+  client-key-update, client-send, client-start, client-state, config-now, config-server-name,
+  config-with-now, config-with-server-name, error-message, out-data, out-eof, out-state, out-wire,
+  server-close, server-feed, server-handshake-complete, server-key-update, server-new, server-send,
+  server-state
+)
+import crypto/tls as tls
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/bytes/build as build
 import data/machine
 import data/nat (from-i64)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, from-i64, compare, slice)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, get-u8-at, load-le64-at, load-u128-at,
+  sb-len, sb-new, slice
+)
 import effect/clock
 import effect/net (
-  NotFound, PermissionDenied, InvalidArgument, Cancelled, Socket, connect, read-deadline,
-  write-deadline)
+  Cancelled, InvalidArgument, NotFound, PermissionDenied, Socket, connect, read-deadline,
+  write-deadline
+)
+import effect/net as net
 import effect/random (bytes)
 
 export IoError, IoNet, IoProtocol, IoUnexpectedEof, io-error-message
@@ -341,7 +346,7 @@ server sock cfg = do
 
 -- | Accept one socket from an acceptor callback and upgrade it to a TLS 1.3 server connection.
 -- Returns `Ok None` when the acceptor signals graceful shutdown.
-accept: forall (r: Region). tls/Config -> ( [IO] Result net/Error (Option Socket)) -> [IO] Result IoError (Option (Conn r))
+accept: forall (r: Region). tls/Config -> ([IO] Result net/Error (Option Socket)) -> [IO] Result IoError (Option (Conn r))
 accept cfg accept-fn = case accept-fn of
   Err ne -> Err (IoNet ne)
   Ok None -> Ok None

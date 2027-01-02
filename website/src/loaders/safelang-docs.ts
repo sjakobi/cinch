@@ -1,7 +1,10 @@
 import type { Loader } from 'astro/loaders';
+import { existsSync, statSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+const GITHUB_REPO_BASE = 'https://github.com/iand675/cinch';
 
 const SITE_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const REPO_ROOT = path.dirname(SITE_ROOT);
@@ -185,6 +188,13 @@ function transformBody(
           }
           if (knownPages.has(asMarkdown)) {
             return `${open}${routeFor(asMarkdown)}${hash}${close}`;
+          }
+          if (!resolved.startsWith('..')) {
+            const repoCandidate = path.join(REPO_ROOT, resolved);
+            if (existsSync(repoCandidate)) {
+              const kind = statSync(repoCandidate).isDirectory() ? 'tree' : 'blob';
+              return `${open}${GITHUB_REPO_BASE}/${kind}/main/${resolved}${hash}${close}`;
+            }
           }
           if (asMarkdown.startsWith('..')) {
             warn(`link target outside the documentation set in ${relPath}: ${target}`);

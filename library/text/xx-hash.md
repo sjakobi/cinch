@@ -43,7 +43,7 @@ Immutable streaming XXH32 state.
 </article>
 
 <article class="doc-entry" id="t-Xxh64State">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Xxh64State</strong></code><span class="doc-sig-links"><a href="#t-Xxh64State" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L363" title="View source at line 363">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Xxh64State</strong></code><span class="doc-sig-links"><a href="#t-Xxh64State" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L362" title="View source at line 362">Source</a></span></div>
 <div class="doc-body">
 
 Immutable streaming XXH64 state.
@@ -56,7 +56,7 @@ Immutable streaming XXH64 state.
 # Values
 
 <article class="doc-entry" id="v-xxh3-u128">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh3-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-xxh3-u128" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L1027" title="View source at line 1027">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh3-u128</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-xxh3-u128" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L1025" title="View source at line 1025">Source</a></span></div>
 <div class="doc-body">
 
 Compute XXH3-128 with seed 0 (`low64 | (high64 << 64)`).
@@ -65,7 +65,7 @@ Compute XXH3-128 with seed 0 (`low64 | (high64 << 64)`).
 </article>
 
 <article class="doc-entry" id="v-xxh3-u128-pair">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh3-u128-pair</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>)</code><span class="doc-sig-links"><a href="#v-xxh3-u128-pair" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L965" title="View source at line 965">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh3-u128-pair</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a>)</code><span class="doc-sig-links"><a href="#v-xxh3-u128-pair" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L963" title="View source at line 963">Source</a></span></div>
 <div class="doc-body">
 
 Compute XXH3-128 returning `(low64, high64)`.
@@ -74,7 +74,7 @@ Compute XXH3-128 returning `(low64, high64)`.
 </article>
 
 <article class="doc-entry" id="v-xxh3-u128-seeded">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh3-u128-seeded</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-xxh3-u128-seeded" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L1031" title="View source at line 1031">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh3-u128-seeded</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/wide/" title="U128">U128</a></code><span class="doc-sig-links"><a href="#v-xxh3-u128-seeded" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L1029" title="View source at line 1029">Source</a></span></div>
 <div class="doc-body">
 
 Compute XXH3-128 with an explicit 64-bit seed (`low64 | (high64 << 64)`).
@@ -83,7 +83,7 @@ Compute XXH3-128 with an explicit 64-bit seed (`low64 | (high64 << 64)`).
 </article>
 
 <article class="doc-entry" id="v-xxh3-u64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh3-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-xxh3-u64" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L849" title="View source at line 849">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh3-u64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-xxh3-u64" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L847" title="View source at line 847">Source</a></span></div>
 <div class="doc-body">
 
 Compute XXH3-64 with seed 0.
@@ -92,7 +92,7 @@ Compute XXH3-64 with seed 0.
 </article>
 
 <article class="doc-entry" id="v-xxh3-u64-seeded">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh3-u64-seeded</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-xxh3-u64-seeded" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L853" title="View source at line 853">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh3-u64-seeded</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-xxh3-u64-seeded" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L851" title="View source at line 851">Source</a></span></div>
 <div class="doc-body">
 
 Compute XXH3-64 with an explicit 64-bit seed.
@@ -119,7 +119,7 @@ Compute XXH32 with an explicit 32-bit seed.
 </article>
 
 <article class="doc-entry" id="v-xxh32-state-digest">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh32-state-digest</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh32State" title="text/xx-hash.Xxh32State">Xxh32State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-xxh32-state-digest" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L228" title="View source at line 228">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh32-state-digest</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh32State" title="text/xx-hash.Xxh32State">Xxh32State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-xxh32-state-digest" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L227" title="View source at line 227">Source</a></span></div>
 <div class="doc-body">
 
 Finalize a streaming `Xxh32State` without mutating it.
@@ -128,7 +128,7 @@ Finalize a streaming `Xxh32State` without mutating it.
 </article>
 
 <article class="doc-entry" id="v-xxh32-state-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh32-state-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh32State" title="text/xx-hash.Xxh32State">Xxh32State</a></code><span class="doc-sig-links"><a href="#v-xxh32-state-new" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L151" title="View source at line 151">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh32-state-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh32State" title="text/xx-hash.Xxh32State">Xxh32State</a></code><span class="doc-sig-links"><a href="#v-xxh32-state-new" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L150" title="View source at line 150">Source</a></span></div>
 <div class="doc-body">
 
 Create a new streaming XXH32 state with `seed`.
@@ -137,7 +137,7 @@ Create a new streaming XXH32 state with `seed`.
 </article>
 
 <article class="doc-entry" id="v-xxh32-state-reset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh32-state-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh32State" title="text/xx-hash.Xxh32State">Xxh32State</a></code><span class="doc-sig-links"><a href="#v-xxh32-state-reset" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L166" title="View source at line 166">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh32-state-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh32State" title="text/xx-hash.Xxh32State">Xxh32State</a></code><span class="doc-sig-links"><a href="#v-xxh32-state-reset" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L165" title="View source at line 165">Source</a></span></div>
 <div class="doc-body">
 
 Reset a streaming XXH32 state with a new seed.
@@ -146,7 +146,7 @@ Reset a streaming XXH32 state with a new seed.
 </article>
 
 <article class="doc-entry" id="v-xxh32-state-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh32-state-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh32State" title="text/xx-hash.Xxh32State">Xxh32State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh32State" title="text/xx-hash.Xxh32State">Xxh32State</a></code><span class="doc-sig-links"><a href="#v-xxh32-state-update" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L191" title="View source at line 191">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh32-state-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh32State" title="text/xx-hash.Xxh32State">Xxh32State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh32State" title="text/xx-hash.Xxh32State">Xxh32State</a></code><span class="doc-sig-links"><a href="#v-xxh32-state-update" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L190" title="View source at line 190">Source</a></span></div>
 <div class="doc-body">
 
 Feed a chunk of bytes into an `Xxh32State`.
@@ -155,7 +155,7 @@ Feed a chunk of bytes into an `Xxh32State`.
 </article>
 
 <article class="doc-entry" id="v-xxh64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-xxh64" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L339" title="View source at line 339">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-xxh64" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L338" title="View source at line 338">Source</a></span></div>
 <div class="doc-body">
 
 Compute XXH64 with seed 0.
@@ -164,7 +164,7 @@ Compute XXH64 with seed 0.
 </article>
 
 <article class="doc-entry" id="v-xxh64-seeded">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64-seeded</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-xxh64-seeded" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L343" title="View source at line 343">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64-seeded</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-xxh64-seeded" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L342" title="View source at line 342">Source</a></span></div>
 <div class="doc-body">
 
 Compute XXH64 with an explicit 64-bit seed.
@@ -173,7 +173,7 @@ Compute XXH64 with an explicit 64-bit seed.
 </article>
 
 <article class="doc-entry" id="v-xxh64-state-digest">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64-state-digest</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh64State" title="text/xx-hash.Xxh64State">Xxh64State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-xxh64-state-digest" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L444" title="View source at line 444">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64-state-digest</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh64State" title="text/xx-hash.Xxh64State">Xxh64State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-xxh64-state-digest" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L442" title="View source at line 442">Source</a></span></div>
 <div class="doc-body">
 
 Finalize a streaming `Xxh64State` without mutating it.
@@ -182,7 +182,7 @@ Finalize a streaming `Xxh64State` without mutating it.
 </article>
 
 <article class="doc-entry" id="v-xxh64-state-new">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64-state-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh64State" title="text/xx-hash.Xxh64State">Xxh64State</a></code><span class="doc-sig-links"><a href="#v-xxh64-state-new" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L375" title="View source at line 375">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64-state-new</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh64State" title="text/xx-hash.Xxh64State">Xxh64State</a></code><span class="doc-sig-links"><a href="#v-xxh64-state-new" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L373" title="View source at line 373">Source</a></span></div>
 <div class="doc-body">
 
 Create a new streaming XXH64 state with `seed`.
@@ -191,7 +191,7 @@ Create a new streaming XXH64 state with `seed`.
 </article>
 
 <article class="doc-entry" id="v-xxh64-state-reset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64-state-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh64State" title="text/xx-hash.Xxh64State">Xxh64State</a></code><span class="doc-sig-links"><a href="#v-xxh64-state-reset" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L389" title="View source at line 389">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64-state-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh64State" title="text/xx-hash.Xxh64State">Xxh64State</a></code><span class="doc-sig-links"><a href="#v-xxh64-state-reset" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L387" title="View source at line 387">Source</a></span></div>
 <div class="doc-body">
 
 Reset a streaming XXH64 state with a new seed.
@@ -200,7 +200,7 @@ Reset a streaming XXH64 state with a new seed.
 </article>
 
 <article class="doc-entry" id="v-xxh64-state-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64-state-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh64State" title="text/xx-hash.Xxh64State">Xxh64State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh64State" title="text/xx-hash.Xxh64State">Xxh64State</a></code><span class="doc-sig-links"><a href="#v-xxh64-state-update" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L393" title="View source at line 393">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">xxh64-state-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh64State" title="text/xx-hash.Xxh64State">Xxh64State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/xx-hash/#t-Xxh64State" title="text/xx-hash.Xxh64State">Xxh64State</a></code><span class="doc-sig-links"><a href="#v-xxh64-state-update" title="Permalink">#</a><a href="/packages/stdlib/text/xx-hash/source/#L391" title="View source at line 391">Source</a></span></div>
 <div class="doc-body">
 
 Feed a chunk of bytes into an `Xxh64State`.

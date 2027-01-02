@@ -1,9 +1,9 @@
-bytes-length: Nat -> Nat
-bytes-length x = 5
+bytes-length: I64 -> I64
+bytes-length x = x
 
 #[decreases(n)]
-walk: Nat -> Nat -> Nat
-walk x n = if bytes-length x < 0 then walk x n else n
+walk: I64 -> Nat -> Nat
+walk x n = if lt-i64 (bytes-length x) 0 then walk x n else n
 
 main: Int
 main = 0

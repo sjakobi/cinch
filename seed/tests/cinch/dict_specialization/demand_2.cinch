@@ -1,0 +1,3 @@
+data Type{{i}} | Tag{{i}} Int
+instance Step_Type{{i}}: Step Type{{i}}
+  step (Tag{{i}} x) y = x + y

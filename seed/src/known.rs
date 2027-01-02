@@ -74,6 +74,7 @@ known! {
     /// `derived-constraints` returns it; a `$(#constraints ...)` splice
     /// takes a list of them.
     DERIVED_CONSTRAINT = "meta/derive.DerivedConstraint";
+    QUERY = "prim/rel.Query";
 }
 
 known! {
@@ -90,6 +91,8 @@ known! {
     RESULT_SEQUENCING = "effect/sequencing.ResultSequencing";
     OPTION_SEQUENCING = "effect/sequencing.OptionSequencing";
     STM_SEQUENCING = "effect/stm.Sequencing";
+    QUERY_SEQUENCING = "data/query.QuerySequencing";
+    INTO_QUERY = "data/query.IntoQuery";
 }
 
 known! {

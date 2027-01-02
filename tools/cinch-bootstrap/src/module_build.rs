@@ -520,6 +520,8 @@ fn delta_of_from_layers(
     let mut delta = json::obj([
         ("module", s(module)),
         ("iface_hash", s(identity)),
+        // Legacy layers cannot prove that they leave caller-owned values local.
+        ("requires_shared_rc", Json::Bool(!matches!(facts.get("requires_shared_rc"), Some(Json::Bool(false))))),
         ("units", field(produced, "units")?.clone()),
     ]);
     for name in MAPS {
@@ -1014,6 +1016,11 @@ fn merge_manifest_refs(
                 ]),
             );
     }
+    // Match the incremental worker's extend-runtime-object, including for
+    // old cached deltas. A later sequential layer cannot undo publication.
+    let shared = matches!(base.get("requires_shared_rc"), Some(Json::Bool(true)))
+        || deltas.iter().any(|d| !matches!(d.get("requires_shared_rc"), Some(Json::Bool(false))));
+    set(&mut merged, "requires_shared_rc", Json::Bool(shared));
     set(&mut merged, "method_families", array(families));
     set(&mut merged, "self_describing", Json::Bool(true));
     set(&mut merged, "object_content_hash", s(stub_fnv));
@@ -2864,6 +2871,23 @@ impl Builder {
                         "-Wno-override-module".into(),
                     ];
                     let tgt = c.target_triple.as_deref().unwrap_or(&c.base.target);
+                    let lto_cache = c
+                        .shared_module_cache
+                        .as_ref()
+                        .and_then(|p| p.parent().map(|r| r.join("thinlto-cache")))
+                        .unwrap_or_else(|| c.out.join("thinlto-cache"));
+                    let lto_jobs = std::thread::available_parallelism()
+                        .map(|n| n.get())
+                        .unwrap_or(1);
+                    let base_is_archive =
+                        c.base.object.extension().and_then(|e| e.to_str()) == Some("a");
+                    argv.extend(shard_ir::thinlto_link_flags_for(
+                        tgt,
+                        c.opt as i32,
+                        base_is_archive,
+                        Some(&lto_cache),
+                        lto_jobs,
+                    ));
                     if tgt.contains("-apple-") || tgt.contains("-darwin") {
                         argv.push("-Wl,-dead_strip".into());
                     } else if tgt.contains("-linux-") {
@@ -2960,7 +2984,12 @@ pub fn run_pass(
     sweep_orphaned_module_dirs(pass_out, graph);
 
     let compiler_id = io(sha256::file_hash(compiler))?;
-    let (driver, extra) = shard_ir::ir_driver(&opts.clang, None, &opts.clang_flags);
+    let (driver, mut extra) = shard_ir::ir_driver(&opts.clang, None, &opts.clang_flags);
+    for flag in shard_ir::thinlto_compile_flags(opts.opt as i32) {
+        if !extra.iter().any(|f| f == &flag || f.starts_with("-flto")) {
+            extra.push(flag);
+        }
+    }
     let mut object_command = vec![driver];
     object_command.extend(object_flags(opts.opt, &extra));
     let mut normalized = normalized_flags(&extra)?;
@@ -3531,6 +3560,34 @@ mod tests {
             diff_passes(&base, &diverged),
             vec!["beta (unit.ll differs)".to_string()]
         );
+    }
+
+    #[test]
+    fn merged_objects_keep_shared_rc_across_sequential_and_legacy_layers() {
+        let base = json::obj([
+            ("method_families", array([])),
+            ("interfaces", array([])),
+            ("units", array([])),
+            ("constructors", json::obj([])),
+            ("dictionaries", json::obj([])),
+        ]);
+        let mut rows = BTreeMap::new();
+        let mut layer = |name: &str, shared: bool| {
+            rows.insert(name.to_string(), (name.to_string(), name.to_string(), json::obj([])));
+            let facts = json::obj([("requires_shared_rc", Json::Bool(shared))]);
+            let produced = json::obj([("facts", facts), ("units", array([]))]);
+            delta_of(name, name, &produced, &base).unwrap()
+        };
+        let local = layer("Local", false);
+        let mut parallel = layer("Parallel", true);
+        let check = |layers: &[Json], expected| {
+            let merged = merge_manifest(&base, layers, &rows, "stub").unwrap();
+            assert_eq!(merged.get("requires_shared_rc"), Some(&Json::Bool(expected)));
+        };
+        check(std::slice::from_ref(&local), false);
+        check(&[parallel.clone(), local.clone()], true);
+        parallel.as_object_mut().unwrap().remove("requires_shared_rc");
+        check(&[parallel, local], true);
     }
 
     #[test]

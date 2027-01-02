@@ -38,10 +38,10 @@
 -- escape); the state is not shared across tasks (`Effect.Stm` is the
 -- shared cell); and a `run-state` block has no other effects in its row.
 
-import data/mutable/var as var
 import data/core
 import data/mutable (run-mut)
-import data/mutable/var (Var, new, read, write, modify-with)
+import data/mutable/var (Var, modify-with, new, read, write)
+import data/mutable/var as var
 
 export get, put, modify, gets, state, run, eval, exec
 

@@ -251,7 +251,6 @@ data FrameHeader = {
   qf-flags: U8,
   qf-ok: U8,
   qf-pad: U16,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -272,7 +271,6 @@ data AckRange = {
   ack-ok: U8,
   ack-pad0: U8,
   ack-pad1: U16,
-
 }
 #[inline(always)]
 #[no-alloc]

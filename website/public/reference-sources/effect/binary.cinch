@@ -5,16 +5,22 @@
 -- progress on failure and adapt retry sizes so tiny short writes do not cause
 -- repeated whole-remainder copying. Borrowed streams are never closed or flushed.
 
-import text/binary/layout as layout
-import effect/stream as stream
-import effect/stream (ByteReader, ByteWriter, StreamError, UnexpectedEnd, ShortWrite, InvalidCount)
-import text/binary/layout hiding (LittleEndian, BigEndian, size, append, bool, f32-bits, f32-from-bits, f64-bits, f64-from-bits, bytes, pair, map)
 import data/bytes
 import data/machine
 import data/nat
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
+import effect/stream (ByteReader, ByteWriter, InvalidCount, ShortWrite, StreamError, UnexpectedEnd)
+import effect/stream as stream
+import text/binary/layout hiding (
+  BigEndian, LittleEndian, append, bool, bytes, f32-bits, f32-from-bits, f64-bits, f64-from-bits,
+  map, pair, size
+)
+import text/binary/layout as layout
 
 export StreamError, EndOfInput, InputFailure, OutputFailure, FormatFailure
 export stream-error-message, stream-error-count

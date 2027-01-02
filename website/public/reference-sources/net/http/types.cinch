@@ -7,13 +7,16 @@
 -- enum with zero runtime heap allocation) and returns immortal (`rc == 0`)
 -- data-section strings where text literals are exposed.
 
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
 import data/machine
 import data/nat hiding (rem)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
 import prim/atomic
 
 -- HTTP Methods (auto-niched single-word enum + U8 wire codes)
@@ -310,7 +313,6 @@ version-eq a b = eq-u8 (version-to-u8 a) (version-to-u8 b)
 #[repr(value)]
 data Status = {
   status-code: U16,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -700,22 +702,22 @@ known-header-bit id =
 #[no-alloc]
 known-header-hpack-index: U8 -> U8
 known-header-hpack-index id =
-  if eq-u8 id 0 then 1        -- :authority
-  else if eq-u8 id 1 then 2   -- :method
-  else if eq-u8 id 2 then 4   -- :path
-  else if eq-u8 id 3 then 6   -- :scheme
-  else if eq-u8 id 4 then 8   -- :status
-  else if eq-u8 id 5 then 19  -- accept
-  else if eq-u8 id 6 then 15  -- accept-charset
-  else if eq-u8 id 7 then 16  -- accept-encoding
-  else if eq-u8 id 8 then 17  -- accept-language
-  else if eq-u8 id 9 then 18  -- accept-ranges
+  if eq-u8 id 0 then 1 -- :authority
+  else if eq-u8 id 1 then 2 -- :method
+  else if eq-u8 id 2 then 4 -- :path
+  else if eq-u8 id 3 then 6 -- :scheme
+  else if eq-u8 id 4 then 8 -- :status
+  else if eq-u8 id 5 then 19 -- accept
+  else if eq-u8 id 6 then 15 -- accept-charset
+  else if eq-u8 id 7 then 16 -- accept-encoding
+  else if eq-u8 id 8 then 17 -- accept-language
+  else if eq-u8 id 9 then 18 -- accept-ranges
   else if eq-u8 id 10 then 20 -- access-control-allow-origin
   else if eq-u8 id 11 then 21 -- age
   else if eq-u8 id 12 then 22 -- allow
   else if eq-u8 id 13 then 23 -- authorization
   else if eq-u8 id 14 then 24 -- cache-control
-  else if eq-u8 id 15 then 0  -- connection (not in HPACK)
+  else if eq-u8 id 15 then 0 -- connection (not in HPACK)
   else if eq-u8 id 16 then 25 -- content-disposition
   else if eq-u8 id 17 then 26 -- content-encoding
   else if eq-u8 id 18 then 27 -- content-language
@@ -739,28 +741,28 @@ known-header-hpack-index id =
   else if eq-u8 id 36 then 45 -- link
   else if eq-u8 id 37 then 46 -- location
   else if eq-u8 id 38 then 47 -- max-forwards
-  else if eq-u8 id 39 then 0  -- origin (not in HPACK)
-  else if eq-u8 id 40 then 0  -- priority (not in HPACK)
+  else if eq-u8 id 39 then 0 -- origin (not in HPACK)
+  else if eq-u8 id 40 then 0 -- priority (not in HPACK)
   else if eq-u8 id 41 then 48 -- proxy-authenticate
   else if eq-u8 id 42 then 49 -- proxy-authorization
   else if eq-u8 id 43 then 50 -- range
   else if eq-u8 id 44 then 51 -- referer
   else if eq-u8 id 45 then 52 -- refresh
   else if eq-u8 id 46 then 53 -- retry-after
-  else if eq-u8 id 47 then 0  -- sec-websocket-accept
-  else if eq-u8 id 48 then 0  -- sec-websocket-key
-  else if eq-u8 id 49 then 0  -- sec-websocket-version
+  else if eq-u8 id 47 then 0 -- sec-websocket-accept
+  else if eq-u8 id 48 then 0 -- sec-websocket-key
+  else if eq-u8 id 49 then 0 -- sec-websocket-version
   else if eq-u8 id 50 then 54 -- server
   else if eq-u8 id 51 then 55 -- set-cookie
   else if eq-u8 id 52 then 56 -- strict-transport-security
-  else if eq-u8 id 53 then 0  -- te
+  else if eq-u8 id 53 then 0 -- te
   else if eq-u8 id 54 then 57 -- transfer-encoding
-  else if eq-u8 id 55 then 0  -- upgrade
+  else if eq-u8 id 55 then 0 -- upgrade
   else if eq-u8 id 56 then 58 -- user-agent
   else if eq-u8 id 57 then 59 -- vary
   else if eq-u8 id 58 then 60 -- via
   else if eq-u8 id 59 then 61 -- www-authenticate
-  else if eq-u8 id 60 then 0  -- alt-svc (not in HPACK)
+  else if eq-u8 id 60 then 0 -- alt-svc (not in HPACK)
   else 0
 
 -- | Exact RFC 9204 Appendix A QPACK static table index (`0..98`), or `255` if
@@ -768,39 +770,39 @@ known-header-hpack-index id =
 #[no-alloc]
 known-header-qpack-index: U8 -> U8
 known-header-qpack-index id =
-  if eq-u8 id 0 then 0        -- :authority
-  else if eq-u8 id 1 then 15  -- :method
-  else if eq-u8 id 2 then 1   -- :path
-  else if eq-u8 id 3 then 22  -- :scheme
-  else if eq-u8 id 4 then 24  -- :status
-  else if eq-u8 id 5 then 29  -- accept
+  if eq-u8 id 0 then 0 -- :authority
+  else if eq-u8 id 1 then 15 -- :method
+  else if eq-u8 id 2 then 1 -- :path
+  else if eq-u8 id 3 then 22 -- :scheme
+  else if eq-u8 id 4 then 24 -- :status
+  else if eq-u8 id 5 then 29 -- accept
   else if eq-u8 id 6 then 255 -- accept-charset
-  else if eq-u8 id 7 then 31  -- accept-encoding
-  else if eq-u8 id 8 then 72  -- accept-language
-  else if eq-u8 id 9 then 32  -- accept-ranges
+  else if eq-u8 id 7 then 31 -- accept-encoding
+  else if eq-u8 id 8 then 72 -- accept-language
+  else if eq-u8 id 9 then 32 -- accept-ranges
   else if eq-u8 id 10 then 35 -- access-control-allow-origin
-  else if eq-u8 id 11 then 2  -- age
+  else if eq-u8 id 11 then 2 -- age
   else if eq-u8 id 12 then 255 -- allow
   else if eq-u8 id 13 then 84 -- authorization
   else if eq-u8 id 14 then 36 -- cache-control
   else if eq-u8 id 15 then 255 -- connection
-  else if eq-u8 id 16 then 3  -- content-disposition
+  else if eq-u8 id 16 then 3 -- content-disposition
   else if eq-u8 id 17 then 42 -- content-encoding
   else if eq-u8 id 18 then 255 -- content-language
-  else if eq-u8 id 19 then 4  -- content-length
+  else if eq-u8 id 19 then 4 -- content-length
   else if eq-u8 id 20 then 255 -- content-location
   else if eq-u8 id 21 then 255 -- content-range
   else if eq-u8 id 22 then 44 -- content-type
-  else if eq-u8 id 23 then 5  -- cookie
-  else if eq-u8 id 24 then 6  -- date
-  else if eq-u8 id 25 then 7  -- etag
+  else if eq-u8 id 23 then 5 -- cookie
+  else if eq-u8 id 24 then 6 -- date
+  else if eq-u8 id 25 then 7 -- etag
   else if eq-u8 id 26 then 255 -- expect
   else if eq-u8 id 27 then 255 -- expires
   else if eq-u8 id 28 then 255 -- from
   else if eq-u8 id 29 then 255 -- host
   else if eq-u8 id 30 then 255 -- if-match
-  else if eq-u8 id 31 then 8  -- if-modified-since
-  else if eq-u8 id 32 then 9  -- if-none-match
+  else if eq-u8 id 31 then 8 -- if-modified-since
+  else if eq-u8 id 32 then 9 -- if-none-match
   else if eq-u8 id 33 then 89 -- if-range
   else if eq-u8 id 34 then 255 -- if-unmodified-since
   else if eq-u8 id 35 then 10 -- last-modified
@@ -1304,7 +1306,6 @@ data HeaderPair = {
   name-len: U32,
   val-off: U32,
   val-len: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -1333,7 +1334,6 @@ data RequestHead = {
   body-off: U32,
   body-len: U64,
   known-mask: U64,
-
 }
 #[no-alloc]
 req-flag-keep-alive: U32
@@ -1434,7 +1434,7 @@ dma-copy-loop dst src rem =
 #[no-alloc]
 status-line-len: U16 -> U32
 status-line-len c =
-  if eq-u16 c 200 then 17      -- "HTTP/1.1 200 OK\r\n"
+  if eq-u16 c 200 then 17 -- "HTTP/1.1 200 OK\r\n"
   else if eq-u16 c 201 then 22 -- "HTTP/1.1 201 Created\r\n"
   else if eq-u16 c 204 then 25 -- "HTTP/1.1 204 No Content\r\n"
   else if eq-u16 c 206 then 30 -- "HTTP/1.1 206 Partial Content\r\n"
@@ -1451,7 +1451,7 @@ status-line-len c =
   else if eq-u16 c 502 then 26 -- "HTTP/1.1 502 Bad Gateway\r\n"
   else if eq-u16 c 503 then 34 -- "HTTP/1.1 503 Service Unavailable\r\n"
   else if eq-u16 c 101 then 34 -- "HTTP/1.1 101 Switching Protocols\r\n"
-  else 15                      -- "HTTP/1.1 XXX \r\n"
+  else 15 -- "HTTP/1.1 XXX \r\n"
 
 -- Emit `"HTTP/1.1 XXX "` (13 bytes) at `base + pos` (caller verified bounds).
 #[no-alloc]

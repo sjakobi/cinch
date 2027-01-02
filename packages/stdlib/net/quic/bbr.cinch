@@ -29,6 +29,7 @@ import data/machine
 import data/option
 import data/wide
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- BBRv2 mode enum & U8 constants

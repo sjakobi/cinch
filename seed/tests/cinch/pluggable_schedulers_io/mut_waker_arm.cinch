@@ -1,0 +1,21 @@
+-- expect: refuse "bv_decide" "counterexample"
+import data/bool
+import data/machine
+
+state-empty: U8
+state-empty = 0
+state-armed: U8
+state-armed = 1
+state-woken: U8
+state-woken = 2
+
+-- Deliberate mutation: clobber WOKEN back to ARMED.
+bad-waker-arm: U8 -> U8
+bad-waker-arm _ = state-armed
+
+proof bad-absorbing:
+  Eq (bad-waker-arm state-woken) state-woken
+bad-absorbing = by bv_decide
+
+main: Int
+main = 0

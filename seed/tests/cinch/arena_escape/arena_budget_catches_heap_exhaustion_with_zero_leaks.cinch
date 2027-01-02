@@ -1,5 +1,7 @@
-import data/result
-import effect/arena
+-- expect: run 42
+import data/result (Err, Ok, Result)
+import mem/heap (Exhausted, try-with-heap)
+import mem/heap as heap
 
 data Chain
   | End: Chain
@@ -13,18 +15,18 @@ alloc-many n acc =
       Link h _ -> h
   else alloc-many (n - 1) (Link n acc)
 
-is-one: Result BudgetError Int -> Bool
+is-one: Result Exhausted Int -> Bool
 is-one res = case res of
   Ok v -> v == 1
   Err Exhausted -> False
 
-is-exhausted: Result BudgetError Int -> Bool
+is-exhausted: Result Exhausted Int -> Bool
 is-exhausted res = case res of
   Ok _ -> False
   Err Exhausted -> True
 
 main: Int
 main =
-  let small = with-arena-budget 65536 (\tok -> alloc-many 20 End) in
-  let blown = with-arena-budget 4096 (\tok -> alloc-many 50000 End) in
+  let small = try-with-heap (heap/limit (65536: Usize) heap/bump) (alloc-many 20 End) in
+  let blown = try-with-heap (heap/limit (4096: Usize) heap/bump) (alloc-many 50000 End) in
   if is-one small && is-exhausted blown then 42 else 1

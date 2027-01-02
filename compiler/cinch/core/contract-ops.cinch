@@ -23,7 +23,7 @@ import cinch/guarded
 import cinch/index
 import cinch/math-tactics
 import cinch/nominal (GlobalSymbol)
-import cinch/nominal (global-data-core-cons, global-data-core-nil)
+import cinch/nominal (global-data-core-cons, global-data-core-nil, interface-global)
 import cinch/proof
 import cinch/simp
 import cinch/soa/index (nat-to-u64-clamped)
@@ -43,11 +43,12 @@ import cinch/type/syntax (
   UForall, UFun, UFunEff, UIndex, UIndexBorrowRead, UIndexConstructor, UIndexForget, UIndexList,
   UIndexMeasure, UIndexPromote, UPi, UProofFun, UPropAnd, UPropFinite, UPropLit, UPropNonNegative,
   UPropNonZero, UPropNot, UPropNotNaN, UPropOr, UPropPositive, UQual, URefine, URequire, URow,
-  UTuple, UType, UUsageArrow, integer-carrier, integer-literal-valid, value-kind
+  UTuple, UType, UUsageArrow, in-type-parts, integer-carrier, integer-literal-valid, value-kind
 )
 -- Core contract operations shared by reduction and type checking.
 import data/bool as bool
 import data/char (code)
+import cinch/literal/scale as scale
 import data/int (rem)
 import data/int as int
 import data/list (all, any, find, lookup, map)
@@ -148,14 +149,20 @@ local-borrow-index gamma result term = case term of
       None -> None
     None -> None)
   other -> None
+#[diverges]
+forgotten-field-matches: UType -> UType -> Bool
+forgotten-field-matches field requested = case in-type-parts field of
+  Some (_, carrier) -> contract-equal field requested || forgotten-field-matches carrier requested
+  None -> case refinement-view field of
+    UTuple inputs -> (case requested of UTuple outputs -> forgotten-tuple-fields inputs outputs; other -> contract-equal field requested)
+    URefine id name base predicate -> contract-equal field requested || contract-equal base requested
+    other -> contract-equal field requested
+#[diverges]
 forgotten-tuple-fields: UType -> UType -> Bool
 forgotten-tuple-fields fields targets = case fields of
   UEnd -> case targets of UEnd -> True; other -> False
   UArg field more -> case targets of
-    UArg requested rest -> (case refinement-view field of
-      UTuple inputs -> (case requested of UTuple outputs -> forgotten-tuple-fields inputs outputs; other -> contract-equal field requested)
-      URefine id name base predicate -> contract-equal field requested || contract-equal base requested
-      other -> contract-equal field requested) && forgotten-tuple-fields more rest
+    UArg requested rest -> forgotten-field-matches field requested && forgotten-tuple-fields more rest
     other -> False
   other -> False
 -- Every path producing a refinement retains either its checked producer
@@ -302,9 +309,8 @@ numeric-method-for-types gamma method first second = case selected-method-functi
   Some function -> total-numeric-operation function
   None -> None
 -- A type-only caller has no selected implementation body to inspect.
-#[diverges]
 pow2-int: Int -> Int
-pow2-int n = if n <= 0 then 1 else let half = pow2-int (int/div n 2) in if rem n 2 == 0 then half * half else 2 * half * half
+pow2-int n = scale/power 2 n
 
 -- Exact comparison of finite IEEE-754 float bits against an integer bound:
 -- returns Some (-1) for <, Some 0 for ==, Some 1 for >, None for NaN/Inf.
@@ -605,14 +611,29 @@ core-bv-instructions little lines registers = case lines of
     Some (output, value) -> if bool/not (string-starts-with "%" output) || core-bv-register-present output registers then None else core-bv-instructions little rest ((output, value) : registers)
     None -> None
   [] -> None
-core-bv-constructor: String -> list/List CoreData -> Option CoreConstructor
-core-bv-constructor name declarations = case declarations of
+core-bv-constructor-encoded: String -> String -> list/List CoreData -> Option CoreConstructor
+core-bv-constructor-encoded name encoded-i declarations = case declarations of
   [] -> None
-  declaration : rest -> case core-bv-find-constructor name (core-data-constructors declaration) of Some constructor -> Some constructor; None -> core-bv-constructor name rest
+  declaration : rest -> case core-bv-find-constructor-encoded name encoded-i (core-data-constructors declaration) of
+    Some constructor -> Some constructor
+    None -> core-bv-constructor-encoded name encoded-i rest
+core-bv-constructor: String -> list/List CoreData -> Option CoreConstructor
+core-bv-constructor name declarations =
+  core-bv-constructor-encoded name (interface-global name) declarations
+core-bv-constructor-matches: String -> String -> CoreConstructor -> Bool
+core-bv-constructor-matches name encoded-i first =
+  let c = first.constructor-name in
+  if name == c || encoded-i == c then True
+  else if string-starts-with "i." c then False
+  else if string-starts-with "m." c || string-starts-with "b." c || string-starts-with "#" c || c == "main" then
+    case export-global c of Ok pub -> name == pub; Err _ -> False
+  else False
+core-bv-find-constructor-encoded: String -> String -> list/List CoreConstructor -> Option CoreConstructor
+core-bv-find-constructor-encoded name encoded-i constructors =
+  find (core-bv-constructor-matches name encoded-i) constructors
 core-bv-find-constructor: String -> list/List CoreConstructor -> Option CoreConstructor
-core-bv-find-constructor name constructors = find (\first ->
-  name == first.constructor-name
-    || (case export-global (first.constructor-name) of Ok pub -> name == pub; Err _ -> False)) constructors
+core-bv-find-constructor name constructors =
+  core-bv-find-constructor-encoded name (interface-global name) constructors
 core-bv-constructor-authorized: TotalCoreSources -> String -> UType -> list/List UType -> Bool
 core-bv-constructor-authorized sources name function actuals =
   if (name == "True" || name == "False") && bool-type function then (case actuals of [] -> True; other -> False) else
@@ -845,9 +866,19 @@ imported-machine-bin-op short =
   else if string-starts-with "wrapping-mul-" short then Some ("mul", string-drop 13 short)
   else None
 
+maybe-machine-symbol: String -> Bool
+maybe-machine-symbol sym =
+  string-starts-with "i.data$2fmachine$2e" sym
+    || string-starts-with "i.prim$2fmachine$2e" sym
+    || string-starts-with "m.data$2fmachine." sym
+    || string-starts-with "m.prim$2fmachine." sym
+    || string-starts-with "data/machine." sym
+    || string-starts-with "prim/machine." sym
+
 imported-machine-primitive-operation: String -> UType -> list/List CoreTerm -> Option (String, list/List CoreTerm)
 imported-machine-primitive-operation symbol result-ty arguments =
-  case export-global symbol of
+  if bool/not (maybe-machine-symbol symbol) then None
+  else case export-global symbol of
     Err _ -> None
     Ok pub ->
       if bool/not (string-starts-with "data/machine." pub || string-starts-with "prim/machine." pub) then None

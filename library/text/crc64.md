@@ -24,7 +24,7 @@ Retaining a state branches the computation. This checksum does not authenticate 
 # Types
 
 <article class="doc-entry" id="t-State">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">State</strong></code><span class="doc-sig-links"><a href="#t-State" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L654" title="View source at line 654">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">State</strong></code><span class="doc-sig-links"><a href="#t-State" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L664" title="View source at line 664">Source</a></span></div>
 <div class="doc-body">
 
 An immutable checksum accumulator retaining its immutable prepared table.
@@ -33,7 +33,7 @@ An immutable checksum accumulator retaining its immutable prepared table.
 </article>
 
 <article class="doc-entry" id="t-StateError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StateError</strong></code><span class="doc-sig-links"><a href="#t-StateError" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L711" title="View source at line 711">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">StateError</strong></code><span class="doc-sig-links"><a href="#t-StateError" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L721" title="View source at line 721">Source</a></span></div>
 <div class="doc-body">
 
 A checkpoint's identifier, exact byte size or prepared table does not match.
@@ -43,7 +43,7 @@ A checkpoint's identifier, exact byte size or prepared table does not match.
 </article>
 
 <article class="doc-entry" id="t-Table">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Table</strong></code><span class="doc-sig-links"><a href="#t-Table" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L535" title="View source at line 535">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Table</strong></code><span class="doc-sig-links"><a href="#t-Table" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L545" title="View source at line 545">Source</a></span></div>
 <div class="doc-body">
 
 An immutable polynomial table with eight derived slices, checkpoint fingerprint, and polynomial.
@@ -55,7 +55,7 @@ Retain and reuse a prepared table across updates to amortize its construction.
 # Values
 
 <article class="doc-entry" id="v-ecma">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ecma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ecma" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L749" title="View source at line 749">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ecma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-ecma" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L759" title="View source at line 759">Source</a></span></div>
 <div class="doc-body">
 
 The reflected ECMA CRC-64 polynomial, 0xC96C5795D7870F42.
@@ -64,7 +64,7 @@ The reflected ECMA CRC-64 polynomial, 0xC96C5795D7870F42.
 </article>
 
 <article class="doc-entry" id="v-iso">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">iso</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-iso" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L745" title="View source at line 745">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">iso</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-iso" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L755" title="View source at line 755">Source</a></span></div>
 <div class="doc-body">
 
 The reflected ISO CRC-64 polynomial, 0xD800000000000000.
@@ -73,7 +73,7 @@ The reflected ISO CRC-64 polynomial, 0xD800000000000000.
 </article>
 
 <article class="doc-entry" id="v-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L31" title="View source at line 31">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L41" title="View source at line 41">Source</a></span></div>
 <div class="doc-body">
 
 Digest size in bytes, always eight.
@@ -82,7 +82,7 @@ Digest size in bytes, always eight.
 </article>
 
 <article class="doc-entry" id="v-state">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a></code><span class="doc-sig-links"><a href="#v-state" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L659" title="View source at line 659">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a></code><span class="doc-sig-links"><a href="#v-state" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L669" title="View source at line 669">Source</a></span></div>
 <div class="doc-body">
 
 Start an accumulator at zero with the supplied prepared table.
@@ -91,7 +91,7 @@ Start an accumulator at zero with the supplied prepared table.
 </article>
 
 <article class="doc-entry" id="v-state-append">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-append" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L696" title="View source at line 696">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-append</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-append" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L706" title="View source at line 706">Source</a></span></div>
 <div class="doc-body">
 
 Append the network-order digest to a copied prefix without changing either argument.
@@ -100,7 +100,7 @@ Append the network-order digest to a copied prefix without changing either argum
 </article>
 
 <article class="doc-entry" id="v-state-append-save">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-append-save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-append-save" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L707" title="View source at line 707">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-append-save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-append-save" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L717" title="View source at line 717">Source</a></span></div>
 <div class="doc-body">
 
 Append a complete checkpoint to a copied prefix, preserving the state.
@@ -109,7 +109,7 @@ Append a complete checkpoint to a copied prefix, preserving the state.
 </article>
 
 <article class="doc-entry" id="v-state-block-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-state-block-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L675" title="View source at line 675">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-block-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-state-block-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L685" title="View source at line 685">Source</a></span></div>
 <div class="doc-body">
 
 Input block size in bytes, always one; updates accept any chunk length.
@@ -118,7 +118,7 @@ Input block size in bytes, always one; updates accept any chunk length.
 </article>
 
 <article class="doc-entry" id="v-state-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-StateError" title="text/crc64.StateError">StateError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-state-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L720" title="View source at line 720">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-StateError" title="text/crc64.StateError">StateError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-state-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L730" title="View source at line 730">Source</a></span></div>
 <div class="doc-body">
 
 Render a checkpoint diagnostic, including complete expected and actual byte lengths.
@@ -127,7 +127,7 @@ Render a checkpoint diagnostic, including complete expected and actual byte leng
 </article>
 
 <article class="doc-entry" id="v-state-load">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-load</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-StateError" title="text/crc64.StateError">StateError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a></code><span class="doc-sig-links"><a href="#v-state-load" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L728" title="View source at line 728">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-load</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-StateError" title="text/crc64.StateError">StateError</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a></code><span class="doc-sig-links"><a href="#v-state-load" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L738" title="View source at line 738">Source</a></span></div>
 <div class="doc-body">
 
 Restore a checkpoint against the supplied immutable table without retaining input bytes.
@@ -137,7 +137,7 @@ Identifier checks precede exact-size checks, which precede table matching. Every
 </article>
 
 <article class="doc-entry" id="v-state-reset">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a></code><span class="doc-sig-links"><a href="#v-state-reset" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L667" title="View source at line 667">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-reset</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a></code><span class="doc-sig-links"><a href="#v-state-reset" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L677" title="View source at line 677">Source</a></span></div>
 <div class="doc-body">
 
 Return a zero accumulator retaining the same prepared polynomial table.
@@ -146,7 +146,7 @@ Return a zero accumulator retaining the same prepared polynomial table.
 </article>
 
 <article class="doc-entry" id="v-state-save">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-save" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L701" title="View source at line 701">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-save</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-save" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L711" title="View source at line 711">Source</a></span></div>
 <div class="doc-body">
 
 Return a twenty-byte checkpoint: ASCII crc, version 2, table fingerprint and checksum.
@@ -156,7 +156,7 @@ Both words use network order. The fingerprint identifies the complete base table
 </article>
 
 <article class="doc-entry" id="v-state-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-state-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L671" title="View source at line 671">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-state-size" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L681" title="View source at line 681">Source</a></span></div>
 <div class="doc-body">
 
 Digest size in bytes, always eight.
@@ -165,7 +165,7 @@ Digest size in bytes, always eight.
 </article>
 
 <article class="doc-entry" id="v-state-sum">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-sum" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L683" title="View source at line 683">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-state-sum" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L693" title="View source at line 693">Source</a></span></div>
 <div class="doc-body">
 
 Return eight fresh digest bytes in network order without changing the state.
@@ -174,7 +174,7 @@ Return eight fresh digest bytes in network order without changing the state.
 </article>
 
 <article class="doc-entry" id="v-state-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a></code><span class="doc-sig-links"><a href="#v-state-update" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L663" title="View source at line 663">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a></code><span class="doc-sig-links"><a href="#v-state-update" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L673" title="View source at line 673">Source</a></span></div>
 <div class="doc-body">
 
 Consume a chunk without changing any earlier state, input buffer or table.
@@ -183,7 +183,7 @@ Consume a chunk without changing any earlier state, input buffer or table.
 </article>
 
 <article class="doc-entry" id="v-state-word">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-word</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-state-word" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L679" title="View source at line 679">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">state-word</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-State" title="text/crc64.State">State</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-state-word" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L689" title="View source at line 689">Source</a></span></div>
 <div class="doc-body">
 
 Observe the complete numeric checksum without advancing or resetting.
@@ -192,7 +192,7 @@ Observe the complete numeric checksum without advancing or resetting.
 </article>
 
 <article class="doc-entry" id="v-sum">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-sum" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L753" title="View source at line 753">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-sum" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L763" title="View source at line 763">Source</a></span></div>
 <div class="doc-body">
 
 Compute CRC-64 with the supplied reflected polynomial. The empty checksum is zero.
@@ -201,7 +201,7 @@ Compute CRC-64 with the supplied reflected polynomial. The empty checksum is zer
 </article>
 
 <article class="doc-entry" id="v-table">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a></code><span class="doc-sig-links"><a href="#v-table" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L541" title="View source at line 541">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a></code><span class="doc-sig-links"><a href="#v-table" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L551" title="View source at line 551">Source</a></span></div>
 <div class="doc-body">
 
 Prepare all 256 polynomial entries and seven derived slices in fresh linearly owned storage.
@@ -211,7 +211,7 @@ The argument is a reflected polynomial; every U64 value is supported.
 </article>
 
 <article class="doc-entry" id="v-table-entries">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-table-entries" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L591" title="View source at line 591">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-entries</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-table-entries" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L601" title="View source at line 601">Source</a></span></div>
 <div class="doc-body">
 
 Return all 256 base entries in index order without exposing the owned backing bytes.
@@ -220,7 +220,7 @@ Return all 256 base entries in index order without exposing the owned backing by
 </article>
 
 <article class="doc-entry" id="v-table-entry">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-entry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-table-entry" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L584" title="View source at line 584">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-entry</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-table-entry" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L594" title="View source at line 594">Source</a></span></div>
 <div class="doc-body">
 
 Observe a base entry at an index in 0..255; other indices return None.
@@ -229,7 +229,7 @@ Observe a base entry at an index in 0..255; other indices return None.
 </article>
 
 <article class="doc-entry" id="v-table-sum">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-table-sum" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L603" title="View source at line 603">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-sum</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-table-sum" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L613" title="View source at line 613">Source</a></span></div>
 <div class="doc-body">
 
 Checksum all bytes from the initial zero state with a reusable prepared table.
@@ -238,7 +238,7 @@ Checksum all bytes from the initial zero state with a reusable prepared table.
 </article>
 
 <article class="doc-entry" id="v-table-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-table-update" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L610" title="View source at line 610">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">table-update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/crc64/#t-Table" title="text/crc64.Table">Table</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-table-update" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L620" title="View source at line 620">Source</a></span></div>
 <div class="doc-body">
 
 Continue any finished checksum using a prepared polynomial table.
@@ -249,7 +249,7 @@ Empty input preserves every supplied bit; inputs and table storage are never mod
 </article>
 
 <article class="doc-entry" id="v-update">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-update" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L760" title="View source at line 760">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">update</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-update" title="Permalink">#</a><a href="/packages/stdlib/text/crc64/source/#L770" title="View source at line 770">Source</a></span></div>
 <div class="doc-body">
 
 Continue a finished CRC-64 with a reflected polynomial, preserving empty updates.

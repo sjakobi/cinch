@@ -1,0 +1,140 @@
+-- Benchmark the public package API. Each task creates private state before
+-- the barrier in the independent regime. No timed operation uses the FFI.
+import data/machine
+import lock-free/word
+
+foreign import ccall "window_enter" enter: I64 -> [IO] I64
+foreign import ccall "window_leave" leave: I64 -> I64 -> [IO] I64
+foreign import ccall "word_config" config: I64 -> [IO] I64
+foreign import ccall "word_report" report: I64 -> [IO] I64
+
+data Work
+  | Add Counter
+  | Notify ReadySet
+  | Borrow SlotPool
+  | Message Mailbox
+
+prepare: I64 -> [MVar] (Option Work)
+prepare mode =
+  if mode == 0 then Some (Add (counter (bit-not-u64 0)))
+  else if mode == 1 then Some (Notify (ready-set ()))
+  else if mode == 3 then Some (Message (mailbox ()))
+  else do
+    pool <- slots 64
+    case pool of
+      Some p -> Some (Borrow p)
+      None -> None
+
+#[decreases(n)]
+adds: Counter -> I64 -> I64 -> [MVar] I64
+adds cell n won = if n < 1 then won else do
+  result <- try-add cell 1
+  case result of
+    Applied _ -> adds cell (wrapping-sub-i64 n 1) (wrapping-add-i64 won 1)
+    Contended -> adds cell (wrapping-sub-i64 n 1) won
+    AtLimit -> -1
+
+-- Each worker owns one bit. Its drain (or a peer's) must consume that
+-- bit before its next signal. Summed popcounts must equal all signals.
+#[decreases(n)]
+notifications: ReadySet -> U32 -> I64 -> I64 -> [MVar] I64
+notifications set index n taken = if n < 1 then taken else do
+  fresh <- signal set index
+  bits <- drain set
+  if fresh then notifications set index (wrapping-sub-i64 n 1) (wrapping-add-i64 taken (u32-to-i64 (count-ones-u64 bits)))
+    else -1
+
+#[decreases(n)]
+leases: SlotPool -> I64 -> I64 -> [MVar] I64
+leases pool n won = if n < 1 then won else do
+  result <- try-acquire pool
+  case result of
+    Applied i -> do
+      released <- release-slot pool i
+      if released then leases pool (wrapping-sub-i64 n 1) (wrapping-add-i64 won 1)
+        else -1
+    Contended -> leases pool (wrapping-sub-i64 n 1) won
+    AtLimit -> -1
+
+-- Every send attempt is followed by a receive, even if a peer owns the
+-- current message. At the final join the slot must be empty and the sum
+-- of successful sends must equal the sum of successful receives.
+#[decreases(n)]
+messages: Mailbox -> I64 -> I64 -> I64 -> [MVar] (I64, I64)
+messages box n sent taken =
+  if n < 1 then (sent, wrapping-sub-i64 sent taken)
+  else do
+    ok <- try-send box 0
+    payload <- receive box
+    let next = if ok then wrapping-add-i64 sent 1 else sent
+    case payload of
+      None -> messages box (wrapping-sub-i64 n 1) next taken
+      Some x -> if x == 0 then messages box (wrapping-sub-i64 n 1) next (wrapping-add-i64 taken 1)
+        else (-1, 0)
+
+measure: Work -> U32 -> I64 -> [MVar] (I64, I64)
+measure job index n = case job of
+  Add cell -> (adds cell n 0, 0)
+  Notify set -> (notifications set index n 0, 0)
+  Borrow pool -> (leases pool n 0, 0)
+  Message box -> messages box n 0 0
+
+worker: Work -> U32 -> [IO, MVar] I64
+worker shared index = do
+  mode <- config 0
+  workers <- config 1
+  n <- config 2
+  separate <- config 3
+  job <- if separate == 1 then prepare mode else Some shared
+  case job of
+    None -> -1
+    Some local -> do
+      _ <- enter workers
+      measured <- measure local index n
+      let (won, balance) = measured
+      _ <- leave workers balance
+      case local of
+        Add cell | separate == 1 -> do
+          actual <- count cell
+          if actual == wrapping-i64-to-u64 won then won else -1
+        _ -> won
+
+combine: I64 -> I64 -> I64
+combine a b = if a < 0 || b < 0 then -1 else wrapping-add-i64 a b
+
+pair: forall r. Work -> [Async r, Cancel r, IO, MVar] I64
+pair job = withScope $ \s -> do
+  a <- spawn s (\() -> Ok (worker job 0))
+  b <- spawn s (\() -> Ok (worker job 1))
+  result <- joinAllOrCancel s a b
+  case (result: Result LoadError (I64, I64)) of
+    Ok (x, y) -> combine x y
+    Err _ -> -1
+
+quad: forall r. Work -> [Async r, Cancel r, IO, MVar] I64
+quad job = withScope $ \s -> do
+  a <- spawn s (\() -> Ok (worker job 0))
+  b <- spawn s (\() -> Ok (worker job 1))
+  c <- spawn s (\() -> Ok (worker job 2))
+  d <- spawn s (\() -> Ok (worker job 3))
+  result <- joinAllOrCancel s a b c d
+  case (result: Result LoadError (I64, I64, I64, I64)) of
+    Ok (x, y, z, w) -> combine (combine x y) (combine z w)
+    Err _ -> -1
+
+main: [Async r, Cancel r, IO, MVar] Int
+main = do
+  mode <- config 0
+  workers <- config 1
+  separate <- config 3
+  state <- prepare mode
+  case state of
+    None -> 1
+    Some job -> do
+      total <- if workers == 1 then worker job 0 else if workers == 2 then pair job else quad job
+      status <- report total
+      case job of
+        Add cell | separate == 0 -> do
+          actual <- count cell
+          if actual == wrapping-i64-to-u64 total && status == 0 then 0 else 1
+        _ -> if status == 0 then 0 else 1

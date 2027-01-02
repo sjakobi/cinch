@@ -1,16 +1,21 @@
 -- | XML Schema declarations used by Wireform's schema-to-type generator.
 
-import text/xml/value as value
-import data/list as list
 import algebra/semigroup
 import data/bytes
 import data/char
+import data/list as list
 import data/nat
 import data/result
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, load-le64-at,
+  load-u128-at, sb-len, sb-new
+)
 import text/scan (string-split-on)
 import text/xml (error-message)
-import text/xml/value (ValueEnd, value-decode, value-root, value-children, value-local, value-attribute)
+import text/xml/value (
+  ValueEnd, value-attribute, value-children, value-decode, value-local, value-root
+)
+import text/xml/value as value
 
 export XmlSchema, XsdSchema, XmlSchemaType, XsdSimple, XsdComplex
 export Content, XsdSequence, XsdChoice, XsdAll, XsdSimpleContent, XsdEmpty

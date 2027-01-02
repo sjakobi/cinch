@@ -1,0 +1,333 @@
+-- List result refinements for recursive calls. One metric must justify
+-- *every* call. In particular a fold can shrink the spine and grow a row.
+import algebra/semigroup
+import cinch/core/ops (CoreClause, CoreDefinition)
+import cinch/core/syntax (
+  CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase,
+  CErasedApply, CIf, CInt, CLet, CLocal, CMethod, CPConstructor, CPDone, CPField, CPTuple,
+  CPVar, CPolyElim, CQualElim, CQualifiedUse, CTuple, CUse, CorePattern, CoreTerm, fold-explicit-terms
+)
+import cinch/export-type (defining-name)
+import cinch/infer/termination/terms (find-helper, unwrap-app)
+import cinch/infer/termination/arith (
+  TermEnv, empty-term-env, head-name, term-arith, term-cond
+)
+import cinch/logical/results (spec-ctor-head-symbol)
+import cinch/nominal (GlobalSymbol)
+import cinch/proof (AInteger, AVariable, Equal, PCompare)
+import data/bool (not)
+import data/list as list
+import data/option (from)
+import text/show (nat-to-string)
+
+export list-descent
+
+-- Suffix i denotes the suffix at offset i of the input. Bound i strict
+-- bounds a result by that suffix, possibly strictly. For the row metric
+-- the rank is the sum of (1 + length row) over the outer spine.
+data Fact
+  | Opaque: Fact
+  | Suffix: Nat -> Fact
+  | Row: Nat -> Fact
+  | ShortRow: Nat -> Fact
+  | Bound: Nat -> Bool -> Fact
+  | Empty: Fact
+  | Pair: Fact -> Fact -> Fact
+  | Present: Fact -> Fact
+  | Absent: Fact
+  | Prefix: Fact
+  | Remainder: Fact
+  | ZeroTest: Fact
+
+data Metric
+  | Spine: Metric
+  | Rows: Metric
+
+data Path = {
+  locals: List (Nat, Fact),
+  minimum: Nat,
+  exact: Option Nat,
+  zero: Option Bool,
+}
+
+initial: Nat -> Nat -> Path
+initial id lower = Path [(id, Suffix 0)] lower None None
+
+remember: Nat -> Fact -> Path -> Path
+remember id evidence path = Path ((id, evidence) : path.locals) path.minimum path.exact path.zero
+
+bind-field: CorePattern -> Fact -> Path -> Path
+bind-field pat evidence path = case pat of
+  CPVar _ _ id _ -> remember id evidence path
+  _ -> path
+
+-- A constructor justifies a length equation only on its own branch.
+assume: Path -> Fact -> CorePattern -> Path
+assume path evidence pat = case (pat, evidence) of
+  (CPVar _ _ id _, _) -> remember id evidence path
+  (CPTuple _ _ (CPField _ a (CPField _ b (CPDone _))), Pair x y) ->
+    bind-field a x (bind-field b y path)
+  (CPConstructor _ _ symbol _ _ fields, _) ->
+    case (defining-name symbol, fields, evidence) of
+      ("data/core.Nil", _, Suffix i) -> Path path.locals path.minimum (Some i) path.zero
+      ("data/core.Cons", CPField _ h (CPField _ t _), Suffix i) ->
+        let lower = if path.minimum > i then path.minimum else i + 1
+        in bind-field h (Row i) (bind-field t (Suffix (i + 1)) (Path path.locals lower path.exact path.zero))
+      ("data/core.Cons", CPField _ _ (CPField _ t _), Row i) ->
+        bind-field t (ShortRow i) path
+      ("data/core.Some", CPField _ p _, Present x) -> bind-field p x path
+      (_, _, ZeroTest) -> case defining-name symbol of
+        "True" -> Path path.locals path.minimum path.exact (Some True)
+        "False" -> Path path.locals path.minimum path.exact (Some False)
+        _ -> path
+      _ -> path
+  _ -> path
+
+at-most: Nat -> Fact -> Bool
+at-most i evidence = case evidence of
+  Empty -> True
+  Suffix j -> j >= i
+  Bound j _ -> j >= i
+  _ -> False
+
+strict: Path -> Fact -> Bool
+strict path evidence = case evidence of
+  Empty -> path.minimum > 0
+  Suffix j -> j > 0
+  Bound j smaller -> j > 0 || smaller
+  _ -> False
+
+-- Rebuilding one cell consumes one unit of spine descent. For rows,
+-- require the head and the suffix to come from disjoint input cells.
+cons: Metric -> Fact -> Fact -> Fact
+cons metric h t = case metric of
+  Spine -> case t of
+    Suffix i | i > 0 -> Bound (i - 1) False
+    Bound i smaller | i > 0 -> Bound (i - 1) smaller
+    _ -> Opaque
+  Rows -> case h of
+    ShortRow i | at-most (i + 1) t -> Bound i True
+    Row i | at-most (i + 1) t -> Bound i False
+    _ -> Opaque
+
+local: Path -> CoreTerm -> Fact
+local path term = case term of
+  CLocal _ _ id _ _ -> from Opaque (list/lookup id path.locals)
+  _ -> Opaque
+
+type Apply = Path -> CoreTerm -> List CoreTerm -> Fact
+
+-- Facts are attached to abstract values, including nested constructor
+-- payloads. Nothing is materialized in a compiled program.
+ctor-name: CoreTerm -> String
+ctor-name term = case spec-ctor-head-symbol term of
+  Some symbol -> defining-name symbol
+  None -> ""
+
+value: Metric -> Apply -> Path -> CoreTerm -> Fact
+value metric apply path term = case term of
+  CLocal _ _ _ _ _ -> local path term
+  CTuple _ _ (CArgument _ a (CArgument _ b (CArgumentsEnd _))) ->
+    Pair (value metric apply path a) (value metric apply path b)
+  CApply _ _ (CApply _ _ head x) xs | ctor-name head == "data/core.Cons" ->
+    (case (metric, value metric apply path xs) of
+      (Spine, Empty) | path.minimum >= 1 -> Bound 0 (path.minimum > 1)
+      (_, tail) -> cons metric (value metric apply path x) tail)
+  CApply _ _ head x | ctor-name head == "data/core.Some" ->
+    Present (value metric apply path x)
+  _ -> case unwrap-app term of
+    (head, []) -> (case ctor-name head of
+      "data/core.Nil" -> Empty
+      "data/core.None" -> Absent
+      _ -> Opaque)
+    (head, args) -> apply path head args
+
+-- Induct on returning evaluations. A recursive result is available
+-- only at a saturated call of this helper on the identified suffix.
+data Goal
+  | Compress: Goal
+  | Peel: Goal
+  | Split: Nat -> Goal
+
+data Contract = {
+  helper: String,
+  metric: Metric,
+  goal: Goal,
+  lower: Nat,
+}
+
+global: CoreTerm -> Option String
+global term = case term of
+  CUse _ _ (GlobalSymbol name) _ _ -> Some name
+  CQualifiedUse _ _ (GlobalSymbol name) _ _ _ -> Some name
+  _ -> None
+
+parameter: Nat -> String
+parameter id = "#v:" <> nat-to-string id
+
+hypothesis: Contract -> Apply
+hypothesis contract path head args =
+  if global head /= Some contract.helper then Opaque else
+  case (contract.goal, args) of
+    (Split count, [step, rest]) | path.zero == Some False ->
+      (case (unwrap-app step, local path rest) of
+        ((op, [CLocal _ _ id _ _, CInt _ _ "1"]), Suffix 1) | id == count ->
+          (case global op of
+            Some name | defining-name name == "data/nat.sub" || defining-name name == "data/nat.Sub_Nat.-" || name == "cinch.runtime.natSub" -> Pair Prefix Remainder
+            _ -> Opaque)
+        _ -> Opaque)
+    (_, [xs]) -> (case local path xs of
+      Suffix i -> case contract.goal of
+        Compress -> Bound i False
+        Peel -> Present (Pair Opaque (Bound i True))
+        _ -> Opaque
+      _ -> Opaque)
+    _ -> Opaque
+
+-- The two split fields satisfy min(n,L) and L-min(n,L).
+-- The step reconstructs precisely one cell on the prefix and none
+-- on the suffix. This rule cares only about the lengths of those cells.
+split-result: Path -> Fact -> Bool
+split-result path evidence = case evidence of
+  Pair Empty (Suffix 0) -> path.zero == Some True
+  Pair Empty Empty -> path.exact == Some 0
+  _ -> False
+
+post: Contract -> Path -> CoreTerm -> Bool
+post contract path term =
+  let read = value contract.metric (hypothesis contract) path in
+  case contract.goal of
+    Split _ -> case term of
+      CTuple _ _ (CArgument _ first (CArgument _ last (CArgumentsEnd _))) ->
+        (case (unwrap-app first, read last) of
+          ((head, [_, tail]), Remainder) ->
+            (case (spec-ctor-head-symbol head, read tail) of
+              (Some name, Prefix) -> defining-name name == "data/core.Cons"
+              _ -> False)
+          _ -> split-result path (read term))
+      _ -> False
+    Compress -> if contract.lower == 0 then at-most 0 (read term) else strict path (read term)
+    Peel -> case read term of
+      Absent -> True
+      Present (Pair _ rest) -> strict path rest
+      _ -> False
+
+scrutinee: Contract -> Path -> CoreTerm -> Fact
+scrutinee contract path term = case contract.goal of
+  Split count -> case term-cond 8 empty-term-env term of
+    Some (PCompare Equal (AVariable name) (AInteger 0)) | name == parameter count -> ZeroTest
+    _ -> value contract.metric (hypothesis contract) path term
+  _ -> value contract.metric (hypothesis contract) path term
+
+returns: Contract -> Path -> CoreTerm -> Bool
+returns contract path term =
+  if (case path.exact of Some n -> n < path.minimum; None -> False) then True else
+  case term of
+    CCase _ _ s arms -> alternatives contract path (scrutinee contract path s) arms
+    CLet _ _ id _ _ rhs body -> returns contract (remember id (scrutinee contract path rhs) path) body
+    CIf _ _ _ yes no -> returns contract path yes && returns contract path no
+    _ -> post contract path term
+
+alternatives: Contract -> Path -> Fact -> CoreTerm -> Bool
+alternatives contract path evidence arms = case arms of
+  CAlternativesEnd _ -> True
+  CAlternative _ pat body more ->
+    returns contract (assume path evidence pat) body && alternatives contract path evidence more
+  _ -> False
+
+-- A midpoint is positive and smaller than L precisely in the range
+-- used here. Both actuals must refer to the very same list.
+midpoint: Path -> CoreTerm -> Bool
+midpoint path arg = case unwrap-app arg of
+  (op, [size, divisor]) | (case term-arith 8 empty-term-env divisor of Some (AInteger 2) -> True; _ -> False) -> case (head-name empty-term-env op, unwrap-app size) of
+    (Some div-name, (len, [xs])) -> case (global len, local path xs) of
+      (Some name, Suffix 0) ->
+        (defining-name div-name == "data/nat.div" || div-name == "cinch.runtime.natDiv")
+          && defining-name name == "data/list.length-nat"
+      _ -> False
+    _ -> False
+  _ -> False
+
+halves: TermEnv -> Path -> CoreTerm -> List CoreTerm -> Fact
+halves env path head args = case (global head, args) of
+  (Some name, [n, list-arg]) | path.minimum >= 2 && midpoint path n ->
+    (case (local path list-arg, find-helper name env.te-helpers) of
+      (Suffix 0, Some ([(count, _), (xs, _)], body)) ->
+        if returns (Contract name Spine (Split count) 0) (initial xs 0) body then
+          Pair (Bound 0 True) (Bound 0 True)
+        else Opaque
+      _ -> Opaque)
+  _ -> Opaque
+
+instantiate: Metric -> TermEnv -> Apply
+instantiate metric env path head args = case (global head, args) of
+  (Some name, [xs]) -> case (local path xs, find-helper name env.te-helpers) of
+    (Suffix 0, Some ([(id, _)], body)) ->
+      let check = \goal lower -> returns (Contract name metric goal lower) (initial id lower) body
+      in if path.minimum > 0 && check Compress 0 && check Compress path.minimum then Bound 0 True
+      else case metric of
+        Rows -> if check Peel 0 then Present (Pair Opaque (Bound 0 True)) else Opaque
+        Spine -> case unwrap-app body of
+          (callee, actuals) -> halves env (initial id path.minimum) callee actuals
+    _ -> Opaque
+  _ -> case metric of Spine -> halves env path head args; Rows -> Opaque
+
+data Trial = {
+  metric: Metric,
+  env: TermEnv,
+  target: String,
+  position: Nat,
+  arity: Nat,
+}
+
+-- Use the same three reference forms as collect-refs. A method
+-- reference is not a direct application of a local helper.
+refers-to: String -> CoreTerm -> Bool
+refers-to name term = case term of
+  CMethod _ _ method _ _ _ _ -> method == name
+  _ -> global term == Some name
+
+-- Check every occurrence, including calls inside arguments, guards and
+-- closures. A bare or partially applied occurrence fails this trial.
+visit: Trial -> Path -> List CoreTerm -> CoreTerm -> Bool
+visit trial path args term =
+  let read = value trial.metric (instantiate trial.metric trial.env) path
+  in case term of
+    CApply _ _ f x -> visit trial path [] x && visit trial path (x : args) f
+    CApplyEff _ _ _ f x -> visit trial path [] x && visit trial path (x : args) f
+    CErasedApply _ _ _ f x -> visit trial path [] x && visit trial path args f
+    CPolyElim _ _ f _ -> visit trial path args f
+    CQualElim _ _ f _ -> visit trial path args f
+    CCase _ _ s arms -> visit trial path [] s && visit-arms trial path (read s) arms
+    CLet _ _ id _ _ rhs body -> visit trial path [] rhs && visit trial (remember id (read rhs) path) [] body
+    CIf _ _ test yes no ->
+      visit trial path [] test && visit trial path [] yes && visit trial path [] no
+    _ -> if global term == Some trial.target then
+      list/length-nat args == trial.arity && (case list/nth trial.position args of
+        Some arg -> strict path (read arg)
+        None -> False)
+      else fold-explicit-terms (\ok t -> ok && not (refers-to trial.target t)) True [term]
+
+visit-arms: Trial -> Path -> Fact -> CoreTerm -> Bool
+visit-arms trial path evidence arms = case arms of
+  CAlternativesEnd _ -> True
+  CAlternative _ pat body more ->
+    visit trial (assume path evidence pat) [] body && visit-arms trial path evidence more
+  _ -> False
+
+try-params: Trial -> List CorePattern -> CoreTerm -> Bool
+try-params trial pats body = case pats of
+  [] -> False
+  CPVar _ _ id _ : rest ->
+    let next = Trial trial.metric trial.env trial.target (trial.position + 1) trial.arity
+    in visit trial (initial id 0) [] body || try-params next rest body
+  _ -> False
+
+list-descent: TermEnv -> CoreDefinition -> Bool
+list-descent env def = case def.clauses of
+  [CoreClause _ pats body] -> case body of
+    CCase _ _ _ _ ->
+      let check = \metric -> try-params (Trial metric env def.name 0 (list/length-nat pats)) pats body
+      in check Spine || check Rows
+    _ -> False
+  _ -> False

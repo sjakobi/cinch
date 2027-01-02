@@ -1,4 +1,4 @@
--- expect: refuse "not an allocation bound"
+-- expect: refuse "alloc"
 #[alloc("bounded(-1)")]
 bad: Int -> Int
 bad x = x

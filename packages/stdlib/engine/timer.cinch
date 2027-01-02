@@ -32,6 +32,7 @@ import data/string hiding (
   sb-new
 )
 import engine/types
+import mem/heap (no-alloc)
 import prim/atomic
 
 -- 4-level hierarchical hashed timer wheel

@@ -1,0 +1,24 @@
+import effect/dispose (Dispose, dispose)
+import Guard (
+  IoTag, MkIoTag, MkOpenTag, MkPureGuard, MkPureTag, MkRuntimeGuard, OpenTag, PureGuard, PureTag,
+  RuntimeGuard, TagRow, row-tag
+)
+
+read-io-tag: (TagRow IoTag [IO]) => IoTag -> Int
+read-io-tag x = row-tag x
+
+read-pure-tag: (TagRow PureTag []) => PureTag -> Int
+read-pure-tag x = row-tag x
+
+read-open-tag: forall (e: Row). (TagRow OpenTag [IO, ..e]) => OpenTag -> Int
+read-open-tag x = row-tag x
+
+dispose-pure: PureGuard %1 -> Unit
+dispose-pure p = dispose p
+
+main: [IO] Int
+main = do
+  using _ <- MkRuntimeGuard 1
+  let _ = dispose-pure (MkPureGuard 2)
+  let total = read-io-tag MkIoTag + read-pure-tag MkPureTag + read-open-tag MkOpenTag
+  if total == 42 then 0 else 1

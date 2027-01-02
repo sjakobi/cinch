@@ -13,8 +13,8 @@ import cinch/parse/expr (
 )
 import cinch/parse/expr (parse-name-bracket-list, parse-when-atom, prim-word)
 import cinch/parse/pattern (
-  expect-colon-t, expect-punct-t, expect-word-t, join-strings-with, let-patterns, local-spine,
-  parse-pats
+  expect-colon-t, expect-punct-t, expect-word-t, inline-attribute, join-strings-with, let-patterns,
+  local-spine, parse-pats
 )
 import cinch/parse/pattern (parse-value-name, strict-locals)
 import cinch/parse/token (
@@ -27,7 +27,7 @@ import cinch/parse/type (
   join-dots, token-budget
 )
 import cinch/parse/type (parse-bounds, parse-enclosed-param, parse-params, parse-path, parse-type)
-import cinch/parse/type (parse-type-atom, parse-type-infix, sp-of, starts-type-atom)
+import cinch/parse/type (parse-type-atom, parse-type-infix, sp-of, starts-type-atom-toks)
 import cinch/report
 import data/array as array
 import data/bool
@@ -395,26 +395,34 @@ parse-named-sig-or-eq name toks rest src fix = case rest of
   [] -> PBad
 
 parse-eq: String -> List LToken -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
-parse-eq name start toks src fix = case parse-pats toks src of
-  POk pats rest -> case rest of
-    t : rest2 ->
-      if is-punct-t (lt-token t) "=" then
-        case parse-expr rest2 src fix of
-          POk body rest3 -> equation-tail (list-start-span start) name pats body rest3 src fix
-          PBad -> PBad
-      else if is-punct-t (lt-token t) "|" then
-        case parse-expr rest2 src fix of
-          POk guard rest3 -> case rest3 of
-            equals : rest4 -> if is-punct-t (lt-token equals) "=" then
-              case parse-expr rest4 src fix of
-                POk body rest5 -> equation-tail (list-start-span start) name pats (EGuarded (sp-of t) guard body) rest5 src fix
-                PBad -> PBad
-              else PBad
-            [] -> PBad
-          PBad -> PBad
-      else PBad
-    [] -> PBad
-  PBad -> PBad
+parse-eq name start toks src fix = case toks of
+  t : rest | (case lt-token t of TAttr text -> (case inline-attribute text of Some _ -> False; None -> True); _ -> False) ->
+    case lt-token t of
+      TAttr text -> case parse-eq name start rest src fix of
+        POk (DFun dsp dname clauses) tail ->
+          POk (DFun dsp dname (map (\(ps, body) -> (ps, EAttr (span-join (sp-of t) (expr-span body)) text body)) clauses)) tail
+        other -> other
+      _ -> PBad
+  _ -> case parse-pats toks src of
+    POk pats rest -> case rest of
+      t : rest2 ->
+        if is-punct-t (lt-token t) "=" then
+          case parse-expr rest2 src fix of
+            POk body rest3 -> equation-tail (list-start-span start) name pats body rest3 src fix
+            PBad -> PBad
+        else if is-punct-t (lt-token t) "|" then
+          case parse-expr rest2 src fix of
+            POk guard rest3 -> case rest3 of
+              equals : rest4 -> if is-punct-t (lt-token equals) "=" then
+                case parse-expr rest4 src fix of
+                  POk body rest5 -> equation-tail (list-start-span start) name pats (EGuarded (sp-of t) guard body) rest5 src fix
+                  PBad -> PBad
+                else PBad
+              [] -> PBad
+            PBad -> PBad
+        else PBad
+      [] -> PBad
+    PBad -> PBad
 
 equation-tail: Span -> String -> List Pat -> Expr -> List LToken -> Bytes -> List (String, Fix) -> Ps Decl
 equation-tail sp name pats body toks src fix = case expect-word-t toks "where" of
@@ -476,6 +484,8 @@ parse-type-or-family: List LToken -> Bytes -> Ps Decl
 parse-type-or-family toks src = case toks of
   t : next : rest -> case lt-token next of
     TVar w | w == "family" -> parse-type-family (sp-of t) rest src
+    TWord w | w == "instance" -> parse-type-instance (sp-of t) rest src
+    TVar w | w == "instance" -> parse-type-instance (sp-of t) rest src
     _ -> parse-type-or-alias (sp-of t) (next : rest) src
   t : rest -> parse-type-or-alias (sp-of t) rest src
   [] -> PBad
@@ -499,7 +509,7 @@ parse-type-atom-list-f fuel toks src acc =
   if fuel == 0 then PBad
   else case toks of
     t : rest ->
-      if starts-type-atom (lt-token t) then
+      if starts-type-atom-toks toks then
         case parse-type-atom toks src of
           POk arg tail -> parse-type-atom-list-f (fuel - 1) tail src (arg : acc)
           PBad -> POk (reverse acc) toks

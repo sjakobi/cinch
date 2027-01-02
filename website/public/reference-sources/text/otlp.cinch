@@ -28,11 +28,10 @@
 -- platform layer owns the clock and the export shape does not invent
 -- one.
 
-import data/bytes as bytes
-import effect/log
-import effect/trace
+import algebra/semigroup
 import data/bool
 import data/bytes (get, len)
+import data/bytes as bytes
 import data/int (from-i64)
 import data/json
 -- The list import names the three declarations this module uses: a
@@ -40,14 +39,14 @@ import data/json
 -- would make the name `span` arrive from both homes (Data.List's
 -- splitting function and the tracing operation), which the checker
 -- refuses by name.
-import data/list (List, Nil, Cons)
+import data/list (Cons, List, Nil)
 import data/machine (u8-to-nat, wrapping-i64-to-u8)
 import data/nat hiding (from-i64)
 import data/option
-import data/string hiding (sb-len, from-int, from-i64)
-import text/show (nat-to-string, int-to-string)
-import algebra/semigroup
-
+import data/string hiding (from-i64, from-int, sb-len)
+import effect/log
+import effect/trace
+import text/show (int-to-string, nat-to-string)
 
 export parse-traceparent, format-traceparent
 export otlp-export, any-value, attributes

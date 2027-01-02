@@ -73,6 +73,7 @@ fn selected_frontend_failures_and_non_base_interfaces_never_fall_back() {
     std::fs::write(dir.join("fail-compiler"), "").unwrap();
     let error = drive(&frontend, Mode::Check, &dir, entry, None).unwrap_err();
     assert!(error.contains("selected checker refused"), "{error}");
+    assert!(!error.contains(".cinch-self-tests"), "{error}");
     std::fs::remove_file(dir.join("selected-was-invoked")).unwrap();
     std::fs::write(&frontend.interfaces, "{\"schema\":1,\"interfaces\":[[\"Cinch.Infer\",\"hash\",\"body.cinchif\"]]}").unwrap();
     let error = drive(&frontend, Mode::Check, &dir, entry, None).unwrap_err();
@@ -84,12 +85,12 @@ fn selected_frontend_failures_and_non_base_interfaces_never_fall_back() {
 #[test]
 fn explicit_native_library_fixture_produces_checked_interfaces() {
     let dir = common::project("explicit_native_library_fixture", &[
-        ("Library.cinch", common::cinch_corpus::source("bootstrap_external_frontend", "explicit_native_library_fixture_produces_checked_interfaces_2")),
+        ("library.cinch", common::cinch_corpus::source("bootstrap_external_frontend", "explicit_native_library_fixture_produces_checked_interfaces_2")),
         ("Main.cinch", common::cinch_corpus::source("bootstrap_external_frontend", "explicit_native_library_fixture_produces_checked_interfaces")),
     ]);
     common::check_library_fixture_native(&dir, "Main.cinch").unwrap();
-    assert!(dir.join("build/Main.cinch.cpk").is_file());
-    assert!(!dir.join("build/Library.cinchif").exists());
+    assert!(dir.join("build/Main.cpk").is_file());
+    assert!(!dir.join("build/library.cinchif").exists());
     assert!(!dir.join("build/Main.cinchif").exists());
     common::cleanup(&dir);
 }
@@ -97,11 +98,11 @@ fn explicit_native_library_fixture_produces_checked_interfaces() {
 #[test]
 fn native_library_fixture_cannot_supply_bootstrap_implementation_interfaces() {
     let dir = common::project("forbidden_native_compiler_fixture", &[
-        ("Cinch.Forbidden.cinch", common::cinch_corpus::source("bootstrap_external_frontend", "native_library_fixture_cannot_supply_bootstrap_implementation_interfaces_2")),
+        ("cinch/forbidden.cinch", common::cinch_corpus::source("bootstrap_external_frontend", "native_library_fixture_cannot_supply_bootstrap_implementation_interfaces_2")),
         ("Main.cinch", common::cinch_corpus::source("bootstrap_external_frontend", "native_library_fixture_cannot_supply_bootstrap_implementation_interfaces")),
     ]);
     let error = common::check_library_fixture_native(&dir, "Main.cinch").unwrap_err();
-    assert!(error.contains("compiler implementation module Cinch.Forbidden"), "{error}");
+    assert!(error.contains("compiler implementation module cinch/forbidden"), "{error}");
     common::cleanup(&dir);
 }
 
@@ -113,19 +114,22 @@ fn selected_frontend_bundles_imports_and_preserves_lexical_data_files() {
     std::fs::write(dir.join(entry), common::cinch_corpus::source("bootstrap_external_frontend", "selected_frontend_bundles_imports_and_preserves_lexical_data_files")).unwrap();
     // A requested provider may declare several modules in one file. Imports
     // of every included module participate, including nested directories.
-    std::fs::write(dir.join("provider.cinch"), common::cinch_corpus::source("bootstrap_external_frontend", "selected_frontend_bundles_imports_and_preserves_lexical_data_files_2")).unwrap();
-    std::fs::write(dir.join("Helper.cinch"), common::cinch_corpus::source("bootstrap_external_frontend", "selected_frontend_bundles_imports_and_preserves_lexical_data_files_5")).unwrap();
+    std::fs::write(dir.join("library.cinch"), common::cinch_corpus::source("bootstrap_external_frontend", "selected_frontend_bundles_imports_and_preserves_lexical_data_files_2")).unwrap();
+    std::fs::write(dir.join("helper.cinch"), common::cinch_corpus::source("bootstrap_external_frontend", "selected_frontend_bundles_imports_and_preserves_lexical_data_files_5")).unwrap();
     std::fs::create_dir(dir.join("nested")).unwrap();
-    std::fs::write(dir.join("nested/Nested.cinch"), common::cinch_corpus::source("bootstrap_external_frontend", "selected_frontend_bundles_imports_and_preserves_lexical_data_files_6")).unwrap();
+    std::fs::write(dir.join("nested/item.cinch"), common::cinch_corpus::source("bootstrap_external_frontend", "selected_frontend_bundles_imports_and_preserves_lexical_data_files_6")).unwrap();
     std::fs::write(dir.join("attrs.cinch"), common::cinch_corpus::source("bootstrap_external_frontend", "selected_frontend_bundles_imports_and_preserves_lexical_data_files_3")).unwrap();
     std::fs::write(dir.join("ticks.cinch"), "not valid program source \"\n").unwrap();
     assert_eq!(drive(&frontend, Mode::Check, &dir, entry, None).unwrap(), 0);
     let invocation = invocations(&dir).pop().unwrap();
     let bundle = std::fs::read_to_string(invocation.join(entry)).unwrap();
     let receipt = std::fs::read_to_string(invocation.join("invocation.json")).unwrap();
-    for path in ["provider.cinch", "Helper.cinch", "nested/Nested.cinch"] { assert!(receipt.contains(path), "{receipt}"); }
+    for path in ["library.cinch", "helper.cinch", "nested/item.cinch"] {
+        assert!(receipt.contains(path), "{receipt}");
+        let source = std::fs::read_to_string(dir.join(path)).unwrap();
+        assert!(bundle.contains(&source), "{bundle}");
+    }
     for data in ["attrs.cinch", "ticks.cinch"] { assert!(!receipt.contains(data), "{receipt}"); }
-    assert!(bundle.contains("module Side") && bundle.contains("module Nested"));
     assert_eq!(std::fs::read_to_string(dir.join("attrs.cinch")).unwrap(), common::cinch_corpus::source("bootstrap_external_frontend", "selected_frontend_bundles_imports_and_preserves_lexical_data_files_4"));
     common::cleanup(&dir);
 }
@@ -136,11 +140,19 @@ fn duplicate_requested_providers_remain_in_the_selected_compiler_input() {
     let (dir, frontend) = fixture();
     let entry = "entry with\na newline.cinch";
     std::fs::write(dir.join(entry), common::cinch_corpus::source("bootstrap_external_frontend", "duplicate_requested_providers_remain_in_the_selected_compiler_input")).unwrap();
-    for name in ["first.cinch", "second.cinch"] { std::fs::write(dir.join(name), common::cinch_corpus::source("bootstrap_external_frontend", "duplicate_requested_providers_remain_in_the_selected_compiler_input_2")).unwrap(); }
+    // Both paths supply the module named `library`.
+    let provider = common::cinch_corpus::source(
+        "bootstrap_external_frontend",
+        "duplicate_requested_providers_remain_in_the_selected_compiler_input_2",
+    );
+    std::fs::create_dir(dir.join("src")).unwrap();
+    for path in ["library.cinch", "src/library.cinch"] {
+        std::fs::write(dir.join(path), provider).unwrap();
+    }
     drive(&frontend, Mode::Check, &dir, entry, None).unwrap();
     let invocation = invocations(&dir).pop().unwrap();
     let bundle = std::fs::read_to_string(invocation.join(entry)).unwrap();
-    assert_eq!(bundle.matches("module Library").count(), 2, "duplicate declarations must reach the selected frontend");
+    assert_eq!(bundle.matches(provider).count(), 2, "both providers must reach the selected frontend");
     common::cleanup(&dir);
 }
 

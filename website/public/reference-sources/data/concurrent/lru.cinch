@@ -12,13 +12,18 @@
 --     is swept out.
 
 import data/bool
-import data/concurrent/hash-map (HashMap, cmap-new, cmap-get, cmap-insert, cmap-remove, cmap-to-list, cmap-clear)
+import data/concurrent/hash-map (
+  HashMap, cmap-clear, cmap-get, cmap-insert, cmap-new, cmap-remove, cmap-to-list
+)
 import data/hash (Hash)
-import data/list (List, Nil, Cons)
+import data/list (Cons, List, Nil)
 import data/machine (wrapping-add-u64)
 import data/nat (checked-from-i64, checked-to-i64)
-import data/option (Option, Some, None)
-import effect/concurrent/atomic (AtomicI64, AtomicU64, MemoryOrder, Relaxed, i64-new, i64-load, i64-store, i64-fetch-add, i64-fetch-sub, u64-new, u64-load, u64-store, u64-fetch-add)
+import data/option (None, Option, Some)
+import effect/concurrent/atomic (
+  AtomicI64, AtomicU64, MemoryOrder, Relaxed, i64-fetch-add, i64-fetch-sub, i64-load, i64-new,
+  i64-store, u64-fetch-add, u64-load, u64-new, u64-store
+)
 import relation/eq (Eq)
 
 export Lru

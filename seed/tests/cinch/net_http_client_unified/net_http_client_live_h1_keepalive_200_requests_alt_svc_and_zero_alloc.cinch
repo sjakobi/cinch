@@ -25,6 +25,7 @@ import net/http/server (config-with-alt-svc, Server, bind-inline-route, bind-par
 import net/http/types as http-types
 import net/http/v1/conn as conn
 import prim/atomic
+import mem/heap (no-alloc)
 
 copy-str-dma: String -> I64 -> [MVar] U32
 copy-str-dma s dst =

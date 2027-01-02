@@ -23,7 +23,7 @@ and classic `log.Logger` flag formatting (`log-format-line`).
 # Types
 
 <article class="doc-entry" id="t-Attr">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Attr</strong></code><span class="doc-sig-links"><a href="#t-Attr" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L184" title="View source at line 184">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Attr</strong></code><span class="doc-sig-links"><a href="#t-Attr" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L189" title="View source at line 189">Source</a></span></div>
 <div class="doc-body">
 
 Key-value structured log attribute.
@@ -33,7 +33,7 @@ Key-value structured log attribute.
 </article>
 
 <article class="doc-entry" id="t-Level">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Level</strong></code><span class="doc-sig-links"><a href="#t-Level" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L31" title="View source at line 31">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Level</strong></code><span class="doc-sig-links"><a href="#t-Level" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L36" title="View source at line 36">Source</a></span></div>
 <div class="doc-body">
 
 Signed severity level (`Debug = -4`, `Info = 0`, `Warn = 4`, `Error = 8`).
@@ -44,7 +44,7 @@ Signed severity level (`Debug = -4`, `Info = 0`, `Warn = 4`, `Error = 8`).
 </article>
 
 <article class="doc-entry" id="t-Options">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Options</strong></code><span class="doc-sig-links"><a href="#t-Options" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L299" title="View source at line 299">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Options</strong></code><span class="doc-sig-links"><a href="#t-Options" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L304" title="View source at line 304">Source</a></span></div>
 <div class="doc-body">
 
 Handler formatting options: minimum level and optional attribute replacement hook.
@@ -54,7 +54,7 @@ Handler formatting options: minimum level and optional attribute replacement hoo
 </article>
 
 <article class="doc-entry" id="t-Record">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Record</strong></code><span class="doc-sig-links"><a href="#t-Record" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L263" title="View source at line 263">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Record</strong></code><span class="doc-sig-links"><a href="#t-Record" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L268" title="View source at line 268">Source</a></span></div>
 <div class="doc-body">
 
 One structured log event: optional Unix nanosecond timestamp, level, message, and attributes.
@@ -64,7 +64,7 @@ One structured log event: optional Unix nanosecond timestamp, level, message, an
 </article>
 
 <article class="doc-entry" id="t-Value">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Value</strong></code><span class="doc-sig-links"><a href="#t-Value" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L165" title="View source at line 165">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Value</strong></code><span class="doc-sig-links"><a href="#t-Value" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L170" title="View source at line 170">Source</a></span></div>
 <div class="doc-body">
 
 Typed attribute value in a structured log record.
@@ -76,7 +76,7 @@ Typed attribute value in a structured log record.
 # Values
 
 <article class="doc-entry" id="v-attr">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Value" title="text/log/slog.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-attr" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L201" title="View source at line 201">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Value" title="text/log/slog.Value">Value</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-attr" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L206" title="View source at line 206">Source</a></span></div>
 <div class="doc-body">
 
 Construct a `SlogAttr`.
@@ -85,7 +85,7 @@ Construct a `SlogAttr`.
 </article>
 
 <article class="doc-entry" id="v-attr-is-empty">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-is-empty</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-attr-is-empty" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L249" title="View source at line 249">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-is-empty</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-attr-is-empty" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L254" title="View source at line 254">Source</a></span></div>
 <div class="doc-body">
 
 Whether an attribute is considered empty (empty key and empty value or empty group).
@@ -94,7 +94,7 @@ Whether an attribute is considered empty (empty key and empty value or empty gro
 </article>
 
 <article class="doc-entry" id="v-attr-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-attr-key" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L241" title="View source at line 241">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-attr-key" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L246" title="View source at line 246">Source</a></span></div>
 <div class="doc-body">
 
 Attribute key.
@@ -103,7 +103,7 @@ Attribute key.
 </article>
 
 <article class="doc-entry" id="v-attr-value">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Value" title="text/log/slog.Value">Value</a></code><span class="doc-sig-links"><a href="#v-attr-value" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L245" title="View source at line 245">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">attr-value</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Value" title="text/log/slog.Value">Value</a></code><span class="doc-sig-links"><a href="#v-attr-value" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L250" title="View source at line 250">Source</a></span></div>
 <div class="doc-body">
 
 Attribute value.
@@ -112,7 +112,7 @@ Attribute value.
 </article>
 
 <article class="doc-entry" id="v-bool">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bool</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-bool" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L225" title="View source at line 225">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">bool</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-bool" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L230" title="View source at line 230">Source</a></span></div>
 <div class="doc-body">
 
 Boolean attribute helper.
@@ -121,7 +121,7 @@ Boolean attribute helper.
 </article>
 
 <article class="doc-entry" id="v-default-options">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">default-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a></code><span class="doc-sig-links"><a href="#v-default-options" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L304" title="View source at line 304">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">default-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a></code><span class="doc-sig-links"><a href="#v-default-options" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L309" title="View source at line 309">Source</a></span></div>
 <div class="doc-body">
 
 Default options (`INFO` minimum level, no replacement hook).
@@ -130,7 +130,7 @@ Default options (`INFO` minimum level, no replacement hook).
 </article>
 
 <article class="doc-entry" id="v-duration">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">duration</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-duration" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L229" title="View source at line 229">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">duration</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-duration" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L234" title="View source at line 234">Source</a></span></div>
 <div class="doc-body">
 
 Nanosecond duration attribute helper.
@@ -139,7 +139,7 @@ Nanosecond duration attribute helper.
 </article>
 
 <article class="doc-entry" id="v-flag-date">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-date</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-date" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L662" title="View source at line 662">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-date</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-date" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L667" title="View source at line 667">Source</a></span></div>
 <div class="doc-body">
 
 Bit flag: include date `YYYY/MM/DD` (`log.Ldate = 1`).
@@ -148,7 +148,7 @@ Bit flag: include date `YYYY/MM/DD` (`log.Ldate = 1`).
 </article>
 
 <article class="doc-entry" id="v-flag-microseconds">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-microseconds</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-microseconds" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L670" title="View source at line 670">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-microseconds</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-microseconds" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L675" title="View source at line 675">Source</a></span></div>
 <div class="doc-body">
 
 Bit flag: include `.uuuuuu` microseconds (`log.Lmicroseconds = 4`).
@@ -157,7 +157,7 @@ Bit flag: include `.uuuuuu` microseconds (`log.Lmicroseconds = 4`).
 </article>
 
 <article class="doc-entry" id="v-flag-msgprefix">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-msgprefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-msgprefix" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L678" title="View source at line 678">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-msgprefix</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-msgprefix" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L683" title="View source at line 683">Source</a></span></div>
 <div class="doc-body">
 
 Bit flag: place prefix immediately before message rather than at start of line (`log.Lmsgprefix = 64`).
@@ -166,7 +166,7 @@ Bit flag: place prefix immediately before message rather than at start of line (
 </article>
 
 <article class="doc-entry" id="v-flag-std">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-std</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-std" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L682" title="View source at line 682">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-std</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-std" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L687" title="View source at line 687">Source</a></span></div>
 <div class="doc-body">
 
 Standard line-logger flags (`date | time = 3`).
@@ -175,7 +175,7 @@ Standard line-logger flags (`date | time = 3`).
 </article>
 
 <article class="doc-entry" id="v-flag-time">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-time</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-time" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L666" title="View source at line 666">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-time</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-time" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L671" title="View source at line 671">Source</a></span></div>
 <div class="doc-body">
 
 Bit flag: include time `HH:MM:SS` (`log.Ltime = 2`).
@@ -184,7 +184,7 @@ Bit flag: include time `HH:MM:SS` (`log.Ltime = 2`).
 </article>
 
 <article class="doc-entry" id="v-flag-utc">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-utc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-utc" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L674" title="View source at line 674">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">flag-utc</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-flag-utc" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L679" title="View source at line 679">Source</a></span></div>
 <div class="doc-body">
 
 Bit flag: UTC timestamp (`log.LUTC = 32`).
@@ -193,7 +193,7 @@ Bit flag: UTC timestamp (`log.LUTC = 32`).
 </article>
 
 <article class="doc-entry" id="v-float64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">float64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-float64" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L221" title="View source at line 221">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">float64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-float64" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L226" title="View source at line 226">Source</a></span></div>
 <div class="doc-body">
 
 Floating-point attribute helper.
@@ -202,7 +202,7 @@ Floating-point attribute helper.
 </article>
 
 <article class="doc-entry" id="v-format-duration-ns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-duration-ns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-duration-ns" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L418" title="View source at line 418">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-duration-ns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-duration-ns" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L423" title="View source at line 423">Source</a></span></div>
 <div class="doc-body">
 
 Format a duration in nanoseconds (human-readable duration units).
@@ -211,7 +211,7 @@ Format a duration in nanoseconds (human-readable duration units).
 </article>
 
 <article class="doc-entry" id="v-format-json">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-json</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-json" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L600" title="View source at line 600">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-json</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-json" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L605" title="View source at line 605">Source</a></span></div>
 <div class="doc-body">
 
 Format a `SlogRecord` with `SlogOptions` as a single newline-terminated JSON object (JSON Lines format).
@@ -220,7 +220,7 @@ Format a `SlogRecord` with `SlogOptions` as a single newline-terminated JSON obj
 </article>
 
 <article class="doc-entry" id="v-format-line">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-line" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L705" title="View source at line 705">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-line</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-line" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L710" title="View source at line 710">Source</a></span></div>
 <div class="doc-body">
 
 Format a classic line-logger entry with prefix, bit flags, UTC nanosecond timestamp, and message.
@@ -229,7 +229,7 @@ Format a classic line-logger entry with prefix, bit flags, UTC nanosecond timest
 </article>
 
 <article class="doc-entry" id="v-format-rfc3339-ns">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-rfc3339-ns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-rfc3339-ns" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L330" title="View source at line 330">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-rfc3339-ns</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-rfc3339-ns" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L335" title="View source at line 335">Source</a></span></div>
 <div class="doc-body">
 
 Format Unix nanoseconds as UTC RFC 3339 (`YYYY-MM-DDTHH:MM:SS.nnnnnnnnnZ`, trimming trailing fractional zeros).
@@ -238,7 +238,7 @@ Format Unix nanoseconds as UTC RFC 3339 (`YYYY-MM-DDTHH:MM:SS.nnnnnnnnnZ`, trimm
 </article>
 
 <article class="doc-entry" id="v-format-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-text" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L531" title="View source at line 531">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">format-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-format-text" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L536" title="View source at line 536">Source</a></span></div>
 <div class="doc-body">
 
 Format a `SlogRecord` with `SlogOptions` as a single newline-terminated logfmt line (logfmt text format).
@@ -247,7 +247,7 @@ Format a `SlogRecord` with `SlogOptions` as a single newline-terminated logfmt l
 </article>
 
 <article class="doc-entry" id="v-group">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">group</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-group" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L237" title="View source at line 237">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">group</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-group" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L242" title="View source at line 242">Source</a></span></div>
 <div class="doc-body">
 
 Nested group attribute helper.
@@ -256,7 +256,7 @@ Nested group attribute helper.
 </article>
 
 <article class="doc-entry" id="v-int">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-int" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L209" title="View source at line 209">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-int" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L214" title="View source at line 214">Source</a></span></div>
 <div class="doc-body">
 
 Signed 64-bit integer attribute helper.
@@ -265,7 +265,7 @@ Signed 64-bit integer attribute helper.
 </article>
 
 <article class="doc-entry" id="v-int64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">int64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-int64" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L213" title="View source at line 213">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">int64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-int64" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L218" title="View source at line 218">Source</a></span></div>
 <div class="doc-body">
 
 Signed 64-bit integer attribute helper.
@@ -274,7 +274,7 @@ Signed 64-bit integer attribute helper.
 </article>
 
 <article class="doc-entry" id="v-level">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L36" title="View source at line 36">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L41" title="View source at line 41">Source</a></span></div>
 <div class="doc-body">
 
 Construct a `SlogLevel` from a signed 64-bit integer.
@@ -283,7 +283,7 @@ Construct a `SlogLevel` from a signed 64-bit integer.
 </article>
 
 <article class="doc-entry" id="v-level-add">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-add" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L60" title="View source at line 60">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-add</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-add" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L65" title="View source at line 65">Source</a></span></div>
 <div class="doc-body">
 
 Offset a level by `delta` (e.g. `slog-level-add slog-level-info 2` -> `INFO+2`).
@@ -292,7 +292,7 @@ Offset a level by `delta` (e.g. `slog-level-add slog-level-info 2` -> `INFO+2`).
 </article>
 
 <article class="doc-entry" id="v-level-debug">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-debug</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-debug" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L44" title="View source at line 44">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-debug</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-debug" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L49" title="View source at line 49">Source</a></span></div>
 <div class="doc-body">
 
 Standard debug level (`-4`).
@@ -301,7 +301,7 @@ Standard debug level (`-4`).
 </article>
 
 <article class="doc-entry" id="v-level-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-error" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L56" title="View source at line 56">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-error" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L61" title="View source at line 61">Source</a></span></div>
 <div class="doc-body">
 
 Standard error level (`8`).
@@ -310,7 +310,7 @@ Standard error level (`8`).
 </article>
 
 <article class="doc-entry" id="v-level-ge">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-ge</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-level-ge" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L64" title="View source at line 64">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-ge</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-level-ge" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L69" title="View source at line 69">Source</a></span></div>
 <div class="doc-body">
 
 Whether level `a` is at least as severe as `b`.
@@ -319,7 +319,7 @@ Whether level `a` is at least as severe as `b`.
 </article>
 
 <article class="doc-entry" id="v-level-info">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-info" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L48" title="View source at line 48">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-info</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-info" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L53" title="View source at line 53">Source</a></span></div>
 <div class="doc-body">
 
 Standard info level (`0`).
@@ -328,7 +328,7 @@ Standard info level (`0`).
 </article>
 
 <article class="doc-entry" id="v-level-int">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-level-int" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L40" title="View source at line 40">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-int</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-level-int" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L45" title="View source at line 45">Source</a></span></div>
 <div class="doc-body">
 
 Extract the numeric severity value.
@@ -337,7 +337,7 @@ Extract the numeric severity value.
 </article>
 
 <article class="doc-entry" id="v-level-parse">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-parse" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L89" title="View source at line 89">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-parse</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-parse" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L94" title="View source at line 94">Source</a></span></div>
 <div class="doc-body">
 
 Parse a case-insensitive level string such as `"info"`, `"WARN+2"`, or `"DEBUG-1"`.
@@ -346,7 +346,7 @@ Parse a case-insensitive level string such as `"info"`, `"WARN+2"`, or `"DEBUG-1
 </article>
 
 <article class="doc-entry" id="v-level-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-level-string" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L73" title="View source at line 73">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-level-string" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L78" title="View source at line 78">Source</a></span></div>
 <div class="doc-body">
 
 Render a level (`DEBUG`, `INFO`, `WARN`, `ERROR`, with optional `+N`/`-N`).
@@ -355,7 +355,7 @@ Render a level (`DEBUG`, `INFO`, `WARN`, `ERROR`, with optional `+N`/`-N`).
 </article>
 
 <article class="doc-entry" id="v-level-warn">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-warn</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-warn" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L52" title="View source at line 52">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">level-warn</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-level-warn" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L57" title="View source at line 57">Source</a></span></div>
 <div class="doc-body">
 
 Standard warning level (`4`).
@@ -364,7 +364,7 @@ Standard warning level (`4`).
 </article>
 
 <article class="doc-entry" id="v-options-level">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-level</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-options-level" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L308" title="View source at line 308">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-level</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-options-level" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L313" title="View source at line 313">Source</a></span></div>
 <div class="doc-body">
 
 Configured minimum level.
@@ -373,7 +373,7 @@ Configured minimum level.
 </article>
 
 <article class="doc-entry" id="v-options-with-level">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-with-level</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a></code><span class="doc-sig-links"><a href="#v-options-with-level" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L312" title="View source at line 312">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-with-level</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a></code><span class="doc-sig-links"><a href="#v-options-with-level" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L317" title="View source at line 317">Source</a></span></div>
 <div class="doc-body">
 
 Set minimum level on `SlogOptions`.
@@ -382,7 +382,7 @@ Set minimum level on `SlogOptions`.
 </article>
 
 <article class="doc-entry" id="v-options-with-replace">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-with-replace</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a></code><span class="doc-sig-links"><a href="#v-options-with-replace" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L316" title="View source at line 316">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">options-with-replace</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Options" title="text/log/slog.Options">Options</a></code><span class="doc-sig-links"><a href="#v-options-with-replace" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L321" title="View source at line 321">Source</a></span></div>
 <div class="doc-body">
 
 Attach a `ReplaceAttr` hook `(groups -> attr -> attr)` to `SlogOptions`.
@@ -391,7 +391,7 @@ Attach a `ReplaceAttr` hook `(groups -> attr -> attr)` to `SlogOptions`.
 </article>
 
 <article class="doc-entry" id="v-record-add-attrs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-add-attrs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a></code><span class="doc-sig-links"><a href="#v-record-add-attrs" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L288" title="View source at line 288">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-add-attrs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a></code><span class="doc-sig-links"><a href="#v-record-add-attrs" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L293" title="View source at line 293">Source</a></span></div>
 <div class="doc-body">
 
 Append additional attributes to a record.
@@ -400,7 +400,7 @@ Append additional attributes to a record.
 </article>
 
 <article class="doc-entry" id="v-record-attrs">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-attrs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-record-attrs" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L284" title="View source at line 284">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-attrs</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-record-attrs" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L289" title="View source at line 289">Source</a></span></div>
 <div class="doc-body">
 
 Attributes attached to the record.
@@ -409,7 +409,7 @@ Attributes attached to the record.
 </article>
 
 <article class="doc-entry" id="v-record-level">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-level</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-record-level" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L276" title="View source at line 276">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-level</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a></code><span class="doc-sig-links"><a href="#v-record-level" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L281" title="View source at line 281">Source</a></span></div>
 <div class="doc-body">
 
 Severity level.
@@ -418,7 +418,7 @@ Severity level.
 </article>
 
 <article class="doc-entry" id="v-record-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-record-message" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L280" title="View source at line 280">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-record-message" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L285" title="View source at line 285">Source</a></span></div>
 <div class="doc-body">
 
 Log message text.
@@ -427,7 +427,7 @@ Log message text.
 </article>
 
 <article class="doc-entry" id="v-record-time">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-time</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-record-time" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L272" title="View source at line 272">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">record-time</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-record-time" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L277" title="View source at line 277">Source</a></span></div>
 <div class="doc-body">
 
 Timestamp in Unix nanoseconds (`0` means unset).
@@ -436,7 +436,7 @@ Timestamp in Unix nanoseconds (`0` means unset).
 </article>
 
 <article class="doc-entry" id="v-slog-record">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">slog-record</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a></code><span class="doc-sig-links"><a href="#v-slog-record" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L268" title="View source at line 268">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">slog-record</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Level" title="text/log/slog.Level">Level</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Record" title="text/log/slog.Record">Record</a></code><span class="doc-sig-links"><a href="#v-slog-record" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L273" title="View source at line 273">Source</a></span></div>
 <div class="doc-body">
 
 Construct a `SlogRecord`.
@@ -445,7 +445,7 @@ Construct a `SlogRecord`.
 </article>
 
 <article class="doc-entry" id="v-string">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-string" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L205" title="View source at line 205">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">string</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-string" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L210" title="View source at line 210">Source</a></span></div>
 <div class="doc-body">
 
 String attribute helper.
@@ -454,7 +454,7 @@ String attribute helper.
 </article>
 
 <article class="doc-entry" id="v-time">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">time</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-time" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L233" title="View source at line 233">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">time</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-time" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L238" title="View source at line 238">Source</a></span></div>
 <div class="doc-body">
 
 Unix nanosecond timestamp attribute helper.
@@ -463,7 +463,7 @@ Unix nanosecond timestamp attribute helper.
 </article>
 
 <article class="doc-entry" id="v-uint64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">uint64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-uint64" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L217" title="View source at line 217">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">uint64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/log/slog/#t-Attr" title="text/log/slog.Attr">Attr</a></code><span class="doc-sig-links"><a href="#v-uint64" title="Permalink">#</a><a href="/packages/stdlib/text/log/slog/source/#L222" title="View source at line 222">Source</a></span></div>
 <div class="doc-body">
 
 Unsigned 64-bit integer attribute helper.

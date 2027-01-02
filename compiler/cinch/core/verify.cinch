@@ -53,7 +53,6 @@ data Sexp
   | SStr: String -> Sexp
   | SList: List Sexp -> Sexp
 
-#[diverges]
 sexp-show: Sexp -> String
 sexp-show sx = case sx of
   SAtom a -> a
@@ -668,7 +667,6 @@ verify-core-document text =
 -- Structural AST diff
 -- ---------------------------------------------------------------------------
 
-#[diverges]
 diff-sexp: String -> Sexp -> Sexp -> Option String
 diff-sexp path l r = case (l, r) of
   (SList (SAtom "case" : ls : lalts), SList (SAtom "case" : rs : ralts)) ->
@@ -703,7 +701,6 @@ diff-alt-fields path ls rs idx = case (ls, rs) of
   (l : _, []) -> Some (path <> ":field " <> nat-to-string idx <> ": left " <> sexp-show l <> " right <none>")
   ([], r : _) -> Some (path <> ":field " <> nat-to-string idx <> ": left <none> right " <> sexp-show r)
 
-#[diverges]
 diff-sexp-fields: String -> List Sexp -> List Sexp -> Nat -> Option String
 diff-sexp-fields path ls rs idx = case (ls, rs) of
   ([], []) -> None

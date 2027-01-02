@@ -1,0 +1,12 @@
+-- expect: refuse "terminat"
+import data/machine
+
+spin: I64 -> Unit
+spin x =
+  if lt-i64 x 0 then
+    let y = wrapping-i64-to-u64 x in
+    if gt-u64 y 0 then spin x else ()
+  else ()
+
+main: Int
+main = 0

@@ -7,6 +7,7 @@ from pathlib import Path
 
 from cinch_profile import analyze, costs, report
 from cinch_samply import TaskIndex, add_cpu, cpu_only, tail_targets
+from profile_compiler import select_cpu_stacks
 
 
 def event(name, ms, tid=None):
@@ -28,6 +29,17 @@ def task():
         "endTimeUnixNano": "10000000",
         "events": [event("start", 1, 10), event("park", 4), event("resume", 6, 12)],
     }
+
+
+class CompilerProfileTest(unittest.TestCase):
+    def test_partition_by_parallel_runtime_frames(self):
+        ordinary = ("entry", "cinch/parse.parse", "allocate")
+        initiator = ("entry", "cinch_par_map_array", "cinch/parse.parse")
+        worker = ("cinchruntime::par::worker", "cinchruntime::par::run_range", "allocate")
+        stacks = {ordinary: 7, initiator: 3, worker: 5}
+        self.assertEqual(select_cpu_stacks(stacks, "outside"), {ordinary: 7})
+        self.assertEqual(select_cpu_stacks(stacks, "inside"), {initiator: 3, worker: 5})
+        self.assertEqual(select_cpu_stacks(stacks, "all"), stacks)
 
 
 class AttributionTest(unittest.TestCase):

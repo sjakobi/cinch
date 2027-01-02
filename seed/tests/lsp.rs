@@ -422,6 +422,85 @@ fn definition_crosses_files() {
 }
 
 #[test]
+fn record_errors_preserve_the_leaf_and_independent_siblings() {
+    const URI: &str = "file:///project/Main.cinch";
+    let (mut client, handle) = start("file:///project");
+    did_open(&mut client, URI, common::cinch_corpus::source("lsp", "field_projection_chain"));
+    let note = client.wait_note(|m| published_uri(m) == URI);
+    let diagnostics = published_diagnostics(&note);
+    assert_eq!(diagnostics.len(), 1, "{note:?}");
+    assert!(diagnostics[0].get("message").unwrap().as_str().unwrap().contains("nmae"));
+
+    did_change(&mut client, URI, common::cinch_corpus::source("lsp", "field_initializer_path"));
+    let note = client.wait_note(|m| published_uri(m) == URI);
+    let messages: Vec<_> = published_diagnostics(&note)
+        .iter()
+        .filter_map(|d| d.get("message").and_then(Json::as_str))
+        .collect();
+    assert_eq!(messages.len(), 2, "{messages:?}");
+    for path in ["tls.port", "timeout"] {
+        assert!(messages.iter().any(|message| {
+            message.contains("expected Int, found String")
+                && message.contains(&format!("in record field {path}"))
+        }), "{messages:?}");
+    }
+    let _ = shutdown(&mut client, handle);
+}
+
+#[test]
+fn cursor_completions_follow_the_current_buffer_during_recovery() {
+    const URI: &str = "file:///project/Main.cinch";
+    fn expect_field(client: &mut Client, line: u32, field: &str) {
+        let response = client.request(
+            "textDocument/completion",
+            Json::obj(vec![
+                ("textDocument", doc(URI)),
+                ("position", position(line, 30)),
+            ]),
+        );
+        let labels: Vec<_> = response
+            .get("result")
+            .and_then(|r| r.get("items"))
+            .and_then(Json::as_arr)
+            .unwrap_or(&[])
+            .iter()
+            .filter_map(|item| item.get("label").and_then(Json::as_str))
+            .collect();
+        assert_eq!(labels, [field]);
+    }
+
+    let (mut client, handle) = start("file:///project");
+    let person = common::cinch_corpus::source("lsp", "cursor_person");
+    let pet = common::cinch_corpus::source("lsp", "cursor_pet");
+    did_open(&mut client, URI, person);
+    expect_field(&mut client, 3, "person");
+    expect_field(&mut client, 3, "person");
+    // A blank line moves the cursor without changing the program.
+    did_change(&mut client, URI, &["\n", person].concat());
+    expect_field(&mut client, 4, "person");
+    let definition = client.request(
+        "textDocument/definition",
+        Json::obj(vec![("textDocument", doc(URI)), ("position", position(4, 4))]),
+    );
+    let line = definition
+        .get("result")
+        .and_then(|d| d.get("range"))
+        .and_then(|r| r.get("start"))
+        .and_then(|p| p.get("line"))
+        .and_then(Json::as_num);
+    assert_eq!(line, Some(3.0), "{definition:?}");
+
+    // Parser recovery may keep the previous schemes. The adjacent signature
+    // and equation in the buffer must still determine the receiver.
+    did_change(&mut client, URI, pet);
+    expect_field(&mut client, 3, "pet");
+    client.notify("textDocument/didClose", Json::obj(vec![("textDocument", doc(URI))]));
+    did_open(&mut client, URI, person);
+    expect_field(&mut client, 3, "person");
+    let _ = shutdown(&mut client, handle);
+}
+
+#[test]
 fn completions_offer_imported_and_prelude_names() {
     let (mut client, handle) = start("file:///project");
     did_open(&mut client, "file:///project/A.cinch", a_src());

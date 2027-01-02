@@ -1,0 +1,16 @@
+-- expect: check
+data %1 Token
+  | Token: Bool -> Token
+
+data Two = { a: Token, b: Token }
+
+consume: Token %1 -> Bool
+consume (Token flag) = flag
+
+test: Two %1 -> Bool
+test r = case r of
+  x | consume x.a -> consume x.b
+  y -> consume y.b
+
+main: Int
+main = 0

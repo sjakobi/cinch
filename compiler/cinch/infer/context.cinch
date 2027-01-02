@@ -42,7 +42,7 @@ import cinch/soa/table (index-by-into)
 import cinch/total
 import cinch/type (
   Requirement, Scheme, qualified, reduce-type-families, scheme-body, scheme-params,
-  scheme-requirements, with-families-and-promoted
+  scheme-requirements, with-promoted
 )
 import cinch/type/subst (
   index-runtime-admissible, kind-equal, later-unrestricted, normalize, refinement-view, type-kind,
@@ -253,14 +253,16 @@ is-scalar-carrier-name: String -> Bool
 is-scalar-carrier-name name = elem name ["Nat", "Int", "I8", "I16", "I32", "I64", "I128", "U8", "U16", "U32", "U64", "U128", "Isize", "Usize", "F32", "F64", "Char", "Bytes", "Symbol", "Unit", "()", "String", "data/string.String"] || name == global-data-string-string
 is-type-family-in: String -> list/List TypeFamilyRuleSet -> Bool
 is-type-family-in name = any (\fs -> name == (fs: TypeFamilyRuleSet).identity)
+has-type-family-in: TypeContext -> String -> Bool
+has-type-family-in kinds name = is-some (hash-map/lookup name ((context-family-index kinds).tfs-map))
 is-promoted-data-type: TypeContext -> String -> Bool
 is-promoted-data-type kinds name =
-  if is-scalar-carrier-name name || elem name ["Type", "Prop", "Region", "Effect", "Row", "Ref", "Mut", "Thunk", "Lazy", "Later", "Copy", "Kernel", "Boxed", "Share", "Nonempty", "Direct", "Concurrent", "ParSafe", "Runtime", "Array", "Sing", "Same", "b.Io", "b.Scope", "b.Task", "b.Dec", "(->)", "Managed", "LocalManaged", "Owned"]
+  if is-scalar-carrier-name name || elem name ["Type", "Prop", "Region", "Effect", "Row", "Ref", "Mut", "Thunk", "Lazy", "Later", "Copy", "Kernel", "Boxed", "Share", "Nonempty", "Direct", "Concurrent", "ParSafe", "Runtime", "Apart", "ReprInto", "Array", "Sing", "Same", "b.Io", "b.Scope", "b.Task", "b.Dec", "(->)", "Managed", "LocalManaged", "Owned"]
   then False
   else case find-refinement name kinds of
     Some _ -> False
     None -> case context-kind name kinds of
-      Some _ -> bool/not (is-type-family-in name (context-type-families kinds))
+      Some _ -> bool/not (has-type-family-in kinds name)
       None -> False
 #[diverges]
 parse-pdk-args: TypeContext -> TypeExpr -> Option PromotedDataKind
@@ -449,7 +451,6 @@ byte-digit b =
   if b >= 48 && b <= 57 then Some (to-int b - 48)
   else if b >= 65 && b <= 70 then Some (to-int b - 55)
   else if b >= 97 && b <= 102 then Some (to-int b - 87) else None
-#[diverges]
 number-digits-bytes: Int -> Bytes -> Nat -> Int -> Bool -> Bool -> Option Int
 number-digits-bytes radix bs idx value seen separator =
   if idx < len bs then
@@ -977,7 +978,6 @@ parse-decimal-int s =
     else parse-decimal-bytes bs 0 0
   else None
 
-#[diverges]
 parse-decimal-bytes: Bytes -> Nat -> Int -> Option Int
 parse-decimal-bytes bs idx acc =
   if idx < len bs then
@@ -1188,17 +1188,19 @@ env-proof-core-scope env = case env of
   (MkCheckedBodies context) : rest -> context
   other : rest -> env-proof-core-scope rest
 proof-normalize: Store -> UType -> UType
-proof-normalize st predicate = normalize (with-families-and-promoted (st.type-families) [] st) predicate
+proof-normalize st predicate = normalize (with-promoted [] st) predicate
 proof-erased: list/List CheckedBinding -> Store -> ProofScope -> ProofScope
-proof-erased env st gamma = case env of
+proof-erased env st gamma = proof-erased-raw env (with-promoted [] st) gamma
+proof-erased-raw: list/List CheckedBinding -> Store -> ProofScope -> ProofScope
+proof-erased-raw env raw gamma = case env of
   (MkBodyContext context names index cache) : rest -> gamma
   [] -> gamma
-  (MkErasedBinding name predicate id origin None) : rest -> scope-erased id (proof-normalize st predicate) (proof-erased rest st gamma)
+  (MkErasedBinding name predicate id origin None) : rest -> scope-erased id (normalize raw predicate) (proof-erased-raw rest raw gamma)
   (MkLocalBinding name sc id level) : rest ->
-    let ty = proof-normalize st (scheme-body sc) in
-    if kind-equal (type-kind ty) KProp then scope-erased id ty (proof-erased rest st gamma)
-    else proof-erased rest st gamma
-  other : rest -> proof-erased rest st gamma
+    let ty = normalize raw (scheme-body sc) in
+    if kind-equal (type-kind ty) KProp then scope-erased id ty (proof-erased-raw rest raw gamma)
+    else proof-erased-raw rest raw gamma
+  other : rest -> proof-erased-raw rest raw gamma
 proof-values: list/List CheckedBinding -> Store -> list/List (Nat, UType)
 proof-values env st = case env of
   (MkBodyContext context names index cache) : rest -> []
@@ -1292,7 +1294,9 @@ bv-type-expr-carrier-f fuel kinds ty =
             None -> None)
         Some _ -> None
         None -> case context-kind nm kinds of
-          Some KType -> Some (reduce-type-families (context-type-families kinds) (UCon nm KType))
+          Some KType -> case hash-map/lookup nm ((context-family-index kinds).tfs-map) of
+            Some fs | fs.arity == 0 -> Some (reduce-type-families (context-type-families kinds) (UCon nm KType))
+            other2 -> Some (UCon nm KType)
           other ->
             let ig = interface-global nm in
             case find-refinement ig kinds of
@@ -1302,7 +1306,9 @@ bv-type-expr-carrier-f fuel kinds ty =
                   None -> None)
               Some _ -> None
               None -> case context-kind ig kinds of
-                Some KType -> Some (reduce-type-families (context-type-families kinds) (UCon ig KType))
+                Some KType -> case hash-map/lookup ig ((context-family-index kinds).tfs-map) of
+                  Some fs | fs.arity == 0 -> Some (reduce-type-families (context-type-families kinds) (UCon ig KType))
+                  other3 -> Some (UCon ig KType)
                 other2 -> None
     other -> None
 
@@ -1371,7 +1377,7 @@ predicate-carrier kinds locals syntax = case syntax of
     Some ty -> value-carrier (type-kind ty)
     None ->
       if name == "True" || name == "False" then Some (primitive-type "Bool")
-      else if is-type-family-in name (context-type-families kinds) then
+      else if has-type-family-in kinds name then
         (case context-kind name kinds of Some k -> value-carrier (kind-result k); None -> None)
       -- Use the actual checked constant/constructor carrier and nominal owner.
       else case constant-index kinds name of
@@ -1384,7 +1390,7 @@ predicate-carrier kinds locals syntax = case syntax of
   TApp sp (TName at name) arguments -> (case lookup name locals of
     Some shadow -> None
     None -> if byte-length-binding name kinds || string-length-binding name kinds then Some (primitive-type "Nat")
-      else if is-type-family-in name (context-type-families kinds) then
+      else if has-type-family-in kinds name then
         (case context-kind name kinds of Some k -> value-carrier (kind-result k); None -> None)
       else if is-promoted-length-call kinds locals name arguments then Some (primitive-type "Nat")
       else if (case lookup-promoted-fn-in kinds name of Some (_, _, True) -> True; other -> False) then Some (primitive-type "Nat")
@@ -1418,7 +1424,7 @@ predicate-comparison-carrier kinds locals first second = case merge-predicate-ca
   None -> primitive-type "Int"
 predicate-arithmetic-input: TypeContext -> list/List (String, UType) -> TypeExpr -> Bool
 predicate-arithmetic-input kinds locals syntax = case syntax of
-  TApp sp (TName at name) arguments -> elem name ["SizeOf", "AlignOf", "OffsetOf"] || index-observer-name name kinds || string-length-binding name kinds || is-type-family-in name (context-type-families kinds) || is-promoted-length-call kinds locals name arguments || (case lookup-promoted-fn-in kinds name of Some (_, _, True) -> True; other -> False) || (case context-total-observation name kinds of
+  TApp sp (TName at name) arguments -> elem name ["SizeOf", "AlignOf", "OffsetOf"] || index-observer-name name kinds || string-length-binding name kinds || has-type-family-in kinds name || is-promoted-length-call kinds locals name arguments || (case lookup-promoted-fn-in kinds name of Some (_, _, True) -> True; other -> False) || (case context-total-observation name kinds of
     Some binding -> elem (total-result (binding-function binding)) ["Nat", "Int"]
     None -> (case predicate-carrier kinds locals syntax of Some carrier -> (case predicate-base-carrier carrier of UCon "Nat" KType -> True; UCon "Int" KType -> True; other -> False); None -> False))
   -- A local fixed-width value can be read as mathematical Int in a type

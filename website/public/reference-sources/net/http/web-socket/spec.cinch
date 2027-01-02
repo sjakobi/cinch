@@ -45,14 +45,13 @@ ws-phase-eq a b = ws-phase-rank a == ws-phase-rank b
 
 data WsState = {
   phase: WsPhase,
-  frag-count: Nat,          -- Fragments accumulated in active message (0..2)
-  upgraded: Bool,           -- True iff HTTP 101 / RFC 8441 Extended CONNECT succeeded
-  honest-peer: Bool,        -- False once peer violates masking/RSV/UTF-8/fragmentation rules
-  data-before-open: Bool,   -- Ghost monitor: True iff data accepted before upgrade
-  interleave-bug: Bool,     -- Ghost monitor: True iff new data started while frag active
-  error-entered: Bool,      -- Ghost monitor: True once WsProtoError entered
-  closed-entered: Bool,     -- Ghost monitor: True once WsClosed entered
-
+  frag-count: Nat, -- Fragments accumulated in active message (0..2)
+  upgraded: Bool, -- True iff HTTP 101 / RFC 8441 Extended CONNECT succeeded
+  honest-peer: Bool, -- False once peer violates masking/RSV/UTF-8/fragmentation rules
+  data-before-open: Bool, -- Ghost monitor: True iff data accepted before upgrade
+  interleave-bug: Bool, -- Ghost monitor: True iff new data started while frag active
+  error-entered: Bool, -- Ghost monitor: True once WsProtoError entered
+  closed-entered: Bool, -- Ghost monitor: True once WsClosed entered
 }
 init: WsState
 init = WsState {
@@ -209,7 +208,6 @@ data AbsWsPhase
 
 data AbsWsState = {
   abs-ws: AbsWsPhase,
-
 }
 abs-ws-open: AbsWsState -> Option AbsWsState
 abs-ws-open s = case s.abs-ws of

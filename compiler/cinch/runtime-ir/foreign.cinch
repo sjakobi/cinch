@@ -43,7 +43,7 @@ import cinch/runtime-ir/llvm (
   typed-words, unsupported, val-code, value-live-in-body, wide-code
 )
 import cinch/runtime-ir/ownership (
-  apply-word-batch, call-spine, count-line, deferred-let, erased-constructor-call, field-words,
+  call-spine, count-line, deferred-let, erased-constructor-call, field-words,
   inline-body-shape, request-layout, runtime-builtin-call-mask, term-fields, term-types, wide-refusal
 )
 import cinch/runtime-ir/plan (
@@ -79,7 +79,7 @@ import text/show (int-to-string, nat-to-string)
 
 export move-cpr-inputs, move-cpr-inputs-masked, move-call-inputs, move-result-inputs,
   csr-test-first, CaseFold, CsrArm (..),
-  CsrPlan (..), FoldAbsent, FoldBlocked, FoldCase, all-raw-flat, apply-values, ascii-word,
+  CsrPlan (..), FoldAbsent, FoldBlocked, FoldCase, all-raw-flat, ascii-word,
   borrow-mask-any, class-vectors, comparison, cpr-emit-extract, cpr-release-fields, csr-agg-type,
   csr-emit-extract-words, csr-emit-return, csr-match-arm, csr-plan, csr-plan-eq,
   drop-borrowed-params, drop-typed-fields-rev, dup-capture-pairs, emit-prim-runtime-dispatcher,
@@ -99,7 +99,7 @@ export move-cpr-inputs, move-cpr-inputs-masked, move-call-inputs, move-result-in
   tail-finish-ret, task-load-words, task-result-abi, task-result-types, task-stack-array,
   task-tuple-types, task-zero-words, term-has-unboxed-self-tail, trmc-can-sink-reset-reuse,
   trmc-remaining-terms, trmc-step-ok, unboxed-loop-bindings, unboxed-self-call, val-array-element,
-  value-align-up, vector-index, version-present, wide-array-element, wide-parallel-refusal,
+  vector-index, version-present, wide-array-element, wide-parallel-refusal,
   with-versions, with-writer-rigids, worker-self-values, writer-rigids, zip-classes
 
 scalar: UType -> Bool
@@ -215,7 +215,7 @@ static-with-instance: Writer -> CoreTerm -> Option (Span, UType, String, list/Li
 static-with-instance w value = case value of
   CUse sp vty (GlobalSymbol factory) role actuals | role == "instance" || role == "implicit-instance" ->
     (case instance-named factory ((writer-program w).instances) of
-      Some inst -> if list-null (scheme-requirements (inst.scheme)) && not (has-strict-values w inst (inst.fields)) then Some (sp, vty, factory, actuals) else None
+      Some inst -> if list-null (scheme-requirements (inst.scheme)) && not (has-strict-values inst (inst.fields)) then Some (sp, vty, factory, actuals) else None
       None -> case instance-binding factory (writer-program w) of
         Some binding -> if list-null (scheme-requirements (checked-scheme binding)) then Some (sp, vty, factory, actuals) else None
         None -> None)
@@ -270,7 +270,6 @@ handler-values: HandlerLowering -> Span -> list/List CoreTerm -> (list/List Core
 handler-values context sp values next cursor = case values of
   [] -> next [] cursor
   first : rest -> handler-cps context sp first (\value fresh -> handler-values context sp rest (\tail after -> next (value : tail) after) fresh) cursor
-#[diverges]
 handler-apply: Span -> CoreTerm -> list/List CoreTerm -> Option CoreTerm
 handler-apply sp fun values = case values of
   [] -> Some fun
@@ -509,7 +508,6 @@ ev-lift-arg-spine fid args = case args of
       None -> None
   other -> None
 
-#[diverges]
 ev-build-op-spine: Span -> CoreTerm -> list/List CoreTerm -> CoreTerm
 ev-build-op-spine sp fun args = case args of
   [] -> fun
@@ -694,7 +692,7 @@ static-instance-method-at w name owner slot actuals factory factory-actuals =
         (case class-owner (scheme-body (candidate.scheme)) of
           Some actual -> if owner /= actual then None else
             (case field-at slot (candidate.fields) of
-              Some field -> if strict-value-field w candidate field then None else
+              Some field -> if strict-value-field candidate field then None else
                 (case find-class owner ((writer-program w).classes) of
                   Some description -> case method-at slot (class-methods-of owner w) of
                     Some member -> case method-own-classes w member actuals of
@@ -714,8 +712,6 @@ static-instance-method-at w name owner slot actuals factory factory-actuals =
           None -> None)
         else None
       None -> None)
-apply-values: Writer -> String -> list/List String -> (Writer, String)
-apply-values w function values = apply-word-batch w function values
 evidence-uses: String -> CoreEvidence -> Bool
 evidence-uses name evidence = case evidence of
   CEGiven sp ty symbol -> name == symbol
@@ -990,12 +986,6 @@ val-array-element context ty = case ty of
   UApp (UCon name kind) element -> name == "Array" && kind-equal kind (KFun KType KType) && is-value-type context element
   other -> False
 
-value-mod-nat: Nat -> Nat -> Nat
-value-mod-nat n a = if a <= 1 then 0 else if a <= n then value-mod-nat (n - a) a else n
-
-value-align-up: Nat -> Nat -> Nat
-value-align-up n a = if a <= 1 then n else let r = value-mod-nat n a in if r == 0 then n else if r <= a then n + (a - r) else n
-
 find-runtime-value-field: String -> list/List ValueField -> Option ValueField
 find-runtime-value-field wanted fields = case fields of
   [] -> None
@@ -1084,60 +1074,80 @@ same-niche a b = case (a, b) of
   (Some x, Some y) -> x == y
   other -> False
 
-csr-add-ctor: (String, list/List CoreTerm) -> list/List (String, list/List CoreTerm) -> Option (list/List (String, list/List CoreTerm))
-csr-add-ctor item acc = case (item, acc) of
-  ((na, aa), []) -> Some [(na, aa)]
-  ((na, aa), (nb, ab) : rest) ->
-    if na == nb then (if length-nat aa == length-nat ab then Some ((nb, ab) : rest) else None)
-    else case csr-add-ctor item rest of
-      Some more -> if length-nat more < 2 then Some ((nb, ab) : more) else None
-      None -> None
+-- Successful forwarding plans are local to one definition walk. Siblings
+-- have identical fuel, ancestry and representation context. A nested call
+-- starts with an empty index so it cannot bypass a cycle or depth check.
+data CsrLeaves = {
+  ctors: list/List (String, list/List CoreTerm),
+  forwarded: Option CsrPlan,
+  checked: HashMap String (list/List (list/List Nat, CsrPlan)),
+}
 
-csr-merge-list: list/List (String, list/List CoreTerm) -> list/List (String, list/List CoreTerm) -> Option (list/List (String, list/List CoreTerm))
-csr-merge-list xs acc = case xs of
-  [] -> Some acc
-  first : rest -> case csr-add-ctor first acc of
-    Some next -> csr-merge-list rest next
-    None -> None
+csr-cached: list/List Nat -> list/List (list/List Nat, CsrPlan) -> Option CsrPlan
+csr-cached classes entries = case entries of
+  [] -> None
+  (codes, plan) : rest -> if same-nat-list classes codes then Some plan else csr-cached classes rest
 
--- A failed branch rules out the entire return plan. Inspect it before
--- following calls in the remaining alternatives or clauses.
-csr-merge-leaves: (list/List (String, list/List CoreTerm), list/List CsrPlan) -> Option (list/List (String, list/List CoreTerm), list/List CsrPlan) -> Option (list/List (String, list/List CoreTerm), list/List CsrPlan)
-csr-merge-leaves (ca, pa) b = case b of
-  Some (cb, pb) -> (case csr-merge-list ca cb of
-    Some cs -> Some (cs, pa <> pb)
-    None -> None)
-  other -> None
+csr-forward: CsrPlan -> CsrLeaves -> Option CsrLeaves
+csr-forward plan leaves = case leaves.forwarded of
+  Some prior -> if csr-plan-eq prior plan then Some leaves else None
+  None -> Some (CsrLeaves { ..leaves, forwarded = Some plan })
 
 #[diverges]
-csr-term-leaves: Nat -> list/List String -> Writer -> String -> CoreTerm -> Option (list/List (String, list/List CoreTerm), list/List CsrPlan)
-csr-term-leaves fuel ancestors scoped self-name term = case term of
-  CIf sp ty test yes no -> case csr-term-leaves fuel ancestors scoped self-name yes of
+csr-follow: Nat -> list/List String -> Writer -> CoreDefinition -> list/List Nat -> CsrLeaves -> Option CsrLeaves
+csr-follow fuel ancestors scoped d classes leaves =
+  let entries = case hash-map/lookup d.name leaves.checked of Some known -> known; None -> [] in
+  case csr-cached classes entries of
+    Some plan -> csr-forward plan leaves
+    None -> case csr-plan-depth fuel ancestors scoped d classes of
+      None -> None
+      Some plan ->
+        let checked = hash-map/insert d.name ((classes, plan) : entries) leaves.checked in
+        csr-forward plan (CsrLeaves { ..leaves, checked = checked })
+
+-- Preserve the rightmost argument sample for each constructor.
+csr-add-ctor: String -> list/List CoreTerm -> CsrLeaves -> Option CsrLeaves
+csr-add-ctor name args leaves =
+  let item = (name, args)
+      updated = case leaves.ctors of
+        [] -> Some [item]
+        (a, xs) : rest | name == a -> if length-nat args == length-nat xs then Some (item : rest) else None
+        [first] -> Some [first, item]
+        [first, (b, ys)] | name == b && length-nat args == length-nat ys -> Some [first, item]
+        _ -> None
+  in case updated of
+    Some ctors -> Some (CsrLeaves { ..leaves, ctors = ctors })
     None -> None
-    Some first -> csr-merge-leaves first (csr-term-leaves fuel ancestors scoped self-name no)
-  CCase sp ty value alts -> csr-alts-leaves fuel ancestors scoped self-name alts
-  CGuard sp ty cond body -> csr-term-leaves fuel ancestors scoped self-name body
+
+#[diverges]
+csr-term-leaves: Nat -> list/List String -> Writer -> String -> CoreTerm -> CsrLeaves -> Option CsrLeaves
+csr-term-leaves fuel ancestors scoped self-name term leaves = case term of
+  CIf sp ty test yes no -> case csr-term-leaves fuel ancestors scoped self-name yes leaves of
+    None -> None
+    Some first -> csr-term-leaves fuel ancestors scoped self-name no first
+  CCase sp ty value alts -> csr-alts-leaves fuel ancestors scoped self-name alts leaves
+  CGuard sp ty cond body -> csr-term-leaves fuel ancestors scoped self-name body leaves
   CLet sp ty id name sc rhs body -> case scheme-params sc of
-    [] -> if scheme-supported (scoped.context) sc && word-type (scoped.context) (scheme-body sc) then csr-term-leaves fuel ancestors scoped self-name body else None
+    [] -> if scheme-supported (scoped.context) sc && word-type (scoped.context) (scheme-body sc) then csr-term-leaves fuel ancestors scoped self-name body leaves else None
     other -> None
-  CRequire sp ty body -> csr-term-leaves fuel ancestors scoped self-name body
-  CProved sp ty ev body -> csr-term-leaves fuel ancestors scoped self-name body
-  CRefine sp ty ev body -> csr-term-leaves fuel ancestors scoped self-name body
-  CRefineProof sp ty witness body -> csr-term-leaves fuel ancestors scoped self-name body
-  CDischarge sp ty ev _ body -> csr-term-leaves fuel ancestors scoped self-name body
-  CForget sp ty body -> csr-term-leaves fuel ancestors scoped self-name body
-  CCast sp ty body -> csr-term-leaves fuel ancestors scoped self-name body
+  CRequire sp ty body -> csr-term-leaves fuel ancestors scoped self-name body leaves
+  CProved sp ty ev body -> csr-term-leaves fuel ancestors scoped self-name body leaves
+  CRefine sp ty ev body -> csr-term-leaves fuel ancestors scoped self-name body leaves
+  CRefineProof sp ty witness body -> csr-term-leaves fuel ancestors scoped self-name body leaves
+  CDischarge sp ty ev _ body -> csr-term-leaves fuel ancestors scoped self-name body leaves
+  CForget sp ty body -> csr-term-leaves fuel ancestors scoped self-name body leaves
+  CCast sp ty body -> csr-term-leaves fuel ancestors scoped self-name body leaves
   other -> case erased-constructor-call term [] of
-    Some (name, actuals, args) -> Some ([(name, args)], [])
+    Some (name, actuals, args) -> csr-add-ctor name args leaves
     None -> case term of
-      CUse sp ty (GlobalSymbol name) role actuals | role == "constructor" -> Some ([(name, [])], [])
+      CUse sp ty (GlobalSymbol name) role actuals | role == "constructor" -> csr-add-ctor name [] leaves
       other2 -> if fuel == 0 then None else (case call-spine term [] of
         -- A saturated monomorphic self edge inherits the plan determined
         -- by the terminating branches. It contributes no new constructors.
         Some (g, [], args) | g == self-name -> (case worker-definition g scoped of
           Some gd | list-null (scheme-params (gd.scheme)) && length-nat args == length-nat (definition-parameters gd) ->
             (case class-vector (scoped.context) (term-types args) of
-              Some codes | all csr-scalar-class codes -> Some ([], [])
+              Some codes | all csr-scalar-class codes -> Some leaves
               other -> None)
           other3 -> None)
         -- A mutual cycle must revisit this same call edge until fuel
@@ -1145,33 +1155,28 @@ csr-term-leaves fuel ancestors scoped self-name term = case term of
         Some (g, actuals, args) | g /= self-name && not (elem g ancestors) -> (case worker-definition g scoped of
           Some gd | length-nat args == length-nat (definition-parameters gd) ->
             (case source-scheme-classes (scoped.context) (scheme-params (gd.scheme)) actuals of
-              Some gclasses -> (case csr-plan-depth (fuel - 1) (self-name : ancestors) scoped gd gclasses of
-                Some gplan -> Some ([], [gplan])
-                None -> None)
+              Some gclasses -> csr-follow (fuel - 1) (self-name : ancestors) scoped gd gclasses leaves
               None -> None)
           other3 -> None)
         other3 -> None)
 
 #[diverges]
-csr-alts-leaves: Nat -> list/List String -> Writer -> String -> CoreTerm -> Option (list/List (String, list/List CoreTerm), list/List CsrPlan)
-csr-alts-leaves fuel ancestors scoped self-name alts = case alts of
-  CAlternative sp pat body (CAlternativesEnd end) -> csr-term-leaves fuel ancestors scoped self-name body
-  CAlternative sp pat body rest -> case csr-term-leaves fuel ancestors scoped self-name body of
+csr-alts-leaves: Nat -> list/List String -> Writer -> String -> CoreTerm -> CsrLeaves -> Option CsrLeaves
+csr-alts-leaves fuel ancestors scoped self-name alts leaves = case alts of
+  CAlternative sp pat body (CAlternativesEnd end) -> csr-term-leaves fuel ancestors scoped self-name body leaves
+  CAlternative sp pat body rest -> case csr-term-leaves fuel ancestors scoped self-name body leaves of
     None -> None
-    Some first -> csr-merge-leaves first (csr-alts-leaves fuel ancestors scoped self-name rest)
+    Some first -> csr-alts-leaves fuel ancestors scoped self-name rest first
   other -> None
 
 #[diverges]
-csr-clauses-leaves: Nat -> list/List String -> Writer -> String -> list/List CoreClause -> Option (list/List (String, list/List CoreTerm), list/List CsrPlan)
-csr-clauses-leaves fuel ancestors scoped self-name clauses = case clauses of
-  [CoreClause sp pats body] -> csr-term-leaves fuel ancestors scoped self-name body
-  (CoreClause sp pats body) : rest -> case csr-term-leaves fuel ancestors scoped self-name body of
+csr-clauses-leaves: Nat -> list/List String -> Writer -> String -> list/List CoreClause -> CsrLeaves -> Option CsrLeaves
+csr-clauses-leaves fuel ancestors scoped self-name clauses leaves = case clauses of
+  [CoreClause sp pats body] -> csr-term-leaves fuel ancestors scoped self-name body leaves
+  (CoreClause sp pats body) : rest -> case csr-term-leaves fuel ancestors scoped self-name body leaves of
     None -> None
-    Some first -> csr-merge-leaves first (csr-clauses-leaves fuel ancestors scoped self-name rest)
+    Some first -> csr-clauses-leaves fuel ancestors scoped self-name rest first
   [] -> None
-
-csr-all-plans-eq: CsrPlan -> list/List CsrPlan -> Bool
-csr-all-plans-eq wanted plans = all (csr-plan-eq wanted) plans
 
 csr-ctors-match-plan: Writer -> CsrPlan -> list/List (String, list/List CoreTerm) -> Bool
 csr-ctors-match-plan scoped plan ctors = case ctors of
@@ -1225,10 +1230,10 @@ csr-plan-depth fuel ancestors w d classes = case definition-context d classes w 
           -- preventing a recursive consumer from reusing its children.
           -- Preserve the ordinary consuming entry for managed results.
           let recursive = clauses-call-self (d.name) (d.clauses) in
-          (case csr-clauses-leaves fuel ancestors scoped (d.name) (d.clauses) of
-          Some (ctors, p0 : more-plans) ->
-            if (not recursive || csr-scalar-arms (p0.arm0) (p0.arm1)) && csr-all-plans-eq p0 more-plans && csr-ctors-match-plan scoped p0 ctors then Some p0 else None
-          Some ([(c0, a0), (c1, a1)], []) ->
+          (case csr-clauses-leaves fuel ancestors scoped (d.name) (d.clauses) (CsrLeaves [] None hash-map/empty) of
+          Some (CsrLeaves ctors (Some p0) _) ->
+            if (not recursive || csr-scalar-arms (p0.arm0) (p0.arm1)) && csr-ctors-match-plan scoped p0 ctors then Some p0 else None
+          Some (CsrLeaves [(c0, a0), (c1, a1)] None _) ->
             (case (csr-check-arm scoped c0 a0, csr-check-arm scoped c1 a1) of
               (Some (o0, arm0), Some (o1, arm1)) | o0 == o1 && arm0.csr-tag /= arm1.csr-tag ->
                 let n0 = length-nat (arm0.csr-classes)

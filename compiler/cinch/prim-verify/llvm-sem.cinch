@@ -1143,7 +1143,6 @@ bb-ite c t e st =
 bb-const-bits-pair: Nat -> U64 -> U64 -> list/List Int
 bb-const-bits-pair w lo hi = bb-const-bits-pair-loop w 0 lo hi
 
-#[diverges]
 bb-const-bits-pair-loop: Nat -> Nat -> U64 -> U64 -> list/List Int
 bb-const-bits-pair-loop w i lo hi =
   if i >= w then list/Nil

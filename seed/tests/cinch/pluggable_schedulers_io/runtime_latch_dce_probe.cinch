@@ -1,0 +1,24 @@
+-- expect: run 0
+import data/bytes as bytes
+import data/machine
+import data/path (from-string)
+import data/result
+import data/string (from-bytes, to-bytes)
+import effect/fs as fs
+
+foreign import ccall "cinch_runtime_is_active" main-runtime-active: [IO] I64
+
+main: [IO] Int
+main = do
+  st <- main-runtime-active
+  case st of
+    0 -> do
+      let p = from-string "__TMP_FILE__"
+      case fs/write p (to-bytes "hello-dce") of
+        Err _ -> 1
+        Ok _ -> case fs/read p of
+          Err _ -> 2
+          Ok bs -> case from-bytes bs of
+            Some "hello-dce" -> 0
+            _ -> 3
+    _ -> 99

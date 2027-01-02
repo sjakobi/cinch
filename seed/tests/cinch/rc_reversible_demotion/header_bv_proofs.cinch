@@ -1,0 +1,156 @@
+-- expect: check
+-- Machine-checked `by bv_decide` (SAT + LRAT) proofs over the exact 64-bit
+-- Cinch block header bit-packing (`seed/runtime/src/block_kinds.rs`):
+--   bits  0..34 : 35-bit signed two's-complement reference count (`RC_SHIFT = 0`)
+--   bits 35..39 : 5-bit block `kind`
+--   bits 40..63 : 24-bit block `layout` (tag + counted-field mask, or word count)
+
+import data/bool
+import data/machine
+
+rc-mask: U64
+rc-mask = 0x7FFFFFFFF
+
+upper-mask: U64
+upper-mask = 0xFFFFFFF800000000
+
+kind-mask: U64
+kind-mask = 0x1F
+
+layout-mask: U64
+layout-mask = 0xFFFFFF
+
+rc-immortal: U64
+rc-immortal = 0
+
+rc-fresh: U64
+rc-fresh = 1
+
+rc-two: U64
+rc-two = 2
+
+-- 35-bit two's-complement `-1` (`2^35 - 1`)
+rc-sole-mt: U64
+rc-sole-mt = 0x7FFFFFFFF
+
+-- 35-bit two's-complement `-2` (`2^35 - 2`)
+rc-mt-two: U64
+rc-mt-two = 0x7FFFFFFFE
+
+-- `RC_FRAME = 2^34 - 1`, `RC_FRAME_RELEASED = 2^34 - 2`
+rc-frame: U64
+rc-frame = 0x3FFFFFFFF
+
+rc-frame-released: U64
+rc-frame-released = 0x3FFFFFFFE
+
+hdr-pack: U64 -> U64 -> U64 -> U64
+hdr-pack rc-bits kind layout =
+  let
+    r = bit-and-u64 rc-bits rc-mask
+    k = wrapping-shl-u64 (bit-and-u64 kind kind-mask) 35
+    l = wrapping-shl-u64 (bit-and-u64 layout layout-mask) 40
+  in bit-or-u64 l (bit-or-u64 k r)
+
+hdr-rc-raw: U64 -> U64
+hdr-rc-raw h = bit-and-u64 h rc-mask
+
+hdr-kind: U64 -> U64
+hdr-kind h = bit-and-u64 (wrapping-shr-u64 h 35) kind-mask
+
+hdr-layout: U64 -> U64
+hdr-layout h = bit-and-u64 (wrapping-shr-u64 h 40) layout-mask
+
+hdr-top: U64 -> U64
+hdr-top h = wrapping-shl-u64 h 29
+
+top-fresh: U64
+top-fresh = 0x20000000
+
+-- `(-1) << 29` in 64-bit two's complement (`-536870912`)
+top-sole-mt: U64
+top-sole-mt = 0xFFFFFFFFE0000000
+
+-- Exact `-1 -> +1` demotion formula emitted by `rc-decls.cinch`,
+-- `seed/src/codegen.rs`, and `seed/runtime/src/rc.rs`:
+-- `(h & !RC_MASK) | RC_FRESH`.
+hdr-demote: U64 -> U64
+hdr-demote h = bit-or-u64 (bit-and-u64 h upper-mask) rc-fresh
+
+-- Exact ST `+1 -> +2` increment (`h + 1`).
+hdr-st-inc: U64 -> U64
+hdr-st-inc h = wrapping-add-u64 h 1
+
+-- Exact MT atomic dup (`fetch_sub(1)`).
+hdr-mt-dup: U64 -> U64
+hdr-mt-dup h = wrapping-sub-u64 h 1
+
+-- Exact MT atomic drop (`fetch_add(1)`).
+hdr-mt-drop: U64 -> U64
+hdr-mt-drop h = wrapping-add-u64 h 1
+
+-- 1. Packing `-1` yields `hdr-top == top-sole-mt`, and `hdr-demote` restores
+--    `rc == +1` (`hdr-top == top-fresh`) while preserving ALL 29 bits of
+--    `kind` and `layout` (tag + field mask) verbatim.
+proof demote-sole-mt-preserves-kind-and-layout:
+  (kind: U64) ->
+  (layout: U64) ->
+  (hk: Eq (le-u64 kind kind-mask) True) ->
+  (hl: Eq (le-u64 layout layout-mask) True) ->
+  Eq (hdr-top (hdr-pack rc-sole-mt kind layout)) top-sole-mt
+  && Eq (hdr-rc-raw (hdr-demote (hdr-pack rc-sole-mt kind layout))) rc-fresh
+  && Eq (hdr-top (hdr-demote (hdr-pack rc-sole-mt kind layout))) top-fresh
+  && Eq (hdr-kind (hdr-demote (hdr-pack rc-sole-mt kind layout))) kind
+  && Eq (hdr-layout (hdr-demote (hdr-pack rc-sole-mt kind layout))) layout
+demote-sole-mt-preserves-kind-and-layout kind layout hk hl = by bv_decide
+
+-- 2. Single-threaded increment from `+1` to `+2` never touches `kind` or `layout`.
+proof st-inc-fresh-to-two-preserves-meta:
+  (kind: U64) ->
+  (layout: U64) ->
+  (hk: Eq (le-u64 kind kind-mask) True) ->
+  (hl: Eq (le-u64 layout layout-mask) True) ->
+  Eq (hdr-rc-raw (hdr-st-inc (hdr-pack rc-fresh kind layout))) rc-two
+  && Eq (hdr-kind (hdr-st-inc (hdr-pack rc-fresh kind layout))) kind
+  && Eq (hdr-layout (hdr-st-inc (hdr-pack rc-fresh kind layout))) layout
+st-inc-fresh-to-two-preserves-meta kind layout hk hl = by bv_decide
+
+-- 3. Atomic MT dup (`fetch_sub(1)`) from `-1` to `-2` never borrows from `kind`.
+proof mt-dup-sole-to-two-no-borrow:
+  (kind: U64) ->
+  (layout: U64) ->
+  (hk: Eq (le-u64 kind kind-mask) True) ->
+  (hl: Eq (le-u64 layout layout-mask) True) ->
+  Eq (hdr-rc-raw (hdr-mt-dup (hdr-pack rc-sole-mt kind layout))) rc-mt-two
+  && Eq (hdr-kind (hdr-mt-dup (hdr-pack rc-sole-mt kind layout))) kind
+  && Eq (hdr-layout (hdr-mt-dup (hdr-pack rc-sole-mt kind layout))) layout
+mt-dup-sole-to-two-no-borrow kind layout hk hl = by bv_decide
+
+-- 4. Atomic MT drop (`fetch_add(1)`) from `-2` to `-1` never carries into `kind`.
+proof mt-drop-two-to-sole-no-carry:
+  (kind: U64) ->
+  (layout: U64) ->
+  (hk: Eq (le-u64 kind kind-mask) True) ->
+  (hl: Eq (le-u64 layout layout-mask) True) ->
+  Eq (hdr-rc-raw (hdr-mt-drop (hdr-pack rc-mt-two kind layout))) rc-sole-mt
+  && Eq (hdr-top (hdr-mt-drop (hdr-pack rc-mt-two kind layout))) top-sole-mt
+  && Eq (hdr-kind (hdr-mt-drop (hdr-pack rc-mt-two kind layout))) kind
+  && Eq (hdr-layout (hdr-mt-drop (hdr-pack rc-mt-two kind layout))) layout
+mt-drop-two-to-sole-no-carry kind layout hk hl = by bv_decide
+
+-- 5. Key RC sentinel values (`0`, `+1`, `+2`, `-1`, `RC_FRAME`, `RC_FRAME_RELEASED`)
+--    have pairwise distinct shifted `%top` representations.
+proof rc-sentinels-distinct:
+  (kind: U64) ->
+  (layout: U64) ->
+  Eq (eq-u64 (hdr-top (hdr-pack rc-immortal kind layout)) (hdr-top (hdr-pack rc-fresh kind layout))) False
+  && Eq (eq-u64 (hdr-top (hdr-pack rc-immortal kind layout)) (hdr-top (hdr-pack rc-sole-mt kind layout))) False
+  && Eq (eq-u64 (hdr-top (hdr-pack rc-fresh kind layout)) (hdr-top (hdr-pack rc-sole-mt kind layout))) False
+  && Eq (eq-u64 (hdr-top (hdr-pack rc-fresh kind layout)) (hdr-top (hdr-pack rc-two kind layout))) False
+  && Eq (eq-u64 (hdr-top (hdr-pack rc-sole-mt kind layout)) (hdr-top (hdr-pack rc-frame kind layout))) False
+  && Eq (eq-u64 (hdr-top (hdr-pack rc-sole-mt kind layout)) (hdr-top (hdr-pack rc-frame-released kind layout))) False
+  && Eq (eq-u64 (hdr-top (hdr-pack rc-frame kind layout)) (hdr-top (hdr-pack rc-frame-released kind layout))) False
+rc-sentinels-distinct kind layout = by bv_decide
+
+main: Int
+main = 0

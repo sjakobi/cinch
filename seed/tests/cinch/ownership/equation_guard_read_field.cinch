@@ -1,0 +1,15 @@
+-- expect: check
+data %1 Token
+  | Token: Bool -> Token
+
+data Rec = { tok: Token, n: Int }
+
+consume: Token %1 -> Bool
+consume (Token flag) = flag
+
+test: Rec %1 -> Bool
+test x | x.n > 0 = consume x.tok
+test y = consume y.tok
+
+main: Int
+main = 0

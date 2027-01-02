@@ -5,6 +5,7 @@ import engine/types
 import prim/atomic
 import store/lsm/bloom
 import store/lsm/buffer-pool (
+import mem/heap (no-alloc)
   status-hit, S3FifoPool, s3fifo-pool-is-valid, s3fifo-pool-new, s3fifo-pool-destroy, pin-hit, pin,
   unpin, sst-status-found, SstBlockBuilder, sst-block-builder-is-valid, sst-block-builder-new,
   sst-block-builder-destroy, sst-block-builder-add-raw, sst-block-builder-finish, sst-block-get-raw)

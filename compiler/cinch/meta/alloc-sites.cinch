@@ -1,0 +1,518 @@
+-- | cinch/meta/alloc-sites: constructor/allocation placement classification
+-- backing `meta/alloc-sites` and LSP placement hovers/inlay hints:
+--   `Static | Unboxed | Stack | Reused sym | Direct h | Ambient`.
+--
+-- Matches `mem/heap.*` operations strictly by resolved canonical global identity
+-- (`defining-name == "mem/heap.<op>"`) or, on pre-resolution ASTs, strictly
+-- through explicit `DImport` bindings of `mem/heap` minus local declarations
+-- and lexical binders (never bare unqualified names).
+import algebra/semigroup ((<>))
+import cinch/ast (
+  DData, DForeign, DFun, DGeneratedGroup, DImport, DInlineHint, DOpaque, DPrim, DRecord, DSig,
+  DTypeFamily, DWrapperLayout, Decl, EAlt, EAnn, EApp, EArg, EAttr, EBin, EBind, EBinding, ECase,
+  ECon, EDo, EDoLet, EFamilyCon, EForall, EForget, EGuarded, EHandle, EIf, ELam, ELet, ELetRec,
+  ELetScope, EList, ELitBytes, ELitChar, ELitFloat, ELitInt, ELitStr, ELitSym, ELocalGroup,
+  ELocalMemo, ELocalStrict, EMap, ENeg, EProject, ERecord, ERecordField, ERecordInit,
+  ERecordSpread, ETuple, EUnit, EUsing, EVar, EWith, Expr, Module, PAnn, PAs, PCon, PFamilyCon,
+  PList, PRecord, PTuple, PVar, Pat, Program, alts-of, bindings-of, decls-of, expr-span, exprs-of,
+  module-decls, pats-of
+)
+import cinch/export-type (defining-name)
+import cinch/soa/index (nat-to-u64-clamped)
+import data/bool (not)
+import data/hash-map (HashMap, empty)
+import data/hash-map as hash-map
+import data/list (List, all, any, elem, foldl, length-nat, reverse)
+import data/option (None, Option, Some)
+import data/string as string
+import text/lex/token (Span)
+import text/scan (string-drop, string-starts-with)
+
+export AllocSiteRow (..), collect-program-alloc-sites
+
+data AllocSiteRow = {
+  as-fn: String,
+  as-ctor: String,
+  as-placement: String,
+  as-detail: String,
+  as-span: Span,
+}
+
+data HeapImportScope = {
+  his-has-heap-import: Bool,
+  his-aliases: List String,
+  his-unqual-all: Bool,
+  his-explicit: List (String, String),
+  his-hidden: List String,
+  his-local-defs: HashMap String Bool,
+}
+
+data SiteCtx = {
+  sc-mod: String,
+  sc-fn: String,
+  sc-imports: HeapImportScope,
+  sc-bound: HashMap String Bool,
+  sc-unboxed: HashMap String Bool,
+  sc-direct: Option String,
+  sc-in-stack: Bool,
+  sc-reuse: List (Nat, String),
+}
+
+is-unboxed-repr: String -> Bool
+is-unboxed-repr repr =
+  repr == "unboxed" || repr == "value" || repr == "transparent" || repr == "niche"
+    || string-starts-with "value" repr
+
+#[diverges]
+collect-unboxed-types: String -> List Decl -> HashMap String Bool -> HashMap String Bool
+collect-unboxed-types mname ds acc = case ds of
+  [] -> acc
+  DGeneratedGroup _ _ _ inner : rest ->
+    collect-unboxed-types mname rest (collect-unboxed-types mname (decls-of inner) acc)
+  DWrapperLayout _ tname repr _ : rest ->
+    if is-unboxed-repr repr then
+      let qual = if mname == "" then tname else mname <> "." <> tname
+          acc1 = hash-map/insert tname True (hash-map/insert qual True (hash-map/insert (defining-name tname) True acc))
+      in collect-unboxed-types mname rest acc1
+    else collect-unboxed-types mname rest acc
+  _ : rest -> collect-unboxed-types mname rest acc
+
+#[diverges]
+collect-unboxed-ctors-in: String -> HashMap String Bool -> List Decl -> HashMap String Bool -> HashMap String Bool
+collect-unboxed-ctors-in mname unboxed-types ds acc = case ds of
+  [] -> acc
+  DGeneratedGroup _ _ _ inner : rest ->
+    collect-unboxed-ctors-in mname unboxed-types rest (collect-unboxed-ctors-in mname unboxed-types (decls-of inner) acc)
+  DData _ tname _ ctors : rest ->
+    let qual = if mname == "" then tname else mname <> "." <> tname
+        is-u = case hash-map/lookup (defining-name tname) unboxed-types of
+          Some True -> True
+          _ -> case hash-map/lookup qual unboxed-types of
+            Some True -> True
+            _ -> False
+        next = if is-u then
+          foldl (\m (cname, _) ->
+            let cq = if mname == "" then cname else mname <> "." <> cname in
+            hash-map/insert cq True (hash-map/insert (defining-name cname) True m)) acc ctors
+          else acc
+    in collect-unboxed-ctors-in mname unboxed-types rest next
+  DRecord _ tname _ _ : rest ->
+    let qual = if mname == "" then tname else mname <> "." <> tname
+        is-u = case hash-map/lookup (defining-name tname) unboxed-types of
+          Some True -> True
+          _ -> case hash-map/lookup qual unboxed-types of
+            Some True -> True
+            _ -> False
+        next = if is-u then
+          hash-map/insert qual True (hash-map/insert (defining-name tname) True acc)
+          else acc
+    in collect-unboxed-ctors-in mname unboxed-types rest next
+  _ : rest -> collect-unboxed-ctors-in mname unboxed-types rest acc
+
+collect-all-unboxed-ctors: List Module -> HashMap String Bool
+collect-all-unboxed-ctors mods =
+  let utypes = foldl (\acc m -> collect-unboxed-types ((m: Module).name) (module-decls m) acc) empty mods
+  in foldl (\acc m -> collect-unboxed-ctors-in ((m: Module).name) utypes (module-decls m) acc) empty mods
+
+is-unboxed-ctor: String -> HashMap String Bool -> String -> Bool
+is-unboxed-ctor mname unboxed cname =
+  let defined = defining-name cname in
+  case hash-map/lookup defined unboxed of
+    Some True -> True
+    _ ->
+      let qual = if mname == "" then cname else mname <> "." <> cname in
+      case hash-map/lookup qual unboxed of
+        Some True -> True
+        _ -> False
+
+-- ---------------------------------------------------------------------------
+-- Module-scoped `mem/heap` resolution (canonical `defining-name` + `DImport`)
+-- ---------------------------------------------------------------------------
+
+#[diverges]
+collect-local-def-names: List Decl -> HashMap String Bool -> HashMap String Bool
+collect-local-def-names ds acc = case ds of
+  [] -> acc
+  DGeneratedGroup _ _ _ inner : rest ->
+    collect-local-def-names rest (collect-local-def-names (decls-of inner) acc)
+  DFun _ nm _ : rest -> collect-local-def-names rest (hash-map/insert nm True acc)
+  DSig _ nm _ : rest -> collect-local-def-names rest (hash-map/insert nm True acc)
+  DForeign _ _ _ _ nm _ : rest -> collect-local-def-names rest (hash-map/insert nm True acc)
+  DPrim _ nm _ _ _ : rest -> collect-local-def-names rest (hash-map/insert nm True acc)
+  DData _ nm _ ctors : rest ->
+    let acc1 = foldl (\m (cn, _) -> hash-map/insert cn True m) (hash-map/insert nm True acc) ctors
+    in collect-local-def-names rest acc1
+  DRecord _ nm _ _ : rest -> collect-local-def-names rest (hash-map/insert nm True acc)
+  DOpaque _ nm _ _ : rest -> collect-local-def-names rest (hash-map/insert nm True acc)
+  DTypeFamily _ nm _ _ _ _ : rest -> collect-local-def-names rest (hash-map/insert nm True acc)
+  _ : rest -> collect-local-def-names rest acc
+
+#[diverges]
+collect-heap-imports: List Decl -> HeapImportScope -> HeapImportScope
+collect-heap-imports ds sc = case ds of
+  [] -> sc
+  DGeneratedGroup _ _ _ inner : rest ->
+    collect-heap-imports rest (collect-heap-imports (decls-of inner) sc)
+  DImport _ path _ alias-opt members hidden _ : rest | path == "mem/heap" ->
+    let aliases = case alias-opt of
+          Some a -> a : sc.his-aliases
+          None -> "mem/heap" : sc.his-aliases
+        (unqual-all, explicit) = case members of
+          [] -> case alias-opt of
+            Some _ -> (sc.his-unqual-all, sc.his-explicit)
+            None -> (True, sc.his-explicit)
+          _ ->
+            let pairs = foldl (\acc (orig, ren) ->
+                  let local-nm = case ren of Some r -> r; None -> orig in
+                  (local-nm, orig) : acc) sc.his-explicit members
+            in (sc.his-unqual-all, pairs)
+        next = HeapImportScope True aliases unqual-all explicit (hidden <> sc.his-hidden) sc.his-local-defs
+    in collect-heap-imports rest next
+  _ : rest -> collect-heap-imports rest sc
+
+build-heap-import-scope: List Decl -> HeapImportScope
+build-heap-import-scope ds =
+  let locals = collect-local-def-names ds empty
+      base = HeapImportScope False [] False [] [] locals
+  in collect-heap-imports ds base
+
+lookup-explicit-member: String -> List (String, String) -> Option String
+lookup-explicit-member nm pairs = case pairs of
+  [] -> None
+  (local-nm, orig) : rest -> if local-nm == nm then Some orig else lookup-explicit-member nm rest
+
+match-alias-member: String -> List String -> Option String
+match-alias-member nm aliases = case aliases of
+  [] -> None
+  a : rest ->
+    let pfx-slash = a <> "/"
+        pfx-dot = a <> "."
+    in if string-starts-with pfx-slash nm then Some (string-drop (nat-to-u64-clamped (string/length pfx-slash)) nm)
+       else if string-starts-with pfx-dot nm then Some (string-drop (nat-to-u64-clamped (string/length pfx-dot)) nm)
+       else match-alias-member nm rest
+
+-- | Resolve an expression variable `nm` to a canonical `mem/heap` member name
+-- ONLY when it is either:
+--   1. Already resolved to `mem/heap.<member>` (`defining-name nm == "mem/heap.<member>"`), or
+--   2. On a pre-resolution AST, explicitly bound by `import mem/heap ...` in this module
+--      and NOT shadowed by any local top-level declaration or lexical binder.
+resolve-mem-heap-member: SiteCtx -> String -> Option String
+resolve-mem-heap-member ctx nm =
+  let defined = defining-name nm in
+  if string-starts-with "mem/heap." defined then
+    Some (string-drop 9 defined)
+  else if defined /= nm then
+    -- Resolved to some other module's GlobalSymbol (e.g. `Main.place`, `Foo.with-heap`).
+    None
+  else if not ctx.sc-imports.his-has-heap-import then
+    None
+  else case hash-map/lookup nm ctx.sc-bound of
+    Some True -> None
+    _ -> case match-alias-member nm ctx.sc-imports.his-aliases of
+      Some mem -> Some mem
+      None ->
+        case hash-map/lookup nm ctx.sc-imports.his-local-defs of
+          Some True -> None
+          _ -> case lookup-explicit-member nm ctx.sc-imports.his-explicit of
+            Some orig -> Some orig
+            None ->
+              if ctx.sc-imports.his-unqual-all && not (elem nm ctx.sc-imports.his-hidden) then
+                Some nm
+              else None
+
+#[diverges]
+bind-pat-names: Pat -> HashMap String Bool -> HashMap String Bool
+bind-pat-names pat acc = case pat of
+  PVar _ nm -> hash-map/insert nm True acc
+  PAs _ nm inner -> bind-pat-names inner (hash-map/insert nm True acc)
+  PAnn _ inner _ -> bind-pat-names inner acc
+  PCon _ _ args -> foldl (\m p -> bind-pat-names p m) acc (pats-of args)
+  PFamilyCon _ _ _ args -> foldl (\m p -> bind-pat-names p m) acc (pats-of args)
+  PTuple _ args -> foldl (\m p -> bind-pat-names p m) acc (pats-of args)
+  PList _ args -> foldl (\m p -> bind-pat-names p m) acc (pats-of args)
+  _ -> acc
+
+ctx-with-pats: SiteCtx -> List Pat -> SiteCtx
+ctx-with-pats ctx ps =
+  let bound1 = foldl (\m p -> bind-pat-names p m) ctx.sc-bound ps
+  in SiteCtx ctx.sc-mod ctx.sc-fn ctx.sc-imports bound1 ctx.sc-unboxed ctx.sc-direct ctx.sc-in-stack ctx.sc-reuse
+
+ctx-with-name: SiteCtx -> String -> SiteCtx
+ctx-with-name ctx nm =
+  SiteCtx ctx.sc-mod ctx.sc-fn ctx.sc-imports (hash-map/insert nm True ctx.sc-bound) ctx.sc-unboxed ctx.sc-direct ctx.sc-in-stack ctx.sc-reuse
+
+#[diverges]
+is-const-expr: Expr -> Bool
+is-const-expr expr = case expr of
+  ELitInt _ _ -> True
+  ELitFloat _ _ -> True
+  ELitStr _ _ -> True
+  ELitBytes _ _ -> True
+  ELitChar _ _ -> True
+  ELitSym _ _ -> True
+  EUnit _ -> True
+  ECon _ _ args -> all is-const-expr (exprs-of args)
+  ETuple _ args -> all is-const-expr (exprs-of args)
+  EAnn _ inner _ -> is-const-expr inner
+  EAttr _ _ inner -> is-const-expr inner
+  EForget _ _ inner -> is-const-expr inner
+  _ -> False
+
+unwrap-ast-app: Expr -> List Expr -> (Expr, List Expr)
+unwrap-ast-app expr args = case expr of
+  EApp _ fn arg -> unwrap-ast-app fn (arg : args)
+  EAnn _ inner _ -> unwrap-ast-app inner args
+  EForget _ _ inner -> unwrap-ast-app inner args
+  _ -> (expr, args)
+
+expr-var-label: Expr -> String
+expr-var-label e = case e of
+  EVar _ nm -> defining-name nm
+  ECon _ nm _ -> defining-name nm
+  EProject _ base fld -> expr-var-label base <> "." <> fld
+  EAnn _ inner _ -> expr-var-label inner
+  _ -> "h"
+
+#[diverges]
+is-fixed-spec-ast: SiteCtx -> Expr -> Bool
+is-fixed-spec-ast ctx e =
+  let (head, args) = unwrap-ast-app e [] in
+  case head of
+    EVar _ nm -> case resolve-mem-heap-member ctx nm of
+      Some "fixed" -> True
+      Some "fixed-on" -> True
+      Some "limit" -> (case args of _ : inner : _ -> is-fixed-spec-ast ctx inner; _ -> False)
+      Some "zero-on-free" -> (case args of inner : _ -> is-fixed-spec-ast ctx inner; _ -> False)
+      Some "synchronized" -> (case args of inner : _ -> is-fixed-spec-ast ctx inner; _ -> False)
+      _ -> False
+    _ -> False
+
+is-scope-member: String -> Bool
+is-scope-member m =
+  elem m ["with-heap", "try-with-heap", "measure", "open", "use"]
+
+is-direct-member: String -> Bool
+is-direct-member m =
+  elem m ["place", "in-heap"]
+
+#[diverges]
+pat-reuse-credits: Option String -> Pat -> List (Nat, String) -> List (Nat, String)
+pat-reuse-credits label pat acc = case pat of
+  PAs _ nm inner -> pat-reuse-credits (Some nm) inner acc
+  PAnn _ inner _ -> pat-reuse-credits label inner acc
+  PCon _ cname args ->
+    let ps = pats-of args
+        arity = length-nat ps
+        sym = case label of Some s -> s; None -> defining-name cname
+        acc1 = if arity > 0 then (arity, sym) : acc else acc
+    in foldl (\a p -> pat-reuse-credits None p a) acc1 ps
+  PFamilyCon _ _ cname args ->
+    let ps = pats-of args
+        arity = length-nat ps
+        sym = case label of Some s -> s; None -> defining-name cname
+        acc1 = if arity > 0 then (arity, sym) : acc else acc
+    in foldl (\a p -> pat-reuse-credits None p a) acc1 ps
+  PRecord _ rname _ ->
+    let sym = case label of Some s -> s; None -> defining-name rname
+    in (1, sym) : acc
+  PTuple _ args ->
+    let ps = pats-of args
+        arity = length-nat ps
+        sym = case label of Some s -> s; None -> "tuple"
+        acc1 = if arity > 0 then (arity, sym) : acc else acc
+    in foldl (\a p -> pat-reuse-credits None p a) acc1 ps
+  _ -> acc
+
+lookup-reuse: Nat -> List (Nat, String) -> Option String
+lookup-reuse arity credits = case credits of
+  [] -> None
+  (a, sym) : rest -> if a == arity then Some sym else lookup-reuse arity rest
+
+classify-site: SiteCtx -> String -> Nat -> List Expr -> (String, String)
+classify-site ctx cname arity args =
+  if is-unboxed-ctor ctx.sc-mod ctx.sc-unboxed cname then
+    ("Unboxed", "unboxed / value representation (0 heap bytes)")
+  else if arity == 0 || all is-const-expr args then
+    ("Static", "static constant (read-only data, 0 heap bytes)")
+  else case ctx.sc-direct of
+    Some h -> ("Direct " <> h, "directed allocation into heap handle `" <> h <> "`")
+    None ->
+      if ctx.sc-in-stack then
+        ("Stack", "stack-local `heap/fixed` frame")
+      else case lookup-reuse arity ctx.sc-reuse of
+        Some sym -> ("Reused " <> sym, "Perceus in-place reuse of `" <> sym <> "`")
+        None -> ("Ambient", "ambient heap allocation")
+
+record-site: SiteCtx -> Span -> String -> Nat -> List Expr -> List AllocSiteRow -> List AllocSiteRow
+record-site ctx sp cname arity args acc =
+  let (placement, detail) = classify-site ctx cname arity args in
+  AllocSiteRow ctx.sc-fn (defining-name cname) placement detail sp : acc
+
+#[diverges]
+collect-expr-sites: SiteCtx -> Expr -> List AllocSiteRow -> List AllocSiteRow
+collect-expr-sites ctx expr acc = case expr of
+  EAttr _ _ inner -> collect-expr-sites ctx inner acc
+  EAnn _ inner _ -> collect-expr-sites ctx inner acc
+  EForget _ _ inner -> collect-expr-sites ctx inner acc
+  ELetScope _ inner -> collect-expr-sites ctx inner acc
+  EForall _ _ inner -> collect-expr-sites ctx inner acc
+  EUsing _ _ inner -> collect-expr-sites ctx inner acc
+  ENeg _ inner -> collect-expr-sites ctx inner acc
+  EProject _ inner _ -> collect-expr-sites ctx inner acc
+  ECon sp cname arg-spine ->
+    let args = exprs-of arg-spine
+        acc1 = record-site ctx sp cname (length-nat args) args acc
+    in foldl (\a e -> collect-expr-sites ctx e a) acc1 args
+  EFamilyCon sp _ cname arg-spine ->
+    let args = exprs-of arg-spine
+        acc1 = record-site ctx sp cname (length-nat args) args acc
+    in foldl (\a e -> collect-expr-sites ctx e a) acc1 args
+  ERecord sp rname fields ->
+    let acc1 = if rname /= "" then record-site ctx sp rname 1 [] acc else acc
+    in collect-record-fields ctx fields acc1
+  ETuple sp arg-spine ->
+    let args = exprs-of arg-spine
+        arity = length-nat args
+        acc1 = if arity > 0 then record-site ctx sp "Tuple" arity args acc else acc
+    in foldl (\a e -> collect-expr-sites ctx e a) acc1 args
+  EList sp arg-spine ->
+    let args = exprs-of arg-spine
+        acc1 = case args of
+          [] -> acc
+          _ -> record-site ctx sp "data/core.Cons" 2 args acc
+    in foldl (\a e -> collect-expr-sites ctx e a) acc1 args
+  EBin sp op l r ->
+    let acc0 = if op == ":" then record-site ctx sp "data/core.Cons" 2 [l, r] acc else acc in
+    collect-expr-sites ctx r (collect-expr-sites ctx l acc0)
+  EApp sp _ _ ->
+    let (head, args) = unwrap-ast-app expr [] in
+    case head of
+      ECon csp cname cargs ->
+        let all-args = exprs-of cargs <> args
+            acc1 = record-site ctx csp cname (length-nat all-args) all-args acc
+        in foldl (\a e -> collect-expr-sites ctx e a) acc1 all-args
+      EVar _ nm -> case resolve-mem-heap-member ctx nm of
+        Some mem | is-direct-member mem ->
+          (case args of
+            h : body : rest ->
+              let h-label = expr-var-label h
+                  ctx-dir = SiteCtx ctx.sc-mod ctx.sc-fn ctx.sc-imports ctx.sc-bound ctx.sc-unboxed (Some h-label) ctx.sc-in-stack ctx.sc-reuse
+                  acc1 = collect-expr-sites ctx h acc
+                  acc2 = collect-expr-sites ctx-dir body acc1
+              in foldl (\a e -> collect-expr-sites ctx e a) acc2 rest
+            _ -> foldl (\a e -> collect-expr-sites ctx e a) acc args)
+        Some mem | is-scope-member mem ->
+          (case args of
+            hspec : body : rest ->
+              let stack-on = ctx.sc-in-stack || is-fixed-spec-ast ctx hspec
+                  ctx-sc = SiteCtx ctx.sc-mod ctx.sc-fn ctx.sc-imports ctx.sc-bound ctx.sc-unboxed ctx.sc-direct stack-on ctx.sc-reuse
+                  acc1 = collect-expr-sites ctx hspec acc
+                  acc2 = collect-expr-sites ctx-sc body acc1
+              in foldl (\a e -> collect-expr-sites ctx e a) acc2 rest
+            _ -> foldl (\a e -> collect-expr-sites ctx e a) acc args)
+        _ ->
+          let acc1 = collect-expr-sites ctx head acc in
+          foldl (\a e -> collect-expr-sites ctx e a) acc1 args
+      _ ->
+        let acc1 = collect-expr-sites ctx head acc in
+        foldl (\a e -> collect-expr-sites ctx e a) acc1 args
+  ELam _ ps body -> collect-expr-sites (ctx-with-pats ctx ps) body acc
+  EIf _ c t f ->
+    collect-expr-sites ctx f (collect-expr-sites ctx t (collect-expr-sites ctx c acc))
+  EGuarded _ g b ->
+    collect-expr-sites ctx b (collect-expr-sites ctx g acc)
+  ECase _ scrut alts ->
+    let scrut-lbl = case scrut of EVar _ nm -> Some nm; _ -> None
+        acc1 = collect-expr-sites ctx scrut acc
+    in foldl (\a (pat, body) ->
+      let next-reuse = pat-reuse-credits scrut-lbl pat ctx.sc-reuse
+          bound1 = bind-pat-names pat ctx.sc-bound
+          ctx-arm = SiteCtx ctx.sc-mod ctx.sc-fn ctx.sc-imports bound1 ctx.sc-unboxed ctx.sc-direct ctx.sc-in-stack next-reuse
+      in collect-expr-sites ctx-arm body a) acc1 (alts-of alts)
+  ELet _ bs body ->
+    let bnds = bindings-of bs
+        acc1 = foldl (\a (_, rhs) -> collect-expr-sites ctx rhs a) acc bnds
+        ctx1 = foldl (\c (nm, _) -> ctx-with-name c nm) ctx bnds
+    in collect-expr-sites ctx1 body acc1
+  ELetRec _ bs body ->
+    let bnds = bindings-of bs
+        ctx1 = foldl (\c (nm, _) -> ctx-with-name c nm) ctx bnds
+        acc1 = foldl (\a (_, rhs) -> collect-expr-sites ctx1 rhs a) acc bnds
+    in collect-expr-sites ctx1 body acc1
+  ELocalGroup _ bs body ->
+    let (ctx1, acc1) = collect-locals-sites ctx bs acc in
+    collect-expr-sites ctx1 body acc1
+  EDo _ stmts -> collect-do-sites ctx stmts acc
+  EHandle _ body h -> collect-expr-sites ctx h (collect-expr-sites ctx body acc)
+  EWith _ bs body ->
+    let bnds = bindings-of bs
+        acc1 = foldl (\a (_, rhs) -> collect-expr-sites ctx rhs a) acc bnds
+        ctx1 = foldl (\c (nm, _) -> ctx-with-name c nm) ctx bnds
+    in collect-expr-sites ctx1 body acc1
+  _ -> acc
+
+#[diverges]
+collect-record-fields: SiteCtx -> Expr -> List AllocSiteRow -> List AllocSiteRow
+collect-record-fields ctx fields acc = case fields of
+  ERecordField _ _ val rest -> collect-record-fields ctx rest (collect-expr-sites ctx val acc)
+  ERecordInit _ _ (Some val) rest -> collect-record-fields ctx rest (collect-expr-sites ctx val acc)
+  ERecordInit _ _ None rest -> collect-record-fields ctx rest acc
+  ERecordSpread _ sp-expr rest -> collect-record-fields ctx rest (collect-expr-sites ctx sp-expr acc)
+  _ -> acc
+
+#[diverges]
+collect-locals-sites: SiteCtx -> Expr -> List AllocSiteRow -> (SiteCtx, List AllocSiteRow)
+collect-locals-sites ctx locals acc = case locals of
+  ELocalStrict _ pat val rest ->
+    let acc1 = collect-expr-sites ctx val acc
+        ctx1 = ctx-with-pats ctx [pat]
+    in collect-locals-sites ctx1 rest acc1
+  ELocalMemo _ nm val rest ->
+    let acc1 = collect-expr-sites ctx val acc
+        ctx1 = ctx-with-name ctx nm
+    in collect-locals-sites ctx1 rest acc1
+  _ -> (ctx, acc)
+
+#[diverges]
+collect-do-sites: SiteCtx -> Expr -> List AllocSiteRow -> List AllocSiteRow
+collect-do-sites ctx stmts acc = case stmts of
+  EArg _ stmt rest ->
+    case stmt of
+      EBind _ nm rhs ->
+        let acc1 = collect-expr-sites ctx rhs acc in
+        collect-do-sites (ctx-with-name ctx nm) rest acc1
+      EDoLet _ _ group ->
+        let (ctx1, acc1) = collect-locals-sites ctx group acc in
+        collect-do-sites ctx1 rest acc1
+      other ->
+        collect-do-sites ctx rest (collect-expr-sites ctx other acc)
+  _ -> acc
+
+#[diverges]
+collect-mod-sites: HashMap String Bool -> HeapImportScope -> String -> List Decl -> List AllocSiteRow -> List AllocSiteRow
+collect-mod-sites unboxed imp-scope mname ds acc = case ds of
+  [] -> acc
+  DGeneratedGroup _ _ _ inner : rest ->
+    collect-mod-sites unboxed imp-scope mname rest (collect-mod-sites unboxed imp-scope mname (decls-of inner) acc)
+  DFun _ fname clauses : rest ->
+    let fn-sym =
+          let df = defining-name fname in
+          if df /= fname then df
+          else if mname == "" then fname
+          else mname <> "/" <> fname
+        acc1 = foldl (\a (pats, body) ->
+          let reuse = foldl (\r p -> pat-reuse-credits None p r) [] pats
+              bound = foldl (\m p -> bind-pat-names p m) empty pats
+              ctx = SiteCtx mname fn-sym imp-scope bound unboxed None False reuse
+          in collect-expr-sites ctx body a) acc clauses
+    in collect-mod-sites unboxed imp-scope mname rest acc1
+  _ : rest -> collect-mod-sites unboxed imp-scope mname rest acc
+
+collect-program-alloc-sites: Program -> List AllocSiteRow
+collect-program-alloc-sites prog =
+  let unboxed = collect-all-unboxed-ctors (prog.modules)
+      rows = foldl (\acc m ->
+        let ds = module-decls m
+            imp-scope = build-heap-import-scope ds
+        in collect-mod-sites unboxed imp-scope ((m: Module).name) ds acc) [] (prog.modules)
+  in reverse rows

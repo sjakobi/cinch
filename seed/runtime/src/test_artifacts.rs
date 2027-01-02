@@ -2,6 +2,14 @@
 use std::path::PathBuf;
 
 pub(crate) fn runtime_archives() -> Vec<PathBuf> {
+    // Cargo can put each target in its own build/<crate>/<hash>/out.
+    // CI builds the library first and names its exact output so that we
+    // never pick up an unrelated archive from another target or profile.
+    if let Some(path) = std::env::var_os("CINCH_TEST_RUNTIME_ARCHIVE") {
+        let archive = PathBuf::from(path);
+        assert!(archive.is_file(), "missing runtime archive {}", archive.display());
+        return vec![archive];
+    }
     let executable = std::env::current_exe().expect("current runtime test executable");
     let directory = executable.parent().expect("runtime test artifact directory");
     let mut archives = std::fs::read_dir(directory)

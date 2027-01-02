@@ -1,0 +1,33 @@
+-- expect: run 0
+import algebra/semigroup ((<>))
+import data/query as query
+import data/table (Open, Table, open)
+
+-- The two argument pairs both render as "a|b|c" when joined with a bar.
+-- They must occupy different demand cells during the same solve.
+query labels: String -> String -> query/Query String
+labels x y =
+  if x == "a|b" then pure y <> labels "a" "b|c"
+  else pure y
+
+observed: Table Open String
+observed = open
+meta insert observed (labels "a|b" "c")
+
+-- The Int hash uses magnitude. These calls and facts share a bucket.
+query signs: Int -> query/Query Int
+signs n =
+  if n == 7 then pure n <> signs (-7)
+  else pure n
+
+signed: Table Open Int
+signed = open
+meta insert signed (signs 7)
+
+main: Int
+main =
+  let expected = ["b|c", "c"]
+      compiled = query/sort-by (\s -> s) (query/into-query observed)
+      runtime = query/sort-by (\s -> s) (labels "a|b" "c")
+      numbers = query/sort-by (\n -> n) (query/into-query signed)
+  in if compiled == expected && runtime == expected && numbers == [-7, 7] then 0 else 1

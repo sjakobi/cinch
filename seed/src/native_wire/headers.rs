@@ -732,7 +732,7 @@ impl Decoder<'_> {
             let [path, args] = array(attr)? else { return Err(err("invalid attribute")) };
             let span = self.span()?;
             let path = array(path)?.iter().map(|s| self.name(s)).collect::<R<Vec<_>>>()?;
-            Ok(ast::Attribute { path, args: optional_text(args)?.map(str::to_string), span })
+            Ok(ast::Attribute { path, args: optional_text(args)?.map(str::to_string), span, resolved_heap: None })
         }).collect()
     }
 
@@ -1149,6 +1149,7 @@ impl Decoder<'_> {
                 Decl::Instance(ast::InstDecl {
                     named: boolean(named)?, name, params, forall_binders, ctx, target,
                     methods: Vec::new(), method_sigs,
+                    method_attrs: Vec::new(),
                     repr_builders: Vec::new(), repr_justifies: Vec::new(), repr_specializes: Vec::new(),
                     resolve_ladder: None, resolve_rank: 0,
                     span,

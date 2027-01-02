@@ -1,26 +1,31 @@
--- | Byte-preserving hierarchical and opaque URL parsing with precise typed failures.
--- Raw queries and opaque bodies are preserved without interpreting percent signs.
--- Decoded user, host, path and fragment bytes retain non-UTF-8 data. HTTP and HTTPS
--- authorities reject unbracketed multiple-colon hosts; other schemes retain the
--- lexical final-port convention used by multi-host connection strings.
-import text/url/error as error
-import text/url/scan as scan
-import text/url/userinfo as userinfo
-import text/url/codec (Host, Zone, UserPassword, unescape)
-import text/url/error (
-  FailureKind, ControlByte, MissingScheme, InvalidRequest, EmptyRequest, PathColon, InvalidPort,
-  MissingBracket, InvalidIpLiteral, InvalidUserinfo, Failure, failure-shift, Error)
-import text/url/ip
-import text/url/model (Url, Parts, from-components, with-path, with-fragment)
-import text/url/scan (find-byte, last-byte, find-control, scheme-colon, find-invalid-user)
-import text/url/userinfo (Userinfo, user-password)
 import data/bool
 import data/bytes
 import data/list
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, sb-finish)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-finish, sb-is-empty, sb-len, sb-new
+)
+import text/url/codec (Host, UserPassword, Zone, unescape)
+import text/url/error (
+  ControlByte, EmptyRequest, Error, Failure, FailureKind, InvalidIpLiteral, InvalidPort,
+  InvalidRequest, InvalidUserinfo, MissingBracket, MissingScheme, PathColon, failure-shift
+)
+-- | Byte-preserving hierarchical and opaque URL parsing with precise typed failures.
+-- Raw queries and opaque bodies are preserved without interpreting percent signs.
+-- Decoded user, host, path and fragment bytes retain non-UTF-8 data. HTTP and HTTPS
+-- authorities reject unbracketed multiple-colon hosts; other schemes retain the
+-- lexical final-port convention used by multi-host connection strings.
+import text/url/error as error
+import text/url/ip
+import text/url/model (Parts, Url, from-components, with-fragment, with-path)
+import text/url/scan (find-byte, find-control, find-invalid-user, last-byte, scheme-colon)
+import text/url/scan as scan
+import text/url/userinfo (Userinfo, user-password)
+import text/url/userinfo as userinfo
+
 export parse, parse-text, parse-request-uri, unmarshal-binary
 
 -- | Construct a typed parse failure with copied offending interval bytes.

@@ -1,0 +1,7 @@
+#[diverges]
+worker: Runtime r => Nat -> [Cancel r] Int
+worker n = if pollCancel () then 0 else worker n
+
+#[deny(undeclared-diverges)]
+main: [Async r, Cancel r, IO r] Int
+main = {{launch}}

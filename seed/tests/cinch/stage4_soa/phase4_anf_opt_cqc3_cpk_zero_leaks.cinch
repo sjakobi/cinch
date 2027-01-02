@@ -1,6 +1,7 @@
+import cinch/anf/local-uses (EscapeClause, prepare-escape-inputs)
 import cinch/anf/opt (anf-compact-slab, anf-optimize-slab)
 import cinch/anf/slab (
-  AnfClauseRow, AnfDefRow, AnfNodeId, AnfSlab, ClauseId, DefId, anf-hflag-none,
+  AnfClauseRow, AnfDefRow, AnfNodeId, AnfSlab, ClauseId, DefId, ParamMask, anf-hflag-none,
   anf-hflag-plain-local, anf-slab-a, anf-slab-clause, anf-slab-def, anf-slab-node-count,
   anf-slab-sub-start, anf-slab-tag, anf-tag-ctor, anf-tag-if, anf-tag-let, anf-tag-lit,
   anf-tag-local, anf-tag-prim, pack-u16-pair
@@ -17,12 +18,16 @@ import cinch/soa/index (
   ExtraPool, MkNodeHeader, NodeHeader, extra-push-all, extra-push-triple, extra-with-capacity
 )
 import cinch/soa/storable (
-  ColBuilder, CompactSpan, cbuild-push, cbuild-with-capacity, freeze-col, safe-load-u32-le
+  ColBuilder, CompactSpan, PackedCol, cbuild-push, cbuild-with-capacity, fcol-from-packed,
+  freeze-col, pcol-replicate, pcol-set, safe-load-u32-le
 )
 import cinch/soa/sym-pool (
   SymPool, sym-pool-intern-u32, sym-pool-with-capacity, sym-raw-false, sym-raw-true
 )
+import cinch/soa/table (bitset-test)
 import cinch/soa/type-id (TypeId, type-id-bool, type-id-i64, type-id-raw)
+import data/array as array
+import data/bool as bool
 import data/bytes (len-i64)
 import data/list (Cons, List, Nil)
 import data/machine (eq-i64, eq-u32, eq-u64, eq-u8, gt-i64)
@@ -67,6 +72,28 @@ push-raw-anf acc tag flags arity aux tid a b ext sub = case acc of
       ra-sub = csub1,
       ra-spans = spans1,
     }
+
+-- Before copy propagation x occurs once as the RHS of y. Afterwards
+-- it is a primitive argument, which must conservatively count as many.
+-- Reuse the same clause at 16 DefIds with only the final slot eligible.
+test-escape-inputs: AnfSlab -> AnfSlab -> Bool
+test-escape-inputs slab optimized =
+  let
+    one = prepare-escape-inputs slab (fcol-from-packed (pcol-replicate 1 (ParamMask 3)))
+    serial-ok = case array/get one 0 of
+      Some [EscapeClause (AnfNodeId root) _ singles] ->
+        eq-u32 root 10 && bitset-test singles 0 && bitset-test singles 1
+      _ -> False
+    masks = (pcol-replicate 16 (ParamMask 0): PackedCol DefId ParamMask)
+  in serial-ok && (case (anf-slab-def optimized (DefId 0), pcol-set masks (DefId 15) (ParamMask 3)) of
+    (Some d, Some eligible) ->
+      let many = AnfSlab { ..optimized, anf-defs = fcol-from-packed (pcol-replicate 16 d) }
+          prepared = prepare-escape-inputs many (fcol-from-packed eligible)
+      in case (array/get prepared 0, array/get prepared 15) of
+        (Some [], Some [EscapeClause (AnfNodeId root) _ singles]) ->
+          eq-u32 root 2 && bool/not (bitset-test singles 0) && bitset-test singles 1
+        _ -> False
+    _ -> False)
 
 test-anf-opt: Bool
 test-anf-opt =
@@ -161,7 +188,7 @@ test-anf-opt =
       None -> False
     _ = extra-push-triple
     _ = sym-raw-true
-  in ok-compact && ok-opt-len && ok-node0 && ok-node1 && ok-node2 && ok-def && ok-cls
+  in test-escape-inputs slab optimized && ok-compact && ok-opt-len && ok-node0 && ok-node1 && ok-node2 && ok-def && ok-cls
 
 u32-as-u64: U32 -> U64
 u32-as-u64 w = case w of

@@ -14,8 +14,8 @@
 -- the identity and its instance lives here with its class.
 
 import data/core (Option, Result)
-export DirectSequencing, ResultSequencing, OptionSequencing, pure, bind
 
+export DirectSequencing, ResultSequencing, OptionSequencing, pure, bind
 
 -- Sequencing providers for `do` notation (runtime capabilities,
 -- effects and sequencing specification, "Unqualified do through

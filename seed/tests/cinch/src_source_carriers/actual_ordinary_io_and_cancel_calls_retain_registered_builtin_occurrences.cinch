@@ -1,7 +1,6 @@
 module Main
   import data/machine
   import effect/concurrent (LoadError)
-  #[diverges]
   work: forall r. Runtime r => Unit -> [Async r, Cancel r, IO r] Result LoadError (U32, U32)
   work _ = withScope (\scope -> joinAllOrCancel scope (spawn scope (\() -> Err (LoadError 2))) (spawn scope (\() -> case ioSleep 0 of
     _ -> if pollCancel () then Ok (0: U32) else Ok (1: U32))))

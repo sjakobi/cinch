@@ -1,14 +1,15 @@
 -- | Combinators for traversing and filtering XML cursors.
 
-import data/list as list
 import algebra/semigroup
 import data/list (length-nat)
+import data/list as list
 import data/nat
-import data/string hiding (from-int, from-i64)
+import data/string hiding (from-i64, from-int)
 import text/scan (string-contains)
 import text/xml/path (
-  Cursor, cursor-node, cursor-children, cursor-descendants, cursor-following, cursor-preceding, Child,
-  Descendant, Parent, query-cursors)
+  Child, Cursor, Descendant, Parent, cursor-children, cursor-descendants, cursor-following,
+  cursor-node, cursor-preceding, query-cursors
+)
 import text/xml/value
 
 export XmlQuery (..), query-run, query-compose, query-map, query-flat-map

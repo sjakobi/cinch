@@ -6,9 +6,9 @@
 -- DMA pages (`Store.Wal`), plus zero-allocation GF(2) polynomial-ring combine
 -- (`crc32c-combine`) for parallel and segmented checksums.
 
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/machine
 import data/nat hiding (rem)
 import data/wide

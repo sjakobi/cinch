@@ -22,7 +22,7 @@ truncated writes, and effectful read/write logging without global state.
 # Types
 
 <article class="doc-entry" id="t-TestError">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TestError</strong></code><span class="doc-sig-links"><a href="#t-TestError" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L26" title="View source at line 26">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">TestError</strong></code><span class="doc-sig-links"><a href="#t-TestError" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L31" title="View source at line 31">Source</a></span></div>
 <div class="doc-body">
 
 Named failure reported by test-reader when a reader violates stream invariants.
@@ -34,7 +34,7 @@ Named failure reported by test-reader when a reader violates stream invariants.
 # Values
 
 <article class="doc-entry" id="v-data-err-reader">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">data-err-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-data-err-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L145" title="View source at line 145">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">data-err-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-data-err-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L150" title="View source at line 150">Source</a></span></div>
 <div class="doc-body">
 
 Buffer ahead so trailing EOF or errors are observed immediately alongside the final data chunk.
@@ -43,7 +43,7 @@ Buffer ahead so trailing EOF or errors are observed immediately alongside the fi
 </article>
 
 <article class="doc-entry" id="v-err-reader">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-StreamError" title="effect/stream.StreamError">StreamError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-err-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L220" title="View source at line 220">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-StreamError" title="effect/stream.StreamError">StreamError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-err-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L225" title="View source at line 225">Source</a></span></div>
 <div class="doc-body">
 
 Return the supplied stream error on every positive read without producing bytes.
@@ -52,7 +52,7 @@ Return the supplied stream error on every positive read without producing bytes.
 </article>
 
 <article class="doc-entry" id="v-err-timeout">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-timeout</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-StreamError" title="effect/stream.StreamError">StreamError</a></code><span class="doc-sig-links"><a href="#v-err-timeout" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L48" title="View source at line 48">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">err-timeout</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-StreamError" title="effect/stream.StreamError">StreamError</a></code><span class="doc-sig-links"><a href="#v-err-timeout" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L53" title="View source at line 53">Source</a></span></div>
 <div class="doc-body">
 
 Sentinel stream error returned by timeout-reader on its second positive read.
@@ -61,7 +61,7 @@ Sentinel stream error returned by timeout-reader on its second positive read.
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/test/io/#t-TestError" title="effect/test/io.TestError">TestError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L39" title="View source at line 39">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/test/io/#t-TestError" title="effect/test/io.TestError">TestError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L44" title="View source at line 44">Source</a></span></div>
 <div class="doc-body">
 
 Render a concise diagnostic for a reader verification failure.
@@ -70,7 +70,7 @@ Render a concise diagnostic for a reader verification failure.
 </article>
 
 <article class="doc-entry" id="v-half-reader">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">half-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-half-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L131" title="View source at line 131">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">half-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-half-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L136" title="View source at line 136">Source</a></span></div>
 <div class="doc-body">
 
 Limit every positive read to half the requested length, rounding up so at least one byte is requested.
@@ -79,7 +79,7 @@ Limit every positive read to half the requested length, rounding up so at least 
 </article>
 
 <article class="doc-entry" id="v-is-timeout-error">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-timeout-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-StreamError" title="effect/stream.StreamError">StreamError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-timeout-error" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L52" title="View source at line 52">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-timeout-error</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-StreamError" title="effect/stream.StreamError">StreamError</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-timeout-error" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L57" title="View source at line 57">Source</a></span></div>
 <div class="doc-body">
 
 Check whether a stream error is the simulated timeout sentinel.
@@ -88,7 +88,7 @@ Check whether a stream error is the simulated timeout sentinel.
 </article>
 
 <article class="doc-entry" id="v-one-byte-reader">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">one-byte-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-one-byte-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L118" title="View source at line 118">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">one-byte-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-one-byte-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L123" title="View source at line 123">Source</a></span></div>
 <div class="doc-body">
 
 Limit every positive read on the wrapped reader to at most one byte.
@@ -97,7 +97,7 @@ Limit every positive read on the wrapped reader to at most one byte.
 </article>
 
 <article class="doc-entry" id="v-read-logger">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read-logger</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-read-logger" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L253" title="View source at line 253">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">read-logger</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-read-logger" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L258" title="View source at line 258">Source</a></span></div>
 <div class="doc-body">
 
 Wrap a reader and invoke the supplied effectful logger with prefix and observed bytes on every read.
@@ -106,7 +106,7 @@ Wrap a reader and invoke the supplied effectful logger with prefix and observed 
 </article>
 
 <article class="doc-entry" id="v-reader">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/test/io/#t-TestError" title="effect/test/io.TestError">TestError</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L287" title="View source at line 287">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/test/io/#t-TestError" title="effect/test/io.TestError">TestError</a> <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a></code><span class="doc-sig-links"><a href="#v-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L292" title="View source at line 292">Source</a></span></div>
 <div class="doc-body">
 
 Verify that a reader yields the expected bytes across zero-length reads, small reads, varied chunk sizes, and repeated EOF reads.
@@ -115,7 +115,7 @@ Verify that a reader yields the expected bytes across zero-length reads, small r
 </article>
 
 <article class="doc-entry" id="v-timeout-reader">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">timeout-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-timeout-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L200" title="View source at line 200">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">timeout-reader</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteReader" title="effect/stream.ByteReader">ByteReader</a></code><span class="doc-sig-links"><a href="#v-timeout-reader" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L205" title="View source at line 205">Source</a></span></div>
 <div class="doc-body">
 
 Return err-timeout with no data on the second positive read, then delegate all subsequent reads normally.
@@ -124,7 +124,7 @@ Return err-timeout with no data on the second positive read, then delegate all s
 </article>
 
 <article class="doc-entry" id="v-truncate-writer">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">truncate-writer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a></code><span class="doc-sig-links"><a href="#v-truncate-writer" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L232" title="View source at line 232">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">truncate-writer</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a></code><span class="doc-sig-links"><a href="#v-truncate-writer" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L237" title="View source at line 237">Source</a></span></div>
 <div class="doc-body">
 
 Forward at most limit bytes to the underlying writer, then silently accept subsequent writes.
@@ -133,7 +133,7 @@ Forward at most limit bytes to the underlying writer, then silently accept subse
 </article>
 
 <article class="doc-entry" id="v-write-logger">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write-logger</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a></code><span class="doc-sig-links"><a href="#v-write-logger" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L270" title="View source at line 270">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">write-logger</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> [<a class="doc-type-link tok-constructor" href="/reference/09-effects-and-capabilities/" title="IO">IO</a>] <a class="doc-type-link tok-constructor" href="/reference/04-types-and-kinds/" title="Unit">Unit</a>) <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/effect/stream/#t-ByteWriter" title="effect/stream.ByteWriter">ByteWriter</a></code><span class="doc-sig-links"><a href="#v-write-logger" title="Permalink">#</a><a href="/packages/stdlib/effect/test/io/source/#L275" title="View source at line 275">Source</a></span></div>
 <div class="doc-body">
 
 Wrap a writer and invoke the supplied effectful logger with prefix and accepted bytes on every write.

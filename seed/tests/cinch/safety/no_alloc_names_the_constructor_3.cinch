@@ -1,4 +1,5 @@
 
+import mem/heap (no-alloc)
 #[no-alloc]
 lam: Int -> Int
 lam x = let g = \y -> y + x in g x

@@ -5,7 +5,7 @@ import data/char
 import data/list
 import data/nat
 import data/option hiding (map)
-import data/string hiding (sb-is-empty, from-int, length, from-i64, concat)
+import data/string hiding (concat, from-i64, from-int, length, sb-is-empty)
 import text/path as Slash
 
 export relative, is-local, localize, split-list

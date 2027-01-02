@@ -13,9 +13,9 @@
 --   * Streaming `Xxh32State` and `Xxh64State` agree identically with one-shot
 --     digests across arbitrary chunk boundaries.
 
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/machine
 import data/nat hiding (rem)
 import data/wide
@@ -145,7 +145,6 @@ data Xxh32State = {
   acc: U128,
   buf: Bytes,
   buf-len: I64,
-
 }
 -- | Create a new streaming XXH32 state with `seed`.
 xxh32-state-new: U32 -> Xxh32State
@@ -369,7 +368,6 @@ data Xxh64State = {
   v4: U64,
   buf: Bytes,
   buf-len: I64,
-
 }
 -- | Create a new streaming XXH64 state with `seed`.
 xxh64-state-new: U64 -> Xxh64State

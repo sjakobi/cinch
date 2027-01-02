@@ -1,0 +1,60 @@
+-- expect: run 0
+import algebra/semigroup ((<>))
+import data/option (maybe)
+import data/query as query
+import data/table (Open, Table, open)
+
+data WeightedEdge = {
+  src: Int,
+  dst: Int,
+  cost: Int,
+} deriving (Eq)
+
+wedges: Table Open WeightedEdge
+wedges = open
+
+-- Positive-weight cycle 1 -> 2 (5) -> 3 (4) -> 1 (1), plus direct suboptimal 1 -> 3 (20), and 3 -> 4 (2).
+meta insert wedges
+  [ WeightedEdge { src = 1, dst = 2, cost = 5 }
+  , WeightedEdge { src = 2, dst = 3, cost = 4 }
+  , WeightedEdge { src = 3, dst = 1, cost = 1 }
+  , WeightedEdge { src = 1, dst = 3, cost = 20 }
+  , WeightedEdge { src = 3, dst = 4, cost = 2 }
+  ]
+
+query shortest-from-one: Int -> Option Int
+shortest-from-one target =
+  query/min $
+    (if target == 1 then pure 0 else query/empty) <> do
+      e <- query/by (.dst) target wedges
+      d <- shortest-from-one e.src
+      pure (d + e.cost)
+
+-- Acyclic DAG longest path via `query/max`.
+dag-edges: Table Open WeightedEdge
+dag-edges = open
+
+meta insert dag-edges
+  [ WeightedEdge { src = 1, dst = 2, cost = 3 }
+  , WeightedEdge { src = 2, dst = 4, cost = 10 }
+  , WeightedEdge { src = 1, dst = 4, cost = 7 }
+  ]
+
+query longest-dag-from-one: Int -> Option Int
+longest-dag-from-one target =
+  query/max $
+    (if target == 1 then pure 0 else query/empty) <> do
+      e <- query/by (.dst) target dag-edges
+      d <- longest-dag-from-one e.src
+      pure (d + e.cost)
+
+main: Int
+main =
+  if shortest-from-one 1 == Some 0
+     && shortest-from-one 2 == Some 5
+     && shortest-from-one 3 == Some 9
+     && shortest-from-one 4 == Some 11
+     && shortest-from-one 99 == None
+     && maybe 0 (\x -> x) (longest-dag-from-one 4) == 13
+  then 0
+  else 1

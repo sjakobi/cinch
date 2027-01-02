@@ -58,11 +58,13 @@ digest-key d =
 -- `I64` digest keys with unboxed `I64` heights. `SBin1` inlines the
 -- common single-entry bucket directly in the tree node; `SBinMany`
 -- holds >= 2 colliding entries under one digest key.
+#[role(_, representational)]
 data Spine k v
   | STip: Spine k v
   | SBin1: I64 -> I64 -> k -> v -> Spine k v -> Spine k v -> Spine k v
   | SBinMany: I64 -> I64 -> list/List (k, v) -> Spine k v -> Spine k v -> Spine k v
 
+#[role(_, representational)]
 data HashMap k v
   | HashMap: Spine k v -> HashMap k v
 

@@ -286,7 +286,6 @@ code-goaway-enhance-your-calm = 8
 #[repr(value)]
 data Verdict = {
   dos-verdict-code: U8,
-
 }
 #[inline(always)] #[no-alloc] allow: Unit -> Verdict
 allow _ = Verdict code-allow
@@ -374,7 +373,6 @@ verdict-from-kind k = case k of
 data IpKey = {
   ip-hi: U64,
   ip-lo: U64,
-
 }
 #[inline(always)] #[no-alloc]
 ip-v4: U32 -> IpKey
@@ -394,7 +392,6 @@ data SipState = {
   sip-v1: U64,
   sip-v2: U64,
   sip-v3: U64,
-
 }
 #[inline(always)] #[no-alloc]
 rotl-u64: U64 -> U32 -> U64
@@ -496,7 +493,6 @@ data Policy = {
   ws-max-message-bytes: U32,
   ws-max-fragments: U32,
   shed-load-threshold-pct: U32,
-
 }
 -- | Balanced production DoS defense preset (10s header, 2s grace, 256 B/s,
 -- 16 KiB headers, 30s body, 15s write, 5s zero-window, 60s idle, 8192/core,
@@ -505,41 +501,41 @@ data Policy = {
 policy-default: Unit -> Policy
 policy-default _ =
   Policy
-    10000000000    -- header_timeout_ns (10s)
-    2000000000     -- header_grace_ns (2s)
-    30000000000    -- body_timeout_ns (30s)
-    10485760       -- max_body_bytes (10 MiB)
-    15000000000    -- write_timeout_ns (15s)
-    5000000000     -- max_zero_window_ns (5s)
-    60000000000    -- idle_keepalive_timeout_ns (60s)
+    10000000000 -- header_timeout_ns (10s)
+    2000000000 -- header_grace_ns (2s)
+    30000000000 -- body_timeout_ns (30s)
+    10485760 -- max_body_bytes (10 MiB)
+    15000000000 -- write_timeout_ns (15s)
+    5000000000 -- max_zero_window_ns (5s)
+    60000000000 -- idle_keepalive_timeout_ns (60s)
     0x243F6A8885A308D3 -- hash_seed_lo
     0x13198A2E03707344 -- hash_seed_hi
-    256            -- min_header_rate_bps
-    16384          -- max_header_bytes (16 KiB)
-    64             -- max_header_count
-    8192           -- max_request_line_bytes (8 KiB)
-    1024           -- min_body_rate_bps
-    1024           -- min_write_rate_bps
-    10000          -- max_requests_per_conn
-    8192           -- max_conns_per_core
-    256            -- max_conns_per_ip
-    100            -- per_ip_conn_rate_per_sec
-    200            -- per_ip_conn_burst
-    1000           -- per_ip_req_rate_per_sec
-    2000           -- per_ip_req_burst
-    50             -- h2_max_resets_per_sec
-    100            -- h2_reset_burst
-    16             -- h2_max_continuations
-    200            -- h2_max_ctrl_frames_per_sec
-    8              -- h2_max_empty_frames
-    128            -- h2_max_concurrent_streams
-    32768          -- max_decompressed_header_bytes (32 KiB)
-    50             -- quic_retry_threshold_pct (50%)
-    512            -- quic_max_handshakes_in_flight
-    65536          -- ws_max_frame_bytes (64 KiB)
-    1048576        -- ws_max_message_bytes (1 MiB)
-    64             -- ws_max_fragments
-    90             -- shed_load_threshold_pct (90%)
+    256 -- min_header_rate_bps
+    16384 -- max_header_bytes (16 KiB)
+    64 -- max_header_count
+    8192 -- max_request_line_bytes (8 KiB)
+    1024 -- min_body_rate_bps
+    1024 -- min_write_rate_bps
+    10000 -- max_requests_per_conn
+    8192 -- max_conns_per_core
+    256 -- max_conns_per_ip
+    100 -- per_ip_conn_rate_per_sec
+    200 -- per_ip_conn_burst
+    1000 -- per_ip_req_rate_per_sec
+    2000 -- per_ip_req_burst
+    50 -- h2_max_resets_per_sec
+    100 -- h2_reset_burst
+    16 -- h2_max_continuations
+    200 -- h2_max_ctrl_frames_per_sec
+    8 -- h2_max_empty_frames
+    128 -- h2_max_concurrent_streams
+    32768 -- max_decompressed_header_bytes (32 KiB)
+    50 -- quic_retry_threshold_pct (50%)
+    512 -- quic_max_handshakes_in_flight
+    65536 -- ws_max_frame_bytes (64 KiB)
+    1048576 -- ws_max_message_bytes (1 MiB)
+    64 -- ws_max_fragments
+    90 -- shed_load_threshold_pct (90%)
 
 -- | Hardened high-hostility DoS defense preset (3s header, 1s grace, 1024 B/s,
 -- 8 KiB headers, 10s body, 5s write, 2s zero-window, 15s idle, 2048/core,
@@ -548,41 +544,41 @@ policy-default _ =
 policy-strict: Unit -> Policy
 policy-strict _ =
   Policy
-    3000000000     -- header_timeout_ns (3s)
-    1000000000     -- header_grace_ns (1s)
-    10000000000    -- body_timeout_ns (10s)
-    1048576        -- max_body_bytes (1 MiB)
-    5000000000     -- write_timeout_ns (5s)
-    2000000000     -- max_zero_window_ns (2s)
-    15000000000    -- idle_keepalive_timeout_ns (15s)
+    3000000000 -- header_timeout_ns (3s)
+    1000000000 -- header_grace_ns (1s)
+    10000000000 -- body_timeout_ns (10s)
+    1048576 -- max_body_bytes (1 MiB)
+    5000000000 -- write_timeout_ns (5s)
+    2000000000 -- max_zero_window_ns (2s)
+    15000000000 -- idle_keepalive_timeout_ns (15s)
     0xA4093822299F31D0 -- hash_seed_lo
     0x082EFA98EC4E6C89 -- hash_seed_hi
-    1024           -- min_header_rate_bps
-    8192           -- max_header_bytes (8 KiB)
-    32             -- max_header_count
-    4096           -- max_request_line_bytes (4 KiB)
-    4096           -- min_body_rate_bps
-    4096           -- min_write_rate_bps
-    1000           -- max_requests_per_conn
-    2048           -- max_conns_per_core
-    32             -- max_conns_per_ip
-    20             -- per_ip_conn_rate_per_sec
-    40             -- per_ip_conn_burst
-    100            -- per_ip_req_rate_per_sec
-    200            -- per_ip_req_burst
-    10             -- h2_max_resets_per_sec
-    20             -- h2_reset_burst
-    6              -- h2_max_continuations
-    60             -- h2_max_ctrl_frames_per_sec
-    3              -- h2_max_empty_frames
-    64             -- h2_max_concurrent_streams
-    16384          -- max_decompressed_header_bytes (16 KiB)
-    20             -- quic_retry_threshold_pct (20%)
-    128            -- quic_max_handshakes_in_flight
-    16384          -- ws_max_frame_bytes (16 KiB)
-    262144         -- ws_max_message_bytes (256 KiB)
-    16             -- ws_max_fragments
-    80             -- shed_load_threshold_pct (80%)
+    1024 -- min_header_rate_bps
+    8192 -- max_header_bytes (8 KiB)
+    32 -- max_header_count
+    4096 -- max_request_line_bytes (4 KiB)
+    4096 -- min_body_rate_bps
+    4096 -- min_write_rate_bps
+    1000 -- max_requests_per_conn
+    2048 -- max_conns_per_core
+    32 -- max_conns_per_ip
+    20 -- per_ip_conn_rate_per_sec
+    40 -- per_ip_conn_burst
+    100 -- per_ip_req_rate_per_sec
+    200 -- per_ip_req_burst
+    10 -- h2_max_resets_per_sec
+    20 -- h2_reset_burst
+    6 -- h2_max_continuations
+    60 -- h2_max_ctrl_frames_per_sec
+    3 -- h2_max_empty_frames
+    64 -- h2_max_concurrent_streams
+    16384 -- max_decompressed_header_bytes (16 KiB)
+    20 -- quic_retry_threshold_pct (20%)
+    128 -- quic_max_handshakes_in_flight
+    16384 -- ws_max_frame_bytes (16 KiB)
+    262144 -- ws_max_message_bytes (256 KiB)
+    16 -- ws_max_fragments
+    80 -- shed_load_threshold_pct (80%)
 
 -- | Permissive internal/trusted-mesh preset (generous limits while keeping
 -- hard upper safety rails against runaway memory or infinite stalls).
@@ -590,41 +586,41 @@ policy-strict _ =
 policy-permissive: Unit -> Policy
 policy-permissive _ =
   Policy
-    30000000000    -- header_timeout_ns (30s)
-    5000000000     -- header_grace_ns (5s)
-    120000000000   -- body_timeout_ns (120s)
-    104857600      -- max_body_bytes (100 MiB)
-    60000000000    -- write_timeout_ns (60s)
-    15000000000    -- max_zero_window_ns (15s)
-    300000000000   -- idle_keepalive_timeout_ns (300s)
+    30000000000 -- header_timeout_ns (30s)
+    5000000000 -- header_grace_ns (5s)
+    120000000000 -- body_timeout_ns (120s)
+    104857600 -- max_body_bytes (100 MiB)
+    60000000000 -- write_timeout_ns (60s)
+    15000000000 -- max_zero_window_ns (15s)
+    300000000000 -- idle_keepalive_timeout_ns (300s)
     0x452821E638D01377 -- hash_seed_lo
     0xBE5466CF34E90C6C -- hash_seed_hi
-    64             -- min_header_rate_bps
-    65536          -- max_header_bytes (64 KiB)
-    128            -- max_header_count
-    16384          -- max_request_line_bytes (16 KiB)
-    128            -- min_body_rate_bps
-    128            -- min_write_rate_bps
-    100000         -- max_requests_per_conn
-    32768          -- max_conns_per_core
-    2048           -- max_conns_per_ip
-    1000           -- per_ip_conn_rate_per_sec
-    2000           -- per_ip_conn_burst
-    10000          -- per_ip_req_rate_per_sec
-    20000          -- per_ip_req_burst
-    200            -- h2_max_resets_per_sec
-    400            -- h2_reset_burst
-    64             -- h2_max_continuations
-    1000           -- h2_max_ctrl_frames_per_sec
-    32             -- h2_max_empty_frames
-    512            -- h2_max_concurrent_streams
-    131072         -- max_decompressed_header_bytes (128 KiB)
-    80             -- quic_retry_threshold_pct (80%)
-    2048           -- quic_max_handshakes_in_flight
-    1048576        -- ws_max_frame_bytes (1 MiB)
-    16777216       -- ws_max_message_bytes (16 MiB)
-    256            -- ws_max_fragments
-    98             -- shed_load_threshold_pct (98%)
+    64 -- min_header_rate_bps
+    65536 -- max_header_bytes (64 KiB)
+    128 -- max_header_count
+    16384 -- max_request_line_bytes (16 KiB)
+    128 -- min_body_rate_bps
+    128 -- min_write_rate_bps
+    100000 -- max_requests_per_conn
+    32768 -- max_conns_per_core
+    2048 -- max_conns_per_ip
+    1000 -- per_ip_conn_rate_per_sec
+    2000 -- per_ip_conn_burst
+    10000 -- per_ip_req_rate_per_sec
+    20000 -- per_ip_req_burst
+    200 -- h2_max_resets_per_sec
+    400 -- h2_reset_burst
+    64 -- h2_max_continuations
+    1000 -- h2_max_ctrl_frames_per_sec
+    32 -- h2_max_empty_frames
+    512 -- h2_max_concurrent_streams
+    131072 -- max_decompressed_header_bytes (128 KiB)
+    80 -- quic_retry_threshold_pct (80%)
+    2048 -- quic_max_handshakes_in_flight
+    1048576 -- ws_max_frame_bytes (1 MiB)
+    16777216 -- ws_max_message_bytes (16 MiB)
+    256 -- ws_max_fragments
+    98 -- shed_load_threshold_pct (98%)
 
 -- Functional builder setters (`#[no-alloc]`)
 
@@ -932,7 +928,6 @@ data ConnDosState = {
   flags: U8,
   pad0: U8,
   pad1: U32,
-
 }
 #[inline(always)] #[no-alloc] conn-dos-state-stride: U32
 conn-dos-state-stride = 96
@@ -1063,7 +1058,6 @@ data Telemetry = {
   ws-flood: U64,
   load-shed: U64,
   ip-evictions: U64,
-
 }
 #[inline(always)] #[no-alloc] dos-telemetry-zero: Unit -> Telemetry
 dos-telemetry-zero _ = Telemetry 0 0 0 0 0 0 0 0 0 0 0 0
@@ -1075,7 +1069,6 @@ dos-telemetry-zero _ = Telemetry 0 0 0 0 0 0 0 0 0 0 0 0
 -- | Handle to a per-core flat DMA `DosGuard` slab (matching `Engine.Timer.TimerWheel`).
 data Guard = {
   base: U64,
-
 }
 guard-empty: Unit -> Guard
 guard-empty _ = Guard 0
@@ -1431,7 +1424,6 @@ data ProbeRes = {
   pr-is-new: U8,
   pr-evicted: U8,
   pr-pad: U16,
-
 }
 #[no-alloc]
 #[diverges]
@@ -2144,18 +2136,18 @@ on-ws-fragment g cds-addr frame-bytes fin =
 #[no-alloc]
 write-close-tail-dma: I64 -> U32 -> [MVar] U32
 write-close-tail-dma tx pos = do
-  p1 <- put8 tx pos 67 111 110 116 101 110 116 45   -- "Content-"
-  p2 <- put8 tx p1 76 101 110 103 116 104 58 32     -- "Length: "
-  p3 <- put8 tx p2 48 13 10 67 111 110 110 101      -- "0\r\nConne"
-  p4 <- put8 tx p3 99 116 105 111 110 58 32 99      -- "ction: c"
-  put8 tx p4 108 111 115 101 13 10 13 10            -- "lose\r\n\r\n"
+  p1 <- put8 tx pos 67 111 110 116 101 110 116 45 -- "Content-"
+  p2 <- put8 tx p1 76 101 110 103 116 104 58 32 -- "Length: "
+  p3 <- put8 tx p2 48 13 10 67 111 110 110 101 -- "0\r\nConne"
+  p4 <- put8 tx p3 99 116 105 111 110 58 32 99 -- "ction: c"
+  put8 tx p4 108 111 115 101 13 10 13 10 -- "lose\r\n\r\n"
 
 -- Append "Retry-After: 1\r\n" (16 bytes)
 #[no-alloc]
 write-retry-after1-dma: I64 -> U32 -> [MVar] U32
 write-retry-after1-dma tx pos = do
-  p1 <- put8 tx pos 82 101 116 114 121 45 65 102    -- "Retry-Af"
-  put8 tx p1 116 101 114 58 32 49 13 10             -- "ter: 1\r\n"
+  p1 <- put8 tx pos 82 101 116 114 121 45 65 102 -- "Retry-Af"
+  put8 tx p1 116 101 114 58 32 49 13 10 -- "ter: 1\r\n"
 
 -- | Write a zero-alloc HTTP/1.1 rejection response (`408`, `413`, `429` +
 -- `Retry-After: 1`, `431`, or `503` + `Retry-After: 1`) directly into DMA

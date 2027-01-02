@@ -35,14 +35,15 @@ import data/wide
 import engine/simd/scan
 import engine/types
 import net/http/types (
-  method-code-get, method-code-head, method-code-post, method-code-put, method-code-delete,
-  method-code-connect, method-code-options, method-code-trace, method-code-patch, method-code-custom,
-  version-code-http10, version-code-http11, hdr-unknown, hdr-accept, hdr-accept-encoding,
-  hdr-cache-control, hdr-connection, hdr-content-encoding, hdr-content-length, hdr-content-type,
-  hdr-cookie, hdr-date, hdr-etag, hdr-expect, hdr-host, hdr-location, hdr-server, hdr-set-cookie,
-  hdr-transfer-encoding, hdr-user-agent, hdr-vary, known-header-bit, known-header-match-dma,
-  HeaderPair, header-pair-make, header-pair-empty, RequestHead, req-flag-keep-alive, req-flag-chunked,
-  req-flag-has-cl, req-flag-expect-continue, req-flag-upgrade)
+  HeaderPair, RequestHead, hdr-accept, hdr-accept-encoding, hdr-cache-control, hdr-connection,
+  hdr-content-encoding, hdr-content-length, hdr-content-type, hdr-cookie, hdr-date, hdr-etag,
+  hdr-expect, hdr-host, hdr-location, hdr-server, hdr-set-cookie, hdr-transfer-encoding,
+  hdr-unknown, hdr-user-agent, hdr-vary, header-pair-empty, header-pair-make, known-header-bit,
+  known-header-match-dma, method-code-connect, method-code-custom, method-code-delete,
+  method-code-get, method-code-head, method-code-options, method-code-patch, method-code-post,
+  method-code-put, method-code-trace, req-flag-chunked, req-flag-expect-continue, req-flag-has-cl,
+  req-flag-keep-alive, req-flag-upgrade, version-code-http10, version-code-http11
+)
 import prim/atomic
 import prim/simd-ext
 
@@ -392,7 +393,6 @@ data RequestView = {
   body-len: U64,
   known-mask: U64,
   headers-addr: I64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -592,7 +592,6 @@ data ResponseView = {
   respv-known-mask: U64,
   respv-content-length: U64,
   respv-headers-addr: I64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -665,7 +664,6 @@ data ChunkSizeResult = {
   cs-status: U8,
   cs-consumed: U32,
   cs-size: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -679,7 +677,6 @@ data TrailersResult = {
   count: U16,
   consumed: U32,
   reserved: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -1189,7 +1186,6 @@ data ClParseRes = {
   clp-pad1: U16,
   clp-pad2: U32,
   clp-val: U64,
-
 }
 #[no-alloc]
 parse-cl-loop: I64 -> U32 -> U32 -> U64 -> [MVar] ClParseRes
@@ -1503,14 +1499,13 @@ data HeaderScanAcc = {
   hsa-status: U8,
   hsa-te-state: U8,
   hsa-conn-flags: U8,
-  hsa-extra-flags: U8,   -- bit 0: has-cl, bit 1: expect-100, bit 2: has-upgrade-hdr
+  hsa-extra-flags: U8, -- bit 0: has-cl, bit 1: expect-100, bit 2: has-upgrade-hdr
   hsa-host-count: U16,
   hsa-hdr-count: U16,
   hsa-end-pos: U32,
   hsa-pad: U32,
   hsa-cl-val: U64,
   hsa-known-mask: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -3257,7 +3252,6 @@ data StatusLineRes = {
   sl-reason-off: U32,
   sl-reason-len: U32,
   sl-hdr-start: U32,
-
 }
 #[inline(always)]
 #[no-alloc]

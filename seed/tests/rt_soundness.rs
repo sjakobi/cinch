@@ -46,15 +46,22 @@ fn local_release_runtime_archive() -> Option<PathBuf> {
 }
 
 #[test]
-fn atomic_rc_overflow_guard_emitted_in_concurrent_and_foreign_export_ir_only() {
+fn atomic_rc_overflow_guard_emitted_in_generic_rc_helpers_without_whitelists() {
     let profile = cinch::core::TargetProfile::native();
-    // Pure single-threaded unit must NOT emit atomicrmw RC sequences.
+    // Under Reversible Biased Perceus, generic RC helpers unconditionally emit
+    // the cold `%mt:` branch and `-2^33` overflow guard even in a pure
+    // single-threaded program (no brittle compile-time concurrency whitelists!),
+    // while single-threaded user functions never inline `atomicrmw` directly.
     let pure_src = common::cinch_corpus::source("rt_soundness", "single_threaded_pure");
     let pure_ir = emit_project_source_ir_profile(pure_src, &profile)
         .expect("emit IR for single_threaded_pure");
     assert!(
-        !pure_ir.contains("atomicrmw sub ptr"),
-        "pure single-threaded program unexpectedly emitted atomic RC:\n{pure_ir}"
+        pure_ir.contains("atomicrmw sub ptr"),
+        "generic RC dup helper must always emit cold %mt: atomicrmw without whitelists:\n{pure_ir}"
+    );
+    assert!(
+        pure_ir.contains("icmp sle i64") && pure_ir.contains("-4611686018427387904"),
+        "generic RC dup helper must always emit -2^33 overflow guard"
     );
 
     // Issue #353 + #378 + #379: Every unit that reaches concurrency via

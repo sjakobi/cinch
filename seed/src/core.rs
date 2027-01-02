@@ -932,6 +932,15 @@ pub enum BytesOp {
     LoadU128At,
     /// `bytesStoreU128At :: Bytes -> I64 -> U128 -> Unit`: unaligned little-endian 128-bit write at `I64` index.
     StoreU128At,
+    /// `bytesGrow :: Bytes -> Usize -> Usize -> Bytes`: consumes `old_bytes`, inherits birth
+    /// heap owner, tip-resizes in place when unique and `shift == 0`, else shifts bytes to `shift`.
+    Grow,
+    /// `bytesNewAligned :: Usize -> Usize -> Bytes`: payload aligned to `align.max(8)` with tail padded to `align`.
+    NewAligned,
+    /// `bytesTryNew :: Usize -> Option Bytes`: fallible allocation returning `None` on OOM.
+    TryNew,
+    /// `bytesTryNewAligned :: Usize -> Usize -> Option Bytes`: fallible aligned allocation returning `None` on OOM.
+    TryNewAligned,
 }
 
 impl BytesOp {
@@ -962,6 +971,10 @@ impl BytesOp {
             BytesOp::StoreU128 => "StoreU128",
             BytesOp::LoadU128At => "LoadU128At",
             BytesOp::StoreU128At => "StoreU128At",
+            BytesOp::Grow => "Grow",
+            BytesOp::NewAligned => "NewAligned",
+            BytesOp::TryNew => "TryNew",
+            BytesOp::TryNewAligned => "TryNewAligned",
         }
     }
 
@@ -993,6 +1006,10 @@ impl BytesOp {
             BytesOp::Copy => "cinch_bytes_copy",
             BytesOp::Compare => "cinch_bytes_compare",
             BytesOp::Eq => "cinch_bytes_eq",
+            BytesOp::Grow => "cinch_bytes_grow",
+            BytesOp::NewAligned => "cinch_bytes_new_aligned",
+            BytesOp::TryNew => "cinch_bytes_try_new",
+            BytesOp::TryNewAligned => "cinch_bytes_try_new_aligned",
         }
     }
 }
@@ -1140,6 +1157,8 @@ pub enum PlatformOp {
     PackageText,
     /// Unbox a bounded packed-package offset without constructing an Option.
     PackageOffset,
+    /// Query solver failed to reach closure before its resource limit.
+    QueryExhausted,
     /// `signalSend :: I64 -> I64 -> I64`: POSIX `kill`; the raw result.
     SignalSend,
     /// `arenaNew :: I64 -> I64`: enter a bump arena whose first chunk is
@@ -1192,6 +1211,7 @@ impl PlatformOp {
             PlatformOp::MapPackageBytes => "mapPackageBytes",
             PlatformOp::PackageText => "packageText",
             PlatformOp::PackageOffset => "packageOffset",
+            PlatformOp::QueryExhausted => "queryExhausted",
             PlatformOp::SignalSend => "signalSend",
             PlatformOp::ArenaNew => "arenaNew",
             PlatformOp::ArenaLeave => "arenaLeave",
@@ -1236,6 +1256,7 @@ impl PlatformOp {
             }
             PlatformOp::PackageText => "cinch_package_text",
             PlatformOp::PackageOffset => "cinch_nat_to_i64",
+            PlatformOp::QueryExhausted => "cinch_query_exhausted",
             PlatformOp::SignalSend => "cinch_signal_send",
             PlatformOp::ArenaNew => "cinch_arena_new",
             PlatformOp::ArenaLeave => "cinch_arena_leave",
@@ -1248,143 +1269,335 @@ impl PlatformOp {
     }
 }
 
-/// Scoped explicit allocator capability intrinsics (`Effect.Allocator`;
-/// `cinch.runtime.alloc*` over `seed/runtime/src/allocator.rs`).
+/// Scoped explicit heap allocator intrinsics (`mem/heap`;
+/// `cinch.runtime.heap*` / `cinch.runtime.slab*` over `seed/runtime/src/allocator.rs`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum AllocOp {
-    WithGlobal,
-    WithBump,
-    WithFixedBuffer,
-    WithPool,
-    WithBudget,
-    WithCustom,
-    CapBytes,
-    CapRaw,
-    CapFreeRaw,
-    CapUsed,
-    CapPeak,
-    CapCount,
-    CapReset,
-    CapIn,
-    CapEvacuate,
+pub enum HeapOp {
+    CacheLineBytes,
+    GlobalHandle,
+    SlabFromStatic,
+    SlabFromRange,
+    SlabFromRangeUncached,
+    SlabCapacity,
+    SlabLoadUsize,
+    SlabStoreUsize,
+    SpecDefault,
+    SpecSystem,
+    SpecBumpOver,
+    SpecFixed,
+    SpecFixedOn,
+    SpecPool,
+    SpecPoolOn,
+    SpecLimit,
+    SpecSynchronized,
+    SpecZeroOnFree,
+    SpecFromSlab,
+    SpecFromSlabOn,
+    SpecFromRaw,
+    With,
+    TryWith,
+    Measure,
+    Open,
+    Create,
+    Use,
+    In,
+    Loop,
 }
 
-impl AllocOp {
-    pub const ALL: [Self; 15] = [
-        Self::WithGlobal,
-        Self::WithBump,
-        Self::WithFixedBuffer,
-        Self::WithPool,
-        Self::WithBudget,
-        Self::WithCustom,
-        Self::CapBytes,
-        Self::CapRaw,
-        Self::CapFreeRaw,
-        Self::CapUsed,
-        Self::CapPeak,
-        Self::CapCount,
-        Self::CapReset,
-        Self::CapIn,
-        Self::CapEvacuate,
+impl HeapOp {
+    pub const ALL: [Self; 29] = [
+        Self::CacheLineBytes,
+        Self::GlobalHandle,
+        Self::SlabFromStatic,
+        Self::SlabFromRange,
+        Self::SlabFromRangeUncached,
+        Self::SlabCapacity,
+        Self::SlabLoadUsize,
+        Self::SlabStoreUsize,
+        Self::SpecDefault,
+        Self::SpecSystem,
+        Self::SpecBumpOver,
+        Self::SpecFixed,
+        Self::SpecFixedOn,
+        Self::SpecPool,
+        Self::SpecPoolOn,
+        Self::SpecLimit,
+        Self::SpecSynchronized,
+        Self::SpecZeroOnFree,
+        Self::SpecFromSlab,
+        Self::SpecFromSlabOn,
+        Self::SpecFromRaw,
+        Self::With,
+        Self::TryWith,
+        Self::Measure,
+        Self::Open,
+        Self::Create,
+        Self::Use,
+        Self::In,
+        Self::Loop,
     ];
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::WithGlobal => "allocWithGlobal",
-            Self::WithBump => "allocWithBump",
-            Self::WithFixedBuffer => "allocWithFixedBuffer",
-            Self::WithPool => "allocWithPool",
-            Self::WithBudget => "allocWithBudget",
-            Self::WithCustom => "allocWithCustom",
-            Self::CapBytes => "allocCapBytes",
-            Self::CapRaw => "allocCapRaw",
-            Self::CapFreeRaw => "allocCapFreeRaw",
-            Self::CapUsed => "allocCapUsed",
-            Self::CapPeak => "allocCapPeak",
-            Self::CapCount => "allocCapCount",
-            Self::CapReset => "allocCapReset",
-            Self::CapIn => "allocCapIn",
-            Self::CapEvacuate => "allocCapEvacuate",
+            Self::CacheLineBytes => "heapCacheLineBytes",
+            Self::GlobalHandle => "heapGlobalHandle",
+            Self::SlabFromStatic => "slabFromStatic",
+            Self::SlabFromRange => "slabFromRange",
+            Self::SlabFromRangeUncached => "slabFromRangeUncached",
+            Self::SlabCapacity => "slabCapacity",
+            Self::SlabLoadUsize => "slabLoadUsize",
+            Self::SlabStoreUsize => "slabStoreUsize",
+            Self::SpecDefault => "heapSpecDefault",
+            Self::SpecSystem => "heapSpecSystem",
+            Self::SpecBumpOver => "heapSpecBumpOver",
+            Self::SpecFixed => "heapSpecFixed",
+            Self::SpecFixedOn => "heapSpecFixedOn",
+            Self::SpecPool => "heapSpecPool",
+            Self::SpecPoolOn => "heapSpecPoolOn",
+            Self::SpecLimit => "heapSpecLimit",
+            Self::SpecSynchronized => "heapSpecSynchronized",
+            Self::SpecZeroOnFree => "heapSpecZeroOnFree",
+            Self::SpecFromSlab => "heapSpecFromSlab",
+            Self::SpecFromSlabOn => "heapSpecFromSlabOn",
+            Self::SpecFromRaw => "heapSpecFromRaw",
+            Self::With => "heapWith",
+            Self::TryWith => "heapTryWith",
+            Self::Measure => "heapMeasure",
+            Self::Open => "heapOpen",
+            Self::Create => "heapCreate",
+            Self::Use => "heapUse",
+            Self::In => "heapIn",
+            Self::Loop => "heapLoop",
         }
     }
 
     pub fn extern_name(self) -> &'static str {
         match self {
-            Self::WithGlobal => "cinch_alloc_with_global",
-            Self::WithBump => "cinch_alloc_with_bump",
-            Self::WithFixedBuffer => "cinch_alloc_with_fixed_buffer",
-            Self::WithPool => "cinch_alloc_with_pool",
-            Self::WithBudget => "cinch_alloc_with_budget",
-            Self::WithCustom => "cinch_alloc_with_custom",
-            Self::CapBytes => "cinch_alloc_cap_bytes",
-            Self::CapRaw => "cinch_alloc_cap_raw",
-            Self::CapFreeRaw => "cinch_alloc_cap_free_raw",
-            Self::CapUsed => "cinch_alloc_cap_used",
-            Self::CapPeak => "cinch_alloc_cap_peak",
-            Self::CapCount => "cinch_alloc_cap_count",
-            Self::CapReset => "cinch_alloc_cap_reset",
-            Self::CapIn => "cinch_alloc_cap_in",
-            Self::CapEvacuate => "cinch_alloc_cap_evacuate",
+            Self::CacheLineBytes => "cinch_heap_cache_line_bytes",
+            Self::GlobalHandle => "cinch_heap_global_handle",
+            Self::SlabFromStatic => "cinch_slab_from_static",
+            Self::SlabFromRange => "cinch_slab_from_range",
+            Self::SlabFromRangeUncached => "cinch_slab_from_range_uncached",
+            Self::SlabCapacity => "cinch_slab_capacity",
+            Self::SlabLoadUsize => "cinch_slab_load_usize",
+            Self::SlabStoreUsize => "cinch_slab_store_usize",
+            Self::SpecDefault => "cinch_heap_spec_default",
+            Self::SpecSystem => "cinch_heap_spec_system",
+            Self::SpecBumpOver => "cinch_heap_spec_bump_over",
+            Self::SpecFixed => "cinch_heap_spec_fixed",
+            Self::SpecFixedOn => "cinch_heap_spec_fixed_on",
+            Self::SpecPool => "cinch_heap_spec_pool",
+            Self::SpecPoolOn => "cinch_heap_spec_pool_on",
+            Self::SpecLimit => "cinch_heap_spec_limit",
+            Self::SpecSynchronized => "cinch_heap_spec_synchronized",
+            Self::SpecZeroOnFree => "cinch_heap_spec_zero_on_free",
+            Self::SpecFromSlab => "cinch_heap_spec_from_slab",
+            Self::SpecFromSlabOn => "cinch_heap_spec_from_slab_on",
+            Self::SpecFromRaw => "cinch_heap_spec_from_raw",
+            Self::With => "cinch_heap_with",
+            Self::TryWith => "cinch_heap_try_with",
+            Self::Measure => "cinch_heap_measure",
+            Self::Open => "cinch_heap_open",
+            Self::Create => "cinch_heap_create",
+            Self::Use => "cinch_heap_use",
+            Self::In => "cinch_heap_in",
+            Self::Loop => "cinch_heap_loop",
         }
     }
 
     pub fn params(self) -> Vec<String> {
         match self {
-            Self::WithGlobal | Self::WithBump | Self::WithCustom => {
-                vec!["a".into(), "c".into()]
+            Self::SpecFromSlab | Self::SpecFromSlabOn => vec!["s".into()],
+            Self::With | Self::In => vec!["a".into()],
+            Self::TryWith | Self::Measure => vec!["a".into(), "r".into()],
+            Self::Open | Self::Use => vec!["a".into(), "h".into()],
+            Self::Loop => vec!["s".into(), "a".into()],
+            _ => vec![],
+        }
+    }
+
+    pub fn region_params(self) -> Vec<String> {
+        match self {
+            Self::In => vec!["r".into()],
+            _ => vec![],
+        }
+    }
+
+    pub fn row_params(self) -> Vec<String> {
+        match self {
+            Self::With | Self::Measure | Self::Open | Self::Use | Self::In | Self::Loop => {
+                vec!["e".into()]
             }
-            Self::CapIn | Self::CapEvacuate => vec!["a".into()],
-            Self::WithFixedBuffer | Self::WithPool | Self::WithBudget => {
-                vec!["a".into(), "r".into(), "c".into()]
-            }
-            Self::CapBytes
-            | Self::CapRaw
-            | Self::CapFreeRaw
-            | Self::CapUsed
-            | Self::CapPeak
-            | Self::CapCount
-            | Self::CapReset => vec![],
+            _ => vec![],
         }
     }
 
     pub fn sig(self) -> (Vec<Ty>, Ty) {
-        let i64t = Ty::Prim(Scalar::I64);
-        let u64t = Ty::Prim(Scalar::U64);
+        use crate::types::{EffRow, PtrRole, RowTail};
+        let us = Ty::Prim(Scalar::Usize);
+        let heap = Ty::Adt("mem/heap.Heap".into(), vec![]);
+        let slab = Ty::Adt("mem/heap.Slab".into(), vec![]);
+        let inst = Ty::Adt("mem/heap.Instance".into(), vec![]);
+        let raw_u8 = Ty::Ptr {
+            role: PtrRole::Raw,
+            pointee: Box::new(Ty::Prim(Scalar::U8)),
+        };
+        let maybe_null_raw_u8 = Ty::Ptr {
+            role: PtrRole::MaybeNull,
+            pointee: Box::new(raw_u8.clone()),
+        };
+        let opt = |t: Ty| Ty::Adt(crate::known::OPTION.into(), vec![t]);
         let ta = Ty::Param("a".into());
         let tr = Ty::Param("r".into());
-        let tc = Ty::Param("c".into());
-        let pure_fn = |a: Ty, b: Ty| Ty::fun(a, b);
+        let th = Ty::Param("h".into());
+        let ts = Ty::Param("s".into());
+        let open_e = EffRow {
+            labels: Vec::new(),
+            tail: RowTail::Rigid("e".into()),
+        };
+        let thunk_e = |t: Ty| Ty::fun_eff(Ty::Unit, open_e.clone(), t);
+        let pure_thunk = |t: Ty| Ty::fun(Ty::Unit, t);
+        let step_sa = Ty::Adt("mem/heap.Step".into(), vec![ts.clone(), ta.clone()]);
+        let in_ra = Ty::in_region("r", ta.clone());
+        let slab_alloc_fn = || {
+            Ty::funs(
+                &[ts.clone(), slab.clone(), us.clone(), us.clone()],
+                Ty::Tuple(vec![ts.clone(), opt(us.clone())]),
+            )
+        };
+        let slab_free_fn = || {
+            Ty::funs(
+                &[ts.clone(), slab.clone(), us.clone(), us.clone(), us.clone()],
+                ts.clone(),
+            )
+        };
+        let slab_resize_fn = || {
+            opt(Ty::funs(
+                &[ts.clone(), slab.clone(), us.clone(), us.clone(), us.clone(), us.clone()],
+                Ty::Tuple(vec![ts.clone(), Ty::Bool]),
+            ))
+        };
         match self {
-            Self::WithGlobal | Self::WithBump => (
-                vec![pure_fn(i64t, tc.clone()), pure_fn(tc, ta.clone())],
-                ta,
+            Self::CacheLineBytes | Self::GlobalHandle => (vec![Ty::Unit], us),
+            Self::SlabFromStatic | Self::SlabFromRange | Self::SlabFromRangeUncached => {
+                (vec![raw_u8, us], slab)
+            }
+            Self::SlabCapacity => (vec![slab], us),
+            Self::SlabLoadUsize => (vec![slab, us.clone()], us),
+            Self::SlabStoreUsize => (vec![slab, us.clone(), us], Ty::Unit),
+            Self::SpecDefault | Self::SpecSystem => (vec![Ty::Unit], heap),
+            Self::SpecBumpOver | Self::SpecSynchronized | Self::SpecZeroOnFree => {
+                (vec![heap.clone()], heap)
+            }
+            Self::SpecFixed | Self::SpecPool => (vec![us], heap),
+            Self::SpecFixedOn | Self::SpecPoolOn => (vec![slab], heap),
+            Self::SpecLimit => (vec![us, heap.clone()], heap),
+            Self::SpecFromSlab => (
+                vec![us.clone(), ts.clone(), slab_alloc_fn(), slab_free_fn(), slab_resize_fn()],
+                heap,
             ),
-            Self::WithFixedBuffer | Self::WithPool | Self::WithBudget => (
+            Self::SpecFromSlabOn => (
+                vec![slab.clone(), ts.clone(), slab_alloc_fn(), slab_free_fn(), slab_resize_fn()],
+                heap,
+            ),
+            Self::SpecFromRaw => (
                 vec![
-                    i64t.clone(),
-                    pure_fn(i64t, tc.clone()),
-                    pure_fn(tc, ta.clone()),
-                    pure_fn(ta, tr.clone()),
-                    pure_fn(Ty::Unit, tr.clone()),
+                    Ty::funs(&[us.clone(), us.clone()], maybe_null_raw_u8.clone()),
+                    Ty::funs(&[raw_u8.clone(), us.clone(), us.clone()], Ty::Unit),
+                    opt(Ty::funs(
+                        &[raw_u8.clone(), us.clone(), us.clone(), us.clone()],
+                        Ty::Bool,
+                    )),
+                    opt(Ty::funs(
+                        &[raw_u8, us.clone(), us.clone(), us],
+                        maybe_null_raw_u8,
+                    )),
+                ],
+                heap,
+            ),
+            Self::With => (vec![heap, thunk_e(ta.clone())], ta),
+            Self::TryWith => (
+                vec![
+                    heap,
+                    pure_thunk(ta.clone()),
+                    Ty::fun(ta, tr.clone()),
+                    Ty::fun(Ty::Unit, tr.clone()),
                 ],
                 tr,
             ),
-            Self::WithCustom => (
+            Self::Measure => (
                 vec![
-                    pure_fn(u64t.clone(), pure_fn(u64t.clone(), u64t.clone())),
-                    pure_fn(u64t.clone(), pure_fn(u64t.clone(), pure_fn(u64t, Ty::Unit))),
-                    pure_fn(i64t, tc.clone()),
-                    pure_fn(tc, ta.clone()),
+                    heap,
+                    thunk_e(ta.clone()),
+                    Ty::funs(&[ta, us.clone(), us.clone(), us.clone(), us], tr.clone()),
                 ],
+                tr,
+            ),
+            Self::Open => (
+                vec![heap, Ty::fun(us, th.clone()), Ty::fun_eff(th, open_e, ta.clone())],
                 ta,
             ),
-            Self::CapBytes => (vec![i64t, Ty::Nat], Ty::Bytes),
-            Self::CapRaw => (vec![i64t, u64t.clone(), u64t.clone()], u64t),
-            Self::CapFreeRaw => (vec![i64t, u64t.clone(), u64t.clone(), u64t], Ty::Unit),
-            Self::CapUsed | Self::CapPeak | Self::CapCount => (vec![i64t], u64t),
-            Self::CapReset => (vec![i64t], Ty::Unit),
-            Self::CapIn => (vec![i64t, pure_fn(Ty::Unit, ta.clone())], ta),
-            Self::CapEvacuate => (vec![i64t, ta.clone()], ta),
+            Self::Create => (vec![heap], inst),
+            Self::Use => (
+                vec![inst, Ty::fun(us, th.clone()), Ty::fun_eff(th, open_e, ta.clone())],
+                ta,
+            ),
+            Self::In => (vec![us, thunk_e(ta)], in_ra),
+            Self::Loop => (vec![heap, ts.clone(), Ty::fun_eff(ts, open_e, step_sa)], ta),
+        }
+    }
+
+    /// The exact full checked function type (preserving `%1` thunk multiplicities
+    /// and effect rows `[..e]` / `[IO]`) for `check_decls.rs` `prim_scheme`.
+    pub fn scheme_ty(self) -> Ty {
+        use crate::types::{EffLabel, EffRow, Mult, RowTail};
+        let (args, res) = self.sig();
+        let open_e = EffRow {
+            labels: Vec::new(),
+            tail: RowTail::Rigid("e".into()),
+        };
+        match self {
+            Self::With | Self::In => {
+                let mut it = args.into_iter();
+                let a0 = it.next().expect("arg0");
+                let thunk = it.next().expect("thunk");
+                Ty::fun(a0, Ty::fun_mult(thunk, Mult::One, open_e, res))
+            }
+            Self::Measure => {
+                let mut it = args.into_iter();
+                let spec = it.next().expect("spec");
+                let thunk = it.next().expect("thunk");
+                let on_res = it.next().expect("on_res");
+                Ty::fun(
+                    spec,
+                    Ty::fun_mult(
+                        thunk,
+                        Mult::One,
+                        EffRow::pure(),
+                        Ty::fun_eff(on_res, open_e, res),
+                    ),
+                )
+            }
+            Self::Open | Self::Use => {
+                let mut it = args.into_iter();
+                let a0 = it.next().expect("spec/inst");
+                let wrap = it.next().expect("wrap");
+                let body = it.next().expect("body");
+                Ty::fun(a0, Ty::fun(wrap, Ty::fun_mult(body, Mult::One, open_e, res)))
+            }
+            Self::Create => {
+                let spec = args.into_iter().next().expect("spec");
+                let io = EffRow::closed(vec![EffLabel::plain("IO")]);
+                Ty::fun_eff(spec, io, res)
+            }
+            Self::Loop => {
+                let mut it = args.into_iter();
+                let spec = it.next().expect("spec");
+                let init = it.next().expect("init");
+                let step = it.next().expect("step");
+                Ty::fun(spec, Ty::fun(init, Ty::fun_eff(step, open_e, res)))
+            }
+            _ => Ty::funs(&args, res),
         }
     }
 }
@@ -2072,8 +2285,8 @@ pub enum PrimOp {
     /// `KIND_FINALIZED` blocks, `seed/runtime/src/finalized.rs`),
     /// specialized by payload/result representation (`crate::managed`).
     Managed { op: crate::managed::ManagedOp, classes: [Class; 2] },
-    /// Scoped explicit allocator capability intrinsics (`Effect.Allocator`).
-    Alloc { op: AllocOp, classes: [Class; 2] },
+    /// Scoped explicit heap allocator intrinsics (`mem/heap`).
+    Heap { op: HeapOp, classes: [Class; 2] },
     /// Mathematical `Nat` operations on opaque runtime words
     /// (`cinch.runtime.nat*`; runtime ABI, `cinch_nat_*`).
     Nat(NatOp),
@@ -2184,6 +2397,15 @@ pub enum PrimOp {
     /// Extract (and retain if counted) the carrier word from a verified lazy
     /// view proxy block. Argument: `(scrut)` -> `carrier_class`.
     ViewProxyCarrier { carrier_class: Class },
+    /// Directed heap constructor allocation:
+    /// `App(Prim(HeapCtorIn { arity }), [handle, Core::Ctor(id, classes), f0, ..., f_{arity-1}])`.
+    /// Keeps `handle` explicit so GVN/CSE/LICM never merge or hoist constructors across heaps.
+    HeapCtorIn { arity: usize },
+    /// Directed heap value promotion:
+    /// `App(Prim(HeapPromoteIn { class }), [handle, val])`.
+    /// Zero instructions for scalars; calls `@cinch_heap_promote_in(handle, val, scan_code(class))`
+    /// (consuming `val`) for counted values.
+    HeapPromoteIn { class: Class },
 }
 
 /// Low-level runtime operations for Koka-style evidence-passing algebraic
@@ -2522,9 +2744,9 @@ impl PrimOp {
                     return Some(Self::Managed { op, classes: [Class::Param(0), Class::Param(1)] });
                 }
             }
-            for op in AllocOp::ALL {
+            for op in HeapOp::ALL {
                 if name == op.name() {
-                    return Some(Self::Alloc { op, classes: [Class::Param(0), Class::Param(1)] });
+                    return Some(Self::Heap { op, classes: [Class::Param(0), Class::Param(1)] });
                 }
             }
         }
@@ -2575,6 +2797,18 @@ impl PrimOp {
                     }
                 }
             }
+            if let Some(arity_str) = name.strip_prefix("heapCtorIn@") {
+                if let Ok(arity) = arity_str.parse::<usize>() {
+                    return Some(Self::HeapCtorIn { arity });
+                }
+            }
+            if let Some(cls) = name.strip_prefix("heapPromoteIn@") {
+                if let Some(cs) = crate::repr::parse_classes(cls, true) {
+                    if let [c] = cs.as_slice() {
+                        return Some(Self::HeapPromoteIn { class: *c });
+                    }
+                }
+            }
             return Some(match name {
                 "natMul" => Nat(NatOp::Mul),
                 "natDiv" => Nat(NatOp::Div),
@@ -2616,6 +2850,10 @@ impl PrimOp {
                 "bytesStoreU128" => Bytes(BytesOp::StoreU128),
                 "bytesLoadU128At" => Bytes(BytesOp::LoadU128At),
                 "bytesStoreU128At" => Bytes(BytesOp::StoreU128At),
+                "bytesGrow" => Bytes(BytesOp::Grow),
+                "bytesNewAligned" => Bytes(BytesOp::NewAligned),
+                "bytesTryNew" => Bytes(BytesOp::TryNew),
+                "bytesTryNewAligned" => Bytes(BytesOp::TryNewAligned),
                 "symIntern" => Sym(SymOp::Intern),
                 "symName" => Sym(SymOp::Name),
                 "symEq" => Sym(SymOp::Eq),
@@ -2649,6 +2887,7 @@ impl PrimOp {
                 "mapPackageBytes" => Platform(PlatformOp::MapPackageBytes),
                 "packageText" => Platform(PlatformOp::PackageText),
                 "packageOffset" => Platform(PlatformOp::PackageOffset),
+                "queryExhausted" => Platform(PlatformOp::QueryExhausted),
                 "signalSend" => Platform(PlatformOp::SignalSend),
                 "arenaNew" => Platform(PlatformOp::ArenaNew),
                 "arenaLeave" => Platform(PlatformOp::ArenaLeave),
@@ -2794,7 +3033,7 @@ impl PrimOp {
             Select(op) => return format!("cinch.runtime.{}", op.name()),
             Slots { op, .. } => return format!("cinch.runtime.{}", op.name()),
             Managed { op, .. } => return format!("cinch.runtime.{}", op.name()),
-            Alloc { op, .. } => return format!("cinch.runtime.{}", op.name()),
+            Heap { op, .. } => return format!("cinch.runtime.{}", op.name()),
             Nat(op) => return format!("cinch.runtime.nat{}", op.name()),
             Int(op) => return format!("cinch.runtime.int{}", op.name()),
             Bytes(op) => return format!("cinch.runtime.bytes{}", op.name()),
@@ -2834,6 +3073,10 @@ impl PrimOp {
             ViewProxyIs => return "cinch.runtime.viewProxyIs".into(),
             ViewProxyCarrier { carrier_class } => {
                 return format!("cinch.runtime.viewProxyCarrier@{}", crate::repr::letters(&[carrier_class]));
+            }
+            HeapCtorIn { arity } => return format!("cinch.runtime.heapCtorIn@{arity}"),
+            HeapPromoteIn { class } => {
+                return format!("cinch.runtime.heapPromoteIn@{}", crate::repr::letters(&[class]));
             }
             Bound { ty, max } => {
                 format!("{}Bound{}", if max { "max" } else { "min" }, ty.name())
@@ -2924,12 +3167,12 @@ impl PrimOp {
             Select(op) => op.sig().0.len(),
             Slots { op, .. } => op.sig().0.len(),
             Managed { op, .. } => op.sig().0.len(),
-            Alloc { op, .. } => op.sig().0.len(),
+            Heap { op, .. } => op.sig().0.len(),
             Bound { .. } => 0,
             Nat(NatOp::FromI64 | NatOp::ToI64 | NatOp::FromU128 | NatOp::ToU128)
             | Nat(NatOp::WordCount) | Int(IntOp::WordCount)
             | Int(IntOp::FromI64 | IntOp::ToI64 | IntOp::Neg | IntOp::FromNat | IntOp::ToNat | IntOp::FromI128 | IntOp::ToI128)
-            | Bytes(BytesOp::New | BytesOp::Len | BytesOp::LenI64 | BytesOp::Data)
+            | Bytes(BytesOp::New | BytesOp::Len | BytesOp::LenI64 | BytesOp::Data | BytesOp::TryNew)
             | Text(TextOp::Sha256 | TextOp::F64ToDecimal | TextOp::F64FromDecimal)
             | Platform(PlatformOp::RandomBytes | PlatformOp::FsTempDir)
             | Platform(
@@ -2949,7 +3192,8 @@ impl PrimOp {
                 | BytesOp::StoreLe64
                 | BytesOp::StoreLe64At
                 | BytesOp::StoreU128
-                | BytesOp::StoreU128At,
+                | BytesOp::StoreU128At
+                | BytesOp::Grow,
             ) => 3,
             Bytes(BytesOp::Copy) => 5,
             Sym(SymOp::Intern | SymOp::Name) => 1,
@@ -2964,8 +3208,9 @@ impl PrimOp {
             Par { op: ParOp::Workers, .. } => 1,
             Par { .. } => 2,
             Ev { op, .. } => op.arity(),
-            ViewProxyNew { .. } | ViewProxyIs => 2,
+            ViewProxyNew { .. } | ViewProxyIs | HeapPromoteIn { .. } => 2,
             ViewProxyCarrier { .. } => 1,
+            HeapCtorIn { arity } => arity + 2,
             _ => 2,
         }
     }
@@ -2980,6 +3225,8 @@ impl PrimOp {
             MVar { op, .. } => op.returns_option(),
             RwLock { op, .. } => op.returns_option(),
             Channel { op, .. } => op.returns_option(),
+            Slots { op: crate::slots::SlotOp::TryGrow, .. } => true,
+            Bytes(BytesOp::TryNew | BytesOp::TryNewAligned) => true,
             CheckedDiv { .. } | CheckedRem { .. } | U32ToChar => true,
             Arith { mode: ArithMode::Checked, .. } => true,
             Neg { mode: ArithMode::Checked, .. } => true,
@@ -3026,7 +3273,7 @@ impl PrimOp {
             Select(op) => op.sig(),
             Slots { op, .. } => op.sig(),
             Managed { op, .. } => op.sig(),
-            Alloc { op, .. } => op.sig(),
+            Heap { op, .. } => op.sig(),
             Value(_) => (Vec::new(), Ty::Unit),
             Nat(NatOp::Add | NatOp::Sub | NatOp::Cmp | NatOp::FromI64 | NatOp::ToI64)
             | Bytes(BytesOp::New | BytesOp::Len | BytesOp::LenI64 | BytesOp::Get | BytesOp::Set | BytesOp::GetU8At | BytesOp::SetU8At) => self.runtime_builtin_signature(),
@@ -3070,6 +3317,19 @@ impl PrimOp {
             Bytes(BytesOp::Data) => (vec![Ty::Bytes], i64t),
             Bytes(BytesOp::Compare) => (vec![Ty::Bytes, Ty::Bytes], i64t),
             Bytes(BytesOp::Eq) => (vec![Ty::Bytes, Ty::Bytes], Ty::Bool),
+            Bytes(BytesOp::Grow) => {
+                let us = prim(Scalar::Usize);
+                (vec![Ty::Bytes, us.clone(), us], Ty::Bytes)
+            }
+            Bytes(BytesOp::NewAligned) => {
+                let us = prim(Scalar::Usize);
+                (vec![us.clone(), us], Ty::Bytes)
+            }
+            Bytes(BytesOp::TryNew) => (vec![prim(Scalar::Usize)], opt(Ty::Bytes)),
+            Bytes(BytesOp::TryNewAligned) => {
+                let us = prim(Scalar::Usize);
+                (vec![us.clone(), us], opt(Ty::Bytes))
+            }
             Sym(SymOp::Intern) => (vec![Ty::Bytes], Ty::Sym),
             Sym(SymOp::Name) => (vec![Ty::Sym], Ty::Bytes),
             Sym(SymOp::Eq) => (vec![Ty::Sym, Ty::Sym], Ty::Bool),
@@ -3119,6 +3379,10 @@ impl PrimOp {
                 res(Ty::Adt(crate::known::STRING.into(), vec![])),
             ),
             Platform(PlatformOp::PackageOffset) => (vec![Ty::Nat], i64t),
+            Platform(PlatformOp::QueryExhausted) => (
+                vec![Ty::Unit],
+                Ty::Adt(crate::known::LIST.into(), vec![Ty::Param("a".into())]),
+            ),
             Platform(PlatformOp::SignalSend) => (vec![i64t.clone(), i64t.clone()], i64t),
             Platform(
                 PlatformOp::ArenaNew
@@ -3246,6 +3510,9 @@ impl PrimOp {
             Ev { .. } => unreachable!("evidence-passing effect primitives are not foreign imports"),
             ViewProxyNew { .. } | ViewProxyIs | ViewProxyCarrier { .. } => {
                 unreachable!("view proxy primitives are not foreign imports")
+            }
+            HeapCtorIn { .. } | HeapPromoteIn { .. } => {
+                unreachable!("heap placement primitives are not foreign imports")
             }
             Conv { from, to, mode } => {
                 let res = if mode == ConvMode::Checked { opt(prim(to)) } else { prim(to) };
@@ -4508,9 +4775,9 @@ pub struct FnMeta {
     /// mult)`); every unlisted parameter behaves as `%many`. Driving
     /// never duplicates or drops these (section 3, linear values).
     pub linear: Vec<(usize, crate::types::Mult)>,
-    /// Owned `Obj` parameters whose type is statically non-`Copy` with `%1`/`%aff`
-    /// usage: any non-nullary heap block passed here is guaranteed uniquely owned
-    /// (`rc == 1`), enabling branchless `Release` and unconditional `Reuse`.
+    /// Parameters whose source type is non-`Copy` with `%1`/`%aff` usage.
+    /// Lowering can retain temporary aliases, so branchless release also
+    /// requires the post-RC call-site proof in `rc::prove_uniqueness`.
     pub unique_params: Vec<usize>,
     /// Parameters whose type is a closed uniform nullary-only `data` enum
     /// (every inhabitant is an immortal static block, so dup/drop are no-ops).
@@ -5400,8 +5667,8 @@ pub struct Program {
     pub poly_niche: std::collections::HashMap<String, PolyNichePlan>,
     /// Constructor unit name -> `(data_identity, PolyNicheCtor)`.
     pub poly_niche_ctors: std::collections::HashMap<String, (String, PolyNicheCtor)>,
-    /// Resolved process-wide global allocator configuration (`#[global-allocator]`).
-    pub global_allocator: GlobalAllocatorPlan,
+    /// Resolved process-wide `#[global-heap]` binding (top-level 0-arity `Heap` unit).
+    pub global_heap: Option<GlobalHeapBinding>,
     /// Cited signature laws from `Represent` instance `justify` clauses
     /// (merged into `assumptions.declared` in the build manifest).
     pub repr_assumptions: Vec<String>,
@@ -5466,30 +5733,11 @@ pub fn open_world_desc_symbol(open_type: &str, owner_module: &str, ctor_name: &s
     )
 }
 
-/// Resolved process-wide global allocator configuration.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub enum GlobalAllocatorPlan {
-    /// Default runtime allocator (small-class slab + OS fallback).
-    #[default]
-    Default,
-    /// Bypass the small-class slab and delegate directly to the system allocator.
-    System,
-    /// Pre-claim a fixed-capacity pool at startup before `main` runs, locking
-    /// out OS allocation for the duration of `main`.
-    StartupPool {
-        bytes: u64,
-        /// Human-readable provenance for manifest reporting (e.g. `"pool(64K)"` or `"bounded(4)"`).
-        provenance: String,
-    },
-    /// Custom global allocator hooks installed at process startup.
-    Custom {
-        /// Qualified unit name of the `alloc :: U64 -> U64 -> U64` hook.
-        alloc_fn: String,
-        /// Qualified unit name of the `free :: U64 -> U64 -> U64 -> Unit` hook.
-        free_fn: String,
-        /// Optional qualified unit name of `realloc :: U64 -> U64 -> U64 -> U64 -> U64`.
-        realloc_fn: Option<String>,
-    },
+/// Resolved process-wide `#[global-heap]` binding (top-level 0-arity `Heap` unit).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GlobalHeapBinding {
+    /// Qualified unit name of the `#[global-heap]` top-level `Heap` binding.
+    pub unit: String,
 }
 
 /// Higher-order lambda-set summary published per unit row (`"lss"`) in `.cpk`
@@ -5569,7 +5817,7 @@ impl Program {
             deep_unique_spawn_closures: Default::default(),
             poly_niche: Default::default(),
             poly_niche_ctors: Default::default(),
-            global_allocator: GlobalAllocatorPlan::Default,
+            global_heap: None,
             repr_assumptions: Vec::new(),
             repr_sites: Vec::new(),
             statics: Vec::new(),
@@ -5631,7 +5879,7 @@ impl Program {
             deep_unique_spawn_closures: self.deep_unique_spawn_closures.clone(),
             poly_niche: self.poly_niche.clone(),
             poly_niche_ctors: self.poly_niche_ctors.clone(),
-            global_allocator: self.global_allocator.clone(),
+            global_heap: self.global_heap.clone(),
             repr_assumptions: self.repr_assumptions.clone(),
             repr_sites: self.repr_sites.clone(),
             statics: self.statics.clone(),
@@ -9020,7 +9268,7 @@ fn prim_is_pure(op: PrimOp) -> bool {
     // A zero-word application runs a closure with its own effect row.
     // The platform ops mutate the filesystem, consume entropy and
     // deliver signals, so they are effects too.
-    !matches!(op, PrimOp::Bytes(_) | PrimOp::Eval | PrimOp::ApplyErased | PrimOp::Platform(_) | PrimOp::Alloc { .. } | PrimOp::MVar { .. } | PrimOp::Atomic(_) | PrimOp::RwLock { .. } | PrimOp::Channel { .. } | PrimOp::Select(_) | PrimOp::Ev { .. } | PrimOp::ViewProxyNew { .. } | PrimOp::ViewProxyIs | PrimOp::ViewProxyCarrier { .. })
+    !matches!(op, PrimOp::Bytes(_) | PrimOp::Eval | PrimOp::ApplyErased | PrimOp::Platform(_) | PrimOp::Heap { .. } | PrimOp::HeapCtorIn { .. } | PrimOp::HeapPromoteIn { .. } | PrimOp::MVar { .. } | PrimOp::Atomic(_) | PrimOp::RwLock { .. } | PrimOp::Channel { .. } | PrimOp::Select(_) | PrimOp::Ev { .. } | PrimOp::ViewProxyNew { .. } | PrimOp::ViewProxyIs | PrimOp::ViewProxyCarrier { .. })
 }
 
 /// A term's allocation and demand structure (supercompilation section 3:
@@ -9038,9 +9286,29 @@ fn has_alloc(e: &Core) -> bool {
             | Core::RefSet(_, _, _)
             | Core::BoxGet(..) | Core::BoxClear(..) | Core::Demand(..) | Core::Quote { .. }
             | Core::DeclsQuote { .. } | Core::EvAllocEntry | Core::Bubble => *found = true,
-            Core::Prim(PrimOp::Delay | PrimOp::Ev { .. }) => *found = true,
+            Core::Prim(
+                PrimOp::Delay
+                | PrimOp::Ev { .. }
+                | PrimOp::Heap { .. }
+                | PrimOp::HeapCtorIn { .. }
+                | PrimOp::HeapPromoteIn { .. },
+            ) => *found = true,
             Core::Reuse { .. } => *found = true,
-            Core::App(head, _) if matches!(&**head, Core::Ctor(id, _) if id.symbol() == MUTABLE_CELL) => *found = true,
+            Core::App(head, _)
+                if matches!(
+                    &**head,
+                    Core::Ctor(id, _) if id.symbol() == MUTABLE_CELL
+                ) || matches!(
+                    &**head,
+                    Core::Prim(
+                        PrimOp::Heap { .. }
+                            | PrimOp::HeapCtorIn { .. }
+                            | PrimOp::HeapPromoteIn { .. }
+                    )
+                ) =>
+            {
+                *found = true
+            }
             Core::Int(_) | Core::Wide(_) | Core::ConstBig { .. } | Core::ConstBytes(_) | Core::ConstString { .. } | Core::ConstSym(_) | Core::Bool(_) | Core::Unit | Core::Global(..)
             | Core::Ctor(..) | Core::Prim(_) | Core::Foreign(_) | Core::SpliceVal(_)
             | Core::Fault | Core::Zero(_) | Core::SyntaxLit(..) | Core::StrLit(_)
@@ -9730,7 +9998,7 @@ struct Driver<'a> {
     instances: &'a [InstanceDef],
     imported_units: &'a std::collections::BTreeMap<String, ImportedUnitAbi>,
     imported_dictionaries: &'a std::collections::BTreeMap<String, ImportedDictionaryAbi>,
-    rules: &'a [RewriteRule],
+    rules: &'a [(&'a RewriteRule, std::collections::HashSet<LocalId>)],
     rule_tree: &'a crate::discr_tree::DiscrTree,
     rule_interner: &'a mut crate::meta_eval::TwoTierInterner,
     active_guards: Vec<ActiveGuard>,
@@ -10268,7 +10536,7 @@ impl<'a> Driver<'a> {
     /// and its barriers hold; the template's weights replace the target's
     /// entirely (attribute annotations specification section 2.4).
     fn try_rules(&mut self, e: &mut Core) -> bool {
-        let rules: &'a [RewriteRule] = self.rules;
+        let rules = self.rules;
         if rules.is_empty() {
             return false;
         }
@@ -10276,14 +10544,12 @@ impl<'a> Driver<'a> {
         let qkeys = crate::discr_tree::flatten_core(e, &empty_holes, self.rule_interner);
         let candidates = self.rule_tree.query(&qkeys);
         for cand_id in candidates {
-            let Some(rule) = rules.get(cand_id as usize) else {
+            let Some(&(rule, ref holes)) = rules.get(cand_id as usize) else {
                 continue;
             };
-            let holes: std::collections::HashSet<LocalId> =
-                rule.holes.iter().copied().collect();
             let mut binds: HashMap<LocalId, Core> = HashMap::new();
             let mut cb: Vec<Option<Class>> = Vec::new();
-            if !match_pat(&rule.pattern, &holes, e, &mut binds, &mut cb) {
+            if !match_pat(&rule.pattern, holes, e, &mut binds, &mut cb) {
                 continue;
             }
             if self.fuel_left == 0 {
@@ -10322,7 +10588,7 @@ impl<'a> Driver<'a> {
             // pattern met; a parameter the pattern does not mention has no
             // word in the residual's space and stays uncounted.
             let cv: Vec<Class> = cb.iter().map(|c| c.unwrap_or(Class::Raw)).collect();
-            let inst = instantiate(&rule.template, &holes, &binds, &mut next, &cv);
+            let inst = instantiate(&rule.template, holes, &binds, &mut next, &cv);
             self.fresh = next.max(self.fresh);
             *e = inst;
             self.changed = true;
@@ -10990,6 +11256,9 @@ pub fn subst_classes(e: &mut Core, cv: &[Class]) {
         Core::Prim(PrimOp::ViewProxyNew { carrier_class } | PrimOp::ViewProxyCarrier { carrier_class }) => {
             *carrier_class = carrier_class.subst(cv);
         }
+        Core::Prim(PrimOp::HeapPromoteIn { class }) => {
+            *class = class.subst(cv);
+        }
         Core::Zero(c) => *c = c.subst(cv),
         Core::Case { alts, .. } => {
             for a in alts.iter_mut() {
@@ -11037,6 +11306,7 @@ pub fn for_each_class(e: &Core, f: &mut impl FnMut(Class)) {
         // still sees them.
         Core::Join { params, .. } => params.iter().for_each(|(_, c)| f(*c)),
         Core::Prim(PrimOp::Par { op, classes }) => all(&classes[..op.class_count().min(classes.len())], f),
+        Core::Prim(PrimOp::HeapPromoteIn { class }) => f(*class),
         Core::Case { alts, .. } => {
             for a in alts {
                 match &a.pat {
@@ -11066,6 +11336,9 @@ impl PrimOp {
             return op != crate::slots::SlotOp::FoldNat && classes[0] == Class::Wide;
         }
         if let PrimOp::Managed { op, classes } = self {
+            return op.params().iter().enumerate().any(|(i, _)| classes.get(i) == Some(&Class::Wide));
+        }
+        if let PrimOp::Heap { op, classes } = self {
             return op.params().iter().enumerate().any(|(i, _)| classes.get(i) == Some(&Class::Wide));
         }
         prim_touches_wide(self)
@@ -11510,12 +11783,14 @@ pub(crate) fn optimize_with_projection_owned(mut program: Program, profile: &Tar
     };
     program.checked_builtin_constructors = Some(checked_builtin_constructors);
     let mut rule_interner = crate::meta_eval::TwoTierInterner::new();
+    let mut rules = Vec::with_capacity(program.rewrites.len());
     let rule_tree = {
         let mut b = crate::discr_tree::DiscrTreeBuilder::new();
         for (idx, r) in program.rewrites.iter().enumerate() {
             let holes: std::collections::HashSet<LocalId> = r.holes.iter().copied().collect();
             let keys = crate::discr_tree::flatten_core(&r.pattern, &holes, &mut rule_interner);
             b.insert(&keys, idx as u32);
+            rules.push((r, holes));
         }
         b.freeze()
     };
@@ -11539,7 +11814,7 @@ pub(crate) fn optimize_with_projection_owned(mut program: Program, profile: &Tar
                 instances: &program.instances,
                 imported_units: &program.imported_units,
                 imported_dictionaries: &program.imported_dictionaries,
-                rules: &program.rewrites,
+                rules: &rules,
                 rule_tree: &rule_tree,
                 rule_interner: &mut rule_interner,
                 active_guards: Vec::new(),
@@ -12675,7 +12950,7 @@ mod tests {
             repr_sites: Vec::new(),
             inline: Default::default(),
             value_layouts: Vec::new(),
-            global_allocator: GlobalAllocatorPlan::Default,
+            global_heap: None,
             statics: Vec::new(),
             wide_edges_inserted: false,
             open_world_ctors: Default::default(),
@@ -12756,7 +13031,7 @@ mod tests {
             repr_sites: Vec::new(),
             inline: Default::default(),
             value_layouts: Vec::new(),
-            global_allocator: GlobalAllocatorPlan::Default,
+            global_heap: None,
             statics: Vec::new(),
             wide_edges_inserted: false,
             open_world_ctors: Default::default(),

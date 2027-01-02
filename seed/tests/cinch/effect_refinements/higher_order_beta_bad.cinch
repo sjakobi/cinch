@@ -1,0 +1,1 @@
+(\f b -> if b then False else f False) spin False

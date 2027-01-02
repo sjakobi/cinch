@@ -343,6 +343,34 @@ pub(crate) fn tcp_wait(fd: i64, write: bool, timeout_ns: i64) -> (i64, i64) {
     check_i32(unsafe { poll(&mut pfd, 1, timeout_ms) })
 }
 
+pub(crate) fn poll_wait_interruptible(
+    fd: i64,
+    write: bool,
+    cancel_fd: i64,
+    timeout_ns: i64,
+) -> (i64, i64) {
+    let mut pfds = [
+        PollFd { fd: fd as i32, events: if write { POLLOUT } else { POLLIN }, revents: 0 },
+        PollFd { fd: cancel_fd as i32, events: POLLIN, revents: 0 },
+    ];
+    let timeout_ms = if timeout_ns < 0 {
+        -1
+    } else {
+        ((timeout_ns + 999_999) / 1_000_000).min(i64::from(i32::MAX)) as i32
+    };
+    let r = check_i32(unsafe { poll(pfds.as_mut_ptr(), 2, timeout_ms) });
+    if r.0 <= 0 {
+        return r;
+    }
+    if pfds[1].revents & POLLIN != 0 {
+        return (2, 0);
+    }
+    if pfds[0].revents != 0 {
+        return (1, 0);
+    }
+    (0, 0)
+}
+
 pub(crate) fn tcp_error(fd: i64) -> (i64, i64) {
     let mut err: i32 = 0;
     let mut len: u32 = std::mem::size_of::<i32>() as u32;

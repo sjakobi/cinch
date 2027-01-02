@@ -487,20 +487,18 @@ impl Checker {
             .unwrap_or_default()
     }
 
-    /// Detect whether a call's Polymorphic/Scheme callee has an unconstrained
-    /// universally-quantified return variable absent from all value inputs
-    /// (e.g. `throw: forall e a. e -> [Throw e] a`, `panic: forall a. String -> a`),
-    /// or returns a 0-constructor uninhabited data type.
+    /// A call cannot return an uninhabited type or a universally quantified
+    /// result absent from the arguments, effects, and constraints.
     pub(crate) fn callee_scheme_diverges(&self, callee_ty_before_args: &Ty, arity_applied: usize) -> bool {
         if arity_applied == 0 {
             return false;
         }
         let mut cur = self.uni.zonk(callee_ty_before_args);
-        let mut param_tys = Vec::new();
+        let mut inputs = Vec::new();
         for _ in 0..arity_applied {
             match cur {
-                Ty::Fun(dom, _, _, cod) | Ty::Pi { dom, cod, .. } => {
-                    param_tys.push(*dom);
+                Ty::Fun(dom, _, eff, cod) | Ty::Pi { dom, eff, cod, .. } => {
+                    inputs.push((dom, eff));
                     cur = self.uni.zonk(&cod);
                 }
                 _ => return false,
@@ -508,39 +506,18 @@ impl Checker {
         }
         match &cur {
             Ty::Meta(mid) => {
-                fn mentions_meta(t: &Ty, target: MetaId) -> bool {
-                    match t {
-                        Ty::Meta(m) => *m == target,
-                        Ty::App(f, args) => {
-                            mentions_meta(f, target)
-                                || args.iter().any(|x| mentions_meta(x, target))
-                        }
-                        Ty::Adt(_, args) | Ty::Tuple(args) => {
-                            args.iter().any(|x| mentions_meta(x, target))
-                        }
-                        Ty::Fun(a, _, _, b)
-                        | Ty::Pi { dom: a, cod: b, .. }
-                        | Ty::Sigma { dom: a, cod: b, .. } => {
-                            mentions_meta(a, target) || mentions_meta(b, target)
-                        }
-                        Ty::Ref(_, inner)
-                        | Ty::Mut(_, inner)
-                        | Ty::Thunk { inner, .. }
-                        | Ty::Lazy { inner, .. }
-                        | Ty::Later { inner, .. }
-                        | Ty::Qual(_, inner) => mentions_meta(inner, target),
-                        Ty::Forall(s) => mentions_meta(&s.ty, target),
-                        _ => false,
-                    }
+                // A handler can supply the result of forall a. Unit -> [Ask a] a.
+                // Check the type variables in the effect rows as well as the
+                // domains. Both have already been zonked with the callee.
+                let result = EitherMeta::Type(*mid);
+                let mut metas = Vec::new();
+                for (dom, eff) in inputs {
+                    dom.free_metas(&mut metas);
+                    eff.free_metas(&mut metas);
                 }
-                !param_tys
-                    .iter()
-                    .any(|p| mentions_meta(&self.uni.zonk(p), *mid))
+                !metas.contains(&result)
                     && !self.wants.iter().any(|w| {
-                        w.class
-                            .args
-                            .iter()
-                            .any(|a| mentions_meta(&self.uni.zonk(a), *mid))
+                        w.class.args.iter().any(|a| self.uni.free_metas(a).contains(&result))
                     })
             }
             Ty::Adt(name, _) => self

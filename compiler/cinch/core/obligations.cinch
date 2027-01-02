@@ -20,7 +20,7 @@ import cinch/core/syntax (
   CPSymbol, CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProofComb, CProofRef,
   CProofRefl, CProofSearch, CProofTodo, CProved, CQualElim, CQualIntro, CQualifiedUse,
   CRecursiveBinding, CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefine,
-  CRefineProof, CRequire, CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith,
+  CRefineProof, CRequire, CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith,
   CoreEvidence, CoreGiven, CorePattern, CoreTerm, closed-quants, closed-type, contract-equal,
   core-effects, core-type, handler-opening-values, handler-openings-closed, local-id,
   mutable-borrow, quant-index-bounds, recursive-function-ids, requirements-closed, scheme-closed,
@@ -222,6 +222,7 @@ valid-term term = case term of
   CMethod s ty name owner slot actuals evidence -> closed-declaration-type ty && closed-types actuals && evidences-closed evidence && (case evidence of first : rest -> True; [] -> False)
   CInt s ty text -> closed-declaration-type ty && valid-number-literal ty text
   CString s ty text -> closed-runtime-type ty
+  CBytes s ty text -> closed-runtime-type ty
   CChar s ty text -> closed-runtime-type ty
   CSymbol s ty text -> closed-runtime-type ty
   CUnit s ty -> closed-runtime-type ty
@@ -593,29 +594,16 @@ comparison-name op = if op == "<" then Some Less else if op == "<=" then Some At
 -- relation. It is read from the canonical scalar intrinsic
 -- (`runtime:cinch.prim.<relation><Carrier>`, whose carrier fixes the
 -- signedness), from a prim's LLVM body (`icmp:<relation>:<iN>`), where
--- the relation's signedness must be the carrier's, or from a class method
--- (`method:<name>`).
+-- the relation's signedness must be the carrier's.
 machine-comparison: String -> UType -> Option Comparison
 machine-comparison operation carrier = case (carrier, integer-bounds carrier) of
   (UCon name KType, Some (low, high)) ->
     let sign = if low == 0 then "u" else "s"
         named = \relation -> operation == "runtime:cinch.prim." <> relation <> name
           || string-starts-with ("icmp:" <> (if relation == "eq" || relation == "ne" then relation else sign <> relation) <> ":i") operation
-    in if string-starts-with "method:" operation then class-comparison (string-drop 7 operation)
-    else if named "eq" then Some Equal else if named "ne" then Some Unequal
+    in if named "eq" then Some Equal else if named "ne" then Some Unequal
     else if named "lt" then Some Less else if named "le" then Some AtMost
     else if named "gt" then Some Greater else if named "ge" then Some AtLeast else None
-  other -> None
--- The `Eq` and `Ord` methods at a ground instance of a bounded carrier,
--- the names the `decide` world already reads as these relations.
-class-comparison: String -> Option Comparison
-class-comparison method = case export-global method of
-  Ok "relation/eq.Eq.==" -> Some Equal
-  Ok "relation/eq.Eq./=" -> Some Unequal
-  Ok "relation/ord.Ord.<" -> Some Less
-  Ok "relation/ord.Ord.<=" -> Some AtMost
-  Ok "relation/ord.Ord.>" -> Some Greater
-  Ok "relation/ord.Ord.>=" -> Some AtLeast
   other -> None
 float-compare-prop: String -> Arithmetic -> Arithmetic -> Option Proposition
 float-compare-prop relation x y =

@@ -7,23 +7,23 @@
 -- and syscall scratch slots so steady-state arm/poll/recv/writev ticks perform
 -- zero heap allocations and zero atomic reference-counting traffic.
 
-import data/mutable/deque as deque
-import data/mutable/var as var
-import prim/sys/io/darwin as darwin
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/core
 import data/machine
+import data/mutable/deque (Deque, length, pop-front, push-back)
+import data/mutable/deque as deque
+import data/mutable/var (Var)
+import data/mutable/var as var
 import data/nat hiding (rem)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/mutable/deque (Deque, length, push-back, pop-front)
-import data/mutable/var (Var)
 import engine/mem/dma-pool (Slice)
 import engine/types
 import prim/atomic
 import prim/sys/io/darwin hiding (is-err)
+import prim/sys/io/darwin as darwin
 
 -- Reactor handle, constants, and CQE flag decoders
 export Reactor (..)
@@ -350,7 +350,6 @@ data Reactor = {
   events-cap: U32,
   -- | Base address of the 32B `DarwinKevent` output array inside the DMA slab.
   events-addr: I64,
-
 }
 -- | Return the underlying `kqueue(2)` file descriptor wrapped as `Fd`.
 #[inline(always)]
@@ -1195,7 +1194,6 @@ data DarwinOpsState (r: Region) = {
   ops-cqes: Deque r DarwinBoxedCqe,
   -- | Whether the capability handle has been closed.
   ops-closed: Var r Bool,
-
 }
 -- | Build one 32-byte `DarwinKevent` in a `Bytes` buffer for `ReactorOps`.
 make-ops-kevent: U64 -> I64 -> I64 -> U64 -> Bytes

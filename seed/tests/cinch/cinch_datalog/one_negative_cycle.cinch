@@ -1,0 +1,8 @@
+-- expect: refuse "E-META-STRATIFY"
+import data/query (one as first)
+import data/table (Open, Table, open)
+
+entries: Table Open Int
+entries = open
+
+meta insert entries (first entries)

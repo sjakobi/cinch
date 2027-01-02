@@ -22,20 +22,26 @@
 --     - FSE sequence encoder using RFC 8878 Predefined FSE tables and RLE mode,
 --       with automatic Raw block fallback when compressed >= raw.
 
-import data/string as string
-import data/bytes as bytes
-import data/list as list
 import algebra/arithmetic
 import data/bool
-import data/bytes hiding (load-le64, store-le32, load-le32, set-u8, get-u8, len)
-import data/bytes-builder (BytesBuilder, with-capacity, push-u8, push-u16-le, push-u32-le, push-bytes, push-bytes-slice, finish)
+import data/bytes hiding (get-u8, len, load-le32, load-le64, set-u8, store-le32)
+import data/bytes as bytes
+import data/bytes-builder (
+  BytesBuilder, finish, push-bytes, push-bytes-slice, push-u16-le, push-u32-le, push-u8,
+  with-capacity
+)
 import data/core
-import data/list hiding (Nil, Cons, List)
+import data/list hiding (Cons, List, Nil)
+import data/list as list
 import data/machine
-import data/nat hiding (rem, add)
+import data/nat hiding (add, rem)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import text/xx-hash
 
 export Error, InvalidMagic, CorruptHeader, CorruptBlock
@@ -80,7 +86,6 @@ data Options = {
   level: Nat,
   content-checksum: Bool,
   write-content-size: Bool,
-
 }
 default-options: Options
 default-options = Options {
@@ -254,7 +259,6 @@ data RevBits = {
   buf: Bytes,
   start: I64,
   bits-left: I64,
-
 }
 init-rev-bits: Bytes -> I64 -> I64 -> Result Error RevBits
 init-rev-bits buf start end =
@@ -342,7 +346,6 @@ data BitWriter = {
   byte-pos: I64,
   acc: U64,
   bit-count: I64,
-
 }
 bw-new: Nat -> BitWriter
 bw-new cap = BitWriter { buf = new cap, byte-pos = 0, acc = 0, bit-count = 0 }
@@ -384,7 +387,6 @@ bw-finish bw =
 data FseTable = {
   accuracy-log: I64,
   entries: Bytes,
-
 }
 #[inline(always)]
 fse-pack: I64 -> I64 -> I64 -> U32
@@ -545,7 +547,6 @@ data FwdBits = {
   start: I64,
   end: I64,
   bit-pos: I64,
-
 }
 fwd-peek: FwdBits -> I64 -> I64
 fwd-peek fb nb =
@@ -638,7 +639,6 @@ read-fse-table buf pos end max-sym max-log =
 data HuffTable = {
   max-bits: I64,
   entries: Bytes,
-
 }
 -- | Decode FSE-compressed Huffman weights using 2 interleaved FSE states.
 huff-fse-weight-loop: FseTable -> I64 -> I64 -> RevBits -> Bytes -> I64 -> Result Error I64
@@ -1032,52 +1032,52 @@ decode-literals-section src pos end prev-ht =
 ll-code-packed: I64 -> I64
 ll-code-packed c =
   if lt-i64 c 16 then c
-  else if eq-i64 c 16 then 16777232     -- 16 | (1 << 24)
-  else if eq-i64 c 17 then 16777234     -- 18 | (1 << 24)
-  else if eq-i64 c 18 then 16777236     -- 20 | (1 << 24)
-  else if eq-i64 c 19 then 16777238     -- 22 | (1 << 24)
-  else if eq-i64 c 20 then 33554456     -- 24 | (2 << 24)
-  else if eq-i64 c 21 then 33554460     -- 28 | (2 << 24)
-  else if eq-i64 c 22 then 50331680     -- 32 | (3 << 24)
-  else if eq-i64 c 23 then 50331688     -- 40 | (3 << 24)
-  else if eq-i64 c 24 then 67108912     -- 48 | (4 << 24)
-  else if eq-i64 c 25 then 100663360    -- 64 | (6 << 24)
-  else if eq-i64 c 26 then 117440640    -- 128 | (7 << 24)
-  else if eq-i64 c 27 then 134217984    -- 256 | (8 << 24)
-  else if eq-i64 c 28 then 150995456    -- 512 | (9 << 24)
-  else if eq-i64 c 29 then 167773184    -- 1024 | (10 << 24)
-  else if eq-i64 c 30 then 184551424    -- 2048 | (11 << 24)
-  else if eq-i64 c 31 then 201330688    -- 4096 | (12 << 24)
-  else if eq-i64 c 32 then 218112000    -- 8192 | (13 << 24)
-  else if eq-i64 c 33 then 234897408    -- 16384 | (14 << 24)
-  else if eq-i64 c 34 then 251691008    -- 32768 | (15 << 24)
-  else 268500992                        -- 65536 | (16 << 24)
+  else if eq-i64 c 16 then 16777232 -- 16 | (1 << 24)
+  else if eq-i64 c 17 then 16777234 -- 18 | (1 << 24)
+  else if eq-i64 c 18 then 16777236 -- 20 | (1 << 24)
+  else if eq-i64 c 19 then 16777238 -- 22 | (1 << 24)
+  else if eq-i64 c 20 then 33554456 -- 24 | (2 << 24)
+  else if eq-i64 c 21 then 33554460 -- 28 | (2 << 24)
+  else if eq-i64 c 22 then 50331680 -- 32 | (3 << 24)
+  else if eq-i64 c 23 then 50331688 -- 40 | (3 << 24)
+  else if eq-i64 c 24 then 67108912 -- 48 | (4 << 24)
+  else if eq-i64 c 25 then 100663360 -- 64 | (6 << 24)
+  else if eq-i64 c 26 then 117440640 -- 128 | (7 << 24)
+  else if eq-i64 c 27 then 134217984 -- 256 | (8 << 24)
+  else if eq-i64 c 28 then 150995456 -- 512 | (9 << 24)
+  else if eq-i64 c 29 then 167773184 -- 1024 | (10 << 24)
+  else if eq-i64 c 30 then 184551424 -- 2048 | (11 << 24)
+  else if eq-i64 c 31 then 201330688 -- 4096 | (12 << 24)
+  else if eq-i64 c 32 then 218112000 -- 8192 | (13 << 24)
+  else if eq-i64 c 33 then 234897408 -- 16384 | (14 << 24)
+  else if eq-i64 c 34 then 251691008 -- 32768 | (15 << 24)
+  else 268500992 -- 65536 | (16 << 24)
 
 #[inline(always)]
 ml-code-packed: I64 -> I64
 ml-code-packed c =
   if lt-i64 c 32 then wrapping-add-i64 c 3
-  else if eq-i64 c 32 then 16777251     -- 35 | (1 << 24)
-  else if eq-i64 c 33 then 16777253     -- 37 | (1 << 24)
-  else if eq-i64 c 34 then 16777255     -- 39 | (1 << 24)
-  else if eq-i64 c 35 then 16777257     -- 41 | (1 << 24)
-  else if eq-i64 c 36 then 33554475     -- 43 | (2 << 24)
-  else if eq-i64 c 37 then 33554479     -- 47 | (2 << 24)
-  else if eq-i64 c 38 then 50331699     -- 51 | (3 << 24)
-  else if eq-i64 c 39 then 50331707     -- 59 | (3 << 24)
-  else if eq-i64 c 40 then 67108931     -- 67 | (4 << 24)
-  else if eq-i64 c 41 then 67108947     -- 83 | (4 << 24)
-  else if eq-i64 c 42 then 83886179     -- 99 | (5 << 24)
-  else if eq-i64 c 43 then 117440643    -- 131 | (7 << 24)
-  else if eq-i64 c 44 then 134217987    -- 259 | (8 << 24)
-  else if eq-i64 c 45 then 150995459    -- 515 | (9 << 24)
-  else if eq-i64 c 46 then 167773187    -- 1027 | (10 << 24)
-  else if eq-i64 c 47 then 184551427    -- 2051 | (11 << 24)
-  else if eq-i64 c 48 then 201330691    -- 4099 | (12 << 24)
-  else if eq-i64 c 49 then 218112003    -- 8195 | (13 << 24)
-  else if eq-i64 c 50 then 234897411    -- 16387 | (14 << 24)
-  else if eq-i64 c 51 then 251691011    -- 32771 | (15 << 24)
-  else 268500995                        -- 65539 | (16 << 24)
+  else if eq-i64 c 32 then 16777251 -- 35 | (1 << 24)
+  else if eq-i64 c 33 then 16777253 -- 37 | (1 << 24)
+  else if eq-i64 c 34 then 16777255 -- 39 | (1 << 24)
+  else if eq-i64 c 35 then 16777257 -- 41 | (1 << 24)
+  else if eq-i64 c 36 then 33554475 -- 43 | (2 << 24)
+  else if eq-i64 c 37 then 33554479 -- 47 | (2 << 24)
+  else if eq-i64 c 38 then 50331699 -- 51 | (3 << 24)
+  else if eq-i64 c 39 then 50331707 -- 59 | (3 << 24)
+  else if eq-i64 c 40 then 67108931 -- 67 | (4 << 24)
+  else if eq-i64 c 41 then 67108947 -- 83 | (4 << 24)
+  else if eq-i64 c 42 then 83886179 -- 99 | (5 << 24)
+  else if eq-i64 c 43 then 117440643 -- 131 | (7 << 24)
+  else if eq-i64 c 44 then 134217987 -- 259 | (8 << 24)
+  else if eq-i64 c 45 then 150995459 -- 515 | (9 << 24)
+  else if eq-i64 c 46 then 167773187 -- 1027 | (10 << 24)
+  else if eq-i64 c 47 then 184551427 -- 2051 | (11 << 24)
+  else if eq-i64 c 48 then 201330691 -- 4099 | (12 << 24)
+  else if eq-i64 c 49 then 218112003 -- 8195 | (13 << 24)
+  else if eq-i64 c 50 then 234897411 -- 16387 | (14 << 24)
+  else if eq-i64 c 51 then 251691011 -- 32771 | (15 << 24)
+  else 268500995 -- 65539 | (16 << 24)
 
 data BlockDecodeState = {
   huff-table: Option HuffTable,
@@ -1087,7 +1087,6 @@ data BlockDecodeState = {
   rep1: I64,
   rep2: I64,
   rep3: I64,
-
 }
 init-block-decode-state: BlockDecodeState
 init-block-decode-state = BlockDecodeState {
@@ -1118,7 +1117,6 @@ data OutBuf = {
   buf: Bytes,
   len: I64,
   cap: I64,
-
 }
 outbuf-ensure: OutBuf -> I64 -> I64 -> Result Error OutBuf
 outbuf-ensure ob need max-out =
@@ -1363,7 +1361,6 @@ data FrameHeader = {
   fcs: Option I64,
   has-checksum: Bool,
   header-end: I64,
-
 }
 parse-frame-header: Bytes -> I64 -> I64 -> Result Error FrameHeader
 parse-frame-header src pos total =
@@ -1560,11 +1557,10 @@ decompress src = decompress-limit 268435456 src
 data FseCTable = {
   accuracy-log: I64,
   -- Flat `I32` arrays indexed by symbol `0..63`:
-  sym-delta-nb: Bytes,    -- `(minBits << 16) - (threshold)`
-  sym-delta-fs: Bytes,    -- offset into `state-table`
+  sym-delta-nb: Bytes, -- `(minBits << 16) - (threshold)`
+  sym-delta-fs: Bytes, -- offset into `state-table`
   sym-first-state: Bytes, -- initial state when encoding the very last sequence
-  state-table: Bytes,     -- `I32` per state (`tableSize` entries)
-
+  state-table: Bytes, -- `I32` per state (`tableSize` entries)
 }
 -- | Build `FseCTable` directly from `(acc-log, probs)` (exact inverse of `build-fse-decode-table`).
 fse-ct-cumul: Bytes -> I64 -> I64 -> Bytes -> I64 -> I64
@@ -2349,7 +2345,6 @@ data EncSeq = {
   ll: I64,
   of-val: I64,
   ml: I64,
-
 }
 #[inline(always)]
 zstd-hash4: U32 -> I64

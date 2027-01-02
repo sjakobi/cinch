@@ -10,15 +10,18 @@
 -- zero-copy userspace `Net.Tls.Fast` record layer.
 
 import crypto/tls (
-  CipherSuite, Aes128GcmSha256, Aes256GcmSha384, Chacha20Poly1305Sha256, EcdheEcdsaWithAes128GcmSha256,
-  EcdheRsaWithAes128GcmSha256, EcdheEcdsaWithAes256GcmSha384, EcdheRsaWithAes256GcmSha384,
-  EcdheEcdsaWithChacha20Poly1305Sha256, EcdheRsaWithChacha20Poly1305Sha256)
+  Aes128GcmSha256, Aes256GcmSha384, Chacha20Poly1305Sha256, CipherSuite,
+  EcdheEcdsaWithAes128GcmSha256, EcdheEcdsaWithAes256GcmSha384,
+  EcdheEcdsaWithChacha20Poly1305Sha256, EcdheRsaWithAes128GcmSha256, EcdheRsaWithAes256GcmSha384,
+  EcdheRsaWithChacha20Poly1305Sha256
+)
 import data/bool
 import data/bytes
 import data/machine
 import data/nat
-import data/result
+import data/result hiding (is-err)
 import engine/types
+
 #[when(target/os == Linux)]
 import prim/sys/io/linux
 
@@ -111,7 +114,6 @@ data Tls12CryptoInfoAesGcm128 = {
   tls128-salt: U32,
   tls128-seq-w0: U32,
   tls128-seq-w1: U32,
-
 }
 -- | Linux `struct tls12_crypto_info_aes_gcm_256` (56 bytes, align 4, zero padding).
 #[repr(C)]
@@ -131,7 +133,6 @@ data Tls12CryptoInfoAesGcm256 = {
   tls256-salt: U32,
   tls256-seq-w0: U32,
   tls256-seq-w1: U32,
-
 }
 -- | Linux `struct tls12_crypto_info_chacha20_poly1305` (56 bytes, align 4, zero padding).
 #[repr(C)]
@@ -151,7 +152,6 @@ data Tls12CryptoInfoChaCha20Poly1305 = {
   tlscc-key-w7: U32,
   tlscc-seq-w0: U32,
   tlscc-seq-w1: U32,
-
 }
 -- | Compile-time Linux `<linux/tls.h>` ABI verification directly against the
 -- `#[repr(C)]` struct layouts via native `SizeOf`, `AlignOf`, and `OffsetOf`.

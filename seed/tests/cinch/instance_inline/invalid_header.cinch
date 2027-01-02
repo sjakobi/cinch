@@ -1,0 +1,7 @@
+-- expect: refuse "inline hint"
+signature Value a
+  score: a -> Int
+#[inline(always)]
+#[noinline]
+instance Value_Int: Value Int
+  score x = x

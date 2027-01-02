@@ -176,10 +176,9 @@ forward-user input i end =
   else fringe input i stop 0 3
 
 -- | Search backwards through a scalar fringe inside a checked half-open interval.
-#[diverges]
 backward-fringe: Bytes -> I64 -> I64 -> U8 -> I64
 backward-fringe input start cur wanted =
-  if lt-i64 start cur && cur <= len-i64 input then
+  if 1 <= cur && lt-i64 start cur then
     let prev = wrapping-sub-i64 cur 1 in
     if 0 <= prev && prev < len-i64 input then
       if eq-u8 (get-u8-at input prev) wanted then prev
@@ -188,7 +187,6 @@ backward-fringe input start cur wanted =
   else -1
 
 -- | Search backwards by complete sixteen-byte SIMD blocks, then an exact reverse fringe.
-#[diverges]
 backward-blocks: Bytes -> I64 -> I64 -> U128 -> U8 -> I64
 backward-blocks input start cur pat wanted =
   let len = len-i64 input in

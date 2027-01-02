@@ -294,7 +294,7 @@ impl<'a> Cx<'a> {
 
     fn generic(&self, id: &str) -> Option<&'a FnDef> {
         let f = *self.fns.get(id)?;
-        let body = (f.prim.is_none() || matches!(f.prim, Some(crate::core::PrimOp::Ad { .. } | crate::core::PrimOp::Array { .. } | crate::core::PrimOp::ArrayCompute { .. } | crate::core::PrimOp::Stm { .. } | crate::core::PrimOp::MVar { .. } | crate::core::PrimOp::RwLock { .. } | crate::core::PrimOp::Channel { .. } | crate::core::PrimOp::Slots { .. } | crate::core::PrimOp::Managed { .. } | crate::core::PrimOp::Alloc { .. }))) && f.ctor.is_none() && !f.meta.prim_body;
+        let body = (f.prim.is_none() || matches!(f.prim, Some(crate::core::PrimOp::Ad { .. } | crate::core::PrimOp::Array { .. } | crate::core::PrimOp::ArrayCompute { .. } | crate::core::PrimOp::Stm { .. } | crate::core::PrimOp::MVar { .. } | crate::core::PrimOp::RwLock { .. } | crate::core::PrimOp::Channel { .. } | crate::core::PrimOp::Slots { .. } | crate::core::PrimOp::Managed { .. } | crate::core::PrimOp::Heap { .. }))) && f.ctor.is_none() && !f.meta.prim_body;
         (body && f.repr.tparams > 0 && !self.pinned.contains(id)).then_some(f)
     }
 
@@ -905,14 +905,8 @@ fn collector(program: &Program) -> Cx<'_> {
         insts: program.instances.iter().map(|i| (i.id.as_str(), i)).collect(),
         pinned: {
             let mut set: HashSet<&str> = program.foreigns.values().map(|p| p.unit.as_str()).collect();
-            if let crate::core::GlobalAllocatorPlan::Custom { alloc_fn, free_fn, realloc_fn } =
-                &program.global_allocator
-            {
-                set.insert(alloc_fn.as_str());
-                set.insert(free_fn.as_str());
-                if let Some(rf) = realloc_fn {
-                    set.insert(rf.as_str());
-                }
+            if let Some(gh) = &program.global_heap {
+                set.insert(gh.unit.as_str());
             }
             set
         },
@@ -1014,7 +1008,7 @@ fn specialize_with_roots(program: &Program, report: &mut OptReport, roots: &[Obj
                 copy.repr.params = crate::repr::subst_all(&copy.repr.params, &v);
                 copy.repr.result = copy.repr.result.map(|c| c.subst(&v));
                 copy.repr.tparams = 0;
-                if let Some(crate::core::PrimOp::Ad { classes, .. } | crate::core::PrimOp::Array { classes, .. } | crate::core::PrimOp::ArrayCompute { classes, .. } | crate::core::PrimOp::Stm { classes, .. } | crate::core::PrimOp::MVar { classes, .. } | crate::core::PrimOp::RwLock { classes, .. } | crate::core::PrimOp::Channel { classes, .. } | crate::core::PrimOp::Slots { classes, .. } | crate::core::PrimOp::Managed { classes, .. } | crate::core::PrimOp::Alloc { classes, .. }) = &mut copy.prim {
+                if let Some(crate::core::PrimOp::Ad { classes, .. } | crate::core::PrimOp::Array { classes, .. } | crate::core::PrimOp::ArrayCompute { classes, .. } | crate::core::PrimOp::Stm { classes, .. } | crate::core::PrimOp::MVar { classes, .. } | crate::core::PrimOp::RwLock { classes, .. } | crate::core::PrimOp::Channel { classes, .. } | crate::core::PrimOp::Slots { classes, .. } | crate::core::PrimOp::Managed { classes, .. } | crate::core::PrimOp::Heap { classes, .. }) = &mut copy.prim {
                     *classes = [v.first().copied().unwrap_or(Class::Raw), v.get(1).copied().unwrap_or(Class::Raw)];
                 }
                 report.versions.push(copy.id.to_string());
@@ -1393,7 +1387,7 @@ fn specialize_with_roots_owned(mut program: Program, report: &mut OptReport) -> 
                     | crate::core::PrimOp::Channel { classes, .. }
                     | crate::core::PrimOp::Slots { classes, .. }
                     | crate::core::PrimOp::Managed { classes, .. }
-                    | crate::core::PrimOp::Alloc { classes, .. },
+                    | crate::core::PrimOp::Heap { classes, .. },
                 ) = &mut copy.prim
                 {
                     *classes = [

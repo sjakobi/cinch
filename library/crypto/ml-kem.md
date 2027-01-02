@@ -32,7 +32,7 @@ Effect.Crypto draws seeds and randomness from the operating system.
 # Types
 
 <article class="doc-entry" id="t-DecapsulationKey">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DecapsulationKey</strong></code><span class="doc-sig-links"><a href="#t-DecapsulationKey" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L108" title="View source at line 108">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">DecapsulationKey</strong></code><span class="doc-sig-links"><a href="#t-DecapsulationKey" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L115" title="View source at line 115">Source</a></span></div>
 <div class="doc-body">
 
 A decapsulation key: its seed, contiguous s-hat (k * 512 B), its encapsulation key, and the rejection secret z.
@@ -42,7 +42,7 @@ A decapsulation key: its seed, contiguous s-hat (k * 512 B), its encapsulation k
 </article>
 
 <article class="doc-entry" id="t-EncapsulationKey">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">EncapsulationKey</strong></code><span class="doc-sig-links"><a href="#t-EncapsulationKey" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L103" title="View source at line 103">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">EncapsulationKey</strong></code><span class="doc-sig-links"><a href="#t-EncapsulationKey" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L110" title="View source at line 110">Source</a></span></div>
 <div class="doc-body">
 
 An encapsulation key: parameters, its bytes, contiguous t-hat (k * 512 B), contiguous A-hat (k * k * 512 B), and H of the bytes.
@@ -52,7 +52,7 @@ An encapsulation key: parameters, its bytes, contiguous t-hat (k * 512 B), conti
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L80" title="View source at line 80">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L87" title="View source at line 87">Source</a></span></div>
 <div class="doc-body">
 
 A rejected input.
@@ -62,7 +62,7 @@ A rejected input.
 </article>
 
 <article class="doc-entry" id="t-Parameters">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Parameters</strong></code><span class="doc-sig-links"><a href="#t-Parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L45" title="View source at line 45">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Parameters</strong></code><span class="doc-sig-links"><a href="#t-Parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L52" title="View source at line 52">Source</a></span></div>
 <div class="doc-body">
 
 An ML-KEM parameter set.
@@ -74,7 +74,7 @@ An ML-KEM parameter set.
 # Values
 
 <article class="doc-entry" id="v-mlkem-ciphertext-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-ciphertext-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mlkem-ciphertext-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L76" title="View source at line 76">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-ciphertext-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mlkem-ciphertext-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L83" title="View source at line 83">Source</a></span></div>
 <div class="doc-body">
 
 Ciphertext bytes: 1088 for ML-KEM-768 and 1568 for ML-KEM-1024.
@@ -83,7 +83,7 @@ Ciphertext bytes: 1088 for ML-KEM-768 and 1568 for ML-KEM-1024.
 </article>
 
 <article class="doc-entry" id="v-mlkem-decapsulate">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-decapsulate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-DecapsulationKey" title="crypto/ml-kem.DecapsulationKey">DecapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Error" title="crypto/ml-kem.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mlkem-decapsulate" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L466" title="View source at line 466">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-decapsulate</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-DecapsulationKey" title="crypto/ml-kem.DecapsulationKey">DecapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Error" title="crypto/ml-kem.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mlkem-decapsulate" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L473" title="View source at line 473">Source</a></span></div>
 <div class="doc-body">
 
 Decapsulate (FIPS 203 Algorithm 18): the shared key, or the rejection key J(z || c) when the ciphertext
@@ -93,7 +93,7 @@ does not re-encrypt to itself. The choice is made in constant time.
 </article>
 
 <article class="doc-entry" id="v-mlkem-decapsulation-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-decapsulation-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Error" title="crypto/ml-kem.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-DecapsulationKey" title="crypto/ml-kem.DecapsulationKey">DecapsulationKey</a></code><span class="doc-sig-links"><a href="#v-mlkem-decapsulation-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L133" title="View source at line 133">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-decapsulation-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Error" title="crypto/ml-kem.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-DecapsulationKey" title="crypto/ml-kem.DecapsulationKey">DecapsulationKey</a></code><span class="doc-sig-links"><a href="#v-mlkem-decapsulation-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L140" title="View source at line 140">Source</a></span></div>
 <div class="doc-body">
 
 Derive a decapsulation key from a 64-byte seed d || z (FIPS 203 Algorithms 13 and 16).
@@ -102,7 +102,7 @@ Derive a decapsulation key from a 64-byte seed d || z (FIPS 203 Algorithms 13 an
 </article>
 
 <article class="doc-entry" id="v-mlkem-decapsulation-key-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-decapsulation-key-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-DecapsulationKey" title="crypto/ml-kem.DecapsulationKey">DecapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mlkem-decapsulation-key-bytes" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L121" title="View source at line 121">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-decapsulation-key-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-DecapsulationKey" title="crypto/ml-kem.DecapsulationKey">DecapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mlkem-decapsulation-key-bytes" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L128" title="View source at line 128">Source</a></span></div>
 <div class="doc-body">
 
 The decapsulation key's 64-byte seed, from which it can be rebuilt.
@@ -111,7 +111,7 @@ The decapsulation key's 64-byte seed, from which it can be rebuilt.
 </article>
 
 <article class="doc-entry" id="v-mlkem-decapsulation-key-parameters">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-decapsulation-key-parameters</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-DecapsulationKey" title="crypto/ml-kem.DecapsulationKey">DecapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a></code><span class="doc-sig-links"><a href="#v-mlkem-decapsulation-key-parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L125" title="View source at line 125">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-decapsulation-key-parameters</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-DecapsulationKey" title="crypto/ml-kem.DecapsulationKey">DecapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a></code><span class="doc-sig-links"><a href="#v-mlkem-decapsulation-key-parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L132" title="View source at line 132">Source</a></span></div>
 <div class="doc-body">
 
 The decapsulation key's parameter set.
@@ -120,7 +120,7 @@ The decapsulation key's parameter set.
 </article>
 
 <article class="doc-entry" id="v-mlkem-encapsulate-with">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulate-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-EncapsulationKey" title="crypto/ml-kem.EncapsulationKey">EncapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Error" title="crypto/ml-kem.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-mlkem-encapsulate-with" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L409" title="View source at line 409">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulate-with</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-EncapsulationKey" title="crypto/ml-kem.EncapsulationKey">EncapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Error" title="crypto/ml-kem.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>)</code><span class="doc-sig-links"><a href="#v-mlkem-encapsulate-with" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L416" title="View source at line 416">Source</a></span></div>
 <div class="doc-body">
 
 Encapsulate with explicit 32-byte randomness m (FIPS 203 Algorithm 17): the shared key and the ciphertext.
@@ -130,7 +130,7 @@ The randomness must be fresh and secret for each call; Effect.Crypto supplies it
 </article>
 
 <article class="doc-entry" id="v-mlkem-encapsulation-key">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulation-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Error" title="crypto/ml-kem.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-EncapsulationKey" title="crypto/ml-kem.EncapsulationKey">EncapsulationKey</a></code><span class="doc-sig-links"><a href="#v-mlkem-encapsulation-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L166" title="View source at line 166">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulation-key</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Error" title="crypto/ml-kem.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-EncapsulationKey" title="crypto/ml-kem.EncapsulationKey">EncapsulationKey</a></code><span class="doc-sig-links"><a href="#v-mlkem-encapsulation-key" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L173" title="View source at line 173">Source</a></span></div>
 <div class="doc-body">
 
 Parse and check an encapsulation key: the right length, and every coefficient below q (FIPS 203 section 7.2).
@@ -139,7 +139,7 @@ Parse and check an encapsulation key: the right length, and every coefficient be
 </article>
 
 <article class="doc-entry" id="v-mlkem-encapsulation-key-bytes">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulation-key-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-EncapsulationKey" title="crypto/ml-kem.EncapsulationKey">EncapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mlkem-encapsulation-key-bytes" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L117" title="View source at line 117">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulation-key-bytes</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-EncapsulationKey" title="crypto/ml-kem.EncapsulationKey">EncapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-mlkem-encapsulation-key-bytes" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L124" title="View source at line 124">Source</a></span></div>
 <div class="doc-body">
 
 The encapsulation key's bytes.
@@ -148,7 +148,7 @@ The encapsulation key's bytes.
 </article>
 
 <article class="doc-entry" id="v-mlkem-encapsulation-key-of">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulation-key-of</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-DecapsulationKey" title="crypto/ml-kem.DecapsulationKey">DecapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-EncapsulationKey" title="crypto/ml-kem.EncapsulationKey">EncapsulationKey</a></code><span class="doc-sig-links"><a href="#v-mlkem-encapsulation-key-of" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L129" title="View source at line 129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulation-key-of</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-DecapsulationKey" title="crypto/ml-kem.DecapsulationKey">DecapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-EncapsulationKey" title="crypto/ml-kem.EncapsulationKey">EncapsulationKey</a></code><span class="doc-sig-links"><a href="#v-mlkem-encapsulation-key-of" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L136" title="View source at line 136">Source</a></span></div>
 <div class="doc-body">
 
 The public encapsulation key of a decapsulation key.
@@ -157,7 +157,7 @@ The public encapsulation key of a decapsulation key.
 </article>
 
 <article class="doc-entry" id="v-mlkem-encapsulation-key-parameters">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulation-key-parameters</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-EncapsulationKey" title="crypto/ml-kem.EncapsulationKey">EncapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a></code><span class="doc-sig-links"><a href="#v-mlkem-encapsulation-key-parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L113" title="View source at line 113">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulation-key-parameters</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-EncapsulationKey" title="crypto/ml-kem.EncapsulationKey">EncapsulationKey</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a></code><span class="doc-sig-links"><a href="#v-mlkem-encapsulation-key-parameters" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L120" title="View source at line 120">Source</a></span></div>
 <div class="doc-body">
 
 The encapsulation key's parameter set.
@@ -166,7 +166,7 @@ The encapsulation key's parameter set.
 </article>
 
 <article class="doc-entry" id="v-mlkem-encapsulation-key-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulation-key-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mlkem-encapsulation-key-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L72" title="View source at line 72">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-encapsulation-key-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Parameters" title="crypto/ml-kem.Parameters">Parameters</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mlkem-encapsulation-key-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L79" title="View source at line 79">Source</a></span></div>
 <div class="doc-body">
 
 Encapsulation-key bytes: 1184 for ML-KEM-768 and 1568 for ML-KEM-1024.
@@ -175,7 +175,7 @@ Encapsulation-key bytes: 1184 for ML-KEM-768 and 1568 for ML-KEM-1024.
 </article>
 
 <article class="doc-entry" id="v-mlkem-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Error" title="crypto/ml-kem.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-mlkem-error-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L91" title="View source at line 91">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/crypto/ml-kem/#t-Error" title="crypto/ml-kem.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-mlkem-error-message" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L98" title="View source at line 98">Source</a></span></div>
 <div class="doc-body">
 
 Render an error.
@@ -184,7 +184,7 @@ Render an error.
 </article>
 
 <article class="doc-entry" id="v-mlkem-seed-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-seed-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mlkem-seed-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L68" title="View source at line 68">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-seed-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mlkem-seed-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L75" title="View source at line 75">Source</a></span></div>
 <div class="doc-body">
 
 Decapsulation-key seeds are 64 bytes (d then z).
@@ -193,7 +193,7 @@ Decapsulation-key seeds are 64 bytes (d then z).
 </article>
 
 <article class="doc-entry" id="v-mlkem-shared-key-size">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-shared-key-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mlkem-shared-key-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L64" title="View source at line 64">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mlkem-shared-key-size</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-mlkem-shared-key-size" title="Permalink">#</a><a href="/packages/stdlib/crypto/ml-kem/source/#L71" title="View source at line 71">Source</a></span></div>
 <div class="doc-body">
 
 Shared keys are 32 bytes.

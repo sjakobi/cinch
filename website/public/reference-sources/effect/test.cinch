@@ -70,12 +70,12 @@
 --     them; Minitest's `skip`/`flunk`, its name filter and its seed
 --     are not ported.
 
-import data/string as string
 import data/bool
 import data/list
 import data/machine (wrapping-add-u64)
 import data/option hiding (map)
-import data/string hiding (sb-is-empty, length, concat)
+import data/string hiding (concat, length, sb-is-empty)
+import data/string as string
 import relation/eq
 import text/show
 

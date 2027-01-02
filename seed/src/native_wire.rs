@@ -9,6 +9,7 @@ use crate::lexer::Span;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod bodies;
+pub(crate) mod effects;
 pub(crate) use bodies::{equations as body_equations, instance_methods};
 mod headers;
 mod meta;
@@ -675,7 +676,8 @@ impl Encoder<'_> {
                     "mutator" => a.args.is_none(),
                     "invariant" | "deadlock-free" | "stable" | "liveness" | "recurrence"
                     | "refines" | "measure" | "diverges" | "decreases" | "inline"
-                    | "noinline" | "no-alloc" | "no-panic" | "no-escape" | "fip"
+                    | "noinline" | "no-alloc" | "no-panic" | "no-escape" | "in-place"
+                    | "global-heap" | "warn" | "deny"
                     | "cold" | "hot" | "allow" | "deprecated" | "must-use" | "unroll"
                     | "simp" | "simplify" | "rewrite" | "total" | "test" | "safe"
                     | "when" => matches!(&**next, Decl::ValueSig { .. }),

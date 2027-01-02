@@ -42,7 +42,7 @@ where the target has them.
 # Types
 
 <article class="doc-entry" id="t-NonNegative">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">type</span> <strong class="doc-decl-name tok-constructor">NonNegative</strong> <span class="tok-variable">a</span> = { <span class="tok-variable">x</span>: <span class="tok-variable">a</span> | <span class="tok-constructor">NonNegative</span> <span class="tok-variable">x</span> }</code><span class="doc-sig-links"><a href="#t-NonNegative" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L208" title="View source at line 208">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">type</span> <strong class="doc-decl-name tok-constructor">NonNegative</strong> <span class="tok-variable">a</span> = { <span class="tok-variable">x</span>: <span class="tok-variable">a</span> | <span class="tok-constructor">NonNegative</span> <span class="tok-variable">x</span> }</code><span class="doc-sig-links"><a href="#t-NonNegative" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L210" title="View source at line 210">Source</a></span></div>
 <div class="doc-body">
 
 Non-negative IEEE-754 floating-point values (`x >= 0.0`, excluding NaN).
@@ -51,7 +51,7 @@ Non-negative IEEE-754 floating-point values (`x >= 0.0`, excluding NaN).
 </article>
 
 <article class="doc-entry" id="t-Positive">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">type</span> <strong class="doc-decl-name tok-constructor">Positive</strong> <span class="tok-variable">a</span> = { <span class="tok-variable">x</span>: <span class="tok-variable">a</span> | <span class="tok-constructor">Positive</span> <span class="tok-variable">x</span> }</code><span class="doc-sig-links"><a href="#t-Positive" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L205" title="View source at line 205">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">type</span> <strong class="doc-decl-name tok-constructor">Positive</strong> <span class="tok-variable">a</span> = { <span class="tok-variable">x</span>: <span class="tok-variable">a</span> | <span class="tok-constructor">Positive</span> <span class="tok-variable">x</span> }</code><span class="doc-sig-links"><a href="#t-Positive" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L207" title="View source at line 207">Source</a></span></div>
 <div class="doc-body">
 
 Strictly positive IEEE-754 floating-point values (`x > 0.0`, excluding NaN and ±0.0).
@@ -62,7 +62,7 @@ Strictly positive IEEE-754 floating-point values (`x > 0.0`, excluding NaN and �
 # Values
 
 <article class="doc-entry" id="v-acos-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">acos-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-acos-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L966" title="View source at line 966">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">acos-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-acos-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L968" title="View source at line 968">Source</a></span></div>
 <div class="doc-body">
 
 The arccosine, in [0, pi]; NaN outside [-1, 1].
@@ -71,7 +71,7 @@ The arccosine, in [0, pi]; NaN outside [-1, 1].
 </article>
 
 <article class="doc-entry" id="v-acosh-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">acosh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-acosh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1046" title="View source at line 1046">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">acosh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-acosh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1048" title="View source at line 1048">Source</a></span></div>
 <div class="doc-body">
 
 The inverse hyperbolic cosine; NaN below 1.
@@ -80,7 +80,7 @@ The inverse hyperbolic cosine; NaN below 1.
 </article>
 
 <article class="doc-entry" id="v-asin-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">asin-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-asin-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L951" title="View source at line 951">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">asin-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-asin-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L953" title="View source at line 953">Source</a></span></div>
 <div class="doc-body">
 
 The arcsine, in [-pi/2, pi/2]; NaN outside [-1, 1].
@@ -89,7 +89,7 @@ The arcsine, in [-pi/2, pi/2]; NaN outside [-1, 1].
 </article>
 
 <article class="doc-entry" id="v-asinh-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">asinh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-asinh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1033" title="View source at line 1033">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">asinh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-asinh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1035" title="View source at line 1035">Source</a></span></div>
 <div class="doc-body">
 
 The inverse hyperbolic sine.
@@ -98,7 +98,7 @@ The inverse hyperbolic sine.
 </article>
 
 <article class="doc-entry" id="v-atan-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">atan-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-atan-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L944" title="View source at line 944">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">atan-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-atan-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L946" title="View source at line 946">Source</a></span></div>
 <div class="doc-body">
 
 The arctangent, in [-pi/2, pi/2].
@@ -107,7 +107,7 @@ The arctangent, in [-pi/2, pi/2].
 </article>
 
 <article class="doc-entry" id="v-atan2-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">atan2-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-atan2-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L971" title="View source at line 971">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">atan2-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-atan2-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L973" title="View source at line 973">Source</a></span></div>
 <div class="doc-body">
 
 The angle of the point (x, y) from the positive x axis, in [-pi, pi], with signed-zero and infinite
@@ -117,7 +117,7 @@ cases resolved by quadrant.
 </article>
 
 <article class="doc-entry" id="v-atanh-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">atanh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-atanh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1057" title="View source at line 1057">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">atanh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-atanh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1059" title="View source at line 1059">Source</a></span></div>
 <div class="doc-body">
 
 The inverse hyperbolic tangent; NaN outside [-1, 1].
@@ -126,7 +126,7 @@ The inverse hyperbolic tangent; NaN outside [-1, 1].
 </article>
 
 <article class="doc-entry" id="v-cbrt-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cbrt-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-cbrt-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L451" title="View source at line 451">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cbrt-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-cbrt-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L453" title="View source at line 453">Source</a></span></div>
 <div class="doc-body">
 
 The cube root, exact for perfect cubes of moderate size.
@@ -135,15 +135,15 @@ The cube root, exact for perfect cubes of moderate size.
 </article>
 
 <article class="doc-entry" id="v-ceil-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ceil-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-ceil-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L873" title="View source at line 873">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ceil-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-ceil-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L1037" title="View source at line 1037">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-copysign-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">copysign-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-copysign-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L861" title="View source at line 861">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">copysign-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-copysign-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L1025" title="View source at line 1025">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-cos-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cos-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-cos-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L894" title="View source at line 894">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cos-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-cos-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L896" title="View source at line 896">Source</a></span></div>
 <div class="doc-body">
 
 The cosine.
@@ -152,7 +152,7 @@ The cosine.
 </article>
 
 <article class="doc-entry" id="v-cosh-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cosh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-cosh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1009" title="View source at line 1009">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">cosh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-cosh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1011" title="View source at line 1011">Source</a></span></div>
 <div class="doc-body">
 
 The hyperbolic cosine.
@@ -161,7 +161,7 @@ The hyperbolic cosine.
 </article>
 
 <article class="doc-entry" id="v-dim-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dim-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-dim-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L367" title="View source at line 367">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">dim-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-dim-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L369" title="View source at line 369">Source</a></span></div>
 <div class="doc-body">
 
 The positive difference: x - y when positive, otherwise zero.
@@ -170,7 +170,7 @@ The positive difference: x - y when positive, otherwise zero.
 </article>
 
 <article class="doc-entry" id="v-e-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">e-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-e-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L81" title="View source at line 81">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">e-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-e-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L83" title="View source at line 83">Source</a></span></div>
 <div class="doc-body">
 
 e, the base of natural logarithms.
@@ -179,7 +179,7 @@ e, the base of natural logarithms.
 </article>
 
 <article class="doc-entry" id="v-erf-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">erf-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-erf-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1108" title="View source at line 1108">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">erf-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-erf-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1110" title="View source at line 1110">Source</a></span></div>
 <div class="doc-body">
 
 The error function, 2/sqrt(pi) times the integral of exp(-t^2) from 0 to x.
@@ -188,7 +188,7 @@ The error function, 2/sqrt(pi) times the integral of exp(-t^2) from 0 to x.
 </article>
 
 <article class="doc-entry" id="v-erfc-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">erfc-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-erfc-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1129" title="View source at line 1129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">erfc-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-erfc-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1131" title="View source at line 1131">Source</a></span></div>
 <div class="doc-body">
 
 The complementary error function, 1 - erf(x), accurate where erf(x) is near 1.
@@ -197,7 +197,7 @@ The complementary error function, 1 - erf(x), accurate where erf(x) is near 1.
 </article>
 
 <article class="doc-entry" id="v-erfcinv-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">erfcinv-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-erfcinv-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1184" title="View source at line 1184">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">erfcinv-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-erfcinv-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1186" title="View source at line 1186">Source</a></span></div>
 <div class="doc-body">
 
 The inverse complementary error function: erfinv(1 - x).
@@ -206,7 +206,7 @@ The inverse complementary error function: erfinv(1 - x).
 </article>
 
 <article class="doc-entry" id="v-erfinv-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">erfinv-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-erfinv-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1155" title="View source at line 1155">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">erfinv-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-erfinv-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1157" title="View source at line 1157">Source</a></span></div>
 <div class="doc-body">
 
 The inverse error function: the y with erf(y) = x, for x in (-1, 1).
@@ -215,7 +215,7 @@ The inverse error function: the y with erf(y) = x, for x in (-1, 1).
 </article>
 
 <article class="doc-entry" id="v-exp-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">exp-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-exp-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L511" title="View source at line 511">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">exp-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-exp-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L513" title="View source at line 513">Source</a></span></div>
 <div class="doc-body">
 
 The natural exponential, e to the power x.
@@ -224,7 +224,7 @@ The natural exponential, e to the power x.
 </article>
 
 <article class="doc-entry" id="v-exp2-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">exp2-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-exp2-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L526" title="View source at line 526">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">exp2-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-exp2-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L528" title="View source at line 528">Source</a></span></div>
 <div class="doc-body">
 
 Two to the power x.
@@ -233,7 +233,7 @@ Two to the power x.
 </article>
 
 <article class="doc-entry" id="v-expm1-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expm1-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-expm1-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L568" title="View source at line 568">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">expm1-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-expm1-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L570" title="View source at line 570">Source</a></span></div>
 <div class="doc-body">
 
 e to the power x, minus one, accurate when x is near zero.
@@ -242,15 +242,15 @@ e to the power x, minus one, accurate when x is near zero.
 </article>
 
 <article class="doc-entry" id="v-f32-bits">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">f32-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-f32-bits" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L549" title="View source at line 549">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">f32-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a></code><span class="doc-sig-links"><a href="#v-f32-bits" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L713" title="View source at line 713">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-f32-from-bits">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">f32-from-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a></code><span class="doc-sig-links"><a href="#v-f32-from-bits" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L555" title="View source at line 555">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">f32-from-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U32">U32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a></code><span class="doc-sig-links"><a href="#v-f32-from-bits" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L719" title="View source at line 719">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-f64-bits">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">f64-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-f64-bits" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L754" title="View source at line 754">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">f64-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a></code><span class="doc-sig-links"><a href="#v-f64-bits" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L918" title="View source at line 918">Source</a></span></div>
 <div class="doc-body">
 
 F64.
@@ -259,11 +259,11 @@ F64.
 </article>
 
 <article class="doc-entry" id="v-f64-from-bits">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">f64-from-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-f64-from-bits" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L760" title="View source at line 760">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">f64-from-bits</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="U64">U64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-f64-from-bits" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L924" title="View source at line 924">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-finite-f32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">finite-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/#t-Finite" title="data/machine.Finite">Finite</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a>)</code><span class="doc-sig-links"><a href="#v-finite-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L247" title="View source at line 247">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">finite-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/#t-Finite" title="data/machine.Finite">Finite</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a>)</code><span class="doc-sig-links"><a href="#v-finite-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L249" title="View source at line 249">Source</a></span></div>
 <div class="doc-body">
 
 Check that an `F32` is finite (neither NaN nor ±Infinity).
@@ -272,7 +272,7 @@ Check that an `F32` is finite (neither NaN nor ±Infinity).
 </article>
 
 <article class="doc-entry" id="v-finite-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">finite-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/#t-Finite" title="data/machine.Finite">Finite</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-finite-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L217" title="View source at line 217">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">finite-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/#t-Finite" title="data/machine.Finite">Finite</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-finite-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L219" title="View source at line 219">Source</a></span></div>
 <div class="doc-body">
 
 Check that an `F64` is finite (neither NaN nor ±Infinity).
@@ -281,11 +281,11 @@ Check that an `F64` is finite (neither NaN nor ±Infinity).
 </article>
 
 <article class="doc-entry" id="v-floor-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">floor-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-floor-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L867" title="View source at line 867">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">floor-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-floor-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L1031" title="View source at line 1031">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-fma-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fma-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-fma-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1755" title="View source at line 1755">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">fma-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-fma-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1757" title="View source at line 1757">Source</a></span></div>
 <div class="doc-body">
 
 x * y + z computed exactly and rounded once (round to nearest, ties to even).
@@ -294,7 +294,7 @@ x * y + z computed exactly and rounded once (round to nearest, ties to even).
 </article>
 
 <article class="doc-entry" id="v-frexp-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frexp-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a>)</code><span class="doc-sig-links"><a href="#v-frexp-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L274" title="View source at line 274">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">frexp-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a>)</code><span class="doc-sig-links"><a href="#v-frexp-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L276" title="View source at line 276">Source</a></span></div>
 <div class="doc-body">
 
 The fraction in [1/2, 1) and exponent with x = fraction * 2^exponent; zeros, infinities and NaN return
@@ -304,7 +304,7 @@ themselves with exponent 0.
 </article>
 
 <article class="doc-entry" id="v-gamma-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gamma-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-gamma-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1318" title="View source at line 1318">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">gamma-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-gamma-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1320" title="View source at line 1320">Source</a></span></div>
 <div class="doc-body">
 
 The Gamma function; NaN at the negative integers and -Inf, signed infinities at the zeros.
@@ -313,7 +313,7 @@ The Gamma function; NaN at the negative integers and -Inf, signed infinities at 
 </article>
 
 <article class="doc-entry" id="v-hypot-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hypot-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-hypot-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L473" title="View source at line 473">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">hypot-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-hypot-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L475" title="View source at line 475">Source</a></span></div>
 <div class="doc-body">
 
 The length of the hypotenuse, sqrt(p*p + q*q), without undue overflow or underflow.
@@ -322,7 +322,7 @@ The length of the hypotenuse, sqrt(p*p + q*q), without undue overflow or underfl
 </article>
 
 <article class="doc-entry" id="v-ilogb-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ilogb-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-ilogb-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L330" title="View source at line 330">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ilogb-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a></code><span class="doc-sig-links"><a href="#v-ilogb-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L332" title="View source at line 332">Source</a></span></div>
 <div class="doc-body">
 
 The binary exponent of x as an integer: the least 32-bit integer for zero, the greatest for infinities
@@ -332,7 +332,7 @@ and NaN.
 </article>
 
 <article class="doc-entry" id="v-inf-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">inf-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-inf-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L185" title="View source at line 185">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">inf-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-inf-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L187" title="View source at line 187">Source</a></span></div>
 <div class="doc-body">
 
 Positive infinity for a sign of zero or more, negative infinity otherwise.
@@ -341,7 +341,7 @@ Positive infinity for a sign of zero or more, negative infinity otherwise.
 </article>
 
 <article class="doc-entry" id="v-is-inf-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-inf-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-inf-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L197" title="View source at line 197">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-inf-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-inf-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L199" title="View source at line 199">Source</a></span></div>
 <div class="doc-body">
 
 Whether a value is an infinity of a sign: positive for a sign above zero, negative below, either for zero.
@@ -350,7 +350,7 @@ Whether a value is an infinity of a sign: positive for a sign above zero, negati
 </article>
 
 <article class="doc-entry" id="v-is-nan-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-nan-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-nan-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L193" title="View source at line 193">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">is-nan-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bool/" title="Bool">Bool</a></code><span class="doc-sig-links"><a href="#v-is-nan-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L195" title="View source at line 195">Source</a></span></div>
 <div class="doc-body">
 
 Whether a value is NaN.
@@ -359,7 +359,7 @@ Whether a value is NaN.
 </article>
 
 <article class="doc-entry" id="v-j0-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">j0-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-j0-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1472" title="View source at line 1472">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">j0-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-j0-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1474" title="View source at line 1474">Source</a></span></div>
 <div class="doc-body">
 
 The Bessel function of the first kind of order zero.
@@ -368,7 +368,7 @@ The Bessel function of the first kind of order zero.
 </article>
 
 <article class="doc-entry" id="v-j1-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">j1-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-j1-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1505" title="View source at line 1505">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">j1-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-j1-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1507" title="View source at line 1507">Source</a></span></div>
 <div class="doc-body">
 
 The Bessel function of the first kind of order one.
@@ -377,7 +377,7 @@ The Bessel function of the first kind of order one.
 </article>
 
 <article class="doc-entry" id="v-jn-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jn-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-jn-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1567" title="View source at line 1567">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">jn-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-jn-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1569" title="View source at line 1569">Source</a></span></div>
 <div class="doc-body">
 
 The Bessel function of the first kind of integer order n.
@@ -386,7 +386,7 @@ The Bessel function of the first kind of integer order n.
 </article>
 
 <article class="doc-entry" id="v-ldexp-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ldexp-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-ldexp-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L285" title="View source at line 285">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ldexp-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-ldexp-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L287" title="View source at line 287">Source</a></span></div>
 <div class="doc-body">
 
 fraction * 2^exponent, rounded once (gradual underflow, overflow to infinity).
@@ -395,7 +395,7 @@ fraction * 2^exponent, rounded once (gradual underflow, overflow to infinity).
 </article>
 
 <article class="doc-entry" id="v-lgamma-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lgamma-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a>)</code><span class="doc-sig-links"><a href="#v-lgamma-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1276" title="View source at line 1276">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">lgamma-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a>)</code><span class="doc-sig-links"><a href="#v-lgamma-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1278" title="View source at line 1278">Source</a></span></div>
 <div class="doc-body">
 
 ln |Gamma(x)| and the sign of Gamma(x) (1 or -1); +Inf at zero and the non-positive integers.
@@ -404,7 +404,7 @@ ln |Gamma(x)| and the sign of Gamma(x) (1 or -1); +Inf at zero and the non-posit
 </article>
 
 <article class="doc-entry" id="v-ln10-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ln10-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-ln10-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L113" title="View source at line 113">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ln10-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-ln10-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L115" title="View source at line 115">Source</a></span></div>
 <div class="doc-body">
 
 The natural logarithm of 10.
@@ -413,7 +413,7 @@ The natural logarithm of 10.
 </article>
 
 <article class="doc-entry" id="v-ln2-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ln2-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-ln2-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L105" title="View source at line 105">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">ln2-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-ln2-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L107" title="View source at line 107">Source</a></span></div>
 <div class="doc-body">
 
 The natural logarithm of 2.
@@ -422,7 +422,7 @@ The natural logarithm of 2.
 </article>
 
 <article class="doc-entry" id="v-log-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L595" title="View source at line 595">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L597" title="View source at line 597">Source</a></span></div>
 <div class="doc-body">
 
 The natural logarithm.
@@ -431,7 +431,7 @@ The natural logarithm.
 </article>
 
 <article class="doc-entry" id="v-log10-e-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log10-e-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log10-e-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L117" title="View source at line 117">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log10-e-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log10-e-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L119" title="View source at line 119">Source</a></span></div>
 <div class="doc-body">
 
 The decimal logarithm of e.
@@ -440,7 +440,7 @@ The decimal logarithm of e.
 </article>
 
 <article class="doc-entry" id="v-log10-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log10-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log10-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L617" title="View source at line 617">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log10-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log10-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L619" title="View source at line 619">Source</a></span></div>
 <div class="doc-body">
 
 The decimal logarithm.
@@ -449,7 +449,7 @@ The decimal logarithm.
 </article>
 
 <article class="doc-entry" id="v-log1p-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log1p-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log1p-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L667" title="View source at line 667">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log1p-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log1p-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L669" title="View source at line 669">Source</a></span></div>
 <div class="doc-body">
 
 The natural logarithm of 1 + x, accurate when x is near zero.
@@ -458,7 +458,7 @@ The natural logarithm of 1 + x, accurate when x is near zero.
 </article>
 
 <article class="doc-entry" id="v-log2-e-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log2-e-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log2-e-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L109" title="View source at line 109">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log2-e-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log2-e-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L111" title="View source at line 111">Source</a></span></div>
 <div class="doc-body">
 
 The binary logarithm of e.
@@ -467,7 +467,7 @@ The binary logarithm of e.
 </article>
 
 <article class="doc-entry" id="v-log2-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log2-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log2-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L621" title="View source at line 621">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">log2-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-log2-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L623" title="View source at line 623">Source</a></span></div>
 <div class="doc-body">
 
 The binary logarithm, exact for powers of two.
@@ -476,7 +476,7 @@ The binary logarithm, exact for powers of two.
 </article>
 
 <article class="doc-entry" id="v-logb-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">logb-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-logb-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L337" title="View source at line 337">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">logb-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-logb-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L339" title="View source at line 339">Source</a></span></div>
 <div class="doc-body">
 
 The binary exponent of x as a value: negative infinity for zero, positive infinity for infinities.
@@ -485,7 +485,7 @@ The binary exponent of x as a value: negative infinity for zero, positive infini
 </article>
 
 <article class="doc-entry" id="v-max-f32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a></code><span class="doc-sig-links"><a href="#v-max-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L129" title="View source at line 129">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a></code><span class="doc-sig-links"><a href="#v-max-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L131" title="View source at line 131">Source</a></span></div>
 <div class="doc-body">
 
 The largest finite binary32 value.
@@ -494,7 +494,7 @@ The largest finite binary32 value.
 </article>
 
 <article class="doc-entry" id="v-max-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-max-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L121" title="View source at line 121">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-max-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L123" title="View source at line 123">Source</a></span></div>
 <div class="doc-body">
 
 The largest finite binary64 value.
@@ -503,7 +503,7 @@ The largest finite binary64 value.
 </article>
 
 <article class="doc-entry" id="v-max-of-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-of-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-max-of-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L371" title="View source at line 371">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">max-of-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-max-of-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L373" title="View source at line 373">Source</a></span></div>
 <div class="doc-body">
 
 The larger value: positive infinity if either is, then NaN if either is; +0 beats -0.
@@ -512,7 +512,7 @@ The larger value: positive infinity if either is, then NaN if either is; +0 beat
 </article>
 
 <article class="doc-entry" id="v-min-of-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">min-of-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-min-of-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L379" title="View source at line 379">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">min-of-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-min-of-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L381" title="View source at line 381">Source</a></span></div>
 <div class="doc-body">
 
 The smaller value: negative infinity if either is, then NaN if either is; -0 beats +0.
@@ -521,7 +521,7 @@ The smaller value: negative infinity if either is, then NaN if either is; -0 bea
 </article>
 
 <article class="doc-entry" id="v-mod-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mod-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-mod-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L391" title="View source at line 391">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">mod-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-mod-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L393" title="View source at line 393">Source</a></span></div>
 <div class="doc-body">
 
 The remainder of x / y with the sign of x (truncated division); NaN when y is zero or x is infinite.
@@ -530,7 +530,7 @@ The remainder of x / y with the sign of x (truncated division); NaN when y is ze
 </article>
 
 <article class="doc-entry" id="v-modf-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">modf-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-modf-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L311" title="View source at line 311">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">modf-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-modf-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L313" title="View source at line 313">Source</a></span></div>
 <div class="doc-body">
 
 The integer and fractional parts, both carrying the sign of x.
@@ -539,7 +539,7 @@ The integer and fractional parts, both carrying the sign of x.
 </article>
 
 <article class="doc-entry" id="v-nan-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">nan-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-nan-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L189" title="View source at line 189">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">nan-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-nan-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L191" title="View source at line 191">Source</a></span></div>
 <div class="doc-body">
 
 A quiet NaN.
@@ -548,7 +548,7 @@ A quiet NaN.
 </article>
 
 <article class="doc-entry" id="v-nextafter-f32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">nextafter-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a></code><span class="doc-sig-links"><a href="#v-nextafter-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L354" title="View source at line 354">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">nextafter-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a></code><span class="doc-sig-links"><a href="#v-nextafter-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L356" title="View source at line 356">Source</a></span></div>
 <div class="doc-body">
 
 The next representable binary32 value after x toward y.
@@ -557,7 +557,7 @@ The next representable binary32 value after x toward y.
 </article>
 
 <article class="doc-entry" id="v-nextafter-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">nextafter-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-nextafter-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L345" title="View source at line 345">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">nextafter-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-nextafter-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L347" title="View source at line 347">Source</a></span></div>
 <div class="doc-body">
 
 The next representable value after x toward y.
@@ -566,7 +566,7 @@ The next representable value after x toward y.
 </article>
 
 <article class="doc-entry" id="v-non-negative-f32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">non-negative-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/float/#t-NonNegative" title="data/float.NonNegative">NonNegative</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a>)</code><span class="doc-sig-links"><a href="#v-non-negative-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L265" title="View source at line 265">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">non-negative-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/float/#t-NonNegative" title="data/float.NonNegative">NonNegative</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a>)</code><span class="doc-sig-links"><a href="#v-non-negative-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L267" title="View source at line 267">Source</a></span></div>
 <div class="doc-body">
 
 Check that an `F32` is non-negative (`x >= 0.0`).
@@ -575,7 +575,7 @@ Check that an `F32` is non-negative (`x >= 0.0`).
 </article>
 
 <article class="doc-entry" id="v-non-negative-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">non-negative-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/float/#t-NonNegative" title="data/float.NonNegative">NonNegative</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-non-negative-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L235" title="View source at line 235">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">non-negative-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/float/#t-NonNegative" title="data/float.NonNegative">NonNegative</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-non-negative-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L237" title="View source at line 237">Source</a></span></div>
 <div class="doc-body">
 
 Check that an `F64` is non-negative (`x >= 0.0`).
@@ -584,7 +584,7 @@ Check that an `F64` is non-negative (`x >= 0.0`).
 </article>
 
 <article class="doc-entry" id="v-non-zero-f32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">non-zero-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/algebra/arithmetic/#t-NonZero" title="algebra/arithmetic.NonZero">NonZero</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a>)</code><span class="doc-sig-links"><a href="#v-non-zero-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L253" title="View source at line 253">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">non-zero-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/algebra/arithmetic/#t-NonZero" title="algebra/arithmetic.NonZero">NonZero</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a>)</code><span class="doc-sig-links"><a href="#v-non-zero-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L255" title="View source at line 255">Source</a></span></div>
 <div class="doc-body">
 
 Check that an `F32` is non-zero (neither NaN nor ±0.0).
@@ -593,7 +593,7 @@ Check that an `F32` is non-zero (neither NaN nor ±0.0).
 </article>
 
 <article class="doc-entry" id="v-non-zero-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">non-zero-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/algebra/arithmetic/#t-NonZero" title="algebra/arithmetic.NonZero">NonZero</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-non-zero-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L223" title="View source at line 223">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">non-zero-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/algebra/arithmetic/#t-NonZero" title="algebra/arithmetic.NonZero">NonZero</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-non-zero-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L225" title="View source at line 225">Source</a></span></div>
 <div class="doc-body">
 
 Check that an `F64` is non-zero (neither NaN nor ±0.0).
@@ -602,7 +602,7 @@ Check that an `F64` is non-zero (neither NaN nor ±0.0).
 </article>
 
 <article class="doc-entry" id="v-not-nan-f32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">not-nan-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/#t-NotNaN" title="data/machine.NotNaN">NotNaN</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a>)</code><span class="doc-sig-links"><a href="#v-not-nan-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L241" title="View source at line 241">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">not-nan-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/#t-NotNaN" title="data/machine.NotNaN">NotNaN</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a>)</code><span class="doc-sig-links"><a href="#v-not-nan-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L243" title="View source at line 243">Source</a></span></div>
 <div class="doc-body">
 
 Check that an `F32` is not NaN.
@@ -611,7 +611,7 @@ Check that an `F32` is not NaN.
 </article>
 
 <article class="doc-entry" id="v-not-nan-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">not-nan-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/#t-NotNaN" title="data/machine.NotNaN">NotNaN</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-not-nan-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L211" title="View source at line 211">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">not-nan-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/#t-NotNaN" title="data/machine.NotNaN">NotNaN</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-not-nan-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L213" title="View source at line 213">Source</a></span></div>
 <div class="doc-body">
 
 Check that an `F64` is not NaN.
@@ -620,7 +620,7 @@ Check that an `F64` is not NaN.
 </article>
 
 <article class="doc-entry" id="v-phi-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">phi-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-phi-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L85" title="View source at line 85">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">phi-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-phi-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L87" title="View source at line 87">Source</a></span></div>
 <div class="doc-body">
 
 The golden ratio.
@@ -629,7 +629,7 @@ The golden ratio.
 </article>
 
 <article class="doc-entry" id="v-pi-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pi-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-pi-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L77" title="View source at line 77">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pi-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-pi-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L79" title="View source at line 79">Source</a></span></div>
 <div class="doc-body">
 
 pi, the nearest binary64 value.
@@ -638,7 +638,7 @@ pi, the nearest binary64 value.
 </article>
 
 <article class="doc-entry" id="v-positive-f32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">positive-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/float/#t-Positive" title="data/float.Positive">Positive</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a>)</code><span class="doc-sig-links"><a href="#v-positive-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L259" title="View source at line 259">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">positive-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/float/#t-Positive" title="data/float.Positive">Positive</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a>)</code><span class="doc-sig-links"><a href="#v-positive-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L261" title="View source at line 261">Source</a></span></div>
 <div class="doc-body">
 
 Check that an `F32` is strictly positive (`x > 0.0`).
@@ -647,7 +647,7 @@ Check that an `F32` is strictly positive (`x > 0.0`).
 </article>
 
 <article class="doc-entry" id="v-positive-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">positive-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/float/#t-Positive" title="data/float.Positive">Positive</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-positive-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L229" title="View source at line 229">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">positive-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/float/#t-Positive" title="data/float.Positive">Positive</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-positive-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L231" title="View source at line 231">Source</a></span></div>
 <div class="doc-body">
 
 Check that an `F64` is strictly positive (`x > 0.0`).
@@ -656,7 +656,7 @@ Check that an `F64` is strictly positive (`x > 0.0`).
 </article>
 
 <article class="doc-entry" id="v-pow-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pow-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-pow-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L693" title="View source at line 693">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pow-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-pow-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L695" title="View source at line 695">Source</a></span></div>
 <div class="doc-body">
 
 x to the power y, with the C99 special cases (pow(x, 0) = 1 and pow(1, y) = 1 even for NaN; negative
@@ -666,7 +666,7 @@ bases need integer exponents; signed zeros and infinities by parity).
 </article>
 
 <article class="doc-entry" id="v-pow10-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pow10-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-pow10-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L764" title="View source at line 764">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">pow10-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-pow10-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L766" title="View source at line 766">Source</a></span></div>
 <div class="doc-body">
 
 Ten to an integer power, from exact tables.
@@ -675,7 +675,7 @@ Ten to an integer power, from exact tables.
 </article>
 
 <article class="doc-entry" id="v-remainder-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">remainder-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-remainder-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L418" title="View source at line 418">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">remainder-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-remainder-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L420" title="View source at line 420">Source</a></span></div>
 <div class="doc-body">
 
 The IEEE remainder x - n*y with n the integer nearest x / y (halves to even).
@@ -684,15 +684,15 @@ The IEEE remainder x - n*y with n the integer nearest x / y (halves to even).
 </article>
 
 <article class="doc-entry" id="v-round-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">round-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-round-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L885" title="View source at line 885">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">round-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-round-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L1049" title="View source at line 1049">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-round-to-even-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">round-to-even-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-round-to-even-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L891" title="View source at line 891">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">round-to-even-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-round-to-even-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L1055" title="View source at line 1055">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-sin-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sin-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sin-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L886" title="View source at line 886">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sin-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sin-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L888" title="View source at line 888">Source</a></span></div>
 <div class="doc-body">
 
 The sine.
@@ -701,7 +701,7 @@ The sine.
 </article>
 
 <article class="doc-entry" id="v-sincos-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sincos-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-sincos-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L908" title="View source at line 908">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sincos-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a>)</code><span class="doc-sig-links"><a href="#v-sincos-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L910" title="View source at line 910">Source</a></span></div>
 <div class="doc-body">
 
 The sine and cosine together, sharing one argument reduction.
@@ -710,7 +710,7 @@ The sine and cosine together, sharing one argument reduction.
 </article>
 
 <article class="doc-entry" id="v-sinh-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sinh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sinh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L993" title="View source at line 993">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sinh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sinh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L995" title="View source at line 995">Source</a></span></div>
 <div class="doc-body">
 
 The hyperbolic sine.
@@ -719,7 +719,7 @@ The hyperbolic sine.
 </article>
 
 <article class="doc-entry" id="v-smallest-f32">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">smallest-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a></code><span class="doc-sig-links"><a href="#v-smallest-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L133" title="View source at line 133">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">smallest-f32</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F32">F32</a></code><span class="doc-sig-links"><a href="#v-smallest-f32" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L135" title="View source at line 135">Source</a></span></div>
 <div class="doc-body">
 
 The smallest positive (subnormal) binary32 value.
@@ -728,7 +728,7 @@ The smallest positive (subnormal) binary32 value.
 </article>
 
 <article class="doc-entry" id="v-smallest-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">smallest-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-smallest-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L125" title="View source at line 125">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">smallest-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-smallest-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L127" title="View source at line 127">Source</a></span></div>
 <div class="doc-body">
 
 The smallest positive (subnormal) binary64 value.
@@ -737,7 +737,7 @@ The smallest positive (subnormal) binary64 value.
 </article>
 
 <article class="doc-entry" id="v-sqrt-e-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sqrt-e-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sqrt-e-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L93" title="View source at line 93">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sqrt-e-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sqrt-e-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L95" title="View source at line 95">Source</a></span></div>
 <div class="doc-body">
 
 The square root of e.
@@ -746,7 +746,7 @@ The square root of e.
 </article>
 
 <article class="doc-entry" id="v-sqrt-phi-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sqrt-phi-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sqrt-phi-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L101" title="View source at line 101">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sqrt-phi-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sqrt-phi-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L103" title="View source at line 103">Source</a></span></div>
 <div class="doc-body">
 
 The square root of the golden ratio.
@@ -755,7 +755,7 @@ The square root of the golden ratio.
 </article>
 
 <article class="doc-entry" id="v-sqrt-pi-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sqrt-pi-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sqrt-pi-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L97" title="View source at line 97">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sqrt-pi-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sqrt-pi-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L99" title="View source at line 99">Source</a></span></div>
 <div class="doc-body">
 
 The square root of pi.
@@ -764,7 +764,7 @@ The square root of pi.
 </article>
 
 <article class="doc-entry" id="v-sqrt2-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sqrt2-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sqrt2-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L89" title="View source at line 89">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">sqrt2-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-sqrt2-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L91" title="View source at line 91">Source</a></span></div>
 <div class="doc-body">
 
 The square root of 2.
@@ -773,7 +773,7 @@ The square root of 2.
 </article>
 
 <article class="doc-entry" id="v-tan-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tan-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-tan-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L900" title="View source at line 900">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tan-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-tan-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L902" title="View source at line 902">Source</a></span></div>
 <div class="doc-body">
 
 The tangent.
@@ -782,7 +782,7 @@ The tangent.
 </article>
 
 <article class="doc-entry" id="v-tanh-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tanh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-tanh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1017" title="View source at line 1017">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">tanh-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-tanh-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1019" title="View source at line 1019">Source</a></span></div>
 <div class="doc-body">
 
 The hyperbolic tangent.
@@ -791,11 +791,11 @@ The hyperbolic tangent.
 </article>
 
 <article class="doc-entry" id="v-trunc-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">trunc-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-trunc-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L879" title="View source at line 879">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">trunc-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-trunc-f64" title="Permalink">#</a><a href="/packages/stdlib/data/machine/source/#L1043" title="View source at line 1043">Source</a></span></div>
 </article>
 
 <article class="doc-entry" id="v-y0-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">y0-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-y0-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1487" title="View source at line 1487">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">y0-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-y0-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1489" title="View source at line 1489">Source</a></span></div>
 <div class="doc-body">
 
 The Bessel function of the second kind of order zero; NaN for negative x, -Inf at zero.
@@ -804,7 +804,7 @@ The Bessel function of the second kind of order zero; NaN for negative x, -Inf a
 </article>
 
 <article class="doc-entry" id="v-y1-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">y1-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-y1-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1521" title="View source at line 1521">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">y1-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-y1-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1523" title="View source at line 1523">Source</a></span></div>
 <div class="doc-body">
 
 The Bessel function of the second kind of order one; NaN for negative x, -Inf at zero.
@@ -813,7 +813,7 @@ The Bessel function of the second kind of order one; NaN for negative x, -Inf at
 </article>
 
 <article class="doc-entry" id="v-yn-f64">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">yn-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-yn-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1647" title="View source at line 1647">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">yn-f64</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="I64">I64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/machine/" title="F64">F64</a></code><span class="doc-sig-links"><a href="#v-yn-f64" title="Permalink">#</a><a href="/packages/stdlib/data/float/source/#L1649" title="View source at line 1649">Source</a></span></div>
 <div class="doc-body">
 
 The Bessel function of the second kind of integer order n; NaN for negative x.

@@ -21,37 +21,48 @@
 --     `http-get-with`, `http-post`, `http-put`, `http-delete`, and `http-head`
 --     backed by the machine-checked `Net.Http.Client.Policy` module.
 
-import effect/net as net
-import effect/tls as effect-tls
+import crypto/tls (config-alpn, config-server-name, config-with-alpn, config-with-server-name)
 import crypto/tls as crypto-tls
-import text/uri as uri
-import data/bytes as bytes
-import data/string as string
-import crypto/tls (config-with-server-name, config-with-alpn, config-server-name, config-alpn)
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
+import data/bytes-builder (BytesBuilder, finish, push-bytes, push-u64-dec, push-u8, with-capacity)
 import data/bytes/build as build
-import data/bytes-builder (BytesBuilder, with-capacity, push-u8, push-bytes, push-u64-dec, finish)
 import data/list
 import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, sb-push-str, slice)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, sb-push-str, slice
+)
+import data/string as string
 import effect/clock (monotonic-ns)
 import effect/net (Socket, connect)
-import effect/tls (io-error-message, Conn, dial)
+import effect/net as net
+import effect/tls (Conn, dial, io-error-message)
+import effect/tls as effect-tls
 import net/http/client/policy (
-  redirect-mode-off, RedirectPolicy, redirect-default, Follow, Stop, ErrorTooManyHops, ErrorDowngrade,
-  ErrorBadLocation, ErrorCrossOriginBlocked, ErrorSsrfBlocked, is-redirect-status, should-strip-header,
-  Url, parse-url, step-redirect, SsrfPolicy, ssrf-default, ssrf-check-host-ip, RetryPolicy,
-  retry-default, should-retry, retry-backoff-ns, parse-retry-after-secs, Timeouts, timeouts-default,
-  remaining-budget-ns, DecompressPolicy, decompress-default, check-decompress-bounds)
-import net/http/types (method-code-get, method-code-head, method-code-post, method-code-put, method-code-delete, method-code-connect, method-code-options, method-code-trace, method-code-patch, method-code-custom, method-from-u8, method-name)
-import prim/wide (simd-u8x16-splat, simd-u8x16-cmpeq, simd-u8x16-cmplt, simd-u8x16-cmpgt, simd-u8x16-movemask)
+  DecompressPolicy, ErrorBadLocation, ErrorCrossOriginBlocked, ErrorDowngrade, ErrorSsrfBlocked,
+  ErrorTooManyHops, Follow, RedirectPolicy, RetryPolicy, SsrfPolicy, Stop, Timeouts, Url,
+  check-decompress-bounds, decompress-default, is-redirect-status, parse-retry-after-secs,
+  parse-url, redirect-default, redirect-mode-off, remaining-budget-ns, retry-backoff-ns,
+  retry-default, should-retry, should-strip-header, ssrf-check-host-ip, ssrf-default, step-redirect,
+  timeouts-default
+)
+import net/http/types (
+  method-code-connect, method-code-custom, method-code-delete, method-code-get, method-code-head,
+  method-code-options, method-code-patch, method-code-post, method-code-put, method-code-trace,
+  method-from-u8, method-name
+)
+import prim/wide (
+  simd-u8x16-cmpeq, simd-u8x16-cmpgt, simd-u8x16-cmplt, simd-u8x16-movemask, simd-u8x16-splat
+)
 import text/gzip as gzip
 import text/show (nat-to-string)
 import text/uri (Uri, parse)
+import text/uri as uri
 import text/zlib (inflate)
 
 export Error, BadStatusLine, BadHeaderLine, UnsupportedTransferEncoding
@@ -255,7 +266,6 @@ data ClientOptions = {
   auto-decompress: Bool,
   -- | Per-phase and total timeout budgets.
   timeouts: Timeouts,
-
 }
 -- | Safe default options for `http-send`: 1 MiB response cap, safe redirects
 -- (up to 10 hops, blocks `https -> http` downgrade, strips credentials cross-origin),
@@ -1083,7 +1093,6 @@ data ReadBuf = {
   rb-pos: I64,
   -- | Cumulative wire bytes read across all socket/TLS reads.
   rb-total-wire: Nat,
-
 }
 -- | Construct an empty `ReadBuf`.
 read-buf-empty: ReadBuf

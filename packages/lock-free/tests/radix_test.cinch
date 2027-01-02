@@ -1,0 +1,44 @@
+import data/machine
+import lock-free/radix
+
+export main
+
+-- Only two writers compete for the same prefix. A lost slot reservation
+-- may report Unavailable before the winning writer publishes its page.
+#[decreases(fuel)]
+place: Map -> U32 -> U32 -> Nat -> [MVar] Bool
+place table key value fuel = if fuel == 0 then False else do
+  result <- insert table key value
+  case result of
+    Added -> True
+    Unavailable -> place table key value (fuel - 1)
+    _ -> False
+
+race: forall r. Map -> [Async r, Cancel r, IO, MVar] Result LoadError (Bool, Bool)
+race table = withScope $ \s -> do
+  a <- spawn s (\() -> Ok (place table 0 0 8))
+  b <- spawn s (\() -> Ok (place table 63 (bit-not-u32 0) 8))
+  joinAllOrCancel s a b
+
+main: [Async r, Cancel r, IO, MVar] Int
+main = do
+  too-small <- empty 63
+  unavailable <- insert too-small 0 0
+  table <- empty 128
+  sent <- race table
+  x <- lookup table 0
+  y <- lookup table 63
+  last <- insert table 65535 1
+  over <- insert table 65536 2
+  full <- insert table 64 3
+  changed <- insert table 65535 4
+  prior <- remove table 65535
+  missing <- lookup table 65535
+  retained <- insert table 64 5
+  reused <- insert table 65534 6
+  case (unavailable, sent, x, y, last, over, full) of
+    (Unavailable, Ok (True, True), Some 0, Some value, Added, InvalidKey, Unavailable) ->
+      case (changed, prior, missing, retained, reused) of
+        (Replaced 1, Some 4, None, Unavailable, Added) -> if value == bit-not-u32 0 then 0 else 1
+        _ -> 2
+    _ -> 3

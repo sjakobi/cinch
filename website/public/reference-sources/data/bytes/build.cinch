@@ -3,8 +3,8 @@
 -- Complete copies use the runtime's accelerated checked range-copy operation;
 -- list traversal and repeated-prefix expansion use ordinary bounded-stack loops.
 
-import data/bytes
 import data/bool
+import data/bytes
 import data/list hiding (sum)
 import data/machine
 import data/nat

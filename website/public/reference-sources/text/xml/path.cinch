@@ -1,16 +1,16 @@
 -- | Wireform's XPath subset and context-preserving XML cursors.
 
-import text/xml/value as value
-import data/list as list
 import algebra/semigroup
 import data/char
 import data/list (reverse)
+import data/list as list
 import data/nat
 import data/result
-import data/string hiding (from-int, from-i64)
+import data/string hiding (from-i64, from-int)
 import text/scan (string-strip, string-unwords, string-words)
-import text/xml (QualifiedName, Qualified, SaxAttribute, SaxAttr)
-import text/xml/value (Text, ValueEnd, value-children, value-attributes, value-name, value-text)
+import text/xml (Qualified, QualifiedName, SaxAttr, SaxAttribute)
+import text/xml/value (Text, ValueEnd, value-attributes, value-children, value-name, value-text)
+import text/xml/value as value
 
 export Cursor (..), XmlCursorEnd, cursor, cursor-node, cursor-parent
 export cursor-children, cursor-descendants, cursor-ancestors

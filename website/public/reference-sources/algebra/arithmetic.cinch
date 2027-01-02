@@ -39,7 +39,6 @@ type NonZero a = { n: a | NonZero n }
 -- the value is its number (`c - 48`, `nat-add c 1`).
 type InRange (lo: Int) (hi: Int) a = { x: a | lo <= x && x <= hi }
 
-
 signature Add a
   (+): a -> a -> a
 

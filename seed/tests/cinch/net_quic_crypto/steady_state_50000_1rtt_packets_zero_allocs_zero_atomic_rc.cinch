@@ -8,6 +8,7 @@ import net/quic/types (ConnId, conn-id-len, cid-encode-core, stream-id-of)
 import net/quic/frame
 import net/quic/packet
 import prim/atomic
+import mem/heap (no-alloc)
 
 #[no-alloc]
 write-pat: I64 -> U32 -> U32 -> U8 -> [MVar] Unit

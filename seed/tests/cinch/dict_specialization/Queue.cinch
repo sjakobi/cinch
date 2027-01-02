@@ -1,0 +1,20 @@
+import data/list (List, reverse)
+
+export total
+
+data Queue = { saved: List Int, bias: Int }
+
+-- The record update opens a let after the first argument. Scoped call
+-- fusion later exposes a fresh list in the last slot of the tail call.
+#[noinline]
+#[diverges]
+drain: Int -> Queue -> List Int -> Int
+drain acc queue pending = case pending of
+  [] -> case queue.saved of
+    [] -> acc + queue.bias
+    saved -> drain acc (Queue { ..queue, saved = [] }) (reverse saved)
+  x : rest -> drain (acc + x) queue rest
+
+#[noinline]
+total: List Int -> List Int -> Int
+total pending saved = drain 0 (Queue saved 1) pending

@@ -80,7 +80,6 @@ both a b = if a then b else eq-u32 0 1
 #[repr(value)]
 data CoreId = {
   core-id-raw: U16,
-
 }
 #[no-alloc]
 core-id: U16 -> CoreId
@@ -98,7 +97,6 @@ core-id-eq a b = eq-u16 a.core-id-raw b.core-id-raw
 #[repr(value)]
 data Fd = {
   fd-raw: I32,
-
 }
 #[no-alloc]
 fd-of: I32 -> Fd
@@ -125,7 +123,6 @@ fd-eq a b = eq-i32 a.fd-raw b.fd-raw
 #[repr(value)]
 data SlabIdx = {
   slab-idx-raw: U32,
-
 }
 #[no-alloc]
 slab-idx-of: U32 -> SlabIdx
@@ -152,7 +149,6 @@ slab-idx-eq a b = eq-u32 a.slab-idx-raw b.slab-idx-raw
 #[repr(value)]
 data BufId = {
   buf-id-raw: U32,
-
 }
 #[no-alloc]
 buf-id-of: U32 -> BufId
@@ -179,7 +175,6 @@ buf-id-eq a b = eq-u32 a.buf-id-raw b.buf-id-raw
 #[repr(value)]
 data TimeNs = {
   time-ns-raw: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -222,7 +217,6 @@ time-ns-eq a b = eq-u64 a.time-ns-raw b.time-ns-raw
 #[repr(value)]
 data GenHandle = {
   gen-handle-raw: U64,
-
 }
 #[no-alloc]
 gen-handle-pack: U32 -> U32 -> GenHandle
@@ -255,7 +249,6 @@ gen-handle-eq a b = eq-u64 a.gen-handle-raw b.gen-handle-raw
 #[repr(value)]
 data IoToken = {
   io-token-raw: U64,
-
 }
 #[no-alloc]
 io-token-pack: U8 -> U32 -> U32 -> IoToken
@@ -302,7 +295,6 @@ data ByteSpan = {
   span-off: U32,
   span-len: U32,
   span-flags: U32,
-
 }
 #[no-alloc]
 byte-span-make: U32 -> U32 -> U32 -> U32 -> ByteSpan
@@ -353,7 +345,6 @@ data MsgEnvelope = {
   msg-w3: U64,
   msg-w4: U64,
   msg-w5: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -578,7 +569,6 @@ data IoSqe = {
   sqe-aux: U32,
   sqe-off: U64,
   sqe-token: U64,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -603,7 +593,6 @@ data Completion = {
   cqe-token: U64,
   cqe-res: I32,
   cqe-flags: U32,
-
 }
 #[inline(always)]
 #[no-alloc]
@@ -643,21 +632,18 @@ data ReactorOps (r: Region) = {
   reactor-cqe-count: [IO, Mut r] U32,
   reactor-pop-cqe: [IO, Mut r] Completion,
   reactor-close: [IO, Mut r] IoError,
-
 }
 -- | Monotonic and wall-clock capability dictionary (live OS vs. DST clock).
 #[capability]
 data ClockOps (r: Region) = {
   clock-mono-ns: [IO, Mut r] TimeNs,
   clock-wall-ns: [IO, Mut r] TimeNs,
-
 }
 -- | Entropy capability dictionary (live CSPRNG vs. seeded deterministic PRNG).
 #[capability]
 data EntropyOps (r: Region) = {
   entropy-next-u64: [IO, Mut r] U64,
   entropy-next-u32: [IO, Mut r] U32,
-
 }
 -- | Supply a `ReactorOps r` capability lexically to `action`.
 with-reactor-ops: forall (r: Region) a. ReactorOps r -> ((rx: ReactorOps r) => [IO, Mut r] a) -> [IO, Mut r] a

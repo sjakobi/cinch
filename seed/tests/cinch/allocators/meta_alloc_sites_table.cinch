@@ -1,0 +1,15 @@
+-- expect: check
+import data/list as list
+import meta/compiler (diag, world)
+
+make-pair: Int -> list/List Int
+make-pair x = list/Cons x (list/Cons (x + 1) list/Nil)
+
+meta lint inspect-alloc-sites = do
+  s <- world/meta/alloc-sites {}
+  insert compiler/Diagnostic (diag/warning "W-ALLOC-SITE" s.span s.placement)
+
+main: Int
+main = case make-pair 20 of
+  list/Cons a (list/Cons b list/Nil) -> a + b + 1
+  _ -> 0

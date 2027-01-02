@@ -1,25 +1,3 @@
--- | Owned dynamic JSON values with exact number spellings and explicit container identity.
--- Array and object spines are private. Traversals use explicit work frames so
--- nesting consumes managed storage rather than one native activation per level.
--- Raw application strings and names retain exact bytes; encoding repairs malformed
--- UTF-8 before ordering names. Decoded objects retain the last occurrence of a name.
--- Explicit typed payloads retain their application value and descriptor capability;
--- arbitrary mutable application storage follows that descriptor's ownership contract.
-import text/json/codec as codec
-import text/json/value as value
-import data/string as string
-import text/json/value (
-  Error, TypeError, ValueError, TargetError, TypeCause, preserve-error-context, SemanticError,
-  semantic-info, Number, zero-number, number-text, number-float64, Kind, NullKind, BooleanKind,
-  NumberKind, StringKind, ArrayKind, ObjectKind, InvalidKind, complete, structural-refusal, Value,
-  value-kind, value-start, value-end, value-number, value-string, Member, member-name, member-value,
-  quote-bytes)
-import text/json/codec (
-  Key, byte-key, string-key, json-map-empty, map-set, map-entries, policy-enabled,
-  ContinueAfterTypeErrors, write-with-addressability, WriteOptions, write-html, ReadOptions,
-  read-use-number, read-policies, JsonType, type-label, structural-type, Decoded, decoded-value,
-  decoded-error, decoded-ok, decoded-failure, decoded-with-error, marshal-value, float64-type,
-  bool-type, number-type)
 import data/bool
 import data/bytes
 import data/bytes/utf8 (replace-invalid)
@@ -29,7 +7,33 @@ import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import text/json/codec (
+  ContinueAfterTypeErrors, Decoded, JsonType, Key, ReadOptions, WriteOptions, bool-type, byte-key,
+  decoded-error, decoded-failure, decoded-ok, decoded-value, decoded-with-error, float64-type,
+  json-map-empty, map-entries, map-set, marshal-value, number-type, policy-enabled, read-policies,
+  read-use-number, string-key, structural-type, type-label, write-html, write-with-addressability
+)
+-- | Owned dynamic JSON values with exact number spellings and explicit container identity.
+-- Array and object spines are private. Traversals use explicit work frames so
+-- nesting consumes managed storage rather than one native activation per level.
+-- Raw application strings and names retain exact bytes; encoding repairs malformed
+-- UTF-8 before ordering names. Decoded objects retain the last occurrence of a name.
+-- Explicit typed payloads retain their application value and descriptor capability;
+-- arbitrary mutable application storage follows that descriptor's ownership contract.
+import text/json/codec as codec
+import text/json/value (
+  ArrayKind, BooleanKind, Error, InvalidKind, Kind, Member, NullKind, Number, NumberKind,
+  ObjectKind, SemanticError, StringKind, TargetError, TypeCause, TypeError, Value, ValueError,
+  complete, member-name, member-value, number-float64, number-text, preserve-error-context,
+  quote-bytes, semantic-info, structural-refusal, value-end, value-kind, value-number, value-start,
+  value-string, zero-number
+)
+import text/json/value as value
 
 export Any, json-any-type, any-kind, any-is-null, any-container-is-null
 export any-null, any-bool, any-float64, any-number, any-string, any-bytes

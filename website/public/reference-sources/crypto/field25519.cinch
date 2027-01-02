@@ -17,7 +17,8 @@ import data/wide
 
 export Fe (..), fe-zero, fe-one, fe-from-u64, fe-square, fe-mul-small
 export Loose, fe-loose, fe-sum, fe-difference, loose-mul, loose-square, loose-scale
-export fe-invert, fe-pow22523, fe-swap, fe-select, fe-from-bytes, fe-from-halves, fe-to-bytes, fe-is-negative, fe-is-zero, fe-equal, fe-limbs
+export fe-invert, fe-pow22523, fe-swap, fe-select, fe-from-bytes, fe-from-halves, fe-to-bytes,
+  fe-is-negative, fe-is-zero, fe-equal, fe-limbs
 
 -- | A field element as five limbs, each normally below 2^52.
 -- Limbs from least to most significant, radix 2^51. A value record: an element
@@ -29,7 +30,6 @@ data Fe = {
   limb2: U64,
   limb3: U64,
   limb4: U64,
-
 }
 
 -- | Zero.
@@ -117,7 +117,6 @@ data Loose = {
   loose2: U64,
   loose3: U64,
   loose4: U64,
-
 }
 
 -- | Widen the limb bound without changing the value.

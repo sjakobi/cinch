@@ -26,10 +26,13 @@
 -- rewrite citing it records the assumption in the artifact manifest
 -- (decision D55).
 
-import data/producer
 import data/option
+import data/producer
 import relation/eq
-export AVX2_256, AVX2_256Tag, NEON64, NEON64Tag, ScalableShape, ScalableShapeTag, EightLanes, EightLanesTag, VecU32Target, positive-width, CapAvailable, Available, SumProofs, scalar-to-simd, simd-sum-wrap32, detect-vec-u32
+
+export AVX2_256, AVX2_256Tag, NEON64, NEON64Tag, ScalableShape, ScalableShapeTag, EightLanes,
+  EightLanesTag, VecU32Target, positive-width, CapAvailable, Available, SumProofs, scalar-to-simd,
+  simd-sum-wrap32, detect-vec-u32
 
 
 -- ================================================================

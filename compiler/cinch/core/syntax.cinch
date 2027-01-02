@@ -31,7 +31,7 @@ import cinch/type/syntax (
   UPropAscii, UPropExists, UPropFinite, UPropForall, UPropIff, UPropImplies, UPropLit,
   UPropNonNegative, UPropNonZero, UPropNonZeroPending, UPropNot, UPropNotNaN, UPropNotNull, UPropOr,
   UPropOrdered, UPropPositive, UQCons, UQEnd, UQual, UQuals, URefine, URefineFormer, URequire,
-  URigid, URow, URowJoin, USigma, UTuple, UType, UUsageArrow, UVia, cell, index-of-type,
+  URigid, URow, URowJoin, USigma, UTuple, UType, UUsageArrow, UVia, UsageZero, cell, index-of-type,
   number-literal-valid, quants-list, type-all-ids, value-carrier, value-kind
 )
 import data/bool as bool
@@ -42,7 +42,7 @@ import data/string as string
 import prim/machine (ge-i64, lt-i64)
 import text/lex/token (Span)
 
-export any-term-child, any-runtime-child, CAlternative, CAlternativesEnd, CApply, CApplyEff,
+export fold-explicit-terms, any-term-child, any-runtime-child, CAlternative, CAlternativesEnd, CApply, CApplyEff,
   CArgument, CArgumentsEnd, CCase, CCast, CChar, CDecision, CDischarge, CEArgument, CEArgumentsEnd,
   CEBoxed, CECopy, CEGiven, CEInstance, CEKernel, CENeeded, CENonempty, CEProperty, CEShare,
   CErasedApply, CError, CForget, CGuard, CHandle, CHandler, CHandlerEnd, CHandlerOperation, CIf,
@@ -50,7 +50,7 @@ export any-term-child, any-runtime-child, CAlternative, CAlternativesEnd, CApply
   CPErasedValue, CPField, CPInt, CPProof, CPString, CPSymbol, CPTuple, CPVar, CPWild, CPolyElim,
   CPolyIntro, CPrimitive, CProofComb, CProofRef, CProofRefl, CProofSearch, CProofTodo, CProved,
   CQualElim, CQualIntro, CQualifiedUse, CRecursiveBinding, CRecursiveBindingsEnd,
-  CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope, CSpawn, CString,
+  CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope, CSpawn, CBytes, CString,
   CStructData, CSymbol, CTuple, CUnit, CUse, CWith, CoreConstructor (..), CoreData, CoreEffect (..),
   CoreEvidence, CoreGiven (..), CoreOperation (..), CorePattern, CoreTerm, DataLayout, MkCoreData,
   NicheCtor, NicheData, NicheNanF64, NicheNullary, NichePacked, NichePayload, NichePtr,
@@ -335,7 +335,17 @@ core-data-params d = case d of MkCoreData s name k qs constructors -> qs; WithLa
 core-data-constructors: CoreData -> list/List CoreConstructor
 core-data-constructors d = case d of MkCoreData s name k qs constructors -> constructors; WithLayout layout bare -> core-data-constructors bare
 constructor-fields: UType -> list/List UType
-constructor-fields ty = case ty of UPi id name a row b -> a : (constructor-fields b); UFun a b -> a : (constructor-fields b); UProofFun predicate row result -> constructor-fields result; other -> []
+constructor-fields ty = case ty of
+  UUsageArrow UsageZero arrow -> case arrow of
+    UFun _ b -> constructor-fields b
+    UPi _ _ _ _ b -> constructor-fields b
+    UFunEff _ _ b -> constructor-fields b
+    other -> []
+  UUsageArrow _ arrow -> constructor-fields arrow
+  UPi id name a row b -> a : (constructor-fields b)
+  UFun a b -> a : (constructor-fields b)
+  UProofFun predicate row result -> constructor-fields result
+  other -> []
 core-constructor-fields: CoreConstructor -> list/List UType
 core-constructor-fields c = constructor-fields (scheme-body (c.constructor-scheme))
 constructors-closed: list/List CoreConstructor -> Bool
@@ -472,45 +482,15 @@ data CoreTerm
   | CAlternative: Span -> CorePattern -> CoreTerm -> CoreTerm -> CoreTerm
   | CAlternativesEnd: Span -> CoreTerm
   | CError: Span -> CoreTerm
+  | CBytes: Span -> UType -> Array U8 -> CoreTerm
 -- Executable children in evaluation order. Erased witnesses are not sites.
 core-term-children: CoreTerm -> list/List CoreTerm
 core-term-children term = case term of
-  CApply sp ty fn argument -> [fn, argument]
-  CApplyEff sp ty row fn argument -> [fn, argument]
-  CErasedApply sp ty witness fn argument -> [fn]
-  CDecision sp ty proposition test -> [test]
-  CScope sp ty region evidence callback -> [callback]
-  CMemoScope sp ty region body -> [body]
-  CSpawn sp ty task continuation -> [task, continuation]
-  CJoin sp ty task continuation -> [task, continuation]
-  CWith sp ty given value body -> [value, body]
-  CHandler sp ty returned operations -> [returned, operations]
-  CHandle sp ty row handled body handled-by -> [body, handled-by]
-  CHandlerOperation sp slot arguments row body rest -> [body, rest]
-  CLambda sp ty pattern body -> [body]
-  CLet sp ty id name scheme value body -> [value, body]
-  CRecursiveFunctions sp ty members body -> [members, body]
-  CRecursiveValues sp ty region members body -> [members, body]
-  CRecursiveBinding id name value rest -> [value, rest]
-  CIf sp ty condition yes no -> [condition, yes, no]
-  CCase sp ty scrutinee alternatives -> [scrutinee, alternatives]
-  CTuple sp ty fields -> [fields]
-  CPolyIntro sp ty ids body -> [body]
-  CPolyElim sp ty body arguments -> [body]
-  CQualIntro sp ty givens body -> [body]
-  CQualElim sp ty body evidence -> [body]
-  CPrimitive sp ty name arguments -> [arguments]
-  CProved sp ty witness body -> [body]
-  CRefine sp ty witness body -> [body]
-  CRefineProof sp ty witness body -> [body]
-  CForget sp ty body -> [body]
-  CCast sp ty body -> [body]
-  CRequire sp ty body -> [body]
-  CDischarge sp ty proofs safe body -> [body]
-  CGuard sp ty condition body -> [condition, body]
-  CArgument sp value rest -> [value, rest]
-  CAlternative sp pattern body rest -> [body, rest]
-  other -> []
+  CErasedApply _ _ _ fn _ -> [fn]
+  CProofComb _ _ _ _ -> []
+  CRecursiveFunctions _ _ members body -> [members, body]
+  CRefineProof _ _ _ body -> [body]
+  other -> structural-children other
 
 recursive-functions: CoreTerm -> list/List CoreTerm
 recursive-functions members = case members of
@@ -631,12 +611,10 @@ effect-label-head ty = case ty of
   UCon name _ -> Some name
   UApp f _ -> effect-label-head f
   other -> None
-#[diverges]
 uquals-mention-param: UQuals -> Bool
 uquals-mention-param qs = case qs of
   UQEnd -> False
   UQCons _ ty rest -> label-mentions-param ty || uquals-mention-param rest
-#[diverges]
 label-mentions-param: UType -> Bool
 label-mentions-param ty = case ty of
   URigid _ _ _ _ -> True
@@ -1147,11 +1125,11 @@ index-argument-terms: Span -> UType -> list/List CoreTerm
 index-argument-terms sp arguments = case arguments of UArg first rest -> index-value-terms sp first <> index-argument-terms sp rest; other -> []
 implicit-value-terms: Span -> list/List UType -> list/List CoreTerm
 implicit-value-terms sp actuals = case actuals of [] -> []; first : rest -> index-value-terms sp first <> implicit-value-terms sp rest
-term-children: CoreTerm -> list/List CoreTerm
-term-children term = case term of
-  CUse sp ty _ role actuals -> if role == "constructor" then [] else implicit-value-terms sp actuals
-  CQualifiedUse sp ty _ role actuals evidence -> if role == "constructor" then [] else implicit-value-terms sp actuals
-  CMethod sp ty name owner slot actuals evidence -> implicit-value-terms sp actuals
+-- Only fields of the matched node are eligible for structural descent.
+-- Keep binding spines explicit here. The public immediate-child view
+-- flattens those spines and also exposes implicit index terms.
+structural-children: CoreTerm -> list/List CoreTerm
+structural-children term = case term of
   CApply sp ty f x -> [f, x]
   CApplyEff sp ty row f x -> [f, x]
   CErasedApply sp ty row f x -> [f, x]
@@ -1167,8 +1145,9 @@ term-children term = case term of
   CHandlerOperation sp slot openings row closure rest -> [closure, rest]
   CLambda sp ty p body -> [body]
   CLet sp ty id name sc rhs body -> [rhs, body]
-  CRecursiveFunctions sp ty members body -> body : (recursive-functions members)
-  CRecursiveValues sp ty region members body -> recursive-functions members <> [body]
+  CRecursiveFunctions sp ty members body -> [body, members]
+  CRecursiveValues sp ty region members body -> [members, body]
+  CRecursiveBinding _ _ value rest -> [value, rest]
   CIf sp ty condition yes no -> [condition, yes, no]
   CCase sp ty value alts -> [value, alts]
   CTuple sp ty fields -> [fields]
@@ -1188,6 +1167,29 @@ term-children term = case term of
   CArgument sp first rest -> [first, rest]
   CAlternative sp p body rest -> [body, rest]
   other -> []
+
+-- Preorder fold over explicit syntax. Pushing only verified proper
+-- children in front of the exact pending tail decreases its multiset.
+-- A binding spine has no reference of its own.
+fold-explicit-terms: forall a. (a -> CoreTerm -> a) -> a -> list/List CoreTerm -> a
+fold-explicit-terms step acc pending = case pending of
+  [] -> acc
+  node : more ->
+    let next = case node of
+          CRecursiveBinding _ _ _ _ -> acc
+          CRecursiveBindingsEnd -> acc
+          _ -> step acc node
+    in fold-explicit-terms step next (list/append (structural-children node) more)
+
+term-children: CoreTerm -> list/List CoreTerm
+term-children term = case term of
+  CUse sp ty _ role actuals -> if role == "constructor" then [] else implicit-value-terms sp actuals
+  CQualifiedUse sp ty _ role actuals evidence -> if role == "constructor" then [] else implicit-value-terms sp actuals
+  CMethod sp ty name owner slot actuals evidence -> implicit-value-terms sp actuals
+  CRecursiveFunctions sp ty members body -> body : (recursive-functions members)
+  CRecursiveValues sp ty region members body -> recursive-functions members <> [body]
+  CRecursiveBinding _ _ _ _ -> []
+  other -> structural-children other
 runtime-term-children: CoreTerm -> list/List CoreTerm
 runtime-term-children term = case term of
   CErasedApply sp ty row f witness -> [f]
@@ -1300,6 +1302,7 @@ core-type term = case term of
   CMethod s ty name owner slot actuals evidence -> ty
   CInt s ty text -> ty
   CString s ty text -> ty
+  CBytes _ ty _ -> ty
   CChar s ty text -> ty
   CSymbol s ty text -> ty
   CUnit s ty -> ty
@@ -1391,9 +1394,17 @@ core-effects term = case term of
   CPolyElim s ty value args -> core-effects value
   CQualIntro s ty givens body -> URow UEnd
   CQualElim s ty value evidence -> core-effects value
-  CPrimitive s ty name args -> if name == "using-consumed" then
+  CPrimitive s ty name args -> if name == "using-consumed" || name == "allow-alloc" then
     (case args of
       CArgument at body (CArgumentsEnd end) -> core-effects body
+      other -> UError)
+    else if name == "heap-ctor-in" || name == "heap-promote-in" then
+    (case args of
+      CArgument at hd (CArgument bt body (CArgumentsEnd end)) -> union-effects (core-effects hd) (core-effects body)
+      other -> UError)
+    else if name == "heap-global-handle" then
+    (case args of
+      CArgumentsEnd end -> URow UEnd
       other -> UError)
     else if name == "using-cleanup" || name == "using-unwind" then
     (case args of
@@ -1592,18 +1603,18 @@ closed-bisim-operand ty = case ty of
 
 closed-type: UType -> Bool
 closed-type ty = case ty of
-  UIndexForget value -> valid-type ty && typed-index-admissible ty && closed-type value
-  UIndexByteLength value -> valid-type ty && typed-index-admissible ty && closed-type value
-  UIndexMeasure measure value -> valid-type ty && typed-index-admissible ty && closed-type value
-  UIndexStringLength value -> valid-type ty && typed-index-admissible ty && closed-type value
-  UIndexBorrowRead value -> valid-type ty && typed-index-admissible ty && closed-type value
+  UIndexForget value -> typed-index-admissible ty && closed-type value
+  UIndexByteLength value -> typed-index-admissible ty && closed-type value
+  UIndexMeasure measure value -> typed-index-admissible ty && closed-type value
+  UIndexStringLength value -> typed-index-admissible ty && closed-type value
+  UIndexBorrowRead value -> typed-index-admissible ty && closed-type value
   UIndexConstructor name arrow input -> valid-type ty && closed-type arrow && closed-type input
   UIndexList element fields -> valid-type ty && closed-type element && closed-type fields
   UIndexTuple element fields -> valid-type ty && closed-type element && closed-type fields
-  UIndexCall function args -> valid-type ty && typed-index-admissible ty && closed-type args
-  UIndexStructural function actuals args -> valid-type ty && typed-index-admissible ty && closed-type actuals && closed-type args
-  UIndexPromote value -> valid-type ty && typed-index-admissible ty && closed-type value
-  UIndexMath op left right -> valid-type ty && typed-index-admissible ty && closed-type left && closed-type right
+  UIndexCall function args -> typed-index-admissible ty && closed-type args
+  UIndexStructural function actuals args -> typed-index-admissible ty && closed-type actuals && closed-type args
+  UIndexPromote value -> typed-index-admissible ty && closed-type value
+  UIndexMath op left right -> typed-index-admissible ty && closed-type left && closed-type right
   URefine id name carrier predicate -> valid-type ty && closed-type carrier && closed-type predicate
   URefineFormer name ids body -> valid-type ty && closed-type body
   UPropLit value -> valid-type ty && (True)

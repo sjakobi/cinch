@@ -1,7 +1,8 @@
-import data/result
-import effect/arena
+-- expect: refuse "escape"
+import mem/heap as heap
 
-bad = with-arena (\tok -> tok)
-
+-- `Handle r` cannot escape `heap/open` (rank-2 skolem escape check).
 main: Int
-main = 0
+main =
+  let _leaked = heap/open heap/bump (\h -> h) in
+  0

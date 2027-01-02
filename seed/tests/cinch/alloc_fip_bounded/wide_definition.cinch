@@ -1,0 +1,2 @@
+{{attributes}}f{{index}}: Int -> Int
+f{{index}} x = x

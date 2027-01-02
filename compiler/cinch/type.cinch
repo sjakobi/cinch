@@ -33,12 +33,13 @@ import cinch/type/syntax (
   UPropOrdered, UPropPositive, UQCons, UQEnd, UQual, UQuals, URefine, URefineFormer, URequire,
   URigid, URow, URowJoin, USigma, UTuple, UType, UUsageArrow, UVia, UsageAffine, UsageOne, UsageZero, add-error,
   borrow-constructor-kind, carrier-tree, contains-id, escapes, find-cell, float-literal-format,
-  index-families, integer-bounds, integer-carrier, kind-free-bound, kind-is-ground, later-kind,
+  in-type-parts, index-families, integer-bounds, integer-carrier, kind-free-bound, kind-is-ground, later-kind,
   lookup-family, map-uquals, merge-ids, natural-carrier, number-decimal-valid, prepend-error,
   refinement-pi, remove-id, same-tag, sigma-pi, store-error-count, structural-arithmetic-valid,
   type-free-bound, type-text, value-kind, wide-carrier, without-type-pair
 )
 import data/bool as bool
+import cinch/literal/scale as scale
 import data/int (div, rem)
 import data/list (any, elem, foldl, foldr, length-nat)
 import data/list as list
@@ -49,7 +50,7 @@ import text/lex/token (Span)
 import text/show (Show, int-to-string, show)
 
 export plain-core-normal-form, unify-without-index-levels, unify-without-index-levels-in,
-  TypeReduction, prepare-reduction, reduce-prepared, has-type-family
+  TypeReduction, prepare-reduction, reduce-prepared, has-type-family, reduction-store
 export Eq_Kind, MkQualifiedScheme, MkScheme, Monoid_ErrorLog, Requirement (..), Scheme,
   Semigroup_ErrorLog, Show_Kind, Show_UType, abstract-metas, add-diagnostics, add-promoted-fn,
   append-intrinsic-origins, append-proof-goals, arrow-shape, closure-parts, closure-arrow, qualified-closure, borrow-region-conflict, borrow-regions,
@@ -243,7 +244,10 @@ with-type-families fams st = case st of
   Store label next level cells errors numbers in-law depth old proms epoch origins fam-map -> Store label next level cells errors numbers in-law depth fams proms epoch origins (index-families fams)
 with-promoted: list/List PromotedFn -> Store -> Store
 with-promoted proms st = case st of
-  Store label next level cells errors numbers in-law depth fams old epoch origins fam-map -> Store label next level cells errors numbers in-law depth fams proms epoch origins fam-map
+  Store label next level cells errors numbers in-law depth fams old epoch origins fam-map ->
+    case proms of
+      [] -> (case old of [] -> st; _ -> Store label next level cells errors numbers in-law depth fams proms epoch origins fam-map)
+      _ -> Store label next level cells errors numbers in-law depth fams proms epoch origins fam-map
 add-promoted-fn: PromotedFn -> Store -> Store
 add-promoted-fn fn st = case st of
   Store label next level cells errors numbers in-law depth fams proms epoch origins fam-map -> Store label next level cells errors numbers in-law depth fams (fn : proms) epoch origins fam-map
@@ -345,6 +349,11 @@ has-type-family reduction name = case reduction of
     Some _ -> True
     None -> False
 
+reduction-store: TypeReduction -> Option Store
+reduction-store reduction = case reduction of
+  NoReduction -> None
+  ReduceWith st -> Some st
+
 reduce-type-families: list/List TypeFamilyRuleSet -> UType -> UType
 reduce-type-families fams ty = reduce-types fams [] ty
 
@@ -400,10 +409,6 @@ replace-metas pairs ty = transform-type ReplaceMeta pairs ty
 -- The rigid opening of a term annotation has only non-value parameters.
 substitute-bound: list/List (Nat, UType) -> UType -> UType
 substitute-bound pairs ty = substitute pairs ty
-substitute-requirements: list/List (Nat, UType) -> list/List Requirement -> list/List Requirement
-substitute-requirements pairs rs = case pairs of
-  [] -> rs
-  other -> substitute-requirements-nonempty pairs rs
 substitute-requirements-nonempty: list/List (Nat, UType) -> list/List Requirement -> list/List Requirement
 substitute-requirements-nonempty pairs rs = case rs of
   [] -> []
@@ -420,11 +425,20 @@ skolemize: Scheme -> Store -> (UType, Store)
 skolemize sc st = case open-scheme True sc st of (ty, pairs, next-store) -> (ty, next-store)
 open-scheme: Bool -> Scheme -> Store -> (UType, list/List (Nat, UType), Store)
 open-scheme rigid sc st = case scheme-requirements sc of
-  [] -> case open-qualified rigid sc st of (ty, requirements, pairs, next-store) -> (ty, pairs, next-store)
+  [] -> case scheme-params sc of
+    [] -> (scheme-body sc, [], st)
+    qs -> case instantiate-params rigid qs st of
+      (pairs, next-store) -> (transform-type-nonempty ReplaceBound pairs (scheme-body sc), pairs, next-store)
   other -> (UError, [], add-error (Span 0 0 1 1) "qualified scheme needs evidence-aware instantiation" st)
 open-qualified: Bool -> Scheme -> Store -> (UType, list/List Requirement, list/List (Nat, UType), Store)
-open-qualified rigid sc st = case instantiate-params rigid (scheme-params sc) st of
-  (pairs, next-store) -> (substitute pairs (scheme-body sc), substitute-requirements pairs (scheme-requirements sc), pairs, next-store)
+-- A monomorphic use can share the body and evidence requirements as-is.
+-- Quantified uses always need fresh identities in this store.
+open-qualified rigid sc st = case scheme-params sc of
+  [] -> (scheme-body sc, scheme-requirements sc, [], st)
+  qs -> case instantiate-params rigid qs st of
+    (pairs, next-store) ->
+      (transform-type-nonempty ReplaceBound pairs (scheme-body sc),
+       substitute-requirements-nonempty pairs (scheme-requirements sc), pairs, next-store)
 
 generalized: Bool -> Nat -> list/List Nat -> list/List Nat -> Nat -> Store -> (list/List Quant, list/List (Nat, UType))
 generalized current level blocked ids next st = case ids of
@@ -645,24 +659,6 @@ number-literal-error carrier value fallback = case float-literal-format carrier 
   None -> if natural-carrier carrier || (case integer-bounds carrier of Some bounds -> True; None -> False) then
     concat-all ["integer literal ", value, " is out of range for ", type-text carrier]
     else fallback
-#[diverges]
-int-pow2: Int -> Int
-int-pow2 e = if e <= 0 then 1
-  else let h = int-pow2 (div e 2) in
-    if rem e 2 == 0 then h * h else h * h * 2
-#[diverges]
-int-pow10: Int -> Int
-int-pow10 e = if e <= 0 then 1
-  else let h = int-pow10 (div e 2) in
-    if rem e 2 == 0 then h * h else h * h * 10
-#[diverges]
-int-bit-length: Int -> Int
-int-bit-length n = if n <= 0 then 0
-  else if n >= 1073741824 then 30 + int-bit-length (div n 1073741824)
-  else 1 + int-bit-length (div n 2)
-#[diverges]
-int-dec-digits: Int -> Int
-int-dec-digits n = if n < 10 then 1 else 1 + int-dec-digits (div n 10)
 parse-dec-run: list/List Char -> Int -> Int -> Bool -> (Int, Int, Bool, list/List Char)
 parse-dec-run cs acc count seen = case cs of
   c : rest -> let ch-code = code c in
@@ -707,7 +703,7 @@ parse-float-string text = case unpack text of
 #[diverges]
 adjust-bin-exp: Int -> Int -> Int -> Int
 adjust-bin-exp num den e =
-  let (lhs, rhs) = if e >= 0 then (num, den * int-pow2 e) else (num * int-pow2 (0 - e), den) in
+  let (lhs, rhs) = if e >= 0 then (num, den * scale/power 2 e) else (num * scale/power 2 (0 - e), den) in
   if lhs < rhs then adjust-bin-exp num den (e - 1)
   else if lhs >= rhs * 2 then adjust-bin-exp num den (e + 1)
   else e
@@ -719,23 +715,23 @@ float-string-bits carrier text = case float-literal-format carrier of
     Some (neg, sig, dec-exp) ->
       if sig == 0 then Some (if neg then sign else 0)
       else
-        let digits = int-dec-digits sig
+        let digits = scale/decimal-digits sig
             max-dec = if precision == 24 then 40 else 310
             min-dec = if precision == 24 then -50 else -330
         in if digits - 1 + dec-exp > max-dec then None
         else if digits + dec-exp < min-dec then Some (if neg then sign else 0)
         else
-          let (num, den) = if dec-exp >= 0 then (sig * int-pow10 dec-exp, 1) else (sig, int-pow10 (0 - dec-exp)) in
-          let e = adjust-bin-exp num den (int-bit-length num - int-bit-length den) in
+          let (num, den) = if dec-exp >= 0 then (sig * scale/power 10 dec-exp, 1) else (sig, scale/power 10 (0 - dec-exp)) in
+          let e = adjust-bin-exp num den (scale/bit-length num - scale/bit-length den) in
           let emin = 1 - bias in
           let shift = if e >= emin then e - (precision - 1) else emin - (precision - 1) in
-          let (snum, sden) = if shift >= 0 then (num, den * int-pow2 shift) else (num * int-pow2 (0 - shift), den) in
+          let (snum, sden) = if shift >= 0 then (num, den * scale/power 2 shift) else (num * scale/power 2 (0 - shift), den) in
           if sden == 0 then None else
           let q = div snum sden
               r = rem snum sden
               twice-r = r * 2
               rounded = if twice-r > sden || (twice-r == sden && rem q 2 == 1) then q + 1 else q
-              hidden = int-pow2 (precision - 1)
+              hidden = scale/power 2 (precision - 1)
               top = hidden * 2
           in if e >= emin then
             let (mant-q, exp-final) = if rounded >= top then (hidden, e + 1) else (rounded, e) in
@@ -755,11 +751,15 @@ float-string-error carrier text = case float-literal-format carrier of
 shared-pattern-carrier: UType -> UType
 shared-pattern-carrier subject = case borrow-type-parts subject of
   Some (False, region, carrier) -> carrier
-  other -> subject
+  other -> case in-type-parts subject of
+    Some (region, carrier) -> carrier
+    None -> subject
 pattern-constructor-type: UType -> UType -> UType
 pattern-constructor-type subject constructor = case borrow-type-parts subject of
   Some (False, region, carrier) -> borrowed-constructor-fields (UApp (UCon "Ref" borrow-constructor-kind) region) constructor
-  other -> constructor
+  other -> case in-type-parts subject of
+    Some (region, carrier) -> borrowed-constructor-fields (UApp (UCon "In" borrow-constructor-kind) region) constructor
+    None -> constructor
 borrowed-constructor-fields: UType -> UType -> UType
 borrowed-constructor-fields ref constructor = case constructor of
   UFun field result -> UFun (UApp ref field) (borrowed-constructor-fields ref result)

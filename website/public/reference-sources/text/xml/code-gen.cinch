@@ -1,18 +1,19 @@
 -- | Generate native Cinch data declarations and typed XML codecs from XSD.
 
-import text/xml/schema as schema
-import data/list as list
-import data/string as string
 import algebra/semigroup
 import data/char
+import data/list as list
 import data/nat
-import data/string hiding (from-int, from-i64, join)
+import data/string hiding (from-i64, from-int, join)
+import data/string as string
 import text/scan (string-capitalize-ascii)
-import text/show (nat-to-string, char-string)
+import text/show (char-string, nat-to-string)
 import text/xml/schema (
-  XmlSchema, XmlSchemaType, XsdSimple, XsdComplex, Content, XsdSequence, XsdChoice, XsdAll,
-  XsdSimpleContent, XsdEmpty, Field, XsdField, Occurrence, XsdOnce, XsdOptional, XsdUnbounded,
-  XsdRange, local-type)
+  Content, Field, Occurrence, XmlSchema, XmlSchemaType, XsdAll, XsdChoice, XsdComplex, XsdEmpty,
+  XsdField, XsdOnce, XsdOptional, XsdRange, XsdSequence, XsdSimple, XsdSimpleContent, XsdUnbounded,
+  local-type
+)
+import text/xml/schema as schema
 
 export generate-types, cinch-literal
 
@@ -20,9 +21,9 @@ export generate-types, cinch-literal
 generate-types: XmlSchema -> String
 generate-types schema =
   let types = schema/types schema in
-  let binary = if uses-binary types then "  import Text.Xml.Binary\n" else "" in
+  let binary = if uses-binary types then "import text/xml/binary\n" else "" in
   concat-all [
-    "module Generated.Xsd where\n  import Algebra.Semigroup\n  import Data.Bytes\n  import Data.Result\n  import Text.Xml.Codec\n  import Text.Xml.Value\n",
+    "import algebra/semigroup ((<>))\nimport data/bytes\nimport data/list (List, Nil)\nimport data/option (Option, None, Some)\nimport data/result (Result, Ok, Err)\nimport text/xml/codec\nimport text/xml/value (value-children, value-local, value-text)\n",
     binary, "\n", concat-all (map-list generate-type types)]
 
 uses-binary: list/List XmlSchemaType -> Bool
@@ -119,17 +120,17 @@ pattern-vars fields index = case fields of
 
 node-constructor: String -> list/List String -> String -> String
 node-constructor name fields output-type =
-  concat-all ["    ", name, " :: ", join " -> " (fields <> [output-type]), "\n"]
+  concat-all ["  | ", name, ": ", join " -> " (fields <> [output-type]), "\n"]
 
 record-type: String -> list/List Field -> String
 record-type raw fields =
   let name = type-name raw in
   concat-all [
-    "  data ", name, " where\n", node-constructor name (map-list field-type fields) name,
-    "\n  implicit instance ToXml_", name, " :: ToXml ", name, " where\n",
-    "    to-xml (", join " " (list/Cons name (pattern-vars fields 0)), ") = ", element-expr raw fields list/Nil, "\n",
-    "\n  implicit instance FromXml_", name, " :: FromXml ", name, " where\n",
-    "    from-xml node =\n", decode-fields fields 6 0 name (pattern-vars fields 0), "\n"]
+    "data ", name, "\n", node-constructor name (map-list field-type fields) name,
+    "\ninstance ToXml_", name, ": ToXml ", name, "\n",
+    "  to-xml (", join " " (list/Cons name (pattern-vars fields 0)), ") = ", element-expr raw fields list/Nil, "\n",
+    "\ninstance FromXml_", name, ": FromXml ", name, "\n",
+    "  from-xml node =\n", decode-fields fields 4 0 name (pattern-vars fields 0), "\n"]
 
 -- | Separate text content from any separately declared attributes.
 scalar-type: String -> String -> list/List Field -> String
@@ -137,12 +138,12 @@ scalar-type raw reference attrs =
   let name = type-name raw in
   let fields = map-list field-type attrs <> [native-type reference] in
   concat-all [
-    "  data ", name, " where\n", node-constructor name fields name,
-    "\n  implicit instance ToXml_", name, " :: ToXml ", name, " where\n",
-    "    to-xml (", join " " (list/Cons name (pattern-vars attrs 0 <> ["value"])), ") = ", element-expr raw attrs ["[to-xml value]"], "\n",
-    "\n  implicit instance FromXml_", name, " :: FromXml ", name, " where\n",
-    "    from-xml node =\n",
-    decode-fields (attrs <> [XsdField "" reference False XsdOnce False]) 6 0 name
+    "data ", name, "\n", node-constructor name fields name,
+    "\ninstance ToXml_", name, ": ToXml ", name, "\n",
+    "  to-xml (", join " " (list/Cons name (pattern-vars attrs 0 <> ["value"])), ") = ", element-expr raw attrs ["[to-xml value]"], "\n",
+    "\ninstance FromXml_", name, ": FromXml ", name, "\n",
+    "  from-xml node =\n",
+    decode-fields (attrs <> [XsdField "" reference False XsdOnce False]) 4 0 name
       (pattern-vars attrs 0 <> [var (count-fields attrs)]), "\n"]
 
 choice-type: String -> list/List Field -> list/List Field -> String
@@ -150,14 +151,14 @@ choice-type raw attrs variants =
   let name = type-name raw in
   let constructors = choice-constructors name attrs variants in
   concat-all [
-    "  data ", name, " where\n", constructors,
-    "\n  implicit instance ToXml_", name, " :: ToXml ", name, " where\n",
-    "    to-xml value = case value of\n", choice-encoders raw name attrs variants,
-    "\n  implicit instance FromXml_", name, " :: FromXml ", name, " where\n",
-    "    from-xml node = case xml-value-children node of\n",
-    "      [choice] -> case xml-value-local choice of\n", choice-decoders name attrs variants,
-    "        _ -> Err \"unknown XML choice\"\n",
-    "      _ -> Err \"expected exactly one XML choice\"\n\n"]
+    "data ", name, "\n", constructors,
+    "\ninstance ToXml_", name, ": ToXml ", name, "\n",
+    "  to-xml value = case value of\n", choice-encoders raw name attrs variants,
+    "\ninstance FromXml_", name, ": FromXml ", name, "\n",
+    "  from-xml node = case value-children node of\n",
+    "    [choice] -> case value-local choice of\n", choice-decoders name attrs variants,
+    "      _ -> Err \"unknown XML choice\"\n",
+    "    _ -> Err \"expected exactly one XML choice\"\n\n"]
 
 choice-constructors: String -> list/List Field -> list/List Field -> String
 choice-constructors name attrs variants = case variants of
@@ -176,7 +177,7 @@ choice-encoders raw name attrs variants = case variants of
   list/Cons field rest ->
     let all-fields = attrs <> [field] in
     let pattern = join " " (list/Cons (variant-name name field) (pattern-vars all-fields 0)) in
-    concat-all ["      ", pattern, " -> ", element-expr raw all-fields list/Nil, "\n", choice-encoders raw name attrs rest]
+    concat-all ["    ", pattern, " -> ", element-expr raw all-fields list/Nil, "\n", choice-encoders raw name attrs rest]
 
 choice-decoders: String -> list/List Field -> list/List Field -> String
 choice-decoders name attrs variants = case variants of
@@ -184,20 +185,20 @@ choice-decoders name attrs variants = case variants of
   list/Cons field rest -> case field of
     XsdField key _ _ _ _ ->
       let all-fields = attrs <> [field] in
-      concat-all ["        ", cinch-literal key, " ->\n",
-        decode-fields all-fields 10 0 (variant-name name field) (pattern-vars all-fields 0),
+      concat-all ["      ", cinch-literal key, " ->\n",
+        decode-fields all-fields 8 0 (variant-name name field) (pattern-vars all-fields 0),
         choice-decoders name attrs rest]
 
 enum-type: String -> list/List String -> String
 enum-type raw values =
   let name = type-name raw in
   concat-all [
-    "  data ", name, " where\n", enum-lines raw name values 0 0,
-    "\n  implicit instance ToXml_", name, " :: ToXml ", name, " where\n",
-    "    to-xml value = case value of\n", enum-lines raw name values 0 1,
-    "\n  implicit instance FromXml_", name, " :: FromXml ", name, " where\n",
-    "    from-xml node = case xml-value-text node of\n", enum-lines raw name values 0 2,
-    "      _ -> Err \"unknown XML enumeration value\"\n\n"]
+    "data ", name, "\n", enum-lines raw name values 0 0,
+    "\ninstance ToXml_", name, ": ToXml ", name, "\n",
+    "  to-xml value = case value of\n", enum-lines raw name values 0 1,
+    "\ninstance FromXml_", name, ": FromXml ", name, "\n",
+    "  from-xml node = case value-text node of\n", enum-lines raw name values 0 2,
+    "    _ -> Err \"unknown XML enumeration value\"\n\n"]
 
 enum-lines: String -> String -> list/List String -> Nat -> Nat -> String
 enum-lines raw name values index kind = case values of
@@ -205,8 +206,8 @@ enum-lines raw name values index kind = case values of
   list/Cons value rest ->
     let tag = concat-all [name, "Value", nat-to-string index] in
     let line = if kind == 0 then node-constructor tag list/Nil name
-               else if kind == 1 then concat-all ["      ", tag, " -> xml-adapt-element ", cinch-literal raw, " (to-xml ", cinch-literal value, ")\n"]
-               else concat-all ["      ", cinch-literal value, " -> Ok ", tag, "\n"] in
+               else if kind == 1 then concat-all ["    ", tag, " -> adapt-element ", cinch-literal raw, " (to-xml ", cinch-literal value, ")\n"]
+               else concat-all ["    ", cinch-literal value, " -> Ok ", tag, "\n"] in
     concat line (enum-lines raw name rest (index + 1) kind)
 
 count-fields: list/List Field -> Nat
@@ -216,7 +217,7 @@ element-expr: String -> list/List Field -> list/List String -> String
 element-expr raw fields extra =
   let attrs = write-fields fields 0 True in
   let children = write-fields fields 0 False <> extra in
-  concat-all ["xml-make-element ", cinch-literal raw, " (", append-expr attrs, ") (", append-expr children, ")"]
+  concat-all ["make-element ", cinch-literal raw, " (", append-expr attrs, ") (", append-expr children, ")"]
 
 append-expr: list/List String -> String
 append-expr fragments = case fragments of list/Nil -> "Nil"; _ -> join " <> " fragments
@@ -233,9 +234,9 @@ write-fields fields index attr = case fields of
 
 write-function: Occurrence -> Bool -> String
 write-function interval attr = case interval of
-  XsdOnce -> if attr then "xml-write-attribute" else "xml-write-child"
-  XsdOptional -> if attr then "xml-write-optional-attribute" else "xml-write-optional"
-  _ -> "xml-write-many"
+  XsdOnce -> if attr then "write-attribute" else "write-child"
+  XsdOptional -> if attr then "write-optional-attribute" else "write-optional"
+  _ -> "write-many"
 
 decode-fields: list/List Field -> Nat -> Nat -> String -> list/List String -> String
 decode-fields fields indent index name bound =
@@ -252,9 +253,9 @@ decode-fields fields indent index name bound =
 
 read-function: Occurrence -> Bool -> String
 read-function interval attr = case interval of
-  XsdOnce -> if attr then "xml-read-attribute" else "xml-read-required"
-  XsdOptional -> if attr then "xml-read-optional-attribute" else "xml-read-optional"
-  _ -> "xml-read-many"
+  XsdOnce -> if attr then "read-attribute" else "read-required"
+  XsdOptional -> if attr then "read-optional-attribute" else "read-optional"
+  _ -> "read-many"
 
 read-range: Occurrence -> String
 read-range interval = case interval of

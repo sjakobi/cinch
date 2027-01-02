@@ -1,0 +1,99 @@
+-- expect: run 0
+import data/bytes as bytes
+import data/string as string
+
+#[noinline]
+read: Bool -> Nat
+read yes =
+  let b = bytes/from-u8s [7, 128, 255] in
+  let alias = b in
+  if bytes/len alias == 3 then
+    if yes then bytes/get alias 1 else bytes/get alias 2
+  else 0
+
+#[noinline]
+same: Unit -> Bool
+same _ =
+  let b: Bytes; b = [7, 128, 255] in
+  bytes/content-eq b (bytes/from-u8s [7, 128, 255])
+
+#[noinline]
+put: Bytes -> Unit
+put b = if 0 < bytes/len b then bytes/set b 0 42 else ()
+
+peek: Bytes -> Nat
+peek b = if 0 < bytes/len b then bytes/get b 0 else 0
+
+-- The visible callee writes through the alias, so the buffer must stay private.
+#[noinline]
+observe: Bool -> Nat
+observe yes =
+  let b = bytes/from-u8s [5, 6] in
+  let alias = b in
+  let _ = if yes then put alias else () in
+  peek b
+
+-- Only the source can be static. The destination also leaves its scope.
+#[noinline]
+copied: Unit -> Bytes
+copied _ =
+  let src = bytes/from-u8s [10, 11] in
+  let dst = bytes/from-u8s [20, 21] in
+  if bytes/len src == 2 then
+    if bytes/len dst == 2 then
+      let _ = bytes/copy-range dst src 0 0 2 in dst
+    else dst
+  else dst
+
+-- A read of the same operand later in the argument list cannot cancel a write.
+#[noinline]
+overlap: Unit -> Nat
+overlap _ =
+  let b = bytes/from-u8s [3, 4] in
+  if bytes/len b == 2 then
+    let _ = bytes/copy-range b b 0 1 1 in
+    bytes/get b 0
+  else 0
+
+#[noinline]
+returned: Unit -> Bytes
+returned _ =
+  let b = bytes/from-u8s [42, 43] in
+  b
+
+-- Even a temporary String may be the last owner of its backing.
+#[noinline]
+inspect: String -> Nat
+inspect text =
+  let b = string/to-bytes (string/concat text "z") in
+  if bytes/len b == 3 then bytes/get b 2 else 0
+
+#[noinline]
+change: String -> Nat
+change text =
+  let b = string/to-bytes text in
+  let _ = put b in
+  if bytes/len b == 2 then bytes/get b 0 else 0
+
+#[noinline]
+first: String -> Nat
+first text =
+  let b = string/to-bytes text in
+  if bytes/len b == 2 then bytes/get b 0 else 0
+
+main: Int
+main =
+  let text = string/concat "a" "b" in
+  let x = copied () in
+  let y = copied () in
+  let _ = put x in
+  if bytes/len x == 2 then
+    if bytes/len y == 2 then
+      if bytes/get x 0 == 42 && bytes/get y 0 == 10 && bytes/get y 1 == 11
+        && change text == 42 && first text == 97 && inspect text == 122
+        && read True == 128 && read False == 255 && same ()
+        && overlap () == 4 && observe True == 42 && observe False == 5
+        && bytes/content-eq (returned ()) (bytes/from-u8s [42, 43])
+        then 0 else 1
+    else 2
+  else 3

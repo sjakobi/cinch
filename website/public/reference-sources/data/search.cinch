@@ -1,7 +1,7 @@
 -- | Binary search over `U64` indices. Callbacks may compute, read or
 -- compare elements on demand. Only indices below the supplied size are probed.
 import data/bool
-import data/machine (lt-u64, wrapping-add-u64, wrapping-sub-u64, wrapping-shr-u64)
+import data/machine (lt-u64, wrapping-add-u64, wrapping-shr-u64, wrapping-sub-u64)
 import data/ordering
 
 export first, find

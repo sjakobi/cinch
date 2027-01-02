@@ -1,3 +1,4 @@
+-- expect: refuse "alloc"
 import data/result (Result, Err)
 
 data Failure

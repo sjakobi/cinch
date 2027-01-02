@@ -2,6 +2,7 @@
 import data/machine
 import data/wide
 import prim/wide
+import mem/heap (no-alloc)
 
 #[inline(always)]
 #[no-alloc]

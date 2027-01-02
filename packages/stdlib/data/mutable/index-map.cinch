@@ -46,6 +46,8 @@ foreign import ccall "cinch.runtime.slotsWrite" slots-write: forall a. Array a -
 foreign import ccall "cinch.runtime.slotsTake" slots-take: forall a. Array a -> U64 -> a
 foreign import ccall "cinch.runtime.slotsMove" slots-move: forall a. Array a -> U64 -> Array a -> U64 -> U64 -> Unit
 foreign import ccall "cinch.runtime.slotsClear" slots-clear: forall a. Array a -> U64 -> U64 -> Unit
+foreign import ccall "cinch.runtime.slotsGrow" slots-grow: forall a. Array a -> Usize -> Array a
+foreign import ccall "cinch.runtime.slotsNewLike" slots-new-like: forall a. Array a -> Usize -> Array a
 foreign import ccall "cinch.runtime.slotsFoldNat" fold-nat: Nat -> U64
 
 -- The dense entries: keys, values, digests.
@@ -271,13 +273,6 @@ uncount w stride mask g until =
     let taken = set-overflow w g (if eq-u64 n 0 then (0: U64) else dec n) in
     uncount w stride mask (next-chunk g stride mask) until
 
--- An index for `n` entries, built from the stored digests.
-rebuild: Array U64 -> U64 -> U64 -> Index
-rebuild hs n chunks =
-  let fresh = fresh-index chunks in
-  let placed = place-all fresh hs 0 n in
-  fresh
-
 #[diverges]
 place-all: Index -> Array U64 -> U64 -> U64 -> Unit
 place-all ix hs e n =
@@ -408,31 +403,49 @@ write-entry dn e key val d = case dn of
     let b = slots-write vs e val in
     slots-write hs e d
 
--- Dense storage with room for `need` entries: doubling, moving each
--- array's live prefix.
+-- Dense capacity without keeping the backing array alive across `slots-take`.
+dense-cap: forall k v. Dense k v -> U64
+dense-cap dn = case dn of
+  Dense ks vs hs -> slots-len ks
+
+-- Grow all three parallel dense arrays via `slots-grow`, inheriting birth
+-- `owner` + `horizon` and enabling in-place tip growth when uniquely owned.
+grow-dense: forall k v. Dense k v -> U64 -> Dense k v
+grow-dense old newcap = case old of
+  Dense ks vs hs ->
+    let cap-us = saturating-u64-to-usize newcap in
+    Dense (slots-grow ks cap-us) (slots-grow vs cap-us) (slots-grow hs cap-us)
+
+-- Dense storage with room for `need` entries: doubling via `slots-grow`.
 dense-room: forall r k v. IndexMap r k v -> U64 -> [Mut r] Dense k v
 dense-room t need = case t of
   MkIndexMap m cell i ->
-    let dn = slots-read cell 0 in
-    case dn of
-      Dense ks vs hs ->
-        let cap = slots-len ks in
-        if lt-u64 cap need then
-          let doubled = if gt-u64 cap 4611686018427387903 then max-i64-u64 else wrapping-add-u64 cap cap in
-          let newcap = clamp-alloc (if lt-u64 doubled need then need else doubled) in
-          let fresh = (Dense (slots-new newcap) (slots-new newcap) (slots-new newcap): Dense k v) in
-          let moved = move-dense dn fresh (slots-read m 0) in
-          let installed = slots-write cell 0 fresh in
-          fresh
-        else dn
+    let cap = dense-cap (slots-read cell 0) in
+    if lt-u64 cap need then
+      let doubled = if gt-u64 cap 4611686018427387903 then max-i64-u64 else wrapping-add-u64 cap cap in
+      let newcap = clamp-alloc (if lt-u64 doubled need then need else doubled) in
+      let old = slots-take cell 0 in
+      let fresh = grow-dense old newcap in
+      let installed = slots-write cell 0 fresh in
+      fresh
+    else slots-read cell 0
 
-move-dense: forall k v. Dense k v -> Dense k v -> U64 -> Unit
-move-dense old fresh n = case old of
-  Dense ks vs hs -> case fresh of
-    Dense ks2 vs2 hs2 ->
-      let a = slots-move ks2 0 ks 0 n in
-      let b = slots-move vs2 0 vs 0 n in
-      slots-move hs2 0 hs 0 n
+-- A fresh zeroed index inheriting `format`, birth `owner`, and `horizon`
+-- from the previous index generation.
+fresh-index-like: Array U64 -> Array U64 -> U64 -> Index
+fresh-index-like old-w old-pos chunks =
+  let w-cap = clamp-alloc (inc (wrapping-shl-u64 chunks 1)) in
+  let w = slots-new-like old-w (saturating-u64-to-usize w-cap) in
+  let _ = slots-write w 0 (dec chunks) in
+  let pos-cap = clamp-alloc (wrapping-shl-u64 chunks 3) in
+  let pos = slots-new-like old-pos (saturating-u64-to-usize pos-cap) in
+  Index w pos
+
+rebuild-like: Array U64 -> Array U64 -> Array U64 -> U64 -> U64 -> Index
+rebuild-like old-w old-pos hs n chunks =
+  let fresh = fresh-index-like old-w old-pos chunks in
+  let _ = place-all fresh hs 0 n in
+  fresh
 
 -- An index that takes `need` entries: the current one, or one rebuilt
 -- from the digests at twice the chunks (no key is rehashed).
@@ -445,15 +458,15 @@ index-room t need = case t of
         let mask = mask-of w in
         if lt-u64 (limit-of mask) need then
           let dn = slots-read dcell 0 in
-          let fresh = rebuild-from dn (dec need) (chunks-for need (wrapping-shl-u64 (inc mask) 1)) in
+          let fresh = rebuild-from-like w pos dn (dec need) (chunks-for need (wrapping-shl-u64 (inc mask) 1)) in
           let installed = slots-write icell 0 fresh in
           fresh
         else ix
 
 -- The new entry (at position need - 1) is placed by the caller.
-rebuild-from: forall k v. Dense k v -> U64 -> U64 -> Index
-rebuild-from dn n chunks = case dn of
-  Dense ks vs hs -> rebuild hs n chunks
+rebuild-from-like: forall k v. Array U64 -> Array U64 -> Dense k v -> U64 -> U64 -> Index
+rebuild-from-like old-w old-pos dn n chunks = case dn of
+  Dense ks vs hs -> rebuild-like old-w old-pos hs n chunks
 
 -- ------------------------------------------------------------------
 -- Removal

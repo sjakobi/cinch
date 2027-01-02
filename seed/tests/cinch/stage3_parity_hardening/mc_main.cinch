@@ -1,0 +1,20 @@
+import data/bool
+import data/machine
+import CounterKernel as ck
+import CounterSpec as cs
+
+main: Int
+main =
+  let
+    s0 = ck/pack-slot ck/phase-idle 0
+    s1 = ck/try-advance s0
+    s2 = ck/try-advance s1
+    s3 = ck/try-reset s2
+  in
+    if eq-u64 (ck/slot-phase s1) ck/phase-active
+       && eq-u64 (ck/slot-phase s2) ck/phase-done
+       && eq-u64 (ck/slot-phase s3) ck/phase-idle
+       && eq-u64 (ck/slot-gen s3) 1
+       && cs/counter-valid cs/counter-init
+    then 0
+    else 1

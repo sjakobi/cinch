@@ -122,3 +122,24 @@ fn specialized_niche() {
     common::cleanup(&dir);
     run_leak_checked("csr-specialized-run", source);
 }
+
+#[test]
+fn forwarding_reuses_only_plans_with_the_same_remaining_depth() {
+    // The short path through mixed reaches pair with three steps left.
+    // The long path reaches it with none, so the self-hosted planner must
+    // reject mixed even after seeing a successful plan for pair.
+    let source = common::cinch_corpus::source(
+        "csr", "forwarding_reuses_only_plans_with_the_same_remaining_depth",
+    );
+    let ir = common::source_frontend::emit_ir(source).expect("emit forwarding IR");
+    for name in ["choose", "pair", "step", "more", "last"] {
+        assert!(ir.lines().any(|line| line.starts_with("define ")
+            && line.contains("{ i8, i64 }")
+            && (line.contains(&format!(".{name}#cc\"")) || line.contains(&format!(".{name}#csr\"")))),
+            "missing sum worker for {name}");
+    }
+    // The Rust seed has a different forwarding policy without this depth limit.
+    assert!(!ir.contains(".mixed#csr"));
+    assert!(!ir.contains(".fallback#cc") && !ir.contains(".fallback#csr"));
+    run_leak_checked("csr-forwarding", source);
+}

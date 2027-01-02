@@ -15,7 +15,7 @@ import cinch/document (
 import cinch/elaboration (
   Elaboration, elaboration-closed-mutation-quotes, elaboration-core, elaboration-data,
   elaboration-instances, elaboration-intrinsic-origins,
-  elaboration-mutation-copyable, elaboration-mutation-globals, elaboration-mutation-laws,
+  elaboration-mutation-copy-context, elaboration-mutation-globals, elaboration-mutation-laws,
   elaboration-native-core
 )
 import cinch/elaboration (CheckedProgram)
@@ -33,6 +33,7 @@ import cinch/temporal-mc/types (
 import cinch/temporal-mc/value (McBool, McChar, McField, McFieldsEnd, McInt, McNominal)
 import cinch/temporal-mc/value (McString, McTuple, McUnit, McValue)
 import cinch/type/syntax (UType)
+import cinch/typing/context (mutation-copyable-from)
 import data/bool as bool
 import data/char (code, from-code)
 import data/char as char
@@ -228,7 +229,7 @@ extract-cf-modules ms mod-acc case-acc = case ms of
         let keys = build-cf-key-set attrs empty in
         case partition-cf-decls keys ds [] [] of
           (clean-ds, cf-ds) ->
-            let clean-mod = Module m.span m.name (decl-spine m.span clean-ds)
+            let clean-mod = Module m.span m.name clean-ds
                 mcases = build-cf-cases-for-module m.name attrs cf-ds
             in extract-cf-modules rest (clean-mod : mod-acc) (case-acc <> mcases)
 
@@ -244,7 +245,7 @@ inject-cf-into-modules mname extra ms = case ms of
   m : rest ->
     if m.name == mname then
       let combined = module-decls m <> extra in
-      (Module m.span m.name (decl-spine m.span combined)) : rest
+      (Module m.span m.name combined) : rest
     else m : inject-cf-into-modules mname extra rest
 
 inject-compile-fail-case: Program -> CompileFailCase -> Program
@@ -282,7 +283,9 @@ classify-error-category msg =
     then "law"
   else if string-contains "#[no-alloc]" low
     || string-contains "no-alloc" low
-    || string-contains "#[alloc" low
+    || string-contains "#[in-place]" low
+    || string-contains "#[global-heap]" low
+    || string-contains "heap-promote" low
     || string-contains "allocation budget" low
     || string-contains "may allocate" low
     then "no_alloc"
@@ -472,7 +475,7 @@ strip-mut-decls ds = case ds of
 strip-mut-mods: list/List Module -> list/List Module
 strip-mut-mods ms = case ms of
   [] -> []
-  m : rest -> (Module m.span m.name (decl-spine m.span (strip-mut-decls (module-decls m)))) : strip-mut-mods rest
+  m : rest -> (Module m.span m.name (strip-mut-decls (module-decls m))) : strip-mut-mods rest
 
 strip-mutate-and-cf-attrs: Program -> Program
 strip-mutate-and-cf-attrs prog = Program prog.span (strip-mut-mods prog.modules)
@@ -495,8 +498,8 @@ prepare-mutation-modules modules entries = case modules of
           plugin = TFun sp context (TFun sp expression (mutation-list-type sp mutant))
           metadata = JObj "symbols" (mutation-names-json (map (\entry -> entry.fn) selected)) (JObj "helper" (JStr helper) JObjEnd)
           imports = (if m.name == "data/core" then [] else [DImport sp "data/core" [] (Some "data/core") [] [] []]) <> (if m.name == "effect/test/mutate" then [] else [DImport sp "effect/test/mutate" [] (Some "effect/test/mutate") [] [] []])
-      in Module sp (m.name) (decl-spine sp (imports <> declarations <>
-        [DSig sp helper (mutation-list-type sp plugin), DFun sp helper [([], EList sp (expr-spine sp selectors))], DSource sp "#mutation-targets" metadata])) : prepare-mutation-modules rest entries
+      in Module sp (m.name) (imports <> declarations <>
+        [DSig sp helper (mutation-list-type sp plugin), DFun sp helper [([], EList sp (expr-spine sp selectors))], DSource sp "#mutation-targets" metadata]) : prepare-mutation-modules rest entries
 mutation-list-type: Span -> TypeExpr -> TypeExpr
 mutation-list-type sp element = TApp sp (TName sp "data/core.List") (TArg sp element (TArgsEnd sp))
 module-mutation-entries: String -> list/List MutationEntry -> list/List MutationEntry
@@ -576,9 +579,9 @@ collect-mutants-for-entries prog checked entries next-id = case entries of
         Err message -> Err [mut-diag sp message]
         Ok selected -> case find-checked-definition identity (elaboration-core (checked.elaboration)) of
           None -> Err [mut-diag sp ("mutation target has no checked Core definition: " <> identity)]
-          Some definition -> case elaboration-mutation-copyable (checked.elaboration) (definition.name) of
+          Some definition -> case elaboration-mutation-copy-context (checked.elaboration) (definition.name) of
             Err message -> Err [mut-diag sp message]
-            Ok copyable -> case mutate-checked-clauses copyable checked definition home name selected [] (find-fn-clauses home name prog.modules) (definition.clauses) next-id of
+            Ok copy-ctx -> case mutate-checked-clauses (mutation-copyable-from copy-ctx) checked definition home name selected [] (find-fn-clauses home name prog.modules) (definition.clauses) next-id of
               Err message -> Err [mut-diag sp message]
               Ok (mine, next) -> case collect-mutants-for-entries prog checked rest next of
                 Err errors -> Err errors
@@ -617,7 +620,7 @@ replace-fn-mods mname fname new-clauses ms = case ms of
   m : rest ->
     if m.name == mname then
       let ds2 = replace-fn-decls fname new-clauses False (module-decls m) in
-      (Module m.span m.name (decl-spine m.span ds2)) : rest
+      (Module m.span m.name ds2) : rest
     else m : replace-fn-mods mname fname new-clauses rest
 
 apply-mutant-to-program: Program -> GeneratedMutant -> Program
@@ -661,7 +664,6 @@ find-fn-sig-decls fname ds = case find (\d -> case d of DSig sp name ty -> name 
 find-fn-sig: String -> String -> list/List Module -> Option (Span, TypeExpr)
 find-fn-sig mname fname ms = maybe None (\m -> find-fn-sig-decls fname (module-decls m)) (find (\m -> m.name == mname) ms)
 
-#[diverges]
 make-param-names: Nat -> Nat -> list/List String
 make-param-names idx total =
   if idx >= total then []
@@ -693,7 +695,7 @@ append-decls-to-mod mname extra ms = case ms of
   m : rest ->
     if m.name == mname then
       let combined = module-decls m <> extra in
-      (Module m.span m.name (decl-spine m.span combined)) : rest
+      (Module m.span m.name combined) : rest
     else m : append-decls-to-mod mname extra rest
 
 build-bv-equiv-program: Program -> GeneratedMutant -> Option Program
@@ -841,7 +843,7 @@ rewrite-mods-schemata ms mods = case mods of
       let sp = m.span
           foreign-decl = DForeign sp "import" "ccall" "cinch_active_mutant_id" "__cinch_mutant_id" (TFun sp (TName sp "Unit") (TName sp "I64"))
           rewritten = rewrite-decls-schemata m.name ms (module-decls m)
-      in (Module sp m.name (decl-spine sp (rewritten <> [foreign-decl]))) : rewrite-mods-schemata ms rest
+      in (Module sp m.name (rewritten <> [foreign-decl])) : rewrite-mods-schemata ms rest
     else m : rewrite-mods-schemata ms rest
 
 build-schemata-program: Program -> list/List GeneratedMutant -> Program

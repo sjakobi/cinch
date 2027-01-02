@@ -1,0 +1,23 @@
+-- expect: refuse "active `Ref` borrow"
+
+data %aff Coin
+  | Coin: Bool -> Coin
+
+peek: Ref Coin -> Bool
+peek _ = True
+
+touch: Mut Coin -> Bool
+touch r = False
+
+id-ref: forall {r: Region}. Ref r Coin -> Ref r Coin
+id-ref r = r
+
+test: Bool -> Coin %aff -> Bool
+test c x =
+  let v = id-ref x
+  in case c of
+    _ | touch x -> True
+    _ -> peek v
+
+main: Int
+main = 0

@@ -6,6 +6,7 @@ import engine/types
 import prim/atomic
 import store/lsm/bloom
 import store/lsm/buffer-pool
+import mem/heap (no-alloc)
 
 -- Compile-time #[no-alloc] audit over every hot-path entry point in
 -- Store.Lsm.Bloom and Store.Lsm.BufferPool.

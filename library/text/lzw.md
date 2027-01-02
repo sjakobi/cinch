@@ -24,7 +24,7 @@ allocations, preserving exact bit-for-bit parity on both LSB and MSB bit orders.
 # Types
 
 <article class="doc-entry" id="t-End">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">End</strong></code><span class="doc-sig-links"><a href="#t-End" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L55" title="View source at line 55">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">End</strong></code><span class="doc-sig-links"><a href="#t-End" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L59" title="View source at line 59">Source</a></span></div>
 <div class="doc-body">
 
 How a bounded decompression stopped.
@@ -34,7 +34,7 @@ How a bounded decompression stopped.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L36" title="View source at line 36">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L40" title="View source at line 40">Source</a></span></div>
 <div class="doc-body">
 
 A rejected parameter or malformed compressed stream.
@@ -44,7 +44,7 @@ A rejected parameter or malformed compressed stream.
 </article>
 
 <article class="doc-entry" id="t-Order">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Order</strong></code><span class="doc-sig-links"><a href="#t-Order" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L29" title="View source at line 29">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Order</strong></code><span class="doc-sig-links"><a href="#t-Order" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L33" title="View source at line 33">Source</a></span></div>
 <div class="doc-body">
 
 Bit order used to pack codes into bytes.
@@ -56,7 +56,7 @@ Bit order used to pack codes into bytes.
 # Values
 
 <article class="doc-entry" id="v-compress">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">compress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Order" title="text/lzw.Order">Order</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Error" title="text/lzw.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-compress" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L331" title="View source at line 331">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">compress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Order" title="text/lzw.Order">Order</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Error" title="text/lzw.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-compress" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L335" title="View source at line 335">Source</a></span></div>
 <div class="doc-body">
 
 Compress a complete input. Every byte must be below `2^width`.
@@ -65,7 +65,7 @@ Compress a complete input. Every byte must be below `2^width`.
 </article>
 
 <article class="doc-entry" id="v-decompress">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decompress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Order" title="text/lzw.Order">Order</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Error" title="text/lzw.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decompress" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L414" title="View source at line 414">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decompress</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Order" title="text/lzw.Order">Order</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Error" title="text/lzw.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-decompress" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L418" title="View source at line 418">Source</a></span></div>
 <div class="doc-body">
 
 Decompress a complete stream through its end-of-data code.
@@ -74,7 +74,7 @@ Decompress a complete stream through its end-of-data code.
 </article>
 
 <article class="doc-entry" id="v-decompress-bounded">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decompress-bounded</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Order" title="text/lzw.Order">Order</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Error" title="text/lzw.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-End" title="text/lzw.End">End</a>)</code><span class="doc-sig-links"><a href="#v-decompress-bounded" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L422" title="View source at line 422">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decompress-bounded</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Order" title="text/lzw.Order">Order</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Error" title="text/lzw.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-End" title="text/lzw.End">End</a>)</code><span class="doc-sig-links"><a href="#v-decompress-bounded" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L426" title="View source at line 426">Source</a></span></div>
 <div class="doc-body">
 
 Decompress until the end-of-data code or until `limit` bytes have been produced, whichever comes first.
@@ -83,7 +83,7 @@ Decompress until the end-of-data code or until `limit` bytes have been produced,
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Error" title="text/lzw.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L47" title="View source at line 47">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/text/lzw/#t-Error" title="text/lzw.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/text/lzw/source/#L51" title="View source at line 51">Source</a></span></div>
 <div class="doc-body">
 
 Render an LZW error.

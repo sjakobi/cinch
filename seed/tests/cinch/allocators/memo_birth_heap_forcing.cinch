@@ -1,0 +1,14 @@
+-- expect: run 42
+import mem/heap (with-heap)
+import mem/heap as heap
+
+-- A `let ~thunk` (`KIND_MEMO`) caching a heap-allocated `Copy` bignum `Nat`
+-- forced while `@CINCH_SCOPED_HEAPS_ACTIVE != 0` routes through
+-- `cinch_memo_force` (switching to `owner(memo_cell)`), caches its result
+-- across repeated demands, and evacuates cleanly on `with-heap` exit.
+main: Int
+main =
+  let big = with-heap heap/bump (
+    let ~thunk = 18446744073709551616 + 42 in
+    if thunk == 18446744073709551658 && thunk == 18446744073709551658 then thunk else 0) in
+  if big == 18446744073709551658 then 42 else 1

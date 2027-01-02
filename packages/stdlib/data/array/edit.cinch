@@ -95,7 +95,6 @@ concat-from arrays backwards = case arrays of
   Nil -> array/from-list (list/reverse backwards)
   Cons items rest -> concat-from rest (prepend-reversed items 0 backwards)
 
-#[diverges]
 prepend-reversed: forall a. Array a -> Nat -> List a -> List a
 prepend-reversed items at backwards = case array/get items at of
   None -> backwards

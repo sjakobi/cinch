@@ -1,0 +1,152 @@
+-- Partition source bundles and assemble worker results in file order.
+import cinch/ast (Module)
+import cinch/parallel (flatten-lists)
+import cinch/parse/boundary (skip-line-comment)
+import cinch/parse/token (Fix, slice-src)
+import cinch/soa/index (nat-to-u64-clamped, u64-to-nat-clamped)
+import cinch/source-label (path-basename, source-section-module-name)
+import data/bool
+import data/bytes
+import data/list (List, reverse)
+import data/machine (count-ones-u32, u32-to-u64, wrapping-sub-i64)
+import data/nat
+import data/option (None, Option, Some)
+import data/string (from-bytes, to-bytes)
+import prim/wide (simd-u8x16-cmpeq, simd-u8x16-movemask, simd-u8x16-splat)
+import text/lex/token (Span)
+import text/parse (ErrorBundle)
+
+export SectionBody, LocalBody, RetryBody, collect-sections, section-groups, section-sources
+export line-at, split-source-sections, plan-sections, finish-sections
+
+-- Count only LF, as in the lexer. Do not read into the next header.
+#[decreases(end - i)]
+line-at: Bytes -> Nat -> Nat -> Nat -> Nat
+line-at src i end line =
+  if i + 16 <= end && i + 16 <= len src then
+    let hits = simd-u8x16-movemask (simd-u8x16-cmpeq (load-u128 src i) (simd-u8x16-splat 10))
+    in line-at src (i + 16) end (line + u64-to-nat-clamped (u32-to-u64 (count-ones-u32 hits)))
+  else if i < end && i < len src then
+    line-at src (i + 1) end (if get-u8 src i == 10 then line + 1 else line)
+  else line
+
+-- After offset zero the LF is part of the search key. Mid-line markers
+-- never split a file, and the LF belongs to the preceding section.
+next-header: Bytes -> Bytes -> Nat -> Nat
+next-header src marker pos =
+  if pos > 9223372036854775807 then len src else
+  let found = find-substring-from src (to-i64 pos) marker in
+  if found < 0 then len src else from-i64 found + 1
+
+#[decreases(len src - pos)]
+scan-source-sections: String -> Bytes -> Bytes -> Nat -> Nat -> List (String, Nat, Nat, Nat) -> List (String, Nat, Nat, Nat)
+scan-source-sections entry-base marker src pos line acc =
+  let end = len src
+      label = pos + saturating-sub (len marker) 1
+      eol = skip-line-comment src label end
+      start = if eol < end then eol + 1 else end
+      stop = next-header src marker eol
+      raw = slice-src src (Span (nat-to-u64-clamped label) (nat-to-u64-clamped eol) 1 1)
+      name = source-section-module-name entry-base raw
+      done = (name, start, stop, line + 1) : acc
+  in if stop > pos && stop < end then
+    scan-source-sections entry-base marker src stop (line-at src start stop (line + 1)) done
+  else reverse done
+
+split-source-sections: String -> Bytes -> List (String, Nat, Nat, Nat)
+split-source-sections entry-name src =
+  let marker = to-bytes "\n-- source: "
+      first = if match-range src 0 marker 1 (wrapping-sub-i64 (len-i64 marker) 1) then 0 else next-header src marker 0
+  in if first == len src then []
+    else scan-source-sections (path-basename entry-name) marker src first (line-at src 0 first 1) []
+
+-- Stop at the closer of two adjacent file boundaries. Compare their
+-- midpoint with the remaining bytes per task without rounding either
+-- side. Always rounding up can leave a tiny last task and give one
+-- worker an extra large file.
+close-section-group: Nat -> Nat -> Nat -> Nat -> List (String, Nat, Nat, Nat) -> Bool
+close-section-group size start remaining end rest = case rest of
+  [] -> True
+  (_, _, next-end, _) : _ ->
+    let here = saturating-sub end start
+        there = saturating-sub next-end start
+    in (here + there) * remaining >= 2 * saturating-sub size start
+
+-- Keep sections in source order so diagnostics and duplicate names are
+-- deterministic. Recompute the target after each cut.
+section-groups:
+  Nat -> Nat -> Nat -> List (String, Nat, Nat, Nat) ->
+  List (String, Nat, Nat, Nat) -> List (List (String, Nat, Nat, Nat)) ->
+  List (List (String, Nat, Nat, Nat))
+section-groups size start remaining sections group acc = case sections of
+  [] -> case group of
+    [] -> reverse acc
+    _ -> reverse (reverse group : acc)
+  first : rest -> case first of
+    (_, _, end, _) ->
+      if remaining > 1 && close-section-group size start remaining end rest then
+        section-groups size end (remaining - 1) rest [] (reverse (first : group) : acc)
+      else section-groups size start remaining rest (first : group) acc
+
+-- When there is no island to mask, copy the source just once per
+-- task. Both consumers read it without mutating it.
+section-sources: Bytes -> Bytes -> Option (String, Option String)
+section-sources src lex-src = case from-bytes src of
+  None -> None
+  Some text ->
+    if content-eq src lex-src then Some (text, None)
+    else case from-bytes lex-src of
+      None -> None
+      Some masked -> Some (text, Some masked)
+
+-- A body consults headers only in parse-module-block, to select its
+-- fixities. Record that input before flattening the layout wrapper.
+data SectionBody
+  | LocalBody: String -> List (String, Fix) -> List Module -> SectionBody
+  | RetryBody: SectionBody
+
+same-fixes: List (String, Fix) -> List (String, Fix) -> Bool
+same-fixes left right = case left of
+  [] -> case right of [] -> True; _ -> False
+  (x, Fix a p) : xs -> case right of
+    (y, Fix b q) : ys -> x == y && a == b && p == q && same-fixes xs ys
+    [] -> False
+
+-- Section tasks finish in any order. Collect in source order so the first
+-- lexical error and the precedence of duplicate module names are stable.
+collect-sections:
+  List (Result ErrorBundle (List SectionBody, List Module)) ->
+  List (List SectionBody) ->
+  List (List Module) ->
+  Result ErrorBundle (List SectionBody, List Module)
+collect-sections results groups headers = case results of
+  [] -> Ok (flatten-lists (reverse groups), flatten-lists (reverse headers))
+  Err bundle : _ -> Err bundle
+  Ok (bodies, modules) : rest -> collect-sections rest (bodies : groups) (modules : headers)
+
+-- Don't hand the tree back to the scheduler. Only ranges requiring a
+-- fresh parse enter the retry queue. Empty slots keep the original order.
+plan-sections:
+  (String -> List (String, Fix)) -> List (String, Nat, Nat, Nat) -> List SectionBody ->
+  List (Option (List Module)) -> List (String, Nat, Nat, Nat) ->
+  Option (List (Option (List Module)), List (String, Nat, Nat, Nat))
+plan-sections resolve sections bodies slots retry = case sections of
+  [] -> case bodies of
+    [] -> Some (reverse slots, reverse retry)
+    _ -> None
+  section : rest -> case bodies of
+    [] -> None
+    body : more -> case body of
+      LocalBody name fixes ms | same-fixes fixes (resolve name) ->
+        plan-sections resolve rest more (Some ms : slots) retry
+      _ -> plan-sections resolve rest more (None : slots) (section : retry)
+
+finish-sections: List (Option (List Module)) -> List (List Module) -> List (List Module) -> Option (List Module)
+finish-sections slots replacements acc = case slots of
+  [] -> case replacements of
+    [] -> Some (flatten-lists (reverse acc))
+    _ -> None
+  Some ms : rest -> finish-sections rest replacements (ms : acc)
+  None : rest -> case replacements of
+    [] -> None
+    ms : more -> finish-sections rest more (ms : acc)

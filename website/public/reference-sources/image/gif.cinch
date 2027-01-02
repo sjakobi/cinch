@@ -11,32 +11,43 @@
 -- The encoder writes GIF89a with a global palette when one is given, reusing
 -- it for frames whose palettes match it apart from the transparent entry.
 
-import text/lzw as lzw
-import image/raster as raster
-import data/string as string
 import data/bool as bool
-import data/nat as nat
 import data/bytes
 import data/bytes/build as build
 import data/int
 import data/list hiding (sum)
 import data/machine
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
-import data/result hiding (map, from)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, sb-finish, slice)
-import data/wide (simd-u8x16-splat, simd-u8x16-cmplt, simd-u8x16-movemask)
-import image/raster (PixelFormat, Indexed, Raster, raster, format, stride, pixel)
-import text/lzw (Lsb, UnexpectedLzwEnd, compress, LzwOverflow, decompress-bounded)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/nat as nat
+import data/result hiding (from, map)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-finish, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
+import data/wide (simd-u8x16-cmplt, simd-u8x16-movemask, simd-u8x16-splat)
+import image/raster (Indexed, PixelFormat, Raster, format, pixel, raster, stride)
+import image/raster as raster
+import text/lzw (Lsb, LzwOverflow, UnexpectedLzwEnd, compress, decompress-bounded)
+import text/lzw as lzw
 import text/show (nat-to-string)
 
 export Gif (..), gif, width, height, frames, loop, background-index, palette
 export Frame (..), frame, frame-raster, frame-left, frame-top, frame-delay, frame-disposal
 export Loop, GifLoopForever, GifPlayOnce, GifLoopTimes
-export Disposal, GifDisposalUnspecified, GifDisposalNone, GifDisposalBackground, GifDisposalPrevious, GifDisposalReserved
-export Error, BadHeader, Truncated, UnknownBlock, UnknownExtension, BadGraphicControl, FrameOutOfBounds
-export NoColorTable, BadLiteralWidth, NotEnoughData, TooMuchData, BadPixel, BadImageData, MissingImage
+export Disposal, GifDisposalUnspecified, GifDisposalNone, GifDisposalBackground,
+  GifDisposalPrevious, GifDisposalReserved
+export Error, BadHeader, Truncated, UnknownBlock, UnknownExtension, BadGraphicControl,
+  FrameOutOfBounds
+export NoColorTable, BadLiteralWidth, NotEnoughData, TooMuchData, BadPixel, BadImageData,
+  MissingImage
 export NoFrames, EmptyPalette, PaletteTooLarge, NotIndexed, TooLarge, LoopTooLarge, error-message
-export EncodeOptions (..), encode-options, encode-options-with-palette, quantize-raster, encode-raster
+export EncodeOptions (..), encode-options, encode-options-with-palette, quantize-raster,
+  encode-raster
 export gif-decode, decode-all, config, encode, encode-all
 
 -- ---------------------------------------------------------------------
@@ -880,4 +891,3 @@ encode-raster: EncodeOptions -> Raster -> Result Error Bytes
 encode-raster opts src = case quantize-raster opts src of
   Err e -> Err e
   Ok indexed -> encode indexed
-

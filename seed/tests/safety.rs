@@ -49,9 +49,10 @@ fn check_with(
 
 /// The safety report of a checked source under the native profile.
 fn check_report(src: &str) -> SafetyReport {
-    check_with(src, &TargetProfile::native())
+    cinch::driver::check_sources_full_report(src, "<test>")
         .unwrap_or_else(|e| panic!("check failed: {e}"))
         .2
+        .safety
 }
 
 /// The safety report of a checked source under the `jpl` profile.
@@ -423,27 +424,21 @@ fn no_alloc_names_the_constructor() {
 
 #[test]
 fn alloc_once_allows_one_site_and_names_the_violation() {
+    // Scoped `#[allow(alloc)]` on a cold error branch inside `#[no-alloc]` verifies cleanly.
     let src = common::cinch_corpus::source("safety", "alloc_once_allows_one_site_and_names_the_violation");
     let report = check_report(src);
-    assert_row(&report, "Main.wrap", "alloc=once", "verified (1 allocation site(s) run per call)");
+    assert_row(&report, "main.checked-wrap", "no-alloc", "verified");
+    // Unexempted allocation inside `#[no-alloc]` is rejected.
     expect_err(
-        "alloc-once-two-sites",
+        "no-alloc-unexempted-branch",
         common::cinch_corpus::source("safety", "alloc_once_allows_one_site_and_names_the_violation_2"),
-        &[
-            "`#[alloc \"once\"]` on Main.two",
-            "asserts the initialization pattern (JPL rule 3)",
-            "the constructor `Cons` is constructed here as well",
-            "at most 1 allocation site(s) run per call",
-        ],
+        &["no-alloc"],
     );
+    // Legacy `#[alloc("once")]` is retired and rejected cleanly.
     expect_err(
-        "alloc-once-under-closure",
+        "legacy-alloc-once-retired",
         common::cinch_corpus::source("safety", "alloc_once_allows_one_site_and_names_the_violation_3"),
-        &[
-            "`#[alloc \"once\"]` on Main.mk",
-            "asserts the initialization pattern (JPL rule 3)",
-            "is constructed under a closure here",
-        ],
+        &["alloc"],
     );
 }
 

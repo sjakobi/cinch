@@ -12,6 +12,7 @@ import net/http/v3/conn (
   init-quic-streams, poll-quic)
 import net/http/v3/spec
 import net/quic/conn as quic-conn
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-h3-frame-hot: I64 -> I64 -> [MVar] U32

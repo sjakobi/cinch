@@ -1,0 +1,27 @@
+module Bridge
+  import Api (apply, twice, choose, decide, relay, reduce, discard, remote)
+  export apply, twice, choose, decide, relay, reduce, discard, remote
+module Client
+  import Bridge as a
+  #[diverges]
+  spin: Bool -> Bool
+  spin flag = spin flag
+
+  #[diverges]
+  step: Nat -> Nat -> Nat
+  step a b = step a b
+
+  #[deny(undeclared-diverges)]
+  test: Bool -> Bool
+  test y =
+    let first = a/apply (\x -> if x then x else spin x) True in
+    let repeated = a/twice (\x -> if x then x else spin x) True in
+    let skipped = a/choose (\x -> False) spin y in
+    let mirrored = a/decide (\x -> False) spin y in
+    let reordered = a/relay y spin (\x -> False) in
+    let folded = a/reduce 0 Nil step in
+    let remote = a/discard a/remote y in
+    a/discard spin y
+module main
+  main: Int
+  main = 0

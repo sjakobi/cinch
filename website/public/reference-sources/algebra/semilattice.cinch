@@ -10,8 +10,8 @@
 -- Reusing `<>` and `mempty` avoids inventing separate `bot`/`join`/`leq` method names
 -- and matches Cinch's no-superbundle algebra convention (`Algebra.Monoid`, `Algebra.Commutative`).
 
-import algebra/semigroup
 import algebra/monoid
+import algebra/semigroup
 import relation/eq (Eq)
 
 export Semilattice, witness, is-at-least

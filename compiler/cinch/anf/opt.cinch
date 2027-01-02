@@ -21,20 +21,21 @@
 --      directory intervals via linear `(ColBuilder idx a) %1 -> freeze-col`.
 
 import cinch/anf/slab (
-  AnfClauseRow, AnfDefRow, AnfNodeId, AnfSlab, ClauseId, DefId, anf-alt-is-pvar, anf-gflag-foreign,
-  anf-gflag-method, anf-gflag-plain-use, anf-hflag-allocates, anf-hflag-is-ev, anf-hflag-is-spawn,
-  anf-hflag-plain-local, anf-node-id-raw, anf-slab-a, anf-slab-arity, anf-slab-aux, anf-slab-b,
-  anf-slab-clause, anf-slab-clause-count, anf-slab-def, anf-slab-def-count, anf-slab-extra,
-  anf-slab-flags, anf-slab-node-count, anf-slab-span, anf-slab-sub-start, anf-slab-tag,
-  anf-slab-type, anf-tag-alt, anf-tag-app, anf-tag-ctor, anf-tag-global, anf-tag-if, anf-tag-join,
-  anf-tag-lambda, anf-tag-let, anf-tag-lit, anf-tag-local, anf-tag-prim, anf-tag-proj,
-  anf-tag-region, anf-tag-switch, no-local-u32, unpack-def-clause-len, unpack-def-max-local
+  AnfClauseRow, AnfDefRow, AnfNodeId, AnfSlab, ClauseId, DefId, anf-alt-is-pvar, anf-cflag-directed,
+  anf-gflag-foreign, anf-gflag-method, anf-gflag-plain-use, anf-hflag-allocates, anf-hflag-is-ev,
+  anf-hflag-is-spawn, anf-hflag-plain-local, anf-node-id-raw, anf-slab-a, anf-slab-arity,
+  anf-slab-aux, anf-slab-b, anf-slab-clause, anf-slab-clause-count, anf-slab-def,
+  anf-slab-def-count, anf-slab-extra, anf-slab-flags, anf-slab-node-count, anf-slab-span,
+  anf-slab-sub-start, anf-slab-tag, anf-slab-type, anf-tag-alt, anf-tag-app, anf-tag-ctor,
+  anf-tag-global, anf-tag-if, anf-tag-join, anf-tag-lambda, anf-tag-let, anf-tag-lit,
+  anf-tag-local, anf-tag-prim, anf-tag-proj, anf-tag-region, anf-tag-switch, no-local-u32,
+  unpack-def-clause-len, unpack-def-max-local
 )
 import cinch/soa/index (ExtraPool, MkNodeHeader, NodeHeader, extra-get, extra-push-all)
 import cinch/soa/storable (
   ArenaIndex, ColBuilder, CompactSpan, PackedCol, Storable, cbuild-length-keep, cbuild-push,
-  cbuild-with-capacity, freeze-col, idx-to-u64, pcol-empty, pcol-get-or, pcol-length, pcol-push,
-  pcol-set, pcol-with-capacity
+  cbuild-push-only, cbuild-to-packed, cbuild-with-capacity, freeze-col, idx-to-u64, pcol-empty, pcol-get-or, pcol-length, pcol-push,
+  pcol-replicate, pcol-set, pcol-with-capacity
 )
 import cinch/soa/sym-pool (
   SymPool, sflag-concurrency, sflag-par, sflag-val-op, sflag-view-proxy, sym-pool-flags-u32,
@@ -102,40 +103,11 @@ pcol-put col k val =
       None -> pcol-empty
   else col
 
-fill-pcol-u32: U32 -> U32 -> U32 -> PackedCol AnfNodeId U32 -> PackedCol AnfNodeId U32
-fill-pcol-u32 cur lim val col =
+identity-remap: U32 -> U32 -> (ColBuilder AnfNodeId U32) %1 -> PackedCol AnfNodeId U32
+identity-remap cur lim col =
   if lt-u32 cur lim then
-    let (col1, _) = pcol-push col val
-    in fill-pcol-u32 (wrapping-add-u32 cur 1) lim val col1
-  else col
-
-fill-id-pcol-u32: U32 -> U32 -> PackedCol AnfNodeId U32 -> PackedCol AnfNodeId U32
-fill-id-pcol-u32 cur lim col =
-  if lt-u32 cur lim then
-    let (col1, _) = pcol-push col cur
-    in fill-id-pcol-u32 (wrapping-add-u32 cur 1) lim col1
-  else col
-
-fill-pcol-u8: U32 -> U32 -> U8 -> PackedCol AnfNodeId U8 -> PackedCol AnfNodeId U8
-fill-pcol-u8 cur lim val col =
-  if lt-u32 cur lim then
-    let (col1, _) = pcol-push col val
-    in fill-pcol-u8 (wrapping-add-u32 cur 1) lim val col1
-  else col
-
-fill-u64-pcol-u8: U32 -> U32 -> U8 -> PackedCol U64 U8 -> PackedCol U64 U8
-fill-u64-pcol-u8 cur lim val col =
-  if lt-u32 cur lim then
-    let (col1, _) = pcol-push col val
-    in fill-u64-pcol-u8 (wrapping-add-u32 cur 1) lim val col1
-  else col
-
-fill-u64-pcol-u32: U32 -> U32 -> U32 -> PackedCol U64 U32 -> PackedCol U64 U32
-fill-u64-pcol-u32 cur lim val col =
-  if lt-u32 cur lim then
-    let (col1, _) = pcol-push col val
-    in fill-u64-pcol-u32 (wrapping-add-u32 cur 1) lim val col1
-  else col
+    identity-remap (wrapping-add-u32 cur 1) lim (cbuild-push-only col cur)
+  else cbuild-to-packed col
 
 extra-u32: ExtraPool -> U32 -> U32
 extra-u32 epool idx = case extra-get epool (u32-to-u64 idx) of
@@ -161,10 +133,11 @@ node-is-const-bool-leaf slab raw =
   let
     nid = AnfNodeId raw
     tag = anf-slab-tag slab nid
-  in if eq-u8 tag anf-tag-ctor && eq-u32 (anf-slab-b slab nid) 0 then
+    flags = anf-slab-flags slab nid
+  in if eq-u8 tag anf-tag-ctor && eq-u32 (anf-slab-b slab nid) 0 && eq-u8 (bit-and-u8 flags anf-cflag-directed) 0 then
     let aux = anf-slab-aux slab nid
     in eq-u32 aux sym-raw-true || eq-u32 aux sym-raw-false
-  else if eq-u8 tag anf-tag-global && ne-u8 (bit-and-u8 (anf-slab-flags slab nid) anf-gflag-plain-use) 0 then
+  else if eq-u8 tag anf-tag-global && ne-u8 (bit-and-u8 flags anf-gflag-plain-use) 0 then
     let a = anf-slab-a slab nid
     in eq-u32 a sym-raw-true || eq-u32 a sym-raw-false
   else False
@@ -282,9 +255,9 @@ build-def-bind-table slab drow =
     max-loc = wrapping-add-u32 (wrapping-u64-to-u32 (u16-to-u64 (unpack-def-max-local drow))) 1
     cap = u32-to-u64 max-loc
     init = DefBindTable {
-      dbt-kind = fill-u64-pcol-u8 0 max-loc bkind-unbound (pcol-with-capacity cap),
-      dbt-let-node = fill-u64-pcol-u32 0 max-loc 0 (pcol-with-capacity cap),
-      dbt-let-rhs = fill-u64-pcol-u32 0 max-loc 0 (pcol-with-capacity cap),
+      dbt-kind = pcol-replicate cap bkind-unbound,
+      dbt-let-node = pcol-replicate cap 0,
+      dbt-let-rhs = pcol-replicate cap 0,
     }
     cl-start = drow.adef-clause-start
     cl-len = wrapping-u64-to-u32 (u16-to-u64 (unpack-def-clause-len drow))
@@ -495,12 +468,14 @@ forward-def-nodes full-mode slab syms pbids btbl cur-raw lim-raw st =
           in forward-def-nodes full-mode slab syms pbids btbl (wrapping-add-u32 cur-raw 1) lim-raw st1
         else if eq-u8 tag anf-tag-ctor then
           let
+            is-directed = ne-u8 (bit-and-u8 flags anf-cflag-directed) 0
             bv =
-              if eq-u32 b 0 && eq-u32 aux sym-raw-true then bval-true
+              if is-directed then bval-unknown
+              else if eq-u32 b 0 && eq-u32 aux sym-raw-true then bval-true
               else if eq-u32 b 0 && eq-u32 aux sym-raw-false then bval-false
               else bval-unknown
             ni =
-              if has-bad-hflag then ninfo-none
+              if has-bad-hflag || is-directed then ninfo-none
               else if eq-u32 b 0 && (eq-u32 aux sym-raw-true || eq-u32 aux sym-raw-false) then ninfo-pure-sync
               else if eq-u32 b 0 then
                 if sym-has-preamble-effect syms aux then ninfo-none else ninfo-pure
@@ -731,7 +706,8 @@ sweep-live-reverse slab remap rem live =
           else if eq-u8 tag anf-tag-prim then
             mark-extra-children-live epool remap b (wrapping-add-u32 b ext) live
           else if eq-u8 tag anf-tag-ctor then
-            if gt-u32 b 0 then mark-extra-children-live epool remap a (wrapping-add-u32 a b) live else live
+            let live-h = if ne-u8 (bit-and-u8 (anf-slab-flags slab nid) anf-cflag-directed) 0 then mark-node-live remap ext live else live in
+            if gt-u32 b 0 then mark-extra-children-live epool remap a (wrapping-add-u32 a b) live-h else live-h
           else if eq-u8 tag anf-tag-switch then
             let live-scrut = if eq-u32 aux 1 then live else mark-node-live remap a live
             in mark-extra-children-live epool remap b (wrapping-add-u32 b ext) live-scrut
@@ -844,12 +820,16 @@ compact-nodes-range slab remap subst-local live cur-raw lim-raw acc =
                   (ep1, rng) = extra-push-all epool ws
                 in (aux0, a0, rng.start, rng.len, ms, ep1)
               else if eq-u8 tag anf-tag-ctor then
-                if gt-u32 b0 0 then
+                let
+                  is-dir = ne-u8 (bit-and-u8 flags anf-cflag-directed) 0
+                  mext = if is-dir then map-new-id remap new-id ext0 else ext0
+                  base-sub = if is-dir then min-u32 out-raw (sub-of-new new-sub mext) else out-raw
+                in if gt-u32 b0 0 then
                   let
-                    (ws, ms) = remap-extra-children epool remap new-id new-sub a0 (wrapping-add-u32 a0 b0) out-raw Nil
+                    (ws, ms) = remap-extra-children epool remap new-id new-sub a0 (wrapping-add-u32 a0 b0) base-sub Nil
                     (ep1, rng) = extra-push-all epool ws
-                  in (aux0, rng.start, rng.len, ext0, ms, ep1)
-                else (aux0, a0, b0, ext0, out-raw, epool)
+                  in (aux0, rng.start, rng.len, mext, ms, ep1)
+                else (aux0, a0, b0, mext, base-sub, epool)
               else if eq-u8 tag anf-tag-switch then
                 if eq-u32 aux0 1 then
                   let
@@ -1008,10 +988,10 @@ run-anf-optimizer full-mode syms slab =
       cap = u32-to-u64 n-nodes
       pbids = build-prim-bool-ids syms
       init-st = ForwardState {
-        fs-remap = fill-id-pcol-u32 0 n-nodes (pcol-with-capacity cap),
-        fs-bval = fill-pcol-u8 0 n-nodes bval-unknown (pcol-with-capacity cap),
-        fs-ninfo = fill-pcol-u8 0 n-nodes ninfo-none (pcol-with-capacity cap),
-        fs-subst-local = fill-pcol-u32 0 n-nodes no-local-u32 (pcol-with-capacity cap),
+        fs-remap = identity-remap 0 n-nodes (cbuild-with-capacity cap),
+        fs-bval = pcol-replicate cap bval-unknown,
+        fs-ninfo = pcol-replicate cap ninfo-none,
+        fs-subst-local = pcol-replicate cap no-local-u32,
         fs-changed = False,
       }
       done-st = forward-all-defs full-mode slab syms pbids 0 n-defs init-st
@@ -1034,7 +1014,7 @@ run-anf-optimizer full-mode syms slab =
               ca-sub-start = cbuild-with-capacity cap,
               ca-spans = cbuild-with-capacity cap,
               ca-epool = slab.anf-extra-pool,
-              ca-new-id = fill-pcol-u32 0 n-nodes 0 (pcol-with-capacity cap),
+              ca-new-id = pcol-replicate cap 0,
               ca-new-sub = pcol-with-capacity cap,
             }
             def-col0 = cbuild-with-capacity (u32-to-u64 n-defs)

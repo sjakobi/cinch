@@ -7,23 +7,33 @@
 -- padding bits in bit strings, minimal object identifier arcs and no trailing
 -- data. Encoding produces DER, sorting the members of a set by their encodings.
 
-import data/string as string
-import data/nat as nat
 import data/bool as bool
 import data/bytes
 import data/bytes/build as build
 import data/int
 import data/list
 import data/machine
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/nat as nat
 import data/result hiding (map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare, slice)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new, slice
+)
+import data/string as string
 
-export Asn1, Asn1Boolean, Asn1Integer, Asn1Enumerated, Asn1BitString, Asn1OctetString, Asn1Null, Asn1Oid, Asn1String, Asn1UtcTime, Asn1GeneralizedTime, Asn1Sequence, Asn1Set, Asn1Member, Asn1End, Asn1Raw
+export Asn1, Asn1Boolean, Asn1Integer, Asn1Enumerated, Asn1BitString, Asn1OctetString, Asn1Null,
+  Asn1Oid, Asn1String, Asn1UtcTime, Asn1GeneralizedTime, Asn1Sequence, Asn1Set, Asn1Member, Asn1End,
+  Asn1Raw
 export sequence, set, members
 export Error, Truncated, BadLength, BadContent, TrailingData, error-message
 export decode, encode, explicit, implicit
-export tag-utf8-string, tag-printable-string, tag-ia5-string, tag-numeric-string, tag-t61-string, tag-bmp-string
+export tag-utf8-string, tag-printable-string, tag-ia5-string, tag-numeric-string, tag-t61-string,
+  tag-bmp-string
 export class-universal, class-application, class-context, class-private, time-seconds
 
 -- | Universal tag of UTF8String.

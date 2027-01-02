@@ -22,16 +22,17 @@
 -- machine scalars keep their explicit overflow families and get no
 -- `Semiring` instance).
 
+import algebra/arithmetic
+import algebra/semiring hiding (add, mul)
 import data/core
 import data/enum
-import algebra/arithmetic
-import algebra/semiring hiding (mul, add)
 import data/hash
 
 export add, sub, mul, div, rem, cmp, from-i64, to-i64, from-int, to-int
-export checked-div, checked-rem, saturating-sub, saturating-sub-bounded, checked-sub, checked-from-i64, checked-to-i64
-export add-comm, add-assoc, add-zero-left, add-zero-right, mul-comm, mul-assoc, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, mul-distrib, zero-le, succ-pos, succ-ne-zero
-
+export checked-div, checked-rem, saturating-sub, saturating-sub-bounded, checked-sub,
+  checked-from-i64, checked-to-i64
+export add-comm, add-assoc, add-zero-left, add-zero-right, mul-comm, mul-assoc, mul-one-left,
+  mul-one-right, mul-zero-left, mul-zero-right, mul-distrib, zero-le, succ-pos, succ-ne-zero
 
 -- The mathematical `Nat` and `Int` (primitive types specification,
 -- section 1): boxed bignums, distinct from every machine scalar.

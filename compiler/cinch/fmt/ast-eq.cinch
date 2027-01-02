@@ -14,7 +14,7 @@ import cinch/ast (
   DStageBranch, DStageEmit, DStageEmitValue, DStageLet, DStatic, DTestAttr, DTypeFamily,
   DTypeInstance, DTypeSlots, DUnmodeled, DUnpackFields, DUnrollHint, DUpgrade, DWrapperLayout, Decl,
   Expr, TypeExpr, ExportFull, ExportItem, ExportModule, ExportName, FactCell, FactPayload, FactRow, HotpatchSpec,
-  MachineSyntax, MetaAttr, MetaDecl, MetaFact, MetaFnEq, MetaFnSig, MetaLattice, MetaLint, MetaRule,
+  MachineSyntax, MetaAttr, MetaDecl, MetaFact, MetaFnEq, MetaFnSig, MetaInsert, MetaLattice, MetaLint, MetaRule,
   MetaSnapshot, MetaTable, MetaTest, MetaUse, MkHotpatchSpec, MkMachineSyntax, MkRefinesSyntax,
   MkUpgradeSyntax, Module, MutateCheckKind, MutatePluginKind, MutateSkipKind, PrimBody, Program,
   RefinesSyntax, RewriteJustification, RewriteLaw, RewriteSyntax, RewriteTerm, TypeFamilyEq,
@@ -175,6 +175,8 @@ meta-decl-json md = case md of
       , opt-str-json tbl
       , opt-expr-json src
       ]
+  MetaInsert _ sc tbl-expr rows-expr ->
+    jarr-list [JStr "MetaInsert", JBool sc, source-identity-expr tbl-expr, source-identity-expr rows-expr]
 
 contract-clause-json: ContractClause -> Json
 contract-clause-json c = case c of

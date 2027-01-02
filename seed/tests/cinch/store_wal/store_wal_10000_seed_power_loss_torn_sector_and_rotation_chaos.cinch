@@ -15,6 +15,7 @@ import engine/sim
 import prim/atomic
 import store/wal/format
 import store/wal/engine (
+import mem/heap (no-alloc)
   DiskOps, sim-disk-ops, reactor-disk-ops, Engine, destroy, init-segment, durable-lsn, staged-lsn,
   write-offset, segment-id, batch-count, rotation-count, append-dma, stage-reset, group-commit,
   flush-unfsynced, recover, recover-with)

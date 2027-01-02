@@ -226,6 +226,7 @@ term st expr = case expr of
   EHandler s ty body -> case walk [] st ty of (next, value) -> one next (EHandler s value) body
   EWithRepr s ty name body -> case walk [] st ty of (next, value) -> one next (EWithRepr s value name) body
   EForget s ty body -> case walk [] st ty of (next, value) -> one next (EForget s value) body
+  EAttr s attr body -> one st (EAttr s attr) body
   EIf s test yes no -> case term st test of (next, t) -> two next (EIf s t) yes no
   ERecordInit s fields (Some value) rest -> case term st value of
     (next, v) -> one next (ERecordInit s fields (Some v)) rest
@@ -367,10 +368,75 @@ index-header table d = case d of
   DInterface sp _ _ doc -> import-headers sp table (field "type_slots" (field "exports" doc))
   _ -> table
 
+type-has-named-slot: TypeExpr -> Bool
+type-has-named-slot ty = case ty of
+  TNamed _ _ _ _ -> True
+  TNegate _ x -> type-has-named-slot x
+  TIndexLambda _ _ body -> type-has-named-slot body
+  TProj _ base _ -> type-has-named-slot base
+  TApp _ h args -> type-has-named-slot h || type-has-named-slot args
+  TArg _ a b -> type-has-named-slot a || type-has-named-slot b
+  TBound _ _ a b -> type-has-named-slot a || type-has-named-slot b
+  TFun _ a b -> type-has-named-slot a || type-has-named-slot b
+  TFunEff _ a row b -> type-has-named-slot a || type-has-named-slot row || type-has-named-slot b
+  TForall _ binders body -> type-has-named-slot binders || type-has-named-slot body
+  TQuantifier _ _ _ a b -> type-has-named-slot a || type-has-named-slot b
+  TUsing _ a b -> type-has-named-slot a || type-has-named-slot b
+  TRow _ items _ -> type-has-named-slot items
+  TTuple _ items -> type-has-named-slot items
+  TList _ items -> type-has-named-slot items
+  TUsageArrow _ _ body -> type-has-named-slot body
+  TUnpackField _ _ body -> type-has-named-slot body
+  TAttrField _ _ body -> type-has-named-slot body
+  TEvidenceField _ _ body -> type-has-named-slot body
+  TMultishotOp _ body -> type-has-named-slot body
+  TRefined _ a b -> type-has-named-slot a || type-has-named-slot b
+  TInfix _ _ a b -> type-has-named-slot a || type-has-named-slot b
+  TSigma _ _ a b -> type-has-named-slot a || type-has-named-slot b
+  TExists _ _ a b -> type-has-named-slot a || type-has-named-slot b
+  TVia _ base _ -> type-has-named-slot base
+  _ -> False
+
+field-has-named-slot: (String, TypeExpr) -> Bool
+field-has-named-slot item = case item of
+  (_, ty) -> type-has-named-slot ty
+
+family-eq-has-named-slot: TypeFamilyEq -> Bool
+family-eq-has-named-slot eq = case eq of
+  TypeFamilyEq _ _ lhs rhs -> type-has-named-slot lhs || type-has-named-slot rhs
+
+#[diverges]
+decl-has-named-slot: Decl -> Bool
+decl-has-named-slot d = case d of
+  DEffect _ _ _ ops -> any field-has-named-slot ops
+  DOpenData _ _ _ _ cs -> any field-has-named-slot cs
+  DExtend _ _ cs -> any field-has-named-slot cs
+  DTypeInstance _ _ lhs rhs -> type-has-named-slot lhs || type-has-named-slot rhs
+  DDataInstance _ _ lhs cs -> type-has-named-slot lhs || any field-has-named-slot cs
+  DProp _ _ _ ty -> type-has-named-slot ty
+  DStatic _ _ ty _ _ -> type-has-named-slot ty
+  DSig _ _ ty -> type-has-named-slot ty
+  DMethod _ _ _ ty -> type-has-named-slot ty
+  DRecord _ _ _ fs -> any field-has-named-slot fs
+  DData _ _ _ cs -> any field-has-named-slot cs
+  DCodata _ _ _ fs -> any field-has-named-slot fs
+  DTypeFamily _ _ _ _ _ eqs -> any family-eq-has-named-slot eqs
+  DTypeSlots _ _ _ _ -> True
+  DForeign _ _ _ _ _ ty -> type-has-named-slot ty
+  DPrim _ _ ty _ _ -> type-has-named-slot ty
+  DClass _ _ _ members -> any decl-has-named-slot (decls-of members)
+  DInstance _ _ _ _ target members -> type-has-named-slot target || any decl-has-named-slot (decls-of members)
+  DProof _ inner -> decl-has-named-slot inner
+  DSpec _ inner -> decl-has-named-slot inner
+  DCorec _ inner -> decl-has-named-slot inner
+  _ -> False
+
 #[diverges]
 lower-slots: list/List Decl -> (list/List Decl, list/List Diagnostic)
 lower-slots decls =
   let headers = foldl index-header empty decls
-      start = Scope headers [] False 0 [] [] []
-      (done, expanded) = map-accum lower start decls
-  in (expanded, reverse done.errors)
+  in if hash-map/is-empty headers && not (any decl-has-named-slot decls) then (decls, [])
+     else
+       let start = Scope headers [] False 0 [] [] []
+           (done, expanded) = map-accum lower start decls
+       in (expanded, reverse done.errors)

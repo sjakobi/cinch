@@ -1,0 +1,48 @@
+-- expect: run 42
+import data/machine
+
+foreign import ccall "cinch.runtime.atomicNew" cell-new: I64 -> [MVar] AtomicCell
+foreign import ccall "cinch.runtime.atomicLoad" cell-load: AtomicCell -> I64 -> [MVar] I64
+foreign import ccall "cinch.runtime.atomicStore" cell-store: AtomicCell -> I64 -> I64 -> [MVar] Unit
+foreign import ccall "cinch.runtime.atomicSwap" cell-swap: AtomicCell -> I64 -> I64 -> [MVar] I64
+foreign import ccall "cinch.runtime.atomicFetchAdd" cell-fetch-add: AtomicCell -> I64 -> I64 -> [MVar] I64
+foreign import ccall "cinch.runtime.atomicFetchSub" cell-fetch-sub: AtomicCell -> I64 -> I64 -> [MVar] I64
+foreign import ccall "cinch.runtime.atomicFetchAnd" cell-fetch-and: AtomicCell -> I64 -> I64 -> [MVar] I64
+foreign import ccall "cinch.runtime.atomicFetchOr" cell-fetch-or: AtomicCell -> I64 -> I64 -> [MVar] I64
+foreign import ccall "cinch.runtime.atomicFetchXor" cell-fetch-xor: AtomicCell -> I64 -> I64 -> [MVar] I64
+foreign import ccall "cinch.runtime.atomicCas" cell-cas: AtomicCell -> I64 -> I64 -> I64 -> I64 -> [MVar] Bool
+foreign import ccall "cinch.runtime.atomicFence" cell-fence: I64 -> [MVar] Unit
+
+-- Capture a cell past the end of its allocating scope.
+new-reader: I64 -> [MVar] (I64 -> [MVar] I64)
+new-reader value = do
+  cell <- cell-new value
+  cell-load cell
+
+#[decreases(n)]
+bump: AtomicCell -> I64 -> [MVar] I64
+bump cell n =
+  if n < 1 then 0
+  else do
+    _ <- cell-fetch-add cell 1 0
+    bump cell (wrapping-sub-i64 n 1)
+
+main: [MVar] Int
+main = do
+  reader <- new-reader 17
+  captured <- reader 1
+  cell <- cell-new 0
+  _ <- bump cell 1000
+  count <- cell-load cell 1
+  _ <- cell-store cell 2 2
+  a <- cell-swap cell 3 4
+  b <- cell-fetch-sub cell 2 3
+  c <- cell-fetch-or cell 6 2
+  d <- cell-fetch-xor cell 3 1
+  e <- cell-fetch-and cell 0 0
+  miss <- cell-cas cell 1 9 3 1
+  hit <- cell-cas cell 0 23 2 1
+  _ <- cell-fence 4
+  final <- cell-load cell 0
+  if captured == 17 && count == 1000 && a == 2 && b == 3 && c == 1
+    && d == 7 && e == 4 && not miss && hit && final == 23 then 42 else 1

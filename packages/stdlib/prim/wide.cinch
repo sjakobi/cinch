@@ -3135,7 +3135,7 @@ prim wide-xor-mask-dma-hw: I64 -> U64 -> U32 -> [MVar] U64
     ret i64 0
   }
 
-#[no-alloc]
+-- Zero-allocation DMA helpers (below `mem/heap` in the stdlib DAG; inferred zero-alloc).
 #[decreases(len - idx)]
 wide-xor-mask-tail-bytes: I64 -> U64 -> U64 -> U32 -> [MVar] Unit
 wide-xor-mask-tail-bytes addr idx len mask =
@@ -3148,7 +3148,6 @@ wide-xor-mask-tail-bytes addr idx len mask =
     wide-raw-store-u8 p (bit-xor-u8 b mb)
     wide-xor-mask-tail-bytes addr (wrapping-add-u64 idx 1) len mask
 
-#[no-alloc]
 #[decreases(len - idx)]
 wide-xor-mask-vec16: I64 -> U64 -> U64 -> U128 -> U32 -> [MVar] Unit
 wide-xor-mask-vec16 addr idx len vmask mask =
@@ -3175,7 +3174,6 @@ wide-xor-mask-vec16 addr idx len vmask mask =
 -- | XOR `[addr, addr + len)` in place with repeating little-endian 4-byte `mask`.
 -- Automatically dispatches across SME2 (512-bit), SVE, AVX-512F, AVX2, and 128-bit NEON/SSE2.
 #[multiversion]
-#[no-alloc]
 wide-xor-mask-dma: I64 -> U64 -> U32 -> [MVar] Unit
 wide-xor-mask-dma addr len mask = do
   done <- wide-xor-mask-dma-hw addr len mask
@@ -3238,7 +3236,6 @@ prim wide-find-byte-dma-hw: I64 -> U64 -> U8 -> [MVar] U64
     ret i64 -1
   }
 
-#[no-alloc]
 #[decreases(len - idx)]
 wide-find-byte-tail: I64 -> U64 -> U64 -> U8 -> [MVar] U64
 wide-find-byte-tail addr idx len needle =
@@ -3248,7 +3245,6 @@ wide-find-byte-tail addr idx len needle =
     if eq-u8 b needle then idx
       else wide-find-byte-tail addr (wrapping-add-u64 idx 1) len needle
 
-#[no-alloc]
 #[decreases(len - idx)]
 wide-find-byte-vec16: I64 -> U64 -> U64 -> U128 -> U8 -> [MVar] U64
 wide-find-byte-vec16 addr idx len vneedle needle =
@@ -3270,7 +3266,6 @@ wide-find-byte-vec16 addr idx len vneedle needle =
 -- | Find the first byte equal to `needle` in `[addr, addr + len)`, returning `len` if absent.
 -- Automatically dispatches across SME2 (512-bit), SVE, AVX-512BW, AVX2, and 128-bit NEON/SSE2.
 #[multiversion]
-#[no-alloc]
 wide-find-byte-dma: I64 -> U64 -> U8 -> [MVar] U64
 wide-find-byte-dma addr len needle = do
   hw <- wide-find-byte-dma-hw addr len needle
@@ -3342,32 +3337,27 @@ prim wide-chacha20-xor-blocks-dma-hw: I64 -> I64 -> I64 -> U64 -> U32 -> [MVar] 
     ret i64 0
   }
 
-#[no-alloc]
 cc-u128-rotl32: U128 -> U32 -> U128
 cc-u128-rotl32 v n = simd-u32x4-rotl v n
 
-#[no-alloc]
 cc-u128-shuf1: U128 -> U128
 cc-u128-shuf1 v =
   let lo = wide-shr-u128 v 32 in
   let hi = wide-shl-u128 v 96 in
   wide-or-u128 lo hi
 
-#[no-alloc]
 cc-u128-shuf2: U128 -> U128
 cc-u128-shuf2 v =
   let lo = wide-shr-u128 v 64 in
   let hi = wide-shl-u128 v 64 in
   wide-or-u128 lo hi
 
-#[no-alloc]
 cc-u128-shuf3: U128 -> U128
 cc-u128-shuf3 v =
   let lo = wide-shr-u128 v 96 in
   let hi = wide-shl-u128 v 32 in
   wide-or-u128 lo hi
 
-#[no-alloc]
 #[decreases(rem - off)]
 cc-xor-partial-word: I64 -> U64 -> U64 -> U32 -> [MVar] Unit
 cc-xor-partial-word ptr off rem word =
@@ -3380,7 +3370,6 @@ cc-xor-partial-word ptr off rem word =
     wide-raw-store-u8 p (bit-xor-u8 b wb)
     cc-xor-partial-word ptr (wrapping-add-u64 off 1) rem word
 
-#[no-alloc]
 cc-xor-row-partial: I64 -> U64 -> U128 -> [MVar] Unit
 cc-xor-row-partial ptr rem row =
   if eq-u64 rem 0 then ()
@@ -3410,7 +3399,6 @@ cc-xor-row-partial ptr rem row =
                 let p3 = wrapping-add-i64 ptr 12
                 cc-xor-partial-word p3 0 r3 w3
 
-#[no-alloc]
 #[decreases(n)]
 cc-block-rounds: U32 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> U128 -> I64 -> U64 -> [MVar] Unit
 cc-block-rounds n r0 r1 r2 r3 s0 s1 s2 s3 out-ptr rem =
@@ -3468,7 +3456,6 @@ cc-block-rounds n r0 r1 r2 r3 s0 s1 s2 s3 out-ptr rem =
     let d3u = cc-u128-shuf1 d3 in
     cc-block-rounds (wrapping-sub-u32 n 1) a3 b3u c3u d3u s0 s1 s2 s3 out-ptr rem
 
-#[no-alloc]
 #[decreases(rem)]
 cc-baseline-loop: U128 -> U128 -> U128 -> U32 -> U32 -> U32 -> U32 -> I64 -> U64 -> [MVar] Unit
 cc-baseline-loop s0 s1 s2 ctr n0 n1 n2 buf rem =
@@ -3484,7 +3471,6 @@ cc-baseline-loop s0 s1 s2 ctr n0 n1 n2 buf rem =
 -- Automatically dispatches across SME2 (512-bit 16-block + `xar`), SME1, SVE, AVX-512F (16-block),
 -- AVX2 (8-block), and 128-bit NEON/SSE2 portable baseline.
 #[multiversion]
-#[no-alloc]
 wide-chacha20-xor-blocks-dma: I64 -> I64 -> I64 -> U64 -> U32 -> [MVar] Unit
 wide-chacha20-xor-blocks-dma key-ptr nonce-ptr buf-ptr len ctr0 = do
   done <- wide-chacha20-xor-blocks-dma-hw key-ptr nonce-ptr buf-ptr len ctr0
@@ -3534,7 +3520,6 @@ prim wide-vaes4x-round-hw: I64 -> I64 -> I64 -> [MVar] U32
 
 -- | Compute 4 parallel 128-bit AES encryption rounds from `state-ptr` and `rk-ptr` into `out-ptr` (64 bytes).
 #[multiversion]
-#[no-alloc]
 wide-vaes4x-round: I64 -> I64 -> I64 -> [MVar] Unit
 wide-vaes4x-round state-ptr rk-ptr out-ptr =
   if ne-u32 (wide-vaes4x-round-hw state-ptr rk-ptr out-ptr) 0 then ()
@@ -3586,7 +3571,6 @@ prim wide-vpclmul4x-hw: I64 -> I64 -> I64 -> [MVar] U32
 
 -- | Compute 4 parallel 64x64->128 GF(2) carry-less products over low 64-bit lanes of 4 U128 pairs.
 #[multiversion]
-#[no-alloc]
 wide-vpclmul4x: I64 -> I64 -> I64 -> [MVar] Unit
 wide-vpclmul4x a-ptr b-ptr out-ptr =
   if ne-u32 (wide-vpclmul4x-hw a-ptr b-ptr out-ptr) 0 then ()

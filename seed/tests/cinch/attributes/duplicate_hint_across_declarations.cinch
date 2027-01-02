@@ -1,0 +1,13 @@
+-- expect: refuse "inline hint"
+
+#[noinline]
+f: Int -> Int
+#[inline(always)]
+g: Int -> Int
+g x = x
+
+#[inline(never)]
+f x = g x
+
+main: Int
+main = f 42

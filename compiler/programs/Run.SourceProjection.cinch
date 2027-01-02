@@ -33,7 +33,7 @@ corrupt key declaration = case declaration of
 corrupt-modules: String -> list/List Module -> list/List Module
 corrupt-modules key modules = case modules of
   list/Nil -> list/Nil
-  list/Cons (Module sp name declarations) rest -> list/Cons (Module sp name (corrupt key declarations)) (corrupt-modules key rest)
+  list/Cons (Module sp name declarations) rest -> list/Cons (Module sp name (list/map (corrupt key) declarations)) (corrupt-modules key rest)
 corrupt-program: String -> Program -> Program
 corrupt-program key program = case program of Program sp modules -> Program sp (corrupt-modules key modules)
 has-projection: CoreTerm -> Bool

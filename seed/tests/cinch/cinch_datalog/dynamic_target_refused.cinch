@@ -1,0 +1,13 @@
+-- expect: refuse "E-META-TARGET"
+import data/table (Open, Table, open)
+
+t1: Table Open Int
+t1 = open
+
+t2: Table Open Int
+t2 = open
+
+meta insert (if True then t1 else t2) [1]
+
+main: Int
+main = 0

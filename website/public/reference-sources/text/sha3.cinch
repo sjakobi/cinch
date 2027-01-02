@@ -6,16 +6,19 @@
 -- and copy pending tails into private storage. Retaining a state or reader branches
 -- the computation; buffers returned or accepted are never aliased by a state.
 
-import data/bytes as bytes
 import algebra/arithmetic
 import algebra/bits
-import data/bytes hiding (set, len)
-import prim/wide (Avx2, Avx512F, Avx512Vl, ArmSha3, ArmSme2, ArmSmeFa64)
+import data/bytes hiding (len, set)
+import data/bytes as bytes
 import data/machine hiding (BigEndian, LittleEndian)
 import data/nat hiding (add)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
-import data/string hiding (sb-clear, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, get-u8-at, from-i64, compare, sb-finish, join, length)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, join, length,
+  load-le64-at, load-u128-at, sb-clear, sb-finish, sb-len, sb-new
+)
+import prim/wide (ArmSha3, ArmSme2, ArmSmeFa64, Avx2, Avx512F, Avx512Vl)
 import text/binary
 
 export sum224, sum256, sum384, sum512, shake128-sum, shake256-sum
@@ -26,10 +29,8 @@ export shake128-state, shake256-state, cshake128-state, cshake256-state
 export state-update, state-reset, state-size, state-block-size
 export state-sum, state-append, state-save, state-append-save, state-load
 export ShakeReader, shake-read, shake-reader-read
-export StateError, InvalidSha3StateIdentifier, InvalidSha3StateSize, InvalidSha3StateTail, state-error-message
-
-
-
+export StateError, InvalidSha3StateIdentifier, InvalidSha3StateSize, InvalidSha3StateTail,
+  state-error-message
 
 -- | Private Keccak state: lane (x, y) is field x + 5y, each lane little-endian in the byte view.
 data KeccakLanes

@@ -1,0 +1,5 @@
+export pass-on
+
+#[inline(never)]
+pass-on: (Int -> Int -> Int) -> Int -> Int -> Int
+pass-on f = f

@@ -1,0 +1,39 @@
+-- source: src/before.cinch
+before = 0
+-- source: src/quoted.cinch
+quoted = "tag!{not an island} tag`not an island`"
+-- source: src/line.cinch
+-- tag!{not closed
+line = 1
+-- source: src/nested.cinch
+{- tag` not closed {- tag!{ -} -}
+nested = 2
+-- source: src/large.cinch
+plain =     tag!{foo::text $1 }
+fenced = tag!##{foo::text $2 }##
+ticks = tag`unlexable :: raw $3 /* <%`
+-- source: src/empty.cinch
+-- source: src/char.cinch
+letter = '!'
+-- source: src/after.cinch
+after = 3
+-- source: src/pad0.cinch
+pad0 = 0
+-- source: src/pad1.cinch
+pad1 = 1
+-- source: src/pad2.cinch
+pad2 = 2
+-- source: src/pad3.cinch
+pad3 = 3
+-- source: src/pad4.cinch
+pad4 = 4
+-- source: src/pad5.cinch
+pad5 = 5
+-- source: src/pad6.cinch
+pad6 = 6
+-- source: src/pad7.cinch
+pad7 = 7
+-- source: src/pad8.cinch
+pad8 = 8
+-- source: src/tail.cinch
+tail = tag!{!}

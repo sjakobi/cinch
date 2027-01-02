@@ -7,13 +7,13 @@
 import data/bool
 import data/bytes
 import data/bytes/word
-import data/list
-import data/nat (from-i64)
-import data/result hiding (map, from)
-import data/unicode/tables
 import data/char
+import data/list
 import data/machine
-import data/option hiding (from-list, map, from)
+import data/nat (from-i64)
+import data/option hiding (from, from-list, map)
+import data/result hiding (from, map)
+import data/unicode/tables
 
 export version-major, version-minor, version-patch, max-codepoint, max-ascii, max-latin1
 export replacement, upper-lower, UnicodeCase, Upper, Lower, Title
@@ -26,11 +26,15 @@ export is-number-code, is-punct, is-punct-code, is-symbol, is-symbol-code, is-gr
 export is-graphic-code, is-print, is-print-code, is-space, is-space-code
 
 export special-affects-ascii
-export CaseRange, MkUnicodeCaseRange, case-range-low, case-range-high, case-range-upper, case-range-lower
-export case-range-title, CaseError, CaseInvalidBounds, CaseInvalidOrder, CaseInvalidMapping, CaseInvalidAlternating
+export CaseRange, MkUnicodeCaseRange, case-range-low, case-range-high, case-range-upper,
+  case-range-lower
+export case-range-title, CaseError, CaseInvalidBounds, CaseInvalidOrder, CaseInvalidMapping,
+  CaseInvalidAlternating
 export CaseTooManyRules, case-error-index, SpecialCase, turkish-case, azeri-case, special-case
-export special-to, special-case-count, special-case-range-at, case-range-at, case-range-count, special-to-upper
-export special-to-upper-code, special-to-lower, special-to-lower-code, special-to-title, special-to-title-code
+export special-to, special-case-count, special-case-range-at, case-range-at, case-range-count,
+  special-to-upper
+export special-to-upper-code, special-to-lower, special-to-lower-code, special-to-title,
+  special-to-title-code
 
 -- | Major edition of the immutable classification and mapping data.
 version-major: U32

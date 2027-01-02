@@ -1,0 +1,1 @@
+relay True spin (\b -> let ignored = spin b in False)

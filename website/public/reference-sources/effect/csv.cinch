@@ -4,25 +4,29 @@
 -- failures are sticky; CSV parse errors carry partial records and permit the
 -- next record to be read. No operation closes or flushes a borrowed descriptor.
 
-import text/csv/record as record
-import data/char as char
-import effect/stream (ByteReader, ByteWriter, StreamError, EncodingError, read, write-all)
-import text/csv/record (
-  Options, options-delimiter, options-comment, options-lazy-quotes, options-trim-leading-space,
-  ByteRecord, byte-record-text, RecordError, Read, End, NeedInput, ReadRecord, ByteRead, ByteEnd,
-  ByteNeedInput, ReadByteRecord, byte-reader-at, byte-reader-read, byte-reader-input-offset,
-  byte-reader-next-line, byte-reader-options, render-byte-record)
 import data/bool
 import data/bytes
 import data/bytes/word
 import data/char hiding (code)
+import data/char as char
 import data/list
 import data/machine
 import data/nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
 import data/wide
+import effect/stream (ByteReader, ByteWriter, EncodingError, StreamError, read, write-all)
+import text/csv/record (
+  ByteEnd, ByteNeedInput, ByteRead, ByteRecord, End, NeedInput, Options, Read, ReadByteRecord,
+  ReadRecord, RecordError, byte-reader-at, byte-reader-input-offset, byte-reader-next-line,
+  byte-reader-options, byte-reader-read, byte-record-text, options-comment, options-delimiter,
+  options-lazy-quotes, options-trim-leading-space, render-byte-record
+)
+import text/csv/record as record
 
 export StreamReader, stream-reader, stream-read, stream-read-all
 export stream-reader-source, stream-reader-error, stream-input-offset

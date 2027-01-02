@@ -29,6 +29,10 @@ foreign import ccall "cinch.runtime.slotsRead" slots-read: forall a. Array a -> 
 foreign import ccall "cinch.runtime.slotsWrite" slots-write: forall a. Array a -> U64 -> a -> Unit
 -- | Move initialized node owners in bulk without per-node reference-count changes.
 foreign import ccall "cinch.runtime.slotsMove" slots-move: forall a. Array a -> U64 -> Array a -> U64 -> U64 -> Unit
+-- | Move one initialized slot out and leave a hole (unique ownership transfer).
+foreign import ccall "cinch.runtime.slotsTake" slots-take: forall a. Array a -> U64 -> a
+-- | Grow dense storage inheriting birth `owner` + `horizon` and tip-resizing when unique.
+foreign import ccall "cinch.runtime.slotsGrow" slots-grow: forall a. Array a -> Usize -> Array a
 
 -- | A checked allocation-size refusal that leaves all existing cycles unchanged.
 data Error
@@ -241,17 +245,17 @@ grown-capacity capacity needed =
   let doubled = if gt-u64 capacity (wrapping-shr-u64 maximum-slots 1) then maximum-slots else wrapping-add-u64 capacity capacity in
   if lt-u64 doubled needed then needed else doubled
 
--- | Grow dense arena storage using one bulk ownership move rather than per-node copies.
+-- | Grow dense arena storage via `slots-grow`, inheriting birth `owner` + `horizon`
+-- and resizing in place at the tip when uniquely owned.
 reserve-arena: forall a. RingArena a -> U64 -> Array (RingNode a)
 reserve-arena arena needed = case arena of
   Pool token parent metadata storage ->
-    let old = slots-read storage 0 in
-    let capacity = slots-len old in
+    let capacity = slots-len (slots-read storage 0) in
     if lt-u64 capacity needed then
-      let replacement = slots-new (grown-capacity capacity needed) in
-      let moved = slots-move replacement 0 old 0 (slots-read metadata 0) in
+      let old = slots-take storage 0 in
+      let replacement = slots-grow old (saturating-u64-to-usize (grown-capacity capacity needed)) in
       let installed = slots-write storage 0 replacement in replacement
-    else old
+    else slots-read storage 0
 
 -- | Offset independent previous/next links in two 64-bit SIMD lanes, packing the first result low.
 -- Each lane wraps independently; checked arena bounds make the actual link

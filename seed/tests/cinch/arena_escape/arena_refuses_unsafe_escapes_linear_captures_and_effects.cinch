@@ -1,9 +1,11 @@
-import data/list (List, Nil, Cons)
-import data/result
-import effect/arena
+-- expect: refuse "In"
+import data/list (List)
+import data/mutable/var (Var)
+import mem/heap as heap
 
-bad: Result Int (List Int)
-bad = with-arena (\tok -> Cons 1 Nil)
+-- `Var s (In r a)` must remain invariant: `CForget` cannot coerce under `Var`.
+bad: forall (s: Region) (r: Region). Var s (In r (List Int)) -> Var s (List Int)
+bad cell = cell
 
 main: Int
 main = 0

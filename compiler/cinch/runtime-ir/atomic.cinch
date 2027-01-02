@@ -1,0 +1,102 @@
+-- Native lowering for the checked AtomicCell intrinsics (runtime ABI 10).
+-- The handle points at the aligned AtomicI64 payload, not the RC header.
+-- Keep it borrowed until the access finishes. LLVM selects the instructions
+-- for the target, including whether the target supports single-instruction RMW.
+import cinch/builtin (atomic-access, mvar-arity)
+import cinch/runtime-ir/array (atomic-runtime-extern)
+import cinch/runtime-ir/plan (
+  Writer, argument-words, cat, join, line, program-wasm, program-word-bits, shared-global, symbol,
+  value-parameters, writer-program
+)
+import data/list as list
+import data/string as string
+import text/show (nat-to-string)
+
+export native-access, emit-access
+
+native-access: Writer -> Nat -> Bool
+native-access w op =
+  atomic-access op && program-word-bits (writer-program w) == 64
+    && not (program-wasm (writer-program w))
+
+-- Codes are shared with load_ordering, store_ordering, rmw_ordering and
+-- fence_ordering in seed/runtime/src/atomic.rs. Invalid orders must reach
+-- their existing diagnostic, even for compile-time constants.
+orders: Nat -> list/List (Nat, String)
+orders op =
+  let relaxed = (0, "monotonic")
+      acquire = (1, "acquire")
+      release = (2, "release")
+      both = (3, "acq_rel")
+      sc = (4, "seq_cst")
+  in case op of
+    21 -> [relaxed, acquire, sc]
+    22 -> [relaxed, release, sc]
+    30 -> [acquire, release, both, sc]
+    _ -> [relaxed, acquire, release, both, sc]
+
+dispatch: String -> String -> list/List (Nat, String) -> String
+dispatch arg prefix cases =
+  let edge = \(code, _) -> cat ["    i64 ", nat-to-string code, ", label %", prefix, nat-to-string code, "\n"]
+  in cat ["  switch i64 ", arg, ", label %fallback [\n", string/join (list/map edge cases) "", "  ]\n"]
+
+-- Rust promotes the success order when failure is stronger. In particular
+-- acquire failure with release success needs acquire-release on success.
+compare: String -> (Nat, String) -> String
+compare success (code, failure) =
+  let effective = case failure of
+        "seq_cst" -> "seq_cst"
+        "acquire" | success == "release" -> "acq_rel"
+        "acquire" | success == "monotonic" -> "acquire"
+        _ -> success
+      suffix = cat [success, nat-to-string code]
+  in cat [
+    suffix, ":\n  %pair", suffix, " = cmpxchg ptr %cell, i64 %arg1, i64 %arg2 ",
+    effective, " ", failure, ", align 8, !tbaa !14\n  %ok", suffix,
+    " = extractvalue { i64, i1 } %pair", suffix, ", 1\n  %result", suffix,
+    " = zext i1 %ok", suffix, " to i64\n  ret i64 %result", suffix, "\n"
+  ]
+
+access: Nat -> (Nat, String) -> String
+access op (code, order) =
+  let label = cat ["order", nat-to-string code, ":\n"]
+      result = cat ["%word", nat-to-string code]
+      rmw = \kind -> cat ["atomicrmw ", kind, " ptr %cell, i64 %arg1 "]
+      returning = \inst -> cat ["  ", result, " = ", inst, order, ", align 8, !tbaa !14\n  ret i64 ", result, "\n"]
+      body = case op of
+        21 -> returning "load atomic i64, ptr %cell "
+        22 -> cat ["  store atomic i64 %arg1, ptr %cell ", order, ", align 8, !tbaa !14\n  ret i64 0\n"]
+        23 -> returning (rmw "xchg")
+        24 -> returning (rmw "add")
+        25 -> returning (rmw "sub")
+        26 -> returning (rmw "and")
+        27 -> returning (rmw "or")
+        28 -> returning (rmw "xor")
+        29 ->
+          let failures = orders 21
+          in cat [dispatch "%arg4" order failures, string/join (list/map (compare order) failures) ""]
+        _ -> cat ["  fence ", order, "\n  ret i64 0\n"]
+  in cat [label, body]
+
+-- One private helper per demanded operation. Inlining exposes constant
+-- order codes after the enclosing Cinch functions have been specialized.
+emit-access: Writer -> String -> Nat -> Writer
+emit-access w worker op =
+  let params = join (argument-words (value-parameters (mvar-arity op) 0))
+      cases = orders op
+      order = case op of
+        21 -> "%arg1"
+        29 -> "%arg3"
+        30 -> "%arg0"
+        _ -> "%arg2"
+      -- The opaque atomic payload cannot overlap a constructor field
+      -- (!12), RC header or bytes. In particular, updating it does not
+      -- invalidate a wrapper's immutable field pointing at the cell.
+      tagged = if op == 30 then w else shared-global w "!14"
+        "!13 = !{!\"cinch.atomic\", !1, i64 0}\n!14 = !{!13, !13, i64 0}"
+  in line tagged (cat [
+    "define internal i64 ", symbol worker, "(", params, ") alwaysinline {\nentry:\n",
+    if op == 30 then "" else "  %cell = inttoptr i64 %arg0 to ptr\n",
+    dispatch order "order" cases, string/join (list/map (access op) cases) "",
+    "fallback:\n  %slow = call i64 ", atomic-runtime-extern op, "(", params, ")\n  ret i64 %slow\n}"
+  ])

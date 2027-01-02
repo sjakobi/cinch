@@ -20,44 +20,63 @@
 --      (`Q`/`D` or `XMM`/`YMM`/`ZMM`) spill, GP spill, direct `BL`/`CALL`, and
 --      `.shared` cold-path budgets.
 
-import data/mach-o as mach-o
-import data/elf as elf
-import data/string as string
-import data/bytes as bytes
 import data/bool
 import data/bytes hiding (len)
+import data/bytes as bytes
 import data/elf (
-  error-message, ElfType, ElfTypeRel, ElfMachineX8664, ElfMachineAarch64, ShtProgbits, ElfSymType,
-  SttNotype, SttFunc, shf-execinstr, elf-type, machine, SectionHeader, section-type, section-flags,
-  section-addr, section-size, ElfSymbol, sym-section, sym-value, sym-size, sym-type, parse,
-  file-header, sections, section-data, symbols, dynamic-symbols)
+  ElfMachineAarch64, ElfMachineX8664, ElfSymType, ElfSymbol, ElfType, ElfTypeRel, SectionHeader,
+  ShtProgbits, SttFunc, SttNotype, dynamic-symbols, elf-type, error-message, file-header, machine,
+  parse, section-addr, section-data, section-flags, section-size, section-type, sections,
+  shf-execinstr, sym-section, sym-size, sym-type, sym-value, symbols
+)
+import data/elf as elf
 import data/list
-import data/machine
 import data/mach-o (
-  macho-error-message, CpuAmd64, CpuArm64, macho-cpu, Section, sec-name, sec-seg, sec-addr, sec-size,
-  MachOSymbol, msym-name, msym-type, msym-sect, msym-value, macho-parse, macho-header, macho-sections,
-  macho-section-data, macho-symbols)
+  CpuAmd64, CpuArm64, MachOSymbol, Section, macho-cpu, macho-error-message, macho-header,
+  macho-parse, macho-section-data, macho-sections, macho-symbols, msym-name, msym-sect, msym-type,
+  msym-value, sec-addr, sec-name, sec-seg, sec-size
+)
+import data/mach-o as mach-o
+import data/machine
 import data/nat hiding (rem)
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
 import effect/test
 import relation/eq
 
-export IrAuditTarget (..), ir-target-module, ir-target-tier, ir-target-fns, ir-target-forbid-shared, ir-target-required
-export IrFnResult (..), ir-fn-name, ir-fn-base, ir-fn-allocs, ir-fn-atomic-rc, ir-fn-applies, ir-fn-is-shared-def, ir-fn-shared-calls, ir-fn-passed
-export IrModuleResult (..), ir-mod-name, ir-mod-tier, ir-mod-hot-fns, ir-mod-allocs, ir-mod-atomic-rc, ir-mod-applies, ir-mod-shared-defs, ir-mod-shared-calls, ir-mod-passed, ir-mod-fns
-export IrHwChecks (..), ir-hw-crc32c, ir-hw-shuffle-lut, ir-hw-vector-prim-count, ir-hw-vector-ops-ok, ir-hw-crypto-active
-export IrAuditReport (..), ir-report-total-ir-fns, ir-report-audited-modules, ir-report-audited-hot-fns, ir-report-allocs, ir-report-atomic-rc, ir-report-applies, ir-report-shared-defs, ir-report-shared-calls, ir-report-hw-checks, ir-report-modules, ir-report-passed
+export IrAuditTarget (..), ir-target-module, ir-target-tier, ir-target-fns, ir-target-forbid-shared,
+  ir-target-required
+export IrFnResult (..), ir-fn-name, ir-fn-base, ir-fn-allocs, ir-fn-atomic-rc, ir-fn-applies,
+  ir-fn-is-shared-def, ir-fn-shared-calls, ir-fn-passed
+export IrModuleResult (..), ir-mod-name, ir-mod-tier, ir-mod-hot-fns, ir-mod-allocs,
+  ir-mod-atomic-rc, ir-mod-applies, ir-mod-shared-defs, ir-mod-shared-calls, ir-mod-passed,
+  ir-mod-fns
+export IrHwChecks (..), ir-hw-crc32c, ir-hw-shuffle-lut, ir-hw-vector-prim-count,
+  ir-hw-vector-ops-ok, ir-hw-crypto-active
+export IrAuditReport (..), ir-report-total-ir-fns, ir-report-audited-modules,
+  ir-report-audited-hot-fns, ir-report-allocs, ir-report-atomic-rc, ir-report-applies,
+  ir-report-shared-defs, ir-report-shared-calls, ir-report-hw-checks, ir-report-modules,
+  ir-report-passed
 export engine-default-ir-targets, llvm-ir, llvm-ir-default, from-ir-report, render-ir-report
 
 export BinaryFormat, MachO, Elf
 export BinaryArch, Arm64, X8664, Other
-export CodeSpillStats (..), spill-vec-ops, spill-gp-ops, spill-frame-ops, spill-bl-calls, spill-code-bytes
-export BinarySpillBudget (..), budget-module, budget-fn, budget-max-vec-spills, budget-max-gp-spills, budget-max-bl-calls, budget-forbid-shared
-export BinaryFnAudit (..), bin-fn-symbol, bin-fn-budget, bin-fn-stats, bin-fn-is-shared, bin-fn-passed
-export BinaryAuditError, BinUnknownFormat, BinMachOError, BinElfError, BinMissingTextSection, BinUnsupportedArch, binary-audit-error-message
-export BinaryAuditReport (..), bin-report-format, bin-report-arch, bin-report-total-symbols, bin-report-audited-fns, bin-report-total-vec-spills, bin-report-total-gp-spills, bin-report-total-bl-calls, bin-report-fns, bin-report-missing-budgets, bin-report-passed
+export CodeSpillStats (..), spill-vec-ops, spill-gp-ops, spill-frame-ops, spill-bl-calls,
+  spill-code-bytes
+export BinarySpillBudget (..), budget-module, budget-fn, budget-max-vec-spills,
+  budget-max-gp-spills, budget-max-bl-calls, budget-forbid-shared
+export BinaryFnAudit (..), bin-fn-symbol, bin-fn-budget, bin-fn-stats, bin-fn-is-shared,
+  bin-fn-passed
+export BinaryAuditError, BinUnknownFormat, BinMachOError, BinElfError, BinMissingTextSection,
+  BinUnsupportedArch, binary-audit-error-message
+export BinaryAuditReport (..), bin-report-format, bin-report-arch, bin-report-total-symbols,
+  bin-report-audited-fns, bin-report-total-vec-spills, bin-report-total-gp-spills,
+  bin-report-total-bl-calls, bin-report-fns, bin-report-missing-budgets, bin-report-passed
 export arm64-code, audit-x86_64-code
 export macho-binary, elf-binary, native-binary
 export engine-default-spill-budgets, engine-default-spill-budgets-for

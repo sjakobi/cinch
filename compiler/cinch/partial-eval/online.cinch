@@ -2,7 +2,7 @@
 import data/hash-map as hash-map
 import data/list as list
 import cinch/nominal (GlobalSymbol)
-import cinch/core/syntax (CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar, CDecision, CDischarge, CEArgument, CEArgumentsEnd, CEGiven, CEInstance, CErasedApply, CForget, CGuard, CHandle, CHandler, CHandlerOperation, CIf, CInt, CJoin, CLambda, CLet, CLocal, CMemoScope, CMethod, CPConstructor, CPDone, CPField, CPInt, CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProofRef, CProved, CQualElim, CQualIntro, CQualifiedUse, CRecursiveBinding, CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreEvidence, CoreGiven, CorePattern, CoreTerm, core-type, CEBoxed, CECopy, CEKernel, CENonempty, CEProperty, CEShare)
+import cinch/core/syntax (CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar, CDecision, CDischarge, CEArgument, CEArgumentsEnd, CEGiven, CEInstance, CErasedApply, CForget, CGuard, CHandle, CHandler, CHandlerOperation, CIf, CInt, CJoin, CLambda, CLet, CLocal, CMemoScope, CMethod, CPConstructor, CPDone, CPField, CPInt, CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProofRef, CProved, CQualElim, CQualIntro, CQualifiedUse, CRecursiveBinding, CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreEvidence, CoreGiven, CorePattern, CoreTerm, core-type, CEBoxed, CECopy, CEKernel, CENonempty, CEProperty, CEShare)
 import cinch/core/grind/simplex (core-alternative-covers)
 import cinch/type/syntax (KType, Quant, UApp, UArg, UCon, UEnd, UForall, UFun, UFunEff, URigid, UTuple, UType, quants-list)
 import cinch/type/subst (same-shape, substitute-rigid-types)
@@ -637,7 +637,6 @@ pe-discardable-in-domain ctors vals doms depth term =
 pe-all-discardable-in-domain: HashMap String Nat -> HashMap Nat CoreTerm -> HashMap Nat PeDomain -> Nat -> list/List CoreTerm -> Bool
 pe-all-discardable-in-domain ctors vals doms depth terms = all (pe-discardable-in-domain ctors vals doms depth) terms
 
-#[diverges]
 pe-lemire-inv-loop: U64 -> U64 -> Nat -> U64
 pe-lemire-inv-loop d inv steps =
   if steps == 0 then inv
@@ -1359,7 +1358,6 @@ pe-ev-is-static ev = case ev of
   CEProperty _ c -> pe-type-rep-closed c
   other -> False
 
-#[diverges]
 pe-mentions-dict-value: String -> CoreTerm -> Bool
 pe-mentions-dict-value wanted term = case term of
   CUse _ _ (GlobalSymbol name) role _ -> role == "dictionary" && name == wanted
@@ -1531,6 +1529,10 @@ pe-app tables env fuel sp ty row-opt f x =
             (case args of
               [xs] -> xs
               other2 -> rebuilt)
+          else if pe-raw-global-name uname == "data/convert.retype" && length-nat args == 1 then
+            (case args of [rx] -> CCast sp ty rx; _ -> rebuilt)
+          else if (pe-raw-global-name uname == "data/array.map" || pe-raw-global-name uname == "data/list.map") && length-nat args == 2 && (case args of [fn-arg, _] -> pe-is-repr-identity-fn tables (env.vals) fn-arg; _ -> False) then
+            (case args of [_, xs-arg] -> CCast sp ty xs-arg; _ -> rebuilt)
           else if (uname == "i.data$2fbool$2e$26$26" || uname == "data/bool.&&") && length-nat args == 2 then
             (case args of
               [a, b] | pe-discardable-with (tables.ctors) (tables.arities) b && fuel > 0 ->
@@ -1667,7 +1669,11 @@ pe-app tables env fuel sp ty row-opt f x =
                   Some _ -> rebuilt
                   None ->
                     (case hash-map/lookup (dictionary-method-symbol factory slot) tables.views of
-                      Some d ->
+                      -- A self call through dictionary evidence need not
+                      -- contain a global reference to the worker. Stop on
+                      -- the same method and carrier, but let e.g. Box (Box a)
+                      -- unfold through the same instance at Box a.
+                      Some d | not (list/any (\(name, carrier) -> name == d.name && same-shape carrier vt) (tables.unfolding-methods)) ->
                         let off = pe-max-nat (pe-term-max-id rebuilt + 1) (pe-env-max-id env + 1)
                             self-ev = CEInstance at vt factory inst-actuals sub-ev
                             own-actuals = drop (pe-type-app-arity vt) method-actuals
@@ -1677,10 +1683,15 @@ pe-app tables env fuel sp ty row-opt f x =
                             evs-no-self = sub-evs <> more-evs
                             all-evs = if length-nat (d.givens) == length-nat evs-no-self then evs-no-self else sub-evs <> (self-ev : more-evs)
                         in case pe-static-view sp off d all-actuals all-evs args of
-                          Some unfolded -> pe-term tables env (fuel - 8) unfolded
+                          Some unfolded ->
+                            let nested = PeTables { ..tables, unfolding-methods = (d.name, vt) : (tables.unfolding-methods) }
+                            in pe-term nested env (fuel - 8) unfolded
                           None -> rebuilt
-                      None -> rebuilt))
+                      _ -> rebuilt))
         (CQualifiedUse qsp qty (GlobalSymbol name) qrole actuals evidence, args) | fuel > 8 && (qrole == "value" || qrole == "external") ->
+          if pe-raw-global-name name == "data/convert.retype" && length-nat args == 1 then
+            (case args of [rx] -> CCast sp ty rx; _ -> rebuilt)
+          else
           let qhead = CQualifiedUse qsp qty (GlobalSymbol name) qrole actuals evidence in
           case (row-opt, pe-method-op qhead) of
             (None, Some (op, _)) ->
@@ -1709,6 +1720,10 @@ pe-app tables env fuel sp ty row-opt f x =
             (case args of
               [xs] -> xs
               other2 -> rebuilt)
+          else if pe-is-repr-map-head head && length-nat args == 2 then
+            (case args of
+              [fn-arg, xs-arg] | pe-is-repr-identity-fn tables (env.vals) fn-arg -> CCast sp ty xs-arg
+              _ -> rebuilt)
           else
           -- 2b. Closed stdlib typeclass method calls (`+`, `-`, `*`, `==`, `/=`, `<`, ...).
           (case pe-method-op head of
@@ -1833,12 +1848,76 @@ pe-leaf-avoids-id id term = case term of
   CProofRef _ _ lid _ -> lid /= id
   CInt _ _ _ -> True
   CString _ _ _ -> True
+  CBytes _ _ _ -> True
   CChar _ _ _ -> True
   CSymbol _ _ _ -> True
   CUnit _ _ -> True
   CUse _ _ _ _ _ -> True
   other -> False
 
--- | Linear O(N) bottom-up dead-`CLet` elimination threading a single
--- `HashMap Nat Nat` of used local IDs (avoids O(N^2) `term-uses-id`
--- rescans on deep ANF let chains).
+pe-is-repr-map-head: CoreTerm -> Bool
+pe-is-repr-map-head head = case head of
+  CUse _ _ (GlobalSymbol uname) _ _ ->
+    let r = pe-raw-global-name uname in r == "data/array.map" || r == "data/list.map"
+  CMethod _ _ _ owner 0 _ ((CEInstance _ _ factory _ _) : _) ->
+    let o = pe-raw-global-name owner
+        f = pe-raw-global-name factory
+    in o == "category/functor.Functor" && (f == "data/array.Functor_Array" || f == "data/list.Functor_List")
+  _ -> False
+
+#[decreases(fuel)]
+pe-body-returns-param: Nat -> Nat -> CoreTerm -> Bool
+pe-body-returns-param fuel pid body =
+  if fuel == 0 then False
+  else case pe-unwrap-identity-term body of
+    CLocal _ _ lid _ _ -> lid == pid
+    CApply _ _ fn arg ->
+      let is-rt = case fn of
+            CQualifiedUse _ _ (GlobalSymbol n) _ _ _ -> pe-raw-global-name n == "data/convert.retype"
+            CUse _ _ (GlobalSymbol n) _ _ -> pe-raw-global-name n == "data/convert.retype"
+            _ -> False
+      in is-rt && pe-body-returns-param (fuel - 1) pid arg
+    _ -> False
+
+pe-def-is-repr-id: CoreDefinition -> Bool
+pe-def-is-repr-id def = case def.clauses of
+  [CoreClause _ [CPVar _ _ pid _] body] -> pe-body-returns-param 8 pid body
+  _ -> False
+
+#[decreases(fuel)]
+pe-factory-is-repr-id: Nat -> PeTables -> String -> CoreEvidence -> Bool
+pe-factory-is-repr-id fuel tables factory sub-ev =
+  if fuel == 0 then False
+  else
+    let raw = pe-raw-global-name factory in
+    if raw == "data/convert.As_Refl" then True
+    else if raw == "data/convert.As_From" then
+      case pe-ev-arg-list sub-ev of
+        [_, CEInstance _ _ from-fac _ _] -> pe-factory-is-repr-id (fuel - 1) tables from-fac (CEArgumentsEnd (Span 0 0 1 1))
+        _ -> False
+    else
+      let msym = dictionary-method-symbol factory 0 in
+      case hash-map/lookup msym (tables.views) of
+        Some d -> pe-def-is-repr-id d
+        None -> case hash-map/lookup msym (tables.delegates) of
+          Some d -> pe-def-is-repr-id d
+          None -> False
+
+pe-is-repr-identity-fn: PeTables -> HashMap Nat CoreTerm -> CoreTerm -> Bool
+pe-is-repr-identity-fn tables vals raw-fn =
+  let fn = pe-unwrap-identity-term (pe-env-resolve 8 vals (pe-unwrap-identity-term raw-fn)) in
+  case fn of
+    CLambda _ _ (CPVar _ _ pid _) body -> pe-body-returns-param 8 pid body
+    CQualifiedUse _ _ (GlobalSymbol name) _ _ evs ->
+      let raw = pe-raw-global-name name in
+      if raw == "data/convert.retype" then True
+      else if raw == "data/convert.into" then
+        case evs of
+          [CEInstance _ _ fac _ sub] -> pe-factory-is-repr-id 4 tables fac sub
+          _ -> False
+      else False
+    CUse _ _ (GlobalSymbol name) _ _ -> pe-raw-global-name name == "data/convert.retype"
+    CMethod _ _ _ owner 0 _ [CEInstance _ _ fac _ sub] ->
+      let o = pe-raw-global-name owner in
+      (o == "data/convert.As" || o == "data/convert.From") && pe-factory-is-repr-id 4 tables fac sub
+    _ -> False

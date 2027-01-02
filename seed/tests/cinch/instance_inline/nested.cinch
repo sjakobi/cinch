@@ -1,0 +1,23 @@
+-- expect: run 42
+signature ReadValue a
+  read-value: a -> Int
+
+#[repr(transparent)]
+data Token = { number: Int }
+
+instance Read_Token: ReadValue Token
+  #[inline(always)]
+  read-value x = x.number
+
+data Box a | Wrap a
+
+#[inline(always)]
+instance Read_Box: ReadValue a => ReadValue (Box a)
+  read-value (Wrap inner) = read-value inner
+
+#[noinline]
+unwrap: Box (Box (Box Token)) -> Int
+unwrap value = read-value value
+
+main: Int
+main = unwrap (Wrap (Wrap (Wrap (Token { number = 42 }))))

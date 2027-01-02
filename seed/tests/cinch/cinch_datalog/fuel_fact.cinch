@@ -1,0 +1,10 @@
+-- expect: run 0
+#[decreases(n)]
+reject: Nat -> Bool
+reject n = if n == 0 then False else reject (n - 1)
+
+meta table Flag = { enabled: Bool }
+fact Flag { enabled = reject 40 }
+
+main: Int
+main = 0

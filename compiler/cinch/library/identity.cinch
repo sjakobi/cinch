@@ -258,6 +258,7 @@ expr-uses e acc = case e of
   ESyntaxCaptureUnder s n b body -> expr-uses body acc
   EArgumentScope s body -> expr-uses body acc
   EForget s t body -> expr-uses body (type-uses t acc)
+  EAttr s _ body -> expr-uses body acc
   other -> acc
 
 param-uses: list/List TypeParam -> list/List NameUse -> list/List NameUse
@@ -302,7 +303,6 @@ decl-uses acc d = case d of
 
 -- ---------------------------------------------------------------- methods
 
-#[diverges]
 type-head: TypeExpr -> String
 type-head ty = case ty of
   TName s n -> n
@@ -402,7 +402,7 @@ resolve-one: HashMap String Bool -> HashMap String String -> Bool -> Resolving -
 resolve-one sources classes shared st (file, parsed, written) =
   let written-decls = module-decls written
       counts = conditional-counts written-decls
-      variant = \n -> Module written.span written.name (decl-spine written.span (first-platforms st.rs-done (platform-variant n counts written-decls empty) empty))
+      variant = \n -> Module written.span written.name (first-platforms st.rs-done (platform-variant n counts written-decls empty) empty)
       variants = list/foldl (\most (key, count) -> if count > most then count else most) 1 (to-list counts)
       later-uses = list/map (\n -> let (body-scope, _, _) = build-scope sources (variant (n + 1)) st.rs-done [] [] []
         in list/reverse (list/foldl decl-uses [] body-scope.body)) (numbers-below (saturating-sub variants 1) [])
@@ -517,7 +517,7 @@ index-identities ws =
       names = parsed.pw-names
       modules = list/reverse (list/map module-of parsed.pw-shared)
       -- A conditional import orders its module like any other.
-      dependencies = list/map (\m -> Module (m: Module).span m.name (decl-spine m.span (list/map unconditional (module-decls m)))) modules
+      dependencies = list/map (\m -> Module (m: Module).span m.name (list/map unconditional (module-decls m))) modules
       (ordered, stuck) = module-order dependencies (absent-imports names modules)
       early = import-closure names ["prelude"] empty
       sorted = list/filter (\m -> member? (m: Module).name early) ordered

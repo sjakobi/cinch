@@ -52,15 +52,14 @@
 -- Module scheme (design/base-library.md): `Effect.*` is the effect
 -- system's vocabulary, and `Effect.Fs` is the capability walked here.
 
-import data/path as path
 import data/list
 import data/path (Path, from-string)
+import data/path as path
 import data/result hiding (map)
 import effect/fs
 
 export Step, Continue, Prune, Stop
 export find, files, dirs
-
 
 -- What the visitor decides about the entry it is shown.
 data Step

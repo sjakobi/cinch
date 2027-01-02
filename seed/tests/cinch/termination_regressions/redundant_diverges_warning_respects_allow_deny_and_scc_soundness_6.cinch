@@ -1,3 +1,4 @@
+-- expect: check
 
 export main
 #[diverges]

@@ -1,0 +1,103 @@
+-- Conditional postconditions of local Boolean helpers. If the literal
+-- returned outside a bound cannot pass a test, passing it establishes
+-- the bound. There is no corresponding inference from failure.
+import cinch/core/syntax (
+  CEInstance, CIf, CInt, CLocal, CMethod, CQualifiedUse, CUse, CoreTerm
+)
+import cinch/export-type (defining-name)
+import cinch/infer/termination/terms (find-helper, parse-int-literal, unwrap-app)
+import cinch/nominal (GlobalSymbol)
+import cinch/type/syntax (UType)
+import data/bool
+import data/option (None, Option, Some)
+
+export necessary-cursor
+
+-- Map each formal to its actual binder in the enclosing call. Never
+-- substitute local IDs from one definition directly into another.
+data Call = { first: Nat, second: Nat, x: Nat, y: Nat, body: CoreTerm }
+
+project: Call -> Nat -> Option Nat
+project call id =
+  if id == call.first then Some call.x else if id == call.second then Some call.y else None
+
+global: CoreTerm -> Option String
+global head = case head of
+  CUse _ _ (GlobalSymbol name) _ _ -> Some name
+  CQualifiedUse _ _ (GlobalSymbol name) _ _ _ -> Some name
+  _ -> None
+
+local-call: List (String, List (Nat, UType), CoreTerm) -> CoreTerm -> Option Call
+local-call helpers term =
+  let (hd, args) = unwrap-app term in
+  case (global hd, args) of
+    (Some name, [CLocal _ _ x _ _, CLocal _ _ y _ _]) ->
+      (case find-helper name helpers of
+        Some ([(a, _), (b, _)], body) -> Some (Call a b x y body)
+        _ -> None)
+    _ -> None
+
+-- Only the library's concrete Nat instances give these slots a meaning.
+excludes: CoreTerm -> Int -> Int -> Bool
+excludes hd x y = case hd of
+  CMethod _ _ _ _ slot _ [CEInstance _ _ dict _ _] ->
+    (case (defining-name dict, slot) of
+      ("data/nat.Ord_Nat", 0) -> x >= y
+      ("data/nat.Ord_Nat", 1) -> x > y
+      ("data/nat.Ord_Nat", 2) -> x <= y
+      ("data/nat.Ord_Nat", 3) -> x < y
+      ("data/nat.Eq_Nat", 0) -> x /= y
+      ("data/nat.Eq_Nat", 1) -> x == y
+      _ -> False)
+  _ -> False
+
+-- A loaded interface can already have resolved the library declaration
+-- to its runtime intrinsic. Both identities must be exact.
+bytes-length: CoreTerm -> Bool
+bytes-length hd = case hd of
+  CUse _ _ (GlobalSymbol "cinch.runtime.bytesLen") "intrinsic" _ -> True
+  CQualifiedUse _ _ (GlobalSymbol "cinch.runtime.bytesLen") "intrinsic" _ _ -> True
+  _ -> case global hd of
+    Some name -> defining-name name == "data/bytes.len"
+    None -> False
+
+bound: Call -> CoreTerm -> Option (Nat, Nat)
+bound access guard = case unwrap-app guard of
+  (CMethod _ _ _ _ 0 _ [CEInstance _ _ dict _ _], [CLocal _ _ i _ _, size]) | defining-name dict == "data/nat.Ord_Nat" ->
+    let (hd, args) = unwrap-app size in
+    (case args of
+      [CLocal _ _ b _ _] | bytes-length hd ->
+        (case (project access b, project access i) of
+          (Some buf, Some pos) -> Some (buf, pos)
+          _ -> None)
+      _ -> None)
+  _ -> None
+
+-- Structural recursion over conjunctions only. The two helper lookups
+-- are bounded by construction, including for mutually recursive helpers.
+required: List (String, List (Nat, UType), CoreTerm) -> CoreTerm -> Option (Nat, Nat)
+required helpers term = case term of
+  CIf _ _ test yes (CUse _ _ (GlobalSymbol name) "constructor" _) | defining-name name == "False" ->
+    (case required helpers test of
+      Some pair -> Some pair
+      None -> required helpers yes)
+  _ -> case unwrap-app term of
+    (hd, [lhs, CInt _ _ limit]) ->
+      (case local-call helpers lhs of
+        Some access -> (case access.body of
+          CIf _ _ guard _ (CInt _ _ fallback) ->
+            (case (parse-int-literal fallback, parse-int-literal limit) of
+              (Some x, Some y) | excludes hd x y -> bound access guard
+              _ -> None)
+          _ -> None)
+        None -> None)
+    _ -> None
+
+necessary-cursor: List (String, List (Nat, UType), CoreTerm) -> CoreTerm -> Option (Nat, Nat)
+necessary-cursor helpers term = case local-call helpers term of
+  Some predicate -> (case required helpers predicate.body of
+    Some (b, i) -> (case (project predicate b, project predicate i) of
+      (Some buf, Some pos) -> Some (buf, pos)
+      _ -> None)
+    None -> None)
+  None -> None

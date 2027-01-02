@@ -1,3 +1,11 @@
+import data/list
+import data/option (None, Some)
+import data/reflect hiding (List, module-path-name)
+import data/serde
+import data/symbol
+import data/trace
+import effect/throw hiding (throwable-attachment)
+import meta/ast as ast
 -- | Build a typed registry from paired codec instances declared in a
 -- module. The importing module owns the two rules and the names they emit.
 --
@@ -14,15 +22,7 @@
 -- Import meta/compiler (decl) alongside this module. The wire key selects
 -- a decoder. Only the matching constructor exposes its typed contents.
 import meta/compiler (decl)
-import data/list
-import data/reflect hiding (List, module-path-name)
-import data/symbol
 import meta/derive (derived-instance-name)
-import meta/ast as ast
-import data/trace
-import data/option (Some, None)
-import data/serde
-import effect/throw hiding (throwable-attachment)
 
 export codecs, variant, writer, reader, registry-decl
 

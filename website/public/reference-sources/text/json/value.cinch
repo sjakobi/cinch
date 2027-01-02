@@ -9,11 +9,8 @@
 -- lists. Use json-object-cursor and json-next-member to stop partway through
 -- an object. Retaining a view or cursor also retains the source document.
 
-import data/array as array
-import data/string as string
-import data/nat as nat
-import text/json/binary32
 import data/array (singleton)
+import data/array as array
 import data/bool
 import data/bytes
 import data/bytes/word
@@ -21,34 +18,54 @@ import data/char
 import data/int
 import data/list
 import data/machine
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add)
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64, mul,
+  mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left, mul-zero-right, rem,
+  sub, to-i64
+)
+import data/nat as nat
 import data/option hiding (from-list, map)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, from-int, load-le64-at, length, get-u8-at, from-i64, concat, compare)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, from-int, get-u8-at, length,
+  load-le64-at, load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import data/unicode/kernel (is-print-code, is-space-code, replacement)
 import data/wide
+import text/json/binary32
 import text/show
-import data/unicode/kernel (replacement, is-print-code, is-space-code)
 
-export SyntacticInfo, SyntacticError, syntactic-info, syntactic-offset, syntactic-pointer, error-syntactic
+export SyntacticInfo, SyntacticError, syntactic-info, syntactic-offset, syntactic-pointer,
+  error-syntactic
 export Error, SyntaxError, TypeError, ValueError, TargetError
 export InvalidValueError, error-invalid-value
-export NumericErrorKind, NumericSyntax, NumericRange, NumericError, numeric-error-function, numeric-error-input, numeric-error-bytes, numeric-error-kind, numeric-error-message, numeric-is-range
+export NumericErrorKind, NumericSyntax, NumericRange, NumericError, numeric-error-function,
+  numeric-error-input, numeric-error-bytes, numeric-error-kind, numeric-error-message,
+  numeric-is-range
 export numeric-error-info
 export NumericResult, numeric-value, numeric-error, numeric-result, NumberError, error-numeric
-export number-from-text, number-from-bytes, number-bytes, number-check, number-int64-result, number-float64-result
+export number-from-text, number-from-bytes, number-bytes, number-check, number-int64-result,
+  number-float64-result
 export UnknownField, CustomError, PathError, EncodingError, TypeCause, UnsupportedType
-export TypeInfo, TypeInfoError, type-info, type-info-with-record-field, error-type-info, json-error-record
+export TypeInfo, TypeInfoError, type-info, type-info-with-record-field, error-type-info,
+  json-error-record
 export type-error-type, type-error-value, type-error-offset, type-error-record, type-error-field
 export ReturnedError, error-returned, preserve-error-context, error-preserved-context
-export WriteInfo, write-info, write-written-bytes, write-logical-prefix, WrittenError, error-write-info, error-written-bytes
+export WriteInfo, write-info, write-written-bytes, write-logical-prefix, WrittenError,
+  error-write-info, error-written-bytes
 export SemanticError, SemanticInfo, semantic-info, error-semantic
 export semantic-action, semantic-offset, semantic-pointer, semantic-bytes, semantic-type
-export semantic-info-with-value, semantic-info-with-optional-type, semantic-type-option, semantic-with-type, semantic-field-path, semantic-with-field-path, semantic-kind, semantic-kind-byte, semantic-reported-bytes, semantic-with-pointer, semantic-with-offset
+export semantic-info-with-value, semantic-info-with-optional-type, semantic-type-option,
+  semantic-with-type, semantic-field-path, semantic-with-field-path, semantic-kind,
+  semantic-kind-byte, semantic-reported-bytes, semantic-with-pointer, semantic-with-offset
 export error-message, error-offset, error-path, json-error-type, error-value, error-cause
-export Number, zero-number, empty-number, number, number-text, number-int64, number-float64, number-float32
+export Number, zero-number, empty-number, number, number-text, number-int64, number-float64,
+  number-float32
 export RawMessage, raw-null, raw-from-bytes, raw-bytes, raw-replace
 export Kind, NullKind, BooleanKind, NumberKind, StringKind, ArrayKind, ObjectKind, InvalidKind
-export ScanResult, scan-document, scan-value, scan-error, complete, refusal, container-refusal, structural-refusal
+export ScanResult, scan-document, scan-value, scan-error, complete, refusal, container-refusal,
+  structural-refusal
 export Document, Value, document, document-value, document-input
 export value-kind, value-start, value-end, source
 export bool, value-number, value-string
@@ -2565,7 +2582,6 @@ append-indent existing input prefix step = append-format existing input True (to
 -- | Indent one complete JSON value with arbitrary per-line prefix and indentation strings.
 indent: Bytes -> String -> String -> Result Error Bytes
 indent input prefix step = append-indent (new 0) input prefix step
-
 
 -- | Append indented JSON with arbitrary byte prefixes, preserving malformed bytes and embedded NUL.
 append-indent-bytes: Bytes -> Bytes -> Bytes -> Bytes -> Result Error Bytes

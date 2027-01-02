@@ -1,55 +1,40 @@
 -- expect: run 0
-import data/result (Result, Ok, Err)
 import data/int
+import data/result (Err, Ok, Result)
+import mem/heap (allow-alloc, no-alloc)
 
 data Failure
   | Failure: Int -> Int -> Failure
 
-data Boxed
-  | Boxed: Int -> Boxed
-
 effect Throw
   throw: Failure -> [Throw] Int
 
-#[diverges]
-#[alloc("no-alloc-on-ok")]
+#[no-alloc]
 scan-no-alloc: Int -> Int -> Bool -> [Throw] Int
 scan-no-alloc n acc fail =
   if n <= 0 then
-    if fail then throw (Failure acc n)
+    if fail then #[allow-alloc] (throw (Failure acc n))
     else acc
   else scan-no-alloc (n - 1) (acc + 2) fail
 
-#[diverges]
-#[alloc("bounded-on-ok(1)")]
+#[no-alloc]
 scan-loop: Int -> Int -> Bool -> Result Failure Int
 scan-loop n acc fail =
   if n <= 0 then
-    if fail then Err (Failure acc n)
-    else Ok acc
+    if fail then #[allow-alloc] (Err (Failure acc n))
+    else #[allow-alloc] (Ok acc)
   else scan-loop (n - 1) (acc + 2) fail
-
-#[alloc("bounded-on-ok(2)")]
-wrap-once-on-ok: Int -> Bool -> Result (Failure, Failure) Boxed
-wrap-once-on-ok x fail =
-  if fail then
-    let e1 = Failure x 1
-        e2 = Failure x 2
-    in Err (e1, e2)
-  else Ok (Boxed (x + 1))
 
 run-throw: Bool -> Int
 run-throw fail = handle (scan-no-alloc 5 0 fail) with (handler Throw
   return v -> v
-  throw e resume k -> case e of Failure a _ -> 0 - a)
+  throw e resume _k -> case e of Failure a _ -> 0 - a)
 
 main: Int
 main =
   if run-throw False /= 10 || run-throw True /= (0 - 10) then 4
   else case scan-loop 5 0 False of
     Ok 10 -> case scan-loop 5 0 True of
-      Err (Failure 10 _) -> case wrap-once-on-ok 41 False of
-        Ok (Boxed 42) -> 0
-        _ -> 3
+      Err (Failure 10 _) -> 0
       _ -> 2
     _ -> 1

@@ -757,6 +757,24 @@ fn run_main(args: &[String]) -> Result<(), String> {
     });
     ctx.override_build_seed = resolved_stage0.as_deref().map(sys::resolve_path);
     ctx.library_artifact = library_artifact.as_deref().map(sys::resolve_path);
+    ctx.override_seed_runtime = env::var("CINCH_STAGE0_RUNTIME")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .map(|s| sys::resolve_path(Path::new(&s)))
+        .or_else(|| {
+            if ctx.override_build_seed.is_some() {
+                ctx.library_artifact
+                    .as_ref()
+                    .and_then(|p| {
+                        let dir = if p.is_dir() { p.as_path() } else { p.parent()? };
+                        Some(dir.join("libcinchruntime.a"))
+                    })
+                    .filter(|p| p.is_file())
+            } else {
+                None
+            }
+        });
     ctx.shared_cache = if no_shared_cache {
         None
     } else {

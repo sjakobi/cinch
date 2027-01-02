@@ -1,0 +1,10 @@
+-- expect: refuse "E-META-STRATIFY"
+import data/query as q
+import data/table (Open, Table, open)
+
+entries: Table Open Int
+entries = open
+
+meta insert entries (case q/any? entries of
+  True -> []
+  False -> [1])

@@ -21,51 +21,55 @@
 --     and empty `DATA` frames — exceeding threshold immediately emits
 --     `GOAWAY(ENHANCE_YOUR_CALM)` and closes cleanly.
 
-import net/http/v2/stream as stream
-import net/http/hpack/codec as codec
 import data/bool
 import data/core
 import data/machine
 import data/option
-import engine/types
 import engine/mem/dma-pool (Slice, slice-empty)
-import net/http/types (
-  method-code-get, method-code-head, method-code-post, method-code-put, method-code-delete,
-  method-code-connect, method-code-options, method-code-trace, method-code-patch, hdr-priority)
-import net/http/priority
-import net/http/hpack/static-table
-import net/http/hpack/huffman as huffman
+import engine/types
 import net/http/hpack/codec (
-  ok, err-buf-overflow, err-invalid-state, mode-without-indexing, str-auto, Decoder, Encoder,
-  header-read-at, dyn-protocol-max-size, encoder-new-with-huff, encoder-destroy, encoder-valid,
-  encoder-dyn-table, encoder-set-max-table-size, encoder-flush-size-updates, encode-indexed,
-  encode-header, encode-header-with-mode, decoder-new-with-huff, decoder-destroy, decoder-valid,
-  decode-block)
+  Decoder, Encoder, decode-block, decoder-destroy, decoder-new-with-huff, decoder-valid,
+  dyn-protocol-max-size, encode-header, encode-header-with-mode, encode-indexed, encoder-destroy,
+  encoder-dyn-table, encoder-flush-size-updates, encoder-new-with-huff, encoder-set-max-table-size,
+  encoder-valid, err-buf-overflow, err-invalid-state, header-read-at, mode-without-indexing, ok,
+  str-auto
+)
+import net/http/hpack/codec as codec
+import net/http/hpack/huffman as huffman
+import net/http/hpack/static-table
+import net/http/priority
+import net/http/types (
+  hdr-priority, method-code-connect, method-code-delete, method-code-get, method-code-head,
+  method-code-options, method-code-patch, method-code-post, method-code-put, method-code-trace
+)
 import net/http/v2/frame (
-  header-len, client-preface-len, default-max-frame-size, max-allowed-frame-size,
-  default-initial-window-size, max-window-size, default-header-table-size, stream-id-mask, frame-data,
-  frame-headers, frame-priority, frame-rst-stream, frame-settings, frame-push-promise, frame-ping,
-  frame-goaway, frame-window-update, frame-continuation, frame-priority-update, flag-none,
-  flag-end-stream, flag-ack, flag-end-headers, flag-padded, flag-priority, err-no-error,
-  err-protocol-error, err-internal-error, err-flow-control-error, err-stream-closed,
-  err-frame-size-error, err-refused-stream, err-compression-error, err-enhance-your-calm,
-  setting-header-table-size, setting-enable-push, setting-max-concurrent-streams,
-  setting-initial-window-size, setting-max-frame-size, setting-max-header-list-size,
-  setting-enable-connect-protocol, preface-need-more, preface-ok, FrameHeader, read-be16, read-be32,
-  preface-write-dma, preface-match-dma, frame-read-header-dma, frame-write-header-dma,
-  frame-write-headroom, frame-write-headroom-raw, frame-validate-header, frame-strip-padding-dma,
-  write-settings-ack-dma, write-settings-entry-dma, write-ping-dma, write-goaway-dma,
-  write-rst-stream-dma, write-window-update-dma)
+  FrameHeader, client-preface-len, default-header-table-size, default-initial-window-size,
+  default-max-frame-size, err-compression-error, err-enhance-your-calm, err-flow-control-error,
+  err-frame-size-error, err-internal-error, err-no-error, err-protocol-error, err-refused-stream,
+  err-stream-closed, flag-ack, flag-end-headers, flag-end-stream, flag-none, flag-padded,
+  flag-priority, frame-continuation, frame-data, frame-goaway, frame-headers, frame-ping,
+  frame-priority, frame-priority-update, frame-push-promise, frame-read-header-dma,
+  frame-rst-stream, frame-settings, frame-strip-padding-dma, frame-validate-header,
+  frame-window-update, frame-write-header-dma, frame-write-headroom, frame-write-headroom-raw,
+  header-len, max-allowed-frame-size, max-window-size, preface-match-dma, preface-need-more,
+  preface-ok, preface-write-dma, read-be16, read-be32, setting-enable-connect-protocol,
+  setting-enable-push, setting-header-table-size, setting-initial-window-size,
+  setting-max-concurrent-streams, setting-max-frame-size, setting-max-header-list-size,
+  stream-id-mask, write-goaway-dma, write-ping-dma, write-rst-stream-dma, write-settings-ack-dma,
+  write-settings-entry-dma, write-window-update-dma
+)
 import net/http/v2/stream (
-  st-open, st-half-closed-local, st-half-closed-remote, st-closed, sev-recv-end-stream,
-  sev-send-end-stream, stream-transition, sflag-headers-recv, sflag-end-stream-recv,
-  sflag-end-stream-sent, slot-none, table-empty, table-active-count, stream-open, stream-lookup,
-  stream-close, stream-slot-id, stream-slot-state, stream-slot-set-state, stream-slot-flags,
-  stream-slot-set-flags, stream-slot-priority, stream-slot-set-priority, stream-slot-send-window,
-  stream-slot-recv-consumed, stream-slot-set-hdr-span, stream-slot-set-body-span, stream-slot-tx-addr,
-  stream-slot-tx-rem, stream-slot-set-tx-pending, stream-slot-set-error, stream-add-send-window,
-  stream-consume-send-window, stream-consume-recv-window, stream-credit-recv-window,
-  stream-adjust-all-send-windows)
+  sev-recv-end-stream, sev-send-end-stream, sflag-end-stream-recv, sflag-end-stream-sent,
+  sflag-headers-recv, slot-none, st-closed, st-half-closed-local, st-half-closed-remote, st-open,
+  stream-add-send-window, stream-adjust-all-send-windows, stream-close, stream-consume-recv-window,
+  stream-consume-send-window, stream-credit-recv-window, stream-lookup, stream-open,
+  stream-slot-flags, stream-slot-id, stream-slot-priority, stream-slot-recv-consumed,
+  stream-slot-send-window, stream-slot-set-body-span, stream-slot-set-error, stream-slot-set-flags,
+  stream-slot-set-hdr-span, stream-slot-set-priority, stream-slot-set-state,
+  stream-slot-set-tx-pending, stream-slot-state, stream-slot-tx-addr, stream-slot-tx-rem,
+  stream-transition, table-active-count, table-empty
+)
+import net/http/v2/stream as stream
 import prim/atomic
 
 -- Connection roles & states
@@ -519,7 +523,6 @@ data Conn = {
   h2-slab-addr: U64,
   h2-slab-bytes: U64,
   h2-sched: Scheduler,
-
 }
 -- | 24-byte POD result returned by `h2-conn-feed`.
 #[repr(C, value)]
@@ -530,7 +533,6 @@ data FeedResult = {
   fr-stream-id: U32,
   fr-error: U32,
   fr-aux: U32,
-
 }
 -- | 16-byte POD result returned by `h2-conn-send-response` and `h2-conn-flush-data`.
 #[repr(C, value)]
@@ -539,7 +541,6 @@ data WriteResult = {
   tx-pos: U32,
   stream-id: U32,
   bytes-sent: U32,
-
 }
 empty: Unit -> Conn
 empty _ = Conn 0 0 (Scheduler 0)
@@ -1547,7 +1548,7 @@ encode-status-header dst pos cap code =
       let d1 = wrapping-add-u8 48 (wrapping-u16-to-u8 (div-u16 r1 10))
       let d2 = wrapping-add-u8 48 (wrapping-u16-to-u8 (rem-u16 r1 10))
       let p = wrapping-add-i64 dst (u32-to-i64 pos)
-      _ <- raw-store-u8 p 8        -- 0000 1000: literal without indexing, name idx 8 (`:status`)
+      _ <- raw-store-u8 p 8 -- 0000 1000: literal without indexing, name idx 8 (`:status`)
       _ <- raw-store-u8 (wrapping-add-i64 p 1) 3 -- raw string length 3
       _ <- raw-store-u8 (wrapping-add-i64 p 2) d0
       _ <- raw-store-u8 (wrapping-add-i64 p 3) d1
@@ -1875,8 +1876,8 @@ encode-method-header dst pos cap mcode =
         _ <- raw-store-u8 p 2
         _ <- raw-store-u8 (wrapping-add-i64 p 1) 6
         _ <- raw-store-u32 (wrapping-add-i64 p 2) 0x454C4544 -- "DELE"
-        _ <- raw-store-u8 (wrapping-add-i64 p 6) 84          -- 'T'
-        _ <- raw-store-u8 (wrapping-add-i64 p 7) 69          -- 'E'
+        _ <- raw-store-u8 (wrapping-add-i64 p 6) 84 -- 'T'
+        _ <- raw-store-u8 (wrapping-add-i64 p 7) 69 -- 'E'
         codec/WriteResult ok (wrapping-add-u32 pos 8)
     else if eq-u8 mcode method-code-patch then
       if lt-u32 avail 7 then codec/WriteResult err-buf-overflow pos
@@ -1884,7 +1885,7 @@ encode-method-header dst pos cap mcode =
         _ <- raw-store-u8 p 2
         _ <- raw-store-u8 (wrapping-add-i64 p 1) 5
         _ <- raw-store-u32 (wrapping-add-i64 p 2) 0x43544150 -- "PATC"
-        _ <- raw-store-u8 (wrapping-add-i64 p 6) 72          -- 'H'
+        _ <- raw-store-u8 (wrapping-add-i64 p 6) 72 -- 'H'
         codec/WriteResult ok (wrapping-add-u32 pos 7)
     else if eq-u8 mcode method-code-options then
       if lt-u32 avail 9 then codec/WriteResult err-buf-overflow pos
@@ -1892,9 +1893,9 @@ encode-method-header dst pos cap mcode =
         _ <- raw-store-u8 p 2
         _ <- raw-store-u8 (wrapping-add-i64 p 1) 7
         _ <- raw-store-u32 (wrapping-add-i64 p 2) 0x4954504F -- "OPTI"
-        _ <- raw-store-u8 (wrapping-add-i64 p 6) 79          -- 'O'
-        _ <- raw-store-u8 (wrapping-add-i64 p 7) 78          -- 'N'
-        _ <- raw-store-u8 (wrapping-add-i64 p 8) 83          -- 'S'
+        _ <- raw-store-u8 (wrapping-add-i64 p 6) 79 -- 'O'
+        _ <- raw-store-u8 (wrapping-add-i64 p 7) 78 -- 'N'
+        _ <- raw-store-u8 (wrapping-add-i64 p 8) 83 -- 'S'
         codec/WriteResult ok (wrapping-add-u32 pos 9)
     else if eq-u8 mcode method-code-connect then
       if lt-u32 avail 9 then codec/WriteResult err-buf-overflow pos
@@ -1902,9 +1903,9 @@ encode-method-header dst pos cap mcode =
         _ <- raw-store-u8 p 2
         _ <- raw-store-u8 (wrapping-add-i64 p 1) 7
         _ <- raw-store-u32 (wrapping-add-i64 p 2) 0x4E4E4F43 -- "CONN"
-        _ <- raw-store-u8 (wrapping-add-i64 p 6) 69          -- 'E'
-        _ <- raw-store-u8 (wrapping-add-i64 p 7) 67          -- 'C'
-        _ <- raw-store-u8 (wrapping-add-i64 p 8) 84          -- 'T'
+        _ <- raw-store-u8 (wrapping-add-i64 p 6) 69 -- 'E'
+        _ <- raw-store-u8 (wrapping-add-i64 p 7) 67 -- 'C'
+        _ <- raw-store-u8 (wrapping-add-i64 p 8) 84 -- 'T'
         codec/WriteResult ok (wrapping-add-u32 pos 9)
     else if eq-u8 mcode method-code-trace then
       if lt-u32 avail 7 then codec/WriteResult err-buf-overflow pos
@@ -1912,7 +1913,7 @@ encode-method-header dst pos cap mcode =
         _ <- raw-store-u8 p 2
         _ <- raw-store-u8 (wrapping-add-i64 p 1) 5
         _ <- raw-store-u32 (wrapping-add-i64 p 2) 0x43415254 -- "TRAC"
-        _ <- raw-store-u8 (wrapping-add-i64 p 6) 69          -- 'E'
+        _ <- raw-store-u8 (wrapping-add-i64 p 6) 69 -- 'E'
         codec/WriteResult ok (wrapping-add-u32 pos 7)
     else codec/WriteResult err-invalid-state pos
 
@@ -1928,10 +1929,10 @@ encode-scheme-header enc scratch scheme-addr scheme-len dst pos cap =
                (eq-u32 (raw-load-u32 scheme-addr) 0x70747468) then
     encode-indexed dst pos cap 6
   else do
-    _ <- raw-store-u32 scratch 0x6863733A                  -- ":sch"
-    _ <- raw-store-u8 (wrapping-add-i64 scratch 4) 101     -- 'e'
-    _ <- raw-store-u8 (wrapping-add-i64 scratch 5) 109     -- 'm'
-    _ <- raw-store-u8 (wrapping-add-i64 scratch 6) 101     -- 'e'
+    _ <- raw-store-u32 scratch 0x6863733A -- ":sch"
+    _ <- raw-store-u8 (wrapping-add-i64 scratch 4) 101 -- 'e'
+    _ <- raw-store-u8 (wrapping-add-i64 scratch 5) 109 -- 'm'
+    _ <- raw-store-u8 (wrapping-add-i64 scratch 6) 101 -- 'e'
     encode-header-with-mode enc mode-without-indexing scratch 7 scheme-addr scheme-len dst pos cap
 
 -- Encode `:path` pseudo-header (`/` -> static 4, else HPACK encoder).
@@ -1941,8 +1942,8 @@ encode-path-header enc scratch path-addr path-len dst pos cap =
   if both (eq-u32 path-len 1) (eq-u8 (raw-load-u8 path-addr) 47) then
     encode-indexed dst pos cap 4
   else do
-    _ <- raw-store-u32 scratch 0x7461703A                  -- ":pat"
-    _ <- raw-store-u8 (wrapping-add-i64 scratch 4) 104     -- 'h'
+    _ <- raw-store-u32 scratch 0x7461703A -- ":pat"
+    _ <- raw-store-u8 (wrapping-add-i64 scratch 4) 104 -- 'h'
     encode-header enc scratch 5 path-addr path-len dst pos cap
 
 -- Encode `:authority` pseudo-header when non-empty.
@@ -1951,9 +1952,9 @@ encode-authority-header: Encoder -> I64 -> I64 -> U32 -> I64 -> U32 -> U32 -> [M
 encode-authority-header enc scratch auth-addr auth-len dst pos cap =
   if eq-u32 auth-len 0 then codec/WriteResult ok pos
   else do
-    _ <- raw-store-u64 scratch 0x69726F687475613A          -- ":authori"
-    _ <- raw-store-u8 (wrapping-add-i64 scratch 8) 116     -- 't'
-    _ <- raw-store-u8 (wrapping-add-i64 scratch 9) 121     -- 'y'
+    _ <- raw-store-u64 scratch 0x69726F687475613A -- ":authori"
+    _ <- raw-store-u8 (wrapping-add-i64 scratch 8) 116 -- 't'
+    _ <- raw-store-u8 (wrapping-add-i64 scratch 9) 121 -- 'y'
     encode-header enc scratch 10 auth-addr auth-len dst pos cap
 
 -- Encode contiguous 20-byte `HeaderPair` array `[hdr-pairs-addr, +count*20)`

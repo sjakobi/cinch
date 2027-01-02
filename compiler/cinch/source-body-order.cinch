@@ -131,13 +131,44 @@ collect-wave-levels idx max-lvl buckets acc =
 source-body-waves: list/List (String, list/List String, list/List String) -> Result String (list/List (list/List (list/List String)))
 source-body-waves rows = case body-identities rows empty of
   Err message -> Err message
-  Ok identities -> case body-graph rows identities [] empty empty of
-    SourceBodyGraph vertices forward backward ->
-      let (components, dependency-first) = fold-graph-components forward backward vertices body-component (empty, []) in
-      case body-members rows components empty of
-        Err message -> Err message
-        Ok members -> case dependency-first of
-          [] -> Ok []
-          first : rest -> case assign-component-waves dependency-first forward components members empty empty 0 of
-            Err message -> Err message
-            Ok (buckets, max-lvl) -> Ok (collect-wave-levels 0 max-lvl buckets [])
+  Ok identities -> case ordered-waves rows identities empty empty 0 of
+    Some waves -> Ok waves
+    None -> recursive-waves rows identities
+
+-- If every local edge points to an earlier declaration, the first DFS
+-- finishes in source order. The transpose then yields singleton groups
+-- in reverse order. Bucket the singleton groups directly in source order.
+-- Runtime self recursion preserves that order. Signature self references
+-- and forward edges require the full SCC and diagnostic pass.
+ordered-waves: list/List (String, list/List String, list/List String) -> HashMap String () -> HashMap String Nat -> HashMap Nat (list/List (list/List String)) -> Nat -> Option (list/List (list/List (list/List String)))
+ordered-waves rows identities levels buckets highest = case rows of
+  [] -> Some (collect-wave-levels 0 highest buckets [])
+  (name, signature-edges, runtime) : rest ->
+    case earlier-level signature-edges identities levels name False 0 of
+      None -> None
+      Some header -> case earlier-level runtime identities levels name True header of
+        None -> None
+        Some level -> ordered-waves rest identities (hash-map/insert-str name level levels)
+          (wave-insert-group level [name] buckets) (if level > highest then level else highest)
+
+earlier-level: list/List String -> HashMap String () -> HashMap String Nat -> String -> Bool -> Nat -> Option Nat
+earlier-level edges identities levels self runtime best = case edges of
+  [] -> Some best
+  dep : rest -> case hash-map/lookup-str dep identities of
+    None -> earlier-level rest identities levels self runtime best
+    Some _ -> if runtime && dep == self then earlier-level rest identities levels self runtime best
+      else case hash-map/lookup-str dep levels of
+        None -> None
+        Some prior -> earlier-level rest identities levels self runtime (if prior >= best then prior + 1 else best)
+
+recursive-waves: list/List (String, list/List String, list/List String) -> HashMap String () -> Result String (list/List (list/List (list/List String)))
+recursive-waves rows identities = case body-graph rows identities [] empty empty of
+  SourceBodyGraph vertices forward backward ->
+    let (components, dependency-first) = fold-graph-components forward backward vertices body-component (empty, []) in
+    case body-members rows components empty of
+      Err message -> Err message
+      Ok members -> case dependency-first of
+        [] -> Ok []
+        first : rest -> case assign-component-waves dependency-first forward components members empty empty 0 of
+          Err message -> Err message
+          Ok (buckets, max-lvl) -> Ok (collect-wave-levels 0 max-lvl buckets [])

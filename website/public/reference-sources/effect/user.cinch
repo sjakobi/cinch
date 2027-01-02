@@ -7,11 +7,6 @@
 -- `Effect.Process` (`id` and `printenv`) paired with `/etc/passwd`.
 -- Explicit-path variants allow hermetic testing against custom account files.
 
-import effect/fs as fs
-import text/user as user
-import effect/process as process
-import prim/sys as sys
-import data/string as string
 import algebra/arithmetic
 import data/bool
 import data/bytes hiding (find-byte-from)
@@ -21,16 +16,31 @@ import data/nat (from-i64)
 import data/option hiding (from-list, map)
 import data/path (Path, from-string, to-string)
 import data/result hiding (from, map)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, from-i64, concat, compare)
-import effect/fs (NotFound, PermissionDenied, AlreadyExists, NotADirectory, IsADirectory, InvalidName, IoError)
-import effect/process (command, Child, Stdout, child-close-stdin, child-read, child-wait, child-close)
-import prim/sys hiding (NotFound, PermissionDenied, AlreadyExists, NotADirectory, IsADirectory, InvalidName, IoError)
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, from-i64, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-is-empty, sb-len, sb-new
+)
+import data/string as string
+import effect/fs (
+  AlreadyExists, InvalidName, IoError, IsADirectory, NotADirectory, NotFound, PermissionDenied
+)
+import effect/fs as fs
+import effect/process (
+  Child, Stdout, child-close, child-close-stdin, child-read, child-wait, command
+)
+import effect/process as process
+import prim/sys hiding (
+  AlreadyExists, InvalidName, IoError, IsADirectory, NotADirectory, NotFound, PermissionDenied
+)
+import prim/sys as sys
 import relation/eq
 import relation/ord
 import text/user (
-  Info, GroupInfo, ProcIdentity, proc-real-uid, proc-effective-uid, proc-real-gid,
-  proc-supplementary-gids, parse-passwd, parse-group, parse-proc-status, lookup-in, lookup-id-in,
-  lookup-group-in, lookup-group-id-in, group-ids-in)
+  GroupInfo, Info, ProcIdentity, group-ids-in, lookup-group-id-in, lookup-group-in, lookup-id-in,
+  lookup-in, parse-group, parse-passwd, parse-proc-status, proc-effective-uid, proc-real-gid,
+  proc-real-uid, proc-supplementary-gids
+)
+import text/user as user
 
 export current, lookup, lookup-id
 export lookup-group, lookup-group-id, group-ids

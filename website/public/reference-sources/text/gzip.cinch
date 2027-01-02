@@ -12,9 +12,10 @@ import data/machine
 import data/nat
 import data/result hiding (map)
 import text/flate (
-  Compression, NoCompression, BestSpeed, Level, DefaultCompression, BestCompression, HuffmanOnly,
-  compress)
-import text/zlib (TruncatedStream, crc32, inflate-raw-at, deflate-raw-stored, deflate-raw-rle)
+  BestCompression, BestSpeed, Compression, DefaultCompression, HuffmanOnly, Level, NoCompression,
+  compress
+)
+import text/zlib (TruncatedStream, crc32, deflate-raw-rle, deflate-raw-stored, inflate-raw-at)
 
 export Error, InvalidHeader, Truncated, InvalidDeflate, ChecksumMismatch, SizeMismatch
 export encode, encode-level, encode-stored, encode-rle, decode, decode-member
@@ -67,7 +68,7 @@ frame input compressed = frame-with-xfl 0 input compressed
 frame-with-xfl: U8 -> Bytes -> Bytes -> Bytes
 frame-with-xfl xfl input compressed = do
   let
-    header = from-u8s [31,139,8,0,0,0,0,0,xfl,255]
+    header = from-u8s [31, 139, 8, 0, 0, 0, 0, 0, xfl, 255]
     trailer = new 8
   write-le32 trailer 0 (crc32 input)
   write-le32 trailer 4 (size-word input)

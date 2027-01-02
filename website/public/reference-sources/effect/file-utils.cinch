@@ -48,21 +48,24 @@
 -- Module scheme (design/base-library.md): `Effect.*` is the effect
 -- system's vocabulary.
 
-import effect/fs as fs
-import data/path as path
 import data/bytes
 import data/option hiding (from-list)
-import data/path (Path, from-string, to-string, normalize)
+import data/path (Path, from-string, normalize, to-string)
+import data/path as path
 import data/result hiding (from, map)
-import data/string hiding (sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, get-u8-at, compare)
+import data/string hiding (
+  compare, find-byte-from, find-substring-from, get-u8-at, load-le64-at, load-u128-at, sb-len,
+  sb-new
+)
 import effect/fs (
-  NotFound, PermissionDenied, AlreadyExists, NotADirectory, IsADirectory, InvalidName, IoError,
-  IsDirectory, file-meta-kind, read, write, rename)
+  AlreadyExists, InvalidName, IoError, IsADirectory, IsDirectory, NotADirectory, NotFound,
+  PermissionDenied, file-meta-kind, read, rename, write
+)
+import effect/fs as fs
 import effect/random (bytes, hex-of-bytes)
 
 export Error, NotFound, AlreadyExists, IsADirectory, NotADirectory, PermissionDenied, IoError
 export mkdir-p, rm, rm-r, cp, mv, touch, temp-file, temp-dir
-
 
 -- What went wrong, named (the shared platform codes `Effect.Fs` maps
 -- its `FsError` from, in this home's vocabulary).

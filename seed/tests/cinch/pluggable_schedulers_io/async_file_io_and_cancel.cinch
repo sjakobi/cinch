@@ -1,0 +1,48 @@
+-- expect: run 0
+import data/bool
+import data/bytes as bytes
+import data/nat
+import data/path (from-string)
+import data/result
+import data/string hiding (from-int, from-i64)
+import effect/file as file
+import effect/scheduler (with-scheduler, work-stealing)
+
+do-file-work: String -> [IO] Result LoadError Nat
+do-file-work path-str =
+  let p = from-string path-str in do
+  opened <- file/create p
+  case opened of
+    Err _ -> Err (LoadError 1)
+    Ok h -> do
+      wrote <- file/write h (to-bytes "uring-payload-123")
+      case wrote of
+        Err _ -> do
+          c <- file/close h
+          case c of _ -> Err (LoadError 2)
+        Ok _ -> do
+          flushed <- file/flush h
+          case flushed of
+            Err _ -> do
+              c <- file/close h
+              case c of _ -> Err (LoadError 3)
+            Ok _ -> do
+              got <- file/read-at h 6 7
+              c <- file/close h
+              case (c, got) of
+                (_, Ok bs) ->
+                  case from-bytes bs of
+                    Some "payload" -> Ok 1
+                    _ -> Err (LoadError 4)
+                (_, Err _) -> Err (LoadError 5)
+
+#[diverges]
+main: [Async r, IO r, Cancel r] Int
+main = with-scheduler work-stealing (do
+  res <- withScope (\scope -> do
+    h1 <- spawn scope (\() -> do-file-work "__TMP_FILE_1__")
+    h2 <- spawn scope (\() -> do-file-work "__TMP_FILE_2__")
+    joinAllOrCancel scope h1 h2)
+  case res of
+    Ok (1, 1) -> 0
+    _ -> 1)

@@ -1263,16 +1263,19 @@ next-citation reference = case reference of
   NegatedGoal c -> NegatedGoal (c + 1)
   Alternative depth c -> Alternative depth (c + 1)
   Derived id -> Derived (id + 1)
-hypothesis-references: Nat -> list/List Proposition -> list/List (Citation, Proposition) -> list/List (Citation, Proposition)
-hypothesis-references index hs tail = case hs of
-  [] -> tail
-  h : rest -> reference-conjuncts (Hypothesis index 0) (normal True h) (hypothesis-references (index + 1) rest tail)
+-- Search can revisit this ordered list for several conjuncts and splits.
+-- Share it within this proof only. Citations are positions in the original
+-- hypotheses, and the kernel still checks against those hypotheses.
+hypothesis-references: Nat -> list/List Proposition -> list/List (Citation, Proposition)
+hypothesis-references index hs = case hs of
+  [] -> []
+  h : rest -> reference-conjuncts (Hypothesis index 0) (normal True h) (hypothesis-references (index + 1) rest)
 alternative-references: Nat -> list/List Proposition -> list/List (Citation, Proposition)
 alternative-references depth ps = case ps of
   [] -> []
   p : rest -> reference-conjuncts (Alternative depth 0) (normal True p) (alternative-references (depth + 1) rest)
-all-references: list/List Proposition -> Proposition -> list/List Proposition -> list/List (Citation, Proposition)
-all-references hypotheses goal alternatives = hypothesis-references 0 hypotheses
+all-references: list/List (Citation, Proposition) -> Proposition -> list/List Proposition -> list/List (Citation, Proposition)
+all-references hypotheses goal alternatives = hypotheses <>
   (reference-conjuncts (NegatedGoal 0) (normal False goal) (alternative-references 0 alternatives))
 rows-from: list/List (Citation, Proposition) -> list/List SearchRow
 rows-from references = case references of
@@ -1284,17 +1287,15 @@ rows-from references = case references of
 -- elimination budget. The small refutation retains the original citation;
 -- check-proof still reconstructs it against the complete actual context.
 assumed-refutation: list/List (Citation, Proposition) -> Proposition -> Option Certificate
-assumed-refutation references goal = assumed-normal-refutation references (normal True goal) goal
-assumed-normal-refutation: list/List (Citation, Proposition) -> Proposition -> Proposition -> Option Certificate
-assumed-normal-refutation references wanted goal = case references of
+assumed-refutation references wanted = case references of
   [] -> None
   (reference, claim) : rest -> if bound-implies claim wanted then
     Some (Farkas [(1, reference), (1, NegatedGoal 0)])
     else if proposition-equal claim wanted then
-    (case fourier 64 256 (rows-from ((reference, claim) : (reference-conjuncts (NegatedGoal 0) (normal False goal) []))) of
+    (case fourier 64 256 (rows-from ((reference, claim) : (reference-conjuncts (NegatedGoal 0) (normal False wanted) []))) of
       Some certificate -> Some certificate
-      None -> assumed-normal-refutation rest wanted goal)
-    else assumed-normal-refutation rest wanted goal
+      None -> assumed-refutation rest wanted)
+    else assumed-refutation rest wanted
 
 add-atom: String -> list/List String -> list/List String
 add-atom x xs = if elem x xs then xs else x : xs
@@ -1346,7 +1347,7 @@ find-split references seen = case references of
   [] -> None
   (reference, PEither a b) : rest -> if any (\q -> proposition-equal (PEither a b) q) seen then find-split rest seen else Some (reference, a, b)
   pair : rest -> find-split rest seen
-refute: Nat -> list/List Proposition -> Proposition -> list/List Proposition -> list/List Proposition -> Option Certificate
+refute: Nat -> list/List (Citation, Proposition) -> Proposition -> list/List Proposition -> list/List Proposition -> Option Certificate
 refute fuel hypotheses goal alternatives seen = let references = all-references hypotheses goal alternatives in
   case fourier 64 256 (rows-from references) of
     Some certificate -> Some certificate
@@ -1358,20 +1359,29 @@ refute fuel hypotheses goal alternatives seen = let references = all-references 
             Some right -> Some (Split reference left right)
             None -> None
           None -> None
-search-normal: list/List Proposition -> Proposition -> Option Proof
-search-normal hypotheses goal = case goal of
+-- The normal form and the lexical facts are fixed across a conjunction.
+-- A duplicate sibling can reuse its proof, including the same citations.
+search-normal: Bool -> list/List (Citation, Proposition) -> Proposition -> Option Proof
+search-normal omega hypotheses goal = case goal of
   PTruth -> Some Trivial
-  PBoth a b -> case search-normal hypotheses a of
-    Some left -> case search-normal hypotheses b of Some right -> Some (Conjunction left right); None -> None
+  PBoth a b -> case search-normal omega hypotheses a of
+    Some left -> if proposition-equal a b then Some (Conjunction left left)
+      else (case search-normal omega hypotheses b of
+        Some right -> Some (Conjunction left right)
+        None -> None)
     None -> None
-  other -> case assumed-refutation (hypothesis-references 0 hypotheses []) goal of
+  other -> case assumed-refutation hypotheses goal of
     Some certificate -> Some (Refutation certificate)
-    None -> case refute 8 hypotheses goal [] [] of Some certificate -> Some (Refutation certificate); None -> None
+    None -> case (if omega then omega-refute 6 6 hypotheses goal [] [] [] 0 else refute 8 hypotheses goal [] []) of
+      Some certificate -> Some (Refutation certificate)
+      None -> None
 
-search: list/List Proposition -> Proposition -> Option Proof
-search hypotheses goal = search-normal hypotheses (normal True goal)
+search: Bool -> list/List Proposition -> Proposition -> Option Proof
+search omega hypotheses goal = case normal True goal of
+  PTruth -> Some Trivial
+  wanted -> search-normal omega (hypothesis-references 0 hypotheses) wanted
 prove: list/List Proposition -> Proposition -> Option Proof
-prove hypotheses goal = if not (all valid-proposition hypotheses && valid-proposition goal) then None else case search hypotheses goal of
+prove hypotheses goal = if not (all valid-proposition hypotheses && valid-proposition goal) then None else case search False hypotheses goal of
   Some evidence -> if check-normal-proof hypotheses goal evidence then Some evidence else None
   None -> None
 
@@ -1436,7 +1446,7 @@ omega-find-split references seen = case find-goal-split references seen of
   Some found -> Some found
   None -> find-split references seen
 
-omega-cut-loop: Nat -> Nat -> Nat -> list/List Proposition -> Proposition -> list/List Proposition -> list/List Proposition -> list/List (Citation, Proposition) -> list/List SearchRow -> list/List SearchRow -> Nat -> list/List (list/List (Int, Citation), Int) -> Option Certificate
+omega-cut-loop: Nat -> Nat -> Nat -> list/List (Citation, Proposition) -> Proposition -> list/List Proposition -> list/List Proposition -> list/List (Citation, Proposition) -> list/List SearchRow -> list/List SearchRow -> Nat -> list/List (list/List (Int, Citation), Int) -> Option Certificate
 omega-cut-loop cut-fuel prop-fuel int-fuel hypotheses goal alternatives seen references cur-rows derived-rows derived-len pending =
   case tighten-rows-acc derived-len cur-rows [] derived-rows pending of
     TightenContradiction cert p1 -> Some (wrap-cuts p1 cert)
@@ -1452,7 +1462,7 @@ omega-cut-loop cut-fuel prop-fuel int-fuel hypotheses goal alternatives seen ref
         OmegaFeasible best-split ->
           omega-branch prop-fuel int-fuel hypotheses goal alternatives seen references rows1 derived1 d1 p1 best-split
 
-omega-branch: Nat -> Nat -> list/List Proposition -> Proposition -> list/List Proposition -> list/List Proposition -> list/List (Citation, Proposition) -> list/List SearchRow -> list/List SearchRow -> Nat -> list/List (list/List (Int, Citation), Int) -> Option (list/List (Arithmetic, Int), Int, Int) -> Option Certificate
+omega-branch: Nat -> Nat -> list/List (Citation, Proposition) -> Proposition -> list/List Proposition -> list/List Proposition -> list/List (Citation, Proposition) -> list/List SearchRow -> list/List SearchRow -> Nat -> list/List (list/List (Int, Citation), Int) -> Option (list/List (Arithmetic, Int), Int, Int) -> Option Certificate
 omega-branch prop-fuel int-fuel hypotheses goal alternatives seen references cur-rows derived-rows derived-len pending best-split =
   if prop-fuel > 0 then
     (case find-relevant-split (relevant-atoms references goal) references seen of
@@ -1467,7 +1477,7 @@ omega-branch prop-fuel int-fuel hypotheses goal alternatives seen references cur
       None -> omega-int-branch prop-fuel int-fuel hypotheses goal alternatives seen references cur-rows derived-rows derived-len pending best-split)
   else omega-int-branch prop-fuel int-fuel hypotheses goal alternatives seen references cur-rows derived-rows derived-len pending best-split
 
-omega-int-branch: Nat -> Nat -> list/List Proposition -> Proposition -> list/List Proposition -> list/List Proposition -> list/List (Citation, Proposition) -> list/List SearchRow -> list/List SearchRow -> Nat -> list/List (list/List (Int, Citation), Int) -> Option (list/List (Arithmetic, Int), Int, Int) -> Option Certificate
+omega-int-branch: Nat -> Nat -> list/List (Citation, Proposition) -> Proposition -> list/List Proposition -> list/List Proposition -> list/List (Citation, Proposition) -> list/List SearchRow -> list/List SearchRow -> Nat -> list/List (list/List (Int, Citation), Int) -> Option (list/List (Arithmetic, Int), Int, Int) -> Option Certificate
 omega-int-branch prop-fuel int-fuel hypotheses goal alternatives seen references cur-rows derived-rows derived-len pending best-split =
   if int-fuel == 0 then None else case best-split of
     None -> None
@@ -1483,29 +1493,14 @@ omega-int-branch prop-fuel int-fuel hypotheses goal alternatives seen references
             None -> None
         None -> None
 
-omega-refute: Nat -> Nat -> list/List Proposition -> Proposition -> list/List Proposition -> list/List Proposition -> list/List SearchRow -> Nat -> Option Certificate
+omega-refute: Nat -> Nat -> list/List (Citation, Proposition) -> Proposition -> list/List Proposition -> list/List Proposition -> list/List SearchRow -> Nat -> Option Certificate
 omega-refute prop-fuel int-fuel hypotheses goal alternatives seen derived-rows derived-len =
   let references = all-references hypotheses goal alternatives
       base-rows = rows-from references <> derived-rows
   in omega-cut-loop 12 prop-fuel int-fuel hypotheses goal alternatives seen references base-rows derived-rows derived-len []
 
-search-omega-normal: list/List Proposition -> Proposition -> Option Proof
-search-omega-normal hypotheses goal = case goal of
-  PTruth -> Some Trivial
-  PBoth a b -> case search-omega-normal hypotheses a of
-    Some left -> case search-omega-normal hypotheses b of Some right -> Some (Conjunction left right); None -> None
-    None -> None
-  other -> case assumed-refutation (hypothesis-references 0 hypotheses []) goal of
-    Some certificate -> Some (Refutation certificate)
-    None -> case omega-refute 6 6 hypotheses goal [] [] [] 0 of
-      Some certificate -> Some (Refutation certificate)
-      None -> None
-
-search-omega: list/List Proposition -> Proposition -> Option Proof
-search-omega hypotheses goal = search-omega-normal hypotheses (normal True goal)
-
 prove-omega: list/List Proposition -> Proposition -> Option Proof
-prove-omega hypotheses goal = if not (all valid-proposition hypotheses && valid-proposition goal) then None else case search-omega hypotheses goal of
+prove-omega hypotheses goal = if not (all valid-proposition hypotheses && valid-proposition goal) then None else case search True hypotheses goal of
   Some evidence -> if check-normal-proof hypotheses goal evidence then Some evidence else None
   None -> None
 -- A closed proposition (numerals only, no variable or call) whose

@@ -44,16 +44,20 @@
 -- Module scheme (design/base-library.md): `Data.*` is concrete types,
 -- and the type's home carries its `Eq`/`Ord`/`Hash` instance family.
 
-import data/int as int
-import data/nat as nat
 import data/bool as bool
-import data/int hiding (div, mul, sub, add)
-import data/nat hiding (mul-distrib, mul-zero-right, mul-zero-left, mul-one-right, mul-one-left, mul-assoc, mul-comm, add-zero-right, add-zero-left, add-assoc, add-comm, checked-to-i64, to-i64, from-i64, cmp, rem, div, mul, sub, add, from-int)
+import data/hash
+import data/int hiding (add, div, mul, sub)
+import data/int as int
+import data/machine
+import data/nat hiding (
+  add, add-assoc, add-comm, add-zero-left, add-zero-right, checked-to-i64, cmp, div, from-i64,
+  from-int, mul, mul-assoc, mul-comm, mul-distrib, mul-one-left, mul-one-right, mul-zero-left,
+  mul-zero-right, rem, sub, to-i64
+)
+import data/nat as nat
 import data/ordering
 import data/result
-import data/hash
-import data/machine
-import data/string hiding (from-int, from-i64)
+import data/string hiding (from-i64, from-int)
 import relation/eq
 import relation/ord
 import text/show
@@ -62,7 +66,6 @@ export Rational, Error, ZeroDenominator, DivideByZero
 export rational, numerator, denominator, from-int
 export add, sub, mul, div, cmp, to-f64, to-string
 export render-error
-
 
 -- The rational number: `Rat n d` is `n/d`, `d` strictly positive and
 -- `gcd(|n|, d)` equal to 1. The constructor is module-private: only
@@ -78,7 +81,6 @@ data Rational
 data Error
   | ZeroDenominator: Error
   | DivideByZero: Error
-
 
 -- The magnitude of a bignum (`Int` exposes no `abs` prim).
 int-mag: Int -> Int
@@ -115,7 +117,6 @@ normalise n d =
       let k = (g: NonZero Int) in
       if lt-i64 (int/cmp d 0) 0 then Rat (int/div (neg n) k) (int/div (neg d) k)
       else Rat (int/div n k) (int/div d k)
-
 
 -- The smart constructor and the only general route to a `Rational`:
 -- a zero denominator is the named refusal, everything else

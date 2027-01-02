@@ -2,7 +2,7 @@
 -- and table populations in text, Graphviz DOT, and JSON formats.
 
 import algebra/semigroup ((<>))
-import cinch/ast (DMeta, Decl, MetaLint, MetaRule, Module, Program, module-decls)
+import cinch/ast (DMeta, Decl, EVar, MetaInsert, MetaLint, MetaRule, Module, Program, module-decls)
 import cinch/document (JArr, JArrEnd, JNum, JObj, JObjEnd, JStr, Json, ordered-json-bytes)
 import cinch/meta/types (MetaTableStore, table-rows)
 import data/hash-map as hash-map
@@ -43,6 +43,9 @@ collect-decl-rules mname decls acc = case decls of
       collect-decl-rules mname rest (RuleNode mname rname "rule" : acc)
     DMeta _ (MetaLint _ _ lname _ _) ->
       collect-decl-rules mname rest (RuleNode mname lname "lint" : acc)
+    DMeta _ (MetaInsert _ _ tbl-e _) ->
+      let tname = case tbl-e of EVar _ n -> n; _ -> "table" in
+      collect-decl-rules mname rest (RuleNode mname ("insert:" <> tname) "insert" : acc)
     _ -> collect-decl-rules mname rest acc
 
 list-len-local: forall a. List a -> Nat

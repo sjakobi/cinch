@@ -1,0 +1,455 @@
+-- | cinch/rel/stratify: Tarjan strongly connected components and polarity-aware
+-- relational stratification checker (`E-QUERY-STRATIFY` and `E-META-STRATIFY`).
+
+import algebra/semigroup ((<>))
+import cinch/ast (EArgsEnd, ECon, EList)
+import text/lex/token (Span)
+import cinch/rel/ir as ir
+import cinch/soa/index (NodeId)
+import cinch/rel/types (EdgeNeg, EdgePolarity, EdgePos, RelEdge, RelScc)
+import cinch/report (Diagnostic)
+import data/bool (not)
+import data/hash-map (HashMap, empty)
+import data/hash-map as hash-map
+import data/list (Cons, List, Nil, any, concat-map, elem, filter, foldl, length-nat, lookup, map, nth, reverse)
+import data/nat
+import data/option (None, Option, Some)
+import text/scan (join)
+import data/result (Err, Ok, Result)
+
+export dependencies, dependencies-with, stratify-graph, check-stratification
+
+-- A helper summary is a finite relation from formal positions and captured
+-- reads to uses of its result. The first witness for a fact supplies its
+-- diagnostic. Paths and spans never contribute to fixed point identity.
+data Direction
+  | Increasing: Direction
+  | Decreasing: Direction
+  | Unknown: Direction
+  | Strict: Direction
+
+data Flow = {
+  formal: Option Nat,
+  key: String,
+  direction: Direction,
+  path: String,
+  site: Span,
+}
+
+-- A partial application and a saturated one may have the same head.
+type Call = (String, Nat)
+type ByCall a = HashMap String (HashMap Nat a)
+
+find-call: forall a. Call -> ByCall a -> Option a
+find-call key index = case key of
+  (name, arity) -> case hash-map/lookup name index of
+    Some row -> hash-map/lookup arity row
+    None -> None
+
+put-call: forall a. Call -> a -> ByCall a -> ByCall a
+put-call key value index = case key of
+  (name, arity) ->
+    let row = case hash-map/lookup name index of Some found -> found; None -> empty
+    in hash-map/insert name (hash-map/insert arity value row) index
+
+data Context = {
+  summaries: ByCall (List Flow),
+  bindings: List (String, List Flow),
+}
+
+data Rules = {
+  programs: ByCall (List ir/Program),
+  consumers: ByCall (List Call),
+  active: List Call,
+}
+
+same: Direction -> Direction -> Bool
+same a b = case (a, b) of
+  (Increasing, Increasing) -> True
+  (Decreasing, Decreasing) -> True
+  (Unknown, Unknown) -> True
+  (Strict, Strict) -> True
+  _ -> False
+
+include: List Flow -> Flow -> List Flow
+include acc f =
+  if any (\g -> g.key == f.key && g.formal == f.formal && same g.direction f.direction) acc then acc
+  else f : acc
+
+-- Strict reads order strata even when a callee ignores an argument. They
+-- carry no Boolean result through a subsequent negation. An aggregate,
+-- unlike an absence test, cannot become safe through double negation.
+compose: Direction -> Direction -> Direction
+compose outer inner = case (outer, inner) of
+  (_, Unknown) -> Unknown
+  (_, Strict) -> Strict
+  (Strict, _) -> Strict
+  (Unknown, _) -> Unknown
+  (Increasing, d) -> d
+  (Decreasing, Increasing) -> Decreasing
+  (Decreasing, Decreasing) -> Increasing
+
+through: Direction -> String -> Flow -> Flow
+through dir label f =
+  let path = if label == "" then f.path else label <> " -> " <> f.path
+  in Flow f.formal f.key (compose dir f.direction) path f.site
+
+to-edge: String -> String -> Flow -> RelEdge
+to-edge owner via f =
+  let pol = case f.direction of
+        Increasing -> EdgePos
+        Strict -> EdgePos
+        Decreasing -> EdgeNeg
+        Unknown -> EdgeNeg
+  in RelEdge owner f.key pol (via <> " -> " <> f.path) f.site
+
+read-edges: ByCall (List Flow) -> String -> String -> ir/Program -> List RelEdge
+read-edges summaries owner via p =
+  let reads = flows (Context summaries []) p (ir/root p)
+  in map (to-edge owner via) (reverse (foldl include [] reads))
+
+dependencies: String -> String -> ir/Program -> List RelEdge
+dependencies = read-edges empty
+
+-- Only a read node introduces a (formal, key) identity. Instantiation
+-- selects an existing actual or capture and can change only its direction.
+-- Allow each node all four directions in every active summary. Duplicate
+-- origins and unreachable cells merely make this upper bound less tight.
+capacity: Rules -> Nat
+capacity rules =
+  let count = \n k -> case find-call k rules.programs of
+        None -> n
+        Some bodies -> foldl (\total p -> total + ir/node-count p) n bodies
+  in 4 * length-nat rules.active * foldl count 0 rules.active
+
+dependencies-with: (String -> Nat -> List ir/Program) -> String -> String -> ir/Program -> Result Diagnostic (List RelEdge)
+dependencies-with helpers owner via p =
+  let rules = discover helpers (calls p (ir/root p)) (Rules empty empty [])
+      initial = foldl (\index k -> put-call k [] index) empty rules.active
+  in case settle (capacity rules) rules rules.active initial of
+    Some summaries -> Ok (read-edges summaries owner via p)
+    None -> Err (Diagnostic "bootstrap.rel" (ir/site p (ir/root p))
+      "E-REL-CONVERGENCE: helper dependency analysis exceeded the size of its finite fact domain")
+
+-- Collect saturated helper calls once, even when many paths reach a
+-- shared definition. Partial applications cannot reuse a saturated summary.
+#[diverges]
+calls: ir/Program -> NodeId -> List (String, Nat)
+calls p i =
+  let (head, args) = call-head p i []
+  in case ir/operation p head of
+    ir/Read (ir/Global key) -> (key, length-nat args) : concat-map (calls p) args
+    _ -> concat-map (calls p) (ir/children p i)
+
+register-reader: Call -> ByCall (List Call) -> Call -> ByCall (List Call)
+register-reader reader index callee =
+  let prior = case find-call callee index of Some xs -> xs; None -> []
+  in if elem reader prior then index else put-call callee (reader : prior) index
+
+#[diverges]
+discover: (String -> Nat -> List ir/Program) -> List Call -> Rules -> Rules
+discover helpers pending rules = case pending of
+  [] -> rules
+  k : more -> case find-call k rules.programs of
+    Some _ -> discover helpers more rules
+    None ->
+      let (name, arity) = k
+          bodies = helpers name arity
+          extra = concat-map (\p -> calls p (ir/root p)) bodies
+          readers = foldl (register-reader k) rules.consumers extra
+          active = case bodies of [] -> rules.active; _ -> k : rules.active
+          next = Rules (put-call k bodies rules.programs) readers active
+      in discover helpers (extra <> more) next
+
+data Pending = {
+  keys: List Call,
+  queued: ByCall (),
+}
+
+enqueue: Pending -> Call -> Pending
+enqueue pending k = case find-call k pending.queued of
+  Some _ -> pending
+  None -> Pending (k : pending.keys) (put-call k () pending.queued)
+
+-- Apt's chaotic iteration with synchronous batches. Read the previous
+-- round throughout a batch to preserve the first witness for diagnostics.
+-- Every changed cell wakes all its readers, including itself on a cycle.
+transfer: Rules -> Context -> (ByCall (List Flow), Pending) -> Call -> (ByCall (List Flow), Pending)
+transfer rules ctx state k = case (find-call k rules.programs, find-call k ctx.summaries) of
+  (Some bodies, Some prev) ->
+    let added = concat-map (\p -> flows ctx p (ir/root p)) bodies
+        next = foldl include prev added
+    in if length-nat next == length-nat prev then state else
+      let (known, pending) = state
+          readers = case find-call k rules.consumers of Some xs -> xs; None -> []
+      in (put-call k next known, foldl enqueue pending readers)
+  other -> state
+
+-- A nonempty next batch requires a previously absent fact. Each key
+-- occurs at most once in a batch, and include preserves all old facts.
+-- Always perform the last stability check, even at exact capacity.
+settle: Nat -> Rules -> List Call -> ByCall (List Flow) -> Option (ByCall (List Flow))
+settle remaining rules batch known = case batch of
+  [] -> Some known
+  _ : _ ->
+    let (next, pending) = foldl (transfer rules (Context known [])) (known, Pending [] empty) batch
+    in case pending.keys of
+      [] -> Some next
+      keys -> if remaining == 0 then None else settle (remaining - 1) rules keys next
+
+instantiate: String -> List (List Flow) -> Flow -> List Flow
+instantiate key actuals f = case f.formal of
+  None -> [through Increasing key f]
+  Some n -> case nth n actuals of
+    Some reads -> map (through f.direction (key <> " -> " <> f.path)) reads
+    None -> []
+
+helper: Context -> String -> List (List Flow) -> List Flow
+helper ctx key actuals =
+  let strict = concat-map (map (through Strict "")) actuals
+      apply = \summary -> strict <> concat-map (instantiate key actuals) summary
+  in case find-call (key, length-nat actuals) ctx.summaries of
+    Some summary -> apply summary
+    None -> concat-map (\xs -> xs) actuals
+
+#[diverges]
+call-head: ir/Program -> NodeId -> List NodeId -> (NodeId, List NodeId)
+call-head p i args = case (ir/operation p i, ir/children p i) of
+  (ir/Apply, [fn, arg]) -> call-head p fn (arg : args)
+  _ -> (i, args)
+
+bottom: ir/Program -> NodeId -> Bool
+bottom p i = case ir/operation p i of
+  ir/Read (ir/Builtin ir/Empty) -> True
+  _ -> case ir/source p i of
+    EList _ (EArgsEnd _) -> True
+    ECon _ "False" _ -> True
+    _ -> False
+
+condition: ir/Program -> NodeId -> NodeId -> Flow -> Flow
+condition p yes no =
+  if bottom p no then through Increasing "then"
+  else if bottom p yes then through Decreasing "else"
+  else through Unknown "both branches may contribute"
+
+-- Initializers retain their own lexical scope. Only subsequent uses of
+-- their result inherit the consumer's direction.
+#[diverges]
+bindings: Context -> ir/Program -> List (List String) -> List NodeId -> List NodeId -> List Flow
+bindings ctx p groups args tail = case (groups, args) of
+  (names : more, rhs : rest) ->
+    let reads = flows ctx p rhs
+        defs = map (\name -> (name, map (through Increasing name) reads)) names
+        next = Context ctx.summaries (defs <> ctx.bindings)
+    in map (through Strict "") reads <> bindings next p more rest tail
+  _ -> concat-map (flows ctx p) args <> statements ctx p tail
+
+#[diverges]
+statements: Context -> ir/Program -> List NodeId -> List Flow
+statements ctx p args = case args of
+  [] -> []
+  x : xs -> case ir/operation p x of
+    ir/Bindings groups -> bindings ctx p groups (ir/children p x) xs
+    _ -> flows ctx p x <> statements ctx p xs
+
+#[diverges]
+flows: Context -> ir/Program -> NodeId -> List Flow
+flows ctx p i =
+  let args = ir/children p i
+      visit = flows ctx p
+      direct = \key -> Flow None key Increasing key (ir/site p i) : concat-map visit args
+      observe = \dir name -> map (through dir name) (concat-map visit args)
+  in case ir/operation p i of
+    ir/Read (ir/Table (ir/TableId key) _) -> direct key
+    ir/Read (ir/Query (ir/QueryId key)) -> direct key
+    ir/Read (ir/Formal pos) -> [Flow (Some pos) "" Increasing "argument" (ir/site p i)]
+    ir/Read (ir/Defined name) -> case lookup name ctx.bindings of
+      Some reads -> reads
+      None -> []
+    ir/Read (ir/Global key) -> helper ctx key [] <> concat-map visit args
+    ir/Apply ->
+      let (head, operands) = call-head p i []
+      in case ir/operation p head of
+        ir/Read (ir/Global key) -> helper ctx key (map visit operands)
+        _ -> visit head <> concat-map visit operands
+    ir/Bindings groups -> bindings ctx p groups args []
+    ir/Comprehension -> statements ctx p args
+    ir/Branch -> case args of
+      [cond, yes, no] -> map (condition p yes no) (visit cond) <> visit yes <> visit no
+      _ -> observe Unknown "conditional"
+    ir/Inspect -> case args of
+      scrut : alts -> map (through Unknown "case selection") (visit scrut) <> concat-map visit alts
+      _ -> []
+    ir/Opaque -> observe Unknown "scalar operation"
+    ir/Invoke ir/Negation -> observe Decreasing "not"
+    ir/Invoke ir/Exists -> observe Increasing "any?"
+    ir/Invoke ir/Absent -> observe Decreasing "none?"
+    ir/Invoke op -> case ir/barrier op of
+      Some name -> observe Unknown name
+      None -> concat-map visit args
+    _ -> concat-map visit args
+
+-- ---------------------------------------------------------------------------
+-- Tarjan's Strongly Connected Components (returns bottom-up dependency order:
+-- callees / lower strata appear BEFORE callers / higher strata).
+-- ---------------------------------------------------------------------------
+
+data TarjanState = {
+  ts-next-idx: Nat,
+  ts-indices: HashMap String Nat,
+  ts-lowlink: HashMap String Nat,
+  ts-on-stack: HashMap String Bool,
+  ts-stack: List String,
+  ts-sccs: List (List String),
+}
+
+init-tarjan: TarjanState
+init-tarjan = TarjanState 0 empty empty empty [] []
+
+neighbors-of: String -> List RelEdge -> List String
+neighbors-of u edges =
+  foldl (\acc e ->
+    if e.edge-from == u && not (elem e.edge-dest acc) then e.edge-dest : acc
+    else acc) [] edges |> reverse
+
+is-visited: String -> TarjanState -> Bool
+is-visited u st = case hash-map/lookup u st.ts-indices of
+  Some _ -> True
+  None -> False
+
+is-on-stack: String -> TarjanState -> Bool
+is-on-stack u st = case hash-map/lookup u st.ts-on-stack of
+  Some True -> True
+  _ -> False
+
+get-nat-or: Nat -> String -> HashMap String Nat -> Nat
+get-nat-or def k m = case hash-map/lookup k m of
+  Some v -> v
+  None -> def
+
+min-nat: Nat -> Nat -> Nat
+min-nat a b = if a < b then a else b
+
+pop-scc-until: String -> List String -> HashMap String Bool -> List String -> (List String, List String, HashMap String Bool)
+pop-scc-until root stk on-stk acc = case stk of
+  [] -> (reverse acc, [], on-stk)
+  top : rest ->
+    let on1 = hash-map/insert top False on-stk
+        acc1 = top : acc
+    in if top == root then (reverse acc1, rest, on1)
+       else pop-scc-until root rest on1 acc1
+
+#[diverges]
+tarjan-dfs: List String -> List RelEdge -> String -> TarjanState -> TarjanState
+tarjan-dfs all-nodes edges u st0 =
+  let idx = st0.ts-next-idx
+      st1 = TarjanState
+        (idx + 1)
+        (hash-map/insert u idx st0.ts-indices)
+        (hash-map/insert u idx st0.ts-lowlink)
+        (hash-map/insert u True st0.ts-on-stack)
+        (u : st0.ts-stack)
+        st0.ts-sccs
+      nbrs = filter (\v -> elem v all-nodes) (neighbors-of u edges)
+      st2 = tarjan-visit-nbrs all-nodes edges u nbrs st1
+      u-idx = get-nat-or 0 u st2.ts-indices
+      u-low = get-nat-or 0 u st2.ts-lowlink
+  in if u-low == u-idx then
+       let (comp, rest-stk, next-on) = pop-scc-until u st2.ts-stack st2.ts-on-stack []
+       in TarjanState st2.ts-next-idx st2.ts-indices st2.ts-lowlink next-on rest-stk (comp : st2.ts-sccs)
+     else st2
+
+#[diverges]
+tarjan-visit-nbrs: List String -> List RelEdge -> String -> List String -> TarjanState -> TarjanState
+tarjan-visit-nbrs all-nodes edges u nbrs st = case nbrs of
+  [] -> st
+  v : rest ->
+    if not (is-visited v st) then
+      let st1 = tarjan-dfs all-nodes edges v st
+          u-low = get-nat-or 0 u st1.ts-lowlink
+          v-low = get-nat-or 0 v st1.ts-lowlink
+          st2 = TarjanState st1.ts-next-idx st1.ts-indices (hash-map/insert u (min-nat u-low v-low) st1.ts-lowlink) st1.ts-on-stack st1.ts-stack st1.ts-sccs
+      in tarjan-visit-nbrs all-nodes edges u rest st2
+    else if is-on-stack v st then
+      let u-low = get-nat-or 0 u st.ts-lowlink
+          v-idx = get-nat-or 0 v st.ts-indices
+          st1 = TarjanState st.ts-next-idx st.ts-indices (hash-map/insert u (min-nat u-low v-idx) st.ts-lowlink) st.ts-on-stack st.ts-stack st.ts-sccs
+      in tarjan-visit-nbrs all-nodes edges u rest st1
+    else
+      tarjan-visit-nbrs all-nodes edges u rest st
+
+has-self-edge: String -> List RelEdge -> Bool
+has-self-edge u edges = any (\e -> e.edge-from == u && e.edge-dest == u) edges
+
+number-sccs: Nat -> List RelEdge -> List (List String) -> List RelScc
+number-sccs idx edges comps = case comps of
+  [] -> []
+  comp : rest ->
+    let is-rec = case comp of
+          [] -> False
+          [single] -> has-self-edge single edges
+          _ -> True
+    in RelScc idx comp is-rec : number-sccs (idx + 1) edges rest
+
+-- Compute topological bottom-up SCCs over `nodes` and `edges`.
+-- Note: Tarjan pushes each completed child/callee SCC onto `ts-sccs` BEFORE its
+-- caller SCC finishes, so `reverse st-final.ts-sccs` puts lower strata (callees)
+-- first and dependents (callers) after!
+stratify-graph: List String -> List RelEdge -> List RelScc
+stratify-graph nodes edges =
+  let st-final = foldl (\st u -> if is-visited u st then st else tarjan-dfs nodes edges u st) init-tarjan nodes
+  in number-sccs 0 edges (reverse st-final.ts-sccs)
+
+-- ---------------------------------------------------------------------------
+-- Negative-cycle verification (`E-QUERY-STRATIFY` / `E-META-STRATIFY`)
+-- ---------------------------------------------------------------------------
+
+is-neg-pol: EdgePolarity -> Bool
+is-neg-pol p = case p of
+  EdgeNeg -> True
+  EdgePos -> False
+
+-- BFS/DFS shortest path inside `comp` from `start` to `goal` to print an exact cycle trace.
+find-scc-path: Nat -> List String -> List RelEdge -> String -> String -> List String -> Option (List (String, String, String))
+find-scc-path fuel comp edges cur goal visited =
+  if fuel == 0 then None
+  else if cur == goal then Some []
+  else
+    let out-edges = filter (\e -> e.edge-from == cur && elem e.edge-dest comp && not (elem e.edge-dest visited)) edges
+    in try-path-edges (fuel - 1) comp edges out-edges goal (cur : visited)
+
+try-path-edges: Nat -> List String -> List RelEdge -> List RelEdge -> String -> List String -> Option (List (String, String, String))
+try-path-edges fuel comp edges candidates goal visited = case candidates of
+  [] -> None
+  e : rest ->
+    let tag = if is-neg-pol e.edge-pol then "-:" <> e.edge-op else "+"
+    in case find-scc-path fuel comp edges e.edge-dest goal visited of
+      Some suffix -> Some ((e.edge-from, tag, e.edge-dest) : suffix)
+      None -> try-path-edges fuel comp edges rest goal visited
+
+format-cycle-trace: RelEdge -> List String -> List RelEdge -> String
+format-cycle-trace neg-edge comp edges =
+  let u = neg-edge.edge-from
+      v = neg-edge.edge-dest
+      neg-step = u <> " ->[-:" <> neg-edge.edge-op <> "] " <> v
+  in if u == v then neg-step
+     else case find-scc-path 32 comp edges v u [] of
+       None -> neg-step <> " ->[+] " <> u
+       Some steps ->
+         let tail-str = join " " (map (\(_, tag, dst) -> "->[" <> tag <> "] " <> dst) steps)
+         in neg-step <> " " <> tail-str
+
+check-scc-neg: String -> List RelEdge -> RelScc -> List Diagnostic
+check-scc-neg err-code edges scc =
+  let comp = scc.scc-nodes
+      bad-edges = filter (\e -> is-neg-pol e.edge-pol && elem e.edge-from comp && elem e.edge-dest comp) edges
+  in case bad-edges of
+    [] -> []
+    first-bad : _ ->
+      let trace = format-cycle-trace first-bad comp edges
+          msg = err-code <> ": unstratifiable negative/aggregate cycle across `" <> first-bad.edge-op <> "` (" <> trace <> ")"
+      in [Diagnostic "bootstrap.rel" first-bad.edge-span msg]
+
+check-stratification: String -> List RelScc -> List RelEdge -> List Diagnostic
+check-stratification err-code sccs edges =
+  concat-map (check-scc-neg err-code edges) sccs

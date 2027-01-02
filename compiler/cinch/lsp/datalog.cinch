@@ -1,0 +1,471 @@
+-- | cinch/lsp/datalog: LSP hover details, inlay hints, code lenses, and
+-- `meta/elab-info` payloads for converged Cinch-syntax Datalog tables
+-- (`Table`, `TotalTable`, `Table Equiv`, `meta/attr`) and indexed table
+-- lookup sites.
+
+import algebra/semigroup ((<>))
+import cinch/ast (DDecl, DGeneratedGroup, DImport, Decl, Module, Program, module-decls)
+import cinch/document (JArr, JArrEnd, JBool, JNum, JObj, JObjEnd, JStr, Json)
+import cinch/load (LoadedInterface)
+import cinch/lsp/meta (alloc-site-inlay-label, format-alloc-site-hover-md)
+import cinch/lsp/types (FileBand, bare-ident, byte-offset-to-line-col)
+import cinch/meta/alloc-sites (AllocSiteRow, collect-program-alloc-sites)
+import cinch/meta/eval (kebab-case-str)
+import cinch/rel/types (Fallback, RelCsrProbeSite, RelInspectionReport, RelTableSummary)
+import cinch/soa/index (u64-to-nat-clamped)
+import data/bool (not)
+import data/hash-map (HashMap, empty)
+import data/hash-map as hash-map
+import data/list (List, concat-map, filter-map, find, foldl, map, nth, reverse)
+import data/nat (saturating-sub, to-int)
+import data/option (None, Option, Some)
+import data/path (from-string, to-string)
+import data/path as path
+import data/result (Ok, Result)
+import data/string (from-bytes, length, to-bytes)
+import effect/env as env
+import effect/fs (read)
+import text/lex (Span, span-col, span-end, span-start)
+import text/lex as lex
+import text/parse (Outcome, Parsed)
+import text/scan (join, string-ends-with, string-lines, string-split-on, string-starts-with)
+import text/show (nat-to-string)
+
+export DatalogLspIndex (..), LocatedAllocSite (..), LocatedCsrProbe (..), LocatedTableSummary (..)
+export build-datalog-lsp-index, collect-lsp-external-bundle, datalog-code-lenses-list,
+  datalog-elab-info-json, datalog-hover-md, datalog-inlay-hints-list, empty-datalog-lsp-index,
+  merge-json-arrays, with-alloc-sites-index
+
+data LocatedTableSummary = {
+  lts-file: String,
+  lts-line: Nat,
+  lts-col: Nat,
+  lts-summary: RelTableSummary,
+}
+
+data LocatedCsrProbe = {
+  lcp-file: String,
+  lcp-start-line: Nat,
+  lcp-start-col: Nat,
+  lcp-end-line: Nat,
+  lcp-end-col: Nat,
+  lcp-probe: RelCsrProbeSite,
+}
+
+data LocatedAllocSite = {
+  las-file: String,
+  las-start-line: Nat,
+  las-start-col: Nat,
+  las-end-line: Nat,
+  las-end-col: Nat,
+  las-fn: String,
+  las-ctor: String,
+  las-placement: String,
+  las-detail: String,
+}
+
+data DatalogLspIndex = {
+  dli-tables: List LocatedTableSummary,
+  dli-probes: List LocatedCsrProbe,
+  dli-alloc-sites: List LocatedAllocSite,
+}
+
+empty-datalog-lsp-index: DatalogLspIndex
+empty-datalog-lsp-index = DatalogLspIndex [] [] []
+
+jarr-of: List Json -> Json
+jarr-of xs = case xs of
+  [] -> JArrEnd
+  x : rest -> JArr x (jarr-of rest)
+
+jobj-of: List (String, Json) -> Json
+jobj-of xs = case xs of
+  [] -> JObjEnd
+  (k, v) : rest -> JObj k v (jobj-of rest)
+
+pos-j: Nat -> Nat -> Json
+pos-j l c = jobj-of [("line", JNum (to-int l)), ("character", JNum (to-int c))]
+
+range-j: Nat -> Nat -> Nat -> Nat -> Json
+range-j sl sc el ec = jobj-of [("start", pos-j sl sc), ("end", pos-j el ec)]
+
+merge-json-arrays: Json -> List Json -> Json
+merge-json-arrays arr extra = case arr of
+  JArr x rest -> JArr x (merge-json-arrays rest extra)
+  _ -> jarr-of extra
+
+-- ---------------------------------------------------------------------------
+-- FileBand unbanding for `RelInspectionReport`
+-- ---------------------------------------------------------------------------
+
+find-band-line: Nat -> List FileBand -> Option FileBand
+find-band-line line bands = case bands of
+  [] -> None
+  b : rest ->
+    if line >= b.band-start-line && line < b.band-start-line + b.band-line-count then Some b
+    else find-band-line line rest
+
+find-band-byte: Nat -> List FileBand -> Option FileBand
+find-band-byte off bands = case bands of
+  [] -> None
+  b : rest ->
+    if off >= b.band-byte-start && off <= b.band-byte-end then Some b
+    else find-band-byte off rest
+
+unband-rel-range: Span -> List FileBand -> Option (String, Nat, Nat, Nat, Nat)
+unband-rel-range sp bands =
+  let raw-line = u64-to-nat-clamped (lex/span-line sp)
+      col0 = u64-to-nat-clamped (span-col sp)
+      raw-col = if col0 == 0 then 1 else col0
+      start-off = u64-to-nat-clamped (span-start sp)
+      end-off = u64-to-nat-clamped (span-end sp)
+  in if raw-line > 0 then
+       case find-band-line raw-line bands of
+         Some b ->
+           let sl = saturating-sub raw-line b.band-start-line + 1
+               sc = raw-col
+           in if end-off > start-off && end-off >= b.band-byte-start && end-off <= b.band-byte-end then
+                let rel-end = saturating-sub end-off b.band-byte-start
+                    (el, ec) = byte-offset-to-line-col (to-bytes b.band-text) rel-end 0 1 1
+                in Some (b.band-file, sl, sc, el, if el == sl && ec <= sc then sc + 1 else ec)
+              else Some (b.band-file, sl, sc, sl, sc + 1)
+         None -> None
+     else if start-off > 0 then
+       case find-band-byte start-off bands of
+         Some b ->
+           let bs = to-bytes b.band-text
+               (sl, sc) = byte-offset-to-line-col bs (saturating-sub start-off b.band-byte-start) 0 1 1
+               (el, ec) = byte-offset-to-line-col bs (saturating-sub end-off b.band-byte-start) 0 1 1
+           in Some (b.band-file, sl, sc, el, if el == sl && ec <= sc then sc + 1 else ec)
+         None -> None
+     else case bands of
+       b : _ -> Some (b.band-file, 1, 1, 1, 2)
+       [] -> None
+
+build-datalog-lsp-index: List FileBand -> RelInspectionReport -> DatalogLspIndex
+build-datalog-lsp-index bands rep =
+  let tbls = filter-map (\s ->
+        case unband-rel-range s.rts-span bands of
+          Some (f, sl, sc, _, _) -> Some (LocatedTableSummary f sl sc s)
+          None -> None) rep.rir-tables
+      probes = filter-map (\p ->
+        case unband-rel-range p.rcp-span bands of
+          Some (f, sl, sc, el, ec) -> Some (LocatedCsrProbe f sl sc el ec p)
+          None -> None) rep.rir-csr-probes
+  in DatalogLspIndex tbls probes []
+
+with-alloc-sites-index: List FileBand -> Program -> DatalogLspIndex -> DatalogLspIndex
+with-alloc-sites-index bands prog idx =
+  let sites = filter-map (\r ->
+        case unband-rel-range r.as-span bands of
+          Some (f, sl, sc, el, ec) ->
+            Some (LocatedAllocSite f sl sc el ec r.as-fn r.as-ctor r.as-placement r.as-detail)
+          None -> None) (collect-program-alloc-sites prog)
+  in DatalogLspIndex idx.dli-tables idx.dli-probes sites
+
+-- ---------------------------------------------------------------------------
+-- Cursor matching & Markdown rendering
+-- ---------------------------------------------------------------------------
+
+pos-ge: Nat -> Nat -> Nat -> Nat -> Bool
+pos-ge l1 c1 l2 c2 = l1 > l2 || (l1 == l2 && c1 >= c2)
+
+pos-le: Nat -> Nat -> Nat -> Nat -> Bool
+pos-le l1 c1 l2 c2 = l1 < l2 || (l1 == l2 && c1 <= c2)
+
+pos-in-probe: Nat -> Nat -> LocatedCsrProbe -> Bool
+pos-in-probe line col p =
+  pos-ge line col p.lcp-start-line p.lcp-start-col
+    && pos-le line col p.lcp-end-line p.lcp-end-col
+
+pos-in-alloc-site: Nat -> Nat -> LocatedAllocSite -> Bool
+pos-in-alloc-site line col s =
+  pos-ge line col s.las-start-line s.las-start-col
+    && pos-le line col s.las-end-line s.las-end-col
+
+is-probe-fn-ident: String -> Bool
+is-probe-fn-ident b =
+  b == "by" || b == "lookup-total" || b == "equiv-rep" || b == "same-equiv?"
+
+find-table-summary: DatalogLspIndex -> String -> Option String -> Option LocatedTableSummary
+find-table-summary idx file ident-opt = case ident-opt of
+  None -> None
+  Some ident ->
+    let bare = bare-ident ident in
+    case find (\t -> t.lts-file == file && (t.lts-summary.rts-name == ident || t.lts-summary.rts-name == bare || t.lts-summary.rts-key == ident)) idx.dli-tables of
+      Some t -> Some t
+      None -> find (\t -> t.lts-summary.rts-name == ident || t.lts-summary.rts-name == bare || t.lts-summary.rts-key == ident) idx.dli-tables
+
+find-probe-at: DatalogLspIndex -> String -> Nat -> Nat -> Option String -> Option LocatedCsrProbe
+find-probe-at idx file line col ident-opt =
+  let bare-opt = case ident-opt of Some s -> Some (bare-ident s); None -> None in
+  case find (\p -> p.lcp-file == file && pos-in-probe line col p) idx.dli-probes of
+    Some p -> Some p
+    None -> case bare-opt of
+      Some b | is-probe-fn-ident b ->
+        find (\p -> p.lcp-file == file && line >= p.lcp-start-line && line <= p.lcp-end-line) idx.dli-probes
+      _ -> None
+
+find-alloc-site-at: DatalogLspIndex -> String -> Nat -> Nat -> Option LocatedAllocSite
+find-alloc-site-at idx file line col =
+  find (\s -> s.las-file == file && pos-in-alloc-site line col s) idx.dli-alloc-sites
+
+render-table-summary-md: RelTableSummary -> String
+render-table-summary-md s =
+  let hdr = "**Converged `" <> s.rts-kind-label <> "`** — **"
+              <> nat-to-string s.rts-row-count <> "** converged row(s) across **"
+              <> nat-to-string s.rts-insert-sites <> "** `meta insert` site(s)"
+      idx-line = case s.rts-csr-cols of
+        [] -> ""
+        cols -> "\n- Indexed by: " <> join ", " (map (\c -> "`" <> c <> "`") cols)
+      samples = case s.rts-sample-rows of
+        [] -> ""
+        rs -> "\n- Sample row(s):\n" <> join "\n" (map (\r -> "  - `" <> r <> "`") rs)
+  in hdr <> idx-line <> samples
+
+render-csr-probe-md: RelCsrProbeSite -> String
+render-csr-probe-md p = case p.rcp-kind of
+  Fallback -> p.rcp-reason
+  _ ->
+    let fusion = if p.rcp-fused-one then " *(single-row scalar lookup)*" else ""
+    in "**Indexed lookup** `[indexed]` on `" <> p.rcp-tbl-name <> "` (key `" <> p.rcp-col-label <> "`)" <> fusion
+         <> "\n\n" <> p.rcp-reason
+
+datalog-hover-md: DatalogLspIndex -> String -> Nat -> Nat -> Option String -> Option String -> Option String
+datalog-hover-md idx file line col ident-opt sym-hover =
+  let base = case find-table-summary idx file ident-opt of
+        Some lts ->
+          let extra = render-table-summary-md lts.lts-summary in
+          case sym-hover of
+            Some sh -> Some (sh <> "\n\n---\n" <> extra)
+            None -> Some ("```cinch\n" <> lts.lts-summary.rts-name <> ": " <> lts.lts-summary.rts-kind-label <> "\n```\n\n---\n" <> extra)
+        None ->
+          case find-probe-at idx file line col ident-opt of
+            Some lcp ->
+              let extra = render-csr-probe-md lcp.lcp-probe in
+              case sym-hover of
+                Some sh -> Some (sh <> "\n\n---\n" <> extra)
+                None -> Some extra
+            None -> sym-hover
+  in case find-alloc-site-at idx file line col of
+    Some site ->
+      let extra = format-alloc-site-hover-md site.las-ctor site.las-placement site.las-detail in
+      case base of
+        Some sh -> Some (sh <> "\n\n---\n" <> extra)
+        None -> Some extra
+    None -> base
+
+-- ---------------------------------------------------------------------------
+-- Inlay hints, CodeLenses, and `meta/elab-info`
+-- ---------------------------------------------------------------------------
+
+line-len-at: List String -> Nat -> Nat
+line-len-at lines line0 = case nth line0 lines of
+  Some s -> length s
+  None -> 0
+
+datalog-inlay-hints-list: DatalogLspIndex -> String -> String -> List Json
+datalog-inlay-hints-list idx file text =
+  let lines = string-lines text
+      probe-hints = filter-map (\lcp ->
+        if not (lcp.lcp-file == file) || lcp.lcp-end-line == 0 then None
+        else
+          let line0 = saturating-sub lcp.lcp-end-line 1
+              max-c = line-len-at lines line0
+              raw-c = saturating-sub lcp.lcp-end-col 1
+              col0 = if raw-c > 0 && raw-c <= max-c then raw-c else max-c
+              p = lcp.lcp-probe
+          in case p.rcp-kind of
+            Fallback -> None
+            _ -> Some (jobj-of
+              [ ("position", pos-j line0 col0)
+              , ("label", JStr " [indexed]")
+              , ("kind", JNum 1)
+              , ("tooltip", JStr p.rcp-reason)
+              ])) idx.dli-probes
+      alloc-hints = filter-map (\site ->
+        if not (site.las-file == file) || site.las-end-line == 0 then None
+        else
+          let line0 = saturating-sub site.las-end-line 1
+              max-c = line-len-at lines line0
+              raw-c = saturating-sub site.las-end-col 1
+              col0 = if raw-c > 0 && raw-c <= max-c then raw-c else max-c
+          in Some (jobj-of
+            [ ("position", pos-j line0 col0)
+            , ("label", JStr (alloc-site-inlay-label site.las-placement))
+            , ("kind", JNum 1)
+            , ("tooltip", JStr site.las-detail)
+            ])) idx.dli-alloc-sites
+  in probe-hints <> alloc-hints
+
+datalog-code-lenses-list: DatalogLspIndex -> String -> List Json
+datalog-code-lenses-list idx file =
+  filter-map (\lts ->
+    if not (lts.lts-file == file) || lts.lts-line == 0 then None
+    else
+      let line0 = saturating-sub lts.lts-line 1
+          s = lts.lts-summary
+          title = nat-to-string s.rts-row-count <> " converged row(s) · "
+                    <> nat-to-string s.rts-insert-sites <> " meta insert site(s)"
+      in Some (jobj-of
+           [ ("range", range-j line0 0 line0 1)
+           , ("command", jobj-of [("title", JStr title), ("command", JStr "cinch.meta.inspect")])
+           ])) idx.dli-tables
+
+datalog-elab-info-json: DatalogLspIndex -> String -> Nat -> Nat -> Option String -> Option Json
+datalog-elab-info-json idx file line col ident-opt =
+  case find-table-summary idx file ident-opt of
+    Some lts ->
+      let s = lts.lts-summary in
+      Some (jobj-of
+        [ ("kind", JStr "convergedTable")
+        , ("name", JStr s.rts-name)
+        , ("tableKind", JStr s.rts-kind-label)
+        , ("rowCount", JNum (to-int s.rts-row-count))
+        , ("insertSites", JNum (to-int s.rts-insert-sites))
+        , ("indexes", jarr-of (map JStr s.rts-csr-cols))
+        , ("sampleRows", jarr-of (map JStr s.rts-sample-rows))
+        ])
+    None ->
+      case find-probe-at idx file line col ident-opt of
+        Some lcp ->
+          let p = lcp.lcp-probe in
+          case p.rcp-kind of
+            Fallback -> Some (jobj-of [("kind", JStr "relationalFallback"), ("reason", JStr p.rcp-reason)])
+            _ -> Some (jobj-of
+              [ ("kind", JStr "indexedTableLookup")
+              , ("badge", JStr "[indexed]")
+              , ("reason", JStr p.rcp-reason)
+              , ("table", JStr p.rcp-tbl-name)
+              , ("column", JStr p.rcp-col-label)
+              , ("fusedOne", JBool p.rcp-fused-one)
+              ])
+        None -> None
+
+-- ---------------------------------------------------------------------------
+-- On-demand stdlib & `meta/derive/*` source loader for LSP buffers
+-- ---------------------------------------------------------------------------
+
+has-map-key: String -> HashMap String Unit -> Bool
+has-map-key k m = case hash-map/lookup k m of
+  Some _ -> True
+  None -> False
+
+last-slash-seg: List String -> String -> String
+last-slash-seg xs fb = case xs of
+  [] -> fb
+  [x] -> x
+  _ : rest -> last-slash-seg rest fb
+
+derive-mod-of-payload: String -> List String
+derive-mod-of-payload payload = case string-split-on ":" payload of
+  _ : cls-raw : _ ->
+    let short = last-slash-seg (string-split-on "/" cls-raw) cls-raw
+    in if short == "" then [] else ["meta/derive/" <> kebab-case-str short]
+  _ -> []
+
+one-decl-ext-needs: Decl -> List String
+one-decl-ext-needs d = case d of
+  DImport _ mod-name _ _ _ _ _ -> [mod-name]
+  DDecl _ head tail -> one-decl-ext-needs head <> one-decl-ext-needs tail
+  DGeneratedGroup _ owner payload inner ->
+    if owner == "__cinch_derive_req__" then
+      derive-mod-of-payload payload
+    else
+      one-decl-ext-needs inner
+  _ -> []
+
+mods-ext-needs: List Module -> List String
+mods-ext-needs mods = concat-map (\m -> concat-map one-decl-ext-needs (module-decls m)) mods
+
+opt-nonempty-dir: forall e. Result e (Option String) -> List String
+opt-nonempty-dir res = case res of
+  Ok (Some s) | length s > 0 -> [s]
+  _ -> []
+
+join-stdlib-sub: String -> String
+join-stdlib-sub base = to-string (path/join (from-string base) (from-string "packages/stdlib"))
+
+lsp-stdlib-roots: String -> [IO] List String
+lsp-stdlib-roots root-path = do
+  b1 <- env/lookup "CINCH_BASE"
+  b2 <- env/lookup "CINCH_STDLIB"
+  tr <- env/lookup "CINCH_TEST_ROOT"
+  let test-roots = case tr of
+        Ok (Some r) | length r > 0 -> [join-stdlib-sub r]
+        _ -> []
+      ws-roots =
+        if length root-path > 0 then [root-path, join-stdlib-sub root-path]
+        else []
+  opt-nonempty-dir b1 <> opt-nonempty-dir b2 <> test-roots <> ws-roots <> ["packages/stdlib", "../packages/stdlib"]
+
+find-ext-source: List String -> String -> [IO] Option (String, Bytes)
+find-ext-source roots mod-name = case roots of
+  [] -> None
+  root : rest ->
+    let rel = if string-ends-with ".cinch" mod-name then mod-name else mod-name <> ".cinch"
+        full = to-string (path/join (from-string root) (from-string rel))
+    in case read (from-string full) of
+      Ok bs -> Some (full, bs)
+      _ -> find-ext-source rest mod-name
+
+#[diverges]
+collect-ext-loop:
+  List String ->
+  (String -> Bytes -> Outcome Program) ->
+  List String ->
+  HashMap String Unit ->
+  List (String, String) ->
+  [IO] (HashMap String Unit, List (String, String))
+collect-ext-loop roots parse-fn names visited rev-loaded = case names of
+  [] -> (visited, rev-loaded)
+  nm : rest ->
+    if has-map-key nm visited then
+      collect-ext-loop roots parse-fn rest visited rev-loaded
+    else
+      let vis1 = hash-map/insert nm () visited in
+      case find-ext-source roots nm of
+        None -> collect-ext-loop roots parse-fn rest vis1 rev-loaded
+        Some (full-path, bs) ->
+          case from-bytes bs of
+            None -> collect-ext-loop roots parse-fn rest vis1 rev-loaded
+            Some src-text ->
+              let sub-needs = case parse-fn full-path bs of
+                    Parsed dep-prog _ -> mods-ext-needs dep-prog.modules
+                    _ -> []
+              in do
+                sub-res <- collect-ext-loop roots parse-fn sub-needs vis1 rev-loaded
+                case sub-res of
+                  (vis2, rev1) ->
+                    collect-ext-loop roots parse-fn rest vis2 ((nm, src-text) : rev1)
+
+has-prim-rel-iface: List LoadedInterface -> Bool
+has-prim-rel-iface ifaces = case find (\i -> (i: LoadedInterface).name == "prim/rel") ifaces of
+  Some _ -> True
+  None -> False
+
+collect-lsp-external-bundle:
+  String ->
+  List LoadedInterface ->
+  List Module ->
+  (String -> Bytes -> Outcome Program) ->
+  [IO] (String, HashMap String Unit)
+collect-lsp-external-bundle root-path ifaces user-mods parse-fn =
+  let has-prim = has-prim-rel-iface ifaces
+      provided0 = foldl (\acc m -> hash-map/insert ((m: Module).name) () acc) empty user-mods
+      provided = foldl (\acc iface ->
+        let nm = (iface: LoadedInterface).name
+            reload-rel = not has-prim && (nm == "prim/rel" || nm == "data/table" || nm == "data/query")
+        in if string-starts-with "meta/" nm || reload-rel then acc else hash-map/insert nm () acc) provided0 ifaces
+      initial-needs = filter-map (\nm -> if has-map-key nm provided then None else Some nm) (mods-ext-needs user-mods)
+  in case initial-needs of
+    [] -> ("", empty)
+    _ : _ -> do
+      roots <- lsp-stdlib-roots root-path
+      ext-res <- collect-ext-loop roots parse-fn initial-needs provided []
+      case ext-res of
+        (_, rev-loaded) ->
+          let loaded = reverse rev-loaded
+              ext-set = foldl (\acc (nm, _) -> hash-map/insert nm () acc) empty loaded
+              ext-suffix = join "" (map (\(nm, src) -> "\n\n-- source: prelude/" <> nm <> ".cinch\n" <> src) loaded)
+          in (ext-suffix, ext-set)

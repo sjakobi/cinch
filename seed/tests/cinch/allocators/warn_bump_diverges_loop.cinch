@@ -1,0 +1,15 @@
+import data/list as list
+import mem/heap (with-heap)
+import mem/heap as heap
+
+-- Monotonic `with-heap heap/bump` directly wrapping a `#[diverges]` loop triggers `W-BUMP-DIVERGES`.
+#[diverges]
+spin-step: Int -> Int
+spin-step n =
+  if n == 0 then 0
+  else
+    let _ = list/Cons n list/Nil in
+    spin-step (n - 1)
+
+main: Int
+main = with-heap heap/bump (spin-step 5)

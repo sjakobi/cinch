@@ -18,12 +18,12 @@ import data/int as int
 import data/list (foldl, reverse, sort-by)
 import data/list as list
 import data/machine (
-  eq-u32, eq-u64, ge-i64, gt-u64, le-i64, le-u64, lt-u64, u32-to-u64, wrapping-add-i64,
-  wrapping-add-u64, wrapping-i64-to-u64, wrapping-mul-u64, wrapping-shr-u64, wrapping-sub-i64,
+  eq-u32, eq-u64, ge-i64, gt-u64, le-u64, lt-u64, u32-to-u64, wrapping-add-i64,
+  wrapping-add-u64, wrapping-i64-to-u64, wrapping-mul-u64, wrapping-shr-u64,
   wrapping-sub-u32, wrapping-sub-u64, wrapping-u64-to-i64, wrapping-u64-to-u32
 )
 import data/nat (from-int, to-i64)
-import data/string (Builder, byte-length-i64, sb-finish-bytes, sb-push-str, sb-with-capacity)
+import data/string (Builder, byte-length-i64, sb-finish-bytes, sb-push-str, sb-with-capacity, to-bytes)
 import data/string as string
 import effect/sequencing (ResultSequencing)
 
@@ -39,37 +39,85 @@ max-words-u64: U64
 max-words-u64 = 1073741823
 
 data WordTape = {
-  wt-rev: list/List U32,
+  wt-buf: Bytes,
+  wt-cap: U64,
   wt-count: U64,
   wt-overflow: Bool,
 }
 
 empty-tape: WordTape
-empty-tape = WordTape [] 0 False
+empty-tape = WordTape (to-bytes "") 0 0 False
 
 tape-with-capacity: U64 -> WordTape
-tape-with-capacity _ = empty-tape
+tape-with-capacity cap =
+  if eq-u64 cap 0 then empty-tape
+  else if gt-u64 cap max-words-u64 then WordTape (to-bytes "") 0 0 True
+  else WordTape (alloc-bytes-u64 (wrapping-mul-u64 4 cap)) cap 0 False
 
 tape-count: WordTape -> U64
-tape-count tape = case tape of WordTape _ cnt _ -> cnt
+tape-count tape = case tape of WordTape _ _ cnt _ -> cnt
 
 tape-overflow: WordTape -> Bool
-tape-overflow tape = case tape of WordTape _ _ ov -> ov
+tape-overflow tape = case tape of WordTape _ _ _ ov -> ov
+
+tape-ensure-cap: U64 -> Bytes -> U64 -> U64 -> (Bytes, U64)
+tape-ensure-cap need buf cap cnt =
+  if le-u64 need cap then (buf, cap)
+  else
+    let doubled = if eq-u64 cap 0 then (64: U64) else wrapping-mul-u64 cap 2
+        next-cap = if lt-u64 doubled need then need else doubled
+        new-buf = alloc-bytes-u64 (wrapping-mul-u64 4 next-cap)
+        _ = if gt-u64 cnt 0 then copy-bytes-u64 new-buf buf 0 0 (wrapping-mul-u64 4 cnt) else ()
+    in (new-buf, next-cap)
+
+clone-tape: WordTape -> WordTape
+clone-tape tape = case tape of
+  WordTape buf cap cnt ov ->
+    if ov || eq-u64 cnt 0 then WordTape (to-bytes "") 0 cnt ov
+    else
+      let new-cap = if lt-u64 cap cnt then cnt else cap
+          new-buf = alloc-bytes-u64 (wrapping-mul-u64 4 new-cap)
+          _ = copy-bytes-u64 new-buf buf 0 0 (wrapping-mul-u64 4 cnt)
+      in WordTape new-buf new-cap cnt False
 
 append-word: U64 -> WordTape -> WordTape
 append-word word tape = case tape of
-  WordTape rev cnt ov ->
+  WordTape buf cap cnt ov ->
     let next-cnt = wrapping-add-u64 cnt 1 in
-    if ov || gt-u64 word max-u32-u64 then
-      WordTape rev next-cnt True
+    if ov || gt-u64 word max-u32-u64 || gt-u64 next-cnt max-words-u64 then
+      WordTape buf cap next-cnt True
     else
-      WordTape ((wrapping-u64-to-u32 word) : rev) next-cnt False
+      let (b1, c1) = tape-ensure-cap next-cnt buf cap cnt
+          _ = fast-store-le32-at b1 (wrapping-u64-to-i64 (wrapping-mul-u64 4 cnt)) (wrapping-u64-to-u32 word)
+      in WordTape b1 c1 next-cnt False
 
 append-pair: U64 -> U64 -> WordTape -> WordTape
-append-pair first second tape = append-word second (append-word first tape)
+append-pair first second tape = case tape of
+  WordTape buf cap cnt ov ->
+    let next-cnt = wrapping-add-u64 cnt 2 in
+    if ov || gt-u64 first max-u32-u64 || gt-u64 second max-u32-u64 || gt-u64 next-cnt max-words-u64 then
+      WordTape buf cap next-cnt True
+    else
+      let (b1, c1) = tape-ensure-cap next-cnt buf cap cnt
+          off = wrapping-u64-to-i64 (wrapping-mul-u64 4 cnt)
+          _ = fast-store-le32-at b1 off (wrapping-u64-to-u32 first)
+          _ = fast-store-le32-at b1 (wrapping-add-i64 off 4) (wrapping-u64-to-u32 second)
+      in WordTape b1 c1 next-cnt False
 
 append-four: U64 -> U64 -> U64 -> U64 -> WordTape -> WordTape
-append-four a b c d tape = append-pair c d (append-pair a b tape)
+append-four a b c d tape = case tape of
+  WordTape buf cap cnt ov ->
+    let next-cnt = wrapping-add-u64 cnt 4 in
+    if ov || gt-u64 a max-u32-u64 || gt-u64 b max-u32-u64 || gt-u64 c max-u32-u64 || gt-u64 d max-u32-u64 || gt-u64 next-cnt max-words-u64 then
+      WordTape buf cap next-cnt True
+    else
+      let (b1, c1) = tape-ensure-cap next-cnt buf cap cnt
+          off = wrapping-u64-to-i64 (wrapping-mul-u64 4 cnt)
+          _ = fast-store-le32-at b1 off (wrapping-u64-to-u32 a)
+          _ = fast-store-le32-at b1 (wrapping-add-i64 off 4) (wrapping-u64-to-u32 b)
+          _ = fast-store-le32-at b1 (wrapping-add-i64 off 8) (wrapping-u64-to-u32 c)
+          _ = fast-store-le32-at b1 (wrapping-add-i64 off 12) (wrapping-u64-to-u32 d)
+      in WordTape b1 c1 next-cnt False
 
 append-words: list/List U64 -> WordTape -> WordTape
 append-words words tape = case words of
@@ -128,13 +176,13 @@ empty-strings = Strings empty 0 0 (tape-with-capacity 64) []
 intern: String -> Strings -> (StringRow, Strings)
 intern text pool = case pool of
   Strings index count size spans rev-texts ->
-    case hash-map/lookup text index of
-      Some row -> (row, Strings index count size spans rev-texts)
+    case hash-map/lookup-str text index of
+      Some row -> (row, pool)
       None ->
         let
           width = wrapping-i64-to-u64 (byte-length-i64 text)
           row = StringRow count size width
-          next-index = hash-map/insert text row index
+          next-index = hash-map/insert-str text row index
           next-spans = append-pair size width spans
         in (row, Strings next-index (wrapping-add-u64 count 1) (wrapping-add-u64 size width) next-spans (text : rev-texts))
 
@@ -172,10 +220,12 @@ array-items value = case value of
   JArr first rest -> first : (array-items rest)
   other -> []
 
-object-fields: Json -> list/List (String, Json)
-object-fields value = case value of
-  JObj key item rest -> (key, item) : (object-fields rest)
-  other -> []
+object-fields-info: Json -> String -> Bool -> U64 -> list/List (String, Json) -> (list/List (String, Json), U64, Bool)
+object-fields-info value prev-key is-sorted count acc = case value of
+  JObj key item rest ->
+    let next-sorted = is-sorted && (eq-u64 count 0 || string/compare prev-key key <= 0)
+    in object-fields-info rest key next-sorted (wrapping-add-u64 count 1) ((key, item) : acc)
+  other -> (reverse acc, count, is-sorted)
 
 -- Definitions repeated in several exported closures are represented once.
 data Definitions = {
@@ -185,22 +235,37 @@ data Definitions = {
 
 collect-definitions: Json -> Definitions -> Result String Definitions
 collect-definitions rows state = case rows of
-  JArr row rest -> (case (field "identity" row, state) of
-    (JStr identity, Definitions index ordered) -> (case hash-map/lookup identity index of
-      Some old -> if json-eq old row then collect-definitions rest state else Err "conflicting packed body definitions"
-      None -> collect-definitions rest (Definitions (hash-map/insert identity row index) ((identity, row) : ordered)))
-    other -> Err "missing packed body identity")
+  JArr row rest -> case field "identity" row of
+    JStr identity -> case state of
+      Definitions index ordered -> case hash-map/lookup-str identity index of
+        Some old -> if json-eq old row then collect-definitions rest state else Err "conflicting packed body definitions"
+        None -> collect-definitions rest (Definitions (hash-map/insert-str identity row index) ((identity, row) : ordered))
+    other -> Err "missing packed body identity"
   JArrEnd -> Ok state
   other -> Err "invalid packed body definition table"
 
+skip-body-array-key: String -> Bool
+skip-body-array-key key =
+  key == "nominals" || key == "parameters" || key == "params" || key == "constructors"
+    || key == "fields" || key == "foreign" || key == "fixities" || key == "laws"
+    || key == "erased" || key == "exports" || key == "default" || key == "ctx"
+    || key == "type_families" || key == "data_families" || key == "promoted_ctors"
+    || key == "data_param_kinds" || key == "promoted_fns" || key == "type_slots"
+    || key == "structural_aliases" || key == "usage"
+
 collect-member: String -> Json -> Definitions -> Result String Definitions
-collect-member key item state =
-  if key /= "total_body" then collect-bodies item state else
-  case item of
-    JNull -> Ok state
-    other -> (case field "version" item of
-      JNum 1 -> collect-definitions (field "definitions" item) state
-      other -> Err "unsupported packed body version")
+collect-member key item state = case item of
+  JArr _ _ ->
+    if skip-body-array-key key then Ok state
+    else collect-bodies item state
+  JObj _ _ _ ->
+    if key == "total_body" then
+      case field "version" item of
+        JNum 1 -> collect-definitions (field "definitions" item) state
+        other -> Err "unsupported packed body version"
+    else if key == "kernel" || key == "ownership" || key == "refinement" then Ok state
+    else collect-bodies item state
+  other -> Ok state
 
 collect-bodies: Json -> Definitions -> Result String Definitions
 collect-bodies value state = case value of
@@ -215,7 +280,7 @@ collect-bodies value state = case value of
 index-bodies: list/List (String, Json) -> U64 -> HashMap String U64 -> HashMap String U64
 index-bodies rows position index = case rows of
   [] -> index
-  (name, value) : rest -> index-bodies rest (wrapping-add-u64 position 1) (hash-map/insert name position index)
+  (name, value) : rest -> index-bodies rest (wrapping-add-u64 position 1) (hash-map/insert-str name position index)
 
 data Nodes = {
   pool: Strings,
@@ -292,7 +357,7 @@ emit-arguments-loop rem arg-left index depth args backwards count state =
 
 emit-application: HashMap String U64 -> Bool -> String -> U64 -> U64 -> Nodes -> Result String (U64, Nodes)
 emit-application index call name start count (Nodes pool nodes operands targets) =
-  if call then (case hash-map/lookup name index of
+  if call then (case hash-map/lookup-str name index of
     None -> Err ("missing packed call target " <> name)
     Some id -> Ok (add-node 4 id start count (Nodes pool nodes operands (id : targets))))
   else
@@ -388,7 +453,7 @@ data Emission
 emit-body-root: HashMap String U64 -> Json -> WordTape -> Strings -> Emission
 emit-body-root index doc tape pool = case body-root doc of
   None -> EmitError "missing packed body root"
-  Some name -> (case hash-map/lookup name index of
+  Some name -> (case hash-map/lookup-str name index of
     None -> EmitError ("missing packed body definition " <> name)
     Some id -> Emitted (append-pair 9 id tape) pool)
 
@@ -434,6 +499,42 @@ emit-items-loop rem index depth items tape pool =
   else EmitError "over-nested packed document"
 
 #[decreases(rem)]
+emit-one-field: U64 -> Option (HashMap String U64) -> U32 -> Json -> String -> Json -> WordTape -> Strings -> Emission
+emit-one-field rem index depth parent name value tape pool =
+  if gt-u64 rem 0 then
+    let next-rem = wrapping-sub-u64 rem 1
+        (StringRow id _ _, strings) = intern name pool
+        start = append-word id tape
+    in case index of
+      Some bodies -> case value of
+        JObj _ _ _ | name == "total_body" -> emit-body-root bodies parent start strings
+        _ -> emit-value-loop next-rem index depth value start strings
+      None -> emit-value-loop next-rem index depth value start strings
+  else EmitError "over-nested packed document"
+
+#[decreases(rem)]
+emit-two-fields: U64 -> Option (HashMap String U64) -> U32 -> Json -> String -> Json -> String -> Json -> WordTape -> Strings -> Emission
+emit-two-fields rem index depth parent k1 v1 k2 v2 tape pool =
+  if gt-u64 rem 0 then
+    let next-rem = wrapping-sub-u64 rem 1
+    in case emit-one-field next-rem index depth parent k1 v1 tape pool of
+      EmitError e -> EmitError e
+      Emitted t1 p1 -> emit-one-field next-rem index depth parent k2 v2 t1 p1
+  else EmitError "over-nested packed document"
+
+#[decreases(rem)]
+emit-three-fields: U64 -> Option (HashMap String U64) -> U32 -> Json -> String -> Json -> String -> Json -> String -> Json -> WordTape -> Strings -> Emission
+emit-three-fields rem index depth parent k1 v1 k2 v2 k3 v3 tape pool =
+  if gt-u64 rem 0 then
+    let next-rem = wrapping-sub-u64 rem 1
+    in case emit-one-field next-rem index depth parent k1 v1 tape pool of
+      EmitError e -> EmitError e
+      Emitted t1 p1 -> case emit-one-field next-rem index depth parent k2 v2 t1 p1 of
+        EmitError e -> EmitError e
+        Emitted t2 p2 -> emit-one-field next-rem index depth parent k3 v3 t2 p2
+  else EmitError "over-nested packed document"
+
+#[decreases(rem)]
 emit-fields-loop: U64 -> Option (HashMap String U64) -> U32 -> Json -> list/List (String, Json) -> WordTape -> Strings -> Emission
 emit-fields-loop rem index depth parent fields tape pool =
   if gt-u64 rem 0 then
@@ -444,9 +545,11 @@ emit-fields-loop rem index depth parent fields tape pool =
         let
           (StringRow id _ _, strings) = intern name pool
           start = append-word id tape
-          emitted = (case (index, value) of
-            (Some bodies, JObj key item tail) | name == "total_body" -> emit-body-root bodies parent start strings
-            other -> emit-value-loop next-rem index depth value start strings)
+          emitted = case index of
+            Some bodies -> case value of
+              JObj _ _ _ | name == "total_body" -> emit-body-root bodies parent start strings
+              _ -> emit-value-loop next-rem index depth value start strings
+            None -> emit-value-loop next-rem index depth value start strings
         in case emitted of
           EmitError e -> EmitError e
           Emitted next following -> (case rest of
@@ -473,9 +576,40 @@ emit-value-loop rem index depth value tape pool =
         JObjEnd -> Emitted (append-pair 6 0 tape) pool
         JArr first rest ->
           emit-items-loop next-rem index next-depth value (append-pair 5 (item-count rest 1) tape) pool
-        JObj key item rest ->
-          let fields = sort-by compare-fields (object-fields value) in
-          emit-fields-loop next-rem index next-depth value fields (append-pair 6 (list-len-u64 fields 0) tape) pool
+        JObj k1 v1 r1 -> case r1 of
+          JObjEnd ->
+            emit-one-field next-rem index next-depth value k1 v1 (append-pair 6 1 tape) pool
+          JObj k2 v2 r2 -> case r2 of
+            JObjEnd ->
+              let header = append-pair 6 2 tape
+              in if string/compare k1 k2 <= 0 then
+                emit-two-fields next-rem index next-depth value k1 v1 k2 v2 header pool
+              else
+                emit-two-fields next-rem index next-depth value k2 v2 k1 v1 header pool
+            JObj k3 v3 JObjEnd ->
+              let header = append-pair 6 3 tape
+              in if string/compare k1 k2 <= 0 then
+                if string/compare k2 k3 <= 0 then
+                  emit-three-fields next-rem index next-depth value k1 v1 k2 v2 k3 v3 header pool
+                else if string/compare k1 k3 <= 0 then
+                  emit-three-fields next-rem index next-depth value k1 v1 k3 v3 k2 v2 header pool
+                else
+                  emit-three-fields next-rem index next-depth value k3 v3 k1 v1 k2 v2 header pool
+              else
+                if string/compare k1 k3 <= 0 then
+                  emit-three-fields next-rem index next-depth value k2 v2 k1 v1 k3 v3 header pool
+                else if string/compare k2 k3 <= 0 then
+                  emit-three-fields next-rem index next-depth value k2 v2 k3 v3 k1 v1 header pool
+                else
+                  emit-three-fields next-rem index next-depth value k3 v3 k2 v2 k1 v1 header pool
+            _ ->
+              let (raw-fields, count, is-sorted) = object-fields-info value "" True 0 []
+                  fields = if is-sorted then raw-fields else sort-by compare-fields raw-fields
+              in emit-fields-loop next-rem index next-depth value fields (append-pair 6 count tape) pool
+          _ ->
+            let (raw-fields, count, is-sorted) = object-fields-info value "" True 0 []
+                fields = if is-sorted then raw-fields else sort-by compare-fields raw-fields
+            in emit-fields-loop next-rem index next-depth value fields (append-pair 6 count tape) pool
         JTerm term -> emit-value-loop next-rem index next-depth (term-document term) tape pool
         JFloat number -> EmitError "floating-point number in packed document"
   else EmitError "over-nested packed document"
@@ -496,7 +630,7 @@ emit-value-rows index rows tape pool = case rows of
     (JStr name, JStr symbol, JStr scheme, JNum arity) | arity >= 0 ->
       let root = (case field "total_body" row of
         JNull -> Some max-u32-u64
-        other -> hash-map/lookup symbol index) in
+        other -> hash-map/lookup-str symbol index) in
       (case root of
         None -> Err "missing packed value body"
         Some id ->
@@ -522,9 +656,9 @@ collect-modules rows state = case rows of
 module-indices: list/List (String, String, Json) -> U64 -> HashMap String U64 -> Result String (HashMap String U64)
 module-indices rows position index = case rows of
   [] -> Ok index
-  (name, hash, doc) : rest -> (case hash-map/lookup name index of
+  (name, hash, doc) : rest -> (case hash-map/lookup-str name index of
     Some old -> Err "duplicate packed module"
-    None -> module-indices rest (wrapping-add-u64 position 1) (hash-map/insert name position index))
+    None -> module-indices rest (wrapping-add-u64 position 1) (hash-map/insert-str name position index))
 
 data Directories = {
   field0: WordTape,
@@ -540,7 +674,7 @@ emit-modules index bodies sorted original state = case (sorted, original, state)
     let
       old-contracts-count = tape-count contracts
       old-values-count = tape-count values
-    in (case hash-map/lookup input index of
+    in (case hash-map/lookup-str input index of
       None -> Err "missing packed module position"
       Some position -> (case emit-value (Some bodies) 256 doc contracts pool of
         EmitError error -> Err error
@@ -560,29 +694,17 @@ emit-modules index bodies sorted original state = case (sorted, original, state)
               in emit-modules index bodies rest inputs (Directories directory rows document-tape final))))
   other -> Err "inconsistent packed module count"
 
-store-le32-checked: Bytes -> I64 -> I64 -> U32 -> Unit
-store-le32-checked out limit off w =
-  if ge-i64 off 0 && le-i64 off limit then fast-store-le32-at out off w else ()
-
-write-tape-words: Bytes -> I64 -> I64 -> list/List U32 -> Unit
-write-tape-words out limit off words = case words of
-  [] -> ()
-  w : rest ->
-    let _ = store-le32-checked out limit off w in
-    write-tape-words out limit (wrapping-add-i64 off 4) rest
-
 write-tape: Bytes -> U64 -> WordTape -> Result String Unit
 write-tape out start tape = case tape of
-  WordTape rev cnt ov ->
+  WordTape buf _ cnt ov ->
     if ov || gt-u64 cnt max-words-u64 then Err "packed package exceeds the word range"
     else
       let
         byte-width = wrapping-mul-u64 4 cnt
         end = wrapping-add-u64 start byte-width
-        out-i64 = len-i64 out
-        out-len = wrapping-i64-to-u64 out-i64
+        out-len = wrapping-i64-to-u64 (len-i64 out)
       in if le-u64 end out-len then
-        let _ = if ge-i64 out-i64 4 then write-tape-words out (wrapping-sub-i64 out-i64 4) (wrapping-u64-to-i64 start) (reverse rev) else () in
+        let _ = if gt-u64 byte-width 0 then copy-bytes-u64 out buf start 0 byte-width else () in
         Ok ()
       else Err "packed package exceeds the word range"
 
@@ -666,6 +788,6 @@ finish-package (PreparedPackage strings sections) abi = encode-abi abi strings s
 encode-abi: (seq: ResultSequencing String) => Option Json -> Strings -> list/List WordTape -> Result String Bytes
 encode-abi abi (Strings index count size spans rev-texts) sections = case abi of
   None -> assemble (Strings index count size spans rev-texts) (sections <> [empty-tape])
-  Some document -> case emit-value None 256 document (append-word count (tape-with-capacity 128)) (Strings index count size spans rev-texts) of
+  Some document -> case emit-value None 256 document (append-word count (tape-with-capacity 128)) (Strings index count size (clone-tape spans) rev-texts) of
     EmitError error -> Err error
     Emitted metadata strings -> assemble strings (sections <> [metadata])

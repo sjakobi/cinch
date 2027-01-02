@@ -29,7 +29,7 @@ of absolute signed residuals.
 # Types
 
 <article class="doc-entry" id="t-Compression">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Compression</strong></code><span class="doc-sig-links"><a href="#t-Compression" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L126" title="View source at line 126">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Compression</strong></code><span class="doc-sig-links"><a href="#t-Compression" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L132" title="View source at line 132">Source</a></span></div>
 <div class="doc-body">
 
 PNG encoder compression levels for DEFLATE stream encoding.
@@ -39,7 +39,7 @@ PNG encoder compression levels for DEFLATE stream encoding.
 </article>
 
 <article class="doc-entry" id="t-EncodeOptions">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">EncodeOptions</strong></code><span class="doc-sig-links"><a href="#t-EncodeOptions" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L137" title="View source at line 137">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">EncodeOptions</strong></code><span class="doc-sig-links"><a href="#t-EncodeOptions" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L143" title="View source at line 143">Source</a></span></div>
 <div class="doc-body">
 
 PNG encoding options: compression level and optional ancillary metadata.
@@ -49,7 +49,7 @@ PNG encoding options: compression level and optional ancillary metadata.
 </article>
 
 <article class="doc-entry" id="t-Error">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L41" title="View source at line 41">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Error</strong></code><span class="doc-sig-links"><a href="#t-Error" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L47" title="View source at line 47">Source</a></span></div>
 <div class="doc-body">
 
 A malformed or unsupported PNG file.
@@ -59,7 +59,7 @@ A malformed or unsupported PNG file.
 </article>
 
 <article class="doc-entry" id="t-Meta">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Meta</strong></code><span class="doc-sig-links"><a href="#t-Meta" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L87" title="View source at line 87">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Meta</strong></code><span class="doc-sig-links"><a href="#t-Meta" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L93" title="View source at line 93">Source</a></span></div>
 <div class="doc-body">
 
 Ancillary PNG metadata: optional `gAMA` (gamma * 100000), optional `pHYs`, and `tEXt` keyword/value pairs.
@@ -69,7 +69,7 @@ Ancillary PNG metadata: optional `gAMA` (gamma * 100000), optional `pHYs`, and `
 </article>
 
 <article class="doc-entry" id="t-Phys">
-<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Phys</strong></code><span class="doc-sig-links"><a href="#t-Phys" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L66" title="View source at line 66">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><span class="tok-keyword">data</span> <strong class="doc-decl-name tok-constructor">Phys</strong></code><span class="doc-sig-links"><a href="#t-Phys" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L72" title="View source at line 72">Source</a></span></div>
 <div class="doc-body">
 
 Physical pixel dimensions from a `pHYs` chunk: pixels per unit X, Y, and unit specifier (0 = unknown, 1 = meter).
@@ -81,7 +81,7 @@ Physical pixel dimensions from a `pHYs` chunk: pixels per unit X, Y, and unit sp
 # Values
 
 <article class="doc-entry" id="v-config">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Error" title="image/png.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-PixelFormat" title="image/raster.PixelFormat">PixelFormat</a>)</code><span class="doc-sig-links"><a href="#v-config" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L208" title="View source at line 208">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">config</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Error" title="image/png.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-PixelFormat" title="image/raster.PixelFormat">PixelFormat</a>)</code><span class="doc-sig-links"><a href="#v-config" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L214" title="View source at line 214">Source</a></span></div>
 <div class="doc-body">
 
 Read only the header: width, height and the raster format decoding would produce, without inflating
@@ -91,7 +91,7 @@ image data. Transparency is taken into account when a tRNS chunk precedes the fi
 </article>
 
 <article class="doc-entry" id="v-decode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Error" title="image/png.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-decode" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L186" title="View source at line 186">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Error" title="image/png.Error">Error</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a></code><span class="doc-sig-links"><a href="#v-decode" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L192" title="View source at line 192">Source</a></span></div>
 <div class="doc-body">
 
 Decode a complete PNG file into a `Raster`.
@@ -100,7 +100,7 @@ Decode a complete PNG file into a `Raster`.
 </article>
 
 <article class="doc-entry" id="v-decode-with-meta">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-with-meta</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Error" title="image/png.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a>)</code><span class="doc-sig-links"><a href="#v-decode-with-meta" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L192" title="View source at line 192">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">decode-with-meta</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/result/#t-Result" title="data/core.Result">Result</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Error" title="image/png.Error">Error</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a>)</code><span class="doc-sig-links"><a href="#v-decode-with-meta" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L198" title="View source at line 198">Source</a></span></div>
 <div class="doc-body">
 
 Decode a complete PNG file together with its `gAMA`, `pHYs`, and `tEXt` ancillary metadata.
@@ -109,7 +109,7 @@ Decode a complete PNG file together with its `gAMA`, `pHYs`, and `tEXt` ancillar
 </article>
 
 <article class="doc-entry" id="v-encode">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L592" title="View source at line 592">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L598" title="View source at line 598">Source</a></span></div>
 <div class="doc-body">
 
 Encode a raster as a non-interlaced PNG using default compression and no ancillary chunks.
@@ -118,7 +118,7 @@ Encode a raster as a non-interlaced PNG using default compression and no ancilla
 </article>
 
 <article class="doc-entry" id="v-encode-options">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Compression" title="image/png.Compression">Compression</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-EncodeOptions" title="image/png.EncodeOptions">EncodeOptions</a></code><span class="doc-sig-links"><a href="#v-encode-options" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L142" title="View source at line 142">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Compression" title="image/png.Compression">Compression</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-EncodeOptions" title="image/png.EncodeOptions">EncodeOptions</a></code><span class="doc-sig-links"><a href="#v-encode-options" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L148" title="View source at line 148">Source</a></span></div>
 <div class="doc-body">
 
 Construct encoding options with the given compression level and empty metadata.
@@ -127,7 +127,7 @@ Construct encoding options with the given compression level and empty metadata.
 </article>
 
 <article class="doc-entry" id="v-encode-options-with-meta">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-options-with-meta</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-EncodeOptions" title="image/png.EncodeOptions">EncodeOptions</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-EncodeOptions" title="image/png.EncodeOptions">EncodeOptions</a></code><span class="doc-sig-links"><a href="#v-encode-options-with-meta" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L146" title="View source at line 146">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-options-with-meta</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-EncodeOptions" title="image/png.EncodeOptions">EncodeOptions</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-EncodeOptions" title="image/png.EncodeOptions">EncodeOptions</a></code><span class="doc-sig-links"><a href="#v-encode-options-with-meta" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L152" title="View source at line 152">Source</a></span></div>
 <div class="doc-body">
 
 Attach ancillary metadata to encoding options.
@@ -136,7 +136,7 @@ Attach ancillary metadata to encoding options.
 </article>
 
 <article class="doc-entry" id="v-encode-with-options">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-with-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-EncodeOptions" title="image/png.EncodeOptions">EncodeOptions</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-with-options" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L620" title="View source at line 620">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">encode-with-options</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-EncodeOptions" title="image/png.EncodeOptions">EncodeOptions</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/raster/#t-Raster" title="image/raster.Raster">Raster</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/bytes/" title="Bytes">Bytes</a></code><span class="doc-sig-links"><a href="#v-encode-with-options" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L626" title="View source at line 626">Source</a></span></div>
 <div class="doc-body">
 
 Encode a raster as a non-interlaced PNG with explicit compression level and optional ancillary chunks.
@@ -145,7 +145,7 @@ Encode a raster as a non-interlaced PNG with explicit compression level and opti
 </article>
 
 <article class="doc-entry" id="v-error-message">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Error" title="image/png.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L56" title="View source at line 56">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">error-message</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Error" title="image/png.Error">Error</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a></code><span class="doc-sig-links"><a href="#v-error-message" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L62" title="View source at line 62">Source</a></span></div>
 <div class="doc-body">
 
 Render a PNG error.
@@ -154,7 +154,7 @@ Render a PNG error.
 </article>
 
 <article class="doc-entry" id="v-meta-empty">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-empty</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a></code><span class="doc-sig-links"><a href="#v-meta-empty" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L92" title="View source at line 92">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-empty</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a></code><span class="doc-sig-links"><a href="#v-meta-empty" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L98" title="View source at line 98">Source</a></span></div>
 <div class="doc-body">
 
 Empty ancillary metadata.
@@ -163,7 +163,7 @@ Empty ancillary metadata.
 </article>
 
 <article class="doc-entry" id="v-meta-gamma">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-gamma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-meta-gamma" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L96" title="View source at line 96">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-gamma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-meta-gamma" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L102" title="View source at line 102">Source</a></span></div>
 <div class="doc-body">
 
 Decoded `gAMA` value (gamma * 100000), if present.
@@ -172,7 +172,7 @@ Decoded `gAMA` value (gamma * 100000), if present.
 </article>
 
 <article class="doc-entry" id="v-meta-phys">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-phys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a></code><span class="doc-sig-links"><a href="#v-meta-phys" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L100" title="View source at line 100">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-phys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/option/#t-Option" title="data/core.Option">Option</a> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a></code><span class="doc-sig-links"><a href="#v-meta-phys" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L106" title="View source at line 106">Source</a></span></div>
 <div class="doc-body">
 
 Decoded `pHYs` record, if present.
@@ -181,7 +181,7 @@ Decoded `pHYs` record, if present.
 </article>
 
 <article class="doc-entry" id="v-meta-texts">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-texts</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-meta-texts" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L104" title="View source at line 104">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-texts</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/list/#t-List" title="data/core.List">List</a> (<a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>, <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a>)</code><span class="doc-sig-links"><a href="#v-meta-texts" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L110" title="View source at line 110">Source</a></span></div>
 <div class="doc-body">
 
 Decoded `tEXt` `(keyword, text)` entries in archive order.
@@ -190,7 +190,7 @@ Decoded `tEXt` `(keyword, text)` entries in archive order.
 </article>
 
 <article class="doc-entry" id="v-meta-with-gamma">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-with-gamma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a></code><span class="doc-sig-links"><a href="#v-meta-with-gamma" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L108" title="View source at line 108">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-with-gamma</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a></code><span class="doc-sig-links"><a href="#v-meta-with-gamma" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L114" title="View source at line 114">Source</a></span></div>
 <div class="doc-body">
 
 Set the `gAMA` value (gamma * 100000) on metadata.
@@ -199,7 +199,7 @@ Set the `gAMA` value (gamma * 100000) on metadata.
 </article>
 
 <article class="doc-entry" id="v-meta-with-phys">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-with-phys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a></code><span class="doc-sig-links"><a href="#v-meta-with-phys" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L112" title="View source at line 112">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-with-phys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a></code><span class="doc-sig-links"><a href="#v-meta-with-phys" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L118" title="View source at line 118">Source</a></span></div>
 <div class="doc-body">
 
 Set the `pHYs` physical pixel dimensions on metadata.
@@ -208,7 +208,7 @@ Set the `pHYs` physical pixel dimensions on metadata.
 </article>
 
 <article class="doc-entry" id="v-meta-with-text">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-with-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a></code><span class="doc-sig-links"><a href="#v-meta-with-text" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L116" title="View source at line 116">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">meta-with-text</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/string/#t-String" title="data/string.String">String</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Meta" title="image/png.Meta">Meta</a></code><span class="doc-sig-links"><a href="#v-meta-with-text" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L122" title="View source at line 122">Source</a></span></div>
 <div class="doc-body">
 
 Append a `tEXt` `(keyword, value)` chunk to metadata.
@@ -217,7 +217,7 @@ Append a `tEXt` `(keyword, value)` chunk to metadata.
 </article>
 
 <article class="doc-entry" id="v-phys">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">phys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a></code><span class="doc-sig-links"><a href="#v-phys" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L71" title="View source at line 71">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">phys</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a></code><span class="doc-sig-links"><a href="#v-phys" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L77" title="View source at line 77">Source</a></span></div>
 <div class="doc-body">
 
 Construct a `PngPhys` record.
@@ -226,7 +226,7 @@ Construct a `PngPhys` record.
 </article>
 
 <article class="doc-entry" id="v-phys-unit">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">phys-unit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-phys-unit" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L83" title="View source at line 83">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">phys-unit</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-phys-unit" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L89" title="View source at line 89">Source</a></span></div>
 <div class="doc-body">
 
 Unit specifier (`0` = unknown aspect ratio, `1` = pixels per meter).
@@ -235,7 +235,7 @@ Unit specifier (`0` = unknown aspect ratio, `1` = pixels per meter).
 </article>
 
 <article class="doc-entry" id="v-phys-x">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">phys-x</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-phys-x" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L75" title="View source at line 75">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">phys-x</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-phys-x" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L81" title="View source at line 81">Source</a></span></div>
 <div class="doc-body">
 
 Horizontal pixels per unit.
@@ -244,7 +244,7 @@ Horizontal pixels per unit.
 </article>
 
 <article class="doc-entry" id="v-phys-y">
-<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">phys-y</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-phys-y" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L79" title="View source at line 79">Source</a></span></div>
+<div class="doc-sig-bar"><code class="doc-sig"><strong class="doc-decl-name tok-variable">phys-y</strong>: <a class="doc-type-link tok-constructor" href="/packages/stdlib/image/png/#t-Phys" title="image/png.Phys">Phys</a> <span class="tok-operator">-&gt;</span> <a class="doc-type-link tok-constructor" href="/packages/stdlib/data/nat/" title="Nat">Nat</a></code><span class="doc-sig-links"><a href="#v-phys-y" title="Permalink">#</a><a href="/packages/stdlib/image/png/source/#L85" title="View source at line 85">Source</a></span></div>
 <div class="doc-body">
 
 Vertical pixels per unit.

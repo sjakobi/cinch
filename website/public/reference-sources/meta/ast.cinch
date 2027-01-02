@@ -17,18 +17,17 @@
 -- Names a builder makes (`ast/var "x"`) are not renamed by hygiene: a
 -- pattern binds them and a body built separately reads them.
 
-import data/list as list2
-import data/string as string
 import data/core
+import data/list hiding (Cons, List, Nil)
+import data/list as list2
 import data/option hiding (map)
-import data/list hiding (Nil, Cons, List)
-import data/string hiding (sb-is-empty, length, concat)
+import data/string hiding (concat, length, sb-is-empty)
+import data/string as string
 import data/symbol
 import relation/eq ((==))
 
 export var, vars, con, app, apply, pat-ctor, tuple, lam, alt
 export string-lit, bool-lit, list, option
-
 
 -- A reference to the binding named `name` where the code lands: a
 -- variable, or with a capitalized name, a constructor. In a pattern, a
@@ -57,7 +56,7 @@ meta app f x = quote-value { $(f) $(x) }
 -- `f` applied to every argument of `xs`, one flat application, or `f`
 -- itself when `xs` is empty.
 meta apply: ExprAst -> list2/List ExprAst -> ExprAst
-meta apply f xs = quote-value { $(f) $(#args xs) }
+meta apply f xs = quote-value { $(f) $(# args xs) }
 
 -- The constructor pattern `ctor p1 ... pn`, as syntax a pattern splice
 -- reads.

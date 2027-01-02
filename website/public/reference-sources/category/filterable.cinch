@@ -1,0 +1,51 @@
+-- Category.Filterable: effect-polymorphic filtering and applicative
+-- withering over containers.
+--
+-- Cinch unifies Haskell's `Filterable` (`catMaybes` / `mapMaybe` / `filter`)
+-- and `Witherable` (`wither` / `filterA`) in one class:
+--   * `filter-map` and `filter` carry a row-polymorphic `[..ef]` effect row,
+--     so pure callers (`ef = []`) pay zero wrapper overhead while algebraic
+--     effectful callers (`[Mut r]`, `[IO]`, `[Throw e]`, ...) filter natively
+--     in a single pass over the container's backing storage.
+--   * `traverse-filter` sequences an arbitrary `Applicative f` action
+--     (`Option`, `Result e`, `List`, `Const m`, ...) left to right.
+--
+-- Instance homes follow the base-library ownership rule: each container
+-- defines its own `Filterable` instance in its home module (`data/list`,
+-- `data/option`, `data/map`, `data/hash-map`, `data/array-list`,
+-- `data/vector`), with no orphan instances here.
+
+import category/applicative (Applicative)
+import category/functor (Functor, map)
+import data/core (Err, None, Ok, Option, Result, Some)
+import function/combinators (identity)
+
+export Filterable, filter-map, filter, traverse-filter
+export compact, filter-applicative, partition-map
+
+signature Filterable (t: Type -> Type)
+  filter-map: forall a b ef. (a -> [..ef] Option b) -> t a -> [..ef] t b
+  filter: forall a ef. (a -> [..ef] Bool) -> t a -> [..ef] t a
+  traverse-filter: forall f a b. (app: Applicative f) => (a -> f (Option b)) -> t a -> f (t b)
+
+-- ------------------------------------------------------------------
+-- Free combinators. Each states its exact constraints (a class constraint
+-- entails nothing) and walks the container through `Filterable`'s methods.
+
+-- | Drop `None` entries and unwrap `Some` payloads (`catMaybes`).
+compact: forall t a. (filt: Filterable t) => t (Option a) -> t a
+compact xs = filter-map identity xs
+
+-- | Keep elements accepted by an `Applicative` predicate (`witherable`'s
+-- `filterA` / `Control.Monad.filterM` generalized to `Applicative`).
+filter-applicative: forall t f a. (filt: Filterable t, app: Applicative f, fun: Functor f) => (a -> f Bool) -> t a -> f (t a)
+filter-applicative p xs =
+  traverse-filter (\x -> map (\keep -> if keep then Some x else None) (p x)) xs
+
+-- | Split a container into `(lefts, rights)` according to a `Result b c`
+-- classifier (`Err b` on the left, `Ok c` on the right).
+partition-map: forall t a b c. (filt: Filterable t) => (a -> Result b c) -> t a -> (t b, t c)
+partition-map f xs =
+  ( filter-map (\x -> case f x of { Err l -> Some l; Ok _ -> None }) xs
+  , filter-map (\x -> case f x of { Err _ -> None; Ok r -> Some r }) xs
+  )

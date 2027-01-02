@@ -1,9 +1,9 @@
-import data/result
-import data/string (String)
-import effect/arena
+-- expect: refuse "In"
+import mem/heap as heap
 
-bad: Result Int String
-bad = with-arena (\tok -> "nope")
+-- Contravariant function domains never erase `In r a`: `(In r Int -> Int)` is not `(Int -> Int)`.
+bad: forall (r: Region). (In r Int -> Int) -> (Int -> Int)
+bad f = f
 
 main: Int
 main = 0

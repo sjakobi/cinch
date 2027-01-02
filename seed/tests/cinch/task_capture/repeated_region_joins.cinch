@@ -1,0 +1,23 @@
+-- expect: check
+
+-- Each tuple and each call joins two paths to the same captured region.
+check: forall r. ((Bool -> Bool) -> (Bool -> Bool) -> Bool -> Bool) -> Mut r Bool -> Bool
+check combine cell =
+  let f0 = \b -> if b then copyOut cell else False
+      f1 = case (f0, f0) of (g, h) -> combine g h
+      f2 = case (f1, f1) of (g, h) -> combine g h
+      f3 = case (f2, f2) of (g, h) -> combine g h
+      f4 = case (f3, f3) of (g, h) -> combine g h
+      f5 = case (f4, f4) of (g, h) -> combine g h
+      f6 = case (f5, f5) of (g, h) -> combine g h
+      f7 = case (f6, f6) of (g, h) -> combine g h
+      f8 = case (f7, f7) of (g, h) -> combine g h
+      f9 = case (f8, f8) of (g, h) -> combine g h
+      f10 = case (f9, f9) of (g, h) -> combine g h
+      f11 = case (f10, f10) of (g, h) -> combine g h
+      f12 = case (f11, f11) of (g, h) -> combine g h
+      f13 = case (f12, f12) of (g, h) -> combine g h
+  in f13 True
+
+main: Int
+main = 0

@@ -1,15 +1,16 @@
+import data/bool
+import data/bytes hiding (len)
 -- | Checked byte intervals and exact-load portable 16-byte SIMD scans used by URL grammars.
 -- Every returned interval is a fresh buffer. Searches return the interval end
 -- when absent; malformed bounds are rejected by returning the complete input end.
 import data/bytes as bytes
-import data/bool
-import data/bytes hiding (len)
 import data/list
 import data/machine
 import data/nat
 import data/wide
 
-export copy, slice, concat, find-byte, last-byte, find-control, count-byte, scheme-colon, find-invalid-user
+export copy, slice, concat, find-byte, last-byte, find-control, count-byte, scheme-colon,
+  find-invalid-user
 
 -- | Copy a complete input without retaining a mutable caller alias.
 copy: Bytes -> Bytes

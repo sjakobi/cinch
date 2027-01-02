@@ -595,6 +595,7 @@ pub const BUILTIN_META_AND_CORE_ATTRS: &[&str] = &[
     "multishot",
     "reclaim",
     "repr",
+    "role",
     "packed",
     "align",
     "fip",
@@ -1784,10 +1785,80 @@ pub fn type_head_name(ty: &ast::Type) -> Option<String> {
 
 /// Format one AST `Type` argument for `compiler/InstanceIndex` coherence keying:
 /// unapplied or purely-parametric `Con a b` normalizes to `resolve_con("Con")`
-/// (matching `DeriveRequest`'s `type_sym`), while concrete applications such as
-/// `PgRange I32` vs `PgRange I64` retain their concrete argument spine.
+/// (matching `DeriveRequest`'s `type_sym`), while concrete applications, repeated
+/// diagonal variables (`As a a` vs `As s t`), and refined heads (`{ n: U64 | ... }`)
+/// retain their canonicalized structure.
 #[crate::grows_stack]
 pub fn format_inst_arg_ast(ty: &ast::Type, resolve_con: &dyn Fn(&str) -> String) -> String {
+    let mut var_ids = Vec::new();
+    format_inst_arg_ast_with_vars(ty, resolve_con, &mut var_ids)
+}
+
+fn intern_inst_key_var(name: &str, var_ids: &mut Vec<String>) -> String {
+    if let Some(pos) = var_ids.iter().position(|v| v == name) {
+        format!("_{pos}")
+    } else {
+        let pos = var_ids.len();
+        var_ids.push(name.to_string());
+        format!("_{pos}")
+    }
+}
+
+#[crate::grows_stack]
+fn format_refine_pred_ast(
+    ty: &ast::Type,
+    binder: &str,
+    resolve_con: &dyn Fn(&str) -> String,
+    var_ids: &mut Vec<String>,
+) -> String {
+    match ty {
+        ast::Type::Var(n, _) => {
+            if !binder.is_empty() && n.text == binder {
+                "$b".to_string()
+            } else {
+                n.text.clone()
+            }
+        }
+        ast::Type::Con(p, _) => p.parts().join("/"),
+        ast::Type::Num(n, _) => n.clone(),
+        ast::Type::StrLit(s, _) => format!("{s:?}"),
+        ast::Type::Unit(_) => "()".to_string(),
+        ast::Type::App(f, a, _) => format!(
+            "({} {})",
+            format_refine_pred_ast(f, binder, resolve_con, var_ids),
+            format_refine_pred_ast(a, binder, resolve_con, var_ids)
+        ),
+        ast::Type::Infix(terms, ops, _) => {
+            let mut out = String::from("(");
+            for (i, t) in terms.iter().enumerate() {
+                if i > 0 {
+                    if let Some(op) = ops.get(i - 1) {
+                        out.push_str(&op.text);
+                    }
+                }
+                out.push_str(&format_refine_pred_ast(t, binder, resolve_con, var_ids));
+            }
+            out.push(')');
+            out
+        }
+        ast::Type::Proj(inner, field, _) => format!(
+            "{}.{}",
+            format_refine_pred_ast(inner, binder, resolve_con, var_ids),
+            field.text
+        ),
+        ast::Type::IndexAnnotated(inner, _, _) | ast::Type::Via(inner, _, _) => {
+            format_refine_pred_ast(inner, binder, resolve_con, var_ids)
+        }
+        other => format_inst_arg_ast_with_vars(other, resolve_con, var_ids),
+    }
+}
+
+#[crate::grows_stack]
+fn format_inst_arg_ast_with_vars(
+    ty: &ast::Type,
+    resolve_con: &dyn Fn(&str) -> String,
+    var_ids: &mut Vec<String>,
+) -> String {
     let mut args = Vec::new();
     let mut cur = ty;
     loop {
@@ -1804,7 +1875,18 @@ pub fn format_inst_arg_ast(ty: &ast::Type, resolve_con: &dyn Fn(&str) -> String)
     }
     args.reverse();
     match cur {
-        ast::Type::Var(_, _) => "_".to_string(),
+        ast::Type::Var(n, _) => {
+            let v = intern_inst_key_var(&n.text, var_ids);
+            if args.is_empty() {
+                v
+            } else {
+                let rendered: Vec<String> = args
+                    .into_iter()
+                    .map(|a| format_inst_arg_ast_with_vars(a, resolve_con, var_ids))
+                    .collect();
+                format!("({v} {})", rendered.join(" "))
+            }
+        }
         ast::Type::Con(p, _) => {
             let raw = p.parts().last().copied().unwrap_or("");
             let head = if p.parts().len() > 1 {
@@ -1813,27 +1895,47 @@ pub fn format_inst_arg_ast(ty: &ast::Type, resolve_con: &dyn Fn(&str) -> String)
             } else {
                 resolve_con(raw)
             };
-            if args.is_empty() || args.iter().all(|a| matches!(a, ast::Type::Var(_, _))) {
+            let all_distinct_vars = !args.is_empty() && {
+                let mut seen = std::collections::HashSet::new();
+                args.iter()
+                    .all(|a| matches!(a, ast::Type::Var(v, _) if seen.insert(v.text.as_str())))
+            };
+            if args.is_empty() || all_distinct_vars {
+                for a in &args {
+                    if let ast::Type::Var(v, _) = a {
+                        let _ = intern_inst_key_var(&v.text, var_ids);
+                    }
+                }
                 head
             } else {
                 let rendered: Vec<String> = args
                     .into_iter()
-                    .map(|a| format_inst_arg_ast(a, resolve_con))
+                    .map(|a| format_inst_arg_ast_with_vars(a, resolve_con, var_ids))
                     .collect();
                 format!("({head} {})", rendered.join(" "))
             }
         }
+        ast::Type::Refine {
+            binder,
+            base,
+            pred,
+            ..
+        } => {
+            let base_s = format_inst_arg_ast_with_vars(base, resolve_con, var_ids);
+            let pred_s = format_refine_pred_ast(pred, &binder.text, resolve_con, var_ids);
+            format!("(Refine {base_s} {pred_s})")
+        }
         ast::Type::Tuple(ts, _) => {
             let rendered: Vec<String> = ts
                 .iter()
-                .map(|a| format_inst_arg_ast(a, resolve_con))
+                .map(|a| format_inst_arg_ast_with_vars(a, resolve_con, var_ids))
                 .collect();
             format!("(Tuple {})", rendered.join(" "))
         }
         ast::Type::List(items, _) => {
             let rendered: Vec<String> = items
                 .iter()
-                .map(|a| format_inst_arg_ast(a, resolve_con))
+                .map(|a| format_inst_arg_ast_with_vars(a, resolve_con, var_ids))
                 .collect();
             format!("(List {})", rendered.join(" "))
         }
@@ -1870,12 +1972,35 @@ pub fn inst_coherence_head_key(
     inst: &ast::InstDecl,
     resolve_con: &dyn Fn(&str) -> String,
 ) -> String {
+    let mut var_ids = Vec::new();
     let (_, spine) = inst_class_and_spine(inst);
-    spine
+    let mut parts: Vec<String> = spine
         .into_iter()
-        .map(|a| format_inst_arg_ast(a, resolve_con))
-        .collect::<Vec<_>>()
-        .join(" ")
+        .map(|a| format_inst_arg_ast_with_vars(a, resolve_con, &mut var_ids))
+        .collect();
+    let mut guards = Vec::new();
+    for oblig in &inst.ctx {
+        match oblig {
+            ast::Oblig::Class(c)
+                if c.class.parts().last() == Some(&"Apart") && c.args.len() == 2 =>
+            {
+                let mut a = format_inst_arg_ast_with_vars(&c.args[0], resolve_con, &mut var_ids);
+                let mut b = format_inst_arg_ast_with_vars(&c.args[1], resolve_con, &mut var_ids);
+                if b < a {
+                    std::mem::swap(&mut a, &mut b);
+                }
+                guards.push(format!("[apart:{a}#{b}]"));
+            }
+            ast::Oblig::Pred(p) => {
+                let ps = format_refine_pred_ast(p, "", resolve_con, &mut var_ids);
+                guards.push(format!("[pred:{ps}]"));
+            }
+            _ => {}
+        }
+    }
+    guards.sort();
+    parts.extend(guards);
+    parts.join(" ")
 }
 
 /// Strict orphan rule enforcement (`E-META-ORPHAN`) for `compiler/InstanceDecl`:

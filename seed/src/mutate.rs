@@ -344,7 +344,9 @@ pub fn classify_error_category(message: &str) -> CompileFailCategory {
     }
     if lower.contains("#[no-alloc]")
         || lower.contains("no-alloc")
-        || lower.contains("#[alloc")
+        || lower.contains("#[in-place]")
+        || lower.contains("in-place")
+        || lower.contains("heap-promote")
         || lower.contains("allocation budget")
         || lower.contains("may allocate")
     {

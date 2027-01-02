@@ -1,0 +1,57 @@
+-- expect: run 0
+foreign import ccall "cinch.runtime.slotsNew" raw-slots-new: forall a. U64 -> Array a
+foreign import ccall "cinch.runtime.slotsLen" raw-slots-len: forall a. Array a -> U64
+foreign import ccall "cinch.runtime.slotsWrite" raw-slots-write: forall a. Array a -> U64 -> a -> Unit
+foreign import ccall "cinch.runtime.slotsRead" raw-slots-read: forall a. Array a -> U64 -> a
+foreign import ccall "cinch.runtime.slotsTake" raw-slots-take: forall a. Array a -> U64 -> a
+foreign import ccall "cinch.runtime.keepAlive" raw-keep-alive: forall a. a -> Unit
+foreign import ccall "cinch.runtime.stmCellNew" raw-stm-new: forall a. a -> TVar a
+foreign import ccall "cinch.runtime.stmCellAddr" raw-stm-addr: forall a. TVar a -> I64
+foreign import ccall "cinch.runtime.stmCellHold" raw-stm-hold: forall a. TVar a -> I64 -> I64
+foreign import ccall "cinch.runtime.stmCellCast" raw-stm-cast: forall a b. TVar a -> TVar b
+foreign import ccall "cinch.runtime.natCmp" raw-nat-cmp: Nat -> Nat -> I64
+foreign import ccall "cinch.runtime.intAdd" raw-int-add: Int -> Int -> Int
+foreign import ccall "cinch.runtime.bytesNew" raw-bytes-new: Nat -> Bytes
+foreign import ccall "cinch.runtime.bytesLen" raw-bytes-len: Bytes -> Nat
+foreign import ccall "cinch.runtime.bytesData" raw-bytes-data: Bytes -> I64
+
+make-int-slots: U64 -> Array Int
+make-int-slots n = raw-slots-new n
+
+make-int-cell: Int -> TVar Int
+make-int-cell x = raw-stm-new x
+
+cast-cell-i64: TVar Int -> TVar I64
+cast-cell-i64 c = raw-stm-cast c
+
+main: Int
+main =
+  let
+    slots = make-int-slots 2
+    _ = raw-slots-write slots 0 40
+    _ = raw-slots-write slots 1 2
+    v0 = raw-slots-read slots 0
+    v1 = raw-slots-take slots 1
+    _ = raw-keep-alive slots
+    cell = make-int-cell 7
+    addr = raw-stm-addr cell
+    held = raw-stm-hold cell addr
+    cell2 = cast-cell-i64 cell
+    addr2 = raw-stm-addr cell2
+    buf = raw-bytes-new 4
+    blen = raw-bytes-len buf
+    bptr = raw-bytes-data buf
+    sum = raw-int-add v0 v1
+    cmp = raw-nat-cmp 3 5
+  in if raw-slots-len slots == 2
+      && sum == 42
+      && addr /= 0
+      && held == addr
+      && addr2 == addr
+      && blen == 4
+      && bptr /= 0
+      && cmp < 0
+      && raw-nat-cmp 5 5 == 0
+      && raw-nat-cmp 7 5 == 1
+    then 0
+    else 1

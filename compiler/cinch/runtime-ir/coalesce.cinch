@@ -46,7 +46,9 @@ import data/hash-map (HashMap)
 import data/hash-map as hash-map
 import data/list (all, any, concat-map, elem, filter, filter-map, find, foldl, map, reverse)
 import data/list as list
-import data/string (byte-length, char-at, slice-bytes, unpack)
+import data/nat (from-i64)
+import data/string (byte-length, byte-length-i64, char-at, find-byte-from, get-u8-at, slice-bytes)
+import prim/machine (eq-u8, ge-u8, le-i64, le-u8, u8-to-i64, wrapping-add-i64, wrapping-sub-i64)
 import text/scan (string-contains, string-ends-with, string-split-on, string-starts-with)
 import text/show (nat-to-string)
 
@@ -80,31 +82,97 @@ seg-item-line item = case item of
   SegStore line -> line
   SegPure _ line -> line
 
-pure-ssa-opcodes: list/List String
-pure-ssa-opcodes =
-  [ "add", "sub", "mul", "udiv", "sdiv", "urem", "srem"
-  , "and", "or", "xor", "shl", "lshr", "ashr"
-  , "icmp", "fcmp", "fadd", "fsub", "fmul", "fdiv", "fneg"
-  , "zext", "sext", "trunc", "uitofp", "sitofp", "fptoui", "fptosi"
-  , "fptrunc", "fpext", "bitcast", "ptrtoint", "inttoptr"
-  , "getelementptr", "select", "extractvalue", "insertvalue", "freeze"
-  ]
+is-pure-ssa-opcode: String -> Bool
+is-pure-ssa-opcode op = case op of
+  "add" -> True
+  "sub" -> True
+  "mul" -> True
+  "udiv" -> True
+  "sdiv" -> True
+  "urem" -> True
+  "srem" -> True
+  "and" -> True
+  "or" -> True
+  "xor" -> True
+  "shl" -> True
+  "lshr" -> True
+  "ashr" -> True
+  "icmp" -> True
+  "fcmp" -> True
+  "fadd" -> True
+  "fsub" -> True
+  "fmul" -> True
+  "fdiv" -> True
+  "fneg" -> True
+  "zext" -> True
+  "sext" -> True
+  "trunc" -> True
+  "uitofp" -> True
+  "sitofp" -> True
+  "fptoui" -> True
+  "fptosi" -> True
+  "fptrunc" -> True
+  "fpext" -> True
+  "bitcast" -> True
+  "ptrtoint" -> True
+  "inttoptr" -> True
+  "getelementptr" -> True
+  "select" -> True
+  "extractvalue" -> True
+  "insertvalue" -> True
+  "freeze" -> True
+  _ -> False
 
 is-ident-char: Char -> Bool
 is-ident-char c =
   char/is-ascii-alpha-numeric c || c == '_' || c == '.' || c == '$' || c == '-'
 
-tail-ends-ident: String -> Bool
-tail-ends-ident s = case char-at s 0 of
-  None -> True
-  Some c -> bool/not (is-ident-char c)
+is-ident-byte: U8 -> Bool
+is-ident-byte b =
+  (ge-u8 b 48 && le-u8 b 57)
+    || (ge-u8 b 65 && le-u8 b 90)
+    || (ge-u8 b 97 && le-u8 b 122)
+    || eq-u8 b 95 || eq-u8 b 46 || eq-u8 b 36 || eq-u8 b 45
+
+#[decreases(nlen - idx)]
+bytes-match-at: String -> I64 -> String -> I64 -> I64 -> Bool
+bytes-match-at haystack off needle idx nlen =
+  if 0 <= idx && idx < nlen then
+    if eq-u8 (get-u8-at haystack (wrapping-add-i64 off idx)) (get-u8-at needle idx) then
+      bytes-match-at haystack off needle (wrapping-add-i64 idx 1) nlen
+    else False
+  else True
+
+#[decreases(rem)]
+reg-mentioned-from: I64 -> String -> I64 -> U8 -> String -> I64 -> I64 -> Bool
+reg-mentioned-from rem reg rlen b0 text tlen pos =
+  if le-i64 rem 0 then False
+  else let limit = wrapping-sub-i64 tlen rlen in
+  if 0 <= pos && pos <= limit then
+    let hit = find-byte-from text pos (wrapping-add-i64 limit 1) b0 in
+    if hit < pos || hit > limit then False
+    else if bytes-match-at text hit reg 1 rlen then
+      let after = wrapping-add-i64 hit rlen in
+      if after >= tlen || bool/not (is-ident-byte (get-u8-at text after)) then True
+      else if pos < after && after <= tlen then
+        reg-mentioned-from (wrapping-sub-i64 rem 1) reg rlen b0 text tlen after
+      else False
+    else
+      let next = wrapping-add-i64 hit 1 in
+      if pos < next && next <= tlen then
+        reg-mentioned-from (wrapping-sub-i64 rem 1) reg rlen b0 text tlen next
+      else False
+  else False
+
+reg-mentioned-slice: String -> String -> I64 -> I64 -> Bool
+reg-mentioned-slice reg text start tlen =
+  let rlen = byte-length-i64 reg in
+  if rlen == 0 || start < 0 || wrapping-sub-i64 tlen start < rlen then False
+  else reg-mentioned-from tlen reg rlen (get-u8-at reg 0) text tlen start
 
 reg-mentioned: String -> String -> Bool
 reg-mentioned reg text =
-  if bool/not (string-contains reg text) then False
-  else case string-split-on reg text of
-    _ : tails -> any tail-ends-ident tails
-    [] -> False
+  reg-mentioned-slice reg text 0 (byte-length-i64 text)
 
 is-rc-call-line: String -> Bool
 is-rc-call-line line =
@@ -126,38 +194,88 @@ format-drop-line reg is-leaf is-local is-obj =
       obj-s = if is-obj then ".obj" else ""
   in "  call void @cinch.typed.rc.drop" <> leaf-s <> loc-s <> obj-s <> "(i64 " <> reg <> ")"
 
-parse-pos-nat-chars: list/List Char -> Nat -> Option Nat
-parse-pos-nat-chars cs acc = case cs of
-  [] -> if acc > 0 then Some acc else None
-  c : rest -> case char/digit-value c of
-    Some d -> parse-pos-nat-chars rest (acc * 10 + d)
-    None -> None
+slice-i64: String -> I64 -> I64 -> String
+slice-i64 s a b =
+  if 0 <= a && a <= b then slice-bytes s (from-i64 a) (from-i64 b)
+  else ""
+
+#[decreases(end - pos)]
+parse-pos-nat-bytes: String -> I64 -> I64 -> Nat -> Option Nat
+parse-pos-nat-bytes s pos end acc =
+  if 0 <= pos && pos < end then
+    let b = get-u8-at s pos in
+    if ge-u8 b 48 && le-u8 b 57 then
+      let diff = wrapping-sub-i64 (u8-to-i64 b) 48 in
+      if 0 <= diff then
+        parse-pos-nat-bytes s (wrapping-add-i64 pos 1) end (acc * 10 + from-i64 diff)
+      else None
+    else None
+  else if acc > 0 then Some acc else None
+
+#[decreases(rem)]
+find-lparen-i64: I64 -> String -> I64 -> I64 -> I64
+find-lparen-i64 rem line pos end =
+  if le-i64 rem 0 then -1
+  else let limit = wrapping-sub-i64 end 5 in
+  if 0 <= pos && pos <= limit then
+    let hit = find-byte-from line pos (wrapping-add-i64 limit 1) 40 in
+    if hit < pos || hit > limit then -1
+    else if eq-u8 (get-u8-at line (wrapping-add-i64 hit 1)) 105
+         && eq-u8 (get-u8-at line (wrapping-add-i64 hit 2)) 54
+         && eq-u8 (get-u8-at line (wrapping-add-i64 hit 3)) 52
+         && eq-u8 (get-u8-at line (wrapping-add-i64 hit 4)) 32 then
+      hit
+    else
+      let next = wrapping-add-i64 hit 1 in
+      if pos < next && next <= end then find-lparen-i64 (wrapping-sub-i64 rem 1) line next end else -1
+  else -1
 
 extract-single-i64-reg: String -> Option String
-extract-single-i64-reg line = case string-split-on "(i64 " line of
-  [_, tail] -> case string-split-on ")" tail of
-    reg : _ ->
-      if string-starts-with "%" reg && bool/not (string-contains "," reg) then Some reg
-      else None
-    _ -> None
-  _ -> None
+extract-single-i64-reg line =
+  let n = byte-length-i64 line
+      p = find-lparen-i64 n line 0 n
+  in if p < 0 then None
+     else
+       let reg-start = wrapping-add-i64 p 5 in
+       if find-lparen-i64 n line reg-start n >= 0 then None
+       else
+         let rp = find-byte-from line reg-start n 41
+             reg-end = if rp < 0 then n else rp
+         in if reg-start < reg-end
+              && eq-u8 (get-u8-at line reg-start) 37
+              && find-byte-from line reg-start reg-end 44 < 0 then
+              Some (slice-i64 line reg-start reg-end)
+            else None
 
 extract-dup-reg-and-count: String -> Option (String, Nat)
-extract-dup-reg-and-count line = case string-split-on "(i64 " line of
-  [_, tail] -> case string-split-on ")" tail of
-    inside : _ -> case string-split-on ", i64 " inside of
-      [reg] ->
-        if string-starts-with "%" reg && bool/not (string-contains "," reg) then Some (reg, 1)
-        else None
-      [reg, k-str] ->
-        if string-starts-with "%" reg && bool/not (string-contains "," reg) then
-          case parse-pos-nat-chars (unpack k-str) 0 of
-            Some k -> Some (reg, k)
-            None -> None
-        else None
-      _ -> None
-    _ -> None
-  _ -> None
+extract-dup-reg-and-count line =
+  let n = byte-length-i64 line
+      p = find-lparen-i64 n line 0 n
+  in if p < 0 then None
+     else
+       let inside-start = wrapping-add-i64 p 5 in
+       if find-lparen-i64 n line inside-start n >= 0 then None
+       else
+         let rp = find-byte-from line inside-start n 41
+             inside-end = if rp < 0 then n else rp
+         in if inside-start >= inside-end || bool/not (eq-u8 (get-u8-at line inside-start) 37) then
+              None
+            else
+              let comma = find-byte-from line inside-start inside-end 44 in
+              if comma < 0 then
+                Some (slice-i64 line inside-start inside-end, 1)
+              else
+                let k-start = wrapping-add-i64 comma 6 in
+                if k-start <= inside-end
+                  && eq-u8 (get-u8-at line (wrapping-add-i64 comma 1)) 32
+                  && eq-u8 (get-u8-at line (wrapping-add-i64 comma 2)) 105
+                  && eq-u8 (get-u8-at line (wrapping-add-i64 comma 3)) 54
+                  && eq-u8 (get-u8-at line (wrapping-add-i64 comma 4)) 52
+                  && eq-u8 (get-u8-at line (wrapping-add-i64 comma 5)) 32 then
+                  case parse-pos-nat-bytes line k-start inside-end 0 of
+                    Some k -> Some (slice-i64 line inside-start comma, k)
+                    None -> None
+                else None
 
 parse-rc-item: String -> Option SegItem
 parse-rc-item line =
@@ -178,19 +296,30 @@ parse-rc-item line =
       None -> None
   else None
 
-parse-assign-parts: String -> Option (String, String)
-parse-assign-parts line =
-  if bool/not (string-starts-with "  %" line) then None
-  else case string-split-on " = " line of
-    lhs : rhs : _ ->
-      let reg = slice-bytes lhs 2 (byte-length lhs)
-      in if string-starts-with "%" reg then Some (reg, rhs) else None
-    _ -> None
+#[decreases(rem)]
+find-eq-sep-from: I64 -> String -> I64 -> I64 -> I64
+find-eq-sep-from rem line pos end =
+  if le-i64 rem 0 then -1
+  else let limit = wrapping-sub-i64 end 2 in
+  if 1 <= pos && pos <= limit then
+    let hit = find-byte-from line pos (wrapping-add-i64 limit 1) 61 in
+    if hit < pos || hit > limit then -1
+    else if eq-u8 (get-u8-at line (wrapping-sub-i64 hit 1)) 32
+         && eq-u8 (get-u8-at line (wrapping-add-i64 hit 1)) 32 then
+      hit
+    else
+      let next = wrapping-add-i64 hit 1 in
+      if pos < next && next <= end then find-eq-sep-from (wrapping-sub-i64 rem 1) line next end else -1
+  else -1
 
-first-token: String -> String
-first-token text = case string-split-on " " text of
-  tok : _ -> tok
-  [] -> ""
+-- Returns the byte index of `=` in `  %reg = rhs`, or `-1` if not an assignment.
+find-assign-eq: String -> I64 -> I64
+find-assign-eq line n =
+  if n < 6
+    || bool/not (eq-u8 (get-u8-at line 0) 32
+      && eq-u8 (get-u8-at line 1) 32
+      && eq-u8 (get-u8-at line 2) 37) then -1
+  else find-eq-sep-from n line 4 n
 
 is-terminator-line: String -> Bool
 is-terminator-line line =
@@ -214,20 +343,37 @@ collect-frame-regs: list/List String -> HashMap String Unit
 collect-frame-regs lines =
   if bool/not (any (\l -> string-contains " = alloca " l) lines) then hash-map/empty
   else
-    let pass1 = foldl step-frame-regs hash-map/empty lines
-    in foldl step-frame-regs pass1 lines
+    let pass1 = foldl step-frame-regs (hash-map/empty, []) lines
+        (pass2, _) = foldl step-frame-regs pass1 lines
+    in pass2
 
-step-frame-regs: HashMap String Unit -> String -> HashMap String Unit
-step-frame-regs acc line = case parse-assign-parts line of
-  None -> acc
-  Some (reg, rhs) ->
-    let op = first-token rhs
-    in if op == "alloca" then hash-map/insert-str reg () acc
-    else if op == "getelementptr" || op == "ptrtoint" || op == "bitcast" then
-      let known = hash-map/keys acc
-      in if any (\k -> reg-mentioned k rhs) known then hash-map/insert-str reg () acc
-      else acc
-    else acc
+step-frame-regs: (HashMap String Unit, list/List String) -> String -> (HashMap String Unit, list/List String)
+step-frame-regs state line =
+  let n = byte-length-i64 line
+      eq-pos = find-assign-eq line n
+  in if eq-pos < 0 then state
+     else
+       let rhs-start = wrapping-add-i64 eq-pos 2
+           sp = find-byte-from line rhs-start n 32
+           op-end = if sp < 0 then n else sp
+           op-len = wrapping-sub-i64 op-end rhs-start
+           (acc, known) = state
+       in if op-len == 6 && bytes-match-at line rhs-start "alloca" 0 6 then
+            let reg = slice-i64 line 2 (wrapping-sub-i64 eq-pos 1)
+            in if is-frame-reg reg acc then state
+               else (hash-map/insert-str reg () acc, reg : known)
+          else if (op-len == 13 && bytes-match-at line rhs-start "getelementptr" 0 13)
+               || (op-len == 8 && bytes-match-at line rhs-start "ptrtoint" 0 8)
+               || (op-len == 7 && bytes-match-at line rhs-start "bitcast" 0 7) then
+            case known of
+              [] -> state
+              _ ->
+                if any (\k -> reg-mentioned-slice k line rhs-start n) known then
+                  let reg = slice-i64 line 2 (wrapping-sub-i64 eq-pos 1)
+                  in if is-frame-reg reg acc then state
+                     else (hash-map/insert-str reg () acc, reg : known)
+                else state
+          else state
 
 classify-seg-item: String -> Option SegItem
 classify-seg-item line =
@@ -235,16 +381,28 @@ classify-seg-item line =
   else case parse-rc-item line of
     Some item -> Some item
     None ->
-      if string-starts-with "  store " line && string-ends-with ", !tbaa !12" line then
+      -- Constructor comments have no effect on reference counts.
+      -- Keep the line in place while matching retains with later drops.
+      if string-starts-with "  ; cinch.ctor " line then Some (SegPure None line)
+      else if string-starts-with "  store " line && string-ends-with ", !tbaa !12" line then
         Some (SegStore line)
-      else case parse-assign-parts line of
-        Some (reg, rhs) ->
-          if string-starts-with "call ptr @cinch.typed.alloc." rhs then
-            Some (SegAlloc reg line)
-          else if elem (first-token rhs) pure-ssa-opcodes then
-            Some (SegPure (Some reg) line)
-          else None
-        None -> None
+      else
+        let n = byte-length-i64 line
+            eq-pos = find-assign-eq line n
+        in if eq-pos < 0 then None
+           else
+             let rhs-start = wrapping-add-i64 eq-pos 2
+                 sp = find-byte-from line rhs-start n 32
+                 op-end = if sp < 0 then n else sp
+                 op-len = wrapping-sub-i64 op-end rhs-start
+             in if op-len == 4 && bytes-match-at line rhs-start "call" 0 4 then
+                  if wrapping-add-i64 rhs-start 28 <= n
+                    && bytes-match-at line rhs-start "call ptr @cinch.typed.alloc." 0 28 then
+                    Some (SegAlloc (slice-i64 line 2 (wrapping-sub-i64 eq-pos 1)) line)
+                  else None
+                else if op-len > 0 && is-pure-ssa-opcode (slice-i64 line rhs-start op-end) then
+                  Some (SegPure (Some (slice-i64 line 2 (wrapping-sub-i64 eq-pos 1))) line)
+                else None
 
 -- | Match a `Drop(reg)` with the nearest preceding `Dup(reg)` in the same
 -- segment, stopping at ANY intervening `Drop` (for alias safety when two SSA
@@ -723,9 +881,13 @@ sink-cfg-dups entry-lbl frame-regs blocks =
 
 -- | Step 4: Diamond / multi-predecessor pre-join `drop` hoisting.
 line-defines-reg: String -> String -> Bool
-line-defines-reg reg line = case parse-assign-parts line of
-  Some (d, _) -> d == reg
-  None -> False
+line-defines-reg reg line =
+  let n = byte-length-i64 line
+      eq-pos = find-assign-eq line n
+  in if eq-pos < 0 then False
+     else
+       let lhs-len = wrapping-sub-i64 eq-pos 3 in
+       lhs-len == byte-length-i64 reg && bytes-match-at line 2 reg 0 lhs-len
 
 block-blocks-hoist: String -> CfgBlock -> Bool
 block-blocks-hoist reg j-blk =

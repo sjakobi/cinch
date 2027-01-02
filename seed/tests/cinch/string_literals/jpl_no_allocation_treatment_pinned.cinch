@@ -1,5 +1,6 @@
 
 import data/string as string
+import mem/heap (no-alloc)
 #[no-alloc]
 greet: String
 greet = "hello"

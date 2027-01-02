@@ -1,6 +1,7 @@
 -- Common flag layout and cursor operations for both Cinch frontends.
 -- The remaining bits belong to each producer (layout, EOF, operators).
-import data/bytes (get-u8, len)
+import data/bytes (find-byte-from, get-u8, len)
+import data/nat (from-i64, to-i64)
 import data/machine (bit-and-u8, bit-or-u8, ne-u8)
 
 export skip-line-comment, skip-block-comment, scan-quoted
@@ -61,12 +62,13 @@ scan-brace-end flags i end = scan-boundary flags i end 0 brace-close brace-open 
 
 -- Byte offsets, with an exclusive limit. Comments and quoted strings
 -- mask syntax in both the slab lexer and Unicode operator normalization.
-#[decreases(end - pos)]
 skip-line-comment: Bytes -> Nat -> Nat -> Nat
 skip-line-comment src pos end =
-  if pos >= end || pos >= len src then pos
-  else if get-u8 src pos == 10 then pos
-  else skip-line-comment src (pos + 1) end
+  let limit = if end < len src then end else len src in
+  if pos < limit && limit <= 9223372036854775807 then
+    let newline = find-byte-from src (to-i64 pos) (to-i64 limit) 10 in
+    if newline < 0 then limit else from-i64 newline
+  else pos
 
 #[decreases(end - pos)]
 skip-block-comment: Bytes -> Nat -> Nat -> Nat -> Nat

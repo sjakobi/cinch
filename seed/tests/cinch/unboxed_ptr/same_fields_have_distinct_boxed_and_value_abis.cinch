@@ -1,0 +1,33 @@
+-- expect: run 0
+data Box = {
+  left: U64,
+  right: U64,
+}
+
+#[repr(value)]
+data Pair = {
+  left: U64,
+  right: U64,
+}
+
+#[inline(never)]
+flipPair: Pair -> Pair
+flipPair p = case p of Pair x y -> Pair y x
+
+#[inline(never)]
+flipBox: Box -> Box
+flipBox p = case p of Box x y -> Box y x
+
+#[inline(never)]
+makeBox: U64 -> Box
+makeBox x = Box x 21
+
+#[inline(never)]
+makePair: U64 -> Pair
+makePair x = Pair x 12
+
+main: Int
+main =
+  let p = flipPair (makePair 11) in
+  let b = flipBox (makeBox 20) in
+  if p.left == 12 && p.right == 11 && b.left == 21 && b.right == 20 then 0 else 1

@@ -113,6 +113,84 @@ fn the_thread_stack_range_contains_this_frame() {
     );
 }
 
+#[test]
+fn page_size_and_cache_line_bytes_are_valid_powers_of_two() {
+    let ps = super::page_size();
+    assert!(ps >= 4096 && ps.is_power_of_two(), "invalid page_size: {ps}");
+    assert_eq!(ps, super::page_size(), "cached page_size must be stable");
+
+    let cl = super::cache_line_bytes();
+    assert!(matches!(cl, 32 | 64 | 128), "unexpected cache_line_bytes: {cl}");
+}
+
+#[test]
+fn untag_addr_preserves_canonical_and_strips_arch_tags() {
+    let local = 0u64;
+    let addr = (&raw const local) as usize;
+    assert_eq!(super::untag_addr(addr), addr);
+    assert_eq!(super::untag_ptr(&raw const local), addr);
+
+    #[cfg(target_arch = "aarch64")]
+    {
+        let tagged = addr | (0xB4_usize << 56);
+        assert_eq!(super::untag_addr(tagged), addr);
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        let tagged = addr | (0x2A_usize << 57);
+        assert_eq!(super::untag_addr(tagged), addr);
+        assert_eq!(super::untag_addr(usize::MAX), usize::MAX);
+    }
+}
+
+#[test]
+fn sys_atomic_u64_and_ptr_helpers_round_trip() {
+    use super::atomic::{self, Ordering};
+    let mut word: u64 = 0x1234_5678_0000_0010;
+    unsafe {
+        assert_eq!(atomic::load_u64(&raw const word, Ordering::Acquire), 0x1234_5678_0000_0010);
+        assert_eq!(atomic::fetch_add_u64(&raw mut word, 5, Ordering::AcqRel), 0x1234_5678_0000_0010);
+        assert_eq!(atomic::fetch_sub_u64(&raw mut word, 3, Ordering::AcqRel), 0x1234_5678_0000_0015);
+        assert_eq!(atomic::load_u64(&raw const word, Ordering::Acquire), 0x1234_5678_0000_0012);
+        assert_eq!(
+            atomic::compare_exchange_u64(
+                &raw mut word,
+                0x1234_5678_0000_0012,
+                0xABCD_0000_0000_0001,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            ),
+            Ok(0x1234_5678_0000_0012)
+        );
+        atomic::store_u64(&raw mut word, 42, Ordering::Release);
+        assert_eq!(atomic::load_u64(&raw const word, Ordering::Acquire), 42);
+    }
+
+    let mut target_a: u8 = 1;
+    let mut target_b: u8 = 2;
+    let mut slot: *mut u8 = core::ptr::null_mut();
+    unsafe {
+        assert!(atomic::load_ptr(&raw const slot, Ordering::Acquire).is_null());
+        atomic::store_ptr(&raw mut slot, &raw mut target_a, Ordering::Release);
+        assert_eq!(atomic::load_ptr(&raw const slot, Ordering::Acquire), &raw mut target_a);
+        assert_eq!(
+            atomic::swap_ptr(&raw mut slot, &raw mut target_b, Ordering::AcqRel),
+            &raw mut target_a
+        );
+        assert_eq!(
+            atomic::compare_exchange_weak_ptr(
+                &raw mut slot,
+                &raw mut target_b,
+                core::ptr::null_mut(),
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            ),
+            Ok(&raw mut target_b)
+        );
+        assert!(atomic::load_ptr(&raw const slot, Ordering::Acquire).is_null());
+    }
+}
+
 /// Every `.rs` file under `dir`, recursively.
 fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else {

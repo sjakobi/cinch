@@ -459,7 +459,7 @@ main = handle poke with Poke
   poke resume k -> k 1 + k 2
 ```
 
-Similarly, a `%1` binding cannot stay live across an aborting effect (such as `effect/throw/throw`) or enter a region-delimited arena callback (`effect/arena/with-arena`), because unwinding or a prompt jump skips consuming the linear value.
+Similarly, a `%1` binding cannot stay live across an aborting effect (such as `effect/throw/throw`) or enter an O(1)-escaping `mem/heap` `try-with-heap` callback (which requires an unrestricted pure `[] a` thunk), because unwinding or an out-of-memory escape jump skips consuming the linear value.
 
 In contrast, `Observe` wrappers in compile-time aspect instrumentation ([Chapter 14](14-staging-and-macros.md)) receive a read-only `BorrowedArgs` view of `%1` arguments, inspecting them without consuming ownership.
 
@@ -798,8 +798,8 @@ Perceus reference counting lets pure value-semantic sequences mutate backing sto
 | `sort` | `O(n log n)` | not applicable | `O(n log n)` in-place / `O(n)` copy | not applicable |
 | `with-mut` | not applicable | not applicable | `O(1)` thaw+freeze / `O(n)` entry | not applicable |
 
-Inside `#[alloc("in-place")]` functions, consuming container updates (`array/set`, `arraylist-set`, `vector/set`) verify statically that their container argument is unaliased so updates cannot fall back to copying.
+Inside `#[in-place]` functions, consuming container updates (`array/set`, `arraylist-set`, `vector/set`) verify statically that their container argument is unaliased so updates cannot fall back to copying.
 
-# Allocators and proven allocation bounds
+# Allocators and allocation contracts
 
-Region-delimited bump arenas (`effect/arena`), Zig-style `Allocator r` capabilities (`effect/allocator`), replaceable `#![global-allocator]` policies, startup pools, in-place reuse checks, and static allocation bounds live in [allocators](25-allocators.md). For representation attributes and safety assertions, see [type layout](24-type-layout.md) and [safety assertions](22-safety-assertions-and-llvm.md).
+Composable heaps (`mem/heap`, `mem/slab`), destination-typed `In (r: Region) a` + `place` allocation, rank-2 `Handle r`, struct-storable `Instance`, bare `#[global-heap]` startup replacement, in-place reuse (`#[in-place]`), `#[no-alloc]` / `#![no-alloc]` with scoped `#[allow(alloc)]`, and `meta/alloc-sites` live in [allocators](25-allocators.md). For representation attributes and safety assertions, see [type layout](24-type-layout.md) and [safety assertions](22-safety-assertions-and-llvm.md).

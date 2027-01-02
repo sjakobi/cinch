@@ -1,0 +1,17 @@
+-- expect: refuse "consumed"
+data %aff Coin
+  | Coin: Bool -> Coin
+
+spend: Coin %aff -> Bool
+spend (Coin f) = f
+
+peek-coin: Ref Coin -> Bool
+peek-coin r = True
+
+test: Bool -> Coin %aff -> Bool
+test b c = case b of
+  _ | spend c -> True
+  _ -> peek-coin c
+
+main: Int
+main = 0

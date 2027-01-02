@@ -33,6 +33,7 @@ import data/nat hiding (rem)
 import data/option hiding (from-list)
 import data/result hiding (from, map)
 import engine/types
+import mem/heap (no-alloc)
 import net/quic/ack-map (AckMap, extract-ranges-raw, is-duplicate, mark-acked, needs-ack, on-recv)
 import net/quic/ack-map as ack-map
 import net/quic/bbr (cwnd-raw, init-at, on-ack-raw, on-persistent-congestion-raw, pacing-rate-raw)

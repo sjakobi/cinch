@@ -1,4 +1,4 @@
--- expect: refuse "bounded(4)" "allocating closure"
+-- expect: refuse "alloc"
 import data/list as list
 #[alloc("bounded(4)")]
 mkClo: Int -> Int

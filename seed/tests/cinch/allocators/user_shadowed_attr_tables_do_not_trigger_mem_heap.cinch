@@ -1,0 +1,46 @@
+-- expect: run 42
+module custom-attrs
+  import data/table (Closed, Table)
+  import meta/attr (Attached, OnFunction, attr)
+  export no-alloc, heap-promote
+
+  no-alloc: Table Closed (Attached Unit)
+  no-alloc = attr [OnFunction]
+
+  heap-promote: Table Closed (Attached String)
+  heap-promote = attr [OnFunction]
+
+module app
+  import custom-attrs (heap-promote, no-alloc)
+  import data/list as list
+  import data/table as table
+  import mem/heap (Handle, place)
+  import mem/heap as heap
+  import meta/attr (Attached)
+  export main
+
+  -- Allocating body annotated with user-defined `custom-attrs/no-alloc` must NOT
+  -- trigger `mem/heap/no-alloc`'s compiler verifier.
+  #[no-alloc]
+  alloc-list: Int -> list/List Int
+  alloc-list x = list/Cons x (list/Cons (x + 1) list/Nil)
+
+  -- Promoting body annotated with user-defined `custom-attrs/heap-promote` taking
+  -- a `String` payload must NOT trigger `mem/heap/heap-promote`'s verifier.
+  #[heap-promote "deny"]
+  promote-list: forall (r: Region). Handle r -> list/List Int -> In r (list/List Int)
+  promote-list h plain = place h (list/Cons 1 plain)
+
+  is-deny: Attached String -> Bool
+  is-deny r = r.value == "deny"
+
+  main: Int
+  main =
+    let has-user-no-alloc = table/size no-alloc == 1
+        has-user-promote = list/any is-deny (table/to-list heap-promote)
+        xs = alloc-list 20
+        promoted = heap/open heap/bump (\h -> promote-list h xs)
+        sum = case promoted of
+          list/Cons a (list/Cons b (list/Cons c list/Nil)) -> a + b + c
+          _ -> 0
+    in if has-user-no-alloc && has-user-promote && sum == 42 then 42 else 1

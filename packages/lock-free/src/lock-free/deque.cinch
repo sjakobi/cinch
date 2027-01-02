@@ -1,0 +1,82 @@
+-- | A small bounded MPMC deque for full-width U64 items. Push and pop
+-- access the newest end. Steal takes the oldest item. The same operations
+-- support a FIFO (push/steal), a stack (push/pop) and a work-stealing deque.
+import data/array as array
+import data/bool as bool
+import data/machine
+import effect/concurrent/atomic (
+  Acquire, AtomicU64, Relaxed, Release, u64-cas, u64-load, u64-new, u64-store)
+import lock-free/word (
+  Applied, AtLimit, Attempt, Contended, SlotPool, release-slot, slots, try-acquire, zeroed-cells)
+
+export Deque, new, push, pop, steal
+
+-- The order word contains nonzero four-bit slot IDs, newest first in
+-- the low nibble. Zero nibbles above the oldest item indicate free space.
+-- A full descriptor has at most 15 IDs. No update shifts by 64.
+data Deque | Queue U32 AtomicU64 SlotPool (Array AtomicU64)
+
+-- | Accept one through fifteen items. Smaller capacities leave spare
+-- slots for tasks paused while publishing or retrieving a payload.
+new: U32 -> [MVar] (Option Deque)
+new capacity =
+  if capacity == 0 || capacity > 15 then None else do
+    pool <- slots 15
+    case pool of
+      None -> None
+      Some free -> do
+        cells <- zeroed-cells 15
+        order <- u64-new 0
+        let last = wrapping-mul-u32 (wrapping-sub-u32 capacity 1) 4
+        Some (Queue last order free cells)
+
+-- | Publish only after writing the reserved cell. On a lost CAS the
+-- reservation never became visible and can be returned immediately.
+push: Deque -> U64 -> [MVar] (Attempt Unit)
+push (Queue last order free cells) value = do
+  old <- u64-load order Relaxed
+  if wrapping-shr-u64 old last /= 0 then AtLimit else do
+    slot <- try-acquire free
+    case slot of
+      Applied index -> case array/get cells (u32-to-nat index) of
+        None -> do
+          _ <- release-slot free index
+          Contended
+        Some cell -> do
+          let code = wrapping-add-u64 (u32-to-u64 index) 1
+          let next = bit-or-u64 (wrapping-shl-u64 old 4) code
+          _ <- u64-store cell value Relaxed
+          won <- u64-cas order old next Release Relaxed
+          if won then Applied () else do
+            _ <- release-slot free index
+            Contended
+      _ -> Contended
+
+-- No payload is read speculatively. An identical order word may reappear
+-- after a slot is reused. The winning CAS takes the slot's *current*
+-- contents, which remain private until the subsequent release.
+remove: Deque -> Bool -> [MVar] (Attempt U64)
+remove (Queue _ order free cells) oldest = do
+  old <- u64-load order Relaxed
+  if old == 0 then AtLimit else do
+    let shift = if oldest then wrapping-sub-u32 60 (bit-and-u32 (leading-zeros-u64 old) 60) else 0
+    let code = bit-and-u64 (wrapping-shr-u64 old shift) 15
+    let index = wrapping-u64-to-u32 (wrapping-sub-u64 code 1)
+    let next = if oldest then bit-and-u64 old (wrapping-sub-u64 (wrapping-shl-u64 1 shift) 1)
+               else wrapping-shr-u64 old 4
+    case array/get cells (u32-to-nat index) of
+      None -> Contended
+      Some cell -> do
+        won <- u64-cas order old next Acquire Relaxed
+        if bool/not won then Contended else do
+          value <- u64-load cell Relaxed
+          _ <- release-slot free index
+          Applied value
+
+-- | Claim the newest item. AtLimit means empty.
+pop: Deque -> [MVar] (Attempt U64)
+pop queue = remove queue False
+
+-- | Claim the oldest item. AtLimit means empty.
+steal: Deque -> [MVar] (Attempt U64)
+steal queue = remove queue True

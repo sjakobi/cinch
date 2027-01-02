@@ -9,6 +9,7 @@ import net/http/server (
 import net/http/types as http-types
 import net/http/v2/conn as v2-conn
 import net/http/v3/conn as v3-conn
+import mem/heap (no-alloc)
 
 #[no-alloc]
 audit-unified-tier1-hot: Server -> v2-conn/Conn -> v3-conn/Conn -> I64 -> I64 -> I64 -> I64 -> I64 -> [MVar] U32

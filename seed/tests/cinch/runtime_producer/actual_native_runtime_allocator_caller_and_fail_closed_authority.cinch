@@ -9,28 +9,24 @@ roundtrip: I64 -> I64
 roundtrip value = if 0 <= value then let natural = nat/from-i64 value in nat/to-i64 natural else value
 foreign export ccall "native_nat_roundtrip" roundtrip: I64 -> I64
 
-#[diverges]
-two: forall r. [Async r, Cancel r] Result LoadError (Bytes, Nat)
+two: forall r. Unit -> [Async r, Cancel r, IO] Result LoadError (Bytes, Nat)
 two _ = withScope $ \scope -> do
   first <- spawn scope (\() -> Ok (bytes/new 1))
   second <- spawn scope (\() -> Ok (nat/add 9223372036854775807 1))
   joinAllOrCancel scope first second
 
-#[diverges]
-one: forall r. [Async r, Cancel r] Result LoadError Nat
+one: forall r. Unit -> [Async r, Cancel r, IO] Result LoadError Nat
 one _ = withScope $ \scope -> do
   first <- spawn scope (\() -> Ok (nat/add 9223372036854775807 1))
   joinAllOrCancel scope first
 
-#[diverges]
-bad: forall r. [Async r, Cancel r] Result LoadError (Bytes, Nat)
+bad: forall r. Unit -> [Async r, Cancel r, IO] Result LoadError (Bytes, Nat)
 bad _ = withScope $ \scope -> do
   first <- spawn scope (\() -> Ok (bytes/new 1))
   second <- spawn scope (\() -> Err (LoadError 7))
   joinAllOrCancel scope first second
 
-#[diverges]
-wide: forall r. [Async r, Cancel r] Result LoadError (I64, I64, I64, I64, I64)
+wide: forall r. Unit -> [Async r, Cancel r, IO] Result LoadError (I64, I64, I64, I64, I64)
 wide _ = withScope $ \scope -> do
   a <- spawn scope (\() -> Ok (1: I64))
   b <- spawn scope (\() -> Ok (2: I64))
@@ -59,12 +55,11 @@ wide-ok result = case result of
   Err _ -> False
   Ok (a, b, c, d, e) -> wrapping-add-i64 a (wrapping-add-i64 b (wrapping-add-i64 c (wrapping-add-i64 d e))) == 15
 
-#[diverges]
-probe: [Async r, Cancel r] I64
-probe =
-  let a = two-ok (two ()) in
-  let b = one-ok (one ()) in
-  let c = bad-ok (bad ()) in
-  let d = wide-ok (wide ()) in
-  if a && b && c && d then 1 else 0
-foreign export ccall "native_join_probe" probe: [Async r, Cancel r, Diverge] I64
+probe: [Async r, Cancel r, IO] I64
+probe = do
+  r1 <- two ()
+  r2 <- one ()
+  r3 <- bad ()
+  r4 <- wide ()
+  if two-ok r1 && one-ok r2 && bad-ok r3 && wide-ok r4 then 1 else 0
+foreign export ccall "native_join_probe" probe: [Async r, Cancel r, IO] I64

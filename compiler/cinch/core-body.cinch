@@ -26,6 +26,7 @@
 -- the reader accepts only the dense form.
 
 import algebra/semigroup
+import cinch/binary as binary
 import cinch/core/ops (CoreClause, CoreDefinition)
 import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar,
@@ -36,7 +37,7 @@ import cinch/core/syntax (
   CPSymbol, CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProofComb, CProofRef,
   CProofRefl, CProofSearch, CProofTodo, CProved, CQualElim, CQualIntro, CQualifiedUse,
   CRecursiveBinding, CRecursiveBindingsEnd, CRecursiveFunctions, CRecursiveValues, CRefine,
-  CRefineProof, CRequire, CScope, CSpawn, CString, CSymbol, CTuple, CUnit, CUse, CWith,
+  CRefineProof, CRequire, CScope, CSpawn, CBytes, CString, CSymbol, CTuple, CUnit, CUse, CWith,
   CoreEvidence, CoreGiven, CorePattern, CoreTerm
 )
 import cinch/document
@@ -421,6 +422,7 @@ dense-term dense term table = case term of
     (dense-node "method" [doc, JStr name, JStr owner, JNum (to-int slot), types, proofs], t3)
   CInt s ty text -> let (doc, t1) = dense-type-doc dense ty table in (dense-node "int" [doc, JStr text], t1)
   CString s ty text -> let (doc, t1) = dense-type-doc dense ty table in (dense-node "string" [doc, JStr text], t1)
+  CBytes _ ty buf -> let (doc, t1) = dense-type-doc dense ty table in (dense-node "bytes" [doc, JStr (binary/encode buf)], t1)
   CChar s ty text -> let (doc, t1) = dense-type-doc dense ty table in (dense-node "char" [doc, JStr text], t1)
   CSymbol s ty text -> let (doc, t1) = dense-type-doc dense ty table in (dense-node "symbol" [doc, JStr text], t1)
   CUnit s ty -> let (doc, t1) = dense-type-doc dense ty table in (dense-node "unit" [doc], t1)
@@ -1147,6 +1149,12 @@ dense-tagged-term types tag rest =
     JArr typeDoc (JArr textDoc JArrEnd) ->
       (case (dense-type-of types typeDoc, dense-text textDoc) of
         (Some ty, Some text) -> Some (CInt dense-zero ty text)
+        other -> None)
+    other -> None)
+  else if tag == "bytes" then (case rest of
+    JArr typeDoc (JArr (JStr text) JArrEnd) ->
+      (case (dense-type-of types typeDoc, binary/decode text) of
+        (Some ty, Some buf) -> Some (CBytes dense-zero ty buf)
         other -> None)
     other -> None)
   else if tag == "string" then (case rest of

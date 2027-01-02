@@ -1,0 +1,14 @@
+-- expect: run 0
+import data/machine
+import effect/scheduler (wake)
+import engine/scheduler/local as local
+
+main: [IO] Int
+main = do
+  rt <- local/new
+  id1 <- local/spawn rt (\y -> local/yield-task rt 1 y)
+  id2 <- local/spawn rt (\y -> local/yield-task rt 2 y)
+  w <- local/make-task-waker rt id1
+  wake w
+  done <- local/run-all rt
+  if eq-i64 id1 1 && eq-i64 id2 2 && eq-i64 done 2 then 0 else 1

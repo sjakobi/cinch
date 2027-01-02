@@ -9,17 +9,18 @@
 
 import algebra/arithmetic
 import data/bool
-import data/list (List, Nil, Cons)
-import data/option (Option, Some, None)
-import data/result (Result, Ok, Err)
+import data/list (Cons, List, Nil)
+import data/option (None, Option, Some)
+import data/result (Err, Ok, Result)
 import data/string
 import effect/throw hiding (empty-trace, throwable-attachment)
+import prim/machine (gt-i64, le-i64, lt-i64)
 import relation/eq
-import prim/machine (lt-i64, le-i64, gt-i64)
 
 export DecodeFailure, SerSink (..), DeSource (..), Serialize, Deserialize
 export serialize-into, deserialize-from, deserialize-caught
-export TypeRegistry, empty-registry, register-type, attachment, attachment-value, attachment-key, with-registry
+export TypeRegistry, empty-registry, register-type, attachment, attachment-value, attachment-key,
+  with-registry
 
 -- A format owns the concrete Throw label. The empty result forces every
 -- implementation to abort instead of continuing with a malformed value.

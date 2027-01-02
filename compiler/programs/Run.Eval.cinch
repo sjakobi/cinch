@@ -131,7 +131,7 @@ prog-decls =
                       (list/Cons (DFun sp "is-odd" (list/Cons (list/Cons (pvar "n") list/Nil, odd-body) list/Nil)) list/Nil))))))))))
 
 prog: Program
-prog = Program sp (list/Cons (Module sp "Main" (decl-spine sp prog-decls)) list/Nil)
+prog = Program sp (list/Cons (Module sp "Main" prog-decls) list/Nil)
 
 -- -------------------------------------------- the expressions evaluated
 
@@ -203,7 +203,7 @@ bad-arity-decls =
     (list/Cons (DFun sp "f" (list/Cons (list/Cons (pvar "a") (list/Cons (pvar "b") list/Nil), var "a") list/Nil)) list/Nil)
 
 bad-arity-program: Program
-bad-arity-program = Program sp (list/Cons (Module sp "Main" (decl-spine sp bad-arity-decls)) list/Nil)
+bad-arity-program = Program sp (list/Cons (Module sp "Main" bad-arity-decls) list/Nil)
 
 bad-arity-expr: Expr
 bad-arity-expr = call (var "f") (int "1")
@@ -211,7 +211,7 @@ bad-arity-expr = call (var "f") (int "1")
 -- A program holding a declaration the parser could not model is refused
 -- by name before anything is evaluated.
 unmodeled-decl-program: Program
-unmodeled-decl-program = Program sp (list/Cons (Module sp "Main" (decl-spine sp (list/Cons (DUnmodeled sp "an-attribute-block") list/Nil))) list/Nil)
+unmodeled-decl-program = Program sp (list/Cons (Module sp "Main" (list/Cons (DUnmodeled sp "an-attribute-block") list/Nil)) list/Nil)
 
 unmodeled-decl-result: Result (list/List Diagnostic) Value
 unmodeled-decl-result = eval-expr-in-program unmodeled-decl-program (int "0")

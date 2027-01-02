@@ -221,7 +221,6 @@ collect-decl-projections ds acc = case ds of
     collect-decl-projections (decls-of inner <> rest) acc
   _ : rest -> collect-decl-projections rest acc
 
-#[diverges]
 collect-expr-projections: Expr -> List (String, Span) -> List (String, Span)
 collect-expr-projections expr acc = case expr of
   EProject sp x fld -> collect-expr-projections x ((fld, sp) : acc)

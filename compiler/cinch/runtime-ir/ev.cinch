@@ -1,11 +1,11 @@
 import algebra/semigroup
 import cinch/borrow (any-borrowed)
 import cinch/core/grind/simplex (erased-pattern)
-import cinch/core/ops (CoreClause, CoreDefinition, handler-strip-evidence)
+import cinch/core/ops (CoreDefinition, handler-strip-evidence)
 import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast,
   CDecision, CDischarge, CErasedApply, CForget, CGuard, CHandle, CHandler, CHandlerEnd,
-  CHandlerOperation, CIf, CJoin, CLambda, CLet, CLocal, CMemoScope, CMethod, CPAs, CPConstructor,
+  CHandlerOperation, CIf, CInt, CJoin, CLambda, CLet, CLocal, CMemoScope, CMethod, CPAs, CPConstructor,
   CPField, CPTuple, CPVar, CPWild, CPolyElim, CPolyIntro, CPrimitive, CProved, CQualElim,
   CQualIntro, CQualifiedUse, CRecursiveBinding, CRecursiveFunctions, CRecursiveValues, CRefine,
   CRefineProof, CRequire, CScope, CSpawn, CTuple, CUse, CWith, CoreEvidence, CorePattern, CoreTerm,
@@ -16,7 +16,7 @@ import cinch/document
 import cinch/foreign
 import cinch/index
 import cinch/instance
-import cinch/nominal (GlobalSymbol)
+import cinch/nominal (GlobalSymbol, interface-global, source-global)
 import cinch/ownership (frame-let-mode, term-is-unique-alloc, term-uses-id)
 import cinch/report
 import cinch/runtime-artifact (
@@ -27,9 +27,11 @@ import cinch/runtime-ir/alloc (
   concrete-ctor-descriptor, demand-worker, fresh-scoped, fuse-scoped-call, materialize-value-ptr,
   request-demand, store-typed-slots, trace-site
 )
+import cinch/runtime-ir/bytes-escape (try-share-binding)
 import cinch/runtime-ir/array (
-  capture-pairs, capture-types, capture-values, ev-apply-words, ev-unpack-args, pattern-types,
-  program-consumed-params, rec-needs-closure, take-types, value-param-llvms, value-sret-info
+  call-ret-usize, capture-pairs, capture-types, capture-values, definition-result-class, ev-apply-words, ev-unpack-args,
+  pattern-types, program-consumed-params, rec-needs-closure, take-types, to-usize-arg,
+  value-param-llvms, value-sret-info
 )
 import cinch/runtime-ir/cache
 import cinch/runtime-ir/discovery
@@ -42,8 +44,9 @@ import cinch/runtime-ir/llvm (
   all-i64-llvms, apply-ret-needs-sret, branch-direct-cmp, branch-unwrap-not, class-vector,
   closure-word-classes, constructor-context, constructor-tag, count-op, data-descriptor,
   description-escaped, description-field, final-result, immortal-word, is-immortal-enum-type,
-  load-word, payload-words, request-data, request-shape-for, runtime-source-closure,
-  shape-description, store-fields, store-typed, typed-words, unsupported, val-code, wide-code
+  load-word, payload-words, program-ptr-bytes, request-data, request-shape-for,
+  runtime-source-closure, shape-description, store-fields, store-typed, typed-words, unsupported,
+  val-code, wide-code
 )
 import cinch/runtime-ir/ownership (
   alloc-last-type, alloc-unbox-handle, apply-one, arena-err-helper, arena-helper-symbol,
@@ -55,14 +58,14 @@ import cinch/runtime-ir/ownership (
 )
 import cinch/runtime-ir/plan (
   RuntimeContext, WorkerBinding, Writer, active-niche-layout, arguments, arity, call, cat,
-  constructor, data-declaration,
-  definition-parameters, entry, ev-in-ev-function, fresh, head, imm-word-bound, insn-parts, insn2,
-  insn3, insn4, insn5, insn6, is-val-class, is-value-type, join, line, line-label, list-null, named,
-  number, program-borrow-modes, program-returns-unique, proof-stage-arities, row-can-yield,
+  constructor, data-declaration, definition-parameters, entry,
+  ev-in-ev-function, fresh, head, imm-word-bound, insn-parts, insn2, insn3, insn4, insn5, insn6,
+  is-val-class, is-value-type, join, line, line-label, list-null, named, number,
+  program-borrow-modes, program-returns-unique, proof-stage-arities, row-can-yield,
   runtime-parameters, scheme-supported, source-scheme-classes, specialized-name, symbol,
   term-can-yield, term-uses-ev, value-llvm, value-llvms, wide-type, with-representations,
-  word-class, word-type, worker-binding,
-  worker-definition, worker-linkage, worker-open, writer-program
+  word-class, word-type, worker-binding, worker-definition, worker-linkage, worker-open,
+  writer-program
 )
 import cinch/runtime-ir/region-mut (lower-inline-run-mut, try-scalarize-var-let)
 import cinch/runtime-ir/resume (prepare-resumptions)
@@ -72,10 +75,12 @@ import cinch/type/syntax (
   KEffect, KFun, KType, UApp, UCon, UError, UFun, UFunEff, UPi, UProofFun, UType, UUsageArrow
 )
 import data/array as data-array
+import data/char (code)
 import data/hash-map as hash-map
 import data/list (all, elem)
 import data/list as list
 import data/option (is-some)
+import data/string (unpack)
 import text/lex/token (Span)
 import text/scan (string-starts-with)
 import text/show (nat-to-string)
@@ -189,11 +194,7 @@ try-frame-partial-closure hooks definitions locals w sp id ty rhs body mode =
               in if saved-words == 0 || saved-words > 8 || not (all-i64-llvms (value-llvms (w.context) saved-tys)) then None
               else case (source-scheme-classes (w.context) (scheme-params (d.scheme)) actuals, class-vector (w.context) all-types) of
                 (Some classes, Some param-classes) ->
-                  let def-ret-class = (case d.clauses of
-                        (CoreClause _ pats cbody) : _ -> (case proof-stage-arities pats 0 of
-                          [_] -> (case word-class (w.context) (core-type cbody) of Some c -> c; None -> 0)
-                          other -> 0)
-                        [] -> 0) in
+                  let def-ret-class = definition-result-class (w.context) d in
                   let target-name = specialized-name (d.name) classes in
                   (case request-shape-for sp param-classes def-ret-class w of
                     (_, desc) ->
@@ -519,9 +520,15 @@ eval-let-body-live-inner hooks definitions locals w id ty value is-uniq body =
            case (eval-let-body-u hooks) definitions locals w id ty value is-uniq rhs2 of
             (ready, val2) -> (eval-let-body-u hooks) definitions locals ready id2 ty2 val2 uniq2 body2)
         Some (sp2, id2, ty2, rhs2, body2) | id2 /= id && not (term-uses-id id rhs2) && term-uses-id id body2 && can-move-across-lets definitions locals w id ty value body2 ->
-          (let uniq2 = term-is-unique-alloc (program-returns-unique (w.context.info)) [] rhs2 in
-           case hooks.hook-expr definitions locals w rhs2 of
-            (ready, val2) -> (eval-let-body-u hooks) definitions ((MovedLocal id ty value) : locals) ready id2 ty2 val2 uniq2 body2)
+          -- Moving the first binding past the second bypasses emit-let.
+          -- A shared second initializer cannot inherit allocation uniqueness.
+          let moved = (MovedLocal id ty value) : locals in
+          case (try-share-binding hooks) definitions locals w id2 rhs2 body2 of
+            Some (ready, val2) -> (eval-let-body-u hooks) definitions moved ready id2 ty2 val2 False body2
+            None ->
+              let uniq2 = term-is-unique-alloc (program-returns-unique (w.context.info)) [] rhs2 in
+              case hooks.hook-expr definitions locals w rhs2 of
+                (ready, val2) -> (eval-let-body-u hooks) definitions moved ready id2 ty2 val2 uniq2 body2
         other -> case ubody of
           CCase sp2 cty scrut alts | (case unwrap-let-var scrut of Some sid -> sid == id; None -> False) && not (term-uses-id id alts) ->
             hooks.hook-case-value-mode-u definitions locals w ty value True is-uniq alts
@@ -827,6 +834,12 @@ borrowed-alias-ok w id alias-word body =
 
 emit-let: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> Span -> Nat -> UType -> CoreTerm -> CoreTerm -> (Writer, String)
 emit-let hooks definitions locals w sp id ty rhs body =
+  case (try-share-binding hooks) definitions locals w id rhs body of
+    Some (ready, value) -> (eval-let-body-live hooks) definitions locals ready id ty value False body
+    None -> (ordinary-let hooks) definitions locals w sp id ty rhs body
+
+ordinary-let: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> Span -> Nat -> UType -> CoreTerm -> CoreTerm -> (Writer, String)
+ordinary-let hooks definitions locals w sp id ty rhs body =
   if ev-in-ev-function locals && term-can-yield rhs && not (contained-handler rhs) then
     (ev-let-yielding False hooks) definitions locals w sp id ty rhs body
   else if not (term-uses-id id body) then
@@ -1372,166 +1385,305 @@ arena-helper-worker key w =
     let started = line (line w (cat ["define internal i64 ", fn-sym, "(i64 %arg0) {"])) "entry:" in
     case call started "@cinch_arena_escape_abort" ["0", "0"] of
       (w1, res-w) -> line (insn2 w1 "  ret i64 " res-w) "}"
-alloc-extract-body: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> CoreTerm -> (Writer, String)
-alloc-extract-body hooks definitions locals w body-arg =
+heap-parse-nat-chars: list/List Char -> Nat -> Option Nat
+heap-parse-nat-chars cs acc = case cs of
+  [] -> Some acc
+  c : rest ->
+    let d = code c in
+    if d < 48 || d > 57 then None
+    else heap-parse-nat-chars rest (acc * 10 + (d - 48))
+
+heap-peel-wrappers: CoreTerm -> CoreTerm
+heap-peel-wrappers tm = case tm of
+  CProved _ _ _ inner -> heap-peel-wrappers inner
+  CRefine _ _ _ inner -> heap-peel-wrappers inner
+  CRefineProof _ _ _ inner -> heap-peel-wrappers inner
+  CForget _ _ inner -> heap-peel-wrappers inner
+  CCast _ _ inner -> heap-peel-wrappers inner
+  CRequire _ _ inner -> heap-peel-wrappers inner
+  CDischarge _ _ _ _ inner -> heap-peel-wrappers inner
+  CPrimitive _ _ "allow-alloc" (CArgument _ inner (CArgumentsEnd _)) -> heap-peel-wrappers inner
+  other -> other
+
+-- Recognize small constant `heap/fixed N` (`0 < N <= 4096`) for stack `alloca` lowering.
+heap-small-fixed-size: CoreTerm -> Option Nat
+heap-small-fixed-size raw = case heap-peel-wrappers raw of
+  CApply _ _ fn arg -> heap-small-fixed-app fn arg
+  CApplyEff _ _ _ fn arg -> heap-small-fixed-app fn arg
+  other -> None
+
+is-mem-heap-sym: String -> String -> Bool
+is-mem-heap-sym sym member =
+  sym == interface-global ("mem/heap." <> member) || sym == source-global "mem/heap" member
+
+heap-small-fixed-app: CoreTerm -> CoreTerm -> Option Nat
+heap-small-fixed-app fn arg = case heap-peel-wrappers fn of
+  CUse _ _ (GlobalSymbol name) _ _ ->
+    if is-mem-heap-sym name "fixed" || name == "cinch.runtime.heapSpecFixed" then
+      (case heap-peel-wrappers arg of
+        CInt _ _ digits -> case heap-parse-nat-chars (unpack digits) 0 of
+          Some n | n > 0 && n <= 4096 -> Some n
+          other -> None
+        other -> None)
+    else None
+  other -> None
+
+-- Unwrap a boxed `Option (Closure)` (`None` = tag 0 -> `0`, `Some clo` = tag 1 -> word 0).
+heap-unwrap-opt-closure: Writer -> String -> (Writer, String)
+heap-unwrap-opt-closure w opt-w =
+  let (w1, ptr) = fresh w "%optp"
+      (w2, hp) = fresh w1 "%opthp"
+      (w3, hdr) = fresh w2 "%opth"
+      (w4, shifted) = fresh w3 "%optt"
+      (w5, tag) = fresh w4 "%opttag"
+      (w6, is-some-v) = fresh w5 "%optsome"
+      (w7, lsome) = fresh w6 "hoptsome"
+      (w8, lnone) = fresh w7 "hoptnone"
+      (w9, ldone) = fresh w8 "hoptdone"
+      (w10, clo) = fresh w9 "%optclo"
+      (w11, res) = fresh w10 "%optres"
+      s1 = insn5 w11 "  " ptr " = inttoptr i64 " opt-w " to ptr"
+      s2 = insn5 s1 "  " hp " = getelementptr inbounds i8, ptr " ptr ", i64 -8"
+      s3 = insn5 s2 "  " hdr " = load i64, ptr " hp ", align 8, !tbaa !10"
+      s4 = insn5 s3 "  " shifted " = lshr i64 " hdr ", 40"
+      s5 = insn5 s4 "  " tag " = and i64 " shifted ", 255"
+      s6 = insn5 s5 "  " is-some-v " = icmp ne i64 " tag ", 0"
+      s7 = insn6 s6 "  br i1 " is-some-v ", label %" lsome ", label %" lnone
+      s8 = insn5 (line-label s7 lsome) "  " clo " = load i64, ptr " ptr ", align 8"
+      s9 = insn2 s8 "  br label %" ldone
+      s10 = insn2 (line-label s9 lnone) "  br label %" ldone
+      s11 = line-label s10 ldone
+      s12 = insn-parts s11 ["  ", res, " = phi i64 [ ", clo, ", %", lsome, " ], [ 0, %", lnone, " ]"]
+  in (s12, res)
+
+heap-with-stack-fixed: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> Nat -> Nat -> CoreTerm -> (Writer, String)
+heap-with-stack-fixed hooks definitions locals w cap-bytes ok-code body-arg =
   case hooks.hook-expr definitions locals w body-arg of
-    (w1, bundle-w) ->
-      let (w2, bptr) = fresh w1 "%albp" in
-      case load-word (insn5 w2 "  " bptr " = inttoptr i64 " bundle-w " to ptr") bptr "1" of
-        (w3, body-fn) -> (count-line False bundle-w (count-line True body-fn w3), body-fn)
+    (w1, body-w) ->
+      let uty = if program-ptr-bytes (writer-program w1) == 4 then "i32" else "i64"
+          cap-str = nat-to-string cap-bytes
+          (w2, sp-reg) = fresh w1 "%hsp"
+          (w3, buf-reg) = fresh w2 "%hsbuf"
+          w4 = insn-parts w3 ["  ", sp-reg, " = call ptr @llvm.stacksave.p0()"]
+          w5 = insn-parts w4 ["  ", buf-reg, " = alloca [", cap-str, " x i8], align 8"]
+      in case typed-call w5 "i64" "@cinch_slab_from_static" [("ptr", buf-reg), (uty, cap-str)] of
+        (w6, slab-w) -> case call w6 "@cinch_heap_spec_fixed_on" [slab-w] of
+          (w7, spec-w) -> case call w7 "@cinch_heap_with" [spec-w, nat-to-string ok-code, body-w] of
+            (w8, res-w) ->
+              let w9 = count-line False slab-w (count-line False spec-w (count-line False body-w w8))
+                  w10 = insn-parts w9 ["  call void @llvm.stackrestore.p0(ptr ", sp-reg, ")"]
+              in (w10, res-w)
+
 ev-external-allocator: ExprHooks -> list/List CoreDefinition -> list/List Local -> Writer -> Span -> String -> list/List UType -> list/List String -> list/List CoreTerm -> Option (Writer, String)
 ev-external-allocator hooks definitions locals w sp dname actuals givens args =
   if not (list-null givens) then None
-  else if dname == "effect/allocator.with-global-allocator" then
-    (case args of
-      [body-arg] ->
-        let (w1, body-fn) = (alloc-extract-body hooks) definitions locals w body-arg in
-        let w2 = request-demand (ArenaHelperDemand "alloc-wrap") w1 in
-        case closure sp (arena-helper-symbol "alloc-wrap") [0] [] w2 of
-          (w3, wrap-clo) -> case call w3 "@cinch_alloc_with_global" [wrap-clo, body-fn] of
-            (w4, res-w) -> Some (count-line False body-fn (count-line False wrap-clo w4), res-w)
-      other -> None)
-  else if dname == "effect/allocator.with-bump-allocator" then
+  else if is-mem-heap-sym dname "with-heap" then
     (case (actuals, args) of
-      (ok-ty : _, [body-arg]) ->
+      (ok-ty : _, [spec-arg, body-arg]) ->
+        (case heap-small-fixed-size spec-arg of
+          Some cap-bytes | not (term-can-yield body-arg) ->
+            (case word-class (w.context) ok-ty of
+              Some ok-code | ok-code <= 2 -> Some ((heap-with-stack-fixed hooks) definitions locals w cap-bytes ok-code body-arg)
+              other -> None)
+          other -> None)
+      other -> None)
+  else if not (string-starts-with "cinch.runtime.heap" dname || string-starts-with "cinch.runtime.slab" dname) then None
+  else if dname == "cinch.runtime.heapCacheLineBytes" then
+    (case args of
+      [uarg] -> case hooks.hook-expr definitions locals w uarg of (w1, _) -> Some (call-ret-usize w1 "@cinch_heap_cache_line_bytes" [])
+      other -> None)
+  else if dname == "cinch.runtime.heapGlobalHandle" then
+    (case args of
+      [uarg] -> case hooks.hook-expr definitions locals w uarg of (w1, _) -> Some (call-ret-usize w1 "@cinch_heap_global_handle" [])
+      other -> None)
+  else if dname == "cinch.runtime.slabFromStatic" || dname == "cinch.runtime.slabFromRange" || dname == "cinch.runtime.slabFromRangeUncached" then
+    (case args of
+      [ptr-arg, len-arg] ->
+        let fn-sym =
+              if dname == "cinch.runtime.slabFromStatic" then "@cinch_slab_from_static"
+              else if dname == "cinch.runtime.slabFromRange" then "@cinch_slab_from_range"
+              else "@cinch_slab_from_range_uncached" in
+        case hooks.hook-exprs definitions locals w [ptr-arg, len-arg] of
+          (w1, [ptr-w, len-w]) ->
+            let (w2, uty, len-u) = to-usize-arg w1 len-w in
+            Some (typed-call w2 "i64" fn-sym [("ptr", ptr-w), (uty, len-u)])
+          other -> None
+      other -> None)
+  else if dname == "cinch.runtime.slabCapacity" then
+    (case args of
+      [slab-arg] -> case hooks.hook-expr definitions locals w slab-arg of
+        (w1, slab-w) -> case call-ret-usize w1 "@cinch_slab_capacity" [("i64", slab-w)] of
+          (w2, res-w) -> Some (count-line False slab-w w2, res-w)
+      other -> None)
+  else if dname == "cinch.runtime.slabLoadUsize" then
+    (case args of
+      [slab-arg, off-arg] -> case hooks.hook-exprs definitions locals w [slab-arg, off-arg] of
+        (w1, [slab-w, off-w]) ->
+          let (w2, uty, off-u) = to-usize-arg w1 off-w in
+          case call-ret-usize w2 "@cinch_slab_load_usize" [("i64", slab-w), (uty, off-u)] of
+            (w3, res-w) -> Some (count-line False slab-w w3, res-w)
+        other -> None
+      other -> None)
+  else if dname == "cinch.runtime.slabStoreUsize" then
+    (case args of
+      [slab-arg, off-arg, val-arg] -> case hooks.hook-exprs definitions locals w [slab-arg, off-arg, val-arg] of
+        (w1, [slab-w, off-w, val-w]) ->
+          let (w2, uty1, off-u) = to-usize-arg w1 off-w
+              (w3, uty2, val-u) = to-usize-arg w2 val-w in
+          case typed-call w3 "i64" "@cinch_slab_store_usize" [("i64", slab-w), (uty1, off-u), (uty2, val-u)] of
+            (w4, _) -> Some (count-line False slab-w w4, "0")
+        other -> None
+      other -> None)
+  else if dname == "cinch.runtime.heapSpecDefault" || dname == "cinch.runtime.heapSpecSystem" then
+    (case args of
+      [uarg] -> case hooks.hook-expr definitions locals w uarg of
+        (w1, _) -> Some (call w1 (if dname == "cinch.runtime.heapSpecDefault" then "@cinch_heap_spec_default" else "@cinch_heap_spec_system") [])
+      other -> None)
+  else if dname == "cinch.runtime.heapSpecFixed" || dname == "cinch.runtime.heapSpecPool" then
+    (case args of
+      [cap-arg] -> case hooks.hook-expr definitions locals w cap-arg of
+        (w1, cap-w) ->
+          let (w2, uty, cap-u) = to-usize-arg w1 cap-w
+              fn-sym = if dname == "cinch.runtime.heapSpecFixed" then "@cinch_heap_spec_fixed" else "@cinch_heap_spec_pool" in
+          Some (typed-call w2 "i64" fn-sym [(uty, cap-u)])
+      other -> None)
+  else if dname == "cinch.runtime.heapSpecBumpOver" || dname == "cinch.runtime.heapSpecFixedOn"
+    || dname == "cinch.runtime.heapSpecPoolOn" || dname == "cinch.runtime.heapSpecSynchronized"
+    || dname == "cinch.runtime.heapSpecZeroOnFree" || dname == "cinch.runtime.heapCreate" then
+    (case args of
+      [one-arg] -> case hooks.hook-expr definitions locals w one-arg of
+        (w1, arg-w) ->
+          let fn-sym =
+                if dname == "cinch.runtime.heapSpecBumpOver" then "@cinch_heap_spec_bump_over"
+                else if dname == "cinch.runtime.heapSpecFixedOn" then "@cinch_heap_spec_fixed_on"
+                else if dname == "cinch.runtime.heapSpecPoolOn" then "@cinch_heap_spec_pool_on"
+                else if dname == "cinch.runtime.heapSpecSynchronized" then "@cinch_heap_spec_synchronized"
+                else if dname == "cinch.runtime.heapSpecZeroOnFree" then "@cinch_heap_spec_zero_on_free"
+                else "@cinch_heap_create" in
+          case call w1 fn-sym [arg-w] of
+            (w2, res-w) -> Some (count-line False arg-w w2, res-w)
+      other -> None)
+  else if dname == "cinch.runtime.heapSpecLimit" then
+    (case args of
+      [max-arg, inner-arg] -> case hooks.hook-exprs definitions locals w [max-arg, inner-arg] of
+        (w1, [max-w, inner-w]) ->
+          let (w2, uty, max-u) = to-usize-arg w1 max-w in
+          case typed-call w2 "i64" "@cinch_heap_spec_limit" [(uty, max-u), ("i64", inner-w)] of
+            (w3, res-w) -> Some (count-line False inner-w w3, res-w)
+        other -> None
+      other -> None)
+  else if dname == "cinch.runtime.heapSpecFromRaw" then
+    (case args of
+      [alloc-a, free-a, res-a, real-a] -> case hooks.hook-exprs definitions locals w [alloc-a, free-a, res-a, real-a] of
+        (w1, [alloc-w, free-w, res-w, real-w]) ->
+          let (w2, res-clo) = heap-unwrap-opt-closure w1 res-w
+              (w3, real-clo) = heap-unwrap-opt-closure w2 real-w in
+          case call w3 "@cinch_heap_spec_from_raw" [alloc-w, free-w, res-clo, real-clo] of
+            (w4, out-w) -> Some (count-line False real-w (count-line False res-w (count-line False free-w (count-line False alloc-w w4))), out-w)
+        other -> None
+      other -> None)
+  else if dname == "cinch.runtime.heapSpecFromSlab" then
+    (case (actuals, args) of
+      (s-ty : _, [cap-a, st-a, alloc-a, free-a, res-a]) ->
+        case word-class (w.context) s-ty of
+          Some s-code | s-code <= 2 ->
+            case hooks.hook-exprs definitions locals w [cap-a, st-a, alloc-a, free-a, res-a] of
+              (w1, [cap-w, st-w, alloc-w, free-w, res-w]) ->
+                let (w2, uty, cap-u) = to-usize-arg w1 cap-w
+                    (w3, res-clo) = heap-unwrap-opt-closure w2 res-w in
+                case typed-call w3 "i64" "@cinch_heap_spec_from_slab" [(uty, cap-u), ("i64", st-w), ("i64", nat-to-string s-code), ("i64", alloc-w), ("i64", free-w), ("i64", res-clo)] of
+                  (w4, out-w) -> Some (count-op False s-ty st-w (count-line False res-w (count-line False free-w (count-line False alloc-w w4))), out-w)
+              other -> None
+          other -> Some (unsupported w sp "heap/from-slab state needs checked runtime word representation")
+      other -> None)
+  else if dname == "cinch.runtime.heapSpecFromSlabOn" then
+    (case (actuals, args) of
+      (s-ty : _, [slab-a, st-a, alloc-a, free-a, res-a]) ->
+        case word-class (w.context) s-ty of
+          Some s-code | s-code <= 2 ->
+            case hooks.hook-exprs definitions locals w [slab-a, st-a, alloc-a, free-a, res-a] of
+              (w1, [slab-w, st-w, alloc-w, free-w, res-w]) ->
+                let (w2, res-clo) = heap-unwrap-opt-closure w1 res-w in
+                case call w2 "@cinch_heap_spec_from_slab_on" [slab-w, st-w, nat-to-string s-code, alloc-w, free-w, res-clo] of
+                  (w3, out-w) -> Some (count-op False s-ty st-w (count-line False res-w (count-line False free-w (count-line False alloc-w (count-line False slab-w w3)))), out-w)
+              other -> None
+          other -> Some (unsupported w sp "heap/from-slab-on state needs checked runtime word representation")
+      other -> None)
+  else if dname == "cinch.runtime.heapWith" then
+    (case (actuals, args) of
+      (ok-ty : _, [spec-arg, body-arg]) ->
         case word-class (w.context) ok-ty of
-          Some ok-code ->
-            let (w1, body-fn) = (alloc-extract-body hooks) definitions locals w body-arg in
-            let w2 = request-demand (ArenaHelperDemand "alloc-wrap") w1 in
-            case closure sp (arena-helper-symbol "alloc-wrap") [0] [] w2 of
-              (w3, wrap-clo) -> case call w3 "@cinch_alloc_with_bump" [nat-to-string ok-code, wrap-clo, body-fn] of
-                (w4, res-w) -> Some (count-line False body-fn (count-line False wrap-clo w4), res-w)
-          None -> Some (unsupported w sp "with-bump-allocator needs checked runtime representation")
+          Some ok-code | ok-code <= 2 ->
+            (case heap-small-fixed-size spec-arg of
+              Some cap-bytes | not (term-can-yield body-arg) ->
+                Some ((heap-with-stack-fixed hooks) definitions locals w cap-bytes ok-code body-arg)
+              other ->
+                case hooks.hook-exprs definitions locals w [spec-arg, body-arg] of
+                  (w1, [spec-w, body-w]) -> case call w1 "@cinch_heap_with" [spec-w, nat-to-string ok-code, body-w] of
+                    (w2, res-w) -> Some (count-line False body-w (count-line False spec-w w2), res-w)
+                  other -> None)
+          other -> Some (unsupported w sp "with-heap result needs checked runtime word representation")
       other -> None)
-  else if dname == "effect/allocator.with-fixed-buffer-allocator"
-    || dname == "effect/allocator.with-pool-allocator"
-    || dname == "effect/allocator.with-budget-allocator" then
+  else if dname == "cinch.runtime.heapTryWith" then
     (case (actuals, args) of
-      (ok-ty : _, [cap-arg, body-arg]) ->
+      (ok-ty : _, [spec-a, body-a, ok-a, exh-a]) ->
         case word-class (w.context) ok-ty of
-          Some ok-code ->
-            case hooks.hook-expr definitions locals w cap-arg of
-              (w0, cap-w) ->
-                let (w1, body-fn) = (alloc-extract-body hooks) definitions locals w0 body-arg in
-                let ok-key = arena-ok-helper ok-code
-                    w2 = request-demand (ArenaHelperDemand "exh") (request-demand (ArenaHelperDemand ok-key) (request-demand (ArenaHelperDemand "alloc-wrap") w1))
-                in case closure sp (arena-helper-symbol "alloc-wrap") [0] [] w2 of
-                  (w3, wrap-clo) -> case closure sp (arena-helper-symbol ok-key) [ok-code] [] w3 of
-                    (w4, ok-clo) -> case closure sp (arena-helper-symbol "exh") [0] [] w4 of
-                      (w5, exh-clo) ->
-                        let call-res =
-                              if dname == "effect/allocator.with-fixed-buffer-allocator" then
-                                call w5 "@cinch_alloc_with_fixed_buffer" [cap-w, nat-to-string ok-code, wrap-clo, body-fn, ok-clo, exh-clo]
-                              else if dname == "effect/allocator.with-pool-allocator" then
-                                call w5 "@cinch_alloc_with_pool" [cap-w, nat-to-string ok-code, wrap-clo, body-fn, ok-clo, exh-clo]
-                              else
-                                call w5 "@cinch_alloc_with_budget" [cap-w, wrap-clo, body-fn, ok-clo, exh-clo] in
-                        case call-res of
-                          (w6, res-w) -> Some (count-line False body-fn (count-line False exh-clo (count-line False ok-clo (count-line False wrap-clo w6))), res-w)
-          None -> Some (unsupported w sp "scoped allocator needs checked runtime representation")
+          Some ok-code | ok-code <= 2 ->
+            case hooks.hook-exprs definitions locals w [spec-a, body-a, ok-a, exh-a] of
+              (w1, [spec-w, body-w, ok-w, exh-w]) ->
+                case call w1 "@cinch_heap_try_with" [spec-w, nat-to-string ok-code, body-w, ok-w, exh-w] of
+                  (w2, res-w) -> Some (count-line False exh-w (count-line False ok-w (count-line False body-w (count-line False spec-w w2))), res-w)
+              other -> None
+          other -> Some (unsupported w sp "try-with-heap result needs checked runtime word representation")
       other -> None)
-  else if dname == "effect/allocator.with-custom-allocator" then
+  else if dname == "cinch.runtime.heapMeasure" then
     (case (actuals, args) of
-      (ok-ty : _, [alloc-arg, free-arg, body-arg]) ->
+      (ok-ty : _, [spec-a, body-a, on-res-a]) ->
         case word-class (w.context) ok-ty of
-          Some ok-code ->
-            case hooks.hook-exprs definitions locals w [alloc-arg, free-arg] of
-              (w0, [alloc-w, free-w]) ->
-                let (w1, body-fn) = (alloc-extract-body hooks) definitions locals w0 body-arg in
-                let w2 = request-demand (ArenaHelperDemand "alloc-wrap") w1 in
-                case closure sp (arena-helper-symbol "alloc-wrap") [0] [] w2 of
-                  (w3, wrap-clo) -> case call w3 "@cinch_alloc_with_custom" [nat-to-string ok-code, alloc-w, free-w, wrap-clo, body-fn] of
-                    (w4, res-w) -> Some (count-line False body-fn (count-line False wrap-clo (count-line False free-w (count-line False alloc-w w4))), res-w)
-              (w0, _) -> None
-          None -> Some (unsupported w sp "with-custom-allocator needs checked runtime representation")
+          Some ok-code | ok-code <= 2 ->
+            case hooks.hook-exprs definitions locals w [spec-a, body-a, on-res-a] of
+              (w1, [spec-w, body-w, on-res-w]) ->
+                case call w1 "@cinch_heap_measure" [spec-w, nat-to-string ok-code, body-w, on-res-w] of
+                  (w2, res-w) -> Some (count-line False on-res-w (count-line False body-w (count-line False spec-w w2)), res-w)
+              other -> None
+          other -> Some (unsupported w sp "heap/measure result needs checked runtime word representation")
       other -> None)
-  else if dname == "effect/allocator.alloc-bytes" then
-    (case args of
-      [alloc-arg, len-arg] ->
-        case hooks.hook-exprs definitions locals w [alloc-arg, len-arg] of
-          (w1, [alloc-w, len-w]) ->
-            let (w2, h-w) = alloc-unbox-handle w1 alloc-w in
-            let (w3, is-neg) = fresh w2 "%v" in
-            let (w4, sh) = fresh w3 "%v" in
-            let (w5, tag) = fresh w4 "%v" in
-            let (w6, nat-len) = fresh w5 "%v" in
-            let w7 = insn-parts w6 ["  ", is-neg, " = icmp slt i64 ", len-w, ", 0"]
-                w8 = insn-parts w7 ["  ", sh, " = shl i64 ", len-w, ", 1"]
-                w9 = insn-parts w8 ["  ", tag, " = or i64 ", sh, ", 1"]
-                w10 = insn-parts w9 ["  ", nat-len, " = select i1 ", is-neg, ", i64 -1, i64 ", tag]
-            in Some (call w10 "@cinch_alloc_cap_bytes" [h-w, nat-len])
-          (w1, _) -> None
-      other -> None)
-  else if dname == "effect/allocator.alloc-raw" then
-    (case args of
-      [alloc-arg, sz-arg, al-arg] ->
-        case hooks.hook-exprs definitions locals w [alloc-arg, sz-arg, al-arg] of
-          (w1, [alloc-w, sz-w, al-w]) ->
-            let (w2, h-w) = alloc-unbox-handle w1 alloc-w in
-            Some (call w2 "@cinch_alloc_cap_raw" [h-w, sz-w, al-w])
-          (w1, _) -> None
-      other -> None)
-  else if dname == "effect/allocator.free-raw" then
-    (case args of
-      [alloc-arg, ptr-arg, sz-arg, al-arg] ->
-        case hooks.hook-exprs definitions locals w [alloc-arg, ptr-arg, sz-arg, al-arg] of
-          (w1, [alloc-w, ptr-w, sz-w, al-w]) ->
-            let (w2, h-w) = alloc-unbox-handle w1 alloc-w in
-            Some (call w2 "@cinch_alloc_cap_free_raw" [h-w, ptr-w, sz-w, al-w])
-          (w1, _) -> None
-      other -> None)
-  else if dname == "effect/allocator.alloc-used-bytes"
-    || dname == "effect/allocator.alloc-peak-bytes"
-    || dname == "effect/allocator.alloc-count"
-    || dname == "effect/allocator.alloc-reset" then
-    (case args of
-      [alloc-arg] ->
-        case hooks.hook-expr definitions locals w alloc-arg of
-          (w1, alloc-w) ->
-            let (w2, h-w) = alloc-unbox-handle w1 alloc-w in
-            let fn-sym =
-                  if dname == "effect/allocator.alloc-used-bytes" then "@cinch_alloc_cap_used"
-                  else if dname == "effect/allocator.alloc-peak-bytes" then "@cinch_alloc_cap_peak"
-                  else if dname == "effect/allocator.alloc-count" then "@cinch_alloc_cap_count"
-                  else "@cinch_alloc_cap_reset" in
-            Some (call w2 fn-sym [h-w])
-      other -> None)
-  else if dname == "effect/allocator.in-allocator" then
-    (case args of
-      [alloc-arg, thunk-arg] ->
-        case hooks.hook-exprs definitions locals w [alloc-arg, thunk-arg] of
-          (w1, [alloc-w, thunk-w]) ->
-            let (w2, h-w) = alloc-unbox-handle w1 alloc-w in
-            case call w2 "@cinch_alloc_cap_in" [h-w, thunk-w] of
-              (w3, res-w) -> Some (count-line False thunk-w w3, res-w)
-          (w1, _) -> None
-      other -> None)
-  else if dname == "effect/allocator.evacuate" then
-    (case (alloc-last-type actuals, args) of
-      (Some val-ty, [alloc-arg, val-arg]) ->
-        case word-class (w.context) val-ty of
-          Some val-code ->
-            case hooks.hook-exprs definitions locals w [alloc-arg, val-arg] of
-              (w1, [alloc-w, val-w]) ->
-                let (w2, h-w) = alloc-unbox-handle w1 alloc-w in
-                case call w2 "@cinch_alloc_cap_evacuate" [h-w, val-w, nat-to-string val-code] of
-                  (w3, res-w) ->
-                    let w4 = if val-code == 0 then w3 else count-line False val-w w3 in
-                    Some (w4, res-w)
-              (w1, _) -> None
-          None -> Some (unsupported w sp "evacuate needs checked runtime representation")
-      other -> None)
-  else if dname == "effect/allocator.evacuate-global" then
+  else if dname == "cinch.runtime.heapOpen" || dname == "cinch.runtime.heapUse" then
     (case (actuals, args) of
-      (val-ty : _, [val-arg]) ->
-        case word-class (w.context) val-ty of
-          Some val-code ->
-            case hooks.hook-expr definitions locals w val-arg of
-              (w1, val-w) ->
-                case call w1 "@cinch_alloc_cap_evacuate" ["0", val-w, nat-to-string val-code] of
-                  (w2, res-w) ->
-                    let w3 = if val-code == 0 then w2 else count-line False val-w w2 in
-                    Some (w3, res-w)
-          None -> Some (unsupported w sp "evacuate-global needs checked runtime representation")
+      (ok-ty : _, [src-a, wrap-a, body-a]) ->
+        case word-class (w.context) ok-ty of
+          Some ok-code | ok-code <= 2 ->
+            let fn-sym = if dname == "cinch.runtime.heapOpen" then "@cinch_heap_open" else "@cinch_heap_use" in
+            case hooks.hook-exprs definitions locals w [src-a, wrap-a, body-a] of
+              (w1, [src-w, wrap-w, body-w]) ->
+                case call w1 fn-sym [src-w, nat-to-string ok-code, wrap-w, body-w] of
+                  (w2, res-w) -> Some (count-line False body-w (count-line False wrap-w (count-line False src-w w2)), res-w)
+              other -> None
+          other -> Some (unsupported w sp "heap/open or heap/use result needs checked runtime word representation")
+      other -> None)
+  else if dname == "cinch.runtime.heapIn" then
+    (case (actuals, args) of
+      (_ : ok-ty : _, [handle-a, body-a]) ->
+        case word-class (w.context) ok-ty of
+          Some ok-code | ok-code <= 2 ->
+            case hooks.hook-exprs definitions locals w [handle-a, body-a] of
+              (w1, [handle-w, body-w]) ->
+                let (w2, uty, handle-u) = to-usize-arg w1 handle-w in
+                case typed-call w2 "i64" "@cinch_heap_in" [(uty, handle-u), ("i64", nat-to-string ok-code), ("i64", body-w)] of
+                  (w3, res-w) -> Some (count-line False body-w w3, res-w)
+              other -> None
+          other -> Some (unsupported w sp "heap/in-heap result needs checked runtime word representation")
+      other -> None)
+  else if dname == "cinch.runtime.heapLoop" then
+    (case (actuals, args) of
+      (s-ty : a-ty : _, [spec-a, init-a, step-a]) ->
+        case (word-class (w.context) s-ty, word-class (w.context) a-ty) of
+          (Some s-code, Some a-code) | s-code <= 2 && a-code <= 2 ->
+            case hooks.hook-exprs definitions locals w [spec-a, init-a, step-a] of
+              (w1, [spec-w, init-w, step-w]) ->
+                case call w1 "@cinch_heap_loop" [spec-w, nat-to-string s-code, nat-to-string a-code, init-w, step-w] of
+                  (w2, res-w) -> Some (count-op False s-ty init-w (count-line False step-w (count-line False spec-w w2)), res-w)
+              other -> None
+          other -> Some (unsupported w sp "heap/loop state and result need checked runtime word representations")
       other -> None)
   else None

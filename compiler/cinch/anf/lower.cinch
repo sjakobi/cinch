@@ -11,12 +11,12 @@
 import algebra/semigroup
 import cinch/anf/slab (
   AnfClauseRow, AnfDefRow, AnfNodeId, AnfSlab, ClauseId, DefId, adef-flag-borrow-elig,
-  adef-flag-pure-openings, anf-alt-is-ctor, anf-alt-is-pas, anf-alt-is-pvar, anf-gflag-foreign,
-  anf-gflag-method, anf-gflag-plain-use, anf-gflag-qualified, anf-hflag-allocates, anf-hflag-is-ev,
-  anf-hflag-is-spawn, anf-hflag-none, anf-hflag-plain-local, anf-node-id-raw, anf-tag-alt,
-  anf-tag-app, anf-tag-ctor, anf-tag-global, anf-tag-if, anf-tag-join, anf-tag-lambda, anf-tag-let,
-  anf-tag-lit, anf-tag-local, anf-tag-prim, anf-tag-region, anf-tag-switch, no-local-u32,
-  pack-u16-pair
+  adef-flag-pure-openings, anf-alt-is-ctor, anf-alt-is-pas, anf-alt-is-pvar, anf-cflag-directed,
+  anf-gflag-foreign, anf-gflag-method, anf-gflag-plain-use, anf-gflag-qualified,
+  anf-hflag-allocates, anf-hflag-is-ev, anf-hflag-is-spawn, anf-hflag-none, anf-hflag-plain-local,
+  anf-tag-alt, anf-tag-app, anf-tag-ctor, anf-tag-global, anf-tag-if,
+  anf-tag-join, anf-tag-lambda, anf-tag-let, anf-tag-lit, anf-tag-local, anf-tag-prim,
+  anf-tag-region, anf-tag-switch, no-local-u32, pack-u16-pair
 )
 import cinch/builtin/names (state-effect-name)
 import cinch/core/ops (CoreClause, CoreDefinition)
@@ -24,48 +24,51 @@ import cinch/core/syntax (
   CAlternative, CAlternativesEnd, CApply, CApplyEff, CArgument, CArgumentsEnd, CCase, CCast, CChar,
   CDecision, CDischarge, CEArgument, CEInstance, CErasedApply, CForget, CGuard, CHandle, CHandler,
   CHandlerOperation, CIf, CInt, CJoin, CLambda, CLet, CLocal, CMemoScope, CMethod, CPAs,
-  CPConstructor, CPErasedValue, CPField, CPProof, CPTuple, CPVar, CPolyElim, CPolyIntro,
-  CPrimitive, CProved, CQualElim, CQualIntro, CQualifiedUse, CRecursiveBinding,
-  CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope, CSpawn, CString,
-  CSymbol, CTuple, CUnit, CUse, CWith, CoreEvidence, CorePattern, CoreTerm, core-effects, core-type,
-  handler-is-evidence
+  CPConstructor, CPDone, CPErasedValue, CPField, CPProof, CPTuple, CPVar, CPWild, CPolyElim,
+  CPolyIntro, CPrimitive, CProved, CQualElim, CQualIntro, CQualifiedUse, CRecursiveBinding,
+  CRecursiveFunctions, CRecursiveValues, CRefine, CRefineProof, CRequire, CScope, CSpawn, CBytes,
+  CString, CSymbol, CTuple, CUnit, CUse, CWith, CoreEvidence, CorePattern, CoreTerm, core-effects,
+  core-type, handler-is-evidence
 )
 import cinch/nominal (GlobalSymbol)
-import cinch/soa/index (
-  ExtraPool, MkNodeHeader, NodeHeader, extra-len, extra-push-all, extra-with-capacity,
-  nat-to-u64-clamped
-)
+import cinch/soa/index (ExtraPool, MkNodeHeader, NodeHeader, nat-to-u64-clamped)
 import cinch/soa/storable (
-  ColBuilder, CompactSpan, cbuild-length-keep, cbuild-push, cbuild-with-capacity, compact-span-from,
-  freeze-col
+  ColBuilder, CompactSpan, cbuild-length-keep, cbuild-push, cbuild-push-header-only,
+  cbuild-push-span-only, cbuild-push-u32-only, cbuild-push-u64-only, cbuild-with-capacity,
+  fcol-get-or, fcol-length, freeze-col
 )
 import cinch/soa/sym-pool (
-  SymPool, sflag-main-entry, sflag-proxy-step, sym-pool-has-flag-u32, sym-pool-intern-u32,
-  sym-pool-lookup-u32, sym-pool-with-capacity, sym-raw-none, sym-raw-tuple
+  SymBuilder, SymPool, freeze-symbols, sym-builder-intern-u32, sym-is-main-or-proxy,
+  sym-builder-with-capacity, sym-raw-none, sym-raw-tuple
 )
 import cinch/soa/type-pool (
-  TypeId, TypePool, type-id-raw, type-pool-intern-utype, type-pool-with-capacity
+  TypeBuilder, TypeId, TypePool, cbuild-push-type-id-only, freeze-types, type-builder-intern-utype,
+  type-builder-with-capacity, type-id-raw
 )
 import cinch/type (scheme-body)
 import cinch/type/syntax (
   KEffect, KProp, KRegion, KRow, Kind, UApp, UArg, UCon, UEnd, UError, URigid, URow, URowJoin, UType
 )
+import data/array-list (arraylist-tabulate)
 import data/bool as bool
 import data/list (Cons, List, Nil, all, elem, reverse)
 import data/machine (
-  bit-or-u16, bit-or-u8, eq-u16, eq-u32, eq-u64, gt-u16, u16-to-u64, u32-to-u64, wrapping-add-u16,
-  wrapping-add-u64, wrapping-mul-u64, wrapping-sub-u64, wrapping-u64-to-u16, wrapping-u64-to-u32
+  bit-or-u16, bit-or-u64, bit-or-u8, eq-u16, eq-u32, eq-u64, gt-u16, u16-to-u64, u32-to-u64,
+  wrapping-add-u16, wrapping-add-u32, wrapping-add-u64, wrapping-mul-u64, wrapping-shl-u64,
+  wrapping-shr-u64, wrapping-sub-u64, wrapping-u64-to-u16, wrapping-u64-to-u32
 )
 import data/option (None, Option, Some)
 import relation/eq (Eq)
 import text/lex/token (Span)
+import data/hash-map (HashMap)
+import data/hash-map as hash-map
 import text/show (nat-to-string)
 
 export lower-core-defs-to-anf
 
 data AnfBuilder = {
-  ab-syms: SymPool,
-  ab-types: TypePool,
+  ab-syms: SymBuilder,
+  ab-types: TypeBuilder,
   ab-headers: ColBuilder AnfNodeId NodeHeader,
   ab-type-col: ColBuilder AnfNodeId TypeId,
   ab-a: ColBuilder AnfNodeId U32,
@@ -73,16 +76,17 @@ data AnfBuilder = {
   ab-extra: ColBuilder AnfNodeId U32,
   ab-sub-start: ColBuilder AnfNodeId U32,
   ab-spans: ColBuilder AnfNodeId CompactSpan,
-  ab-extra-pool: ExtraPool,
+  ab-extra-pool: ColBuilder U64 U64,
   ab-clauses: ColBuilder ClauseId AnfClauseRow,
   ab-defs: ColBuilder DefId AnfDefRow,
   ab-max-local: U16,
+  ab-node-count: U32,
 }
 
 anf-builder-with-capacity: U64 -> U64 -> AnfBuilder
 anf-builder-with-capacity def-cap node-cap = AnfBuilder {
-  ab-syms = sym-pool-with-capacity (wrapping-mul-u64 def-cap 4),
-  ab-types = type-pool-with-capacity (wrapping-mul-u64 def-cap 4),
+  ab-syms = sym-builder-with-capacity (wrapping-mul-u64 def-cap 4),
+  ab-types = type-builder-with-capacity (wrapping-mul-u64 def-cap 4),
   ab-headers = cbuild-with-capacity node-cap,
   ab-type-col = cbuild-with-capacity node-cap,
   ab-a = cbuild-with-capacity node-cap,
@@ -90,60 +94,41 @@ anf-builder-with-capacity def-cap node-cap = AnfBuilder {
   ab-extra = cbuild-with-capacity node-cap,
   ab-sub-start = cbuild-with-capacity node-cap,
   ab-spans = cbuild-with-capacity node-cap,
-  ab-extra-pool = extra-with-capacity node-cap,
+  ab-extra-pool = cbuild-with-capacity node-cap,
   ab-clauses = cbuild-with-capacity def-cap,
   ab-defs = cbuild-with-capacity def-cap,
   ab-max-local = 0,
+  ab-node-count = 0,
 }
+
+pack-nid-tid: U32 -> TypeId -> U64
+pack-nid-tid nid-raw tid =
+  bit-or-u64 (u32-to-u64 nid-raw) (wrapping-shl-u64 (u32-to-u64 (type-id-raw tid)) 32)
+
+unpack-nid-raw: U64 -> U32
+unpack-nid-raw packed = wrapping-u64-to-u32 packed
+
+unpack-tid: U64 -> TypeId
+unpack-tid packed = TypeId (wrapping-u64-to-u32 (wrapping-shr-u64 packed 32))
 
 builder-cur-node-idx: AnfBuilder %1 -> (AnfBuilder, U32)
 builder-cur-node-idx bld = case bld of
-  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
-    let
-      (hdrs1, cur) = cbuild-length-keep hdrs
-      next = AnfBuilder {
-        ab-syms = syms,
-        ab-types = tpool,
-        ab-headers = hdrs1,
-        ab-type-col = tcol,
-        ab-a = ca,
-        ab-b = cb,
-        ab-extra = ce,
-        ab-sub-start = csub,
-        ab-spans = spans,
-        ab-extra-pool = epool,
-        ab-clauses = cls,
-        ab-defs = defs,
-        ab-max-local = mloc,
-      }
-    in (next, wrapping-u64-to-u32 cur)
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+    (AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt, ncnt)
 
 builder-cur-clause-idx: AnfBuilder %1 -> (AnfBuilder, U32)
 builder-cur-clause-idx bld = case bld of
-  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
-    let
-      (cls1, cur) = cbuild-length-keep cls
-      next = AnfBuilder {
-        ab-syms = syms,
-        ab-types = tpool,
-        ab-headers = hdrs,
-        ab-type-col = tcol,
-        ab-a = ca,
-        ab-b = cb,
-        ab-extra = ce,
-        ab-sub-start = csub,
-        ab-spans = spans,
-        ab-extra-pool = epool,
-        ab-clauses = cls1,
-        ab-defs = defs,
-        ab-max-local = mloc,
-      }
-    in (next, wrapping-u64-to-u32 cur)
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+    let (cls1, cur) = cbuild-length-keep cls
+    in (AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls1 defs mloc ncnt, wrapping-u64-to-u32 cur)
+
+note-local-u64: U16 -> U64 -> U16
+note-local-u64 cur w =
+  let cand = wrapping-u64-to-u16 w
+  in if gt-u16 cand cur then cand else cur
 
 note-local-id: U16 -> Nat -> U16
-note-local-id cur raw =
-  let cand = wrapping-u64-to-u16 (nat-to-u64-clamped raw)
-  in if gt-u16 cand cur then cand else cur
+note-local-id cur raw = note-local-u64 cur (nat-to-u64-clamped raw)
 
 is-erased-pat: CorePattern -> Bool
 is-erased-pat pat = case pat of
@@ -163,14 +148,20 @@ pattern-max-local cur pat = case pat of
 add-u64-unique: U64 -> List U64 -> List U64
 add-u64-unique w xs = if elem w xs then xs else Cons w xs
 
-pattern-binder-words: CorePattern -> List U64 -> List U64
-pattern-binder-words pat acc = case pat of
-  CPVar _ _ id _ -> add-u64-unique (nat-to-u64-clamped id) acc
-  CPAs _ _ id _ inner -> pattern-binder-words inner (add-u64-unique (nat-to-u64-clamped id) acc)
-  CPConstructor _ _ _ _ _ fields -> pattern-binder-words fields acc
-  CPTuple _ _ fields -> pattern-binder-words fields acc
-  CPField _ first rest -> pattern-binder-words rest (pattern-binder-words first acc)
-  _ -> acc
+pattern-binder-words-and-max: CorePattern -> U16 -> List U64 -> (U16, List U64)
+pattern-binder-words-and-max pat mloc acc = case pat of
+  CPVar _ _ id _ ->
+    let w = nat-to-u64-clamped id
+    in (note-local-u64 mloc w, add-u64-unique w acc)
+  CPAs _ _ id _ inner ->
+    let w = nat-to-u64-clamped id
+    in pattern-binder-words-and-max inner (note-local-u64 mloc w) (add-u64-unique w acc)
+  CPConstructor _ _ _ _ _ fields -> pattern-binder-words-and-max fields mloc acc
+  CPTuple _ _ fields -> pattern-binder-words-and-max fields mloc acc
+  CPField _ first rest ->
+    let (m1, a1) = pattern-binder-words-and-max first mloc acc
+    in pattern-binder-words-and-max rest m1 a1
+  _ -> (mloc, acc)
 
 pattern-field-count-u16: CorePattern -> U16
 pattern-field-count-u16 fields = case fields of
@@ -203,215 +194,189 @@ all-erased-openings-core: List (Nat, UType) -> Bool
 all-erased-openings-core openings =
   all (\pair -> case pair of (_, URigid _ _ _ k) -> erased-opening-kind k; _ -> False) openings
 
-emit-anf-node-only: AnfBuilder %1 -> U32 -> Span -> UType -> U8 -> U8 -> U16 -> U32 -> U32 -> U32 -> U32 -> AnfBuilder
-emit-anf-node-only bld sub-start sp ty tag flags arity aux a b ext = case bld of
-  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
+emit-anf-node-tid-at: AnfBuilder %1 -> U32 -> Span -> TypeId -> U8 -> U8 -> U16 -> U32 -> U32 -> U32 -> U32 -> (AnfBuilder, U64)
+emit-anf-node-tid-at bld sub-start sp tid tag flags arity aux a b ext = case bld of
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc cur ->
     let
-      (syms1, tpool1, tid) = type-pool-intern-utype syms tpool ty
-      (hdrs1, _) = cbuild-push hdrs (MkNodeHeader tag flags arity aux)
-      (tcol1, _) = cbuild-push tcol tid
-      (ca1, _) = cbuild-push ca a
-      (cb1, _) = cbuild-push cb b
-      (ce1, _) = cbuild-push ce ext
-      (csub1, _) = cbuild-push csub sub-start
-      (spans1, _) = cbuild-push spans (compact-span-from sp)
-    in AnfBuilder {
-      ab-syms = syms1,
-      ab-types = tpool1,
-      ab-headers = hdrs1,
-      ab-type-col = tcol1,
-      ab-a = ca1,
-      ab-b = cb1,
-      ab-extra = ce1,
-      ab-sub-start = csub1,
-      ab-spans = spans1,
-      ab-extra-pool = epool,
-      ab-clauses = cls,
-      ab-defs = defs,
-      ab-max-local = mloc,
-    }
+      hdrs1 = cbuild-push-header-only hdrs tag flags arity aux
+      tcol1 = cbuild-push-type-id-only tcol tid
+      ca1 = cbuild-push-u32-only ca a
+      cb1 = cbuild-push-u32-only cb b
+      ce1 = cbuild-push-u32-only ce ext
+      csub1 = cbuild-push-u32-only csub sub-start
+      spans1 = cbuild-push-span-only spans sp
+      next = AnfBuilder syms tpool hdrs1 tcol1 ca1 cb1 ce1 csub1 spans1 epool cls defs mloc (wrapping-add-u32 cur 1)
+    in (next, pack-nid-tid cur tid)
 
-emit-anf-node-at: AnfBuilder %1 -> U32 -> Span -> UType -> U8 -> U8 -> U16 -> U32 -> U32 -> U32 -> U32 -> (AnfBuilder, AnfNodeId)
-emit-anf-node-at bld sub-start sp ty tag flags arity aux a b ext =
-  let
-    bld1 = emit-anf-node-only bld sub-start sp ty tag flags arity aux a b ext
-    (bld2, len-after) = builder-cur-node-idx bld1
-  in (bld2, AnfNodeId (wrapping-u64-to-u32 (wrapping-sub-u64 (u32-to-u64 len-after) 1)))
+emit-anf-node-at: AnfBuilder %1 -> U32 -> Span -> UType -> U8 -> U8 -> U16 -> U32 -> U32 -> U32 -> U32 -> (AnfBuilder, U64)
+emit-anf-node-at bld sub-start sp ty tag flags arity aux a b ext = case bld of
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc cur ->
+    let
+      (syms1, tpool1, tid) = type-builder-intern-utype syms tpool ty
+      hdrs1 = cbuild-push-header-only hdrs tag flags arity aux
+      tcol1 = cbuild-push-type-id-only tcol tid
+      ca1 = cbuild-push-u32-only ca a
+      cb1 = cbuild-push-u32-only cb b
+      ce1 = cbuild-push-u32-only ce ext
+      csub1 = cbuild-push-u32-only csub sub-start
+      spans1 = cbuild-push-span-only spans sp
+      next = AnfBuilder syms1 tpool1 hdrs1 tcol1 ca1 cb1 ce1 csub1 spans1 epool cls defs mloc (wrapping-add-u32 cur 1)
+    in (next, pack-nid-tid cur tid)
 
-emit-anf-leaf: AnfBuilder %1 -> Span -> UType -> U8 -> U8 -> U16 -> U32 -> U32 -> U32 -> U32 -> (AnfBuilder, AnfNodeId)
-emit-anf-leaf bld sp ty tag flags arity aux a b ext =
-  let (bld1, start) = builder-cur-node-idx bld
-  in emit-anf-node-at bld1 start sp ty tag flags arity aux a b ext
+emit-anf-leaf: AnfBuilder %1 -> Span -> UType -> U8 -> U8 -> U16 -> U32 -> U32 -> U32 -> U32 -> (AnfBuilder, U64)
+emit-anf-leaf bld sp ty tag flags arity aux a b ext = case bld of
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc cur ->
+    let
+      (syms1, tpool1, tid) = type-builder-intern-utype syms tpool ty
+      hdrs1 = cbuild-push-header-only hdrs tag flags arity aux
+      tcol1 = cbuild-push-type-id-only tcol tid
+      ca1 = cbuild-push-u32-only ca a
+      cb1 = cbuild-push-u32-only cb b
+      ce1 = cbuild-push-u32-only ce ext
+      csub1 = cbuild-push-u32-only csub cur
+      spans1 = cbuild-push-span-only spans sp
+      next = AnfBuilder syms1 tpool1 hdrs1 tcol1 ca1 cb1 ce1 csub1 spans1 epool cls defs mloc (wrapping-add-u32 cur 1)
+    in (next, pack-nid-tid cur tid)
 
-intern-in-builder-only: AnfBuilder %1 -> String -> AnfBuilder
-intern-in-builder-only bld text = case bld of
-  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
-    let (syms1, _) = sym-pool-intern-u32 syms text
-    in AnfBuilder {
-      ab-syms = syms1,
-      ab-types = tpool,
-      ab-headers = hdrs,
-      ab-type-col = tcol,
-      ab-a = ca,
-      ab-b = cb,
-      ab-extra = ce,
-      ab-sub-start = csub,
-      ab-spans = spans,
-      ab-extra-pool = epool,
-      ab-clauses = cls,
-      ab-defs = defs,
-      ab-max-local = mloc,
-    }
+emit-anf-local: AnfBuilder %1 -> Span -> UType -> Nat -> U8 -> (AnfBuilder, U64)
+emit-anf-local bld sp ty lid flg = case bld of
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc cur ->
+    let
+      w = nat-to-u64-clamped lid
+      mloc1 = note-local-u64 mloc w
+      lid-u32 = wrapping-u64-to-u32 w
+      (syms1, tpool1, tid) = type-builder-intern-utype syms tpool ty
+      hdrs1 = cbuild-push-header-only hdrs anf-tag-local flg 0 lid-u32
+      tcol1 = cbuild-push-type-id-only tcol tid
+      ca1 = cbuild-push-u32-only ca lid-u32
+      cb1 = cbuild-push-u32-only cb 0
+      ce1 = cbuild-push-u32-only ce 0
+      csub1 = cbuild-push-u32-only csub cur
+      spans1 = cbuild-push-span-only spans sp
+      next = AnfBuilder syms1 tpool1 hdrs1 tcol1 ca1 cb1 ce1 csub1 spans1 epool cls defs mloc1 (wrapping-add-u32 cur 1)
+    in (next, pack-nid-tid cur tid)
+
+emit-anf-use-leaf: AnfBuilder %1 -> Span -> UType -> String -> U8 -> U8 -> (AnfBuilder, U64)
+emit-anf-use-leaf bld sp ty name tag flg = case bld of
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc cur ->
+    let
+      (syms0, sid) = sym-builder-intern-u32 syms name
+      (syms1, tpool1, tid) = type-builder-intern-utype syms0 tpool ty
+      hdrs1 = cbuild-push-header-only hdrs tag flg 0 sid
+      tcol1 = cbuild-push-type-id-only tcol tid
+      ca1 = cbuild-push-u32-only ca sid
+      cb1 = cbuild-push-u32-only cb 0
+      ce1 = cbuild-push-u32-only ce 0
+      csub1 = cbuild-push-u32-only csub cur
+      spans1 = cbuild-push-span-only spans sp
+      next = AnfBuilder syms1 tpool1 hdrs1 tcol1 ca1 cb1 ce1 csub1 spans1 epool cls defs mloc (wrapping-add-u32 cur 1)
+    in (next, pack-nid-tid cur tid)
 
 intern-in-builder: AnfBuilder %1 -> String -> (AnfBuilder, U32)
 intern-in-builder bld text =
-  case intern-in-builder-only bld text of
-    AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
-      let
-        sid = (case sym-pool-lookup-u32 syms text of Some id -> id; None -> 0)
-        next = AnfBuilder {
-          ab-syms = syms,
-          ab-types = tpool,
-          ab-headers = hdrs,
-          ab-type-col = tcol,
-          ab-a = ca,
-          ab-b = cb,
-          ab-extra = ce,
-          ab-sub-start = csub,
-          ab-spans = spans,
-          ab-extra-pool = epool,
-          ab-clauses = cls,
-          ab-defs = defs,
-          ab-max-local = mloc,
-        }
-      in (next, sid)
-
-intern-type-in-builder-only: AnfBuilder %1 -> UType -> AnfBuilder
-intern-type-in-builder-only bld ty = case bld of
-  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
-    let (syms1, tpool1, _) = type-pool-intern-utype syms tpool ty
-    in AnfBuilder {
-      ab-syms = syms1,
-      ab-types = tpool1,
-      ab-headers = hdrs,
-      ab-type-col = tcol,
-      ab-a = ca,
-      ab-b = cb,
-      ab-extra = ce,
-      ab-sub-start = csub,
-      ab-spans = spans,
-      ab-extra-pool = epool,
-      ab-clauses = cls,
-      ab-defs = defs,
-      ab-max-local = mloc,
-    }
+  case bld of
+    AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+      let (syms1, sid) = sym-builder-intern-u32 syms text
+      in (AnfBuilder syms1 tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt, sid)
 
 intern-type-in-builder: AnfBuilder %1 -> UType -> (AnfBuilder, TypeId)
 intern-type-in-builder bld ty =
-  case intern-type-in-builder-only bld ty of
-    AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
-      let
-        (syms1, tpool1, tid) = type-pool-intern-utype syms tpool ty
-        next = AnfBuilder {
-          ab-syms = syms1,
-          ab-types = tpool1,
-          ab-headers = hdrs,
-          ab-type-col = tcol,
-          ab-a = ca,
-          ab-b = cb,
-          ab-extra = ce,
-          ab-sub-start = csub,
-          ab-spans = spans,
-          ab-extra-pool = epool,
-          ab-clauses = cls,
-          ab-defs = defs,
-          ab-max-local = mloc,
-        }
-      in (next, tid)
+  case bld of
+    AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+      let (syms1, tpool1, tid) = type-builder-intern-utype syms tpool ty
+      in (AnfBuilder syms1 tpool1 hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt, tid)
 
-push-extra-in-builder-only: AnfBuilder %1 -> List U64 -> AnfBuilder
-push-extra-in-builder-only bld ws = case bld of
-  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
-    let (epool1, _) = extra-push-all epool ws
-    in AnfBuilder {
-      ab-syms = syms,
-      ab-types = tpool,
-      ab-headers = hdrs,
-      ab-type-col = tcol,
-      ab-a = ca,
-      ab-b = cb,
-      ab-extra = ce,
-      ab-sub-start = csub,
-      ab-spans = spans,
-      ab-extra-pool = epool1,
-      ab-clauses = cls,
-      ab-defs = defs,
-      ab-max-local = mloc,
-    }
+-- Variable-arity child lists are append-only until the slab is published.
+-- Keep the scratch words in a linear column, then materialize the shared
+-- ExtraPool once. Tabulation reads exactly the live prefix.
+append-extra: (ColBuilder U64 U64) %1 -> List U64 -> ColBuilder U64 U64
+append-extra pool words = case words of
+  Nil -> pool
+  Cons word rest -> append-extra (cbuild-push-u64-only pool word) rest
+
+freeze-extra: (ColBuilder U64 U64) %1 -> ExtraPool
+freeze-extra pool =
+  let col = freeze-col pool
+  in ExtraPool (arraylist-tabulate (fcol-length col) (\i -> fcol-get-or 0 col i))
+
+push-extra-one: AnfBuilder %1 -> U64 -> (AnfBuilder, U32)
+push-extra-one bld w0 = case bld of
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+    let (ready, start) = cbuild-length-keep epool
+        updated = cbuild-push-u64-only ready w0
+    in (AnfBuilder syms tpool hdrs tcol ca cb ce csub spans updated cls defs mloc ncnt, wrapping-u64-to-u32 start)
+
+push-extra-two: AnfBuilder %1 -> U64 -> U64 -> (AnfBuilder, U32)
+push-extra-two bld w0 w1 = case bld of
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+    let (ready, start) = cbuild-length-keep epool
+        updated = cbuild-push-u64-only (cbuild-push-u64-only ready w0) w1
+    in (AnfBuilder syms tpool hdrs tcol ca cb ce csub spans updated cls defs mloc ncnt, wrapping-u64-to-u32 start)
+
+push-extra-one-and-bump: AnfBuilder %1 -> U64 -> (AnfBuilder, U32)
+push-extra-one-and-bump bld w0 = case bld of
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+    let (ready, start) = cbuild-length-keep epool
+        updated = cbuild-push-u64-only ready w0
+        mloc1 = note-local-u64 mloc w0
+    in (AnfBuilder syms tpool hdrs tcol ca cb ce csub spans updated cls defs mloc1 ncnt, wrapping-u64-to-u32 start)
+
+push-extra-two-and-bump: AnfBuilder %1 -> U64 -> U64 -> (AnfBuilder, U32, U32)
+push-extra-two-and-bump bld w0 w1 = case bld of
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+    let (ready, start) = cbuild-length-keep epool
+        mloc1 = note-local-u64 (note-local-u64 mloc w0) w1
+    in if eq-u64 w0 w1 then
+      let updated = cbuild-push-u64-only ready w0
+      in (AnfBuilder syms tpool hdrs tcol ca cb ce csub spans updated cls defs mloc1 ncnt, wrapping-u64-to-u32 start, 1)
+    else
+      let updated = cbuild-push-u64-only (cbuild-push-u64-only ready w0) w1
+      in (AnfBuilder syms tpool hdrs tcol ca cb ce csub spans updated cls defs mloc1 ncnt, wrapping-u64-to-u32 start, 2)
 
 push-extra-in-builder: AnfBuilder %1 -> List U64 -> (AnfBuilder, U32, U32)
-push-extra-in-builder bld ws =
-  let cnt = list-len-u64 ws 0
-  in case push-extra-in-builder-only bld ws of
-    AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
-      let
-        end = extra-len epool
-        start = wrapping-u64-to-u32 (wrapping-sub-u64 end cnt)
-        len = wrapping-u64-to-u32 cnt
-        next = AnfBuilder {
-          ab-syms = syms,
-          ab-types = tpool,
-          ab-headers = hdrs,
-          ab-type-col = tcol,
-          ab-a = ca,
-          ab-b = cb,
-          ab-extra = ce,
-          ab-sub-start = csub,
-          ab-spans = spans,
-          ab-extra-pool = epool,
-          ab-clauses = cls,
-          ab-defs = defs,
-          ab-max-local = mloc,
-        }
-      in (next, start, len)
+push-extra-in-builder bld ws = case ws of
+  Nil -> (bld, 0, 0)
+  Cons w0 Nil ->
+    let (next, start) = push-extra-one bld w0
+    in (next, start, 1)
+  Cons w0 (Cons w1 Nil) ->
+    let (next, start) = push-extra-two bld w0 w1
+    in (next, start, 2)
+  _ -> (case bld of
+    AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+      let (ready, start) = cbuild-length-keep epool
+          (updated, end) = cbuild-length-keep (append-extra ready ws)
+          next = AnfBuilder syms tpool hdrs tcol ca cb ce csub spans updated cls defs mloc ncnt
+      in (next, wrapping-u64-to-u32 start, wrapping-u64-to-u32 (wrapping-sub-u64 end start)))
+
+push-pattern-binders-and-bump: AnfBuilder %1 -> CorePattern -> (AnfBuilder, U32, U32)
+push-pattern-binders-and-bump bld pat = case bld of
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+    let (mloc1, binders-rev) = pattern-binder-words-and-max pat mloc Nil
+    in case binders-rev of
+      Nil -> (AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc1 ncnt, 0, 0)
+      Cons w0 Nil ->
+        let (ready, start) = cbuild-length-keep epool
+            updated = cbuild-push-u64-only ready w0
+        in (AnfBuilder syms tpool hdrs tcol ca cb ce csub spans updated cls defs mloc1 ncnt, wrapping-u64-to-u32 start, 1)
+      Cons w1 (Cons w0 Nil) ->
+        let (ready, start) = cbuild-length-keep epool
+            updated = cbuild-push-u64-only (cbuild-push-u64-only ready w0) w1
+        in (AnfBuilder syms tpool hdrs tcol ca cb ce csub spans updated cls defs mloc1 ncnt, wrapping-u64-to-u32 start, 2)
+      _ ->
+        let (ready, start) = cbuild-length-keep epool
+            (updated, end) = cbuild-length-keep (append-extra ready (reverse binders-rev))
+        in (AnfBuilder syms tpool hdrs tcol ca cb ce csub spans updated cls defs mloc1 ncnt, wrapping-u64-to-u32 start, wrapping-u64-to-u32 (wrapping-sub-u64 end start))
 
 bump-builder-max-local: AnfBuilder %1 -> CorePattern -> AnfBuilder
 bump-builder-max-local bld pat = case bld of
-  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
-    AnfBuilder {
-      ab-syms = syms,
-      ab-types = tpool,
-      ab-headers = hdrs,
-      ab-type-col = tcol,
-      ab-a = ca,
-      ab-b = cb,
-      ab-extra = ce,
-      ab-sub-start = csub,
-      ab-spans = spans,
-      ab-extra-pool = epool,
-      ab-clauses = cls,
-      ab-defs = defs,
-      ab-max-local = pattern-max-local mloc pat,
-    }
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+    AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs (pattern-max-local mloc pat) ncnt
 
 bump-builder-local-nat: AnfBuilder %1 -> Nat -> AnfBuilder
 bump-builder-local-nat bld lid = case bld of
-  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
-    AnfBuilder {
-      ab-syms = syms,
-      ab-types = tpool,
-      ab-headers = hdrs,
-      ab-type-col = tcol,
-      ab-a = ca,
-      ab-b = cb,
-      ab-extra = ce,
-      ab-sub-start = csub,
-      ab-spans = spans,
-      ab-extra-pool = epool,
-      ab-clauses = cls,
-      ab-defs = defs,
-      ab-max-local = note-local-id mloc lid,
-    }
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
+    AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs (note-local-id mloc lid) ncnt
 
 -- ------------------------------------------------------------------
 -- Pre-resolution of imported evidence & method keys
@@ -451,6 +416,17 @@ qualified-mono-spec name evidence =
     Some suffix -> Some (name <> suffix, expected-argc)
     None -> None
 
+is-peeled-wrapper: CoreTerm -> Bool
+is-peeled-wrapper tm = case tm of
+  CProved _ _ _ _ -> True
+  CRefine _ _ _ _ -> True
+  CRefineProof _ _ _ _ -> True
+  CForget _ _ _ -> True
+  CCast _ _ _ -> True
+  CRequire _ _ _ -> True
+  CDischarge _ _ _ _ _ -> True
+  _ -> False
+
 -- Peel ONLY the 7 zero-cost proof/cast/refinement wrappers.
 -- Runtime poly/qual/decision/erased-apply terms remain distinct nodes.
 peel-erased: CoreTerm -> CoreTerm
@@ -462,6 +438,7 @@ peel-erased tm = case tm of
   CCast _ _ inner -> peel-erased inner
   CRequire _ _ inner -> peel-erased inner
   CDischarge _ _ _ _ inner -> peel-erased inner
+  CPrimitive _ _ "allow-alloc" (CArgument _ inner (CArgumentsEnd _)) -> peel-erased inner
   _ -> tm
 
 anf-builtin-effect: String -> Bool
@@ -505,19 +482,49 @@ lower-term-list: AnfBuilder %1 -> List CoreTerm -> List U64 -> (AnfBuilder, List
 lower-term-list bld tms acc = case tms of
   Nil -> (bld, reverse acc)
   Cons t rest ->
-    let (bld1, nid) = lower-core-term bld t
-    in lower-term-list bld1 rest (Cons (u32-to-u64 (anf-node-id-raw nid)) acc)
+    let (bld1, npack) = lower-core-term bld t
+    in lower-term-list bld1 rest (Cons (u32-to-u64 (unpack-nid-raw npack)) acc)
 
 #[diverges]
 lower-arg-chain: AnfBuilder %1 -> CoreTerm -> List U64 -> (AnfBuilder, List U64)
 lower-arg-chain bld cur acc = case cur of
   CArgumentsEnd _ -> (bld, reverse acc)
   CArgument _ head rest ->
-    let (bld1, nid) = lower-core-term bld head
-    in lower-arg-chain bld1 rest (Cons (u32-to-u64 (anf-node-id-raw nid)) acc)
+    let (bld1, npack) = lower-core-term bld head
+    in lower-arg-chain bld1 rest (Cons (u32-to-u64 (unpack-nid-raw npack)) acc)
   other ->
-    let (bld1, nid) = lower-core-term bld other
-    in (bld1, reverse (Cons (u32-to-u64 (anf-node-id-raw nid)) acc))
+    let (bld1, npack) = lower-core-term bld other
+    in (bld1, reverse (Cons (u32-to-u64 (unpack-nid-raw npack)) acc))
+
+lower-alt-ctor-fields: AnfBuilder %1 -> CorePattern -> (AnfBuilder, U32, U32, U8, U16, U32)
+lower-alt-ctor-fields bld fields = case fields of
+  CPDone _ ->
+    (bld, 0, 0, anf-alt-is-ctor, 0, no-local-u32)
+  CPField _ (CPVar _ _ id _) (CPDone _) ->
+    let (bx, bs) = push-extra-one-and-bump bld (nat-to-u64-clamped id)
+    in (bx, bs, 1, anf-alt-is-ctor, 1, no-local-u32)
+  CPField _ (CPVar _ _ id1 _) (CPField _ (CPVar _ _ id2 _) (CPDone _)) ->
+    let (bx, bs, bl) = push-extra-two-and-bump bld (nat-to-u64-clamped id1) (nat-to-u64-clamped id2)
+    in (bx, bs, bl, anf-alt-is-ctor, 2, no-local-u32)
+  _ ->
+    let (bx, bs, bl) = push-pattern-binders-and-bump bld fields
+    in (bx, bs, bl, anf-alt-is-ctor, pattern-field-count-u16 fields, no-local-u32)
+
+lower-alt-pat: AnfBuilder %1 -> CorePattern -> (AnfBuilder, U32, U32, U8, U16, U32)
+lower-alt-pat bld pat = case pat of
+  CPWild _ _ ->
+    (bld, 0, 0, anf-hflag-none, 0, no-local-u32)
+  CPVar _ _ id _ ->
+    let w = nat-to-u64-clamped id
+        (bx, bs) = push-extra-one-and-bump bld w
+    in (bx, bs, 1, anf-alt-is-pvar, 0, wrapping-u64-to-u32 w)
+  CPConstructor _ _ _ _ _ fields -> lower-alt-ctor-fields bld fields
+  CPAs _ _ id _ _ ->
+    let (bx, bs, bl) = push-pattern-binders-and-bump bld pat
+    in (bx, bs, bl, anf-alt-is-pas, 0, wrapping-u64-to-u32 (nat-to-u64-clamped id))
+  _ ->
+    let (bx, bs, bl) = push-pattern-binders-and-bump bld pat
+    in (bx, bs, bl, anf-hflag-none, 0, no-local-u32)
 
 #[diverges]
 lower-alt-chain: AnfBuilder %1 -> CoreTerm -> List U64 -> (AnfBuilder, List U64)
@@ -526,21 +533,18 @@ lower-alt-chain bld cur acc = case cur of
   CAlternative sp pat body rest ->
     let
       (bld0, alt-sub-start) = builder-cur-node-idx bld
-      bld1 = bump-builder-max-local bld0 pat
-      binders = reverse (pattern-binder-words pat Nil)
-      (bld2, bstart, blen) = push-extra-in-builder bld1 binders
-      (bld3, bid) = lower-core-term bld2 body
-      (alt-flags, ctor-arity, top-var) = case pat of
-        CPVar _ _ id _ -> (anf-alt-is-pvar, 0, wrapping-u64-to-u32 (nat-to-u64-clamped id))
-        CPAs _ _ id _ _ -> (anf-alt-is-pas, 0, wrapping-u64-to-u32 (nat-to-u64-clamped id))
-        CPConstructor _ _ _ _ _ fields -> (anf-alt-is-ctor, pattern-field-count-u16 fields, no-local-u32)
-        _ -> (anf-hflag-none, 0, no-local-u32)
-      (bld4, alt-nid) =
-        emit-anf-node-at bld3 alt-sub-start sp (core-type body) anf-tag-alt alt-flags ctor-arity top-var (anf-node-id-raw bid) bstart blen
-    in lower-alt-chain bld4 rest (Cons (u32-to-u64 (anf-node-id-raw alt-nid)) acc)
+      (bld2, bstart, blen, alt-flags, ctor-arity, top-var) = lower-alt-pat bld0 pat
+      (bld3, bpack) = lower-core-term bld2 body
+      bid-raw = unpack-nid-raw bpack
+      (bld4, alt-pack) =
+        if is-peeled-wrapper body then
+          emit-anf-node-at bld3 alt-sub-start sp (core-type body) anf-tag-alt alt-flags ctor-arity top-var bid-raw bstart blen
+        else
+          emit-anf-node-tid-at bld3 alt-sub-start sp (unpack-tid bpack) anf-tag-alt alt-flags ctor-arity top-var bid-raw bstart blen
+    in lower-alt-chain bld4 rest (Cons (u32-to-u64 (unpack-nid-raw alt-pack)) acc)
   other ->
-    let (bld1, bid) = lower-core-term bld other
-    in (bld1, reverse (Cons (u32-to-u64 (anf-node-id-raw bid)) acc))
+    let (bld1, bpack) = lower-core-term bld other
+    in (bld1, reverse (Cons (u32-to-u64 (unpack-nid-raw bpack)) acc))
 
 #[diverges]
 lower-rec-chain: AnfBuilder %1 -> CoreTerm -> List U64 -> List U64 -> (AnfBuilder, List U64, List U64)
@@ -548,46 +552,41 @@ lower-rec-chain bld cur id-acc val-acc = case cur of
   CRecursiveBinding lid _ val rest ->
     let
       bld1 = bump-builder-local-nat bld lid
-      (bld2, vid) = lower-core-term bld1 val
-    in lower-rec-chain bld2 rest (Cons (nat-to-u64-clamped lid) id-acc) (Cons (u32-to-u64 (anf-node-id-raw vid)) val-acc)
+      (bld2, vpack) = lower-core-term bld1 val
+    in lower-rec-chain bld2 rest (Cons (nat-to-u64-clamped lid) id-acc) (Cons (u32-to-u64 (unpack-nid-raw vpack)) val-acc)
   _ -> (bld, reverse id-acc, reverse val-acc)
 
 #[diverges]
 lower-handler-ops: AnfBuilder %1 -> CoreTerm -> List U64 -> (AnfBuilder, List U64)
 lower-handler-ops bld cur acc = case cur of
   CHandlerOperation _ _ _ _ body rest ->
-    let (bld1, bid) = lower-core-term bld body
-    in lower-handler-ops bld1 rest (Cons (u32-to-u64 (anf-node-id-raw bid)) acc)
+    let (bld1, bpack) = lower-core-term bld body
+    in lower-handler-ops bld1 rest (Cons (u32-to-u64 (unpack-nid-raw bpack)) acc)
   _ -> (bld, reverse acc)
 
 #[diverges]
-lower-core-term: AnfBuilder %1 -> CoreTerm -> (AnfBuilder, AnfNodeId)
+lower-core-term: AnfBuilder %1 -> CoreTerm -> (AnfBuilder, U64)
 lower-core-term bld raw =
   let tm = peel-erased raw
   in case tm of
     CLocal sp ty lid _ actuals ->
-      let
-        bld1 = bump-builder-local-nat bld lid
-        flg = (case actuals of Nil -> anf-hflag-plain-local; _ -> anf-hflag-none)
-        lid-u32 = wrapping-u64-to-u32 (nat-to-u64-clamped lid)
-      in emit-anf-leaf bld1 sp ty anf-tag-local flg 0 lid-u32 lid-u32 0 0
+      let flg = (case actuals of Nil -> anf-hflag-plain-local; _ -> anf-hflag-none)
+      in emit-anf-local bld sp ty lid flg
     CUse sp ty (GlobalSymbol name) role actuals ->
       let
-        (bld1, sid) = intern-in-builder bld name
         is-ctor = role == "constructor"
         tag = if is-ctor then anf-tag-ctor else anf-tag-global
         plain-flg = (case actuals of Nil -> anf-gflag-plain-use; _ -> anf-hflag-none)
         role-flg = if role == "foreign" then anf-gflag-foreign else if role == "operation" then anf-hflag-is-ev else anf-hflag-none
         flg = if is-ctor then anf-hflag-allocates else bit-or-u8 plain-flg role-flg
-      in emit-anf-leaf bld1 sp ty tag flg 0 sid sid 0 0
+      in emit-anf-use-leaf bld sp ty name tag flg
     CQualifiedUse sp ty (GlobalSymbol name) role _ evidence ->
-      let
-        (bld1, sid) = intern-in-builder bld name
-        is-ctor = role == "constructor"
+      let is-ctor = role == "constructor"
       in if is-ctor then
-        emit-anf-leaf bld1 sp ty anf-tag-ctor anf-hflag-allocates 0 sid sid 0 0
+        emit-anf-use-leaf bld sp ty name anf-tag-ctor anf-hflag-allocates
       else
         let
+          (bld1, sid) = intern-in-builder bld name
           n-ev = evidence-list-len-u16 evidence 0
           role-flg = if role == "foreign" then bit-or-u8 anf-gflag-qualified anf-gflag-foreign else anf-gflag-qualified
           (bld2, mono-sid, mono-argc) = case qualified-mono-spec name evidence of
@@ -613,23 +612,70 @@ lower-core-term bld raw =
       emit-anf-leaf bld sp ty anf-tag-lit anf-hflag-none 0 2 0 0 0
     CString sp ty _ ->
       emit-anf-leaf bld sp ty anf-tag-lit anf-hflag-none 0 3 0 0 0
+    CBytes sp ty _ ->
+      emit-anf-leaf bld sp ty anf-tag-lit anf-hflag-none 0 7 0 0 0
     CSymbol sp ty _ ->
       emit-anf-leaf bld sp ty anf-tag-lit anf-hflag-none 0 4 0 0 0
     CUnit sp ty ->
       emit-anf-leaf bld sp ty anf-tag-lit anf-hflag-none 0 5 0 0 0
     CApply sp ty _ _ ->
-      lower-flat-app bld sp ty tm
+      lower-flat-app bld sp ty tm Nil
     CApplyEff sp ty _ _ _ ->
-      lower-flat-app bld sp ty tm
+      lower-flat-app bld sp ty tm Nil
     CErasedApply sp ty _ _ _ ->
-      lower-flat-app bld sp ty tm
+      lower-flat-app bld sp ty tm Nil
+    CPrimitive sp ty "heap-global-handle" (CArgumentsEnd _) ->
+      emit-anf-leaf bld sp ty anf-tag-lit anf-hflag-none 0 0 0 0 0
+    CPrimitive sp ty "heap-ctor-in" (CArgument _ hd (CArgument _ inner (CArgumentsEnd _))) ->
+      let
+        (bld0, sub-start) = builder-cur-node-idx bld
+        (bld1, hpack) = lower-core-term bld0 hd
+        hraw = unpack-nid-raw hpack
+        inner0 = peel-erased inner
+      in case inner0 of
+        CTuple _ _ items ->
+          let
+            (bld2, item-ids) = lower-arg-chain bld1 items Nil
+            (bld3, rstart, rlen) = push-extra-in-builder bld2 item-ids
+            flg = bit-or-u8 anf-hflag-allocates anf-cflag-directed
+          in emit-anf-node-at bld3 sub-start sp ty anf-tag-ctor flg (wrapping-u64-to-u16 (u32-to-u64 rlen)) sym-raw-tuple rstart rlen hraw
+        CUse _ _ (GlobalSymbol name) "constructor" _ ->
+          let
+            (bld2, sid) = intern-in-builder bld1 name
+            flg = bit-or-u8 anf-hflag-allocates anf-cflag-directed
+          in emit-anf-node-at bld2 sub-start sp ty anf-tag-ctor flg 0 sid sid 0 hraw
+        CQualifiedUse _ _ (GlobalSymbol name) "constructor" _ _ ->
+          let
+            (bld2, sid) = intern-in-builder bld1 name
+            flg = bit-or-u8 anf-hflag-allocates anf-cflag-directed
+          in emit-anf-node-at bld2 sub-start sp ty anf-tag-ctor flg 0 sid sid 0 hraw
+        _ ->
+          let (chead, cargs, ev-spine) = collect-app-spine inner0 Nil False in
+          case constructor-name chead of
+            Some name ->
+              let
+                (bld2, sid) = intern-in-builder bld1 name
+                (bld3, ids) = lower-term-list bld2 cargs Nil
+                (bld4, offset, len) = push-extra-in-builder bld3 ids
+                ev-flg = if ev-spine then anf-hflag-is-ev else anf-hflag-none
+                flg = bit-or-u8 (bit-or-u8 anf-hflag-allocates anf-cflag-directed) ev-flg
+              in emit-anf-node-at bld4 sub-start sp ty anf-tag-ctor flg (wrapping-u64-to-u16 (u32-to-u64 len)) sid offset len hraw
+            None ->
+              let
+                (bld2, sid) = intern-in-builder bld1 "heap-ctor-in"
+                (bld3, ipack) = lower-core-term bld2 inner0
+                (bld4, rstart) = push-extra-two bld3 (u32-to-u64 hraw) (u32-to-u64 (unpack-nid-raw ipack))
+              in emit-anf-node-at bld4 sub-start sp ty anf-tag-prim anf-hflag-allocates 2 sid sid rstart 2
     CPrimitive sp ty op args ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
         (bld1, sid) = intern-in-builder bld0 op
         (bld2, arg-ids) = lower-arg-chain bld1 args Nil
         (bld3, rstart, rlen) = push-extra-in-builder bld2 arg-ids
-        prim-flg = if op == "thunk-force" && anf-row-can-yield (core-effects tm) then anf-hflag-is-ev else anf-hflag-none
+        prim-flg =
+          if op == "thunk-force" && anf-row-can-yield (core-effects tm) then anf-hflag-is-ev
+          else if op == "heap-promote-in" then anf-hflag-allocates
+          else anf-hflag-none
       in emit-anf-node-at bld3 sub-start sp ty anf-tag-prim prim-flg (wrapping-u64-to-u16 (u32-to-u64 rlen)) sid sid rstart rlen
     CTuple sp ty items ->
       let
@@ -641,187 +687,232 @@ lower-core-term bld raw =
       let
         (bld0, sub-start) = builder-cur-node-idx bld
         bld1 = bump-builder-local-nat bld0 lid
-        (bld2, rid) = lower-core-term bld1 rhs
-        (bld3, bid) = lower-core-term bld2 body
-      in emit-anf-node-at bld3 sub-start sp ty anf-tag-let anf-hflag-none 2 (wrapping-u64-to-u32 (nat-to-u64-clamped lid)) (anf-node-id-raw rid) (anf-node-id-raw bid) 0
+        (bld2, rpack) = lower-core-term bld1 rhs
+        (bld3, bpack) = lower-core-term bld2 body
+      in emit-anf-node-at bld3 sub-start sp ty anf-tag-let anf-hflag-none 2 (wrapping-u64-to-u32 (nat-to-u64-clamped lid)) (unpack-nid-raw rpack) (unpack-nid-raw bpack) 0
     CRecursiveFunctions sp ty binds body ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
         (bld1, bind-lids, bind-vids) = lower-rec-chain bld0 binds Nil Nil
-        (bld2, bid) = lower-core-term bld1 body
+        (bld2, bpack) = lower-core-term bld1 body
         (bld3, lstart, _) = push-extra-in-builder bld2 bind-lids
         (bld4, vstart, vlen) = push-extra-in-builder bld3 bind-vids
-      in emit-anf-node-at bld4 sub-start sp ty anf-tag-join anf-hflag-none (wrapping-u64-to-u16 (u32-to-u64 vlen)) lstart (anf-node-id-raw bid) vstart vlen
+      in emit-anf-node-at bld4 sub-start sp ty anf-tag-join anf-hflag-none (wrapping-u64-to-u16 (u32-to-u64 vlen)) lstart (unpack-nid-raw bpack) vstart vlen
     CRecursiveValues sp ty _ binds body ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
         (bld1, bind-lids, bind-vids) = lower-rec-chain bld0 binds Nil Nil
-        (bld2, bid) = lower-core-term bld1 body
+        (bld2, bpack) = lower-core-term bld1 body
         (bld3, lstart, _) = push-extra-in-builder bld2 bind-lids
         (bld4, vstart, vlen) = push-extra-in-builder bld3 bind-vids
-      in emit-anf-node-at bld4 sub-start sp ty anf-tag-join anf-hflag-allocates (wrapping-u64-to-u16 (u32-to-u64 vlen)) lstart (anf-node-id-raw bid) vstart vlen
+      in emit-anf-node-at bld4 sub-start sp ty anf-tag-join anf-hflag-allocates (wrapping-u64-to-u16 (u32-to-u64 vlen)) lstart (unpack-nid-raw bpack) vstart vlen
     CIf sp ty cond yes no ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, cid) = lower-core-term bld0 cond
-        (bld2, yid) = lower-core-term bld1 yes
-        (bld3, nid) = lower-core-term bld2 no
-      in emit-anf-node-at bld3 sub-start sp ty anf-tag-if anf-hflag-none 3 0 (anf-node-id-raw cid) (anf-node-id-raw yid) (anf-node-id-raw nid)
+        (bld1, cpack) = lower-core-term bld0 cond
+        (bld2, ypack) = lower-core-term bld1 yes
+        (bld3, npack) = lower-core-term bld2 no
+      in emit-anf-node-at bld3 sub-start sp ty anf-tag-if anf-hflag-none 3 0 (unpack-nid-raw cpack) (unpack-nid-raw ypack) (unpack-nid-raw npack)
     CCase sp ty scrut alts ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, sid) = lower-core-term bld0 scrut
+        (bld1, spack) = lower-core-term bld0 scrut
         (bld2, arm-ids) = lower-alt-chain bld1 alts Nil
         (bld3, rstart, rlen) = push-extra-in-builder bld2 arm-ids
-      in emit-anf-node-at bld3 sub-start sp ty anf-tag-switch anf-hflag-none (wrapping-u64-to-u16 (u32-to-u64 rlen)) 0 (anf-node-id-raw sid) rstart rlen
+      in emit-anf-node-at bld3 sub-start sp ty anf-tag-switch anf-hflag-none (wrapping-u64-to-u16 (u32-to-u64 rlen)) 0 (unpack-nid-raw spack) rstart rlen
     CLambda sp ty pat body ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        bld1 = bump-builder-max-local bld0 pat
-        binders = reverse (pattern-binder-words pat Nil)
-        (bld2, bstart, blen) = push-extra-in-builder bld1 binders
-        (bld3, bid) = lower-core-term bld2 body
-      in emit-anf-node-at bld3 sub-start sp ty anf-tag-lambda anf-hflag-allocates 1 0 (anf-node-id-raw bid) bstart blen
+        (bld2, bstart, blen) = case pat of
+          CPWild _ _ -> (bld0, 0, 0)
+          CPVar _ _ id _ ->
+            let (bx, bs) = push-extra-one-and-bump bld0 (nat-to-u64-clamped id)
+            in (bx, bs, 1)
+          _ -> push-pattern-binders-and-bump bld0 pat
+        (bld3, bpack) = lower-core-term bld2 body
+      in emit-anf-node-at bld3 sub-start sp ty anf-tag-lambda anf-hflag-allocates 1 0 (unpack-nid-raw bpack) bstart blen
     CSpawn sp ty scope body ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, sid) = lower-core-term bld0 scope
-        (bld2, bid) = lower-core-term bld1 body
-      in emit-anf-node-at bld2 sub-start sp ty anf-tag-region anf-hflag-is-spawn 2 0 (anf-node-id-raw sid) (anf-node-id-raw bid) 0
+        (bld1, spack) = lower-core-term bld0 scope
+        (bld2, bpack) = lower-core-term bld1 body
+      in emit-anf-node-at bld2 sub-start sp ty anf-tag-region anf-hflag-is-spawn 2 0 (unpack-nid-raw spack) (unpack-nid-raw bpack) 0
     CJoin sp ty scope hs ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, sid) = lower-core-term bld0 scope
+        (bld1, spack) = lower-core-term bld0 scope
         (bld2, hid-list) = lower-arg-chain bld1 hs Nil
         (bld3, rstart, rlen) = push-extra-in-builder bld2 hid-list
-      in emit-anf-node-at bld3 sub-start sp ty anf-tag-region anf-hflag-is-spawn (wrapping-u64-to-u16 (u32-to-u64 rlen)) 1 (anf-node-id-raw sid) rstart rlen
+      in emit-anf-node-at bld3 sub-start sp ty anf-tag-region anf-hflag-is-spawn (wrapping-u64-to-u16 (u32-to-u64 rlen)) 1 (unpack-nid-raw spack) rstart rlen
     CScope sp ty _ _ body ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, bid) = lower-core-term bld0 body
-      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 2 (anf-node-id-raw bid) 0 0
+        (bld1, bpack) = lower-core-term bld0 body
+      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 2 (unpack-nid-raw bpack) 0 0
     CMemoScope sp ty _ body ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, bid) = lower-core-term bld0 body
-      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 3 (anf-node-id-raw bid) 0 0
+        (bld1, bpack) = lower-core-term bld0 body
+      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 3 (unpack-nid-raw bpack) 0 0
     CWith sp ty _ val body ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, vid) = lower-core-term bld0 val
-        (bld2, bid) = lower-core-term bld1 body
-      in emit-anf-node-at bld2 sub-start sp ty anf-tag-let anf-hflag-none 2 no-local-u32 (anf-node-id-raw vid) (anf-node-id-raw bid) 0
+        (bld1, vpack) = lower-core-term bld0 val
+        (bld2, bpack) = lower-core-term bld1 body
+      in emit-anf-node-at bld2 sub-start sp ty anf-tag-let anf-hflag-none 2 no-local-u32 (unpack-nid-raw vpack) (unpack-nid-raw bpack) 0
     CHandler sp ty ret ops ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, rid) = lower-core-term bld0 ret
+        (bld1, rpack) = lower-core-term bld0 ret
         (bld2, op-ids) = lower-handler-ops bld1 ops Nil
         (bld3, rstart, rlen) = push-extra-in-builder bld2 op-ids
-      in emit-anf-node-at bld3 sub-start sp ty anf-tag-region anf-hflag-allocates (wrapping-u64-to-u16 (u32-to-u64 rlen)) 4 (anf-node-id-raw rid) rstart rlen
+      in emit-anf-node-at bld3 sub-start sp ty anf-tag-region anf-hflag-allocates (wrapping-u64-to-u16 (u32-to-u64 rlen)) 4 (unpack-nid-raw rpack) rstart rlen
     CHandle sp ty _ _ body h ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, bid) = lower-core-term bld0 body
-        (bld2, hid) = lower-core-term bld1 h
+        (bld1, bpack) = lower-core-term bld0 body
+        (bld2, hpack) = lower-core-term bld1 h
         ev-flg = if handler-is-evidence h then anf-hflag-is-ev else anf-hflag-none
-      in emit-anf-node-at bld2 sub-start sp ty anf-tag-region ev-flg 2 5 (anf-node-id-raw bid) (anf-node-id-raw hid) 0
+      in emit-anf-node-at bld2 sub-start sp ty anf-tag-region ev-flg 2 5 (unpack-nid-raw bpack) (unpack-nid-raw hpack) 0
     CDecision sp ty _ cond ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, cid) = lower-core-term bld0 cond
-      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 6 (anf-node-id-raw cid) 0 0
+        (bld1, cpack) = lower-core-term bld0 cond
+      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 6 (unpack-nid-raw cpack) 0 0
     CPolyIntro sp ty _ body ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, bid) = lower-core-term bld0 body
-      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 7 (anf-node-id-raw bid) 0 0
+        (bld1, bpack) = lower-core-term bld0 body
+      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 7 (unpack-nid-raw bpack) 0 0
     CPolyElim sp ty body _ ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, bid) = lower-core-term bld0 body
-      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 7 (anf-node-id-raw bid) 0 0
+        (bld1, bpack) = lower-core-term bld0 body
+      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 7 (unpack-nid-raw bpack) 0 0
     CQualIntro sp ty _ body ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, bid) = lower-core-term bld0 body
-      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 7 (anf-node-id-raw bid) 0 0
+        (bld1, bpack) = lower-core-term bld0 body
+      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 7 (unpack-nid-raw bpack) 0 0
     CQualElim sp ty body _ ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, bid) = lower-core-term bld0 body
-      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 7 (anf-node-id-raw bid) 0 0
+        (bld1, bpack) = lower-core-term bld0 body
+      in emit-anf-node-at bld1 sub-start sp ty anf-tag-region anf-hflag-none 1 7 (unpack-nid-raw bpack) 0 0
     CGuard sp ty g body ->
       let
         (bld0, sub-start) = builder-cur-node-idx bld
-        (bld1, gid) = lower-core-term bld0 g
-        (bld2, bid) = lower-core-term bld1 body
-      in emit-anf-node-at bld2 sub-start sp ty anf-tag-if anf-hflag-none 2 1 (anf-node-id-raw gid) (anf-node-id-raw bid) 0
+        (bld1, gpack) = lower-core-term bld0 g
+        (bld2, bpack) = lower-core-term bld1 body
+      in emit-anf-node-at bld2 sub-start sp ty anf-tag-if anf-hflag-none 2 1 (unpack-nid-raw gpack) (unpack-nid-raw bpack) 0
     other ->
       emit-anf-leaf bld (Span 0 0 1 1) (core-type other) anf-tag-lit anf-hflag-none 0 6 0 0 0
 
+-- Descending into a long right-nested constructor chain (notably a
+-- list) used to keep an old builder live at every depth. Its next write
+-- could copy entire columns. Retain only the information for the parent
+-- node, then emit parents in post-order after the final child.
+data PendingCtor
+  | PendingCtor: U32 -> Span -> UType -> U8 -> U32 -> U32 -> PendingCtor
+
+finish-ctors: AnfBuilder %1 -> U64 -> List PendingCtor -> (AnfBuilder, U64)
+finish-ctors bld child-pack pending = case pending of
+  Nil -> (bld, child-pack)
+  Cons (PendingCtor start sp ty flags sid first-raw) rest ->
+    let (next, offset) = push-extra-two bld (u32-to-u64 first-raw) (u32-to-u64 (unpack-nid-raw child-pack))
+        (done, parent) = emit-anf-node-at next start sp ty anf-tag-ctor flags 2 sid offset 2 0
+    in finish-ctors done parent rest
+
+constructor-name: CoreTerm -> Option String
+constructor-name head = case head of
+  CUse _ _ (GlobalSymbol name) "constructor" _ -> Some name
+  CQualifiedUse _ _ (GlobalSymbol name) "constructor" _ _ -> Some name
+  _ -> None
+
 #[diverges]
-lower-flat-app: AnfBuilder %1 -> Span -> UType -> CoreTerm -> (AnfBuilder, AnfNodeId)
-lower-flat-app bld sp ty tm =
-  let
-    (bld0, sub-start) = builder-cur-node-idx bld
-    (head, args, ev-spine) = collect-app-spine tm Nil False
-    ev-flg = if ev-spine then anf-hflag-is-ev else anf-hflag-none
-  in case head of
-    CUse _ _ (GlobalSymbol name) "constructor" _ ->
-      let
-        (bld1, sid) = intern-in-builder bld0 name
-        (bld2, arg-ids) = lower-term-list bld1 args Nil
-        (bld3, rstart, rlen) = push-extra-in-builder bld2 arg-ids
-      in emit-anf-node-at bld3 sub-start sp ty anf-tag-ctor (bit-or-u8 anf-hflag-allocates ev-flg) (wrapping-u64-to-u16 (u32-to-u64 rlen)) sid rstart rlen 0
-    CQualifiedUse _ _ (GlobalSymbol name) "constructor" _ _ ->
-      let
-        (bld1, sid) = intern-in-builder bld0 name
-        (bld2, arg-ids) = lower-term-list bld1 args Nil
-        (bld3, rstart, rlen) = push-extra-in-builder bld2 arg-ids
-      in emit-anf-node-at bld3 sub-start sp ty anf-tag-ctor (bit-or-u8 anf-hflag-allocates ev-flg) (wrapping-u64-to-u16 (u32-to-u64 rlen)) sid rstart rlen 0
-    _ ->
-      let
-        (bld1, fn-id) = lower-core-term bld0 head
-        (bld2, arg-ids) = lower-term-list bld1 args Nil
-        (bld3, rstart, rlen) = push-extra-in-builder bld2 arg-ids
-      in emit-anf-node-at bld3 sub-start sp ty anf-tag-app ev-flg (wrapping-u64-to-u16 (u32-to-u64 rlen)) 0 (anf-node-id-raw fn-id) rstart rlen
+lower-flat-app: AnfBuilder %1 -> Span -> UType -> CoreTerm -> List PendingCtor -> (AnfBuilder, U64)
+lower-flat-app bld sp ty tm pending =
+  let (bld0, sub-start) = builder-cur-node-idx bld
+      (head, args, ev-spine) = collect-app-spine tm Nil False
+      ev-flg = if ev-spine then anf-hflag-is-ev else anf-hflag-none
+  in case constructor-name head of
+    Some name ->
+      let (bld1, sid) = intern-in-builder bld0 name
+          flags = bit-or-u8 anf-hflag-allocates ev-flg
+      in case args of
+        Nil ->
+          let (done, id) = emit-anf-node-at bld1 sub-start sp ty anf-tag-ctor flags 0 sid 0 0 0
+          in finish-ctors done id pending
+        Cons first Nil ->
+          let (bld2, p1) = lower-core-term bld1 first
+              (bld3, offset) = push-extra-one bld2 (u32-to-u64 (unpack-nid-raw p1))
+              (done, id) = emit-anf-node-at bld3 sub-start sp ty anf-tag-ctor flags 1 sid offset 1 0
+          in finish-ctors done id pending
+        Cons first (Cons second Nil) ->
+          let (bld2, p1) = lower-core-term bld1 first
+              stack = Cons (PendingCtor sub-start sp ty flags sid (unpack-nid-raw p1)) pending
+              child = peel-erased second
+          in case child of
+            CApply s t _ _ -> lower-flat-app bld2 s t child stack
+            CApplyEff s t _ _ _ -> lower-flat-app bld2 s t child stack
+            CErasedApply s t _ _ _ -> lower-flat-app bld2 s t child stack
+            _ -> let (done, id) = lower-core-term bld2 child in finish-ctors done id stack
+        _ ->
+          let (bld2, ids) = lower-term-list bld1 args Nil
+              (bld3, offset, len) = push-extra-in-builder bld2 ids
+              (done, id) = emit-anf-node-at bld3 sub-start sp ty anf-tag-ctor flags (wrapping-u64-to-u16 (u32-to-u64 len)) sid offset len 0
+          in finish-ctors done id pending
+    None ->
+      let (bld1, fn-pack) = lower-core-term bld0 head
+          fn-raw = unpack-nid-raw fn-pack
+      in case args of
+        Nil ->
+          let (done, id) = emit-anf-node-at bld1 sub-start sp ty anf-tag-app ev-flg 0 0 fn-raw 0 0
+          in finish-ctors done id pending
+        Cons first Nil ->
+          let (bld2, p1) = lower-core-term bld1 first
+              (bld3, offset) = push-extra-one bld2 (u32-to-u64 (unpack-nid-raw p1))
+              (done, id) = emit-anf-node-at bld3 sub-start sp ty anf-tag-app ev-flg 1 0 fn-raw offset 1
+          in finish-ctors done id pending
+        Cons first (Cons second Nil) ->
+          let (bld2, p1) = lower-core-term bld1 first
+              (bld3, p2) = lower-core-term bld2 second
+              (bld4, offset) = push-extra-two bld3 (u32-to-u64 (unpack-nid-raw p1)) (u32-to-u64 (unpack-nid-raw p2))
+              (done, id) = emit-anf-node-at bld4 sub-start sp ty anf-tag-app ev-flg 2 0 fn-raw offset 2
+          in finish-ctors done id pending
+        _ ->
+          let (bld2, ids) = lower-term-list bld1 args Nil
+              (bld3, offset, len) = push-extra-in-builder bld2 ids
+              (done, id) = emit-anf-node-at bld3 sub-start sp ty anf-tag-app ev-flg (wrapping-u64-to-u16 (u32-to-u64 len)) 0 fn-raw offset len
+          in finish-ctors done id pending
 
 -- Encode runtime parameter descriptors (`3` U64 words per non-erased pattern:
 -- `[top_var_id, binders_start, binders_len]`) into `ab-extra-pool`.
 encode-clause-params: AnfBuilder %1 -> List CorePattern -> U16 -> List U64 -> (AnfBuilder, U16, List U64)
 encode-clause-params bld pats count triples-rev = case pats of
   Nil -> (bld, count, reverse triples-rev)
-  Cons p rest ->
-    let bld1 = bump-builder-max-local bld p
-    in if is-erased-pat p then
-      encode-clause-params bld1 rest count triples-rev
-    else
-      let
-        top-id = u32-to-u64 (pattern-top-var-u32 p)
-        binders = reverse (pattern-binder-words p Nil)
-        (bld2, bstart, blen) = push-extra-in-builder bld1 binders
-        acc1 = Cons (u32-to-u64 blen) (Cons (u32-to-u64 bstart) (Cons top-id triples-rev))
-      in encode-clause-params bld2 rest (wrapping-add-u16 count 1) acc1
+  Cons p rest -> (case p of
+    CPProof _ _ _ _ -> encode-clause-params bld rest count triples-rev
+    CPErasedValue _ _ _ _ -> encode-clause-params bld rest count triples-rev
+    CPVar _ _ id _ ->
+      let w = nat-to-u64-clamped id
+          (bld1, bstart) = push-extra-one-and-bump bld w
+          acc1 = Cons 1 (Cons (u32-to-u64 bstart) (Cons (u32-to-u64 (wrapping-u64-to-u32 w)) triples-rev))
+      in encode-clause-params bld1 rest (wrapping-add-u16 count 1) acc1
+    CPWild _ _ ->
+      let acc1 = Cons 0 (Cons 0 (Cons (u32-to-u64 no-local-u32) triples-rev))
+      in encode-clause-params bld rest (wrapping-add-u16 count 1) acc1
+    _ ->
+      let top-id = u32-to-u64 (pattern-top-var-u32 p)
+          (bld1, bstart, blen) = push-pattern-binders-and-bump bld p
+          acc1 = Cons (u32-to-u64 blen) (Cons (u32-to-u64 bstart) (Cons top-id triples-rev))
+      in encode-clause-params bld1 rest (wrapping-add-u16 count 1) acc1)
 
 push-clause-row: AnfBuilder %1 -> AnfClauseRow -> AnfBuilder
 push-clause-row bld row = case bld of
-  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
     let (cls1, _) = cbuild-push cls row
-    in AnfBuilder {
-      ab-syms = syms,
-      ab-types = tpool,
-      ab-headers = hdrs,
-      ab-type-col = tcol,
-      ab-a = ca,
-      ab-b = cb,
-      ab-extra = ce,
-      ab-sub-start = csub,
-      ab-spans = spans,
-      ab-extra-pool = epool,
-      ab-clauses = cls1,
-      ab-defs = defs,
-      ab-max-local = mloc,
-    }
+    in AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls1 defs mloc ncnt
 
 lower-clauses: AnfBuilder %1 -> Span -> List CoreClause -> U16 -> U16 -> List U64 -> (AnfBuilder, U16, U16, List U64)
 lower-clauses bld def-sp clauses ar0 cl-count acc = case clauses of
@@ -830,36 +921,47 @@ lower-clauses bld def-sp clauses ar0 cl-count acc = case clauses of
     let
       (bld1, param-count, param-triples) = encode-clause-params bld pats 0 Nil
       (bld2, pstart, _) = push-extra-in-builder bld1 param-triples
-      (bld3, bid) = lower-core-term bld2 body
-      (bld4, bty-id) = intern-type-in-builder bld3 (core-type body)
+      (bld3, bpack) = lower-core-term bld2 body
+      bid-raw = unpack-nid-raw bpack
+      (bld4, bty-id) =
+        if is-peeled-wrapper body then intern-type-in-builder bld3 (core-type body)
+        else (bld3, unpack-tid bpack)
       crow = AnfClauseRow {
-        acl-body-root = anf-node-id-raw bid,
+        acl-body-root = bid-raw,
         acl-body-type = type-id-raw bty-id,
         acl-param-start = pstart,
         acl-param-count = u32-to-u64-low32 param-count,
       }
       bld5 = push-clause-row bld4 crow
       chosen-ar = if eq-u16 cl-count 0 then param-count else if gt-u16 param-count ar0 then param-count else ar0
-    in lower-clauses bld5 def-sp rest chosen-ar (wrapping-add-u16 cl-count 1) (Cons (u32-to-u64 (anf-node-id-raw bid)) acc)
+    in lower-clauses bld5 def-sp rest chosen-ar (wrapping-add-u16 cl-count 1) (Cons (u32-to-u64 bid-raw) acc)
 
 u32-to-u64-low32: U16 -> U32
 u32-to-u64-low32 w = wrapping-u64-to-u32 (u16-to-u64 w)
 
-compute-def-flags: SymPool -> U32 -> CoreDefinition -> U16 -> U16
-compute-def-flags syms name-sym d first-arity = case d of
-  CoreDefinition _ _ _ openings givens _ clauses ->
+compute-def-flags: HashMap String Bool -> CoreDefinition -> U16 -> U16
+compute-def-flags closed d first-arity = case d of
+  CoreDefinition _ name _ openings givens _ clauses ->
     let
       no-givens = (case givens of Nil -> True; _ -> False)
       no-openings = (case openings of Nil -> True; _ -> False)
       has-clause = (case clauses of Cons _ _ -> True; Nil -> False)
       pure-open = if no-givens && no-openings && has-clause then adef-flag-pure-openings else 0
-      is-main-or-proxy = sym-pool-has-flag-u32 syms name-sym (bit-or-u16 sflag-main-entry sflag-proxy-step)
+      is-main-or-proxy = sym-is-main-or-proxy name
       single-stage = case clauses of
         Cons (CoreClause _ pats _) _ -> borrow-single-stage-pats pats False
         Nil -> False
+      -- A closed instance method has one implicit self dictionary.
+      -- RuntimeIr binds it as KnownSelf, so it occupies no argument
+      -- slot. Keep other givens and the pure-openings flag unchanged.
+      only-self = case givens of
+        Cons _ Nil -> case hash-map/lookup (d.name) closed of
+          Some True -> True
+          _ -> False
+        _ -> False
       borrow-ok =
         bool/not is-main-or-proxy
-          && no-givens
+          && (no-givens || only-self)
           && has-clause
           && all-erased-openings-core openings
           && single-stage
@@ -869,25 +971,11 @@ compute-def-flags syms name-sym d first-arity = case d of
 
 reset-builder-max-local: AnfBuilder %1 -> AnfBuilder
 reset-builder-max-local bld = case bld of
-  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs _ ->
-    AnfBuilder {
-      ab-syms = syms,
-      ab-types = tpool,
-      ab-headers = hdrs,
-      ab-type-col = tcol,
-      ab-a = ca,
-      ab-b = cb,
-      ab-extra = ce,
-      ab-sub-start = csub,
-      ab-spans = spans,
-      ab-extra-pool = epool,
-      ab-clauses = cls,
-      ab-defs = defs,
-      ab-max-local = 0,
-    }
+  AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs _ ncnt ->
+    AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs 0 ncnt
 
-lower-one-def: AnfBuilder %1 -> CoreDefinition -> AnfBuilder
-lower-one-def bld d = case d of
+lower-one-def: HashMap String Bool -> AnfBuilder %1 -> CoreDefinition -> AnfBuilder
+lower-one-def closed bld d = case d of
   CoreDefinition def-sp def-name def-scheme _ _ _ def-clauses ->
     let
       def-ty = scheme-body def-scheme
@@ -898,40 +986,29 @@ lower-one-def bld d = case d of
       first-arity = case def-clauses of
         Cons (CoreClause _ pats _) _ -> count-non-erased-u16 pats 0
         Nil -> 0
-      (bld4, root-nid) = case clause-roots of
-        Nil -> emit-anf-leaf bld3 def-sp def-ty anf-tag-lit anf-hflag-none 0 5 0 0 0
-        Cons single Nil -> (bld3, AnfNodeId (wrapping-u64-to-u32 single))
+      (bld4, root-raw) = case clause-roots of
+        Nil ->
+          let (bx, rpack) = emit-anf-leaf bld3 def-sp def-ty anf-tag-lit anf-hflag-none 0 5 0 0 0
+          in (bx, unpack-nid-raw rpack)
+        Cons single Nil -> (bld3, wrapping-u64-to-u32 single)
         many ->
           let (bld-ex, rstart, rlen) = push-extra-in-builder bld3 many
-          in emit-anf-node-at bld-ex start-idx def-sp def-ty anf-tag-switch anf-hflag-none (wrapping-u64-to-u16 (u32-to-u64 rlen)) 1 0 rstart rlen
+              (bx, rpack) = emit-anf-node-at bld-ex start-idx def-sp def-ty anf-tag-switch anf-hflag-none (wrapping-u64-to-u16 (u32-to-u64 rlen)) 1 0 rstart rlen
+          in (bx, unpack-nid-raw rpack)
     in case bld4 of
-      AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ->
+      AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs mloc ncnt ->
         let
-          dflags = compute-def-flags syms name-sym d first-arity
+          dflags = compute-def-flags closed d first-arity
           row = AnfDefRow {
             adef-name-sym = name-sym,
             adef-start-node = start-idx,
-            adef-root-node = anf-node-id-raw root-nid,
+            adef-root-node = root-raw,
             adef-arity-max-local = pack-u16-pair arity mloc,
             adef-clause-start = clause-start,
             adef-clause-len-flags = pack-u16-pair clause-len dflags,
           }
           (defs1, _) = cbuild-push defs row
-        in AnfBuilder {
-          ab-syms = syms,
-          ab-types = tpool,
-          ab-headers = hdrs,
-          ab-type-col = tcol,
-          ab-a = ca,
-          ab-b = cb,
-          ab-extra = ce,
-          ab-sub-start = csub,
-          ab-spans = spans,
-          ab-extra-pool = epool,
-          ab-clauses = cls,
-          ab-defs = defs1,
-          ab-max-local = 0,
-        }
+        in AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls defs1 0 ncnt
 
 count-non-erased-u16: List CorePattern -> U16 -> U16
 count-non-erased-u16 pats acc = case pats of
@@ -940,10 +1017,10 @@ count-non-erased-u16 pats acc = case pats of
     let next = if is-erased-pat p then acc else wrapping-add-u16 acc 1
     in count-non-erased-u16 rest next
 
-lower-def-list: AnfBuilder %1 -> List CoreDefinition -> AnfBuilder
-lower-def-list bld defs = case defs of
+lower-def-list: HashMap String Bool -> AnfBuilder %1 -> List CoreDefinition -> AnfBuilder
+lower-def-list closed bld defs = case defs of
   Nil -> bld
-  Cons d rest -> lower-def-list (lower-one-def bld d) rest
+  Cons d rest -> lower-def-list closed (lower-one-def closed bld d) rest
 
 list-len-u64: forall a. List a -> U64 -> U64
 list-len-u64 xs acc = case xs of
@@ -952,17 +1029,17 @@ list-len-u64 xs acc = case xs of
 
 -- | Lower a list of `CoreDefinition`s in one post-order pass into
 -- `(SymPool, TypePool, AnfSlab)`.
-lower-core-defs-to-anf: List CoreDefinition -> (SymPool, TypePool, AnfSlab)
-lower-core-defs-to-anf defs =
+lower-core-defs-to-anf: HashMap String Bool -> List CoreDefinition -> (SymPool, TypePool, AnfSlab)
+lower-core-defs-to-anf closed defs =
   let
     n-defs = list-len-u64 defs 0
     cap-defs = if eq-u64 n-defs 0 then 16 else n-defs
-    cap-nodes = wrapping-mul-u64 cap-defs 16
+    cap-nodes = wrapping-mul-u64 cap-defs 64
     bld0 = anf-builder-with-capacity cap-defs (if eq-u64 cap-nodes 0 then 256 else cap-nodes)
-    done = lower-def-list bld0 defs
+    done = lower-def-list closed bld0 defs
   in case done of
-    AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls def-rows _ ->
-      (syms, tpool, AnfSlab {
+    AnfBuilder syms tpool hdrs tcol ca cb ce csub spans epool cls def-rows _ _ ->
+      (freeze-symbols syms, freeze-types tpool, AnfSlab {
         anf-headers = freeze-col hdrs,
         anf-types = freeze-col tcol,
         anf-a = freeze-col ca,
@@ -970,7 +1047,7 @@ lower-core-defs-to-anf defs =
         anf-extra = freeze-col ce,
         anf-sub-start = freeze-col csub,
         anf-spans = freeze-col spans,
-        anf-extra-pool = epool,
+        anf-extra-pool = freeze-extra epool,
         anf-clauses = freeze-col cls,
         anf-defs = freeze-col def-rows,
       })

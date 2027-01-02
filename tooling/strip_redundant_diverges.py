@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Remove `#[diverges]` markers the checker proves it does not need.
 
-The seed warns when a `#[diverges]` definition is proved terminating
-(`redundant-diverges`). This reads those warnings for the base library and
+The compiler reports an error when a `#[diverges]` definition is proved terminating
+(`E-REDUNDANT-DIVERGES`). This reads diagnostics, including legacy warnings, for the base library and
 deletes the markers, then checks again: a caller is only redundant once the
 definitions it calls are, so the removal runs to a fixed point.
 
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MARKER = "#[diverges]"
-REDUNDANT = re.compile(r"warning: `#\[diverges\]` on `([^`]+)` in `([^`]+)` is redundant")
+REDUNDANT = re.compile(r"(?:warning|E-REDUNDANT-DIVERGES): `#\[diverges\]` on `([^`]+)` in `([^`]+)` is redundant")
 FAILED_IN = re.compile(r"\(in cinch/stdlib/(.+)\.cinch\)")
 NAMED = re.compile(r"`([^`]+)`")
 
@@ -130,7 +130,7 @@ def main() -> int:
     removed = 0
     for round_number in range(args.max_rounds):
         status, log = check(args.cinch, modules)
-        if status != 0:
+        if status != 0 and not REDUNDANT.search(log):
             errors = [line for line in log.splitlines() if line.startswith("cinch:")]
             first = errors[0] if errors else log.strip().splitlines()[-1] if log.strip() else "no output"
             where = FAILED_IN.search(first)

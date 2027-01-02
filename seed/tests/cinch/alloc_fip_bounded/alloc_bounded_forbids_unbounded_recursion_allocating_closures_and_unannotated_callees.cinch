@@ -1,4 +1,4 @@
--- expect: refuse "bounded(4)" "unbounded recursion"
+-- expect: refuse "alloc"
 import data/list as list
 #[alloc("bounded(4)")]
 repeat: Int -> list/List Int

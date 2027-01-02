@@ -8,7 +8,7 @@ on x86_64 Linux, arm64 Linux and arm64 macOS.
 
 | Target | Work included |
 | --- | --- |
-| `//:diagnostics` | Compiler layout and bootstrap driver tests |
+| `//:diagnostics` | Compiler layout, checkout runtime unit and allocator tests, and bootstrap driver tests |
 | `//:pins` | Platform check, pinned compilers and runtime |
 | `//:ladder` | Pins and the checked bootstrap ladder |
 | `//:native` | Ladder, seven tool crates, Stage 3 LSP and model CLI |
@@ -20,6 +20,9 @@ on x86_64 Linux, arm64 Linux and arm64 macOS.
 | `//:web` | Registry, website and hosting |
 | `//:ci` | Package and web for the current host |
 | `//:publication-tests` | Offline tests for the publication tool |
+
+The hosted macOS VM lacks an OpenCL GPU. Its checkout runtime suite
+excludes the two tests that require that device. Local runs include them.
 
 Inspect dependencies with `buck2 uquery 'deps(//:ci)'`. The rule in
 pipeline.bzl walks dependencies in declaration order and removes repeated

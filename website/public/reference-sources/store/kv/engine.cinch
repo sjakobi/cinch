@@ -34,8 +34,8 @@ import engine/simd/scan
 import engine/timer
 import engine/types
 import prim/atomic
-import store/wal/format
 import store/wal/engine (DiskOps, Engine, RecoveryReport, append-dma, recover-with)
+import store/wal/format
 
 -- SwissTable sentinels, status codes & WAL AOF opcodes
 export ctrl-empty, ctrl-deleted, invalid-off
@@ -328,7 +328,6 @@ data Shard = {
   kv-pad: U16,
   -- | Integrated 4-level hierarchical `TimerWheel` for O(1) TTL scheduling.
   kv-timers: Wheel,
-
 }
 -- | 16-byte register-fit POD result of `kv-shard-get` (`#[no-alloc]`).
 #[repr(C, value)]
@@ -343,7 +342,6 @@ data GetResult = {
   kv-val-len: U32,
   -- | Direct raw DMA address of the value bytes inside the shard arena.
   kv-val-addr: I64,
-
 }
 -- | 16-byte register-fit POD result for integer operations (`INCR`/`DECR`/`TTL`).
 #[repr(C, value)]
@@ -358,7 +356,6 @@ data IntResult = {
   kv-int-pad2: U32,
   -- | Resulting signed 64-bit integer value.
   kv-int-val: I64,
-
 }
 -- | Internal 12-byte POD probe outcome for SwissTable insert/upsert.
 #[repr(C, value)]
@@ -371,7 +368,6 @@ data ProbeInsertRes = {
   pi-pad: U16,
   -- | Target slot index (`kv-invalid-off` if table is full).
   pi-slot: U32,
-
 }
 -- | Construct a cache-miss `KvGetResult`.
 #[inline(always)]

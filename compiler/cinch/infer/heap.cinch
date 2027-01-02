@@ -1,0 +1,464 @@
+-- Destination-typed heap allocation (`In r a`, `place`, `in-heap`) and
+-- expression-level `#[allow(alloc)]` elaboration helpers for `infer/expr`.
+
+import cinch/ast
+import cinch/core/syntax (
+  CApply, CArgument, CArgumentsEnd, CCast, CForget, CIf, CLambda, CLet, CLocal, CPrimitive, CTuple,
+  CoreTerm, core-type
+)
+import cinch/elaboration (CheckedBinding, ConstructorFamilies, MkLocalBinding, primitive-type)
+import cinch/infer/context (RecordShape, TypeContext, context-kind, context-records, root-name)
+import cinch/infer/imports (expected-constructor, proof-branch, term-error)
+import cinch/infer/pattern (
+  expression-spine-valid, lookup-expression-value, record-value-arguments, scoped-let, subsume-term
+)
+import cinch/infer/record (
+  collection-list, lookup-value, record-construction-error, record-expression-fields,
+  record-expression-labels
+)
+import cinch/infer/singleton (
+  application-spine, fresh-tuple-elements, hint-application-result, proof-env-after-term
+)
+import cinch/infer/type-conv (domains, record-storage-name, record-typed-fields, result-type)
+import cinch/nominal (global-data-core-cons, global-data-core-list, global-data-core-nil)
+import cinch/type (arrow-shape, mono, scheme-body)
+import cinch/type/pretty (fresh-id)
+import cinch/type/subst (fresh-meta, normalize, same-shape, unify)
+import cinch/type/syntax (
+  KFun, KRegion, KRow, KType, Kind, Store, UApp, UArg, UCon, UEnd, UFun, UFunEff, UMeta, UPi,
+  UProofFun, URigid, URow, URowJoin, UTuple, UType, handle-type-parts, in-type, in-type-parts,
+  type-all-ids
+)
+import data/bool as bool
+import data/hash-map as hash-map
+import data/list (any, elem, map)
+import data/list as list
+import text/lex/token (Span)
+import text/scan (string-drop, string-split-on, string-starts-with, string-strip)
+
+export HeapHooks (..)
+export attr-allows-alloc, wrap-allow-alloc, is-heap-place-name, forget-in-any, poly-leaks-region
+export close-row-metas, infer-place, check-in-directed
+
+data HeapHooks = {
+  hh-infer: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> Store -> (CoreTerm, Store),
+  hh-check: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> UType -> Store -> (CoreTerm, Store),
+  hh-check-unrefined: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> UType -> Store -> (CoreTerm, Store),
+  hh-infer-collection: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Expr -> Bool -> Option UType -> Store -> (CoreTerm, Store),
+  hh-infer-record: list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> String -> Expr -> Option UType -> Store -> (CoreTerm, Store),
+}
+
+attr-allows-alloc: String -> Bool
+attr-allows-alloc attr =
+  if string-starts-with "allow:" attr then
+    let body = string-strip (string-drop 6 attr) in
+    body == "alloc" || elem "alloc" (map string-strip (string-split-on "," body))
+  else False
+
+wrap-allow-alloc: Span -> String -> CoreTerm -> CoreTerm
+wrap-allow-alloc sp attr term =
+  if attr-allows-alloc attr then
+    CPrimitive sp (core-type term) "allow-alloc" (CArgument sp term (CArgumentsEnd sp))
+  else term
+
+is-heap-place-name: String -> Bool
+is-heap-place-name name =
+  name == "i.mem$2fheap$2eplace"
+    || name == "m.mem$2fheap.place"
+    || name == "o.mem$2fheap.place"
+    || name == "mem/heap.place"
+
+is-list-cons-name: String -> Bool
+is-list-cons-name name =
+  name == global-data-core-cons
+    || name == "i.data$2flist$2e$3a"
+    || name == "m.data$2flist.$3a"
+    || name == "o.data$2flist.$3a"
+    || name == "data/list.:"
+
+#[diverges]
+forget-in-any: Span -> CoreTerm -> Store -> CoreTerm
+forget-in-any sp term st = case in-type-parts (normalize st (core-type term)) of
+  Some (_, carrier) -> forget-in-any sp (CForget sp carrier term) st
+  None -> term
+
+poly-leaks-region: list/List (Nat, UType) -> Store -> CoreTerm -> Bool
+poly-leaks-region pairs st body =
+  let res-ty = case body of
+        CLambda _ _ _ inner -> normalize st (core-type inner)
+        other -> normalize st (core-type other)
+      ids = type-all-ids res-ty
+  in any (\pair -> case pair of (_, URigid rid _ _ KRegion) -> elem rid ids; other -> False) pairs
+
+#[diverges]
+close-row-metas: Span -> UType -> Store -> Store
+close-row-metas sp row st = case normalize st row of
+  UMeta _ KRow -> unify sp row (URow UEnd) st
+  URowJoin a b -> close-row-metas sp b (close-row-metas sp a st)
+  other -> st
+
+handle-con-name: TypeContext -> String
+handle-con-name kinds = case context-kind "m.mem$2fheap.Handle" kinds of
+  Some _ -> "m.mem$2fheap.Handle"
+  None -> "i.mem$2fheap$2eHandle"
+
+handle-type-in: TypeContext -> UType -> UType
+handle-type-in kinds region = UApp (UCon (handle-con-name kinds) (KFun KRegion KType)) region
+
+find-region-handle-in: Span -> list/List CheckedBinding -> UType -> Store -> Option CoreTerm
+find-region-handle-in sp env norm-region st = case env of
+  [] -> None
+  (MkLocalBinding name sc id _) : rest ->
+    let ty = normalize st (scheme-body sc) in
+    case handle-type-parts ty of
+      Some r | same-shape (normalize st r) norm-region -> Some (CLocal sp ty id name [])
+      other -> find-region-handle-in sp rest norm-region st
+  _ : rest -> find-region-handle-in sp rest norm-region st
+
+find-region-handle: Span -> TypeContext -> list/List CheckedBinding -> UType -> Store -> Option CoreTerm
+find-region-handle sp kinds env region st =
+  let norm-region = normalize st region in
+  case find-region-handle-in sp env norm-region st of
+    Some h -> Some h
+    None ->
+      if same-shape norm-region (UCon "Global" KRegion) then
+        Some (CPrimitive sp (handle-type-in kinds (UCon "Global" KRegion)) "heap-global-handle" (CArgumentsEnd sp))
+      else None
+
+mk-heap-ctor-in: Span -> UType -> CoreTerm -> CoreTerm -> CoreTerm
+mk-heap-ctor-in sp region hd inner =
+  CPrimitive sp (in-type region (core-type inner)) "heap-ctor-in" (CArgument sp hd (CArgument sp inner (CArgumentsEnd sp)))
+
+mk-heap-promote-in: Span -> UType -> CoreTerm -> CoreTerm -> CoreTerm
+mk-heap-promote-in sp region hd inner =
+  CPrimitive sp (in-type region (core-type inner)) "heap-promote-in" (CArgument sp hd (CArgument sp inner (CArgumentsEnd sp)))
+
+expr-has-directed-tail: Expr -> Bool
+expr-has-directed-tail expr = case expr of
+  ECon _ _ _ -> True
+  EFamilyCon _ _ _ _ -> True
+  ETuple _ _ -> True
+  EList _ _ -> True
+  EMap _ _ -> True
+  ERecord _ _ _ -> True
+  EAttr _ _ inner -> expr-has-directed-tail inner
+  ELetScope _ inner -> expr-has-directed-tail inner
+  ELet _ _ inner -> expr-has-directed-tail inner
+  EIf _ _ yes no -> expr-has-directed-tail yes || expr-has-directed-tail no
+  EApp _ _ _ -> case application-spine expr [] of
+    (ECon _ _ _, _) -> True
+    (EFamilyCon _ _ _ _, _) -> True
+    (EVar _ op, [_, _]) | is-list-cons-name op -> True
+    _ -> False
+  _ -> False
+
+alts-has-directed-tail: Expr -> Bool
+alts-has-directed-tail alts = case alts of
+  EAlt _ _ body rest -> expr-has-directed-tail body || alts-has-directed-tail rest
+  EGuarded _ _ body -> expr-has-directed-tail body
+  _ -> False
+
+region-unifies-same: UType -> UType -> Store -> Bool
+region-unifies-same r1 r2 st =
+  let a = normalize st r1
+      b = normalize st r2
+  in same-shape a b || (case a of UMeta _ _ -> True; _ -> case b of UMeta _ _ -> True; _ -> False)
+
+#[diverges]
+infer-place: HeapHooks -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> Expr -> Expr -> Option UType -> Store -> (CoreTerm, Store)
+infer-place hooks classes kinds families env locals sp h-expr body-expr wanted st =
+  case hooks.hh-infer classes kinds families env locals h-expr st of
+    (h-term, s1) ->
+      let h-ty = normalize s1 (core-type h-term)
+          (region, s2) = case handle-type-parts h-ty of
+            Some r -> (normalize s1 r, s1)
+            None -> case fresh-meta KRegion s1 of
+              (r, sr) -> let su = unify (expr-span h-expr) h-ty (handle-type-in kinds r) sr in (normalize su r, su)
+          (inner-expected, s3) = case wanted of
+            Some exp ->
+              let norm-exp = normalize s2 exp in
+              case in-type-parts norm-exp of
+                Some (exp-r, exp-inner) ->
+                  let su = unify sp region exp-r s2 in
+                  (normalize su exp-inner, su)
+                None -> case norm-exp of
+                  UMeta _ KType -> fresh-meta KType s2
+                  other -> (norm-exp, s2)
+            None -> fresh-meta KType s2
+      in case h-term of
+        CLocal _ hty hid hname [] ->
+          let env2 = (MkLocalBinding hname (mono (normalize s3 hty)) hid (s3.level)) : env in
+          check-in-directed hooks True classes kinds families env2 locals body-expr (normalize s3 region) (normalize s3 inner-expected) s3
+        other ->
+          case fresh-id s3 of
+            (hid, s4) ->
+              let hty = normalize s4 (core-type h-term)
+                  env2 = (MkLocalBinding "#heap-handle" (mono hty) hid (s4.level)) : env in
+              case check-in-directed hooks True classes kinds families env2 locals body-expr (normalize s4 region) (normalize s4 inner-expected) s4 of
+                (res, s5) -> (CLet sp (core-type res) hid "#heap-handle" (mono hty) h-term res, s5)
+
+#[diverges]
+check-directed-ctor-args: HeapHooks -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> UType -> CoreTerm -> list/List Expr -> Store -> (CoreTerm, Store)
+check-directed-ctor-args hooks classes kinds families env locals region fun args st = case args of
+  [] -> (fun, st)
+  arg : rest ->
+    let sp = expr-span arg
+        fn-ty = normalize st (core-type fun) in
+    case arrow-shape fn-ty of
+      UFun dom res ->
+        case in-type-parts (normalize st dom) of
+          Some _ ->
+            case hooks.hh-check classes kinds families env locals arg dom st of
+              (arg-val, s1) ->
+                let env2 = proof-env-after-term env arg-val s1 in
+                check-directed-ctor-args hooks classes kinds families env2 locals region (CApply sp (normalize s1 res) fun arg-val) rest s1
+          None ->
+            case check-in-directed hooks True classes kinds families env locals arg region dom st of
+              (arg-in, s1) ->
+                let norm-dom = normalize s1 dom
+                    arg-val = CForget sp norm-dom arg-in
+                    env2 = proof-env-after-term env arg-in s1
+                in check-directed-ctor-args hooks classes kinds families env2 locals region (CApply sp (normalize s1 res) fun arg-val) rest s1
+      other -> term-error sp "constructor application exceeds its checked arity in destination-typed context" st
+
+is-plain-ctor-spine: list/List Expr -> UType -> Bool
+is-plain-ctor-spine args ty = case args of
+  [] -> case arrow-shape ty of UFun _ _ -> False; UFunEff _ _ _ -> False; UPi _ _ _ _ _ -> False; UProofFun _ _ _ -> False; _ -> True
+  _ : rest -> case arrow-shape ty of UFun _ res -> is-plain-ctor-spine rest res; _ -> False
+
+#[diverges]
+check-directed-ctor: HeapHooks -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> String -> list/List Expr -> UType -> UType -> Store -> (CoreTerm, Store)
+check-directed-ctor hooks classes kinds families env locals sp ctor-name args region inner-expected st =
+  case find-region-handle sp kinds env region st of
+    None -> case args of
+      [] ->
+        case lookup-expression-value sp kinds ctor-name env st of
+          (ctor, s1) ->
+            let s2 = unify sp (core-type ctor) inner-expected s1
+                res-ty = normalize s2 (core-type ctor)
+            in (CCast sp (in-type region res-ty) ctor, s2)
+      other -> term-error sp "constructing a value in region requires a heap Handle for that region in scope" st
+    Some hd ->
+      case lookup-expression-value sp kinds ctor-name env st of
+        (ctor, opened) ->
+          let hinted = hint-application-result sp (core-type ctor) args inner-expected opened in
+          if bool/not (is-plain-ctor-spine args (normalize hinted (core-type ctor))) then
+            case hooks.hh-check classes kinds families env locals (ECon sp ctor-name (expr-spine-of sp args)) inner-expected st of
+              (val, s1) -> (mk-heap-promote-in sp (normalize s1 region) hd val, s1)
+          else case check-directed-ctor-args hooks classes kinds families env locals region ctor args hinted of
+            (applied, s1) ->
+              let s2 = unify sp (core-type applied) inner-expected s1
+                  norm-reg = normalize s2 region
+              in (mk-heap-ctor-in sp norm-reg hd applied, s2)
+
+expr-spine-of: Span -> list/List Expr -> Expr
+expr-spine-of sp args = case args of
+  [] -> EArgsEnd sp
+  a : rest -> EArg (expr-span a) a (expr-spine-of sp rest)
+
+#[diverges]
+check-directed-tuple-elems: HeapHooks -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> UType -> Expr -> UType -> Store -> (CoreTerm, Store)
+check-directed-tuple-elems hooks classes kinds families env locals sp region fields types st = case fields of
+  EArgsEnd at -> case types of
+    UEnd -> (CArgumentsEnd at, st)
+    other -> term-error sp "tuple literal arity disagrees with its expected type" st
+  EArg at first rest -> case types of
+    UArg ty more ->
+      case check-in-directed hooks True classes kinds families env locals first region ty st of
+        (val-in, s1) ->
+          let val-plain = CForget at (normalize s1 ty) val-in
+              env2 = proof-env-after-term env val-in s1 in
+          case check-directed-tuple-elems hooks classes kinds families env2 locals sp region rest more s1 of
+            (vals, s2) -> (CArgument at val-plain vals, s2)
+    other -> term-error sp "tuple literal arity disagrees with its expected type" st
+  other -> term-error sp "tuple literal arity disagrees with its expected type" st
+
+#[diverges]
+check-directed-list-spine: HeapHooks -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> UType -> CoreTerm -> Expr -> UType -> Store -> (CoreTerm, Store)
+check-directed-list-spine hooks classes kinds families env locals sp region hd fields element st =
+  let list-ty = collection-list element in
+  case fields of
+    EArgsEnd at ->
+      case lookup-value at global-data-core-nil env st of
+        (nil, s1) ->
+          let s2 = unify at (core-type nil) list-ty s1 in
+          (mk-heap-ctor-in at (normalize s2 region) hd nil, s2)
+    EArg at first rest ->
+      case check-in-directed hooks True classes kinds families env locals first region element st of
+        (val-in, s1) ->
+          let val-plain = CForget at (normalize s1 element) val-in in
+          case check-directed-list-spine hooks classes kinds families (proof-env-after-term env val-in s1) locals sp region hd rest element s1 of
+            (more-in, s2) ->
+              let more-plain = CForget at (normalize s2 list-ty) more-in in
+              case lookup-value at global-data-core-cons env s2 of
+                (cons, s3) ->
+                  let shaped = unify at (core-type cons) (UFun element (UFun list-ty list-ty)) s3
+                      norm-list = normalize shaped list-ty
+                      cons-app = CApply at norm-list (CApply at (UFun norm-list norm-list) cons val-plain) more-plain
+                  in (mk-heap-ctor-in at (normalize shaped region) hd cons-app, shaped)
+    other -> term-error sp "invalid collection literal element spine" st
+
+#[diverges]
+check-directed-record: HeapHooks -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Span -> String -> Expr -> UType -> UType -> Store -> (CoreTerm, Store)
+check-directed-record hooks classes kinds families env locals sp name fields region inner-expected st =
+  case find-region-handle sp kinds env region st of
+    None -> term-error sp "constructing a record in region requires a heap Handle for that region in scope" st
+    Some hd ->
+      let anon = string-starts-with "#anon:" name
+          owner-name = if name /= "" && bool/not anon then name else case root-name (normalize st inner-expected) of
+            Some owner -> owner
+            None -> if anon then string-drop 6 name else "" in
+      case hash-map/lookup owner-name (context-records kinds) of
+        Some (RecordShape owner declared None) -> case record-expression-fields fields of
+          Some values -> case record-construction-error sp declared (record-expression-labels values) fields of
+            Some (at, message) -> term-error at message st
+            None -> case lookup-expression-value sp kinds (record-storage-name False owner) env st of
+              (ctor, opened) ->
+                let ready = unify sp (result-type (core-type ctor)) inner-expected opened in
+                case record-typed-fields declared (domains (core-type ctor)) of
+                  Some types ->
+                    let ordered = record-value-arguments sp types values in
+                    case check-directed-ctor-args hooks classes kinds families env locals region ctor ordered ready of
+                      (applied, s1) -> (mk-heap-ctor-in sp (normalize s1 region) hd applied, s1)
+                  None -> term-error sp "record constructor fields disagree with the checked declaration" ready
+          None ->
+            case hooks.hh-infer-record classes kinds families env locals sp name fields (Some inner-expected) st of
+              (rec-term, s1) -> (mk-heap-promote-in sp (normalize s1 region) hd rec-term, s1)
+        other ->
+          case hooks.hh-infer-record classes kinds families env locals sp name fields (Some inner-expected) st of
+            (rec-term, s1) -> (mk-heap-promote-in sp (normalize s1 region) hd rec-term, s1)
+
+is-directed-literal-or-lam: Expr -> Bool
+is-directed-literal-or-lam expr = case expr of
+  ELitInt _ _ -> True
+  ELitFloat _ _ -> True
+  ENeg _ (ELitInt _ _) -> True
+  ENeg _ (ELitFloat _ _) -> True
+  ELitStr _ _ -> True
+  ELitBytes _ _ -> True
+  ELitChar _ _ -> True
+  ELitSym _ _ -> True
+  EUnit _ -> True
+  ELam _ _ _ -> True
+  _ -> False
+
+check-in-leaf: HeapHooks -> Bool -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> UType -> UType -> Store -> (CoreTerm, Store)
+check-in-leaf hooks allow-promote classes kinds families env locals expr region inner-expected st =
+  let sp = expr-span expr
+      full-expected = in-type region inner-expected in
+  if bool/not allow-promote then
+    hooks.hh-check-unrefined classes kinds families env locals expr full-expected st
+  else case find-region-handle sp kinds env region st of
+    None -> hooks.hh-check-unrefined classes kinds families env locals expr full-expected st
+    Some hd ->
+      if is-directed-literal-or-lam expr then
+        case hooks.hh-check classes kinds families env locals expr inner-expected st of
+          (val, s1) -> (mk-heap-promote-in sp (normalize s1 region) hd val, s1)
+      else case hooks.hh-infer classes kinds families env locals expr st of
+        (term, s1) ->
+          let actual = normalize s1 (core-type term) in
+          case in-type-parts actual of
+            Some (actual-r, actual-inner) ->
+              if region-unifies-same actual-r region s1 then
+                let s2 = unify sp actual-r region s1
+                    s3 = unify sp actual-inner inner-expected s2
+                in (term, s3)
+              else
+                let decayed = CForget sp actual-inner term in
+                case subsume-term sp decayed inner-expected s1 of
+                  (sub, s2) -> (mk-heap-promote-in sp (normalize s2 region) hd sub, s2)
+            None ->
+              case subsume-term sp term inner-expected s1 of
+                (sub, s2) -> (mk-heap-promote-in sp (normalize s2 region) hd sub, s2)
+
+#[diverges]
+check-in-directed: HeapHooks -> Bool -> list/List (String, Kind) -> TypeContext -> ConstructorFamilies -> list/List CheckedBinding -> list/List (String, UType) -> Expr -> UType -> UType -> Store -> (CoreTerm, Store)
+check-in-directed hooks allow-promote classes kinds families env locals expr region inner-expected st =
+  let sp = expr-span expr
+      norm-reg = normalize st region
+      norm-inner = normalize st inner-expected
+      full-expected = in-type norm-reg norm-inner in
+  case expr of
+    EAttr attr-sp attr inner ->
+      case check-in-directed hooks allow-promote classes kinds families env locals inner norm-reg norm-inner st of
+        (term, s1) -> (wrap-allow-alloc attr-sp attr term, s1)
+    ELetScope s body ->
+      scoped-let s (check-in-directed hooks allow-promote classes kinds families env locals body norm-reg norm-inner) st
+    EApp s (EApp _ (EVar _ fn) h-expr) body-expr | is-heap-place-name fn ->
+      infer-place hooks classes kinds families env locals s h-expr body-expr (Some full-expected) st
+    EIf s cond yes no ->
+      case hooks.hh-check classes kinds families env locals cond (primitive-type "Bool") st of
+        (c, sc) ->
+          case check-in-directed hooks allow-promote classes kinds families (proof-branch (expr-span cond) env c True sc) locals yes norm-reg norm-inner sc of
+            (a, sa) ->
+              case check-in-directed hooks allow-promote classes kinds families (proof-branch (expr-span cond) env c False sa) locals no norm-reg norm-inner sa of
+                (b, sb) -> (CIf s (in-type (normalize sb norm-reg) (normalize sb norm-inner)) c a b, sb)
+    ELet _ _ tail ->
+      if bool/not allow-promote || expr-has-directed-tail tail then
+        hooks.hh-check-unrefined classes kinds families env locals expr full-expected st
+      else check-in-leaf hooks allow-promote classes kinds families env locals expr norm-reg norm-inner st
+    ELocalGroup _ _ _ -> hooks.hh-check-unrefined classes kinds families env locals expr full-expected st
+    ELetRec _ _ _ -> hooks.hh-check-unrefined classes kinds families env locals expr full-expected st
+    EWith _ _ _ -> hooks.hh-check-unrefined classes kinds families env locals expr full-expected st
+    EWithRepr _ _ _ _ -> hooks.hh-check-unrefined classes kinds families env locals expr full-expected st
+    EDo _ _ -> hooks.hh-check-unrefined classes kinds families env locals expr full-expected st
+    EGuarded _ _ _ -> hooks.hh-check-unrefined classes kinds families env locals expr full-expected st
+    ECase _ _ alts ->
+      if bool/not allow-promote || alts-has-directed-tail alts then
+        hooks.hh-check-unrefined classes kinds families env locals expr full-expected st
+      else check-in-leaf hooks allow-promote classes kinds families env locals expr norm-reg norm-inner st
+    EFamilyCon s fallback candidate fields ->
+      let chosen = expected-constructor st norm-inner fallback candidate in
+      if bool/not (expression-spine-valid fields) then term-error s "malformed constructor argument spine" st
+      else check-directed-ctor hooks classes kinds families env locals s chosen (exprs-of fields) norm-reg norm-inner st
+    ECon s name fields | bool/not (elem name ["#condition.NonZero", "#condition.NotNull"]) ->
+      if bool/not (expression-spine-valid fields) then term-error s "malformed constructor argument spine" st
+      else check-directed-ctor hooks classes kinds families env locals s name (exprs-of fields) norm-reg norm-inner st
+    ETuple s fields ->
+      case find-region-handle s kinds env norm-reg st of
+        None -> term-error s "constructing a tuple in region requires a heap Handle for that region in scope" st
+        Some hd -> case norm-inner of
+          UTuple types ->
+            case check-directed-tuple-elems hooks classes kinds families env locals s norm-reg fields types st of
+              (vals, s1) -> (mk-heap-ctor-in s (normalize s1 norm-reg) hd (CTuple s (normalize s1 norm-inner) vals), s1)
+          UMeta _ KType ->
+            case fresh-tuple-elements s fields st of
+              (types, opened) ->
+                let shaped = unify s norm-inner (UTuple types) opened in
+                case check-directed-tuple-elems hooks classes kinds families env locals s norm-reg fields types shaped of
+                  (vals, s1) -> (mk-heap-ctor-in s (normalize s1 norm-reg) hd (CTuple s (normalize s1 norm-inner) vals), s1)
+          other -> check-in-leaf hooks allow-promote classes kinds families env locals expr norm-reg norm-inner st
+    EList s fields ->
+      case find-region-handle s kinds env norm-reg st of
+        None -> term-error s "constructing a list literal in region requires a heap Handle for that region in scope" st
+        Some hd -> case norm-inner of
+          UApp (UCon head _) elem-ty | head == global-data-core-list ->
+            check-directed-list-spine hooks classes kinds families env locals s norm-reg hd fields elem-ty st
+          UMeta _ KType ->
+            case fresh-meta KType st of
+              (elem-ty, s1) ->
+                let shaped = unify s norm-inner (collection-list elem-ty) s1 in
+                check-directed-list-spine hooks classes kinds families env locals s norm-reg hd fields elem-ty shaped
+          other ->
+            case hooks.hh-infer-collection classes kinds families env locals s fields False (Some norm-inner) st of
+              (col, s1) -> (mk-heap-promote-in s (normalize s1 norm-reg) hd col, s1)
+    EMap s fields ->
+      case find-region-handle s kinds env norm-reg st of
+        None -> term-error s "constructing a map literal in region requires a heap Handle for that region in scope" st
+        Some hd ->
+          case hooks.hh-infer-collection classes kinds families env locals s fields True (Some norm-inner) st of
+            (m, s1) -> (mk-heap-promote-in s (normalize s1 norm-reg) hd m, s1)
+    ERecord s name fields ->
+      check-directed-record hooks classes kinds families env locals s name fields norm-reg norm-inner st
+    EApp s _ _ ->
+      case application-spine expr [] of
+        (ECon _ cname (EArgsEnd _), args) ->
+          check-directed-ctor hooks classes kinds families env locals s cname args norm-reg norm-inner st
+        (EFamilyCon _ fallback candidate (EArgsEnd _), args) ->
+          let chosen = expected-constructor st norm-inner fallback candidate in
+          check-directed-ctor hooks classes kinds families env locals s chosen args norm-reg norm-inner st
+        (EVar _ op, [a, b]) | is-list-cons-name op ->
+          check-directed-ctor hooks classes kinds families env locals s global-data-core-cons [a, b] norm-reg norm-inner st
+        other -> check-in-leaf hooks allow-promote classes kinds families env locals expr norm-reg norm-inner st
+    other ->
+      check-in-leaf hooks allow-promote classes kinds families env locals expr norm-reg norm-inner st

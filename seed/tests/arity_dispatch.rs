@@ -107,3 +107,10 @@ fn guarded_binary() {
         assert_eq!(blocks, expected);
     }
 }
+
+#[test]
+fn partial_application_through_a_returned_parameter() {
+    let provider = source("arity_dispatch", "relay");
+    let client = source("arity_dispatch", "returned_parameter");
+    assert_eq!(common::run_package_client("relay", provider, client), 42);
+}

@@ -492,12 +492,8 @@ fold-right1-walk f seed rest = case rest of
 -- record keeps its own row-level helper; this is the general list
 -- operation.
 --
--- Each round removes at least one element from the rows that remain, so
--- the walk terminates; the size-change analysis cannot yet relate a
--- helper's RESULT (`peel-column`'s `rest`) back to the argument it was
--- peeled from, so the definition carries the explicit marker the
--- bootstrap accepts (surface syntax v2 section 7.7).
-#[diverges]
+-- In a successful round each retained row loses its head. Empty rows
+-- drop out. This strictly decreases the sum of one plus each row length.
 transpose: forall a. List (List a) -> List (List a)
 transpose xss = case peel-column xss of
   None -> Nil
@@ -520,10 +516,8 @@ peel-column xss = case xss of
 -- Merge sort under a three-way comparator. Stable: the left element
 -- is kept unless the right one compares strictly before it, so equal
 -- elements stay in their input order (`base`'s `sortBy`).
--- Both halves of `split-half` are strictly shorter, so the walk
--- terminates; as with `transpose`, the size-change analysis cannot
--- relate a helper's result back to its argument yet.
-#[diverges]
+-- The second match ensures at least two cells. The midpoint therefore
+-- leaves a nonempty prefix and suffix, each shorter than the input.
 sort-by: forall a. (a -> a -> Ordering) -> List a -> List a
 sort-by cmp xs = case xs of
   Nil -> Nil
@@ -570,7 +564,6 @@ compare-ord x y = case x < y of
 -- run starts at an element and grows while `same` holds of that
 -- element and the next candidate, so `same` is the same-group test
 -- rather than an equality (`base`'s `groupBy`).
-#[diverges]
 group-by: forall a. (a -> a -> Bool) -> List a -> List (List a)
 group-by same xs = case xs of
   Nil -> Nil

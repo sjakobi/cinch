@@ -131,36 +131,43 @@
 --   - zone lookup: `Effect.Time.Zone` (T5); `Text.Time.Zoned` joins the
 --     two.
 
-import text/time/iso as iso
-import text/time/scan as scan
-import data/time/offset as offset
-import data/time/zone as zone
-import data/time/zoned as zoned
+import algebra/arithmetic
 import data/bool as bool
+import data/bytes hiding (from-list)
+import data/list
 import data/machine
 import data/option hiding (map)
 import data/result hiding (from, map)
-import data/list
-import data/bytes hiding (from-list)
-import data/string hiding (sb-is-empty, sb-len, sb-new, find-substring-from, find-byte-from, load-u128-at, load-le64-at, length, get-u8-at, concat, compare, sb-finish)
-import algebra/arithmetic
-import relation/eq
-import relation/ord
-import text/time/scan (
-  bytes-of-string, string-of-bytes, byte-at, digit-at, count-digits, lower-at, put-byte, put-bytes,
-  quot)
-import text/time/iso (
-  UnexpectedEnd, ExpectedDigit, ExpectedColon, ExpectedTimeSeparator, ExpectedOffset, OffsetOutOfRange,
-  Mode, Strict, Lenient, parse-date-at, parse-time-at, date-length, write-date, time-length,
-  write-time, offset-length, write-offset)
-import data/time/timestamp as timestamp
+import data/string hiding (
+  compare, concat, find-byte-from, find-substring-from, get-u8-at, length, load-le64-at,
+  load-u128-at, sb-finish, sb-is-empty, sb-len, sb-new
+)
 import data/time/date (Date)
-import data/time/time-of-day (TimeOfDay)
 import data/time/date-time (DateTime)
 import data/time/date-time as DT
-import data/time/offset (Offset, from-hms, to-seconds, datetime-to-timestamp)
-import data/time/zone hiding (OutOfRange, utc, name)
-import data/time/zoned (Zoned, from-timestamp, from-datetime, time-zone, offset, datetime, time-of-day)
+import data/time/offset (Offset, datetime-to-timestamp, from-hms, to-seconds)
+import data/time/offset as offset
+import data/time/time-of-day (TimeOfDay)
+import data/time/timestamp as timestamp
+import data/time/zone hiding (OutOfRange, name, utc)
+import data/time/zone as zone
+import data/time/zoned (
+  Zoned, datetime, from-datetime, from-timestamp, offset, time-of-day, time-zone
+)
+import data/time/zoned as zoned
+import relation/eq
+import relation/ord
+import text/time/iso (
+  ExpectedColon, ExpectedDigit, ExpectedOffset, ExpectedTimeSeparator, Lenient, Mode,
+  OffsetOutOfRange, Strict, UnexpectedEnd, date-length, offset-length, parse-date-at, parse-time-at,
+  time-length, write-date, write-offset, write-time
+)
+import text/time/iso as iso
+import text/time/scan (
+  byte-at, bytes-of-string, count-digits, digit-at, lower-at, put-byte, put-bytes, quot,
+  string-of-bytes
+)
+import text/time/scan as scan
 
 export Error, DateTime, MissingTime, MissingZoneAnnotation
 export TrailingInput, UnclosedAnnotation, EmptyAnnotation
@@ -184,7 +191,6 @@ export zoned-text-resolve, zoned-text-resolve-default, zoned-resolve-datetime
 export zoned-to-string, zoned-to-string-precision
 export zoned-to-rfc3339, zoned-to-rfc3339-precision
 export rfc9557-zoned-bytes, valid-zone-name
-
 
 -- One constructor per refusal. A position is a byte index into the
 -- input.
